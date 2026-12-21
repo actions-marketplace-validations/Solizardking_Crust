@@ -13,7 +13,7 @@ It is a checklist, not legal advice; have a lawyer review it.
 | [NOTICE](../NOTICE) | Names the copyright holder and separates third-party material. |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | No code contribution without written authorization and agreed terms. |
 | `REUSE.toml`, `LICENSES/` | Machine-readable license metadata for every file. |
-| `site/robots.txt` | Asks crawlers, including AI crawlers, not to collect the site. A request, not a barrier. |
+| `site/robots.txt` | Asks crawlers, including AI crawlers, not to collect the site. `/CRUST.md` and `/crust.md` stay explicitly allowed so agents can fetch the onboarding runbook. A request, not a barrier. |
 
 ## Only the owner can do these
 

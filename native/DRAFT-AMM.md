@@ -49,8 +49,10 @@ reserve_in  += amount
 reserve_out -= quote
 ```
 
-`quote` uses the shared exact 128-bit floor division (`md`, from
-`compiler/sbpf_finance_wide.emit_muldiv`), so there is no precision loss.
+`quote` uses the draft-AMM exact 128-bit floor division in
+`compiler/sbpf_draft_amm.py`, so there is no precision loss. When exactly
+one factor is below `2^32`, the 128-bit product is formed from two 32×64
+multiplies before the shared divider.
 
 ## Files
 
@@ -114,13 +116,13 @@ from the original instruction names and never reads a candidate IDL.
 Current source-driven build, replayed locally against this checkout:
 
 - 7/7 controls pass; 100/100 swaps match the oracle.
-- ELF: **5,216 bytes**, sBPF v3.
-- SHA-256: `84a104f9d3c280663248ad50f1b1323b0369049238468597965ee2dbaa5cde7a`.
+- ELF: **5,936 bytes**, sBPF v3.
+- SHA-256: `7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a`.
 - Compute units per swap: **mean 78.0** (min 77, p95 79, max 79).
 
 The committed receipt `native/receipts/draft-amm-replay.json` records that
 local replay. The in-repo Anchor-client harness
-(`native/receipts/draft-amm-anchor-client.json`) reports the same 5,216 B
+(`native/receipts/draft-amm-anchor-client.json`) reports the same 5,936 B
 ELF and **mean 78.0 CU** on solders LiteSVM 0.29.0.
 
 The previous [PR #112](https://github.com/Solizardking/Crust/pull/112) image

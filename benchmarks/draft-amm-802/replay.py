@@ -28,7 +28,7 @@ INPUT_URL = (
     "443a66affb037ba8a357e188c9227373f999d4f2/results/pool-sizes.csv"
 )
 INPUT_SHA256 = "40485a1682336b670f146a7f7a2799d0cbf75b9a9ea56c514036e21c8bc1c869"
-ELF_SHA256 = "84a104f9d3c280663248ad50f1b1323b0369049238468597965ee2dbaa5cde7a"
+ELF_SHA256 = "7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a"
 POOL_LABELS = {
     500_000: "500K",
     5_000_000: "5M",
@@ -71,7 +71,7 @@ def main() -> None:
     elf = compile_draft_amm(source)
     digest = hashlib.sha256(elf).hexdigest()
     (out / "amm.so").write_bytes(elf)
-    if digest != ELF_SHA256 or len(elf) != 5216:
+    if digest != ELF_SHA256 or len(elf) != 5936:
         raise SystemExit(f"unexpected ELF {digest} ({len(elf)} bytes)")
 
     receipt, failures = run_replay(out / "native-replay.json", out / "native-replay.csv")

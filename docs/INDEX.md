@@ -7,11 +7,14 @@ deployments. Nothing in this repository is deployed.
 
 Start with the [README](../README.md) and the
 [Solana/SVM quickstart](../README.md#crust-for-solanasvm-developers).
+Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
+(`https://crust.lean.trading/CRUST.md`).
 
 ## Language, compiler, and CLI
 
 | Document | What it covers |
 | --- | --- |
+| [../CRUST.md](../CRUST.md) | Agent onboarding runbook: pinned CTC1 pipeline, language/CLI quick reference, operating rules, required report |
 | [language.md](language.md) | Crust grammar, checked `u64` arithmetic, IR/Python backends, and the 14 native sBPF v3 targets |
 | [crust-toolchain.md](crust-toolchain.md) | Chain specs, fidelity labels, `crust prove` / `verify` / `gate` |
 | [anchor-idl.md](anchor-idl.md) | `crust idl-import` / `anchor-skeleton`: Anchor IDL to a Crust skeleton |

@@ -101,7 +101,7 @@ It runs in solders LiteSVM 0.29.0. A local run of this harness on the
 current source-driven ELF recorded:
 
 - 7/7 controls, unknown discriminator refused, 100/100 swaps
-- ELF 5,216 bytes, SHA-256 `84a104f9d3c280663248ad50f1b1323b0369049238468597965ee2dbaa5cde7a`
+- ELF 5,936 bytes, SHA-256 `7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a`
 - mean **78.0 CU**/swap (min 77, p95 79, max 79)
 - receipt: `native/receipts/draft-amm-anchor-client.json`
 

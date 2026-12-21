@@ -27,6 +27,10 @@ from studio.service import dispatch, examples
 from studio.workbench import load_benchmarks
 
 BASE = Path(__file__).resolve().parent
+ROOT = BASE.parent
+CRUST_MD = ROOT / "CRUST.md"
+CRUST_MD_ROUTES = {"/CRUST.md", "/crust.md"}
+MARKDOWN_TYPE = "text/markdown; charset=utf-8"
 MAX_BODY = 24576
 LARGE_BODY_ROUTES = {
     "/api/solana/deploy", "/api/github/push", "/api/github/scaffold",
@@ -220,6 +224,12 @@ class LocalHandler(BaseHTTPRequestHandler):
                     "crust_gh_state=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0",
                 ],
             )
+        if path in CRUST_MD_ROUTES:
+            try:
+                payload = CRUST_MD.read_bytes()
+            except OSError:
+                return self.json(404, {"error": "Unknown route."})
+            return self.reply(200, payload, MARKDOWN_TYPE)
         if path not in STATIC:
             return self.json(404, {"error": "Unknown route."})
         file, media = STATIC[path]

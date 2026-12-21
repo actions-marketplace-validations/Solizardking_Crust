@@ -9,7 +9,7 @@ leaderboard result, an audit, or a live-fee statement.
 ## What was measured
 
 - Build: `python3 -m crustcli compile native/examples/draft_amm.crust --target sbpf-draft-amm --out draft_amm.so`
-- Current `main` ELF: 5,216 bytes, SHA-256 `84a104f9d3c280663248ad50f1b1323b0369049238468597965ee2dbaa5cde7a`
+- Current `main` ELF: 5,936 bytes, SHA-256 `7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a`
 - VM: solders 0.29.0 LiteSVM
 - Inputs: pinned [0sumTX `pool-sizes.csv`](https://github.com/0sumTX/rootbit-amm-replay/blob/443a66affb037ba8a357e188c9227373f999d4f2/results/pool-sizes.csv), SHA-256 `40485a1682336b670f146a7f7a2799d0cbf75b9a9ea56c514036e21c8bc1c869`. The replay downloads that file and refuses any other digest.
 - Rootbit figures: `rootbit_cu` from that CSV (Rootbit v3.5 candidate, default build, measured by 0sumTX on LiteSVM 0.13.1). This replay does not load a Rootbit ELF.

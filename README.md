@@ -46,6 +46,9 @@ fees. Nothing here is deployed.
 
 ## Start here
 
+- **Agent onboarding.** Fetch [CRUST.md](CRUST.md) or
+  [https://crust.lean.trading/CRUST.md](https://crust.lean.trading/CRUST.md)
+  for the pinned CTC1 pipeline, language quick reference, and required report.
 - **Ten minutes, your chain.** [Coming to Crust](docs/COMING-FROM.md) maps
   Solana, Bitcoin, Ethereum and Zcash habits onto Crust and ends with a
   Lean-verified receipt.
@@ -281,10 +284,10 @@ code stayed the same. One source-compiled binary is used for every case:
 python3 -m crustcli compile native/examples/draft_amm.crust --target sbpf-draft-amm --out draft_amm.so
 ```
 
-That image is **5,216 bytes**, SHA-256
-`84a104f9d3c280663248ad50f1b1323b0369049238468597965ee2dbaa5cde7a`.
-The previous [PR #112](https://github.com/Solizardking/Crust/pull/112) image
-was 3,160 bytes. Rootbit 3.5 candidate remains smaller at 2,392 B in the
+That image is **5,936 bytes**, SHA-256
+`7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a`.
+The previous [PR #117](https://github.com/Solizardking/Crust/pull/117) image
+was 5,216 bytes. Rootbit 3.5 candidate remains smaller at 2,392 B in the
 0sumTX package.
 
 The 802-swap run is two one-unit boundary swaps plus eight pool sizes of
@@ -314,9 +317,9 @@ target on the second swap was ≤ 117 CU. Both products fit in 64 bits.
 | 50M | 109.50 | 121.00 | **78.00** | 100/0/0 |
 | 500M | 109.50 | 121.00 | **78.00** | 100/0/0 |
 | 5B | 130.29 | 121.00 | **83.04** | 100/0/0 |
-| 50B | 206.81 | 176.25 | **175.27** | 47/0/53 |
-| 500B | 209.79 | 179.37 | **177.40** | 79/0/21 |
-| 5T | 211.68 | 180.16 | **179.24** | 64/0/36 |
+| 50B | 206.81 | 176.25 | **167.50** | 99/0/1 |
+| 500B | 209.79 | 179.37 | **176.46** | 84/0/16 |
+| 5T | 211.68 | 180.16 | **179.05** | 65/0/35 |
 
 Mean CU is lower than Rootbit 3.5 on every pool size, and lower than
 Crust #112 on every pool size. W/T/L is per swap: 50B, 500B and 5T still
@@ -325,9 +328,10 @@ expected pool state.
 
 The CU drop comes from general sBPF lowering, not AMM source or ABI edits:
 `lddw` for 64-bit constants; a 64-bit product fast path whenever
-`a * b < 2^64`, including when one factor exceeds `u32`; exact wide
-128-bit mul/div that keeps `vn0` in a register; constant-fee mul/div when
-the product fits; and fewer stack spills.
+`a * b < 2^64`, including when one factor exceeds `u32`; a 32×64 product
+when exactly one factor is below `2^32`; exact wide 128-bit mul/div that
+keeps `vn0` in a register; constant-fee mul/div when the product fits;
+and fewer stack spills.
 
 Read these numbers with their scope. This is a local LiteSVM measurement
 on synthetic virtual reserves. The in-repo 100-swap fixture at 500K also

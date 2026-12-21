@@ -133,8 +133,10 @@ class Expressions:
                         a.op(STX, 10, 0, slots[-1][1])
                 for reg, loc in zip((6, 7, 8), slots):
                     a.op(LDX, reg, *loc)
-            slow, done = a.fresh("md.slow"), a.fresh("md.fast.done")
-            fit32, fit64 = a.fresh("md.fit32"), a.fresh("md.fit64")
+            slow_full, done = a.fresh("md.slow"), a.fresh("md.fast.done")
+            slow_a, slow_b = a.fresh("md.slowa"), a.fresh("md.slowb")
+            fit32 = a.fresh("md.fit32")
+            fit64_a, fit64_b = a.fresh("md.fit64a"), a.fresh("md.fit64b")
             a.jmp(JEQI, 8, 0, "arithmetic_error", 0)
             # 32-bit factors: wrapping mul is exact, then one div64.
             a.op(MOV, 0, 6); a.op(OR, 0, 7); a.op(RSHI, 0, i=32)
@@ -142,25 +144,43 @@ class Expressions:
             # Wider factors still take the 64-bit path when a*b < 2^64.
             # Both high halves set implies a*b >= 2^64.
             a.op(MOV, 0, 6); a.op(RSHI, 0, i=32)
-            a.jmp(JEQI, 0, 0, fit64, 0)
+            a.jmp(JEQI, 0, 0, fit64_a, 0)
             a.op(MOV, 0, 7); a.op(RSHI, 0, i=32)
-            a.jmp(JNEI, 0, 0, slow, 0)
-            a.label(fit64)
-            # Exact product test: b == 0 or (a * b) / b == a.
-            zero_b, have = a.fresh("md.zerob"), a.fresh("md.have")
-            a.jmp(JEQI, 7, 0, zero_b, 0)
-            a.op(MOV, 0, 6); a.op(MUL, 0, 7)
-            a.op(MOV, 2, 0); a.op(DIV, 2, 7)
-            a.jmp(JNE, 2, 6, slow)
-            a.jmp(JA, 0, 0, have)
-            a.label(zero_b); a.op(MOVI, 0, i=0)
-            a.label(have); a.op(DIV, 0, 8)
-            a.jmp(JA, 0, 0, done)
+            a.jmp(JNEI, 0, 0, slow_full, 0)
+            a.jmp(JA, 0, 0, fit64_b)
+
+            def emit_fit64(wide):
+                # Exact product test: b == 0 or (a * b) / b == a.
+                zero_b, have = a.fresh("md.zerob"), a.fresh("md.have")
+                a.jmp(JEQI, 7, 0, zero_b, 0)
+                a.op(MOV, 0, 6); a.op(MUL, 0, 7)
+                a.op(MOV, 2, 0); a.op(DIV, 2, 7)
+                a.jmp(JNE, 2, 6, wide)
+                a.jmp(JA, 0, 0, have)
+                a.label(zero_b); a.op(MOVI, 0, i=0)
+                a.label(have); a.op(DIV, 0, 8)
+                a.jmp(JA, 0, 0, done)
+
+            a.label(fit64_a)
+            emit_fit64(slow_a)
+            a.label(fit64_b)
+            emit_fit64(slow_b)
             a.label(fit32)
             a.op(MOV, 0, 6); a.op(MUL, 0, 7); a.op(DIV, 0, 8)
             a.jmp(JA, 0, 0, done)
-            a.label(slow)
-            emit_draft_muldiv(a, "arithmetic_error", nonzero=True)
+            # One high half clear: form the 128-bit product from two 32x64
+            # multiplies, then share the same exact divider as the full path.
+            wide = a.fresh("md.wide")
+            a.label(slow_a)
+            _emit_wide_product(a, "a32")
+            a.jmp(JA, 0, 0, wide)
+            a.label(slow_b)
+            _emit_wide_product(a, "b32")
+            a.jmp(JA, 0, 0, wide)
+            a.label(slow_full)
+            _emit_wide_product(a, "full")
+            a.label(wide)
+            emit_draft_divide(a, "arithmetic_error")
             a.op(MOV, 0, 6)
             a.label(done)
             return
@@ -365,25 +385,53 @@ def _knuth_tail_reg(asm, result):
     asm.label(done)
 
 
-def emit_draft_muldiv(asm, reject, nonzero=False):
-    """Exact floor(r6 * r7 / r8) for the draft AMM helper.
+def _emit_wide_product(asm, product):
+    """r9:r5 = r6 * r7 as a 128-bit product. r4 holds 2^32-1 afterwards.
 
-    Result in r6. Rejects r8 == 0 or a quotient that does not fit u64.
-    Clobbers r0 and r2-r9. Does not spill to the stack.
+    ``product`` is ``full``, ``a32`` (r6 < 2^32) or ``b32`` (r7 < 2^32).
+    The half-width forms are exact because each 32x64 partial product fits
+    in u64: hi:lo = p1*2^32 + p0.
+    """
+    op, jmp = asm.op, asm.jmp
+    op(MOVI, 4, i=-1); op(RSHI, 4, i=32)
+    if product == "full":
+        op(MOV, 2, 6); op(AND, 2, 4); op(MOV, 3, 6); op(RSHI, 3, i=32)
+        op(MOV, 0, 7); op(AND, 0, 4); op(MOV, 9, 7); op(RSHI, 9, i=32)
+        op(MOV, 5, 6); op(MUL, 5, 7)
+        op(MOV, 6, 2); op(MUL, 6, 0); op(RSHI, 6, i=32)
+        op(MUL, 0, 3); op(ADD, 0, 6)
+        op(MOV, 6, 0); op(AND, 6, 4); op(RSHI, 0, i=32)
+        op(MUL, 2, 9); op(ADD, 2, 6); op(RSHI, 2, i=32)
+        op(MUL, 9, 3); op(ADD, 9, 0); op(ADD, 9, 2)
+        return
+    if product == "a32":
+        op(MOV, 0, 7); op(AND, 0, 4)
+        op(MOV, 9, 7); op(RSHI, 9, i=32)
+        op(MOV, 5, 6); op(MUL, 5, 0)
+        op(MOV, 2, 6); op(MUL, 2, 9)
+    elif product == "b32":
+        op(MOV, 0, 6); op(AND, 0, 4)
+        op(MOV, 9, 6); op(RSHI, 9, i=32)
+        op(MOV, 5, 7); op(MUL, 5, 0)
+        op(MOV, 2, 7); op(MUL, 2, 9)
+    else:
+        raise ValueError(f"unknown draft muldiv product {product}")
+    op(MOV, 9, 2); op(RSHI, 9, i=32)
+    op(LSHI, 2, i=32)
+    op(ADD, 5, 2)
+    nocarry = asm.fresh("md.nocarry")
+    jmp(JGE, 5, 2, nocarry)
+    op(ADDI, 9, i=1)
+    asm.label(nocarry)
+
+
+def emit_draft_divide(asm, reject):
+    """Divide the 128-bit product r9:r5 by r8. Result in r6.
+
+    ``r4`` must already hold 2^32-1. Rejects a quotient that does not fit u64.
     """
     op, jmp = asm.op, asm.jmp
     done, wide, top = asm.fresh("md.done"), asm.fresh("md.wide"), asm.fresh("md.top")
-    if not nonzero:
-        jmp(JEQI, 8, 0, reject, 0)
-    op(MOVI, 4, i=-1); op(RSHI, 4, i=32)
-    op(MOV, 2, 6); op(AND, 2, 4); op(MOV, 3, 6); op(RSHI, 3, i=32)
-    op(MOV, 0, 7); op(AND, 0, 4); op(MOV, 9, 7); op(RSHI, 9, i=32)
-    op(MOV, 5, 6); op(MUL, 5, 7)
-    op(MOV, 6, 2); op(MUL, 6, 0); op(RSHI, 6, i=32)
-    op(MUL, 0, 3); op(ADD, 0, 6)
-    op(MOV, 6, 0); op(AND, 6, 4); op(RSHI, 0, i=32)
-    op(MUL, 2, 9); op(ADD, 2, 6); op(RSHI, 2, i=32)
-    op(MUL, 9, 3); op(ADD, 9, 0); op(ADD, 9, 2)
     op(MOV, 2, 8)
     jmp(JNEI, 9, 0, wide, 0)
     op(DIV, 5, 2); op(MOV, 6, 5); jmp(JA, 0, 0, done)
@@ -411,6 +459,19 @@ def emit_draft_muldiv(asm, reject, nonzero=False):
     op(MOV, 8, 2); op(AND, 8, 4)
     _knuth_tail_reg(asm, lambda r: op(MOV, 6, r))
     asm.label(done)
+
+
+def emit_draft_muldiv(asm, reject, nonzero=False, product="full"):
+    """Exact floor(r6 * r7 / r8) for the draft AMM helper.
+
+    Result in r6. Rejects r8 == 0 or a quotient that does not fit u64.
+    Clobbers r0 and r2-r9. Does not spill to the stack.
+    ``product`` selects the 128-bit multiply; the divider is shared.
+    """
+    if not nonzero:
+        asm.jmp(JEQI, 8, 0, reject, 0)
+    _emit_wide_product(asm, product)
+    emit_draft_divide(asm, reject)
 
 
 def _image(functions):
