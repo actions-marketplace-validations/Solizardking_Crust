@@ -1,0 +1,347 @@
+# Exact admitted finance-full specification for crust rootbit-compile.
+program decisions  // pragma: allowlist secret
+input op:u64 a:u64 b:u64 c:u64 d:u64 e:u64 f:u64 g:u64 h:u64 i:u64  // pragma: allowlist secret
+account out mut owned status:u64 p:u64 q:u64 r:u64 s:u64 t:u64  // pragma: allowlist secret
+require op >= 1  // pragma: allowlist secret
+require op <= 14  // pragma: allowlist secret
+out.status = 1  // pragma: allowlist secret
+out.p = 0  // pragma: allowlist secret
+out.q = 0  // pragma: allowlist secret
+out.r = 0  // pragma: allowlist secret
+out.s = 0  // pragma: allowlist secret
+out.t = 0  // pragma: allowlist secret
+if op == 13  // pragma: allowlist secret
+require a >= 1  // pragma: allowlist secret
+require a <= 12  // pragma: allowlist secret
+require b <= 16320  // pragma: allowlist secret
+require c <= 16320  // pragma: allowlist secret
+require d <= 16320  // pragma: allowlist secret
+require e <= 64  // pragma: allowlist secret
+require g <= 1400000  // pragma: allowlist secret
+require h <= 67108864  // pragma: allowlist secret
+var data = f  // pragma: allowlist secret
+if data > 65535  // pragma: allowlist secret
+data = 65535  // pragma: allowlist secret
+end  // pragma: allowlist secret
+var pages = 1  // pragma: allowlist secret
+if h > 0  // pragma: allowlist secret
+pages = (h+32767)/32768  // pragma: allowlist secret
+end  // pragma: allowlist secret
+let capped = data  // pragma: allowlist secret
+require capped <= 65535  // pragma: allowlist secret
+let count = pages  // pragma: allowlist secret
+require count <= 2048  // pragma: allowlist secret
+let cost = a*720+b*2400+c*6690+d*4800+e*300+capped/4+g+count*8  // pragma: allowlist secret
+let bonus = 2500*(a+b+c+d)  // pragma: allowlist secret
+var reward = 0  // pragma: allowlist secret
+if i > 18446744073709551615-bonus  // pragma: allowlist secret
+reward = i-(18446744073709551615-bonus)-1  // pragma: allowlist secret
+else  // pragma: allowlist secret
+reward = i+bonus  // pragma: allowlist secret
+end  // pragma: allowlist secret
+if reward > 1099511627775  // pragma: allowlist secret
+reward = 1099511627775  // pragma: allowlist secret
+end  // pragma: allowlist secret
+out.p = cost  // pragma: allowlist secret
+let paid = reward  // pragma: allowlist secret
+require paid <= 1099511627775  // pragma: allowlist secret
+out.q = paid*1000000/(cost+1)  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 1  // pragma: allowlist secret
+require a >= 10000000  // pragma: allowlist secret
+require c >= 1  // pragma: allowlist secret
+require c <= 10000  // pragma: allowlist secret
+var soft = a  // pragma: allowlist secret
+if b > a  // pragma: allowlist secret
+soft = b  // pragma: allowlist secret
+end  // pragma: allowlist secret
+let limit = muldiv(soft,c,10000)  // pragma: allowlist secret
+out.p = limit  // pragma: allowlist secret
+var left = 0  // pragma: allowlist secret
+if d < limit  // pragma: allowlist secret
+left = limit-d  // pragma: allowlist secret
+end  // pragma: allowlist secret
+out.q = left  // pragma: allowlist secret
+if e <= left  // pragma: allowlist secret
+out.r = 1  // pragma: allowlist secret
+end  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 2  // pragma: allowlist secret
+require b > 0  // pragma: allowlist secret
+require a <= b  // pragma: allowlist secret
+require c <= b  // pragma: allowlist secret
+out.p = muldiv(a,d,b)  // pragma: allowlist secret
+out.q = muldiv(a,b-c,b)  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op <= 4  // pragma: allowlist secret
+require f >= 500000  // pragma: allowlist secret
+require f <= 890000000  // pragma: allowlist secret
+require g <= 10000  // pragma: allowlist secret
+let x = a+c  // pragma: allowlist secret
+let y = b+d  // pragma: allowlist secret
+require x > 0  // pragma: allowlist secret
+require y > 0  // pragma: allowlist secret
+var rate = f/2  // pragma: allowlist secret
+if rate > 2500000  // pragma: allowlist secret
+rate = 2500000  // pragma: allowlist secret
+end  // pragma: allowlist secret
+if f > 10000000  // pragma: allowlist secret
+rate = rate+(f-10000000)/10  // pragma: allowlist secret
+end  // pragma: allowlist secret
+var amount = e  // pragma: allowlist secret
+if op == 4  // pragma: allowlist secret
+require x+e > 0  // pragma: allowlist secret
+amount = muldiv(y,e,x+e)  // pragma: allowlist secret
+require amount < b  // pragma: allowlist secret
+end  // pragma: allowlist secret
+let fee = muldiv_up(amount,f,1000000000)  // pragma: allowlist secret
+let share = muldiv_up(amount,rate,1000000000)  // pragma: allowlist secret
+require fee < amount  // pragma: allowlist secret
+let net = amount-fee  // pragma: allowlist secret
+let reinvest = muldiv(fee-share,g,10000)  // pragma: allowlist secret
+out.s = fee-share-reinvest  // pragma: allowlist secret
+out.t = share  // pragma: allowlist secret
+if op == 3  // pragma: allowlist secret
+require x+net > 0  // pragma: allowlist secret
+let gross = muldiv(y,net,x+net)  // pragma: allowlist secret
+require gross > 0  // pragma: allowlist secret
+require gross < b  // pragma: allowlist secret
+out.p = gross  // pragma: allowlist secret
+out.q = a+net+reinvest  // pragma: allowlist secret
+out.r = b-gross  // pragma: allowlist secret
+else  // pragma: allowlist secret
+out.p = net  // pragma: allowlist secret
+out.q = a+e  // pragma: allowlist secret
+out.r = b-amount+reinvest  // pragma: allowlist secret
+end  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 5  // pragma: allowlist secret
+require e > 0  // pragma: allowlist secret
+if c == 0  // pragma: allowlist secret
+require d > 0  // pragma: allowlist secret
+end  // pragma: allowlist secret
+var minted = 18446744073709551615  // pragma: allowlist secret
+if c > 0  // pragma: allowlist secret
+minted = muldiv(a,e,c)  // pragma: allowlist secret
+end  // pragma: allowlist secret
+if d > 0  // pragma: allowlist secret
+let other = muldiv(b,e,d)  // pragma: allowlist secret
+if other < minted  // pragma: allowlist secret
+minted = other  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+require minted > 0  // pragma: allowlist secret
+require minted >= f  // pragma: allowlist secret
+let ca = muldiv_up(minted,c,e)  // pragma: allowlist secret
+let cb = muldiv_up(minted,d,e)  // pragma: allowlist secret
+require ca <= a  // pragma: allowlist secret
+require cb <= b  // pragma: allowlist secret
+out.p = minted  // pragma: allowlist secret
+out.q = ca  // pragma: allowlist secret
+out.r = cb  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 6  // pragma: allowlist secret
+require a > 0  // pragma: allowlist secret
+require a <= d  // pragma: allowlist secret
+let aa = muldiv(a,b,d)  // pragma: allowlist secret
+let bb = muldiv(a,c,d)  // pragma: allowlist secret
+require aa >= e  // pragma: allowlist secret
+require bb >= f  // pragma: allowlist secret
+out.p = aa  // pragma: allowlist secret
+out.q = bb  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 7  // pragma: allowlist secret
+require a >= 10000000  // pragma: allowlist secret
+require b >= 10000000  // pragma: allowlist secret
+require b <= 91492610144  // pragma: allowlist secret
+var budget = a  // pragma: allowlist secret
+if b < a  // pragma: allowlist secret
+budget = b  // pragma: allowlist secret
+end  // pragma: allowlist secret
+let cash = budget-budget/20  // pragma: allowlist secret
+var base = cash*10000/10225  // pragma: allowlist secret
+for j in 0..2  // pragma: allowlist secret
+if base+(base*195+9999)/10000+(base*30+9999)/10000 > cash  // pragma: allowlist secret
+base = base-1  // pragma: allowlist secret
+end  // pragma: allowlist secret
+done  // pragma: allowlist secret
+let den = 30000000000+base  // pragma: allowlist secret
+var bought = muldiv_strict(base,1073000000000000,den)  // pragma: allowlist secret
+if bought > 793100000000000  // pragma: allowlist secret
+bought = 793100000000000  // pragma: allowlist secret
+end  // pragma: allowlist secret
+let actual = muldiv(30000000000,bought,1073000000000000-bought)+1  // pragma: allowlist secret
+let spent = actual+(actual*195+9999)/10000+(actual*30+9999)/10000  // pragma: allowlist secret
+require spent <= cash  // pragma: allowlist secret
+require cash-spent <= 2  // pragma: allowlist secret
+var used = spent+spent/19  // pragma: allowlist secret
+if used > budget  // pragma: allowlist secret
+used = budget  // pragma: allowlist secret
+end  // pragma: allowlist secret
+require used-used/20 == spent  // pragma: allowlist secret
+out.p = bought  // pragma: allowlist secret
+out.q = used  // pragma: allowlist secret
+out.r = used/20  // pragma: allowlist secret
+out.s = spent  // pragma: allowlist secret
+out.t = a-used  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 8  // pragma: allowlist secret
+require a <= 2  // pragma: allowlist secret
+require b >= 500000  // pragma: allowlist secret
+require b <= 890000000  // pragma: allowlist secret
+require c <= 65535  // pragma: allowlist secret
+require h <= 16777215  // pragma: allowlist secret
+require i <= 16777215  // pragma: allowlist secret
+var price = b  // pragma: allowlist secret
+if a == 1  // pragma: allowlist secret
+require c*e <= b  // pragma: allowlist secret
+end  // pragma: allowlist secret
+if a == 2  // pragma: allowlist secret
+require e <= 10000  // pragma: allowlist secret
+end  // pragma: allowlist secret
+if a > 0  // pragma: allowlist secret
+if d > 0  // pragma: allowlist secret
+var k = c  // pragma: allowlist secret
+if g >= f  // pragma: allowlist secret
+if (g-f)/d < c  // pragma: allowlist secret
+k = (g-f)/d  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+if a == 1  // pragma: allowlist secret
+price = b-k*e  // pragma: allowlist secret
+else  // pragma: allowlist secret
+let power = (10000-e)*100000000000000  // pragma: allowlist secret
+let factor = pow_scaled(power,k)  // pragma: allowlist secret
+price = muldiv(b,factor,1000000000000000000)  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+let variable = muldiv_up(h*h,i,100000000000)  // pragma: allowlist secret
+var total = price+variable  // pragma: allowlist secret
+if total > 890000000  // pragma: allowlist secret
+total = 890000000  // pragma: allowlist secret
+end  // pragma: allowlist secret
+var protocol = total/2  // pragma: allowlist secret
+if protocol > 2500000  // pragma: allowlist secret
+protocol = 2500000  // pragma: allowlist secret
+end  // pragma: allowlist secret
+if total > 10000000  // pragma: allowlist secret
+protocol = protocol+(total-10000000)/10  // pragma: allowlist secret
+end  // pragma: allowlist secret
+out.p = price  // pragma: allowlist secret
+out.q = variable  // pragma: allowlist secret
+out.r = total  // pragma: allowlist secret
+out.s = protocol  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 9  // pragma: allowlist secret
+if f >= a  // pragma: allowlist secret
+var periods = e  // pragma: allowlist secret
+if b > 0  // pragma: allowlist secret
+if (f-a)/b < e  // pragma: allowlist secret
+periods = (f-a)/b  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+out.p = c+periods*d  // pragma: allowlist secret
+end  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 10  // pragma: allowlist secret
+out.p = a-b-c-d  // pragma: allowlist secret
+out.q = e-f-g-h  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 11  // pragma: allowlist secret
+require b <= 10485760  // pragma: allowlist secret
+require d <= 10485760  // pragma: allowlist secret
+require e <= 4294967295  // pragma: allowlist secret
+require f >= 1  // pragma: allowlist secret
+require f <= 2  // pragma: allowlist secret
+let oldmin = (128+b)*e*f  // pragma: allowlist secret
+let newmin = (128+d)*e*f  // pragma: allowlist secret
+out.p = oldmin  // pragma: allowlist secret
+out.q = newmin  // pragma: allowlist secret
+if c == 0  // pragma: allowlist secret
+out.r = 1  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if c >= newmin  // pragma: allowlist secret
+out.r = 1  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if b == d  // pragma: allowlist secret
+if c <= a  // pragma: allowlist secret
+if a < oldmin  // pragma: allowlist secret
+out.r = 1  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+else  // pragma: allowlist secret
+if op == 12  // pragma: allowlist secret
+require a <= 1  // pragma: allowlist secret
+require b <= 4294967295  // pragma: allowlist secret
+require c <= 4294967295  // pragma: allowlist secret
+require d >= 32768  // pragma: allowlist secret
+require d <= 262144  // pragma: allowlist secret
+require d%1024 == 0  // pragma: allowlist secret
+require f >= 1  // pragma: allowlist secret
+require f <= 65535  // pragma: allowlist secret
+var units = b  // pragma: allowlist secret
+if units > 1400000  // pragma: allowlist secret
+units = 1400000  // pragma: allowlist secret
+end  // pragma: allowlist secret
+out.p = units  // pragma: allowlist secret
+out.q = c  // pragma: allowlist secret
+if c > 67108864  // pragma: allowlist secret
+out.q = 67108864  // pragma: allowlist secret
+end  // pragma: allowlist secret
+var tip = e  // pragma: allowlist secret
+if a == 0  // pragma: allowlist secret
+require c > 0  // pragma: allowlist secret
+if e > 13176245766935  // pragma: allowlist secret
+tip = 18446744073709551615  // pragma: allowlist secret
+else  // pragma: allowlist secret
+let priceunits = e*units  // pragma: allowlist secret
+if priceunits > 18446744073708551616  // pragma: allowlist secret
+tip = 0  // pragma: allowlist secret
+else  // pragma: allowlist secret
+tip = (priceunits+999999)/1000000  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+out.r = tip  // pragma: allowlist secret
+let sigfees = 5000*f  // pragma: allowlist secret
+if tip > 18446744073709551615-sigfees  // pragma: allowlist secret
+out.s = 18446744073709551615  // pragma: allowlist secret
+else  // pragma: allowlist secret
+out.s = tip+sigfees  // pragma: allowlist secret
+end  // pragma: allowlist secret
+else  // pragma: allowlist secret
+require a <= 50000000  // pragma: allowlist secret
+require b <= 50000000  // pragma: allowlist secret
+require c <= 20000000  // pragma: allowlist secret
+require d <= 4294967295  // pragma: allowlist secret
+require e <= 4294967295  // pragma: allowlist secret
+let block = a+d  // pragma: allowlist secret
+let allocation = b+e  // pragma: allowlist secret
+let hottest = c+d  // pragma: allowlist secret
+if block <= 50000000  // pragma: allowlist secret
+if allocation <= 50000000  // pragma: allowlist secret
+if hottest <= 20000000  // pragma: allowlist secret
+out.p = 1  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+out.q = block  // pragma: allowlist secret
+out.r = allocation  // pragma: allowlist secret
+out.s = hottest  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+accept  // pragma: allowlist secret

@@ -1,0 +1,15 @@
+[package]
+name = "ctc1-client"
+description = "Typed Rust client for the classical CTC1 transfer ABI"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+solana-address = "2.7"
+solana-instruction = "3.5"
+
+[lib]
+name = "ctc1_client"
+path = "src/lib.rs"

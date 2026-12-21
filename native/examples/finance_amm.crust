@@ -1,0 +1,90 @@
+// Rootbit opcodes 3-8: constant-product swap (fee on input or output),
+// add and remove liquidity, the frozen pump curve and the fee schedule.
+// `muldiv(a, b, d)` is floor(a * b / d) and `ceildiv(a, b, d)` the
+// ceiling, both over the full 128-bit product (target intrinsics; the
+// sbpf-finance-full target supplies the exact lowering).  Every function
+// returns a value the kernel needs; a `_ok` function false means reject.
+
+fn protocol_rate(fee: u64) -> u64 {
+    if fee < 5000000 { fee / 2 } else { if fee <= 10000000 { 2500000 } else { 2500000 + (fee - 10000000) / 10 } }
+}
+
+fn swap_ok(real_in: u64, real_out: u64, virt_in: u64, virt_out: u64, rate: u64, compound: u64) -> bool {
+    rate >= 500000 && rate <= 890000000 && compound <= 10000
+        && virt_in <= 18446744073709551615 - real_in && virt_out <= 18446744073709551615 - real_out
+        && real_in + virt_in > 0 && real_out + virt_out > 0
+}
+
+fn swap_gross(paid_in: u64, eff_in: u64, eff_out: u64) -> u64 {
+    muldiv(paid_in, eff_out, eff_in + paid_in)
+}
+
+fn swap_fee(basis: u64, rate: u64) -> u64 {
+    ceildiv(basis, rate, 1000000000)
+}
+
+fn swap_protocol(basis: u64, rate: u64) -> u64 {
+    ceildiv(basis, protocol_rate(rate), 1000000000)
+}
+
+fn swap_retained(lp: u64, compound: u64) -> u64 {
+    muldiv(lp, compound, 10000)
+}
+
+fn add_share(deposit: u64, liq: u64, reserve: u64) -> u64 {
+    if reserve == 0 { 18446744073709551615 } else { muldiv(deposit, liq, reserve) }
+}
+
+fn add_cost(delta: u64, reserve: u64, liq: u64) -> u64 {
+    ceildiv(delta, reserve, liq)
+}
+
+fn remove_ok(burn: u64, supply: u64) -> bool {
+    burn > 0 && burn <= supply
+}
+
+fn remove_share(burn: u64, reserve: u64, supply: u64) -> u64 {
+    muldiv(burn, reserve, supply)
+}
+
+fn pump_cost(sol: u64) -> u64 {
+    sol + ceildiv(sol, 195, 10000) + ceildiv(sol, 30, 10000)
+}
+
+fn pump_ok(raised: u64, hard: u64) -> bool {
+    raised >= 10000000 && hard >= 10000000 && hard <= 91492610144
+}
+
+fn pump_quote(net: u64) -> u64 {
+    let raw = muldiv(net, 10000, 10225);
+    let one = if pump_cost(raw) <= net { raw } else { raw - 1 };
+    if pump_cost(one) <= net { one } else { one - 1 }
+}
+
+fn pump_bought(q: u64) -> u64 {
+    let curve = ceildiv(q, 1073000000000000, 30000000000 + q) - 1;
+    if curve < 793100000000000 { curve } else { 793100000000000 }
+}
+
+fn pump_spent(bought: u64) -> u64 {
+    pump_cost(muldiv(30000000000, bought, 1073000000000000 - bought) + 1)
+}
+
+// Same multiplication order and rounding as the kernel's loop.
+fn decay(acc: u64, factor: u64, count: u64) -> u64 {
+    if count == 0 { acc } else {
+        let next = if count % 2 == 1 { muldiv(acc, factor, 1000000000000000000) } else { acc };
+        decay(next, muldiv(factor, factor, 1000000000000000000), count / 2)
+    }
+}
+
+fn schedule_ok(mode: u64, cliff: u64, periods: u64, cut: u64, vol: u64, depth: u64) -> bool {
+    mode <= 2 && cliff >= 500000 && cliff <= 890000000 && periods <= 65535
+        && vol <= 16777215 && depth <= 16777215
+        && (mode != 1 || periods == 0 || (cut <= cliff && periods * cut <= cliff))
+        && (mode != 2 || cut <= 10000)
+}
+
+fn schedule_variable(vol: u64, depth: u64) -> u64 {
+    ceildiv(vol * vol, depth, 100000000000)
+}

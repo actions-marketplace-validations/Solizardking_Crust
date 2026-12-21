@@ -13,9 +13,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from crustcli.main import main
 from prover.engine import find_lean
+from compiler.sbpf_hello import compile_hello
+from compiler.sbpf_token import compile_token
+from compiler.sbpf_wide_expr import compile_wide_expr
 
 ROOT = Path(__file__).resolve().parent
 SOLANA = ROOT / "chains" / "examples" / "solana_transfer.crust"
+TOKEN_SRC = ROOT / "stdlib" / "token.crust"
+DOT_SRC = ROOT / "native" / "examples" / "dot5.crust"
+HELLO_SRC = ROOT / "native" / "examples" / "hello.crust"
 
 FALSE_SPEC = """spec false_claim {
   chain solana;
@@ -100,6 +106,68 @@ class CliProveVerifyTests(unittest.TestCase):
             receipt_path.write_text(json.dumps(receipt))
             code, _, _ = run_cli(["verify", str(receipt_path)])
             self.assertEqual(code, 2)
+
+
+class CliCuReportTests(unittest.TestCase):
+    def _write(self, directory, name, blob):
+        path = Path(directory) / name
+        path.write_bytes(blob)
+        return path
+
+    def test_cu_report_token_human(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            elf = self._write(tmp, "token.so", compile_token(TOKEN_SRC.read_text()))
+            code, out, err = run_cli(["cu-report", str(elf)])
+            self.assertEqual(code, 0, err)
+            self.assertIn("cu-report", out)
+            self.assertIn("880 B", out)
+            self.assertIn("95 instructions", out)
+            self.assertIn("95 (static)", out)
+
+    def test_cu_report_json_determinism_and_asm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            elf = self._write(tmp, "hello.so", compile_hello(HELLO_SRC.read_text()))
+            code1, out1, _ = run_cli(["cu-report", str(elf), "--json", "--asm"])
+            code2, out2, _ = run_cli(["cu-report", str(elf), "--json", "--asm"])
+            self.assertEqual(code1, 0)
+            self.assertEqual(out1, out2)
+            report = json.loads(out1)
+            self.assertEqual(report["schema"], "crust/cu-report/v1")
+            self.assertEqual(report["instruction_count"], 5)
+            self.assertEqual(len(report["asm"]), 5)
+            self.assertEqual(list(report), sorted(report))
+
+    def test_cu_report_compare_dot_spill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            left = self._write(tmp, "dot.so", compile_wide_expr(DOT_SRC.read_text()))
+            right = self._write(
+                tmp, "dot-spill.so",
+                compile_wide_expr(DOT_SRC.read_text(), spill_params=True))
+            code, out, err = run_cli(
+                ["cu-report", str(left), "--compare", str(right)])
+            self.assertEqual(code, 0, err)
+            self.assertIn("cu-report compare", out)
+            self.assertIn("+20", out)
+            code, out, _ = run_cli(
+                ["cu-report", str(left), "--compare", str(right), "--json"])
+            self.assertEqual(code, 0)
+            cmp = json.loads(out)
+            self.assertEqual(cmp["schema"], "crust/cu-report-compare/v1")
+            self.assertEqual(cmp["delta"]["spills"], 20)
+            self.assertEqual(cmp["delta"]["instruction_count"], 20)
+
+    def test_cu_report_missing_file_is_3(self):
+        code, _, err = run_cli(["cu-report", "/nonexistent/nope.so"])
+        self.assertEqual(code, 3)
+        self.assertIn("cannot read", err)
+
+    def test_cu_report_invalid_elf_is_2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.so"
+            bad.write_bytes(b"not-elf")
+            code, _, err = run_cli(["cu-report", str(bad)])
+            self.assertEqual(code, 2)
+            self.assertIn("ELF", err)
 
 
 if __name__ == "__main__":

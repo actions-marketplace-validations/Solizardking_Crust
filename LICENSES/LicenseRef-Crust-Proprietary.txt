@@ -1,0 +1,58 @@
+PROPRIETARY SOFTWARE LICENSE
+
+Copyright (c) 2026 Solana Clawd. All rights reserved.
+
+This repository and all of its contents — including source code, documentation,
+specifications, proofs, and associated files (collectively, the "Software") —
+are proprietary and confidential intellectual property of the copyright holder.
+
+NO LICENSE IS GRANTED. Except as expressly permitted by a separate written
+agreement signed by the copyright holder, no person or entity may:
+
+  - copy, reproduce, or distribute the Software, in whole or in part;
+  - modify, adapt, translate, or create derivative works from the Software;
+  - use the Software, or any part of it, for any commercial or non-commercial
+    purpose;
+  - sublicense, sell, lease, publish, or otherwise transfer the Software or
+    any rights in it to any third party;
+  - reverse engineer the Software except where such restriction is prohibited
+    by applicable law.
+
+Public visibility. This repository may be publicly viewable. Viewing it, and
+any copying or forking that GitHub's Terms of Service permit within the GitHub
+platform, is not a license to use, run for any other purpose, modify, host,
+distribute or commercialize the Software. Access given to collaborators
+authorized by the copyright holder is granted solely for work directed by the
+copyright holder and conveys no ownership interest, license, or other right in
+or to the Software. All right, title, and interest in and to the Software,
+including all intellectual property rights, remain exclusively with the
+copyright holder.
+
+Trademarks and brand. No license is granted to the names "Crust", "Crust
+Studio", "Crust Playground", "Crust Alpha", the Crust logomark, wordmark or
+lockup, or any similar name or mark. See BRAND.md.
+
+AI and data mining. The copyright holder reserves all rights in the Software,
+including the right to use it to train, fine-tune or evaluate machine-learning
+models, and to extract text or data from it. No person may do so without
+separate written permission.
+
+Contributions. Anything you submit to this repository, including issues,
+comments, patches and pull requests, is submitted on these terms. Unless a
+separate written agreement with the copyright holder says otherwise, you grant
+the copyright holder a perpetual, worldwide, irrevocable, royalty-free,
+transferable license to use, copy, modify, sublicense and distribute your
+submission, and you confirm that you wrote it or have the right to submit it
+and that it contains no third-party material you cannot license. Submitting
+does not give you any right in the Software.
+
+Third-party material. Components identified in NOTICE are licensed to the
+copyright holder by their own authors on their own terms, which continue to
+apply to them. Nothing in this license restricts rights those terms grant.
+
+Unauthorized copying, use, or distribution of the Software, via any medium, is
+strictly prohibited and may result in legal action.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.

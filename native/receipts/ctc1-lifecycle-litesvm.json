@@ -1,0 +1,85 @@
+{
+  "schema": "crust/ctc1-lifecycle-replay/v1",
+  "local_only": true,
+  "network_writes": false,
+  "runtime": "LiteSVM/Solders 0.29.0",
+  "elf_bytes": 3312,
+  "elf_sha256": "b47a59494be324c71f6ddfa15d54e76e1d00f21e576dd361f3122a61108673a3",
+  "token_accounts_injected": false,
+  "executable_refinement_proved": false,
+  "final": {
+    "supply": 65,
+    "cap": 100,
+    "mint_nonce": 1,
+    "balances": [
+      45,
+      20
+    ],
+    "nonces": [
+      1,
+      1
+    ]
+  },
+  "cases": [
+    {
+      "case": "initialize-mint",
+      "accepted": true
+    },
+    {
+      "case": "zero-cap-atomic-reject",
+      "accepted": false
+    },
+    {
+      "case": "initialize-first-cell",
+      "accepted": true
+    },
+    {
+      "case": "initialize-second-cell",
+      "accepted": true
+    },
+    {
+      "case": "reinitialize-mint-refused",
+      "accepted": false
+    },
+    {
+      "case": "reinitialize-cell-refused",
+      "accepted": false
+    },
+    {
+      "case": "mint",
+      "accepted": true
+    },
+    {
+      "case": "missing-mint-authority",
+      "accepted": false
+    },
+    {
+      "case": "over-cap",
+      "accepted": false
+    },
+    {
+      "case": "transfer",
+      "accepted": true
+    },
+    {
+      "case": "replayed-transfer",
+      "accepted": false
+    },
+    {
+      "case": "burn",
+      "accepted": true
+    },
+    {
+      "case": "live-mint-shape-required",
+      "accepted": false
+    },
+    {
+      "case": "second-mint-isolated",
+      "accepted": true
+    },
+    {
+      "case": "cross-mint-burn-refused",
+      "accepted": false
+    }
+  ]
+}

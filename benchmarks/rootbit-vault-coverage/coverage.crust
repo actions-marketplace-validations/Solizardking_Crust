@@ -1,0 +1,3 @@
+fn available(gross: u64, reserved: u64, owed: u64, pending: u64) -> u64 {
+    gross - reserved - owed - pending
+}

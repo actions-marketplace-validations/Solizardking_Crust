@@ -1,0 +1,21 @@
+// 0tx 24-byte pool and instruction ABI. Arithmetic failures map to 6002.
+// The backend manages account shape, discriminators, and atomic writes.
+fn init_error(kind: u64, x: u64, y: u64) -> u64 {
+    if kind != 0 { 2013 } else { if x == 0 || y == 0 { 6001 } else { 0 } }
+}
+fn init_kind(x: u64, y: u64) -> u64 { 13577703138238765809 }
+fn init_x(x: u64, y: u64) -> u64 { x }
+fn init_y(x: u64, y: u64) -> u64 { y }
+fn net_in(amount: u64) -> u64 { amount - muldiv(amount, 3, 1000) }
+fn quote(reserve_in: u64, reserve_out: u64, amount: u64) -> u64 {
+    let net = net_in(amount);
+    muldiv(net, reserve_out, reserve_in + net)
+}
+fn swap_pre_error(kind: u64, amount: u64) -> u64 {
+    if kind != 13577703138238765809 { 6002 } else { if amount == 0 { 6001 } else { 0 } }
+}
+fn swap_quote_error(q: u64, reserve_out: u64, minimum: u64) -> u64 {
+    if q == 0 || q >= reserve_out { 6002 } else { if q < minimum { 6000 } else { 0 } }
+}
+fn next_in(reserve_in: u64, amount: u64) -> u64 { reserve_in + amount }
+fn next_out(reserve_out: u64, q: u64) -> u64 { reserve_out - q }

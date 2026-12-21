@@ -21,7 +21,7 @@ from .ir import dumps, lower_module
 from .parser import parse_source
 from .typecheck import check_module
 
-CHAINS = ["solana", "bitcoin", "ethereum", "zcash"]
+CHAINS = ["solana", "bitcoin", "ethereum", "zcash", "cardano"]
 
 
 def _load(path: Path):

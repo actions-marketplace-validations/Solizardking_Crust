@@ -21,6 +21,13 @@ For code contributions, request the owner's separate written authorization and
 agree on the applicable contribution terms before preparing or submitting a patch.
 The existing LICENSE remains unchanged.
 
+Anything you submit is submitted on the terms in [LICENSE](LICENSE), including the
+contributions clause. Before a patch is considered, the owner needs a written
+agreement from you that says who owns the change. Do not submit code you did not
+write, code from your employer, or code copied from another project, and do not
+paste output from a tool that may reproduce third-party code without checking its
+license.
+
 Follow the [community conduct guide](CODE_OF_CONDUCT.md).
 
 ## For authorized collaborators

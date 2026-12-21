@@ -1,0 +1,28 @@
+name: Crust Alpha checks
+on:
+  pull_request:
+    paths:
+      - 'alpha/**'
+      - 'test_alpha.py'
+      - '.github/workflows/alpha-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Fit, resume and reject incorrect receipts
+        run: python -m unittest -v test_alpha

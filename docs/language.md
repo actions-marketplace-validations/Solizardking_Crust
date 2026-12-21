@@ -94,6 +94,37 @@ protection request) and functions as typed expression trees.
   and live-mode refusal. The generated policy runtime assumes
   well-typed dict inputs — `core.py`'s dataclass type checks have no
   dict-level counterpart.
+- **native sBPF v3** — fourteen experimental Solana targets, listed by
+  `crust build --list-targets`. `python3 -m compiler` still emits only
+  IR and Python. Native images are produced by `crust compile --target
+  sbpf-*` or the unified `crust build --target sbpf --kernel <name>`
+  entry point. These are checked kernels beside Rust, not a general
+  Anchor or Pinocchio replacement.
+
+### Native sBPF v3 targets
+
+There is native sBPF v3 code generation for fourteen named targets. Each
+target admits one source shape and refuses everything else. None of them
+is a general Solana compiler, and none of the emitted ELFs is a
+bytecode-level proof or a network deployment.
+
+| Kind | Targets | What the compiler does |
+| --- | --- | --- |
+| Fixed lowering | `sbpf-canary`, `sbpf-counter`, `sbpf-anton`, `sbpf-token`, `sbpf-token-supply`, `sbpf-lifecycle`, `sbpf-finance`, `sbpf-finance-full` | Accepts an audited profile (or a tightly constrained predicate) and emits the reviewed image. |
+| Source literal on a fixed ABI | `sbpf-hello`, `sbpf-pda-cpi`, `sbpf-payment`, `sbpf-ctc1-vault` | The program shape is fixed; a greeting or PDA seed is taken from the source literal. |
+| Bounded source-driven emitter | `sbpf-wide-expr`, `sbpf-draft-amm` | Lowers a bounded Crust subset from the typed AST. `wide-expr` is straight-line checked `u64` arithmetic. `draft-amm` compiles the named swap kernels into a fixed 0tx ABI adapter. |
+
+```
+python3 -m crustcli build --list-targets
+python3 -m crustcli build stdlib/token.crust --target sbpf --kernel token --out /tmp/token.so
+python3 -m crustcli compile stdlib/token.crust --target sbpf-token --out /tmp/token.so
+```
+
+The two compile forms emit the same bytes. Existing `--target sbpf-*`
+names stay valid. Replay, Lean model proofs, and LiteSVM receipts are
+separate evidence; a successful build is not a proof of the shipped
+bytes, SPL compatibility, or an on-chain deployment. See
+[docs/INDEX.md](INDEX.md) for the native evidence map.
 
 `compiler.interp` is the reference interpreter for the function layer;
 the Python backend must agree with it on every input, and
@@ -116,13 +147,14 @@ the Python backend must agree with it on every input, and
 - No aggregates: no records, tuples, lists, enums or generics in the
   function layer; no string operations beyond equality; no loops
   (recursion only); no closures; no shadowing.
-- No new backends for policy/function modules: no sBPF, EVM, Wasm or
-  native code generation, and no self-hosting claim. The Lean emission
-  path for policies remains the original P0 `crust.py`, not this
-  compiler. (Chain *specs* are a separate declaration kind with
-  their own Lean verification-package backend — see
-  `docs/crust-toolchain.md`; that backend emits models and
-  obligations, never program code.)
+- No general backends for policy/function modules: no EVM, Wasm,
+  general-purpose sBPF, or self-hosting claim. Native sBPF v3 exists
+  only for the fourteen named targets above, each with a fixed or
+  bounded source shape. The Lean emission path for policies remains
+  the original P0 `crust.py`, not this compiler. (Chain *specs* are a
+  separate declaration kind with their own Lean verification-package
+  backend — see `docs/crust-toolchain.md`; that backend emits models
+  and obligations, never program code.)
 - No correspondence proof between the compiler/interpreter and the
   Lean models — agreement is established by differential testing only.
 - `if` without `else` is accepted only in statement position when the

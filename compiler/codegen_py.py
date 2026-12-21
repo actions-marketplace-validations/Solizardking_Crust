@@ -52,6 +52,16 @@ def __crust_mod(a, b):
     return a % b
 
 
+def __crust_muldiv(a, b, d, ceil=False):
+    if d == 0:
+        raise CrustTrap("division by zero")
+    q, r = divmod(a * b, d)
+    q += bool(r) and ceil
+    if q > U64_MAX:
+        raise CrustTrap("u64 overflow/underflow")
+    return q
+
+
 def __crust_trap(msg):
     raise CrustTrap(msg)
 
@@ -206,6 +216,8 @@ class _Gen:
                 return f"__crust_trap({args})"
             if node.name == "assert":
                 return f"__crust_assert({args})"
+            if node.name in ("muldiv", "ceildiv"):
+                return f"__crust_muldiv({args}, ceil={node.name == 'ceildiv'})"
             return f"{node.name}({args})"
         if isinstance(node, A.If):
             return self._if(node)

@@ -1,7 +1,20 @@
 Crust
 Copyright (c) 2026 Solana Clawd. All rights reserved.
 
-This repository is publicly viewable and proprietary. It is not open source.
-See the LICENSE file for the governing terms. No license is granted to any
-person who obtains a copy of this repository except under a separate written
-agreement with the copyright holder.
+This repository is publicly viewable on GitHub and is not open source.
+Public visibility is not a general grant to use, modify, distribute or
+commercialize the current Crust software. See LICENSE and any separate
+written agreement applicable to your use. GitHub's Terms of Service
+govern the platform's viewing and forking permissions.
+
+Earlier material remains subject to licenses validly granted for it,
+and third-party material remains subject to its own applicable terms.
+This notice does not revoke prior permissions or claim ownership of
+third-party work. See BRAND.md for project-identity guidance.
+
+Third-party material in this repository
+- benchmarks/rootbit-vault-coverage/ROOTBIT-LICENSE.txt: MIT License,
+  Copyright (c) 2026 Rootbit contributors, covering the Rootbit references
+  described in benchmarks/rootbit-vault-coverage/LICENSE-NOTICE.md.
+  Rootbit's source and ELF are not redistributed here.
+

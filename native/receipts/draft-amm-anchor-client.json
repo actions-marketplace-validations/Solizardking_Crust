@@ -1,0 +1,48 @@
+{
+ "schema": "crust/draft-amm-anchor-client/v1",
+ "scope": "in-repo unchanged Anchor-client encoding against the Crust draft AMM ELF; solders LiteSVM; synthetic fixtures; no deploy",
+ "independent_harness": {
+  "name": "0sumTX Draft Compare",
+  "source": "https://github.com/0sumTX/rattle-draft-proof/blob/9351ff6fd4e89f109e9df6efd676ede376471938/migration/src/main.rs",
+  "litesvm": "0.13.1",
+  "client_rule": "derive tags from original Anchor names; never read the candidate IDL",
+  "rerun_in_this_module": false
+ },
+ "solders_version": "0.29.0",
+ "program_id_in_harness": "FCuEXpfr8X3b4RukatCvYejbzgVGbKxFzwvV3rkRfAXy",
+ "elf_bytes": 5216,
+ "elf_sha256": "84a104f9d3c280663248ad50f1b1323b0369049238468597965ee2dbaa5cde7a",
+ "idl": "fixtures/anchor/draft_amm.idl.json",
+ "client_rule": "tags derived from original Anchor names; candidate IDL unused",
+ "discriminators": {
+  "init": 7219264073434610652,
+  "swap_x_for_y": 17307000065081790255,
+  "swap_y_for_x": 1376161705249209404,
+  "pool_header": 13577703138238765809
+ },
+ "discriminator_u64_from_preimage": {
+  "global:init": 7219264073434610652,
+  "global:swap_x_for_y": 17307000065081790255,
+  "global:swap_y_for_x": 1376161705249209404,
+  "account:Pool": 13577703138238765809
+ },
+ "errors": {
+  "constraint_zero": 2013,
+  "slippage": 6000,
+  "zero_amount": 6001,
+  "no_liquidity": 6002
+ },
+ "controls_pass": 7,
+ "controls_total": 7,
+ "unknown_discriminator_refused": true,
+ "swaps_pass": 100,
+ "swaps_total": 100,
+ "swap_cu": {
+  "count": 100,
+  "mean": 78.0,
+  "min": 77,
+  "p95": 79,
+  "max": 79
+ },
+ "all_pass": true
+}

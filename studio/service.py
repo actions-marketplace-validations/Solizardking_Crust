@@ -122,6 +122,13 @@ def proof_artifact(source):
 
 
 def dispatch(path, body):
+    if path == "/api/payment":
+        exact_fields(body, ())
+        from native.payment_replay import demo
+        try:
+            return demo()
+        except (ImportError, OSError, RuntimeError) as exc:
+            raise ValueError("Payment replay unavailable. Check Node 24 and solders 0.29.0.") from exc
     if path == "/api/check":
         exact_fields(body, ("source",))
         return compile_source(body["source"])
@@ -139,4 +146,8 @@ def dispatch(path, body):
         exact_fields(body, ())
         # Fixed official endpoint and read-only getGenesisHash, no user URLs.
         return check_edgenet()
+    from studio.playground import dispatch_extended
+    extended = dispatch_extended(path, body)
+    if extended is not None:
+        return extended
     raise ValueError("Unknown operation.")

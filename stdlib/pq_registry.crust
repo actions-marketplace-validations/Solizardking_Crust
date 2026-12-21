@@ -1,0 +1,27 @@
+// Crust PQ registry verifier: the verdict for an intent bound to the CLAWD PQ
+// Key Registry. Same check order as the Rust clawd-pq-verifier, so both name
+// the same first failure. The adapter computes each input from authenticated
+// data; these predicates never read a receipt flag from a signed envelope.
+//
+// "Unsupported" means this host cannot check a scheme the policy requires.
+// It is never "ok": a missing verifier fails closed.
+fn registry_intent_verdict(binding_ok: bool, current_slot: u64, expires_slot: u64, nonce: u64, next_nonce: u64, policy_ok: bool, keys_registered: bool, sigs_supported: bool, sigs_valid: bool) -> str {
+    if !binding_ok { "BindingMismatch" } else {
+    if current_slot > expires_slot { "Expired" } else {
+    if nonce != next_nonce { "NonceMismatch" } else {
+    if next_nonce == U64_MAX { "NonceExhausted" } else {
+    if !policy_ok { "PolicyMismatch" } else {
+    if !keys_registered { "UnregisteredKey" } else {
+    if !sigs_supported { "Unsupported" } else {
+    if sigs_valid { "ok" } else { "Signature" } } } } } } } }
+}
+
+// The nonce moves exactly once, and only on "ok". Checked add: it cannot wrap.
+fn nonce_after(verdict: str, next_nonce: u64) -> u64 {
+    if verdict == "ok" { next_nonce + 1 } else { next_nonce }
+}
+
+// A verdict is evidence for review, not authority to move funds or sign.
+fn permits_live_authorization(verdict: str) -> bool {
+    false
+}

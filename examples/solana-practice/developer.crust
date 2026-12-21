@@ -1,0 +1,30 @@
+// Offline policy exercises. These are not deployed programs or account validators.
+fn token_mint_allowed(supply: u64, cap: u64, amount: u64) -> bool {
+    amount > 0 && supply <= cap && amount <= cap - supply
+}
+
+fn nft_issue_allowed(current_supply: u64, amount: u64, decimals: u64, issuer_ok: bool) -> bool {
+    issuer_ok && current_supply == 0 && amount == 1 && decimals == 0
+}
+
+fn agent_action_allowed(units: u64, budget: u64, slot: u64, expires: u64,
+                        active: bool, authority_ok: bool) -> bool {
+    active && authority_ok && slot <= expires && units > 0 && units <= budget
+}
+
+fn perps_open_allowed(collateral: u64, notional: u64, required_bps: u64,
+                      oracle_fresh: bool) -> bool {
+    oracle_fresh && notional > 0 && 0 < required_bps <= 10000 &&
+        collateral >= ceildiv(notional, required_bps, 10000)
+}
+
+// Evidence is supplied by the lab, never a real signing or custody decision.
+fn bunker_evidence_complete(ml65: bool, fn512: bool, slh128: bool) -> bool {
+    ml65 && fn512 && slh128
+}
+
+fn sdk_fixture_allowed(genesis: str, size: u64, mode: str) -> bool {
+    (mode == "offline" || mode == "fixture") && 0 < size <= 8192 &&
+        (genesis == "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk" ||
+         genesis == "BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP")
+}

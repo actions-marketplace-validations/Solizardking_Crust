@@ -1,0 +1,5 @@
+program prorata
+input amount:u64 shares:u64 supply:u64
+account out mut owned value:u64
+out.value = muldiv(amount, shares, supply)
+accept

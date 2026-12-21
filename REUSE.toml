@@ -1,0 +1,10 @@
+version = 1
+
+# Machine-readable copyright and license for every file (REUSE specification).
+# The files themselves are not edited, so source and receipt hashes are unchanged.
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Solana Clawd"
+SPDX-License-Identifier = "LicenseRef-Crust-Proprietary"

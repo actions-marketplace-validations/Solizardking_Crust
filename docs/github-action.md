@@ -22,7 +22,23 @@ action to a reviewed full commit SHA once distribution is approved.
 Check mode parses and type-checks a Crust file. Compile emits a Lean model,
 proof obligations and compact source into the path in the package-dir
 output. Neither claims a proof was checked. Gate verifies the bundled
-model-only corpus locally. None verifies native or deployed bytecode.
+model-only corpus locally. None of those modes verifies native or deployed
+bytecode.
+
+`verify-artifact` is opt-in. It checks a workspace-relative sBPF `.so` or
+ELF against an ABI profile and writes a receipt. See
+[verify-artifact.md](verify-artifact.md). The fidelity output is
+`artifact-proved-model`, `artifact-replay-only`, or `artifact-unknown`.
+Those labels are not an on-chain verification claim.
+
+```yaml
+- uses: ./
+  with:
+    mode: verify-artifact
+    artifact: dist/program.so
+    abi: abi.json
+```
+
 Use an ordinary pull_request job with minimal permissions and no secrets.
 
 ## Marketplace release

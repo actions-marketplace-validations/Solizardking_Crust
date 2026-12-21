@@ -1,0 +1,90 @@
+{
+  "schema": "crust/native-finance-subset/v1",
+  "scope": "four-op native Crust vs full 14-op Rootbit; not a leaderboard result",
+  "harness": "unmodified decisions --full rootbit; LiteSVM 0.18.1",
+  "rootbit_commit": "e582f7d8cfd868076718add547b241a0d04b6fce",
+  "case_count": 40000,
+  "elf_bytes": 1304,
+  "elf_sha256": "d78c836c6b566bded5ac3521dc5befd96ddd6e0437431a0172c79bcdda537af3",
+  "filtered_corpus_sha256": "be43f6f8278dddbadf4863d38cb026a83a4b000a397e68aa1bcf24d6efd85c0b",
+  "native_csv_sha256": "310f49c6207dc23497623884230be7f5e553e30ff2115e696949fc1120836a13",
+  "baseline_full_csv_sha256": "a3f6d6fb04983ab88253ec1c2a7359cb64a1fc14ae21d6c890c40980aa96f832",
+  "workloads": {
+    "Vesting": {
+      "opcode": 9,
+      "count": 10000,
+      "rootbit": {
+        "mean": 68.0066,
+        "min": 50,
+        "p95": 77,
+        "max": 77
+      },
+      "crust": {
+        "mean": 47.5744,
+        "min": 36,
+        "p95": 52,
+        "max": 52
+      },
+      "wins": 10000,
+      "ties": 0,
+      "losses": 0
+    },
+    "Vault Coverage": {
+      "opcode": 10,
+      "count": 10000,
+      "rootbit": {
+        "mean": 53,
+        "min": 53,
+        "p95": 53,
+        "max": 53
+      },
+      "crust": {
+        "mean": 50,
+        "min": 50,
+        "p95": 50,
+        "max": 50
+      },
+      "wins": 10000,
+      "ties": 0,
+      "losses": 0
+    },
+    "Rent Transition": {
+      "opcode": 11,
+      "count": 10000,
+      "rootbit": {
+        "mean": 73.7206,
+        "min": 72,
+        "p95": 74,
+        "max": 76
+      },
+      "crust": {
+        "mean": 55.6266,
+        "min": 54,
+        "p95": 60,
+        "max": 61
+      },
+      "wins": 10000,
+      "ties": 0,
+      "losses": 0
+    },
+    "Block Fit": {
+      "opcode": 14,
+      "count": 10000,
+      "rootbit": {
+        "mean": 71.8511,
+        "min": 70,
+        "p95": 74,
+        "max": 74
+      },
+      "crust": {
+        "mean": 49.4029,
+        "min": 48,
+        "p95": 51,
+        "max": 51
+      },
+      "wins": 10000,
+      "ties": 0,
+      "losses": 0
+    }
+  }
+}

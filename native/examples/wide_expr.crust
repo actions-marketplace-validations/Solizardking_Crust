@@ -1,0 +1,5 @@
+// A source-driven stand-alone native expression; not a payment program.
+fn pro_rata(amount: u64, units: u64, total: u64) -> u64 {
+    let share = muldiv(amount, units, total);
+    share
+}

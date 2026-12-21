@@ -1,0 +1,39 @@
+fn available(gross: u64, reserved: u64, owed: u64, pending: u64) -> u64 {
+    gross - reserved - owed - pending
+}
+
+fn block_fit(block: u64, allocated: u64, hottest: u64, units: u64, space: u64) -> bool {
+    block + units <= 50000000 && allocated + space <= 50000000 && hottest + units <= 20000000
+}
+
+fn vested(cliff: u64, freq: u64, initial: u64, per: u64, periods: u64, now: u64) -> u64 {
+    if now < cliff { 0 } else {
+        if freq == 0 { initial + periods * per } else {
+            let elapsed = (now - cliff) / freq;
+            if elapsed < periods { initial + elapsed * per } else { initial + periods * per }
+        }
+    }
+}
+
+fn rent_minimum(size: u64, rate: u64, threshold: u64) -> u64 {
+    (128 + size) * rate * threshold
+}
+
+fn rent_allowed(old_balance: u64, old_size: u64, new_balance: u64, new_size: u64, old_min: u64, new_min: u64) -> bool {
+    new_balance == 0 || new_balance >= new_min || (old_size == new_size && new_balance <= old_balance && old_balance < old_min)
+}
+
+fn compute_budget(mode: u64, units: u64, price: u64) -> u64 {
+    if mode == 1 { price } else {
+        if price > 13176245766935 { U64_MAX } else {
+            let product = price * units;
+            if product > U64_MAX - 999999 { 0 } else { (product + 999999) / 1000000 }
+        }
+    }
+}
+
+fn priority_score(tip: u64, bonus: u64, cost: u64) -> u64 {
+    let reward = if tip > U64_MAX - bonus { tip - (U64_MAX - bonus) - 1 } else { tip + bonus };
+    let capped = if reward > 1099511627775 { 1099511627775 } else { reward };
+    capped * 1000000 / (cost + 1)
+}

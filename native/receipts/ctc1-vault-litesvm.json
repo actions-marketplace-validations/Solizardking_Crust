@@ -1,0 +1,144 @@
+{
+  "schema": "crust/ctc1-payout-vault/v1",
+  "local_only": true,
+  "runtime": "LiteSVM/Solders 0.29.0",
+  "vault_elf_bytes": 2216,
+  "vault_elf_sha256": "6630b07e17daf0830ea26e16c0e8e571a7e1878411d945756af28b14802e80a4",
+  "token_elf_sha256": "3dcd429c04de41885be6747ee3b79aa0c55a5a2dd14e0aae2d3753dea1f20793",
+  "canonical_bump": 252,
+  "cases": [
+    {
+      "case": "success",
+      "accepted": true,
+      "cpi_invoked": true,
+      "cpi_succeeded": true,
+      "before": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "payouts": 1,
+        "vault": 70,
+        "recipient": 80,
+        "nonce": 1
+      },
+      "cu": 7285
+    },
+    {
+      "case": "cpi_overdraft",
+      "accepted": false,
+      "cpi_invoked": true,
+      "cpi_succeeded": false,
+      "before": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "cu": 7272
+    },
+    {
+      "case": "post_cpi_rollback",
+      "accepted": false,
+      "cpi_invoked": true,
+      "cpi_succeeded": true,
+      "before": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "cu": 7285
+    },
+    {
+      "case": "missing_controller_signature",
+      "accepted": false,
+      "cpi_invoked": false,
+      "cpi_succeeded": false,
+      "before": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "cu": 11
+    },
+    {
+      "case": "wrong_controller",
+      "accepted": false,
+      "cpi_invoked": false,
+      "cpi_succeeded": false,
+      "before": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "cu": 58
+    },
+    {
+      "case": "wrong_pda",
+      "accepted": false,
+      "cpi_invoked": false,
+      "cpi_succeeded": false,
+      "before": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "cu": 6158
+    },
+    {
+      "case": "wrong_counter_owner",
+      "accepted": false,
+      "cpi_invoked": false,
+      "cpi_succeeded": false,
+      "before": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "payouts": 0,
+        "vault": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "cu": 116
+    }
+  ]
+}

@@ -55,6 +55,39 @@ the same expected intent twice is allowed. Key enrollment authenticity and the
 selection of the expected intent are responsibilities of the fixture caller.
 A signed digest provides integrity, not confidentiality.
 
+## CLAWD PQ Key Registry intents
+
+`pq_registry.py` is a second, independent implementation of the
+clawd-pq-verifier v0.2 intent format: an intent bound to a record of the CLAWD
+PQ Key Registry, whose program on Solana mainnet stores PQ key commitments.
+The registry stores commitments only. Nothing here makes it verify signatures.
+
+- The verdict is the Crust function `registry_intent_verdict` in
+  `stdlib/pq_registry.crust`. Its checks run in a fixed order: binding,
+  expiry, nonce, nonce exhaustion, signer policy, key inclusion, provider
+  support, signature. `nonce_after` advances the nonce only on "ok".
+  `permits_live_authorization` is always false.
+- Python does the byte work: the registry's Merkle leaf, node and commitment
+  hashes, canonical proof parsing, a strict 120-byte record decoder, and the
+  per-scheme signing bytes.
+- ML-DSA-44 is verified with the pinned provider. FN-DSA-512 and both
+  SLH-DSA-128s variants have no provider here, so a policy that needs one
+  returns "Unsupported", never "ok".
+- `test_pq_registry_verifier` replays the Rust crate's 11 shared vectors and
+  the registry's own 4 account vectors. Both files are pinned by SHA-256 in
+  `fixtures/`. Every ML-DSA-44 case and every pre-signature rejection matches
+  Rust exactly. The other schemes' accepted cases return "Unsupported". No
+  case Rust rejects is accepted. The policy matrix checks all 256
+  combinations of the eight failure conditions in both the interpreter and
+  the generated Python.
+
+```sh
+python -m unittest -v test_pq_registry_verifier
+```
+
+This is off-chain and synthetic. It does no RPC, PDA derivation or account
+authentication, keeps no nonce store, and signs nothing.
+
 ## Migration inventory (design only)
 
 | Chain profile | Separate dependencies to review | Current PQ capability |

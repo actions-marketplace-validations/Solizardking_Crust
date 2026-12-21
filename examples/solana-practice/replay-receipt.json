@@ -1,0 +1,288 @@
+{
+  "broadcast": false,
+  "bunker": {
+    "root_checked": false,
+    "scope": "public fixture key shape and modeled 3-of-3 flags",
+    "signature_suite_checked": false
+  },
+  "bunker_revision": "323067a54389c5009a6b0805c9bc0228d0184648",
+  "ctc1_lifecycle": {
+    "cases": [
+      {
+        "accepted": true,
+        "case": "initialize-mint"
+      },
+      {
+        "accepted": false,
+        "case": "zero-cap-atomic-reject"
+      },
+      {
+        "accepted": true,
+        "case": "initialize-first-cell"
+      },
+      {
+        "accepted": true,
+        "case": "initialize-second-cell"
+      },
+      {
+        "accepted": false,
+        "case": "reinitialize-mint-refused"
+      },
+      {
+        "accepted": false,
+        "case": "reinitialize-cell-refused"
+      },
+      {
+        "accepted": true,
+        "case": "mint"
+      },
+      {
+        "accepted": false,
+        "case": "missing-mint-authority"
+      },
+      {
+        "accepted": false,
+        "case": "over-cap"
+      },
+      {
+        "accepted": true,
+        "case": "transfer"
+      },
+      {
+        "accepted": false,
+        "case": "replayed-transfer"
+      },
+      {
+        "accepted": true,
+        "case": "burn"
+      },
+      {
+        "accepted": false,
+        "case": "live-mint-shape-required"
+      },
+      {
+        "accepted": true,
+        "case": "second-mint-isolated"
+      },
+      {
+        "accepted": false,
+        "case": "cross-mint-burn-refused"
+      }
+    ],
+    "elf_bytes": 3312,
+    "elf_sha256": "b47a59494be324c71f6ddfa15d54e76e1d00f21e576dd361f3122a61108673a3",
+    "executable_refinement_proved": false,
+    "final": {
+      "balances": [
+        45,
+        20
+      ],
+      "cap": 100,
+      "mint_nonce": 1,
+      "nonces": [
+        1,
+        1
+      ],
+      "supply": 65
+    },
+    "local_only": true,
+    "network_writes": false,
+    "runtime": "LiteSVM/Solders 0.29.0",
+    "schema": "crust/ctc1-lifecycle-replay/v1",
+    "token_accounts_injected": false
+  },
+  "custody": false,
+  "deployment": false,
+  "detached_artifact_attestation": {
+    "algorithm": "ML-DSA-44",
+    "artifact_sha256": "b47a59494be324c71f6ddfa15d54e76e1d00f21e576dd361f3122a61108673a3",
+    "changed_artifact_rejected": true,
+    "ephemeral_fixture_key": true,
+    "valid_signature_verified": true,
+    "wrong_scope_rejected": true
+  },
+  "fixture_sha256": "c32f778cb00ef3722a1cb2c8e9efb0dca3a6b2f0e4c5bfd736f7165fb61f6dce",
+  "generated_python_sha256": "c5d1a5e0cc5498ce31e8d04aaf5d70cceaa8eda59e939956e774977b3a54be04",
+  "kernel_proof_run": false,
+  "live_pq": false,
+  "local_only": true,
+  "policy_cases": [
+    {
+      "accepted": true,
+      "case": "cap boundary",
+      "lane": "token"
+    },
+    {
+      "accepted": false,
+      "case": "over cap",
+      "lane": "token"
+    },
+    {
+      "accepted": false,
+      "case": "corrupt supply",
+      "lane": "token"
+    },
+    {
+      "accepted": true,
+      "case": "issue one",
+      "lane": "nft"
+    },
+    {
+      "accepted": false,
+      "case": "already issued",
+      "lane": "nft"
+    },
+    {
+      "accepted": false,
+      "case": "wrong issuer",
+      "lane": "nft"
+    },
+    {
+      "accepted": false,
+      "case": "nonzero decimals",
+      "lane": "nft"
+    },
+    {
+      "accepted": true,
+      "case": "within budget",
+      "lane": "agent"
+    },
+    {
+      "accepted": false,
+      "case": "over budget",
+      "lane": "agent"
+    },
+    {
+      "accepted": false,
+      "case": "expired",
+      "lane": "agent"
+    },
+    {
+      "accepted": false,
+      "case": "inactive",
+      "lane": "agent"
+    },
+    {
+      "accepted": false,
+      "case": "wrong authority",
+      "lane": "agent"
+    },
+    {
+      "accepted": true,
+      "case": "rounded-up margin",
+      "lane": "perps"
+    },
+    {
+      "accepted": false,
+      "case": "insufficient margin",
+      "lane": "perps"
+    },
+    {
+      "accepted": false,
+      "case": "stale oracle",
+      "lane": "perps"
+    },
+    {
+      "accepted": true,
+      "case": "wide math boundary",
+      "lane": "perps"
+    },
+    {
+      "accepted": false,
+      "case": "invalid rate",
+      "lane": "perps"
+    },
+    {
+      "accepted": true,
+      "case": "Bunkr size fixture",
+      "lane": "sdk"
+    },
+    {
+      "accepted": true,
+      "case": "exact size limit",
+      "lane": "sdk"
+    },
+    {
+      "accepted": false,
+      "case": "oversize",
+      "lane": "sdk"
+    },
+    {
+      "accepted": false,
+      "case": "unknown genesis",
+      "lane": "sdk"
+    },
+    {
+      "accepted": false,
+      "case": "not live TX",
+      "lane": "sdk"
+    },
+    {
+      "accepted": true,
+      "case": "Clawd fixture",
+      "lane": "sdk"
+    },
+    {
+      "accepted": false,
+      "case": "zero size",
+      "lane": "sdk"
+    },
+    {
+      "accepted": false,
+      "case": "0",
+      "lane": "bunker_model"
+    },
+    {
+      "accepted": false,
+      "case": "1",
+      "lane": "bunker_model"
+    },
+    {
+      "accepted": false,
+      "case": "2",
+      "lane": "bunker_model"
+    },
+    {
+      "accepted": false,
+      "case": "3",
+      "lane": "bunker_model"
+    },
+    {
+      "accepted": false,
+      "case": "4",
+      "lane": "bunker_model"
+    },
+    {
+      "accepted": false,
+      "case": "5",
+      "lane": "bunker_model"
+    },
+    {
+      "accepted": false,
+      "case": "6",
+      "lane": "bunker_model"
+    },
+    {
+      "accepted": true,
+      "case": "7",
+      "lane": "bunker_model"
+    }
+  ],
+  "schema": "crust/solana-developer-practice/v1",
+  "sdk_pda_vectors": [
+    {
+      "address": "AT48RJadho32TXPKKanNAcUcDtgzqSokeikva1WgQLqp",
+      "bump": 253,
+      "fixture_program_id": "11111111111111111111111111111111"
+    },
+    {
+      "address": "p9yEXkvu9VpzF9uP8r8Tgn4j6qyviwPuYgWVDRNDxoh",
+      "bump": 253,
+      "fixture_program_id": "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8"
+    }
+  ],
+  "sdk_policy_source_sha256": "5fccdb6289894d6c06b645842a101d715409c8aa1399b924b7c012806ac7aae6",
+  "sdk_revision": "c37e930fdb9b201272bdf33d44bcc6b19818c0f1",
+  "source_sha256": "8c6221cd1c997b1871a15f03dc3afaae16ef96eecc6af35479e275a2ddd5a0aa",
+  "validator_replacement": false
+}

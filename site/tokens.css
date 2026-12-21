@@ -1,0 +1,11 @@
+/* Crust design tokens. Structure from the edgenet.solana.com system; accents are
+   Solana purple #9945FF and Solana green #14F195. See DESIGN.md. */
+:root{color-scheme:dark;
+--ink:#000000;--bg:#000000;--panel:#09090b;--raised:#18181b;
+--line:#27272a;--line-strong:#3f3f46;--soft:#1f1f23;--line-soft:#1f1f23;
+--text:#fafafa;--fg:#fafafa;--muted:#a1a1aa;--dim:#a1a1aa;--faint:#71717a;
+--purple:#9945FF;--primary:#9945FF;--primary-deep:#6a2dbd;--lav:#c4a1ff;--link:#c4a1ff;
+--green:#14F195;--ok:#14F195;--gold:#fbbf24;--warn:#fbbf24;--coral:#f87171;--bad:#f87171;
+--code-bg:#000000;--code-text:#d4d4d8;--pre-text:#d4d4d8;
+--font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}

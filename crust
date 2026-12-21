@@ -5,9 +5,20 @@ Runs the crustcli package from this repository checkout:
 
     ./crust check   <file.crust>
     ./crust compile <spec.crust> --chain solana --out-dir <dir>
+    ./crust build   --list-targets
+    ./crust build   <file.crust> --target sbpf --kernel token --out token.so
     ./crust prove   <spec.crust> [--out <receipt.json>]
     ./crust verify  <receipt.json>
+    ./crust verify-artifact <program.so> --abi <profile>
+    ./crust idl-import <idl.json> --out-dir <dir>
     ./crust gate
+    ./crust cu-report <elf> [--compare <other_elf>] [--json] [--asm]
+    ./crust rootbit-compile <file.root|ir.json> --out-dir <dir>
+    ./crust rootbit-audit <elf> [--source <file.root>]
+    ./crust rootbit-compare --before <a.so> --after <b.so> --profile add-liquidity
+    ./crust rootbit-peep <elf> [--out <opt.so>] [--verify]
+    ./crust rootbit-pack <elf> --out <elf.gz>
+    ./crust ctc1-preview --out-dir <dir> [--agave] [--lean]
 """
 import sys
 from pathlib import Path

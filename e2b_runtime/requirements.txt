@@ -1,0 +1,4 @@
+e2b==2.67.1
+e2b-desktop>=2.0.0
+solders==0.29.0
+cryptography>=44.0.0

@@ -1,0 +1,38 @@
+{
+ "schema": "crust/draft-amm-replay/v1",
+ "scope": "local LiteSVM replay of the 0tx fixture spec; synthetic data, no deploy",
+ "lowering": "source-driven kernels; fixed Solana ABI adapter",
+ "solders_version": "0.29.0",
+ "program_id_in_harness": "FCuEXpfr8X3b4RukatCvYejbzgVGbKxFzwvV3rkRfAXy",
+ "elf_bytes": 5216,
+ "elf_sha256": "84a104f9d3c280663248ad50f1b1323b0369049238468597965ee2dbaa5cde7a",
+ "abi": {
+  "account": "24B [kind,x,y] LE u64",
+  "instruction": "24B [tag,arg1,arg2] LE u64"
+ },
+ "discriminators": {
+  "init": 7219264073434610652,
+  "swap_x_for_y": 17307000065081790255,
+  "swap_y_for_x": 1376161705249209404,
+  "pool_header": 13577703138238765809
+ },
+ "errors": {
+  "already_init": 2013,
+  "slippage": 6000,
+  "zero_input": 6001,
+  "no_liquidity": 6002
+ },
+ "prng": "xorshift64 shifts 13/7/17, seed=42, one draw per swap",
+ "controls_pass": 7,
+ "controls_total": 7,
+ "swaps_pass": 100,
+ "swaps_total": 100,
+ "swap_cu": {
+  "count": 100,
+  "mean": 78.0,
+  "min": 77,
+  "p95": 79,
+  "max": 79
+ },
+ "all_pass": true
+}

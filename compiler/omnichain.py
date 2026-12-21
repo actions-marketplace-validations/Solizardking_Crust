@@ -1,4 +1,8 @@
-"""Compile one portable model into distinct Solana and Ethereum packages."""
+"""Compile one portable model into a package per Crustacean chain.
+
+Crustacean is Crust's cross-chain message layer: one `chain omni;` spec is
+specialized to Solana, Bitcoin, Ethereum, Zcash and Cardano, each with its own
+Lean execution model and identical obligation statements."""
 import hashlib
 from pathlib import Path
 
@@ -8,7 +12,7 @@ from .errors import CompileError
 from .lexer import tokenize
 from .spec import check_spec, parse_spec_source
 
-TARGETS = ("solana", "ethereum")
+TARGETS = ("solana", "bitcoin", "ethereum", "zcash", "cardano")
 
 
 def compile_omni(source, out):

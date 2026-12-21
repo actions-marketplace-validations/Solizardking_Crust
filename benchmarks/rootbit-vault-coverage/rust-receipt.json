@@ -1,0 +1,289 @@
+{
+  "schema": "crust/rootbit-rust-replay/v1",
+  "harness": "unmodified rootbit-suite decisions --full rootbit",
+  "litesvm": "0.18.1",
+  "rootbit_commit": "e582f7d8cfd868076718add547b241a0d04b6fce",
+  "lean_rattle_oracle_commit": "d9db05979dbe443e50ad96aaa45c0f5a1b36365a",
+  "corpus_sha256": "9efd6a62061d39bcda875181901b6516611bc8c7f90e9a1c9c04f7196245d0db",
+  "rootbit_elf_sha256": "f30f6284959c2b461a8ddfed26ab3fc23017a3353d6d3ceda5aad2ae65c7f0fc",
+  "hybrid_elf_sha256": "540d66eda06822e992c1f8c93263c07e518a0424505b34492e5034003f7fdf21",
+  "elf_bytes": [
+    10248,
+    10248
+  ],
+  "rootbit_csv_sha256": "a3f6d6fb04983ab88253ec1c2a7359cb64a1fc14ae21d6c890c40980aa96f832",
+  "hybrid_csv_sha256": "253a4800f799646b764ded0f1340a0eb4cbb3898641e06c4b730dbbca4364567",
+  "aggregate": {
+    "pairs": 140000,
+    "rootbit": {
+      "min": 50,
+      "mean": 237.24460714285715,
+      "p95": 488,
+      "max": 2367
+    },
+    "hybrid": {
+      "min": 50,
+      "mean": 237.03032142857143,
+      "p95": 488,
+      "max": 2367
+    },
+    "outcomes": {
+      "tie": 130000,
+      "hybrid_win": 10000
+    }
+  },
+  "per_operation": {
+    "1": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 103,
+        "mean": 112.2676,
+        "p95": 120,
+        "max": 122
+      },
+      "hybrid": {
+        "min": 103,
+        "mean": 112.2676,
+        "p95": 120,
+        "max": 122
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "2": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 153,
+        "mean": 233.6341,
+        "p95": 262,
+        "max": 271
+      },
+      "hybrid": {
+        "min": 153,
+        "mean": 233.6341,
+        "p95": 262,
+        "max": 271
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "3": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 381,
+        "mean": 416.4177,
+        "p95": 436,
+        "max": 449
+      },
+      "hybrid": {
+        "min": 381,
+        "mean": 416.4177,
+        "p95": 436,
+        "max": 449
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "4": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 384,
+        "mean": 418.7695,
+        "p95": 439,
+        "max": 455
+      },
+      "hybrid": {
+        "min": 384,
+        "mean": 418.7695,
+        "p95": 439,
+        "max": 455
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "5": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 323,
+        "mean": 471.7976,
+        "p95": 500,
+        "max": 515
+      },
+      "hybrid": {
+        "min": 323,
+        "mean": 471.7976,
+        "p95": 500,
+        "max": 515
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "6": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 172,
+        "mean": 251.8807,
+        "p95": 266,
+        "max": 278
+      },
+      "hybrid": {
+        "min": 172,
+        "mean": 251.8807,
+        "p95": 266,
+        "max": 278
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "7": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 456,
+        "mean": 465.6921,
+        "p95": 473,
+        "max": 478
+      },
+      "hybrid": {
+        "min": 456,
+        "mean": 465.6921,
+        "p95": 473,
+        "max": 478
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "8": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 136,
+        "mean": 468.6756,
+        "p95": 1479,
+        "max": 2367
+      },
+      "hybrid": {
+        "min": 136,
+        "mean": 468.6756,
+        "p95": 1479,
+        "max": 2367
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "9": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 50,
+        "mean": 68.0066,
+        "p95": 77,
+        "max": 77
+      },
+      "hybrid": {
+        "min": 50,
+        "mean": 68.0066,
+        "p95": 77,
+        "max": 77
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "10": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 53,
+        "mean": 53,
+        "p95": 53,
+        "max": 53
+      },
+      "hybrid": {
+        "min": 50,
+        "mean": 50,
+        "p95": 50,
+        "max": 50
+      },
+      "outcomes": {
+        "hybrid_win": 10000
+      }
+    },
+    "11": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 72,
+        "mean": 73.7206,
+        "p95": 74,
+        "max": 76
+      },
+      "hybrid": {
+        "min": 72,
+        "mean": 73.7206,
+        "p95": 74,
+        "max": 76
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "12": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 86,
+        "mean": 95.2113,
+        "p95": 109,
+        "max": 111
+      },
+      "hybrid": {
+        "min": 86,
+        "mean": 95.2113,
+        "p95": 109,
+        "max": 111
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "13": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 119,
+        "mean": 120.5,
+        "p95": 122,
+        "max": 122
+      },
+      "hybrid": {
+        "min": 119,
+        "mean": 120.5,
+        "p95": 122,
+        "max": 122
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    },
+    "14": {
+      "pairs": 10000,
+      "rootbit": {
+        "min": 70,
+        "mean": 71.8511,
+        "p95": 74,
+        "max": 74
+      },
+      "hybrid": {
+        "min": 70,
+        "mean": 71.8511,
+        "p95": 74,
+        "max": 74
+      },
+      "outcomes": {
+        "tie": 10000
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "crust/native-finance-full-sweep/v1",
+  "scope": "same seeded inputs on Crust's ELF and Rootbit's pinned ELF in one LiteSVM; outputs, accept/reject and CU compared case by case",
+  "elf_bytes": 10184,
+  "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+  "rootbit_elf_bytes": 10248,
+  "rootbit_elf_sha256": "f30f6284959c2b461a8ddfed26ab3fc23017a3353d6d3ceda5aad2ae65c7f0fc",
+  "seeds": [
+    {
+      "seed": 20261220,
+      "case_count": 56000,
+      "mismatches": 0,
+      "disagreements": 0,
+      "results_sha256": "d6d06115cfa8f634be649b7746caecf5ae0407282e8262641204e14ef14a2d20",
+      "accepted": 30882,
+      "wins": 30882,
+      "ties": 0,
+      "losses": 0,
+      "rejected": 23998,
+      "reject_wins": 23998,
+      "reject_ties": 0,
+      "reject_losses": 0
+    },
+    {
+      "seed": 1,
+      "case_count": 56000,
+      "mismatches": 0,
+      "disagreements": 0,
+      "results_sha256": "cd8b918d80bd904d5af3f65703d1da8d296cee2b6009e3f6f291f14821d76e05",
+      "accepted": 31173,
+      "wins": 31173,
+      "ties": 0,
+      "losses": 0,
+      "rejected": 23707,
+      "reject_wins": 23707,
+      "reject_ties": 0,
+      "reject_losses": 0
+    },
+    {
+      "seed": 777,
+      "case_count": 56000,
+      "mismatches": 0,
+      "disagreements": 0,
+      "results_sha256": "28181c714d827d6c0b6b21961ace6d79feb17f502e5f132bbb79b39bb0c61d7c",
+      "accepted": 30961,
+      "wins": 30961,
+      "ties": 0,
+      "losses": 0,
+      "rejected": 23919,
+      "reject_wins": 23919,
+      "reject_ties": 0,
+      "reject_losses": 0
+    },
+    {
+      "seed": 424242,
+      "case_count": 56000,
+      "mismatches": 0,
+      "disagreements": 0,
+      "results_sha256": "73148029fb94f0bb72613ca4a2446baa87070525f80c93979b430282af879a58",
+      "accepted": 30880,
+      "wins": 30880,
+      "ties": 0,
+      "losses": 0,
+      "rejected": 24000,
+      "reject_wins": 24000,
+      "reject_ties": 0,
+      "reject_losses": 0
+    },
+    {
+      "seed": 99991,
+      "case_count": 56000,
+      "mismatches": 0,
+      "disagreements": 0,
+      "results_sha256": "da1815a84f35906c885d65a0782d9e234281a19a57a460c780c057e24bec8840",
+      "accepted": 30795,
+      "wins": 30795,
+      "ties": 0,
+      "losses": 0,
+      "rejected": 24085,
+      "reject_wins": 24085,
+      "reject_ties": 0,
+      "reject_losses": 0
+    }
+  ],
+  "totals": {
+    "accepted": 154691,
+    "wins": 154691,
+    "ties": 0,
+    "losses": 0,
+    "rejected": 119709,
+    "reject_wins": 119709,
+    "reject_ties": 0,
+    "reject_losses": 0,
+    "mismatches": 0,
+    "disagreements": 0
+  },
+  "narrowest_margin": {
+    "cu": 1,
+    "operation": "Add Liquidity",
+    "kind": "rejected"
+  },
+  "note": "sampling, not a proof: it supports 'cheaper on every case tried', not 'on every possible input'"
+}

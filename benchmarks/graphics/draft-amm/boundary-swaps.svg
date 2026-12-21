@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#0f0f0f"/>
+<text x="72" y="58" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="15" font-weight="500">CRUST NATIVE SOLANA  ·  DRAFT AMM BOUNDARY</text>
+<text x="72" y="112" fill="#efefef" font-family="Inter, sans-serif" font-size="40" font-weight="700">One-unit swaps at the u32 boundary</text>
+<text x="72" y="154" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="18">X = 5,000,000,000. Amount 454,805,675. Only the starting Y reserve changes. Lower CU is better.</text>
+<rect x="72" y="230" width="1456" height="570" rx="16" fill="#191919" stroke="#333333"/>
+<rect x="72" y="176" width="14" height="14" rx="3" fill="#71717a"/>
+<text x="94" y="188" fill="#efefef" font-family="Inter, sans-serif" font-size="16">Crust #112</text>
+<rect x="210" y="176" width="14" height="14" rx="3" fill="#e76624"/>
+<text x="232" y="188" fill="#efefef" font-family="Inter, sans-serif" font-size="16">Rootbit 3.5 candidate</text>
+<rect x="430" y="176" width="14" height="14" rx="3" fill="#338ced"/>
+<text x="452" y="188" fill="#efefef" font-family="Inter, sans-serif" font-size="16">Crust main (PR #117)</text>
+<line x1="150" y1="730.0" x2="1288" y2="730.0" stroke="#333333"/>
+<text x="134" y="735.0" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">0</text>
+<line x1="150" y1="617.5" x2="1288" y2="617.5" stroke="#333333"/>
+<text x="134" y="622.5" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">40</text>
+<line x1="150" y1="505.0" x2="1288" y2="505.0" stroke="#333333"/>
+<text x="134" y="510.0" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">80</text>
+<line x1="150" y1="392.5" x2="1288" y2="392.5" stroke="#333333"/>
+<text x="134" y="397.5" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">120</text>
+<line x1="150" y1="280.0" x2="1288" y2="280.0" stroke="#333333"/>
+<text x="134" y="285.0" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">160</text>
+<line x1="150" y1="398.1" x2="1288" y2="398.1" stroke="#e76624" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="1304" y="388.1" fill="#e76624" font-family="Inter, sans-serif" font-size="14">Rootbit 118 CU</text>
+<line x1="1292" y1="416.1" x2="1298" y2="416.1" stroke="#fbbf24" stroke-width="2"/>
+<text x="1304" y="421.1" fill="#fbbf24" font-family="Inter, sans-serif" font-size="14">target ≤ 117 CU</text>
+<rect x="281.0" y="431.9" width="78" height="298.1" rx="6" fill="#71717a"/>
+<text x="320.0" y="459.9" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" text-anchor="middle">106</text>
+<rect x="381.0" y="398.1" width="78" height="331.9" rx="6" fill="#e76624"/>
+<text x="420.0" y="426.1" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" text-anchor="middle">118</text>
+<rect x="481.0" y="513.4" width="78" height="216.6" rx="6" fill="#338ced"/>
+<text x="520.0" y="541.4" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" text-anchor="middle">77</text>
+<text x="420.0" y="772" fill="#efefef" font-family="Inter, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Y = 2^32 − 1</text>
+<text x="420.0" y="796" fill="#9c9c9c" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="middle">4,294,967,295</text>
+<rect x="701.0" y="339.1" width="78" height="390.9" rx="6" fill="#71717a"/>
+<text x="740.0" y="367.1" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" text-anchor="middle">139</text>
+<rect x="801.0" y="398.1" width="78" height="331.9" rx="6" fill="#e76624"/>
+<text x="840.0" y="426.1" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" text-anchor="middle">118</text>
+<rect x="901.0" y="490.9" width="78" height="239.1" rx="6" fill="#338ced"/>
+<text x="940.0" y="518.9" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" text-anchor="middle">85</text>
+<text x="840.0" y="772" fill="#efefef" font-family="Inter, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Y = 2^32</text>
+<text x="840.0" y="796" fill="#9c9c9c" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="middle">4,294,967,296</text>
+<line x1="72" y1="828" x2="1528" y2="828" stroke="#333333"/>
+<text x="72" y="858" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="15">Local solders 0.29.0 LiteSVM. Rootbit 118 CU is the 0sumTX candidate reference, not a local Rootbit ELF rerun. Not a leaderboard result.</text>
+</svg>

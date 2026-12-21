@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Crust — Institutional finance. Verifiable by design.</title>
+<meta name="description" content="Express and verify financial rules for Solana, Ethereum, Bitcoin and Zcash with Crust. Proposed workflows, local examples and the evidence each one needs.">
+<meta property="og:title" content="Crust — Institutional finance. Verifiable by design.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://crust.lean.trading/institutional.html">
+<meta property="og:image" content="https://crust.lean.trading/og.png">
+<link rel="canonical" href="https://crust.lean.trading/institutional.html">
+<style>
+:root{color-scheme:dark;--ink:#0a0c10;--panel:#11151d;--raised:#171d28;--line:#30394a;--soft:#1f2633;--text:#f4f6fc;--muted:#aeb8ca;--green:#14f195;--purple:#9945ff;--lav:#c9b0ff;--coral:#ff6357;--gold:#ffd166;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ink);color:var(--text);line-height:1.55;font-size:16px}
+a{color:var(--text)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--green);color:var(--ink);padding:8px 12px;border-radius:8px;z-index:9}
+.wrap{max-width:1200px;margin:auto;padding:0 clamp(16px,4vw,40px)}
+.mono{font-family:var(--mono)}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.16em;color:var(--lav);text-transform:uppercase;margin:0 0 12px}
+header{position:sticky;top:0;z-index:5;background:rgba(10,12,16,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.bar{display:flex;align-items:center;gap:24px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.16em}
+.mark{fill:var(--coral);flex:none}
+nav{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted);font-size:14px}
+nav a:hover{color:var(--text);text-decoration:underline}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--raised);font-weight:700;text-decoration:none;font-size:15px}
+.btn:hover{border-color:var(--purple)}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--ink)}
+.btn.primary:hover{background:#6dffc0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--soft);background:var(--panel);border-radius:8px;padding:4px 10px;font:600 12px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.chip.ok{color:var(--green)}.chip.ok .dot{background:var(--green)}
+.hero{padding-top:72px;padding-bottom:56px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1;letter-spacing:-.045em;margin:16px 0;font-weight:800}
+h1 span{background:linear-gradient(90deg,var(--purple),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:34em;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.code{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.code .top{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 12px var(--mono);color:var(--muted)}
+pre{margin:0;padding:16px;font:14px/1.7 var(--mono);overflow-x:auto;color:#d6fbe9}
+.k{color:var(--lav)}.n{color:var(--gold)}
+.trace{border-top:1px solid var(--line);padding:14px;display:grid;gap:8px}
+.trace .label{font:600 11px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:12px;font:13px var(--mono);padding:8px 10px;border-radius:8px;background:var(--raised);border-left:3px solid var(--green)}
+.row.bad{border-left-color:var(--coral)}
+.row b{font-weight:700}.row .g{color:var(--green)}.row .r{color:var(--coral)}
+section{padding:56px 0;border-top:1px solid var(--soft)}
+h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.035em;line-height:1.1;margin:0 0 12px}
+h2 span{color:var(--green)}
+.sub{color:var(--muted);max-width:44em;margin:0 0 32px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}
+.flow li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.flow li::before{content:"0" counter(s);display:block;font:700 12px var(--mono);color:var(--purple);margin-bottom:10px;letter-spacing:.1em}
+.flow b{display:block;font-size:18px;margin-bottom:6px}
+.flow p,.card p,.target p{color:var(--muted);font-size:14px;margin:0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.target{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;border-top:3px solid var(--a)}
+.target .sym{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--raised);color:var(--a);font-size:20px;margin-bottom:14px}
+.target b{display:block;font-size:17px}.target small{display:block;font:600 11px var(--mono);letter-spacing:.08em;color:var(--a);margin:4px 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.card .chip{align-self:flex-start}
+.card.dash{border-style:dashed}
+.card h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin:4px 0}
+.stat div{display:grid}
+.stat b{font:800 32px/1.1 var(--mono);letter-spacing:-.03em}
+.stat b em{font-style:normal;color:var(--muted);font-size:18px}
+.stat span{font:600 11px var(--mono);letter-spacing:.1em;color:var(--muted)}
+.scope{font-size:13px;color:var(--muted);border-left:2px solid var(--gold);padding-left:12px}
+.card a.more{font:600 13px var(--mono);color:var(--green);text-decoration:none;margin-top:auto}
+.card a.more:hover{text-decoration:underline}
+.bars{display:grid;gap:10px;margin:4px 0}
+.bar-row{display:grid;grid-template-columns:150px 1fr 52px;gap:12px;align-items:center;font-size:13px}
+.bar-row .track{display:flex;gap:4px}
+.bar-row i{height:14px;flex:1;border-radius:3px;background:var(--soft)}
+.bar-row i.on{background:var(--green)}
+.bar-row b{font-family:var(--mono);text-align:right}
+.ntable{width:100%;border-collapse:collapse;font-size:14px}
+.ntable th,.ntable td{padding:10px 12px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
+.ntable th{font:600 11px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.ntable td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+.ntable td.num.win{color:var(--green)}
+.ntable td small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.evi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.evi .wide{grid-column:span 2}
+.evi .card b.big{font:800 28px/1.1 var(--mono);letter-spacing:-.03em}
+.lean-list{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;color:var(--muted)}
+.lean-list b{color:var(--text);font-family:var(--mono)}
+.community{text-align:center}
+.community h2{font-size:clamp(32px,4.4vw,52px)}
+.community .sub{margin:0 auto 24px}
+.community .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+@media(max-width:960px){.evi{grid-template-columns:1fr}.evi .wide{grid-column:auto}.hero{grid-template-columns:1fr;padding-top:48px}.grid4,.flow{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}nav a.opt{display:none}}
+@media(max-width:560px){.grid4,.flow{grid-template-columns:1fr}nav{gap:14px}.bar-row{grid-template-columns:1fr 44px}.bar-row .track{grid-column:1/-1;grid-row:2}.stat b{font-size:26px}}
+.labels{display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0;margin:16px 0 0}
+.pipe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none;margin:0;padding:18px 0 4px;font:600 13px var(--mono);color:var(--muted)}
+.pipe li{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--panel)}
+.pipe li.sep{border:0;background:none;padding:0;color:var(--purple)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.strip .card b.big{font:800 30px/1.1 var(--mono);letter-spacing:-.03em}
+.strip .card p{margin:0}
+.strip.wrapgap{padding-top:24px}
+.vsub{padding:40px 0 0;border:0}
+.next{border:1px solid var(--gold);border-left-width:4px;border-radius:12px;padding:14px 18px;background:var(--panel);margin:0 0 20px;font-size:14px}
+.next b{font:700 12px var(--mono);letter-spacing:.1em;color:var(--gold);display:block;margin-bottom:4px}
+.next p{margin:0;color:var(--text)}.next p+p{color:var(--muted);margin-top:6px}
+.vw{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:18px}
+.vw h3{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.scen{display:flex;gap:8px;flex-wrap:wrap}
+.scen button,.tabs button,.copy{font:600 13px var(--mono);color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+.scen button:hover,.tabs button:hover,.copy:hover{border-color:var(--purple)}
+.scen button[aria-pressed=true],.tabs button[aria-selected=true]{border-color:var(--purple);background:#241a3a;box-shadow:inset 0 -2px 0 var(--purple)}
+.scen button[aria-pressed=true]::before{content:"● "}
+.state{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0}
+.state div{background:var(--raised);border:1px solid var(--soft);border-radius:10px;padding:12px}
+.state dt{font:600 11px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.state dd{margin:4px 0 0;font:700 20px var(--mono)}
+.state dd small{display:block;font:500 12px/1.4 system-ui,sans-serif;color:var(--muted);margin-top:2px}
+#vw-body{display:grid;gap:22px}
+#vw-body[hidden],.fallback[hidden],.vw [hidden]{display:none}
+.state .chg dd{color:var(--green)}.state .chg dt::after{content:" · changed";color:var(--green)}
+.vnote{font-size:13px;color:var(--muted);margin:0}
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;margin:0;padding:0}
+.path li{background:var(--raised);border:1px solid var(--soft);border-radius:10px;padding:12px;font-size:14px}
+.path li b{display:block;font:700 13px var(--mono)}
+.path li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.path li.notreached{border-style:dashed;opacity:.75}
+.path li.fail{border-color:var(--coral)}.path li.fail b{color:var(--coral)}
+.path li.good b{color:var(--green)}
+.banner{border-radius:10px;padding:12px 14px;font-weight:600;border:1px solid var(--line);border-left-width:4px}
+.banner.ok{border-left-color:var(--green)}.banner.cpi{border-left-color:var(--coral)}.banner.pre{border-left-color:var(--gold)}
+.rcpt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0;font:13px var(--mono)}
+.rcpt dt{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.rcpt dd{margin:2px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabpanel{background:var(--raised);border:1px solid var(--soft);border-radius:10px;padding:16px;display:grid;gap:10px;font-size:14px}
+.tabpanel[hidden]{display:none}
+.tabpanel p{margin:0;color:var(--muted)}.tabpanel p b{color:var(--text);font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block}
+.digest{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:13px var(--mono)}
+.digest code{background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.copy{min-height:36px;padding:4px 12px}
+.links{display:flex;gap:16px;flex-wrap:wrap;font:600 13px var(--mono)}.links a{color:var(--green)}
+.vw details{border-top:1px solid var(--soft);padding-top:12px}.vw summary{cursor:pointer;font:600 13px var(--mono);color:var(--lav);min-height:32px}
+.fallback{border:1px dashed var(--gold);border-radius:10px;padding:14px;color:var(--text)}
+.fallback a{color:var(--green)}
+@media(max-width:960px){.strip{grid-template-columns:1fr}.state,.rcpt{grid-template-columns:1fr 1fr}.path{grid-template-columns:1fr}}
+@media(max-width:560px){.state,.rcpt{grid-template-columns:1fr}.pipe li.sep{display:none}}
+
+
+.prose{max-width:820px;margin:0 auto;padding:48px 0 72px}
+.prose h1{font-size:clamp(34px,5vw,56px);margin:0 0 20px}
+.prose h2{margin:48px 0 14px;padding-top:24px;border-top:1px solid var(--soft)}
+.prose h3{font-size:21px;margin:32px 0 10px;letter-spacing:-.02em}
+.prose p,.prose li{color:var(--muted);font-size:16.5px}
+.prose strong{color:var(--text)}
+.prose a{color:var(--green)}
+.prose ul,.prose ol{padding-left:1.25em}.prose li{margin:6px 0}
+.prose .tablewrap{margin:16px 0}
+.prose .ntable td,.prose .ntable th{font-size:14px}
+.prose .jump{font:600 13px var(--mono)}
+@media(max-width:560px){.prose .ntable{min-width:560px}}
+</style>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="edgenet.css">
+</head>
+<body class="site">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+  <a class="brand" href="index.html" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
+  <nav aria-label="Primary">
+    <a href="index.html">Home</a>
+    <a class="opt" href="index.html#vault">Vault</a>
+    <a class="opt" href="index.html#finance">Examples</a>
+    <a href="https://github.com/Solizardking/Crust">GitHub</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap"><article class="prose">
+<p class="eyebrow">Institutional finance</p>
+<h1>Institutional finance. <span>Verifiable by design.</span></h1>
+<p>Design financial applications for <strong>Solana, Ethereum, Bitcoin and Zcash</strong> while retaining control over privacy, execution, and infrastructure. Keep your own ledger, custody, and settlement policies. Use Crust to express and verify specific rules rather than replacing the networks you rely on.</p>
+<ul>
+<li><strong>Tokenized real-world assets and stablecoins:</strong> Model issuance, eligibility, transfer restrictions, redemption, and supply reconciliation.</li>
+<li><strong>Institutional payment networks:</strong> Specify approvals, limits, fee allocation, and safe retries.</li>
+<li><strong>Cross-chain treasury settlement:</strong> Reconcile legs across networks while respecting each chain’s separate finality rules. This is a proposed workflow, not a live bridge or atomic settlement service.</li>
+<li><strong>Privacy and selective disclosure:</strong> Define what each reviewer can see, and keep sensitive source records off public chains.</li>
+<li><strong>Lean formal verification and zero-knowledge proof architecture:</strong> Check stated invariants with Lean. The proposed ZK layer would provide selective evidence; it is separate from Lean and is not shipped as a production prover.</li>
+<li><strong>Configurable compliance and execution policies:</strong> Version controls for authorization, permitted assets and limits. These are application policies, not a compliance certification.</li>
+<li><strong>Four network-specific Crust code examples:</strong> Review the linked Solana, Ethereum, Bitcoin, and Zcash starter files in the <a href="#four-network-examples">examples section</a>.</li>
+</ul>
+<p><a href="https://github.com/Solizardking/Crust">Crust</a> is a Solana-first programming language for blockchain and financial systems. Its developer preview includes examples for <strong>Solana, Ethereum, Bitcoin and Zcash</strong>. Each example turns a financial rule into a check that reviewers can examine alongside the code.</p>
+<p>Consider a treasury paying a supplier. The treasury needs to know who approved the payment, whether the amounts balance and when it can mark the invoice paid. Crust can express the first two checks. The last one depends on evidence from the network that processed the payment.</p>
+<div class="next" role="note"><b>RELEASE SCOPE</b><p>The examples below run locally or describe models. The institutional workflows are proposed designs. Each network retains its own consensus and settlement rules.</p></div>
+<p><a href="#use-cases">Use cases</a> · <a href="#four-network-examples">Four network examples</a> · <a href="#architecture">Architecture</a> · <a href="#privacy-and-disclosure">Privacy</a> · <a href="#deployment-review">Deployment review</a></p>
+<h2 id="use-cases">Use cases</h2>
+<h3 id="tokenized-assets">Tokenized assets</h3>
+<p>A fund administrator wants to issue units to eligible investors, let them transfer units between approved accounts and redeem units without losing track of supply.</p>
+<div class="tablewrap"><table class="ntable">
+<thead>
+<tr>
+<th>Action</th>
+<th>Proposed rule</th>
+<th>Example ledger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Issue</td>
+<td>Require issuer authority and an eligible holder</td>
+<td>Mint 75 units to A</td>
+</tr>
+<tr>
+<td>Transfer</td>
+<td>Check both holders, the asset identifier and the available balance</td>
+<td>A sends 30 to B. A holds 45 and B holds 30</td>
+</tr>
+<tr>
+<td>Redeem</td>
+<td>Require authorization and burn the redeemed units</td>
+<td>B redeems 10. A holds 45 and B holds 20</td>
+</tr>
+<tr>
+<td>Reconcile</td>
+<td>Compare outstanding supply with all holder balances</td>
+<td>75 − 10 = 65 = 45 + 20</td>
+</tr>
+</tbody>
+</table></div>
+<p>If B’s eligibility expires before the transfer, reject it and leave A with 75 units. Decide separately whether expired holders may redeem. A trading venue or collateral contract needs its own admission rules before it can receive or move restricted assets.</p>
+<h3 id="payment-networks-and-stablecoins">Payment networks and stablecoins</h3>
+<p>A payment provider wants a merchant to receive exactly 10,000 minor units. At a 25 basis point fee paid by the sender, the sender pays 10,025, the merchant receives 10,000 and the provider receives 25. A separate sponsor can pay the network fee where the execution environment supports sponsorship.</p>
+<p>A production policy would specify the fee payer, rounding rule, asset, daily limit and unique payment reference. On a timeout, look up the existing reference before retrying. Return the original result for an identical completed request and reject a reused reference with a different amount.</p>
+<p>For a stablecoin issuer, treat reserve reconciliation and redemption approval as separate controls. A balanced token ledger alone cannot establish the existence or availability of reserves.</p>
+<h3 id="cross-network-treasury">Cross-network treasury</h3>
+<p>Suppose a treasury accepts BTC and pays a supplier from existing Solana inventory. Record the incoming Bitcoin transaction and output index. Wait for the treasury’s required confirmation depth, reconcile the amount and obtain an approved quote. Reserve inventory, authorize one payout and track its Solana result separately.</p>
+<p>If the quote expires or the payout fails, keep the deposit recorded and route the unpaid obligation to review. The treasury bears inventory and exchange risk. These are two linked payments with separate settlement histories.</p>
+<h2 id="four-network-examples">Four network examples</h2>
+<p>The <a href="https://github.com/Solizardking/Crust/blob/main/docs/COMING-FROM.md">Crust starter guide</a> explains how to check the examples locally. The inputs below come from the starter files.</p>
+<div class="tablewrap"><table class="ntable">
+<thead>
+<tr>
+<th>Network and source</th>
+<th>Accepted case</th>
+<th>Rejected case</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Solizardking/Crust/blob/main/chains/starter/spl_transfer.crust">Solana transfer</a></td>
+<td>A signed transfer of 30 between matching mints with balances 100 and 50</td>
+<td>Wrong mint, missing signature flag or recipient overflow</td>
+<td>SPL-style policy model. A <a href="https://github.com/Solizardking/Crust/blob/main/benchmarks/README.md#native-solana-compute">separate native example</a> runs in LiteSVM</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Solizardking/Crust/blob/main/chains/starter/eth_owned_counter.crust">Ethereum authorization</a></td>
+<td>Owner 7 advances a counter from 41 to 42</td>
+<td>Caller 8 cannot change it. The maximum value cannot increment</td>
+<td>Owner-gated state model. An EVM contract would need separate testing</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Solizardking/Crust/blob/main/chains/starter/bitcoin_payment.crust">Bitcoin payment</a></td>
+<td>70,000 sats in, 50,000 paid, 19,000 returned and 1,000 in fees</td>
+<td>One extra satoshi in change or a failed script verdict</td>
+<td>Offline value accounting with a supplied script verdict</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Solizardking/Crust/blob/main/chains/starter/sapling_policy.crust">Zcash spend policy</a></td>
+<td>An unspent note worth 100 covers 60 paid, 39 returned and 1 in fees with a positive proof verdict</td>
+<td>Failed proof verdict, previously spent note or incorrect fee</td>
+<td>Sapling-inspired arithmetic. The caller supplies proof and spent status</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="architecture">Architecture</h2>
+<p>An institution can keep its existing ledger, custody provider and execution clients. The proposed integration separates four responsibilities.</p>
+<ol>
+<li><strong>Define the policy.</strong> Specify who may act, which asset may move, the permitted amounts and what must remain unchanged on rejection. Version the policy and its tests together.</li>
+<li><strong>Check the implementation.</strong> Run positive and negative fixtures. Record the exact Lean statements checked and the assumptions supplied by the host. Test the executable against the model before making claims about deployed behavior.</li>
+<li><strong>Execute and observe.</strong> An authorized operator submits through the chosen network. An independent observer checks the transaction outcome and the expected asset movement against the approved request.</li>
+<li><strong>Reconcile.</strong> Record the network, transaction identifier, event or output index, policy version, evidence reference and decision. Enforce one posting per source event. Keep pending and failed transactions distinct from settled ones.</li>
+</ol>
+<h3 id="when-can-a-payment-be-credited">When can a payment be credited?</h3>
+<p>These are proposed acceptance policies. The linked references describe the underlying networks.</p>
+<div class="tablewrap"><table class="ntable">
+<thead>
+<tr>
+<th>Network</th>
+<th>Evidence to require before credit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://solana.com/developers/docs/rpc/http/getslotleader">Solana</a></td>
+<td>Require finalized commitment, successful execution and the expected change in the intended recipient’s asset balance</td>
+</tr>
+<tr>
+<td><a href="https://ethereum.org/developers/docs/consensus-mechanisms/pos/gasper/">Ethereum</a></td>
+<td>Verify successful execution in finalized history, then match the issuing contract, recipient, amount and event index</td>
+</tr>
+<tr>
+<td><a href="https://developer.bitcoin.org/devguide/payment_processing.html">Bitcoin</a></td>
+<td>Match the output script and value, apply a risk-based confirmation threshold and monitor reorganizations</td>
+</tr>
+<tr>
+<td><a href="https://zips.z.cash/protocol/nu6.pdf">Zcash</a></td>
+<td>Use authorized wallet evidence to identify the expected receipt and apply a documented confirmation policy. Keep shielded details within the approved review boundary</td>
+</tr>
+</tbody>
+</table></div>
+<p>If evidence conflicts or disappears, pause dependent payouts and reconcile the discrepancy. A local policy result cannot establish an external chain’s history.</p>
+<h2 id="privacy-and-disclosure">Privacy and disclosure</h2>
+<p>For a private fund, keep identity documents and the investor register in the institution’s access-controlled systems. Give the policy only the eligibility decision, its scope and its expiry. Give auditors a way to trace that decision to the underlying record under approved access.</p>
+<p>Public transfers can still reveal addresses, amounts and timing. A shielded Zcash receipt does not conceal a related public payout. Keep viewing material out of shared receipts and consider whether timestamps or repeated identifiers could link the two legs.</p>
+<h3 id="what-a-proof-can-establish">What a proof can establish</h3>
+<p>A Lean proof can establish a rule such as conservation of balances under stated assumptions. A zero-knowledge proof could let a counterparty check a narrower claim, such as membership in an approved set, without receiving the entire register. A trusted execution environment attestation makes a different claim about the environment that ran code.</p>
+<p>For a future cross-network verifier, bind the claim to the source network, accepted state, asset, amount, destination, policy version and unique event. Check the source history independently and consume the event once. Document who maintains the verifier and what happens when evidence expires. The starter examples do not provide a live bridge or a general zero-knowledge verifier.</p>
+<h2 id="deployment-review">Deployment review</h2>
+<p>Before a pilot, ask the operator for the following evidence.</p>
+<ul>
+<li><strong>Network and custody</strong> — Identify the network, program or contract, deployed code digest, upgrade authority, signing roles and recovery process.</li>
+<li><strong>Policy and compliance</strong> — Identify the reviewer responsible for eligibility, limits, exceptions, redemptions and jurisdiction-specific requirements.</li>
+<li><strong>Verification</strong> — Provide the source revision, build instructions, proof assumptions, executable test results and independent reproduction record.</li>
+<li><strong>Privacy</strong> — Document visible fields, access grants, retention, revocation and what counterparties can infer by combining records.</li>
+<li><strong>Failure handling</strong> — Rehearse duplicate requests, stale evidence, network reorganization, an unavailable observer and a failed second payment.</li>
+<li><strong>Performance</strong> — Measure policy evaluation, submission, network acceptance and ledger posting separately. Report workload, hardware, sample size, failure rate and median and 95th-percentile latency. Keep local compute-unit measurements separate from network throughput.</li>
+</ul>
+<p>Start with one asset, one network and a synthetic ledger. Demonstrate that an authorized payment posts once, a duplicate cannot post twice and a rejected request leaves balances unchanged. Add a second network only after the team can reconcile a partial failure.</p>
+</article></div></main>
+<footer><div class="wrap">
+  <span>© 2026 Solana Clawd. All rights reserved. · <a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a> · <a href="https://github.com/Solizardking/Crust/blob/main/BRAND.md">Name and brand policy</a> · <a href="brand.html">Brand</a> · <a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Security</a></span>
+  <span class="mono">Developer preview · proposed workflows · no live bridge</span>
+<p class="legal">Crust and the Crust logo identify this independent project of Solana Clawd and are not licensed for reuse. This repository is publicly viewable, proprietary and not open source. Crust is not affiliated with or endorsed by the Solana Foundation or Solana Labs.</p>
+</div></footer>
+</body>
+</html>

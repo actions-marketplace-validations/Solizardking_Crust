@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crust vs Rootbit: benchmark graphics</title>
+<style>
+  :root {
+    --surface: #191919; --panel: #222222; --line: #333333;
+    --text: #efefef; --muted: #9c9c9c;
+    --crust: #338ced; --rootbit: #e76624;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f0f0f; color: var(--text);
+         font: 16px/1.4 -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+  .card { width: 1600px; height: 900px; margin: 24px auto; background: var(--surface);
+          padding: 64px 72px; position: relative; overflow: hidden; }
+  .eyebrow { color: var(--muted); font-size: 20px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-size: 64px; line-height: 1.05; margin: 14px 0 0; font-weight: 700; letter-spacing: -.02em; }
+  h2 { font-size: 44px; line-height: 1.1; margin: 12px 0 0; font-weight: 700; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 24px; margin-top: 14px; max-width: 1200px; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 40px; color: var(--muted); font-size: 16px;
+          border-top: 1px solid var(--line); padding-top: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 40px; }
+  .tile { background: var(--panel); border-radius: 12px; padding: 24px 28px; }
+  .tile .k { color: var(--muted); font-size: 18px; }
+  .tile .v { font-size: 54px; white-space: nowrap; font-weight: 700; letter-spacing: -.02em; margin-top: 8px; }
+  .tile .d { color: var(--muted); font-size: 18px; margin-top: 6px; }
+  .legend { display: flex; gap: 28px; font-size: 20px; margin-top: 18px; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+  .pair { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .mini { background: var(--panel); border-radius: 12px; padding: 20px 28px; }
+  .mini .k { color: var(--muted); font-size: 18px; margin-bottom: 14px; }
+  .row { display: grid; grid-template-columns: 90px 1fr 110px; align-items: center; gap: 12px; font-size: 20px; margin: 8px 0; }
+  .bar { height: 22px; border-radius: 0 4px 4px 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  svg text { fill: var(--text); font-family: inherit; }
+  svg .m { fill: var(--muted); }
+  table { border-collapse: collapse; width: 100%; margin-top: 30px; font-size: 21px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 17px; padding: 0 16px 10px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 13px 16px 13px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.n { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  td.r { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="card" id="g1">
+  <div class="eyebrow">Crust native Solana · finance benchmark</div>
+  <h1>Smaller than Rootbit.<br>Cheaper on every case tried.</h1>
+  <div class="sub" style="font-size:22px">All 14 operations of Rootbit's finance benchmark, compiled from Crust into one native sBPF program and scored by Rootbit's own unmodified harness.</div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Official corpus cases won</div><div class="v">140,000</div><div class="d">of 140,000 · 0 ties · 0 losses</div></div>
+    <div class="tile"><div class="k">Fresh head-to-head cases won</div><div class="v">27,440</div><div class="d">of 27,440 · rejections included</div></div>
+    <div class="tile"><div class="k">Mean compute units</div><div class="v">34.9%</div><div class="d">lower: 154.41 vs 237.24</div></div>
+    <div class="tile"><div class="k">Program size</div><div class="v">10,184 B</div><div class="d">Rootbit: 10,248 B</div></div>
+  </div>
+  <div class="pair">
+    <div class="mini"><div class="k">Mean compute units per call, official corpus (lower is better)</div>
+      <div class="row"><span>Crust</span><div><div class="bar" style="width:65.1%;background:var(--crust)"></div></div><span class="num">154.41</span></div>
+      <div class="row"><span>Rootbit</span><div><div class="bar" style="width:100%;background:var(--rootbit)"></div></div><span class="num">237.24</span></div>
+    </div>
+    <div class="mini"><div class="k">Worst single case, compute units (lower is better)</div>
+      <div class="row"><span>Crust</span><div><div class="bar" style="width:31.5%;background:var(--crust)"></div></div><span class="num">746</span></div>
+      <div class="row"><span>Rootbit</span><div><div class="bar" style="width:100%;background:var(--rootbit)"></div></div><span class="num">2,367</span></div>
+    </div>
+  </div>
+  <div class="foot">Rootbit v2.5.0 (e582f7d8), scored by its own harness on LiteSVM 0.18.1. Local development measurement, not a leaderboard result. Fresh results are sampling, not a proof.</div>
+</section>
+
+<section class="card" id="g2">
+  <div class="eyebrow">Per operation · official corpus, 10,000 cases each</div>
+  <h2>Crust uses fewer compute units on all 14 operations</h2>
+  <div class="legend"><span><span class="sw" style="background:var(--crust)"></span>Crust</span><span><span class="sw" style="background:var(--rootbit)"></span>Rootbit v2.5.0</span><span style="color:var(--muted)">Mean compute units per call · lower is better</span></div>
+  <svg id="chart" width="1456" height="596" style="margin-top:10px"></svg>
+  <div class="foot">Crust won every one of the 10,000 paired cases in each operation. Source: native/receipts/finance-full-14-op.json.</div>
+</section>
+
+<section class="card" id="g3">
+  <div class="eyebrow">What was actually run</div>
+  <h2>What was run, and what it showed</h2>
+  <table>
+    <tr><th>Test</th><th>Cases</th><th>Result</th><th>What it checks</th></tr>
+    <tr><td>Rootbit's official corpus, Rootbit's own harness</td><td class="n">140,000</td><td class="n">140,000 wins</td><td class="r">Full output account asserted on every case; compute units paired case by case</td></tr>
+    <tr><td>Fresh seeded lane vs big-integer reference</td><td class="n">28,000</td><td class="n">0 mismatches</td><td class="r">Accepts, rejections, boundary values and unknown opcodes; rejections leave the account unchanged</td></tr>
+    <tr><td>Head to head vs Rootbit's own binary</td><td class="n">27,440</td><td class="n">27,440 wins</td><td class="r">Same inputs on both programs in one VM; 0 output disagreements, 0 ties, 0 losses</td></tr>
+    <tr><td>Five-seed head-to-head sweep</td><td class="n">274,400</td><td class="n">274,400 wins</td><td class="r">Five seeds of 56,000 cases on both binaries; 0 ties, 0 losses, 0 disagreements; narrowest margin 1 CU</td></tr>
+    <tr><td>Reference model vs official corpus</td><td class="n">140,000</td><td class="n">all rows match</td><td class="r">Independent transcription of all 14 upstream kernels</td></tr>
+    <tr><td>Token transfer vs Pinocchio (same toolchain)</td><td class="n">locked replay</td><td class="n">880 B · 95 CU</td><td class="r">Pinocchio builds: 1,688 B · 127 CU and 2,056 B · 259 CU</td></tr>
+    <tr><td>Repository unit tests</td><td class="n">183</td><td class="n">all pass</td><td class="r">1 skipped; includes pinned binary hash and receipt consistency</td></tr>
+  </table>
+  <div class="foot">All runs are local (LiteSVM, synthetic data): no deployment, keys or network. Evidence is differential testing, not a formal proof of the finance program. The 10,184 B build is in Crust PR 83.</div>
+</section>
+
+<script>
+const D = [
+ ["Wallet",57.14,112.27],["Claim",142.32,233.63],["Swap, input fee",218.79,416.42],["Swap, output fee",214.37,418.77],
+ ["Add Liquidity",371.55,471.80],["Remove Liquidity",206.03,251.88],["Pump Curve",397.00,465.69],["Fee Schedule",182.55,468.68],
+ ["Vesting",52.57,68.01],["Vault Coverage",50.00,53.00],["Rent Transition",60.63,73.72],["Compute Budget",66.38,95.21],
+ ["Priority Cost",88.00,120.50],["Block Fit",54.40,71.85]];
+const svg = document.getElementById("chart"), NS = "http://www.w3.org/2000/svg";
+const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; svg.appendChild(e); return e; };
+const X0 = 210, X1 = 1180, max = 500, rowH = 40, T0 = 26, sx = v => X0 + (X1 - X0) * v / max;
+for (const g of [0,100,200,300,400,500]) {
+  el("line", {x1: sx(g), x2: sx(g), y1: T0 - 6, y2: T0 + rowH * D.length, stroke: "#333", "stroke-width": 1});
+  el("text", {x: sx(g), y: 14, "text-anchor": "middle", "font-size": 15, class: "m"}, g);
+}
+el("text", {x: 1270, y: 14, "text-anchor": "end", "font-size": 15, class: "m"}, "Crust");
+el("text", {x: 1365, y: 14, "text-anchor": "end", "font-size": 15, class: "m"}, "Rootbit");
+el("text", {x: 1456, y: 14, "text-anchor": "end", "font-size": 15, class: "m"}, "Lower by");
+const bar = (v, y, c) => { const w = sx(v) - X0; el("path", {d: `M${X0},${y}h${w-4}a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h${-(w-4)}z`, fill: c}); };
+D.forEach(([name, c, r], i) => {
+  const y = T0 + i * rowH + 6;
+  el("text", {x: X0 - 14, y: y + 20, "text-anchor": "end", "font-size": 18}, name);
+  bar(c, y, "#338ced"); bar(r, y + 16, "#e76624");
+  el("text", {x: 1270, y: y + 20, "text-anchor": "end", "font-size": 18}, c.toFixed(2));
+  el("text", {x: 1365, y: y + 20, "text-anchor": "end", "font-size": 18, class: "m"}, r.toFixed(2));
+  el("text", {x: 1456, y: y + 20, "text-anchor": "end", "font-size": 18, "font-weight": 700}, Math.round(100 * (1 - c / r)) + "%");
+});
+</script>
+</body>
+</html>

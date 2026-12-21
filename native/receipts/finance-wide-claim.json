@@ -1,0 +1,63 @@
+{
+  "schema": "crust/native-finance-wide-claim/v1",
+  "scope": "isolated one-op Claim ELF vs full 14-op Rootbit; development measurement, not a ranking",
+  "harness": "unmodified decisions --full rootbit; LiteSVM 0.18.1; output account asserted by the harness",
+  "rootbit_commit": "e582f7d8cfd868076718add547b241a0d04b6fce",
+  "case_count": 10000,
+  "accepted": 10000,
+  "elf_bytes": 2288,
+  "elf_sha256": "00d3481549c05213c1e64dbdf0181810a898845f3dca4913b4637d8dbd9533ee",
+  "filtered_corpus_sha256": "61399a355237608bd078979b18e38c0eeda5c1ab0653d8a096d133c7592d6a94",
+  "native_csv_sha256": "057b77819a1c2a67bb21c182acda045032e2fdbf0bd303aeacb8374ebcb73f2e",
+  "baseline_full_csv_sha256": "a3f6d6fb04983ab88253ec1c2a7359cb64a1fc14ae21d6c890c40980aa96f832",
+  "claim": {
+    "opcode": 2,
+    "rootbit": {
+      "mean": 233.6341,
+      "min": 153,
+      "p95": 262,
+      "max": 271
+    },
+    "crust": {
+      "mean": 134.8227,
+      "min": 80,
+      "p95": 204,
+      "max": 229
+    },
+    "wins": 10000,
+    "ties": 0,
+    "losses": 0
+  },
+  "by_path": {
+    "raised_below_2^42": {
+      "count": 5000,
+      "rootbit": {
+        "mean": 226.491,
+        "min": 153,
+        "p95": 263,
+        "max": 271
+      },
+      "crust": {
+        "mean": 80,
+        "min": 80,
+        "p95": 80,
+        "max": 80
+      }
+    },
+    "raised_at_least_2^42": {
+      "count": 5000,
+      "rootbit": {
+        "mean": 240.7772,
+        "min": 226,
+        "p95": 258,
+        "max": 269
+      },
+      "crust": {
+        "mean": 189.6454,
+        "min": 180,
+        "p95": 207,
+        "max": 229
+      }
+    }
+  }
+}

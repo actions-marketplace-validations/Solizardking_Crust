@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from chains.omni.roundtrip import (OfflineInbox, Message, PARTICIPANTS,
+from chains.omni.roundtrip import (OfflineInbox, Message, PARTICIPANTS, NAMES,
                                     SOLANA, ETHEREUM, run_demo)
 from compiler.errors import CompileError
 from compiler.interp import call
@@ -25,7 +25,7 @@ class Omnichain(unittest.TestCase):
 
     def test_single_source_packages_and_stable_statement_pins(self):
         chains = self.report["targets"]
-        self.assertEqual(set(chains), {"solana", "ethereum"})
+        self.assertEqual(set(chains), {"solana", "bitcoin", "ethereum", "zcash", "cardano"})
         self.assertNotEqual(chains["ethereum"]["model.lean"], chains["solana"]["model.lean"])
         goal_sets = []
         for chain, files in chains.items():
@@ -34,7 +34,8 @@ class Omnichain(unittest.TestCase):
             spec = parse_spec_source((self.out/chain/"message.crust").read_text())
             self.assertEqual(spec.chain, chain)
             goal_sets.append([o.statement for o in spec.obligations])
-        self.assertEqual(*goal_sets)
+        self.assertTrue(all(g == goal_sets[0] for g in goal_sets))
+        self.assertEqual(len({f["model.lean"] for f in chains.values()}), 5)
         with self.assertRaises(FileExistsError):
             compile_omni(SOURCE, self.out)
 
@@ -44,8 +45,10 @@ class Omnichain(unittest.TestCase):
         self.assertFalse((self.out/"bad").exists())
 
     def test_roundtrip_and_full_truth_table(self):
-        self.assertEqual(run_demo(self.out)["ethereum_to_solana"], [42])
-        for chain, label in [(SOLANA, "solana"), (ETHEREUM, "ethereum")]:
+        demo = run_demo(self.out)
+        self.assertEqual(demo["ethereum_to_solana"], [42])
+        self.assertEqual((demo["mesh_pairs"], demo["misroutes_refused"], demo["ring_value"]), (20, 80, 11))
+        for chain, label in NAMES.items():
             inbox = OfflineInbox(chain, self.out/label/"message.crust")
             for a,b,c,d in product([False,True], repeat=4):
                 self.assertEqual(call(inbox.rules,"admit",a,b,c,d),a and b and c and not d)
@@ -63,7 +66,7 @@ class Omnichain(unittest.TestCase):
                 eth.receive(raw, fixture_verdict=True)
         self.assertTrue(eth.receive(msg.encode(), fixture_verdict=True))
         self.assertFalse(eth.receive(replace(msg,value=99).encode(), fixture_verdict=True))
-        self.assertEqual(eth.inbox,[42])
+        self.assertEqual(eth.inbox,[(SOLANA, 42)])
         self.assertEqual(sol.inbox,[])
 
     def test_ordinal_receipt_binds_exact_audit_bytes(self):
@@ -71,7 +74,7 @@ class Omnichain(unittest.TestCase):
         from chains.omni.ordinal import prepare
         fixture = {"source_sha256": self.report["source_sha256"],
                    "targets":self.report["targets"],
-                   "obligations":{"solana":[{}], "ethereum":[{}]}}
+                   "obligations":{k: [{}] for k in self.report["targets"]}}
         for mode in (False, True):
             out = self.out / str(mode)
             with patch("chains.omni.ordinal.replay", return_value=fixture):

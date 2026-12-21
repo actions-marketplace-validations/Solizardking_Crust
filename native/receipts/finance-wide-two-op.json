@@ -1,0 +1,91 @@
+{
+  "schema": "crust/native-finance-wide/v2",
+  "scope": "isolated two-op (Wallet, Claim) ELF vs full 14-op Rootbit; development measurement, not a ranking",
+  "harness": "unmodified decisions --full rootbit; LiteSVM 0.18.1; output account asserted by the harness",
+  "rootbit_commit": "e582f7d8cfd868076718add547b241a0d04b6fce",
+  "case_count": 20000,
+  "accepted": 20000,
+  "elf_bytes": 2560,
+  "elf_sha256": "7e1c8fcd29e7917c4f524fcf037a196d8ae3bc9a3fd630db8fddfa90ed2f2509",
+  "filtered_corpus_sha256": "131a0d5da1025293cb48bc9e60bace4c5ef9a7d53311ec4790b5d585cebdc39d",
+  "native_csv_sha256": "7fdfdc286e2fe24338b771b8c1e54d5e772eac21578cfe88e0771ac99af214f7",
+  "baseline_full_csv_sha256": "a3f6d6fb04983ab88253ec1c2a7359cb64a1fc14ae21d6c890c40980aa96f832",
+  "workloads": {
+    "Wallet": {
+      "opcode": 1,
+      "count": 10000,
+      "rootbit": {
+        "mean": 112.2676,
+        "min": 103,
+        "p95": 120,
+        "max": 122
+      },
+      "crust": {
+        "mean": 54.1388,
+        "min": 52,
+        "p95": 56,
+        "max": 56
+      },
+      "wins": 10000,
+      "ties": 0,
+      "losses": 0
+    },
+    "Claim": {
+      "opcode": 2,
+      "count": 10000,
+      "rootbit": {
+        "mean": 233.6341,
+        "min": 153,
+        "p95": 262,
+        "max": 271
+      },
+      "crust": {
+        "mean": 134.8227,
+        "min": 80,
+        "p95": 204,
+        "max": 229
+      },
+      "wins": 10000,
+      "ties": 0,
+      "losses": 0
+    }
+  },
+  "claim_by_path": {
+    "raised_below_2^42": {
+      "count": 5000,
+      "rootbit": {
+        "mean": 226.491,
+        "min": 153,
+        "p95": 263,
+        "max": 271
+      },
+      "crust": {
+        "mean": 80,
+        "min": 80,
+        "p95": 80,
+        "max": 80
+      },
+      "wins": 5000,
+      "ties": 0,
+      "losses": 0
+    },
+    "raised_at_least_2^42": {
+      "count": 5000,
+      "rootbit": {
+        "mean": 240.7772,
+        "min": 226,
+        "p95": 258,
+        "max": 269
+      },
+      "crust": {
+        "mean": 189.6454,
+        "min": 180,
+        "p95": 207,
+        "max": 229
+      },
+      "wins": 5000,
+      "ties": 0,
+      "losses": 0
+    }
+  }
+}

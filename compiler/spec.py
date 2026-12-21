@@ -31,7 +31,7 @@ from .errors import CompileError
 from .lexer import KEYWORDS, tokenize
 from .parser import Parser
 
-CHAINS = ("solana", "bitcoin", "ethereum", "zcash")
+CHAINS = ("solana", "bitcoin", "ethereum", "zcash", "cardano")
 FIDELITY_MODEL = "model-level"
 _IDENT = re.compile(r"[a-zA-Z][a-zA-Z0-9_]*")
 

@@ -79,7 +79,13 @@ crust compile <spec.crust> --chain solana --out-dir <dir>
 crust prove   <spec.crust> [--out <receipt.json>]
 crust verify  <receipt.json>
 crust gate
+crust cu-report <elf> [--compare <other_elf>] [--json] [--asm]
+crust idl-import <idl.json> --out-dir <dir>
 ```
+
+`cu-report` is a static sBPF ELF profiler (size, instruction CU bounds,
+spills, calls). See [cu-report](cu-report.md). It does not execute the
+program and is not a LiteSVM receipt.
 
 Exit codes follow the conformance conventions: **0** ok / all
 obligations proved / receipt verified; **2** invalid (compile error,

@@ -120,30 +120,67 @@ def _cmd_compact(args) -> int:
     return 0
 
 
+def _sbpf_emitters():
+    from compiler.sbpf_canary import compile_sbpf
+    from compiler.sbpf_hello import compile_hello
+    from compiler.sbpf_counter import compile_counter
+    from compiler.sbpf_anton import compile_anton
+    from compiler.sbpf_token import compile_token
+    from compiler.sbpf_supply import compile_supply
+    from compiler.sbpf_lifecycle import compile_lifecycle
+    from compiler.sbpf_pda_cpi import compile_pda_cpi
+    from compiler.sbpf_finance import compile_finance
+    from compiler.sbpf_finance_full import compile_finance_full
+    from compiler.sbpf_vault import compile_vault
+    from compiler.sbpf_payment import compile_payment
+    from compiler.sbpf_wide_expr import compile_wide_expr
+    from compiler.sbpf_draft_amm import compile_draft_amm
+
+    def _emit_lifecycle(src_text):
+        supply_path = Path(__file__).resolve().parent.parent / "stdlib" / "token_supply.crust"
+        return compile_lifecycle(src_text, supply_path.read_text(encoding="utf-8"))
+
+    return {
+        "sbpf-canary": compile_sbpf,
+        "sbpf-hello": compile_hello,
+        "sbpf-counter": compile_counter,
+        "sbpf-anton": compile_anton,
+        "sbpf-token": compile_token,
+        "sbpf-token-supply": compile_supply,
+        "sbpf-lifecycle": _emit_lifecycle,
+        "sbpf-pda-cpi": compile_pda_cpi,
+        "sbpf-finance": compile_finance,
+        "sbpf-wide-expr": compile_wide_expr,
+        "sbpf-finance-full": compile_finance_full,
+        "sbpf-payment": compile_payment,
+        "sbpf-ctc1-vault": compile_vault,
+        "sbpf-draft-amm": compile_draft_amm,
+    }
+
+
+def _emit_sbpf(target, source, out) -> int:
+    emit = _sbpf_emitters()[target]
+    try:
+        artifact = emit(source.read_text(encoding="utf-8"))
+        # Exclusive creation avoids replacing input or an existing build.
+        with out.open("xb") as dest:
+            dest.write(artifact)
+    except CompileError as exc:
+        print(exc.format(str(source)), file=sys.stderr)
+        return 2
+    except (OSError, UnicodeError) as exc:
+        print(f"crust: {exc}", file=sys.stderr)
+        return 3
+    if target in ("sbpf-payment", "sbpf-ctc1-vault", "sbpf-draft-amm"):
+        print("Local fixture only. Do not deploy or fund.", file=sys.stderr)
+    print(f"{out}: {len(artifact)} bytes (experimental sBPF v3: {target})")
+    return 0
+
+
 def _cmd_compile(args) -> int:
-    if args.target in ("sbpf-canary", "sbpf-hello", "sbpf-counter", "sbpf-anton", "sbpf-token", "sbpf-token-supply"):
-        from compiler.sbpf_canary import compile_sbpf
-        from compiler.sbpf_hello import compile_hello
-        from compiler.sbpf_counter import compile_counter
-        from compiler.sbpf_anton import compile_anton
-        from compiler.sbpf_token import compile_token
-        from compiler.sbpf_supply import compile_supply
-        emit = {"sbpf-canary": compile_sbpf, "sbpf-hello": compile_hello,
-                "sbpf-counter": compile_counter, "sbpf-anton": compile_anton,
-                "sbpf-token": compile_token, "sbpf-token-supply": compile_supply}[args.target]
-        try:
-            artifact = emit(args.source.read_text(encoding="utf-8"))
-            # Exclusive creation avoids replacing input or an existing build.
-            with args.out.open("xb") as dest:
-                dest.write(artifact)
-        except CompileError as exc:
-            print(exc.format(str(args.source)), file=sys.stderr)
-            return 2
-        except (OSError, UnicodeError) as exc:
-            print(f"crust: {exc}", file=sys.stderr)
-            return 3
-        print(f"{args.out}: {len(artifact)} bytes (experimental sBPF v3: {args.target})")
-        return 0
+    from .sbpf_targets import SBPF_TARGET_NAMES
+    if args.target in SBPF_TARGET_NAMES:
+        return _emit_sbpf(args.target, args.source, args.out)
     import compiler.__main__ as compiler_cli
     argv = ["compile", str(args.source)]
     if args.with_compact:
@@ -158,6 +195,41 @@ def _cmd_compile(args) -> int:
         return {0: 0, 1: 2}.get(compiler_cli.main(argv), 3)
     except SystemExit as exc:  # argparse usage errors -> invalid
         return 2 if exc.code else 0
+
+
+def _cmd_idl_import(args) -> int:
+    from compiler.anchor_idl import AnchorIdlError, load_idl
+    from compiler.anchor_skeleton import write_skeleton
+    try:
+        abi = load_idl(args.idl)
+    except AnchorIdlError as exc:
+        print(f"crust: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"crust: {exc}", file=sys.stderr)
+        return 3
+    if args.json:
+        print(json.dumps(abi.to_manifest(), indent=2))
+        if not args.out_dir:
+            return 0
+    if args.check and not args.out_dir:
+        print(f"{args.idl}: ok ({len(abi.instructions)} instructions, "
+              f"{len(abi.accounts)} accounts, {len(abi.errors)} errors)")
+        return 0
+    if not args.out_dir:
+        print("crust: idl-import requires --out-dir unless --check or --json",
+              file=sys.stderr)
+        return 2
+    try:
+        written = write_skeleton(abi, args.out_dir, force=args.force)
+    except AnchorIdlError as exc:
+        print(f"crust: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"crust: {exc}", file=sys.stderr)
+        return 3
+    print(f"{args.idl}: wrote {written['crust']}, {written['abi']}, {written['replay']}")
+    return 0
 
 
 def _cmd_prove(args) -> int:
@@ -204,6 +276,51 @@ def _cmd_verify(args) -> int:
     return code
 
 
+def _cmd_verify_artifact(args) -> int:
+    from verify.abi import AbiError
+    from verify.artifact import receipt_bytes, verdict_exit_code, verify_artifact
+    try:
+        receipt = verify_artifact(
+            args.elf,
+            abi=args.abi,
+            spec=args.spec,
+            vectors=args.vectors,
+            opcode=args.opcode,
+            crust_spec=args.crust_spec,
+            timeout_ms=args.timeout_ms,
+            replay=not args.no_replay,
+            symbolic=not args.no_symbolic,
+        )
+    except AbiError as exc:
+        print(f"crust verify-artifact: {exc}", file=sys.stderr)
+        return 2
+    except FileNotFoundError as exc:
+        print(f"crust verify-artifact: {exc}", file=sys.stderr)
+        return 3
+    except OSError as exc:
+        print(f"crust verify-artifact: {exc}", file=sys.stderr)
+        return 3
+    payload = receipt_bytes(receipt)
+    if args.out:
+        args.out.write_bytes(payload)
+        print(f"receipt -> {args.out}", file=sys.stderr)
+    if args.json or not args.out:
+        sys.stdout.write(payload.decode("utf-8"))
+    else:
+        print(f"ELF {receipt['elf_sha256']}")
+        print(f"replay: {receipt['replay']['status']}"
+              + (f" ({receipt['replay']['reason']})" if receipt["replay"].get("reason") else ""))
+        symbolic = receipt["symbolic"]
+        line = f"symbolic: {symbolic['status']}"
+        if symbolic.get("reason"):
+            line += f" ({symbolic['reason']})"
+        print(line)
+        print(receipt["claim"])
+        print("bytecode_verified:", receipt["bytecode_verified"])
+        print("on_chain_verified: false")
+    return verdict_exit_code(receipt, require_proved=args.require_proved)
+
+
 def _cmd_gate(args) -> int:
     from prover.gate import run_gate
     return 0 if run_gate() == 0 else 3
@@ -240,11 +357,223 @@ def _cmd_omni(args) -> int:
     return 0
 
 
+def _cmd_templates(args) -> int:
+    from .codegen import list_templates
+    items = list_templates()
+    if args.json:
+        print(json.dumps(items, indent=2))
+    else:
+        for t in items:
+            print(f"{t['id']:18s} [{t['chain']:8s} | {t['target']:18s}] {t['title']}")
+    return 0
+
+
+def _cmd_build(args) -> int:
+    from .sbpf_targets import list_sbpf_targets, resolve_sbpf_target
+    if args.list_targets:
+        items = list_sbpf_targets()
+        if args.json:
+            print(json.dumps(items, indent=2))
+        else:
+            print("Native sBPF v3 targets (experimental; not a general Solana compiler)")
+            print(f"{'target':18s} {'kind':16s} source shape")
+            for item in items:
+                print(f"{item['name']:18s} {item['kind']:16s} {item['source_shape']}")
+                print(f"{'':18s} {'':16s} example: {item['example_source']}")
+        return 0
+    try:
+        target = resolve_sbpf_target(args.target, args.kernel)
+    except ValueError as exc:
+        print(f"crust build: {exc}", file=sys.stderr)
+        return 2
+    return _emit_sbpf(target, args.source, args.out)
+
+
+def _cmd_new(args) -> int:
+    from .codegen import generate_code
+    params = {}
+    if args.greeting:
+        params["greeting"] = args.greeting
+    if args.seed:
+        params["seed"] = args.seed
+    if args.amount:
+        params["amount"] = args.amount
+    if args.name:
+        params["policy_name"] = args.name
+    try:
+        generated = generate_code(args.template, params)
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(generated["source"], encoding="utf-8")
+            print(f"generated {args.out} ({generated['target']})")
+        else:
+            sys.stdout.write(generated["source"])
+        return 0
+    except ValueError as exc:
+        print(f"crust new: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"crust new: {exc}", file=sys.stderr)
+        return 3
+
+
+def _cmd_solana(args) -> int:
+    from .solana_ops import (
+        cluster_info,
+        deploy_program,
+        generate_keypair,
+        get_balance,
+        inspect_elf,
+        request_airdrop,
+    )
+    try:
+        if args.solana_command == "info":
+            print(json.dumps(cluster_info(args.cluster, args.rpc_url), indent=2))
+            return 0
+        if args.solana_command == "keygen":
+            kp = generate_keypair()
+            if args.out:
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                args.out.write_text(json.dumps(kp["secret_key_array"]) + "\n", encoding="utf-8")
+                try:
+                    args.out.chmod(0o600)
+                except OSError:
+                    pass
+                print(json.dumps({"pubkey": kp["pubkey"], "keypair_path": str(args.out)}, indent=2))
+            else:
+                print(json.dumps({"pubkey": kp["pubkey"], "secret_key_array": kp["secret_key_array"]}, indent=2))
+            return 0
+        if args.solana_command == "balance":
+            print(json.dumps(get_balance(args.cluster, args.pubkey, args.rpc_url), indent=2))
+            return 0
+        if args.solana_command == "airdrop":
+            print(json.dumps(request_airdrop(args.cluster, args.pubkey, args.sol, args.rpc_url), indent=2))
+            return 0
+        if args.solana_command == "inspect":
+            print(json.dumps(inspect_elf(args.program.read_bytes()), indent=2))
+            return 0
+        if args.solana_command == "deploy":
+            kp_data = args.keypair.read_text(encoding="utf-8") if args.keypair else None
+            prog_kp = args.program_keypair.read_text(encoding="utf-8") if args.program_keypair else None
+            res = deploy_program(
+                elf_bytes=args.program.read_bytes(),
+                cluster=args.cluster,
+                keypair=kp_data,
+                program_keypair=prog_kp,
+                confirm_mainnet=args.confirm_mainnet,
+                rpc_url_override=args.rpc_url,
+            )
+            print(json.dumps(res, indent=2))
+            return 0
+    except ValueError as exc:
+        print(f"crust solana: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:
+        print(f"crust solana: {exc}", file=sys.stderr)
+        return 3
+    return 2
+
+
+def _cmd_github(args) -> int:
+    from .github_ops import push_to_github, scaffold_repo_files, write_scaffold
+    try:
+        source = args.source.read_text(encoding="utf-8")
+        files = scaffold_repo_files(
+            name=args.name,
+            source=source,
+            target=args.target,
+            chain=args.chain,
+            cluster=args.cluster,
+        )
+        if args.github_command == "scaffold":
+            written = write_scaffold(args.out_dir, files)
+            print(json.dumps({"out_dir": str(args.out_dir), "files": written}, indent=2))
+            return 0
+        if args.github_command == "push":
+            res = push_to_github(
+                files=files,
+                repo=args.repo,
+                branch=args.branch,
+                private=args.private,
+                trigger_workflow=args.trigger_workflow,
+            )
+            print(json.dumps(res, indent=2))
+            return 0
+    except ValueError as exc:
+        print(f"crust github: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:
+        print(f"crust github: {exc}", file=sys.stderr)
+        return 3
+    return 2
+
+
+def _cmd_ctc1_preview(args) -> int:
+    from native.ctc1_developer_preview import preview
+    try:
+        receipt = preview(
+            args.out_dir,
+            agave=args.agave,
+            validator=args.validator,
+            lean=args.lean,
+        )
+    except Exception as exc:
+        print(f"crust ctc1-preview: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(receipt, indent=2))
+    return 0
+
+
+def _cmd_cu_report(args) -> int:
+    from verify.cu_report import (
+        CuReportError,
+        analyze_elf,
+        compare_reports,
+        dumps,
+        format_compare,
+        format_report,
+    )
+
+    def load(path):
+        try:
+            return path.read_bytes()
+        except OSError as exc:
+            print(f"crust cu-report: cannot read {path}: {exc}", file=sys.stderr)
+            return None
+
+    left_bytes = load(args.elf_path)
+    if left_bytes is None:
+        return 3
+    right_bytes = None
+    if args.compare is not None:
+        right_bytes = load(args.compare)
+        if right_bytes is None:
+            return 3
+    try:
+        left = analyze_elf(left_bytes, path=str(args.elf_path), include_asm=args.asm)
+        if right_bytes is None:
+            report = left
+            text = format_report(left, asm=args.asm)
+        else:
+            right = analyze_elf(right_bytes, path=str(args.compare), include_asm=args.asm)
+            report = compare_reports(left, right)
+            text = format_compare(report, asm=args.asm)
+    except CuReportError as exc:
+        print(f"crust cu-report: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        sys.stdout.write(dumps(report))
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="crust",
-        description="Crust toolchain client: check, compile, prove "
-                    "and verify Crust chain specs (model-level).")
+        description="Crust toolchain client: generate, check, compile, prove, "
+                    "verify, verify-artifact, profile sBPF CU, run the CTC1 Rust preview, "
+                    "run E2B sandboxes, and deploy to Solana/GitHub.")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("check", help="parse and type-check a .crust file")
     p.add_argument("source", type=Path)
@@ -259,15 +588,38 @@ def main(argv=None) -> int:
     mode.add_argument("--json", action="store_true")
     mode.add_argument("--watch", action="store_true", help="emit JSON lines as the file is saved")
     p.set_defaults(func=_cmd_compact)
+    from .sbpf_targets import SBPF_FAMILY, SBPF_KERNELS, SBPF_TARGET_NAMES
     p = sub.add_parser("compile", help="compile a .crust file")
     p.add_argument("source", type=Path)
-    p.add_argument("--target", choices=["python", "ir-json", "sbpf-canary", "sbpf-hello", "sbpf-counter", "sbpf-anton", "sbpf-token", "sbpf-token-supply"])
+    p.add_argument("--target", choices=[
+        "python", "ir-json", *SBPF_TARGET_NAMES,
+    ])
     p.add_argument("--out", type=Path)
     p.add_argument("--chain",
-                   choices=["solana", "bitcoin", "ethereum", "zcash"])
+                   choices=["solana", "bitcoin", "ethereum", "zcash", "cardano"])
     p.add_argument("--out-dir", type=Path)
     p.add_argument("--with-compact", action="store_true", help="also emit compact source for chain specs")
     p.set_defaults(func=_cmd_compile)
+    p = sub.add_parser(
+        "build",
+        help="build a native sBPF v3 ELF; list targets with --list-targets",
+    )
+    p.add_argument("source", nargs="?", type=Path)
+    p.add_argument(
+        "--target",
+        choices=[SBPF_FAMILY, *SBPF_TARGET_NAMES],
+        help="sbpf family, or one specific sbpf-* target (same names as compile)",
+    )
+    p.add_argument(
+        "--kernel",
+        choices=[*SBPF_KERNELS, *SBPF_TARGET_NAMES],
+        help="kernel name when --target sbpf (token, finance-full, ...)",
+    )
+    p.add_argument("--out", type=Path)
+    p.add_argument("--list-targets", action="store_true",
+                   help="list the 14 native sBPF targets and accepted source shapes")
+    p.add_argument("--json", action="store_true", help="JSON output for --list-targets")
+    p.set_defaults(func=_cmd_build)
     p = sub.add_parser("prove", help="compile and prove a chain spec")
     p.add_argument("source", type=Path)
     p.add_argument("--out", type=Path, help="write the receipt JSON here")
@@ -275,8 +627,144 @@ def main(argv=None) -> int:
     p = sub.add_parser("verify", help="re-check a toolchain receipt")
     p.add_argument("receipt", type=Path)
     p.set_defaults(func=_cmd_verify)
+    p = sub.add_parser("verify-artifact",
+                       help="replay and symbolically check an sBPF ELF against an ABI profile")
+    p.add_argument("elf", type=Path, help="sBPF .so or ELF path")
+    p.add_argument("--abi", required=True,
+                   help="built-in profile (finance, counter, checked-debit, hello) or layout JSON")
+    p.add_argument("--spec", default=None,
+                   help="built-in spec name, JSON predicate, or matching .crust profile")
+    p.add_argument("--crust-spec", type=Path, default=None,
+                   help="optional Crust source whose filename selects a built-in profile")
+    p.add_argument("--vectors", type=Path, default=None, help="optional replay vectors JSON")
+    p.add_argument("--opcode", type=int, default=None, help="opcode or discriminator word to fix")
+    p.add_argument("--timeout-ms", type=int, default=60_000)
+    p.add_argument("--out", type=Path, default=None, help="write the JSON receipt here")
+    p.add_argument("--json", action="store_true", help="print the JSON receipt")
+    p.add_argument("--no-replay", action="store_true")
+    p.add_argument("--no-symbolic", action="store_true")
+    p.add_argument("--require-proved", action="store_true",
+                   help="exit 3 unless the symbolic verdict is proved")
+    p.set_defaults(func=_cmd_verify_artifact)
     p = sub.add_parser("gate", help="run the frozen corpus gate")
     p.set_defaults(func=_cmd_gate)
+    p = sub.add_parser(
+        "ctc1-preview",
+        help="build CTC1, run the Rust LiteSVM fixtures, and write a scoped receipt",
+    )
+    p.add_argument("--out-dir", required=True, type=Path,
+                   help="new directory for the ELF, logs, and receipt")
+    p.add_argument("--agave", action="store_true",
+                   help="also replay the same fixtures on solana-test-validator")
+    p.add_argument("--validator", default=None,
+                   help="path to solana-test-validator for --agave")
+    p.add_argument("--lean", action="store_true",
+                   help="run the CTC1 Lean exact-ELF certificate (about 10 minutes)")
+    p.set_defaults(func=_cmd_ctc1_preview)
+    from .rootbit_ops import (
+        cmd_rootbit_audit,
+        cmd_rootbit_compare,
+        cmd_rootbit_compile,
+        cmd_rootbit_pack,
+        cmd_rootbit_peep,
+        cmd_rootbit_unpack,
+    )
+    p = sub.add_parser(
+        "rootbit-compile",
+        help="lower supported Rootbit source or JSON IR through a Crust sBPF kernel",
+    )
+    p.add_argument("source", type=Path)
+    p.add_argument("--kernel", choices=[
+        "token", "counter", "draft-amm", "finance", "finance-full", "wide-expr",
+    ])
+    p.add_argument("--out", type=Path, help="output .so path")
+    p.add_argument("--out-dir", type=Path, help="directory for .so, .crust, and receipt")
+    p.add_argument("--crust-out", type=Path, help="write the emitted .crust source here")
+    p.add_argument("--receipt", type=Path, help="write the JSON compile receipt here")
+    p.add_argument("--fixtures", type=Path, help="LiteSVM fixture JSON")
+    p.add_argument("--baseline", type=Path, help="baseline .so for size/CU delta")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_rootbit_compile)
+    p = sub.add_parser(
+        "rootbit-audit",
+        help="audit an sBPF ELF and/or Rootbit source for lowering bottlenecks",
+    )
+    p.add_argument("elf", nargs="?", type=Path)
+    p.add_argument("--source", type=Path, help="optional Rootbit source or JSON IR")
+    p.add_argument("--compare", type=Path, help="optional second ELF")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_rootbit_audit)
+    p = sub.add_parser(
+        "rootbit-compare",
+        help="replay frozen inputs on two ELFs in LiteSVM, including rejections",
+    )
+    p.add_argument("--before", type=Path, required=True)
+    p.add_argument("--after", type=Path, required=True)
+    p.add_argument("--profile", choices=["vault-coverage", "add-liquidity", "finance-full"],
+                   required=True)
+    p.add_argument("--seed", type=int, default=4242)
+    p.add_argument("--generated", type=int, default=32)
+    p.add_argument("--out", type=Path)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_rootbit_compare)
+    p = sub.add_parser(
+        "rootbit-peep",
+        help="report or apply conservative sBPF peephole rewrites",
+    )
+    p.add_argument("elf", type=Path)
+    p.add_argument("--out", type=Path)
+    p.add_argument("--report-only", action="store_true")
+    p.add_argument("--verify", action="store_true",
+                   help="LiteSVM differential check after the rewrite")
+    p.add_argument("--profile", choices=["vault-coverage", "add-liquidity", "finance-full"],
+                   default="finance-full")
+    p.add_argument("--seed", type=int, default=4242)
+    p.add_argument("--generated", type=int, default=16)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_rootbit_peep)
+    p = sub.add_parser(
+        "rootbit-pack",
+        help="gzip an sBPF ELF for download size; does not change runtime CU",
+    )
+    p.add_argument("elf", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--receipt", type=Path)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_rootbit_pack)
+    p = sub.add_parser(
+        "rootbit-unpack",
+        help="restore a packed ELF using the independently known raw SHA-256",
+    )
+    p.add_argument("gzip", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--expected-raw-sha256", required=True)
+    p.set_defaults(func=cmd_rootbit_unpack)
+    p = sub.add_parser("cu-report", help="static sBPF ELF CU profile and disassembly")
+    p.add_argument("elf_path", type=Path)
+    p.add_argument("--compare", type=Path, default=None, metavar="OTHER_ELF",
+                   help="side-by-side diff against another sBPF ELF")
+    p.add_argument("--json", action="store_true", help="deterministic JSON report")
+    p.add_argument("--asm", action="store_true", help="include decoded sBPF disassembly")
+    p.set_defaults(func=_cmd_cu_report)
+    p = sub.add_parser(
+        "idl-import",
+        help="import an Anchor IDL and emit a Crust skeleton, abi.json, and replay stub")
+    p.add_argument("idl", type=Path)
+    p.add_argument("--out-dir", type=Path)
+    p.add_argument("--check", action="store_true",
+                   help="validate discriminators and layouts without writing files")
+    p.add_argument("--json", action="store_true", help="print the recovered ABI manifest")
+    p.add_argument("--force", action="store_true", help="overwrite files in --out-dir")
+    p.set_defaults(func=_cmd_idl_import)
+    p = sub.add_parser(
+        "anchor-skeleton",
+        help="alias for idl-import: Anchor IDL to Crust target skeleton")
+    p.add_argument("idl", type=Path)
+    p.add_argument("--out-dir", type=Path)
+    p.add_argument("--check", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=_cmd_idl_import)
     from .pq import NETWORKS
     p = sub.add_parser("pq", help="offline ML-DSA-44 publisher-attestation tools")
     pq = p.add_subparsers(dest="pq_command", required=True)
@@ -294,6 +782,96 @@ def main(argv=None) -> int:
     p.add_argument("source", type=Path)
     p.add_argument("--out-dir", type=Path, required=True)
     p.set_defaults(func=_cmd_omni)
+
+    p = sub.add_parser("templates", help="list Crust code-generation templates across chains")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_cmd_templates)
+
+    p = sub.add_parser("new", help="generate a .crust source file from a starter template")
+    p.add_argument("template", help="template id (run `crust templates` to list)")
+    p.add_argument("--out", type=Path, default=None)
+    p.add_argument("--greeting", default=None)
+    p.add_argument("--seed", default=None)
+    p.add_argument("--amount", default=None)
+    p.add_argument("--name", default=None)
+    p.set_defaults(func=_cmd_new)
+
+    p = sub.add_parser("solana", help="inspect and deploy native Crust sBPF programs to Solana EdgeNet/Devnet/Mainnet")
+    sol = p.add_subparsers(dest="solana_command", required=True)
+    a = sol.add_parser("info", help="fetch live cluster info and EdgeNet info.json telemetry")
+    a.add_argument("--cluster", choices=["edgenet", "devnet", "mainnet-beta"], default="edgenet")
+    a.add_argument("--rpc-url", default=None)
+    a.set_defaults(func=_cmd_solana)
+    a = sol.add_parser("keygen", help="generate a Solana Ed25519 keypair")
+    a.add_argument("--out", type=Path, default=None)
+    a.set_defaults(func=_cmd_solana)
+    a = sol.add_parser("balance", help="check account balance on a Solana cluster")
+    a.add_argument("pubkey")
+    a.add_argument("--cluster", choices=["edgenet", "devnet", "mainnet-beta"], default="edgenet")
+    a.add_argument("--rpc-url", default=None)
+    a.set_defaults(func=_cmd_solana)
+    a = sol.add_parser("airdrop", help="request faucet SOL on EdgeNet or Devnet")
+    a.add_argument("pubkey")
+    a.add_argument("--sol", type=float, default=2.0)
+    a.add_argument("--cluster", choices=["edgenet", "devnet"], default="edgenet")
+    a.add_argument("--rpc-url", default=None)
+    a.set_defaults(func=_cmd_solana)
+    a = sol.add_parser("inspect", help="inspect a compiled sBPF ELF .so binary")
+    a.add_argument("program", type=Path)
+    a.set_defaults(func=_cmd_solana)
+    a = sol.add_parser("deploy", help="deploy a compiled sBPF .so binary to Solana")
+    a.add_argument("program", type=Path)
+    a.add_argument("--cluster", choices=["edgenet", "devnet", "mainnet-beta"], default="edgenet")
+    a.add_argument("--keypair", type=Path, default=None)
+    a.add_argument("--program-keypair", type=Path, default=None)
+    a.add_argument("--rpc-url", default=None)
+    a.add_argument("--confirm-mainnet", action="store_true")
+    a.set_defaults(func=_cmd_solana)
+
+    from .e2b_ops import cmd_e2b
+    from e2b_runtime.runtime import OPS as E2B_OPS, REV as E2B_REV
+    p = sub.add_parser("e2b", help="build and run isolated E2B Crust sandboxes and Crust Computer desktops")
+    e2b_sub = p.add_subparsers(dest="e2b_command", required=True)
+    a = e2b_sub.add_parser("status", help="check E2B runtime configuration")
+    a.set_defaults(func=cmd_e2b)
+    a = e2b_sub.add_parser("build-template", help="build a private E2B Crust template")
+    a.add_argument("--alias", required=True)
+    a.add_argument("--rev", default=E2B_REV)
+    a.add_argument("--with-solana-cli", action="store_true")
+    a.add_argument("--confirm-build", action="store_true")
+    a.set_defaults(func=cmd_e2b)
+    a = e2b_sub.add_parser("run", help="run an isolated Crust job in an E2B sandbox")
+    a.add_argument("operation", choices=E2B_OPS)
+    a.add_argument("--template", required=True)
+    a.add_argument("--out", type=Path, required=True)
+    a.add_argument("--source", type=Path, default=None)
+    a.add_argument("--target", default=None)
+    a.add_argument("--confirm-run", action="store_true")
+    a.set_defaults(func=cmd_e2b)
+    a = e2b_sub.add_parser("computer", help="launch a live E2B Crust Computer desktop with VNC browser stream")
+    a.add_argument("--resolution", default="1280x720")
+    a.add_argument("--timeout", type=int, default=600)
+    a.add_argument("--url", default=None)
+    a.set_defaults(func=cmd_e2b)
+
+    p = sub.add_parser("github", help="scaffold and push Crust repos with E2B + Solana GitHub Actions workflows")
+    gh_sub = p.add_subparsers(dest="github_command", required=True)
+    for subname in ("scaffold", "push"):
+        a = gh_sub.add_parser(subname)
+        a.add_argument("source", type=Path)
+        a.add_argument("--name", required=True)
+        a.add_argument("--target", default="sbpf-token")
+        a.add_argument("--chain", default="solana")
+        a.add_argument("--cluster", choices=["edgenet", "devnet", "mainnet-beta"], default="edgenet")
+        if subname == "scaffold":
+            a.add_argument("--out-dir", type=Path, required=True)
+        else:
+            a.add_argument("--repo", required=True, help="owner/repo")
+            a.add_argument("--branch", default="main")
+            a.add_argument("--private", action="store_true")
+            a.add_argument("--trigger-workflow", default=None)
+        a.set_defaults(func=_cmd_github)
+
     args = parser.parse_args(argv)
     if args.command == "compile" and not args.chain and not args.target:
         parser.error("compile requires --target or --chain")
@@ -305,9 +883,20 @@ def main(argv=None) -> int:
         parser.error("--chain compilation requires --out-dir")
     if args.command == "compile" and not args.chain and not args.out:
         parser.error("--target compilation requires --out")
+    if args.command == "build":
+        if args.json and not args.list_targets:
+            parser.error("--json is only valid with --list-targets")
+        if not args.list_targets:
+            if args.source is None:
+                parser.error("build requires a source file, or --list-targets")
+            if not args.target:
+                parser.error("build requires --target sbpf or a specific sbpf-* target")
+            if not args.out:
+                parser.error("build requires --out")
     return args.func(args)
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 

@@ -1,0 +1,63 @@
+{
+  "schema": "crust/ctc1-lifecycle-walk/v1",
+  "scope": "local LiteSVM replay with System Program account creation; fixture keys only; no RPC, wallet or deployment",
+  "runtime": "Solders 0.29.0 LiteSVM",
+  "seed": 1279870533,
+  "steps": 600,
+  "elf_bytes": 3312,
+  "elf_sha256": "b47a59494be324c71f6ddfa15d54e76e1d00f21e576dd361f3122a61108673a3",
+  "transactions": 539,
+  "accepted": 165,
+  "rejected": 374,
+  "mismatches": 0,
+  "invariant_failures": 0,
+  "final_supply": {
+    "0": 4406,
+    "1": 6621
+  },
+  "outcome_log_sha256": "7814febc965352929e5ac7a3affd893a81b94bbd121e4a06a0bf0542eef88096",
+  "success_cu": {
+    "burn": {
+      "count": 35,
+      "min": 117,
+      "mean": 117.0,
+      "max": 117
+    },
+    "create-only": {
+      "count": 1,
+      "min": 150,
+      "mean": 150.0,
+      "max": 150
+    },
+    "init-cell": {
+      "count": 6,
+      "min": 259,
+      "mean": 259.0,
+      "max": 259
+    },
+    "init-mint": {
+      "count": 2,
+      "min": 223,
+      "mean": 223.0,
+      "max": 223
+    },
+    "init-mint-late": {
+      "count": 1,
+      "min": 73,
+      "mean": 73.0,
+      "max": 73
+    },
+    "mint": {
+      "count": 70,
+      "min": 117,
+      "mean": 117.0,
+      "max": 117
+    },
+    "transfer": {
+      "count": 50,
+      "min": 118,
+      "mean": 118.0,
+      "max": 118
+    }
+  }
+}

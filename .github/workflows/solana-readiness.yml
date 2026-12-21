@@ -1,0 +1,60 @@
+name: Crust Solana readiness
+on:
+  pull_request:
+    paths:
+      - 'compiler/**'
+      - 'crustcli/**'
+      - 'native/**'
+      - 'examples/solana-practice/**'
+      - 'test_solana_practice.py'
+      - 'stdlib/**'
+      - 'test_native_finance_builtins.py'
+      - 'test_native_dot.py'
+      - 'test_ctc1_lifecycle_walk.py'
+      - 'test_pq*.py'
+      - 'pq_shield.py'
+      - 'pq_policy.py'
+      - 'pq_registry.py'
+      - 'fixtures/pq-*.json'
+      - 'requirements-pq.txt'
+      - 'lean-toolchain'
+      - '.github/workflows/solana-readiness.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install pinned replay dependencies and Lean
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: -r native/requirements-replay.txt -r requirements-pq.txt
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install leanprover/lean4:v4.36.0
+      - name: Rebuild, replay and measure evidence scope
+        run: |
+          set -euo pipefail
+          export CRUST_LEAN="$(ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0 elan which lean)"
+          python -m native.solana_readiness --out "$RUNNER_TEMP/solana-readiness"
+      - name: Run the Solana developer practice lab
+        run: |
+          python -m unittest -v test_solana_practice
+          python -m native.solana_practice --out "$RUNNER_TEMP/solana-readiness/practice.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: solana-readiness
+          path: ${{ runner.temp }}/solana-readiness/
+          if-no-files-found: warn
+          retention-days: 14

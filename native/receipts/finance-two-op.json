@@ -1,0 +1,47 @@
+{
+  "scope": "two-operation native Crust subset, not a leaderboard entry",
+  "harness": "unmodified decisions --full rootbit; LiteSVM 0.18.1",
+  "rootbit_commit": "e582f7d8cfd868076718add547b241a0d04b6fce",
+  "case_count": 20000,
+  "candidate_bytes": 768,
+  "candidate_sha256": "71844729463aa14f74a1dcbc91a878868c0451da735330c7024755d57cc83407",
+  "filtered_corpus_sha256": "d9ac124a46fc938fde7ebee21d5d8da9d6216e1f8ed3ba9f5f39a8fc4be48612",
+  "native_csv_sha256": "68aeb181fd34a6862921b2c40cf9c92e0f94b65f08373f22621a143a3ab84da9",
+  "baseline_full_csv_sha256": "a3f6d6fb04983ab88253ec1c2a7359cb64a1fc14ae21d6c890c40980aa96f832",
+  "10": {
+    "count": 10000,
+    "rootbit": {
+      "mean": 53,
+      "min": 53,
+      "p95": 53,
+      "max": 53
+    },
+    "crust": {
+      "mean": 50,
+      "min": 50,
+      "p95": 50,
+      "max": 50
+    },
+    "wins": 10000,
+    "ties": 0,
+    "losses": 0
+  },
+  "14": {
+    "count": 10000,
+    "rootbit": {
+      "mean": 71.8511,
+      "min": 70,
+      "p95": 74,
+      "max": 74
+    },
+    "crust": {
+      "mean": 49.4029,
+      "min": 48,
+      "p95": 51,
+      "max": 51
+    },
+    "wins": 10000,
+    "ties": 0,
+    "losses": 0
+  }
+}

@@ -1,0 +1,81 @@
+/* Crust marketing pages (index, institutional, brand): edgenet-style frame, banner,
+   pills, cards and purple call-to-action card. Tokens live in tokens.css. */
+html{background:#000;-webkit-text-size-adjust:100%}
+body.site{max-width:1265px;margin:0 auto;min-height:100vh;border-inline:1px solid var(--line);background:var(--bg);color:var(--text);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+body.site a{color:var(--link)}
+body.site :focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+body.site .wrap{max-width:none;padding-inline:32px}
+body.site code,body.site pre,body.site .mono{font-family:var(--mono)}
+
+/* header */
+body.site header{background:rgba(0,0,0,.88);border-bottom:1px solid var(--line)}
+.brand{color:var(--fg);text-decoration:none}
+.brand .logo-lockup{display:block;height:22px;width:auto;color:var(--fg)}
+body.site nav a{color:var(--dim);font-size:14px;text-decoration:none}
+body.site nav a:hover{color:var(--fg);text-decoration:none}
+
+/* banner: grid with purple and green glows, as on the edgenet cluster page */
+body.site main{position:relative;isolation:isolate}
+body.site main::before{content:"";position:absolute;inset:0 0 auto 0;height:640px;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(ellipse 60% 70% at 18% 100%,rgba(153,69,255,.42),transparent 70%),
+  radial-gradient(ellipse 50% 60% at 88% 0%,rgba(20,241,149,.20),transparent 70%),
+  linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/32px 32px;
+ -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+
+/* type */
+body.site h1{font-size:clamp(34px,5vw,60px);font-weight:700;letter-spacing:-.04em;color:var(--fg)}
+body.site h1 span{background:linear-gradient(90deg,var(--purple),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+body.site h2{font-weight:700;letter-spacing:-.03em;color:var(--fg);font-size:clamp(24px,3vw,34px)}
+body.site h2 span{color:var(--ok)}
+body.site .lede,body.site .sub{color:var(--muted)}
+body.site .eyebrow,body.site .ntable th,body.site .stat span,body.site .state dt,body.site .rcpt dt,body.site .vw h3,body.site .trace .label{font-family:var(--font);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+body.site .eyebrow{margin-bottom:10px}
+
+/* sections: panel surface, black cards, 12px radius */
+body.site section{border-top:1px solid var(--line)}
+body.site main>section:not(.hero):not(.community):not(.vsub){background:var(--panel)}
+body.site .card,body.site .flow li,body.site .target,body.site .code,body.site .vw,body.site .tablewrap,body.site .strip .card,body.site .evi .card{background:var(--bg);border:1px solid var(--line);border-radius:12px}
+body.site .card.dash{border-style:dashed}
+body.site .pipe li{background:var(--bg);border-color:var(--line);border-radius:8px}
+body.site .row{background:var(--raised)}
+body.site .ntable tbody tr:hover td{background:rgba(255,255,255,.025)}
+body.site pre{color:var(--code-text)}
+body.site .k{color:var(--lav)}.n{color:var(--gold)}
+
+/* buttons: 8px radius, outline; primary is Solana purple */
+body.site .btn{min-height:44px;padding:10px 22px;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--fg);font-size:14px;font-weight:600;transition:background-color .15s,filter .15s}
+body.site .btn:hover{background:var(--raised);border-color:var(--line-strong)}
+body.site .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+body.site .btn.primary:hover{background:var(--primary);filter:brightness(1.1)}
+
+/* status pills */
+body.site .chip{border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--dim);font:600 12px var(--font);letter-spacing:.04em;text-transform:uppercase;padding:2px 10px}
+body.site .chip .dot{width:7px;height:7px;background:currentColor}
+body.site .chip.ok{color:var(--ok);border-color:rgba(20,241,149,.35)}
+body.site .chip.ok .dot{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes pulse{50%{opacity:.45}}
+body.site .scen button,body.site .tabs button,body.site .copy{border-radius:8px;background:transparent;border-color:var(--line-strong);font-family:var(--font);font-weight:600}
+body.site .scen button:hover,body.site .tabs button:hover,body.site .copy:hover{background:var(--raised);border-color:var(--line-strong)}
+body.site .scen button[aria-pressed=true],body.site .tabs button[aria-selected=true]{background:var(--raised);border-color:var(--primary);box-shadow:inset 0 -2px 0 var(--primary)}
+
+/* the call-to-action card, after the edgenet faucet */
+body.site .community{border-top:1px solid var(--line);padding:48px 0}
+body.site .community .wrap{max-width:none;margin:0 32px;padding:56px 32px;border-radius:16px;background:var(--primary);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body.site .community .eyebrow{color:rgba(255,255,255,.85)}
+body.site .community h2,body.site .community h2 span{color:#fff}
+body.site .community .sub{color:rgba(255,255,255,.88)}
+body.site .community .btn{border-radius:999px;border:0;background:var(--primary-deep);color:#fff;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+body.site .community .btn:hover{background:#5a24a3}
+body.site .community .btn.primary{background:#fff;color:#09090b}
+
+/* footer */
+body.site footer{background:var(--bg);border-top:1px solid var(--line);color:var(--faint);font-size:13px}
+body.site footer a{color:var(--dim)}
+body.site footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+body.site footer .legal{flex-basis:100%;margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--faint)}
+
+@media(max-width:960px){body.site main::before{height:480px}}
+@media(max-width:640px){body.site .wrap{padding-inline:16px}body.site .community .wrap{margin:0 16px;padding:40px 20px}body.site .btn{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){body.site *{animation:none!important;transition:none!important}}

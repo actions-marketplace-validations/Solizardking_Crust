@@ -1,0 +1,1 @@
+fn payout_seed() -> str { "crust-vault" }

@@ -1,19 +1,34 @@
 name: Crust Model Check
-description: Check Crust source, compile model packages, or replay the bundled Lean proof corpus locally.
+description: Check Crust source, compile model packages, replay the bundled Lean proof corpus, or verify an sBPF artifact against an ABI profile.
 author: Solana Clawd
 branding:
   icon: check-circle
   color: purple
 inputs:
   mode:
-    description: check, compile, or gate. Gate runs only the action's bundled examples.
+    description: check, compile, gate, or verify-artifact. Gate runs only the action's bundled examples. verify-artifact is opt-in and checks an sBPF ELF.
     default: check
   spec:
-    description: Workspace-relative Crust file for check or compile.
+    description: Workspace-relative Crust file for check or compile. Optional Crust profile hint for verify-artifact.
     default: ''
   chain:
     description: Target for compile mode (solana, bitcoin, ethereum, or zcash).
     default: ''
+  artifact:
+    description: Workspace-relative sBPF .so or ELF path for verify-artifact mode.
+    default: ''
+  abi:
+    description: ABI profile name or workspace-relative layout JSON for verify-artifact mode.
+    default: ''
+  vectors:
+    description: Optional workspace-relative replay-vectors JSON for verify-artifact mode.
+    default: ''
+  opcode:
+    description: Optional opcode or discriminator word for verify-artifact mode.
+    default: ''
+  require-proved:
+    description: If true, verify-artifact fails unless the symbolic verdict is proved.
+    default: 'false'
 outputs:
   fidelity:
     description: Result category, not an on-chain or bytecode verification verdict.
@@ -21,6 +36,9 @@ outputs:
   package-dir:
     description: Temporary verification-package directory from compile mode.
     value: ${{ steps.run.outputs.package-dir }}
+  receipt:
+    description: Path to the verify-artifact JSON receipt, when that mode ran.
+    value: ${{ steps.run.outputs.receipt }}
 runs:
   using: composite
   steps:
@@ -30,5 +48,10 @@ runs:
         CRUST_ACTION_MODE: ${{ inputs.mode }}
         CRUST_ACTION_SPEC: ${{ inputs.spec }}
         CRUST_ACTION_CHAIN: ${{ inputs.chain }}
+        CRUST_ACTION_ARTIFACT: ${{ inputs.artifact }}
+        CRUST_ACTION_ABI: ${{ inputs.abi }}
+        CRUST_ACTION_VECTORS: ${{ inputs.vectors }}
+        CRUST_ACTION_OPCODE: ${{ inputs.opcode }}
+        CRUST_ACTION_REQUIRE_PROVED: ${{ inputs.require-proved }}
         PYTHONUTF8: '1'
       run: python "$GITHUB_ACTION_PATH/scripts/action_check.py"

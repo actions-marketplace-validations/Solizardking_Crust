@@ -46,9 +46,14 @@ outside an audited shape instead of guessing.
 prove spl_transfer solana
 python3 -m crustcli compile stdlib/token.crust --target sbpf-token --out /tmp/token.so
 pip install solders==0.29.0 && python3 -m native.token_replay /tmp/token.so
+python3 -m crustcli ctc1-preview --out-dir /tmp/ctc1-preview
 ```
 
 Both native images are `fixed-lowering`: the compiler checks your source matches an audited shape, then emits a fixed image. The comparison covers one transfer workload, and a 96-byte CTC1 cell is not feature-equivalent to a 165-byte SPL account.
+
+To keep an existing Anchor client while rewriting a hot instruction, import
+the program IDL and edit the generated skeleton:
+[Anchor IDL import](anchor-idl.md).
 
 **Not yet:** general sBPF codegen,
 CPI, SPL ABI compatibility, mint-cell init and devnet or mainnet deployment.

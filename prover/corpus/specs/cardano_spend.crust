@@ -1,0 +1,34 @@
+// Crust chain spec: a Cardano eUTXO spend, model-level.
+//
+// The obligations are statements about the Lean execution model in
+// chains/cardano.py (Crust.Cardano): the validity interval, the
+// validator predicate, input presence and exact value conservation
+// (inputs = outputs + fee).
+spec cardano_spend {
+  chain cardano;
+
+  obligation spend_moves_value {
+    statement: "spend [⟨1, 5000000, 7⟩, ⟨2, 3000000, 0⟩] [1] [⟨3, 4800000, 9⟩] 200000 true 100 200 150 = some [⟨2, 3000000, 0⟩, ⟨3, 4800000, 9⟩]";
+    proof: "by decide";
+  }
+
+  obligation overspend_rejected {
+    statement: "spend [⟨1, 5000000, 7⟩] [1] [⟨3, 4900000, 9⟩] 200000 true 100 200 150 = none";
+    proof: "by decide";
+  }
+
+  obligation validator_failure_rejected {
+    statement: "∀ (utxos : List Utxo) (inputs : List Nat) (outputs : List Utxo) (fee lo hi slot : Nat), spend utxos inputs outputs fee false lo hi slot = none";
+    proof: "by intro utxos inputs outputs fee lo hi slot; exact spend_none_of_validator_false utxos inputs outputs fee lo hi slot";
+  }
+
+  obligation expired_window_rejected {
+    statement: "spend [⟨1, 5000000, 7⟩] [1] [⟨3, 4800000, 9⟩] 200000 true 100 200 200 = none";
+    proof: "by decide";
+  }
+
+  obligation missing_input_rejected {
+    statement: "∀ (utxos : List Utxo) (inputs : List Nat) (outputs : List Utxo) (fee : Nat) (ok : Bool) (lo hi slot : Nat), inputs.all (present utxos) = false → spend utxos inputs outputs fee ok lo hi slot = none";
+    proof: "by intro utxos inputs outputs fee ok lo hi slot h; exact spend_none_of_missing_input utxos inputs outputs fee ok lo hi slot h";
+  }
+}

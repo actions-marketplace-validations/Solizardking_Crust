@@ -1,0 +1,58 @@
+{
+  "scope": "opcode-10 only; two isolated builds plus full Rootbit reference; not leaderboard eligible",
+  "solders": "0.29.0",
+  "seed": 560011,
+  "vector_sha256": "6771adf7336f8a13d7eed2c068e6107d3dfda1ce9ae4f11dd4e9c916e9c73076",
+  "rootbit": {
+    "elf_bytes": 10248,
+    "elf_sha256": "f30f6284959c2b461a8ddfed26ab3fc23017a3353d6d3ceda5aad2ae65c7f0fc",
+    "pass_count": 11006,
+    "valid": 10000,
+    "invalid": 1006,
+    "mean_cu": 53,
+    "p95_cu": 53,
+    "max_cu": 53,
+    "distribution": {
+      "53": 10000
+    }
+  },
+  "rootbit_single": {
+    "elf_bytes": 568,
+    "elf_sha256": "291348b0569f107b2d8bc973cf38bd180e0da9be76ab87fecfbb769c3ac98f80",
+    "pass_count": 11006,
+    "valid": 10000,
+    "invalid": 1006,
+    "mean_cu": 54,
+    "p95_cu": 54,
+    "max_cu": 54,
+    "distribution": {
+      "54": 10000
+    }
+  },
+  "hybrid": {
+    "elf_bytes": 10248,
+    "elf_sha256": "540d66eda06822e992c1f8c93263c07e518a0424505b34492e5034003f7fdf21",
+    "pass_count": 11006,
+    "valid": 10000,
+    "invalid": 1006,
+    "mean_cu": 50,
+    "p95_cu": 50,
+    "max_cu": 50,
+    "distribution": {
+      "50": 10000
+    }
+  },
+  "crust": {
+    "elf_bytes": 536,
+    "elf_sha256": "fdc8f660106fc94d8d5026fe0ec97d3fe8b32f8f7613c00c96f35123a37707d8",
+    "pass_count": 11006,
+    "valid": 10000,
+    "invalid": 1006,
+    "mean_cu": 50,
+    "p95_cu": 50,
+    "max_cu": 50,
+    "distribution": {
+      "50": 10000
+    }
+  }
+}

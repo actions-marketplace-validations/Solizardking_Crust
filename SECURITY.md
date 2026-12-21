@@ -17,3 +17,5 @@ The current preview has no production support or SLA. Acknowledge only reviewed
 findings and timeframes; coordinate a disclosure decision with the owner before
 publication. The read-only EdgeNet probe checks a pinned genesis response, not
 consensus, transaction validity, or a production feature gate.
+
+For an independent security review, start with [AUDIT.md](AUDIT.md): scope, trust boundaries, build steps and the owner self-review.

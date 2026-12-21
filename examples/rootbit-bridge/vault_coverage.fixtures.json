@@ -1,0 +1,7 @@
+{
+  "schema": "crust/rootbit-fixtures/v1",
+  "cases": [
+    {"ix": [9, 2, 3, 1, 0, 0, 0, 0, 0, 0], "expect_ok": true, "expect_value": 3},
+    {"ix": [5, 3, 2, 1, 0, 0, 0, 0, 0, 0], "expect_ok": false}
+  ]
+}

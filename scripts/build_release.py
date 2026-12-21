@@ -29,10 +29,18 @@ def main():
     executable = "crust.exe" if os.name == "nt" else "crust"
     with tempfile.TemporaryDirectory(prefix="crust-build-") as folder:
         job = Path(folder)
+        sep = ";" if os.name == "nt" else ":"
+        add_data = [
+            "--add-data", f"{ROOT / 'prover/corpus'}{sep}prover/corpus",
+            "--add-data", f"{ROOT / 'stdlib'}{sep}stdlib",
+            "--add-data", f"{ROOT / 'chains/starter'}{sep}chains/starter",
+            "--add-data", f"{ROOT / 'native/examples'}{sep}native/examples",
+            "--add-data", f"{ROOT / 'unlock.crust'}{sep}.",
+        ]
         subprocess.run([sys.executable, "-m", "PyInstaller", "--clean", "--onefile",
                         "--name", "crust", "--paths", str(ROOT),
                         "--distpath", str(job / "dist"), "--workpath", str(job / "work"),
-                        "--specpath", str(job), "--add-data", f"{ROOT / 'prover/corpus'}:prover/corpus",
+                        "--specpath", str(job), *add_data,
                         str(ROOT / "crust")], cwd=ROOT, check=True)
         stage = job / "package"
         stage.mkdir()
@@ -60,6 +68,12 @@ def main():
         subprocess.run([cli, "compile", str(src), "--chain", "solana",
                         "--out-dir", str(job / "compiled"), "--with-compact"], cwd=job, check=True)
         subprocess.run([cli, "compact", str(src), "--json"], cwd=job, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([cli, "templates", "--json"], cwd=job, check=True, stdout=subprocess.DEVNULL)
+        gen_hello = job / "gen_hello.crust"
+        subprocess.run([cli, "new", "solana-hello", "--out", str(gen_hello)], cwd=job, check=True)
+        subprocess.run([cli, "compile", str(gen_hello), "--target", "sbpf-hello",
+                        "--out", str(job / "gen_hello.so")], cwd=job, check=True)
+        subprocess.run([cli, "solana", "inspect", str(job / "gen_hello.so")], cwd=job, check=True, stdout=subprocess.DEVNULL)
         for name in ("hello", "counter"):
             fixture = ROOT / f"native/examples/{name}.crust"
             if fixture.is_file():

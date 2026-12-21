@@ -1,0 +1,53 @@
+{
+  "version": "0.1.0",
+  "name": "anchor_amm",
+  "instructions": [
+    {
+      "name": "init",
+      "accounts": [
+        {"name": "pool", "isMut": true, "isSigner": false}
+      ],
+      "args": [
+        {"name": "reserveX", "type": "u64"},
+        {"name": "reserveY", "type": "u64"}
+      ]
+    },
+    {
+      "name": "swapXForY",
+      "accounts": [
+        {"name": "pool", "isMut": true, "isSigner": false}
+      ],
+      "args": [
+        {"name": "amountIn", "type": "u64"},
+        {"name": "minOut", "type": "u64"}
+      ]
+    },
+    {
+      "name": "swapYForX",
+      "accounts": [
+        {"name": "pool", "isMut": true, "isSigner": false}
+      ],
+      "args": [
+        {"name": "amountIn", "type": "u64"},
+        {"name": "minOut", "type": "u64"}
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Pool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {"name": "reserveX", "type": "u64"},
+          {"name": "reserveY", "type": "u64"}
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {"code": 6000, "name": "Slippage", "msg": "slippage"},
+    {"code": 6001, "name": "ZeroAmount", "msg": "zero amount"},
+    {"code": 6002, "name": "NoLiquidity", "msg": "no liquidity"}
+  ]
+}

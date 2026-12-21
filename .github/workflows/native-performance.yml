@@ -5,7 +5,15 @@ on:
       - 'compiler/**'
       - 'crustcli/**'
       - 'native/**'
+      - 'sdk/ctc1/**'
+      - 'sdk/ctc1-rs/**'
+      - 'docs/ctc1-rust-quickstart.md'
+      - 'native/ctc1_developer_preview.py'
+      - 'test_ctc1_developer_preview.py'
+      - 'fixtures/anchor/**'
+      - 'docs/anchor-idl.md'
       - 'test_native*.py'
+      - 'test_anchor_idl.py'
       - '.github/workflows/native-performance.yml'
   workflow_dispatch:
 
@@ -27,6 +35,9 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
       - name: Install pinned replay dependency
         run: |
           python -m pip install --only-binary=:all: -r native/requirements-replay.txt
@@ -35,18 +46,69 @@ jobs:
         run: |
           set -euo pipefail
           python -m unittest test_native_canary test_native_performance
+          python -m unittest test_anchor_idl test_native_draft_amm test_native_draft_amm_anchor_client
+          PYTHONPATH=. python3 tests/test_draft_amm_source.py
+          python -m native.draft_amm_anchor_client --receipt "$RUNNER_TEMP/draft-amm-anchor-client.json"
           for demo in hello counter; do
             python -m crustcli compile "native/examples/$demo.crust" --target "sbpf-$demo" --out "$RUNNER_TEMP/$demo.so"
             python -m "native.${demo}_replay" "$RUNNER_TEMP/$demo.so" > "$RUNNER_TEMP/$demo.json"
             cat "$RUNNER_TEMP/$demo.json"
           done
+          python -m native.token_quickstart --out-dir "$RUNNER_TEMP/ctc1"
+          cmp native/receipts/ctc1-quickstart.json "$RUNNER_TEMP/ctc1/receipt.json"
+          python sdk/ctc1/generate.py --check
+          python sdk/ctc1/replay.py > "$RUNNER_TEMP/ctc1-sdk.json"
+          cmp native/receipts/ctc1-quickstart.json "$RUNNER_TEMP/ctc1-sdk.json"
+          python -m native.vault_replay > "$RUNNER_TEMP/ctc1-vault.json"
+          cmp native/receipts/ctc1-vault-litesvm.json "$RUNNER_TEMP/ctc1-vault.json"
+          python -O -m native.vault_candidate_replay > "$RUNNER_TEMP/ctc1-vault-candidate.json"
+          cmp native/receipts/ctc1-vault-candidate-litesvm.json "$RUNNER_TEMP/ctc1-vault-candidate.json"
+          python -O -m native.token_lifecycle > "$RUNNER_TEMP/ctc1-lifecycle.json"
+          cmp native/receipts/ctc1-lifecycle-litesvm.json "$RUNNER_TEMP/ctc1-lifecycle.json"
+          python -m native.lifecycle_walk --steps 600 > "$RUNNER_TEMP/ctc1-lifecycle-walk.json"
+          cmp native/receipts/ctc1-lifecycle-walk.json "$RUNNER_TEMP/ctc1-lifecycle-walk.json"
+          python -m unittest test_native_finance_full test_native_finance_wide
+          python -m crustcli compile native/examples/finance_amm.crust --target sbpf-finance-full --out "$RUNNER_TEMP/finance-full.so"
+          python -m native.finance_full_score fresh "$RUNNER_TEMP/finance-full.so" --seed 20261220 --count 28000 > "$RUNNER_TEMP/finance-full-fresh.json"
+          cmp native/receipts/finance-full-14-op-fresh.json "$RUNNER_TEMP/finance-full-fresh.json"
+          python -m unittest test_native_payment
+          python -m crustcli compile native/examples/vault.crust --target sbpf-payment --out "$RUNNER_TEMP/payment.so"
+          python -m native.payment_preflight "$RUNNER_TEMP/payment.so" --cluster local > "$RUNNER_TEMP/payment.json"
           python -m native.reference_differential | tee "$RUNNER_TEMP/checked-debit.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: crust-native-replay-${{ matrix.runner }}
           path: |
+            ${{ runner.temp }}/ctc1/receipt.json
+            ${{ runner.temp }}/ctc1-vault.json
+            ${{ runner.temp }}/ctc1-vault-candidate.json
+            ${{ runner.temp }}/ctc1-lifecycle.json
+            ${{ runner.temp }}/payment.json
             ${{ runner.temp }}/hello.json
             ${{ runner.temp }}/counter.json
             ${{ runner.temp }}/checked-debit.json
+            ${{ runner.temp }}/finance-full-fresh.json
+            ${{ runner.temp }}/draft-amm-anchor-client.json
           if-no-files-found: error
           retention-days: 7
+
+  payment-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check standalone policy with the repository Lean toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+          lean -DwarningAsError=true native/PaymentPolicy.lean | tee "$RUNNER_TEMP/payment-model.log"
+          lean -DwarningAsError=true native/VaultCandidate.lean | tee -a "$RUNNER_TEMP/payment-model.log"
+          lean -DwarningAsError=true native/TokenLifecycle.lean | tee -a "$RUNNER_TEMP/payment-model.log"
+          lean -DwarningAsError=true native/LifecycleSupply.lean | tee -a "$RUNNER_TEMP/payment-model.log"
+          lean -DwarningAsError=true native/DraftAmm.lean | tee -a "$RUNNER_TEMP/payment-model.log"
+          if grep -Eq 'sorryAx|native_decide|ofReduceBool' "$RUNNER_TEMP/payment-model.log"; then exit 1; fi

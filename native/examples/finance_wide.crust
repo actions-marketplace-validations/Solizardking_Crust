@@ -1,0 +1,32 @@
+// Claim (Rootbit opcode 2) and Wallet (opcode 1). `muldiv(a, b, d)` is the sbpf-finance-wide
+// intrinsic: floor(a * b / d) over the full 128-bit product. It rejects
+// d == 0 and any quotient above u64, and accepts a wide product whose
+// quotient fits.
+
+fn claim_ok(paid: u64, raised: u64, used: u64) -> bool {
+    raised > 0 && paid <= raised && used <= raised
+}
+
+fn claim_tokens(paid: u64, raised: u64, purchased: u64) -> u64 {
+    muldiv(paid, purchased, raised)
+}
+
+fn claim_refund(paid: u64, raised: u64, used: u64) -> u64 {
+    muldiv(paid, raised - used, raised)
+}
+
+fn wallet_ok(floor: u64, bps: u64) -> bool {
+    floor >= 10000000 && bps >= 1 && bps <= 10000
+}
+
+fn wallet_limit(floor: u64, raised: u64, bps: u64) -> u64 {
+    if raised > floor { muldiv(raised, bps, 10000) } else { muldiv(floor, bps, 10000) }
+}
+
+fn wallet_left(limit: u64, paid: u64) -> u64 {
+    if paid < limit { limit - paid } else { 0 }
+}
+
+fn wallet_fits(request: u64, left: u64) -> bool {
+    request <= left
+}

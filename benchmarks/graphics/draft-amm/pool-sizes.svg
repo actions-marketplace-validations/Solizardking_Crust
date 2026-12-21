@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#0f0f0f"/>
+<text x="72" y="52" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="15" font-weight="500">CRUST NATIVE SOLANA  ·  DRAFT AMM POOL SIZES</text>
+<text x="72" y="104" fill="#efefef" font-family="Inter, sans-serif" font-size="38" font-weight="700">Mean CU across all eight pool sizes</text>
+<text x="72" y="142" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="18">100 swaps per size, 800 swaps total. Crust main mean CU is lower than Rootbit 3.5 on every size.</text>
+<rect x="72" y="208" width="1456" height="600" rx="16" fill="#191919" stroke="#333333"/>
+<rect x="72" y="164" width="14" height="14" rx="3" fill="#71717a"/>
+<text x="94" y="176" fill="#efefef" font-family="Inter, sans-serif" font-size="16">Crust #112</text>
+<rect x="210" y="164" width="14" height="14" rx="3" fill="#e76624"/>
+<text x="232" y="176" fill="#efefef" font-family="Inter, sans-serif" font-size="16">Rootbit 3.5 candidate</text>
+<rect x="430" y="164" width="14" height="14" rx="3" fill="#338ced"/>
+<text x="452" y="176" fill="#efefef" font-family="Inter, sans-serif" font-size="16">Crust main (PR #117)</text>
+<text x="1168" y="226" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="13" text-anchor="end">#112</text>
+<text x="1288" y="226" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="13" text-anchor="end">Rootbit</text>
+<text x="1408" y="226" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="13" text-anchor="end">main</text>
+<text x="1504" y="226" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="13" text-anchor="end">W/T/L</text>
+<line x1="200.0" y1="240" x2="200.0" y2="766" stroke="#333333"/>
+<text x="200.0" y="230" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">0</text>
+<line x1="412.0" y1="240" x2="412.0" y2="766" stroke="#333333"/>
+<text x="412.0" y="230" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">60</text>
+<line x1="624.0" y1="240" x2="624.0" y2="766" stroke="#333333"/>
+<text x="624.0" y="230" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">120</text>
+<line x1="836.0" y1="240" x2="836.0" y2="766" stroke="#333333"/>
+<text x="836.0" y="230" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">180</text>
+<line x1="1048.0" y1="240" x2="1048.0" y2="766" stroke="#333333"/>
+<text x="1048.0" y="230" fill="#6e6e6e" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">240</text>
+<text x="92" y="278" fill="#efefef" font-family="Inter, sans-serif" font-size="18" font-weight="700">500K</text>
+<rect x="200" y="254" width="386.9" height="12" rx="3" fill="#71717a"/>
+<rect x="200" y="270" width="427.5" height="12" rx="3" fill="#e76624"/>
+<rect x="200" y="286" width="275.6" height="12" rx="3" fill="#338ced"/>
+<text x="1168" y="278" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">109.50</text>
+<text x="1288" y="278" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">121.00</text>
+<text x="1408" y="278" fill="#338ced" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" text-anchor="end">78.00</text>
+<text x="1504" y="278" fill="#14f195" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">100/0/0</text>
+<text x="92" y="344" fill="#efefef" font-family="Inter, sans-serif" font-size="18" font-weight="700">5M</text>
+<rect x="200" y="320" width="386.9" height="12" rx="3" fill="#71717a"/>
+<rect x="200" y="336" width="427.5" height="12" rx="3" fill="#e76624"/>
+<rect x="200" y="352" width="275.6" height="12" rx="3" fill="#338ced"/>
+<text x="1168" y="344" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">109.50</text>
+<text x="1288" y="344" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">121.00</text>
+<text x="1408" y="344" fill="#338ced" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" text-anchor="end">78.00</text>
+<text x="1504" y="344" fill="#14f195" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">100/0/0</text>
+<text x="92" y="410" fill="#efefef" font-family="Inter, sans-serif" font-size="18" font-weight="700">50M</text>
+<rect x="200" y="386" width="386.9" height="12" rx="3" fill="#71717a"/>
+<rect x="200" y="402" width="427.5" height="12" rx="3" fill="#e76624"/>
+<rect x="200" y="418" width="275.6" height="12" rx="3" fill="#338ced"/>
+<text x="1168" y="410" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">109.50</text>
+<text x="1288" y="410" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">121.00</text>
+<text x="1408" y="410" fill="#338ced" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" text-anchor="end">78.00</text>
+<text x="1504" y="410" fill="#14f195" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">100/0/0</text>
+<text x="92" y="476" fill="#efefef" font-family="Inter, sans-serif" font-size="18" font-weight="700">500M</text>
+<rect x="200" y="452" width="386.9" height="12" rx="3" fill="#71717a"/>
+<rect x="200" y="468" width="427.5" height="12" rx="3" fill="#e76624"/>
+<rect x="200" y="484" width="275.6" height="12" rx="3" fill="#338ced"/>
+<text x="1168" y="476" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">109.50</text>
+<text x="1288" y="476" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">121.00</text>
+<text x="1408" y="476" fill="#338ced" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" text-anchor="end">78.00</text>
+<text x="1504" y="476" fill="#14f195" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">100/0/0</text>
+<text x="92" y="542" fill="#efefef" font-family="Inter, sans-serif" font-size="18" font-weight="700">5B</text>
+<rect x="200" y="518" width="460.4" height="12" rx="3" fill="#71717a"/>
+<rect x="200" y="534" width="427.5" height="12" rx="3" fill="#e76624"/>
+<rect x="200" y="550" width="293.4" height="12" rx="3" fill="#338ced"/>
+<text x="1168" y="542" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">130.29</text>
+<text x="1288" y="542" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">121.00</text>
+<text x="1408" y="542" fill="#338ced" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" text-anchor="end">83.04</text>
+<text x="1504" y="542" fill="#14f195" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">100/0/0</text>
+<text x="92" y="608" fill="#efefef" font-family="Inter, sans-serif" font-size="18" font-weight="700">50B</text>
+<rect x="200" y="584" width="730.7" height="12" rx="3" fill="#71717a"/>
+<rect x="200" y="600" width="622.8" height="12" rx="3" fill="#e76624"/>
+<rect x="200" y="616" width="619.3" height="12" rx="3" fill="#338ced"/>
+<text x="1168" y="608" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">206.81</text>
+<text x="1288" y="608" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">176.25</text>
+<text x="1408" y="608" fill="#338ced" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" text-anchor="end">175.27</text>
+<text x="1504" y="608" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">47/0/53</text>
+<text x="92" y="674" fill="#efefef" font-family="Inter, sans-serif" font-size="18" font-weight="700">500B</text>
+<rect x="200" y="650" width="741.3" height="12" rx="3" fill="#71717a"/>
+<rect x="200" y="666" width="633.8" height="12" rx="3" fill="#e76624"/>
+<rect x="200" y="682" width="626.8" height="12" rx="3" fill="#338ced"/>
+<text x="1168" y="674" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">209.79</text>
+<text x="1288" y="674" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">179.37</text>
+<text x="1408" y="674" fill="#338ced" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" text-anchor="end">177.40</text>
+<text x="1504" y="674" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">79/0/21</text>
+<text x="92" y="740" fill="#efefef" font-family="Inter, sans-serif" font-size="18" font-weight="700">5T</text>
+<rect x="200" y="716" width="747.9" height="12" rx="3" fill="#71717a"/>
+<rect x="200" y="732" width="636.6" height="12" rx="3" fill="#e76624"/>
+<rect x="200" y="748" width="633.3" height="12" rx="3" fill="#338ced"/>
+<text x="1168" y="740" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">211.68</text>
+<text x="1288" y="740" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">180.16</text>
+<text x="1408" y="740" fill="#338ced" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" text-anchor="end">179.24</text>
+<text x="1504" y="740" fill="#efefef" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="end">64/0/36</text>
+<line x1="72" y1="828" x2="1528" y2="828" stroke="#333333"/>
+<text x="72" y="858" fill="#9c9c9c" font-family="Inter, sans-serif" font-size="15">W/T/L is per-swap vs Rootbit 3.5. Mean CU is lower on all 8 sizes; 50B, 500B and 5T still include per-swap losses. Local LiteSVM measurement.</text>
+</svg>

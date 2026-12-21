@@ -1,0 +1,29 @@
+{
+  "schema": "crust/ctc1-quickstart/v1",
+  "scope": "local native CTC1 transfer and stale nonce replay; no RPC",
+  "runtime": "LiteSVM/Solders 0.29.0",
+  "elf_bytes": 880,
+  "elf_sha256": "3dcd429c04de41885be6747ee3b79aa0c55a5a2dd14e0aae2d3753dea1f20793",
+  "transfer": {
+    "before": {
+      "source_balance": 100,
+      "destination_balance": 50,
+      "source_nonce": 0
+    },
+    "after": {
+      "source_balance": 70,
+      "destination_balance": 80,
+      "source_nonce": 1
+    },
+    "accepted": true,
+    "cu": 95
+  },
+  "stale_nonce": {
+    "accepted": false,
+    "accounts_unchanged": true,
+    "cu": 81
+  },
+  "proof_scope": "runtime replay only; separate scoped transfer theorem in PR #55",
+  "deployed": false,
+  "native_pq": false
+}

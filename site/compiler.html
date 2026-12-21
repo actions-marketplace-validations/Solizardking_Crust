@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Crust Playground — a Solana desktop for checked programs</title>
+<meta name="description" content="A desktop-style Solana playground for Crust. Open a program, read its source, assembly and hex, and replay recorded LiteSVM receipts. Replay only: no live compiler, no keys, nothing deployed.">
+<style>
+:root{color-scheme:dark;--ink:#06070a;--bg:#0a0c10;--panel:#11151d;--raised:#171d28;--line:#30394a;--soft:#1f2633;--text:#f4f6fc;--muted:#aeb8ca;--green:#14f195;--purple:#9945ff;--lav:#c9b0ff;--coral:#ff6357;--gold:#ffd166;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-family:var(--sans)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--text);overflow:hidden;display:flex;flex-direction:column;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--mono)}
+.lab{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.grad{background:linear-gradient(90deg,var(--purple),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.chip svg{width:12px;height:12px;flex:none}
+.chip.ok{color:var(--green);border-color:#14f19555}.chip.warn{color:var(--gold);border-color:#ffd16655}.chip.bad{color:var(--coral);border-color:#ff635755}.chip.pur{color:var(--lav);border-color:#9945ff77}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--raised);border-radius:9px;padding:6px 12px;font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.btn:hover:not(:disabled){border-color:var(--purple)}
+.btn.primary{background:linear-gradient(90deg,var(--purple),var(--green));border-color:transparent;color:#06070a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:13px;height:13px}
+
+/* menubar */
+#bar{flex:none;height:40px;display:flex;align-items:center;gap:14px;padding:0 14px;background:#0b0e14;border-bottom:1px solid var(--line);position:relative;z-index:50}
+#bar .brand{display:flex;align-items:center;gap:9px;font:800 13px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+#bar .brand svg{width:22px;height:22px}
+#bar nav{display:flex;gap:4px;margin-left:6px}
+#bar nav a,#bar nav button{border:0;background:none;color:var(--muted);font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:7px 9px;border-radius:7px;text-decoration:none}
+#bar nav a:hover,#bar nav button:hover:not(:disabled){background:var(--soft);color:var(--text)}
+#bar nav button:disabled{opacity:.4;cursor:not-allowed}
+#bar .sp{flex:1}
+#clock{font:600 12px var(--mono);color:var(--muted)}
+
+/* desktop */
+#desk{flex:1;position:relative;overflow:hidden;background:
+ radial-gradient(900px 500px at 12% 8%,#9945ff1f,transparent 60%),
+ radial-gradient(800px 500px at 92% 96%,#14f1951a,transparent 60%),
+ linear-gradient(#ffffff08 1px,transparent 1px) 0 0/32px 32px,
+ linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/32px 32px,var(--bg)}
+.win{position:absolute;display:flex;flex-direction:column;min-width:240px;min-height:120px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #000a,0 0 0 1px #0006;overflow:hidden;resize:both}
+.win.focus{border-color:#9945ffaa;box-shadow:0 22px 60px #000c,0 0 0 1px #9945ff55}
+.win[hidden]{display:none}
+.tb{flex:none;display:flex;align-items:center;gap:10px;height:36px;padding:0 8px 0 12px;background:linear-gradient(#1b2230,#151a25);border-bottom:1px solid var(--line);cursor:grab;touch-action:none;user-select:none}
+.win.drag .tb{cursor:grabbing}
+.tb .lights{display:flex;gap:6px}
+.tb .lights button{width:12px;height:12px;border-radius:50%;border:0;padding:0}
+.tb .lights .min{background:var(--gold)}.tb .lights .max{background:var(--green)}
+.tb h2{margin:0;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .tools{display:flex;gap:6px;align-items:center}
+.body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.win.max{inset:8px!important;width:auto!important;height:auto!important;resize:none}
+
+/* explorer */
+.tree{padding:10px;display:flex;flex-direction:column;gap:3px}
+.tree .grp{margin:8px 4px 4px}
+.file{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:9px;padding:8px 9px;font:600 13px var(--mono)}
+.file:hover{background:var(--soft)}
+.file[aria-current=true]{background:var(--raised);border-color:#9945ff77}
+.file svg{width:16px;height:16px;flex:none;color:var(--lav)}
+.file small{margin-left:auto;color:var(--muted);font:500 11px var(--mono)}
+.tree .note{margin:10px 6px 4px;color:var(--muted);font-size:12px;line-height:1.5}
+
+/* editor */
+.ed{position:relative;flex:1;min-height:0;display:flex;background:#0b0e14}
+.gut{flex:none;padding:12px 8px 12px 12px;text-align:right;color:#5b6678;font:13px/20px var(--mono);user-select:none;border-right:1px solid var(--line);white-space:pre;overflow:hidden}
+.code{position:relative;flex:1;min-width:0}
+.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:12px 14px;font:13px/20px var(--mono);white-space:pre;tab-size:4;border:0;overflow:auto}
+.code pre{pointer-events:none;color:var(--text)}
+.code textarea{background:transparent;color:transparent;caret-color:var(--green);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.code textarea::selection{background:#9945ff66;-webkit-text-fill-color:transparent}
+.k{color:#c9b0ff}.t{color:#14f195}.n{color:#ffd166}.s{color:#ff9d8f}.c{color:#6b778c;font-style:italic}.f{color:#8ec5ff}
+.stat{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);background:#0d1118}
+.stat .sp{flex:1}
+
+/* build */
+.tabs{flex:none;display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--line);background:#0d1118;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--muted);font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:11px 10px;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--green)}
+.pane>*{flex:none}.pane{padding:14px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.pane[hidden]{display:none}
+.okbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.okbar h3{margin:0;font-size:17px;letter-spacing:-.01em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;background:var(--raised);overflow:hidden}
+.stats div{padding:12px 14px;border-right:1px solid var(--line)}.stats div:last-child{border:0}
+.stats b{display:block;font:800 22px var(--mono);letter-spacing:-.02em;margin-top:4px}
+.stats small{font:500 12px var(--mono);color:var(--muted)}
+.card{border:1px solid var(--line);background:var(--raised);border-radius:12px;padding:12px 14px}
+.card p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+.hash{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;background:#0b0e14;padding:10px 12px}
+.hash code{font:12.5px/1.5 var(--mono);word-break:break-all;color:var(--text)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font:12.5px var(--mono)}
+.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+.asm,.hex{font:12.5px/1.65 var(--mono);margin:0;padding:12px 14px;overflow:auto;flex:1;min-height:0;background:#0b0e14;white-space:pre}
+.asm i{font-style:normal;color:#5b6678;margin-right:14px;user-select:none}
+.asm[hidden],.hex[hidden]{display:none}.asm .j{color:var(--gold)}.asm .r{color:#8ec5ff}.asm .x{color:var(--lav)}
+.hex .o{color:#5b6678}.hex .a{color:var(--green)}
+.empty{margin:auto;text-align:center;color:var(--muted);padding:24px;max-width:300px;line-height:1.6}
+.empty svg{width:44px;height:44px;color:var(--purple);margin-bottom:8px}
+
+/* tests */
+table{border-collapse:collapse;width:100%;font:12.5px var(--mono)}
+th{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:9px 10px;border-bottom:1px solid var(--soft);vertical-align:middle}
+td.n{text-align:right;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--purple),var(--green));min-width:2px}
+.bar.rej{background:var(--coral)}
+tr.pending td{opacity:.35}
+
+/* terminal */
+.term{flex:1;min-height:0;overflow:auto;background:#05070a;padding:10px 12px;font:12.5px/1.6 var(--mono);cursor:text}
+.term .ln{white-space:pre-wrap;word-break:break-word}
+.term .p{color:var(--green)}.term .m{color:var(--muted)}.term .e{color:var(--coral)}.term .w{color:var(--gold)}
+.term form{display:flex;gap:8px}
+.term input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:inherit;outline:none;caret-color:var(--green)}
+
+/* wallet */
+.wal{padding:14px;display:flex;flex-direction:column;gap:12px}
+.wal .row{display:flex;justify-content:space-between;gap:10px;font:12.5px var(--mono);padding:9px 11px;border-radius:9px;background:var(--raised);border-left:3px solid var(--purple)}
+.wal .row span:last-child{color:var(--muted)}
+
+/* dock */
+#dock{flex:none;height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0b0e14;border-top:1px solid var(--line);position:relative;z-index:50;overflow-x:auto}
+#dock button.app{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 11px;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+#dock button.app svg{width:15px;height:15px}
+#dock button.app[aria-pressed=true]{color:var(--text);border-color:#9945ff88}
+#dock button.app.min{opacity:.6}
+#dock .sp{flex:1}
+#dock .st{display:flex;gap:8px;flex:none}
+
+/* boot */
+#boot{position:fixed;inset:0;z-index:99;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:opacity .35s}
+#boot.off{opacity:0;pointer-events:none}
+#boot svg{width:88px;height:88px}
+#boot .bar2{width:220px;height:4px;border-radius:2px;background:var(--soft);overflow:hidden}
+#boot .bar2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--green));animation:ld 1s ease-out forwards}
+@keyframes ld{to{width:100%}}
+@media (prefers-reduced-motion:reduce){#boot{display:none}}
+
+/* small screens: one window at a time */
+@media (max-width:899px){
+ #bar nav{display:none}#bar .chip.cl{display:none}
+ .win{inset:0!important;width:auto!important;height:auto!important;border-radius:0;border:0;resize:none;display:none}
+ .win.cur{display:flex}
+ .tb .lights{display:none}.tb{cursor:default}
+ #dock{padding:0 8px}
+ #dock .st{display:none}
+ .stats b{font-size:18px}
+}
+</style>
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+
+<div id="boot" aria-hidden="true">
+ <svg viewBox="0 0 22 22" shape-rendering="crispEdges"><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#9945ff"/><stop offset="1" stop-color="#14f195"/></linearGradient></defs><rect x="2" y="2" width="18" height="13" rx="1" fill="#171d28" stroke="url(#bg)" stroke-width="1.4"/><rect x="4" y="4" width="14" height="9" fill="#05070a"/><rect x="5" y="6" width="2" height="1" fill="#14f195"/><rect x="5" y="6" width="1" height="4" fill="#14f195"/><rect x="5" y="9" width="2" height="1" fill="#14f195"/><rect x="9" y="9" width="3" height="1" fill="#9945ff"/><rect x="8" y="16" width="6" height="2" fill="#30394a"/><rect x="5" y="18" width="12" height="2" fill="#30394a"/></svg>
+ <div>Crust OS · checking receipts</div><div class="bar2"><i></i></div>
+</div>
+
+<header id="bar">
+ <div class="brand"><svg class="logo-mark" viewBox="0 0 48 54" height="22" width="20" aria-hidden="true" focusable="false"><defs><linearGradient id="cm" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g fill="url(#cm)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g></svg><span class="grad">Crust</span> Playground</div>
+ <nav aria-label="Playground actions">
+  <button id="mBuild" type="button">▶ Build</button>
+  <button id="mTest" type="button">▶ Test</button>
+  <button type="button" disabled title="Nothing in this page signs or deploys">Deploy</button>
+  <a href="./index.html">Home</a>
+  <a href="https://github.com/Solizardking/Crust" rel="noopener">GitHub</a>
+ </nav>
+ <span class="sp"></span>
+ <span class="chip warn cl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M8 4v4.5l2.5 1.5"/></svg>Receipt replay</span>
+ <span id="clock" aria-hidden="true"></span>
+</header>
+
+<main id="desk">
+
+ <section class="win" id="w-files" data-title="Explorer" data-icon="folder">
+  <div class="body"><div class="tree">
+   <div class="lab grp">Programs</div>
+   <div id="filelist"></div>
+   <p class="note">Each file is a program Crust compiled to a native Solana ELF. The numbers beside it come from checked-in LiteSVM receipts.</p>
+  </div></div>
+ </section>
+
+ <section class="win" id="w-editor" data-title="Editor" data-icon="code">
+  <div class="body">
+   <div class="ed">
+    <div class="gut" id="gut" aria-hidden="true"></div>
+    <div class="code">
+     <pre id="hl" aria-hidden="true"></pre>
+     <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Crust source"></textarea>
+    </div>
+   </div>
+   <div class="stat">
+    <span class="lab" id="fname">hello.crust</span>
+    <span class="chip ok" id="srcchip"></span>
+    <span class="sp"></span>
+    <button class="btn" id="reset" type="button" hidden>Reset</button>
+    <button class="btn primary" id="build" type="button"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Build</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="win" id="w-build" data-title="Build output" data-icon="chip">
+  <div class="tabs" role="tablist" aria-label="Build output">
+   <button role="tab" aria-selected="true" data-t="sum">Summary</button>
+   <button role="tab" aria-selected="false" data-t="asm">Assembly</button>
+   <button role="tab" aria-selected="false" data-t="hex">Hex</button>
+  </div>
+  <div class="body">
+   <div class="pane" id="p-sum"></div>
+   <pre class="asm" id="p-asm" hidden></pre>
+   <pre class="hex" id="p-hex" hidden></pre>
+  </div>
+ </section>
+
+ <section class="win" id="w-tests" data-title="Tests · LiteSVM receipts" data-icon="beaker">
+  <div class="body" style="padding:0">
+   <div class="stat" style="border:0;border-bottom:1px solid var(--line)">
+    <span class="chip" id="testchip">Not run</span><span class="sp"></span>
+    <button class="btn" id="run" type="button"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Run tests</button>
+   </div>
+   <div style="overflow:auto;flex:1;min-height:0"><table><thead><tr><th>Case</th><th>Outcome</th><th class="n">CU</th><th style="width:22%">Cost</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+ </section>
+
+ <section class="win" id="w-term" data-title="Terminal · crustcli replay" data-icon="term">
+  <div class="term" id="term"></div>
+ </section>
+
+ <section class="win" id="w-wallet" data-title="Wallet · Devnet" data-icon="wallet">
+  <div class="body"><div class="wal">
+   <div><span class="chip warn">Not connected</span></div>
+   <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.55">This page holds no keys and signs nothing. Nothing here has been deployed to any cluster.</p>
+   <div class="row"><span>Cluster</span><span>Devnet</span></div>
+   <div class="row"><span>Deployed</span><span>no</span></div>
+   <div class="row"><span>Signing</span><span>none</span></div>
+   <button class="btn" type="button" disabled>Deploy to Devnet</button>
+   <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.5">Deploying is an owner step and is not wired into this page. Build the ELF locally with <span class="mono">crustcli</span>, then deploy with your own tooling.</p>
+  </div></div>
+ </section>
+
+</main>
+
+<footer id="dock">
+ <div id="apps" style="display:flex;gap:8px"></div>
+ <span class="sp"></span>
+ <div class="st">
+  <span class="chip warn">No live compiler</span>
+  <span class="chip">No keys</span>
+  <span class="chip pur">Lean 4.36.0</span>
+ </div>
+</footer>
+
+<script>
+"use strict";
+const PROGS=[{"id":"hello","file":"hello.crust","source":"fn hello() -> str {\n  \"Hello, world!\"\n}\n","hex":"7f454c460201010000000000000000000300f70001000000000000000100000040000000000000000000000000000000030000004000380002000000000000000100000004000000b000000000000000000000000000000000000000000000001000000000000000100000000000000008000000000000000100000001000000c0000000000000000000000001000000000000000100000028000000000000002800000000000000080000000000000048656c6c6f2c20776f726c6421000000b701000000000000b70200000d00000085000000bd597520b7000000000000009500000000000000","sha":"9cf7449e3e766305556fabbacfc8195fdb675dc4772fadf0d650692a7941b97d","bytes":232,"asm":["r1 = 0x0","r2 = 0xd","call 0x207559bd","r0 = 0x0","exit"],"cases":[{"label":"no accounts, no data: logs Hello, world!","outcome":"ok","cu":105,"ok":true}],"runtime":"LiteSVM / Solders 0.29.0","host":"Linux/x86_64","proof":"No bytecode theorem checked.","proofKind":"none","receipt":"native/hello_replay.py","note":"10 identical runs, all 105 CU."},{"id":"counter","file":"counter.crust","source":"fn increment(value: u64) -> u64 { value + 1 }\n","hex":"7f454c460201010000000000000000000300f70001000000000000000100000040000000000000000000000000000000030000004000380001000000000000000100000001000000780000000000000000000000010000000000000001000000980000000000000098000000000000000800000000000000b700000001000000791200000000000055020f0001000000711208000000000055020d00ff000000711209000000000055020b000100000071120a0000000000550209000100000071120b00000000005502070000000000791258000000000055020500080000007912600000000000070200000100000015020200000000007b21600000000000b7000000000000009500000000000000","sha":"959e16ff326b1839d9f472c0848b04f34a4b0fc4d88ba6a03fd5f5bc1d38678a","bytes":272,"asm":["r0 = 0x1","r2 = *(u64 *)(r1 + 0x0)","if r2 != 0x1 goto +0xf @0x90","r2 = *(u8 *)(r1 + 0x8)","if r2 != 0xff goto +0xd @0x90","r2 = *(u8 *)(r1 + 0x9)","if r2 != 0x1 goto +0xb @0x90","r2 = *(u8 *)(r1 + 0xa)","if r2 != 0x1 goto +0x9 @0x90","r2 = *(u8 *)(r1 + 0xb)","if r2 != 0x0 goto +0x7 @0x90","r2 = *(u64 *)(r1 + 0x58)","if r2 != 0x8 goto +0x5 @0x90","r2 = *(u64 *)(r1 + 0x60)","r2 += 0x1","if r2 == 0x0 goto +0x2 @0x90","*(u64 *)(r1 + 0x60) = r2","r0 = 0x0","exit"],"cases":[{"label":"counter 0 becomes 1","outcome":"ok","cu":19,"ok":true},{"label":"counter 41 becomes 42","outcome":"ok","cu":19,"ok":true},{"label":"counter u64::MAX - 1 becomes u64::MAX","outcome":"ok","cu":19,"ok":true},{"label":"counter u64::MAX would overflow","outcome":"Custom(1)","cu":17,"ok":false},{"label":"signer flag missing","outcome":"Custom(1)","cu":8,"ok":false},{"label":"account not writable","outcome":"Custom(1)","cu":10,"ok":false},{"label":"extra account passed","outcome":"Custom(1)","cu":4,"ok":false},{"label":"data length is not 8","outcome":"Custom(1)","cu":14,"ok":false},{"label":"account owned by another program","outcome":"ExternalAccountDataModified","cu":19,"ok":false}],"runtime":"LiteSVM / Solders 0.29.0","host":"Linux/x86_64","proof":"No bytecode theorem checked.","proofKind":"none","receipt":"native/counter_replay.py","note":"9 cases: 3 accepted, 6 rejected."},{"id":"token","file":"token.crust","source":"// Crust Token v1: pure checked arithmetic shared by fixture backends.\n// Account identity, signature verification and atomic commit are outside this module.\nfn transfer_allowed(balance: u64, recipient: u64, amount: u64, nonce: u64) -> bool {\n    amount > 0 && amount <= balance && amount <= U64_MAX - recipient && nonce < U64_MAX\n}\n\nfn debit(balance: u64, amount: u64) -> u64 {\n    balance - amount\n}\n\nfn credit(balance: u64, amount: u64) -> u64 {\n    balance + amount\n}\n\nfn next_nonce(nonce: u64) -> u64 {\n    nonce + 1\n}\n","hex":"7f454c460201010000000000000000000300f70001000000000000000100000040000000000000000000000000000000030000004000380001000000000000000100000001000000780000000000000000000000010000000000000001000000f802000000000000f8020000000000000800000000000000b700000001000000791200000000000055025b0002000000711208000000000055025900ff00000071120a0000000000550257000100000071120b0000000000550255000000000079125800000000005502530060000000791260000000000055025100435443317112c8280000000055024f00ff0000007112ca280000000055024d00010000007112cb280000000055024b0000000000791218290000000055024900600000007912202900000000550247004354433171120900000000005502450001000000791288510000000055024300180000007912a8510000000079133000000000005d324000000000007913f028000000005d323e0000000000791210000000000079138800000000005d323b0000000000791268000000000079132829000000005d323800000000007912b0510000000079133800000000005d323500000000007913f828000000005d32330000000000791218000000000079139000000000005d32300000000000791270000000000079133029000000005d322d00000000007912b8510000000079134000000000005d322a000000000079130029000000005d32280000000000791220000000000079139800000000005d32250000000000791278000000000079133829000000005d322200000000007912c0510000000079134800000000005d321f000000000079130829000000005d321d000000000079122800000000007913a000000000005d321a0000000000791280000000000079134029000000005d321700000000007912b8000000000015021500000000007913a051000000005d32130000000000791578290000000015051100000000007912b0000000000079139851000000005d320e0000000000070200000100000015020c0000000000791390510000000015030a00000000007914a80000000000ad3408000000000079156829000000000f35000000000000ad350500000000001f340000000000007b41a800000000007b516829000000007b21b00000000000b7000000000000009500000000000000","sha":"3dcd429c04de41885be6747ee3b79aa0c55a5a2dd14e0aae2d3753dea1f20793","bytes":880,"asm":["r0 = 0x1","r2 = *(u64 *)(r1 + 0x0)","if r2 != 0x2 goto +0x5b @0x2f0","r2 = *(u8 *)(r1 + 0x8)","if r2 != 0xff goto +0x59 @0x2f0","r2 = *(u8 *)(r1 + 0xa)","if r2 != 0x1 goto +0x57 @0x2f0","r2 = *(u8 *)(r1 + 0xb)","if r2 != 0x0 goto +0x55 @0x2f0","r2 = *(u64 *)(r1 + 0x58)","if r2 != 0x60 goto +0x53 @0x2f0","r2 = *(u64 *)(r1 + 0x60)","if r2 != 0x31435443 goto +0x51 @0x2f0","r2 = *(u8 *)(r1 + 0x28c8)","if r2 != 0xff goto +0x4f @0x2f0","r2 = *(u8 *)(r1 + 0x28ca)","if r2 != 0x1 goto +0x4d @0x2f0","r2 = *(u8 *)(r1 + 0x28cb)","if r2 != 0x0 goto +0x4b @0x2f0","r2 = *(u64 *)(r1 + 0x2918)","if r2 != 0x60 goto +0x49 @0x2f0","r2 = *(u64 *)(r1 + 0x2920)","if r2 != 0x31435443 goto +0x47 @0x2f0","r2 = *(u8 *)(r1 + 0x9)","if r2 != 0x1 goto +0x45 @0x2f0","r2 = *(u64 *)(r1 + 0x5188)","if r2 != 0x18 goto +0x43 @0x2f0","r2 = *(u64 *)(r1 + 0x51a8)","r3 = *(u64 *)(r1 + 0x30)","if r2 != r3 goto +0x40 @0x2f0","r3 = *(u64 *)(r1 + 0x28f0)","if r2 != r3 goto +0x3e @0x2f0","r2 = *(u64 *)(r1 + 0x10)","r3 = *(u64 *)(r1 + 0x88)","if r2 != r3 goto +0x3b @0x2f0","r2 = *(u64 *)(r1 + 0x68)","r3 = *(u64 *)(r1 + 0x2928)","if r2 != r3 goto +0x38 @0x2f0","r2 = *(u64 *)(r1 + 0x51b0)","r3 = *(u64 *)(r1 + 0x38)","if r2 != r3 goto +0x35 @0x2f0","r3 = *(u64 *)(r1 + 0x28f8)","if r2 != r3 goto +0x33 @0x2f0","r2 = *(u64 *)(r1 + 0x18)","r3 = *(u64 *)(r1 + 0x90)","if r2 != r3 goto +0x30 @0x2f0","r2 = *(u64 *)(r1 + 0x70)","r3 = *(u64 *)(r1 + 0x2930)","if r2 != r3 goto +0x2d @0x2f0","r2 = *(u64 *)(r1 + 0x51b8)","r3 = *(u64 *)(r1 + 0x40)","if r2 != r3 goto +0x2a @0x2f0","r3 = *(u64 *)(r1 + 0x2900)","if r2 != r3 goto +0x28 @0x2f0","r2 = *(u64 *)(r1 + 0x20)","r3 = *(u64 *)(r1 + 0x98)","if r2 != r3 goto +0x25 @0x2f0","r2 = *(u64 *)(r1 + 0x78)","r3 = *(u64 *)(r1 + 0x2938)","if r2 != r3 goto +0x22 @0x2f0","r2 = *(u64 *)(r1 + 0x51c0)","r3 = *(u64 *)(r1 + 0x48)","if r2 != r3 goto +0x1f @0x2f0","r3 = *(u64 *)(r1 + 0x2908)","if r2 != r3 goto +0x1d @0x2f0","r2 = *(u64 *)(r1 + 0x28)","r3 = *(u64 *)(r1 + 0xa0)","if r2 != r3 goto +0x1a @0x2f0","r2 = *(u64 *)(r1 + 0x80)","r3 = *(u64 *)(r1 + 0x2940)","if r2 != r3 goto +0x17 @0x2f0","r2 = *(u64 *)(r1 + 0xb8)","if r2 == 0x0 goto +0x15 @0x2f0","r3 = *(u64 *)(r1 + 0x51a0)","if r2 != r3 goto +0x13 @0x2f0","r5 = *(u64 *)(r1 + 0x2978)","if r5 == 0x0 goto +0x11 @0x2f0","r2 = *(u64 *)(r1 + 0xb0)","r3 = *(u64 *)(r1 + 0x5198)","if r2 != r3 goto +0xe @0x2f0","r2 += 0x1","if r2 == 0x0 goto +0xc @0x2f0","r3 = *(u64 *)(r1 + 0x5190)","if r3 == 0x0 goto +0xa @0x2f0","r4 = *(u64 *)(r1 + 0xa8)","if r4 < r3 goto +0x8 @0x2f0","r5 = *(u64 *)(r1 + 0x2968)","r5 += r3","if r5 < r3 goto +0x5 @0x2f0","r4 -= r3","*(u64 *)(r1 + 0xa8) = r4","*(u64 *)(r1 + 0x2968) = r5","*(u64 *)(r1 + 0xb0) = r2","r0 = 0x0","exit"],"cases":[{"label":"transfer 30: 100/50 becomes 70/80, nonce 0 becomes 1","outcome":"ok","cu":95,"ok":true},{"label":"stale nonce: rejected, accounts unchanged","outcome":"rejected","cu":81,"ok":false}],"runtime":"LiteSVM/Solders 0.29.0","host":"Linux/x86_64","proof":"Exact-ELF refinement R1-R8, kernel-checked by Lean, for this 880-byte ELF only.","proofKind":"exact","receipt":"native/receipts/ctc1-quickstart.json","note":"Local replay only: no RPC, not deployed."}];
+const ICONS={
+ folder:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>',
+ code:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg>',
+ chip:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="8" height="8" rx="1"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6h2.5M1.5 10h2.5M12 6h2.5M12 10h2.5"/></svg>',
+ beaker:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h4M7 2v4l-3.5 6.5A1 1 0 0 0 4.4 14h7.2a1 1 0 0 0 .9-1.5L9 6V2"/></svg>',
+ term:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="m4.5 6 2.5 2-2.5 2M8.5 10.5h3"/></svg>',
+ wallet:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3.5" width="13" height="9.5" rx="1.5"/><path d="M1.5 6.5h13M11 9.5h1.5"/></svg>',
+ ok:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 8.5 3.2 3L13 4.5"/></svg>',
+ warn:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v6M8 12v.5"/></svg>',
+ x:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 4 8 8M12 4l-8 8"/></svg>'
+};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cur=PROGS[0],built=null,testsRun=null;
+const mob=()=>matchMedia("(max-width:899px)").matches;
+
+/* ---------- windows ---------- */
+const wins={};let z=10;
+function layout(){
+ const d=$("#desk"),W=d.clientWidth,H=d.clientHeight,g=14,c0=Math.min(240,W*.17);
+ const rem=W-c0-g*4,cE=rem*.46,cB=rem-cE,rT=Math.round((H-g*3)*.58),rB=H-g*3-rT;
+ const set=(id,x,y,w,h)=>{const e=$("#w-"+id);Object.assign(e.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"})};
+ const half=Math.round((H-g*3)/2);
+ set("files",g,g,c0,half);set("wallet",g,g*2+half,c0,H-g*3-half);
+ set("editor",c0+g*2,g,cE,rT);set("build",c0+g*3+cE,g,cB,rT);
+ set("term",c0+g*2,g*2+rT,cE,rB);set("tests",c0+g*3+cE,g*2+rT,cB,rB);
+}
+function focus(id){
+ const e=$("#w-"+id);if(!e)return;
+ e.hidden=false;e.style.zIndex=++z;$$(".win").forEach(w=>w.classList.toggle("focus",w===e));
+ if(mob())$$(".win").forEach(w=>w.classList.toggle("cur",w===e));
+ syncDock();
+}
+function syncDock(){
+ $$("#apps button").forEach(b=>{const e=$("#w-"+b.dataset.w);
+  b.setAttribute("aria-pressed",mob()?e.classList.contains("cur"):(!e.hidden&&e.classList.contains("focus")));
+  b.classList.toggle("min",!mob()&&e.hidden)});
+}
+$$(".win").forEach(w=>{
+ const id=w.id.slice(2),title=w.dataset.title;wins[id]=w;
+ const tb=document.createElement("div");tb.className="tb";
+ tb.innerHTML='<div class="lights"><button class="min" type="button" aria-label="Minimize '+title+'"></button><button class="max" type="button" aria-label="Maximize '+title+'"></button></div><h2>'+title+'</h2>';
+ w.prepend(tb);
+ tb.querySelector(".min").onclick=()=>{w.hidden=true;w.classList.remove("focus");syncDock()};
+ tb.querySelector(".max").onclick=()=>{w.classList.toggle("max");focus(id)};
+ w.addEventListener("pointerdown",()=>focus(id),true);
+ let sx,sy,ox,oy,on=false;
+ tb.addEventListener("pointerdown",e=>{if(mob()||e.target.closest("button")||w.classList.contains("max"))return;on=true;sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;tb.setPointerCapture(e.pointerId);w.classList.add("drag")});
+ tb.addEventListener("pointermove",e=>{if(!on)return;const d=$("#desk");
+  w.style.left=Math.max(-w.offsetWidth+80,Math.min(d.clientWidth-80,ox+e.clientX-sx))+"px";
+  w.style.top=Math.max(0,Math.min(d.clientHeight-36,oy+e.clientY-sy))+"px"});
+ const end=()=>{on=false;w.classList.remove("drag")};tb.addEventListener("pointerup",end);tb.addEventListener("pointercancel",end);
+ const b=document.createElement("button");b.className="app";b.type="button";b.dataset.w=id;
+ b.innerHTML=ICONS[w.dataset.icon]+"<span>"+title.split(" ·")[0]+"</span>";
+ b.onclick=()=>focus(id);$("#apps").append(b);
+});
+layout();addEventListener("resize",()=>{if(!mob()&&!$$(".win.max").length)layout();if(mob()&&!$$(".win.cur").length)focus("editor")});
+
+/* ---------- file list & editor ---------- */
+const fl=$("#filelist");
+PROGS.forEach(p=>{const b=document.createElement("button");b.className="file";b.type="button";b.dataset.id=p.id;
+ b.innerHTML=ICONS.code+"<span>"+p.file+"</span><small>"+p.bytes+" B</small>";
+ b.onclick=()=>{open(p.id);focus("editor")};fl.append(b)});
+const src=$("#src"),hl=$("#hl"),gut=$("#gut");
+const KW=/\b(fn|let|if|else|return|const|struct|match|while|for|in|true|false|as|mut|pub|use)\b/,TY=/\b(u8|u16|u32|u64|u128|i64|bool|str)\b/;
+const TOK=new RegExp("(\\/\\/[^\\n]*)|(\"(?:[^\"\\\\]|\\\\.)*\")|"+KW.source+"|"+TY.source+"|\\b(\\d[\\d_]*|U64_MAX)\\b|\\b([A-Za-z_]\\w*)(?=\\()","g");
+function paint(){
+ const t=src.value;
+ hl.innerHTML=esc(t).replace(/(\/\/[^\n]*)|(&quot;(?:[^&]|&(?!quot;))*?&quot;)|\b(fn|let|if|else|return|const|struct|match|while|for|in|true|false|as|mut|pub|use)\b|\b(u8|u16|u32|u64|u128|i64|bool|str)\b|\b(\d[\d_]*|U64_MAX)\b|\b([A-Za-z_]\w*)(?=\()/g,
+  (m,c,s,k,ty,n,f)=>c?'<span class="c">'+m+'</span>':s?'<span class="s">'+m+'</span>':k?'<span class="k">'+m+'</span>':ty?'<span class="t">'+m+'</span>':n?'<span class="n">'+m+'</span>':'<span class="f">'+m+'</span>')+"\n";
+ const n=t.split("\n").length;gut.textContent=Array.from({length:n},(_,i)=>i+1).join("\n");
+ hl.scrollTop=src.scrollTop;hl.scrollLeft=src.scrollLeft;gut.scrollTop=src.scrollTop;
+ const same=t===cur.source,chip=$("#srcchip");
+ chip.className="chip "+(same?"ok":"warn");
+ chip.innerHTML=(same?ICONS.ok+"Matches receipt source":ICONS.warn+"Edited: no receipt for this text");
+ $("#reset").hidden=same;
+}
+src.addEventListener("input",paint);
+src.addEventListener("scroll",()=>{hl.scrollTop=src.scrollTop;hl.scrollLeft=src.scrollLeft;gut.scrollTop=src.scrollTop});
+$("#reset").onclick=()=>{src.value=cur.source;paint()};
+function open(id){
+ cur=PROGS.find(p=>p.id===id);built=null;testsRun=null;
+ src.value=cur.source;$("#fname").textContent=cur.file;
+ $$(".file").forEach(b=>b.setAttribute("aria-current",b.dataset.id===id));
+ paint();renderBuild();renderTests();
+}
+
+/* ---------- build ---------- */
+const tabs=$$(".tabs button");
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute("aria-selected",x===b));
+ ["sum","asm","hex"].forEach(k=>$("#p-"+k).hidden=k!==b.dataset.t)});
+async function sha(hexs){
+ if(!(window.crypto&&crypto.subtle))return null;
+ const u=new Uint8Array(hexs.match(/../g).map(h=>parseInt(h,16)));
+ const d=await crypto.subtle.digest("SHA-256",u);
+ return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function renderBuild(){
+ const p=cur,P=$("#p-sum");
+ // assembly
+ $("#p-asm").innerHTML=built?p.asm.map((l,i)=>{
+  let h=esc(l).replace(/\b(r\d+)\b/g,'<span class="r">$1</span>').replace(/\b(goto|call|exit)\b/g,'<span class="j">$1</span>').replace(/(@0x[0-9a-f]+)/g,'<span class="x">$1</span>');
+  return '<i>'+String(i).padStart(3,"0")+'</i>'+h}).join("\n"):"";
+ // hex
+ let hx="";if(built){const by=p.hex.match(/../g);for(let o=0;o<by.length;o+=16){const r=by.slice(o,o+16);
+  hx+='<span class="o">'+o.toString(16).padStart(4,"0")+'</span>  '+r.join(" ").padEnd(47," ")+'  <span class="a">'+r.map(h=>{const c=parseInt(h,16);return c>31&&c<127?esc(String.fromCharCode(c)):"."}).join("")+'</span>\n'}}
+ $("#p-hex").innerHTML=hx;
+ if(!built){P.innerHTML='<div class="empty">'+ICONS.chip+'<div><b>Not built yet</b></div><div>Press Build to load the recorded result for <span class="mono">'+p.file+'</span>.</div></div>';return}
+ const stale=src.value!==p.source,ver=built.verified;
+ P.innerHTML=
+ '<div class="okbar"><span class="chip '+(stale?"warn":"ok")+'">'+(stale?ICONS.warn+"Stale":ICONS.ok+"Replayed")+'</span><h3>'+(stale?"Source changed since this receipt":"Recorded build loaded")+'</h3></div>'+
+ '<div class="mono" style="color:var(--muted);font-size:12.5px">'+p.file+' → '+p.id+'.so</div>'+
+ '<div class="stats"><div><span class="lab">Instructions</span><b>'+p.asm.length+'</b></div><div><span class="lab">Program size</span><b>'+p.bytes.toLocaleString()+' <small>bytes</small></b></div><div><span class="lab">Format</span><b style="font-size:17px;margin-top:8px">ELF · sBPF</b></div></div>'+
+ '<div><div class="lab" style="margin-bottom:6px">SHA-256</div><div class="hash"><code id="shav">'+p.sha+'</code><button class="btn" id="cp" type="button">Copy</button></div>'+
+ '<div style="margin-top:6px" class="chip '+(ver===true?"ok":ver===false?"bad":"warn")+'">'+(ver===true?ICONS.ok+"Bundled ELF hashes to the receipt":ver===false?ICONS.x+"Hash mismatch":ICONS.warn+"Hash not checked here")+'</div></div>'+
+ '<div class="card"><div class="lab">Proof scope</div><p>'+esc(p.proof)+'</p></div>'+
+ '<dl class="kv"><dt>Runtime</dt><dd>'+esc(p.runtime)+'</dd><dt>Host</dt><dd>'+esc(p.host)+'</dd><dt>Receipt</dt><dd>'+esc(p.receipt)+'</dd><dt>Deployed</dt><dd>no</dd></dl>'+
+ '<p style="margin:0;color:var(--muted);font-size:12.5px;line-height:1.55">'+esc(p.note)+' This page replays recorded results. It did not compile anything just now.</p>';
+ $("#cp").onclick=async e=>{try{await navigator.clipboard.writeText(p.sha);e.target.textContent="Copied"}catch(_){e.target.textContent="Select hash"}setTimeout(()=>e.target.textContent="Copy",1400)};
+}
+async function doBuild(echo){
+ const p=cur;focus("build");
+ const v=await sha(p.hex);
+ built={verified:v===null?null:v===p.sha};renderBuild();
+ if(echo)echo(v);
+ return built;
+}
+$("#build").onclick=()=>doBuild();$("#mBuild").onclick=()=>doBuild();
+
+/* ---------- tests ---------- */
+function renderTests(rows){
+ const p=cur,max=Math.max(...p.cases.map(c=>c.cu));
+ $("#tbody").innerHTML=p.cases.map((c,i)=>{
+  const shown=!rows||i<rows,pend=rows!==undefined&&i>=rows;
+  if(testsRun===null&&rows===undefined)return '<tr class="pending"><td>'+esc(c.label)+'</td><td>·</td><td class="n">·</td><td></td></tr>';
+  return '<tr'+(pend?' class="pending"':'')+'><td>'+esc(c.label)+'</td><td><span class="chip '+(c.ok?"ok":"bad")+'">'+(c.ok?ICONS.ok:ICONS.x)+(c.ok?"accepted":"rejected")+'</span><div class="lab" style="margin-top:4px;letter-spacing:.04em;text-transform:none">'+esc(c.outcome)+'</div></td><td class="n">'+c.cu+'</td><td><div class="bar'+(c.ok?"":" rej")+'" style="width:'+Math.max(2,c.cu/max*100)+'%"></div></td></tr>'}).join("");
+ const ch=$("#testchip");
+ if(testsRun===null){ch.className="chip";ch.textContent="Not run"}
+ else{const ok=p.cases.every(c=>c.ok||/^(Custom|Externa|reject)/.test(c.outcome));ch.className="chip ok";ch.innerHTML=ICONS.ok+p.cases.length+(p.cases.length===1?" case":" cases")+" replayed"}
+}
+function runTests(){
+ focus("tests");testsRun=true;let i=0;
+ const step=()=>{renderTests(i);if(i<cur.cases.length){i++;setTimeout(step,matchMedia("(prefers-reduced-motion:reduce)").matches?0:110)}};step();
+}
+$("#run").onclick=runTests;$("#mTest").onclick=runTests;
+
+/* ---------- terminal ---------- */
+const term=$("#term");
+function line(t,cls){const d=document.createElement("div");d.className="ln "+(cls||"");d.textContent=t;term.insertBefore(d,form);term.scrollTop=1e9;return d}
+const form=document.createElement("form");form.innerHTML='<span class="p">crust$</span><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command">';
+term.append(form);const ti=form.querySelector("input");
+term.addEventListener("click",()=>ti.focus());
+const byFile=n=>PROGS.find(p=>p.file===n||p.id===n||p.file===n+".crust");
+line("crustcli replay shell. Output is recorded receipts, not a live compile.","w");
+line("Type help. Files: "+PROGS.map(p=>p.file).join("  "),"m");
+const hist=[];let hp=0;
+form.onsubmit=async e=>{
+ e.preventDefault();const raw=ti.value.trim();ti.value="";if(!raw)return;hist.push(raw);hp=hist.length;
+ line("crust$ "+raw,"m");const [cmd,...a]=raw.split(/\s+/);const p=a[0]?byFile(a[0]):cur;
+ switch(cmd){
+  case"help":["ls                 list programs","cat <file>          print source","build [file]       load the recorded build","test [file]        replay the recorded cases","sha256 [file]      print the ELF hash","size [file]        ELF bytes and instructions","deploy             explained below","clear"].forEach(t=>line(t));break;
+  case"ls":PROGS.forEach(p=>line(p.file.padEnd(14)+String(p.bytes).padStart(5)+" B  "+p.sha.slice(0,12)));break;
+  case"cat":if(!p)line("no such file: "+a[0],"e");else p.source.split("\n").forEach(t=>line(t));break;
+  case"build":if(!p)line("no such file: "+a[0],"e");else{open(p.id);const b=await doBuild();
+   line("receipt   "+p.receipt,"m");line("elf        "+p.bytes+" bytes, "+p.asm.length+" instructions");line("sha256     "+p.sha);
+   line(b.verified===true?"check      bundled ELF matches the receipt hash":b.verified===false?"check      HASH MISMATCH":"check      hash not checked (no WebCrypto here)",b.verified===false?"e":"p");
+   line("note       replayed, not compiled in this page","w")}break;
+  case"test":if(!p)line("no such file: "+a[0],"e");else{open(p.id);runTests();p.cases.forEach(c=>line((c.ok?"ok   ":"rej  ")+String(c.cu).padStart(5)+" CU  "+c.label+"  ["+c.outcome+"]",c.ok?"p":"m"));line(p.cases.length+" recorded cases, "+p.runtime,"m")}break;
+  case"sha256":if(!p)line("no such file: "+a[0],"e");else line(p.sha+"  "+p.id+".so");break;
+  case"size":if(!p)line("no such file: "+a[0],"e");else line(p.bytes+" bytes, "+p.asm.length+" instructions");break;
+  case"deploy":line("refused: this page holds no keys and signs nothing. Nothing is deployed.","e");line("Build with crustcli locally and deploy with your own tooling.","m");break;
+  case"clear":$$("#term .ln").forEach(n=>n.remove());break;
+  default:line(cmd+": command not found. Try help.","e");
+ }
+};
+form.addEventListener("keydown",e=>{if(e.key==="ArrowUp"&&hist.length){hp=Math.max(0,hp-1);ti.value=hist[hp];e.preventDefault()}if(e.key==="ArrowDown"){hp=Math.min(hist.length,hp+1);ti.value=hist[hp]||"";e.preventDefault()}});
+
+/* ---------- clock & boot ---------- */
+const tick=()=>{$("#clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};tick();setInterval(tick,30000);
+open("hello");
+if(mob())focus("editor");else focus("editor");
+const boot=$("#boot");setTimeout(()=>boot.classList.add("off"),location.search.includes("boot=0")?0:1000);boot.addEventListener("click",()=>boot.classList.add("off"));
+</script>
+</body>
+</html>

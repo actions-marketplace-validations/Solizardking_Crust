@@ -1,0 +1,12 @@
+program token  // pragma: allowlist secret
+input amount:u64 nonce:u64  // pragma: allowlist secret
+account source signer mut owned balance:u64 recipient_balance:u64 nonce:u64  // pragma: allowlist secret
+require amount > 0  // pragma: allowlist secret
+require amount <= source.balance  // pragma: allowlist secret
+require amount <= 18446744073709551615 - source.recipient_balance  // pragma: allowlist secret
+require nonce < 18446744073709551615  // pragma: allowlist secret
+require source.nonce == nonce  // pragma: allowlist secret
+source.balance = source.balance - amount  // pragma: allowlist secret
+source.recipient_balance = source.recipient_balance + amount  // pragma: allowlist secret
+source.nonce = source.nonce + 1  // pragma: allowlist secret
+accept  // pragma: allowlist secret

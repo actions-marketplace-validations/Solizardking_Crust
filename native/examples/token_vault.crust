@@ -1,0 +1,2 @@
+// A local CTC1 payout: canonical source PDA; fixed token program and fixture controller.
+fn vault_seed() -> str { "ctc1-vault" }

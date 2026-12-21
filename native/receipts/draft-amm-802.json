@@ -1,0 +1,58 @@
+{
+  "schema": "crust/draft-amm-802/v1",
+  "scope": "local solders 0.29.0 LiteSVM replay of 2 one-unit boundary swaps plus 800 pool-size swaps; Rootbit CU from the pinned 0sumTX CSV, not a local Rootbit ELF rerun",
+  "commit": "71aef8e8e71a0ea8186f3d54eb3ffd5f63118dec",
+  "pr": 117,
+  "build": "python3 -m crustcli compile native/examples/draft_amm.crust --target sbpf-draft-amm --out draft_amm.so",
+  "solders_version": "0.29.0",
+  "elf_bytes": 5216,
+  "elf_sha256": "84a104f9d3c280663248ad50f1b1323b0369049238468597965ee2dbaa5cde7a",
+  "inputs": {
+    "source": "https://github.com/0sumTX/rootbit-amm-replay/blob/443a66affb037ba8a357e188c9227373f999d4f2/results/pool-sizes.csv",
+    "sha256": "40485a1682336b670f146a7f7a2799d0cbf75b9a9ea56c514036e21c8bc1c869",
+    "rootbit_label": "Rootbit v3.5 candidate, default build",
+    "rootbit_measurement": "0sumTX LiteSVM 0.13.1 CSV columns rootbit_cu and crust_cu"
+  },
+  "baseline": {
+    "label": "Crust #112",
+    "pr": 112,
+    "commit": "f99701beb8851fcf836fd1aeac731a1d006bea10",
+    "elf_bytes": 3160,
+    "elf_sha256": "6ce56fe1ad3f5771582eb540aa8e7c1b80e4b84ca9744852a8aa74f60ef66fe2"
+  },
+  "boundary": [
+    {
+      "y": 4294967295,
+      "label": "2^32-1",
+      "x": 5000000000,
+      "amount": 454805675,
+      "min_out": 357116778,
+      "crust_112_cu": 106,
+      "rootbit_cu": 118,
+      "crust_main_cu": 77
+    },
+    {
+      "y": 4294967296,
+      "label": "2^32",
+      "x": 5000000000,
+      "amount": 454805675,
+      "min_out": 357116778,
+      "crust_112_cu": 139,
+      "rootbit_cu": 118,
+      "crust_main_cu": 85
+    }
+  ],
+  "challenge_target_cu": 117,
+  "pools": [
+    {"size": 500000, "label": "500K", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 78.00, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 5000000, "label": "5M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 78.00, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 50000000, "label": "50M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 78.00, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 500000000, "label": "500M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 78.00, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 5000000000, "label": "5B", "swaps": 100, "crust_112_mean": 130.29, "rootbit_mean": 121.00, "crust_main_mean": 83.04, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 50000000000, "label": "50B", "swaps": 100, "crust_112_mean": 206.81, "rootbit_mean": 176.25, "crust_main_mean": 175.27, "wins": 47, "ties": 0, "losses": 53},
+    {"size": 500000000000, "label": "500B", "swaps": 100, "crust_112_mean": 209.79, "rootbit_mean": 179.37, "crust_main_mean": 177.40, "wins": 79, "ties": 0, "losses": 21},
+    {"size": 5000000000000, "label": "5T", "swaps": 100, "crust_112_mean": 211.68, "rootbit_mean": 180.16, "crust_main_mean": 179.24, "wins": 64, "ties": 0, "losses": 36}
+  ],
+  "swaps_passed": 802,
+  "all_pass": true
+}

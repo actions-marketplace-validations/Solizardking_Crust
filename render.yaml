@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: crust-computer
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8040"
+      - key: CRUST_STUDIO_PUBLIC
+        value: "1"
+      - key: CRUST_STUDIO_HOST
+        value: "0.0.0.0"
+      - key: CRUST_E2B_TEMPLATE
+        value: "crust-studio"
+      - key: GITHUB_APP_ID
+        value: "6316250"
+      - key: GITHUB_CLIENT_ID
+        value: "Ov23libo01BDpRQa1Ufz"
+      - key: GITHUB_OAUTH_REDIRECT_URI
+        value: "https://studio.lean.trading/oauth/redirect"
+      - key: E2B_API_KEY
+        sync: false
+      - key: TATUM_API_KEY
+        sync: false
+      - key: TATUM_DEVNET
+        sync: false
+      - key: SOLANA_TRACKER_RPC_URL
+        sync: false
+      - key: SOLANA_TRACKER_WSS_URL
+        sync: false
+      - key: SOLANA_TRACKER_ACCESS_KEY
+        sync: false
+      - key: TRIGGER_API_KEY
+        sync: false
+      - key: GITHUB_APP_PRIVATE_KEY_B64
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false

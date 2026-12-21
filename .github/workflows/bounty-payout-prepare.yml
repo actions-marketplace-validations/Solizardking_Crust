@@ -1,0 +1,41 @@
+name: Bounty payout preparation
+on:
+  workflow_dispatch:
+    inputs:
+      claim_sha256:
+        description: SHA-256 of the reviewed public bounty/approved-claim.json
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bounty-crust-replay-01
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: bounty-review
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate claim and prepare review record
+        env:
+          BOUNTY_REVIEW_ENABLED: ${{ vars.BOUNTY_REVIEW_ENABLED }}
+          CLAIM_SHA256: ${{ inputs.claim_sha256 }}
+        run: |
+          test "$BOUNTY_REVIEW_ENABLED" = 1 || { echo "Bounty preparation is not enabled."; exit 1; }
+          python3 -m unittest scripts.test_bounty_prepare
+          python3 scripts/bounty_prepare.py bounty/approved-claim.json \
+            --sha256 "$CLAIM_SHA256" --out "$RUNNER_TEMP/bounty-review.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bounty-review-only
+          path: ${{ runner.temp }}/bounty-review.json
+          if-no-files-found: error
+          retention-days: 7

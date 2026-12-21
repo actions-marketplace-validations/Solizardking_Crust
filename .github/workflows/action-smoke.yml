@@ -4,6 +4,10 @@ on:
     paths:
       - action.yml
       - scripts/action_check.py
+      - verify/abi.py
+      - verify/artifact.py
+      - verify/profiles.py
+      - verify/sbpf.py
       - .github/workflows/action-smoke.yml
 
 permissions:
@@ -38,3 +42,23 @@ jobs:
           test -s "$PACKAGE/solana_transfer.lean"
           test -s "$PACKAGE/solana_transfer.obligations.json"
           test -s "$PACKAGE/solana_transfer.compact.crust"
+      - name: Build a counter ELF for opt-in artifact verification
+        run: python crust compile native/examples/counter.crust --target sbpf-counter --out counter.so
+      - uses: ./
+        id: artifact
+        with:
+          mode: verify-artifact
+          artifact: counter.so
+          abi: counter
+      - name: Check artifact receipt category
+        shell: bash
+        env:
+          FIDELITY: ${{ steps.artifact.outputs.fidelity }}
+          RECEIPT: ${{ steps.artifact.outputs.receipt }}
+        run: |
+          test -s "$RECEIPT"
+          case "$FIDELITY" in
+            artifact-proved-model|artifact-replay-only|artifact-unknown) ;;
+            *) echo "unexpected fidelity $FIDELITY"; exit 1 ;;
+          esac
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['schema']=='crust/verify-artifact/v1'; assert r['on_chain_verified'] is False" "$RECEIPT"

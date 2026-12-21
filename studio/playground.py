@@ -1,0 +1,627 @@
+"""Crust Studio extended services: codegen, multi-chain & sBPF compilation, E2B, Solana Playground, GitHub."""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+from compiler.errors import CompileError
+from crustcli.codegen import generate_code, list_templates
+from crustcli.github_app import is_configured as github_app_configured
+from crustcli.github_ops import push_to_github, scaffold_repo_files
+from crustcli.solana_ops import (
+    ALLOWED_RPC_METHODS,
+    CLUSTERS,
+    _find_solana_cli,
+    cluster_config,
+    cluster_info,
+    deploy_program,
+    execute_rpc_method,
+    generate_keypair,
+    get_balance,
+    inspect_elf,
+    probe_all_clusters,
+    request_airdrop,
+)
+from e2b_runtime.controller import (
+    e2b_status,
+    exec_in_computer,
+    list_files_in_computer,
+    open_in_computer_browser,
+    push_source_to_computer,
+    run_e2b_interpreter,
+    run_e2b_job,
+    screenshot_computer,
+    start_computer,
+    stop_computer,
+    verify_e2b_template,
+)
+from e2b_runtime.trigger_ops import (
+    dispatch_task as trigger_dispatch,
+    get_run as trigger_get_run,
+    trigger_status,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+MAX_SOURCE = 16384
+
+SBPF_EMITTERS = (
+    "sbpf-token",
+    "sbpf-token-supply",
+    "sbpf-lifecycle",
+    "sbpf-hello",
+    "sbpf-counter",
+    "sbpf-finance",
+    "sbpf-finance-full",
+    "sbpf-payment",
+    "sbpf-ctc1-vault",
+    "sbpf-pda-cpi",
+    "sbpf-canary",
+    "sbpf-anton",
+)
+CHAIN_TARGETS = ("chain:solana", "chain:bitcoin", "chain:ethereum", "chain:zcash")
+
+
+def _clean_source(source) -> str:
+    if type(source) is not str or not 1 <= len(source) <= MAX_SOURCE:
+        raise ValueError(f"Source must contain 1–{MAX_SOURCE} characters.")
+    return source
+
+
+def studio_health() -> dict:
+    e2b = e2b_status()
+    return {
+        "status": "ok",
+        "service": "crust-studio",
+        "e2b": e2b,
+        "github_app": {"configured": github_app_configured()},
+        "trigger": trigger_status(),
+        "solana_cli_local": bool(_find_solana_cli()),
+        "clusters": {c: cluster_config(c) for c in CLUSTERS},
+        "templates_count": len(list_templates()),
+    }
+
+
+def _emit_sbpf(source: str, target: str) -> bytes:
+    if target == "sbpf-token":
+        from compiler.sbpf_token import compile_token
+        return compile_token(source)
+    if target == "sbpf-token-supply":
+        from compiler.sbpf_supply import compile_supply
+        return compile_supply(source)
+    if target == "sbpf-lifecycle":
+        from compiler.sbpf_lifecycle import compile_lifecycle
+        supply = (ROOT / "stdlib" / "token_supply.crust").read_text(encoding="utf-8")
+        return compile_lifecycle(source, supply)
+    if target == "sbpf-hello":
+        from compiler.sbpf_hello import compile_hello
+        return compile_hello(source)
+    if target == "sbpf-counter":
+        from compiler.sbpf_counter import compile_counter
+        return compile_counter(source)
+    if target == "sbpf-finance":
+        from compiler.sbpf_finance import compile_finance
+        return compile_finance(source)
+    if target == "sbpf-finance-full":
+        from compiler.sbpf_finance_full import compile_finance_full
+        return compile_finance_full(source)
+    if target == "sbpf-payment":
+        from compiler.sbpf_payment import compile_payment
+        return compile_payment(source)
+    if target == "sbpf-ctc1-vault":
+        from compiler.sbpf_vault import compile_vault
+        return compile_vault(source)
+    if target == "sbpf-pda-cpi":
+        from compiler.sbpf_pda_cpi import compile_pda_cpi
+        return compile_pda_cpi(source)
+    if target == "sbpf-canary":
+        from compiler.sbpf_canary import compile_sbpf
+        return compile_sbpf(source)
+    if target == "sbpf-anton":
+        from compiler.sbpf_anton import compile_anton
+        return compile_anton(source)
+    raise ValueError(f"Unsupported sBPF target '{target}'.")
+
+
+def compile_any(source: str, target: str) -> dict:
+    source = _clean_source(source)
+    if type(target) is not str:
+        raise ValueError("Target must be a string.")
+    target = target.strip()
+
+    if target in SBPF_EMITTERS:
+        elf = _emit_sbpf(source, target)
+        elf_info = inspect_elf(elf)
+        return {
+            "status": "compiled_sbpf",
+            "target": target,
+            "chain": "solana",
+            "filename": f"{target.replace('-', '_')}.so",
+            "size_bytes": len(elf),
+            "sha256": elf_info["sha256"],
+            "elf": elf_info,
+            "binary_b64": base64.b64encode(elf).decode("ascii"),
+            "warning": "Local fixture shape only — review before funding." if target in ("sbpf-payment", "sbpf-ctc1-vault") else None,
+        }
+
+    if target in ("ir-json", "python"):
+        from compiler.codegen_py import generate_python
+        from compiler.ir import dumps, lower_module
+        from compiler.parser import parse_source
+        from compiler.typecheck import check_module
+        mod = parse_source(source)
+        prot = check_module(mod)
+        if target == "ir-json":
+            text = dumps(lower_module(mod, prot))
+            fname = "program.ir.json"
+        else:
+            text = generate_python(mod, prot)
+            fname = "program.py"
+        return {
+            "status": "compiled_target",
+            "target": target,
+            "filename": fname,
+            "size_bytes": len(text.encode("utf-8")),
+            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            "output_text": text,
+        }
+
+    if target in CHAIN_TARGETS:
+        chain = target.split(":", 1)[1]
+        import compiler.__main__ as compiler_cli
+        with tempfile.TemporaryDirectory(prefix="crust-studio-chain-") as tmp:
+            tmp_dir = Path(tmp)
+            src_file = tmp_dir / "spec.crust"
+            out_dir = tmp_dir / "out"
+            src_file.write_text(source, encoding="utf-8")
+            code = compiler_cli.main(["compile", str(src_file), "--chain", chain, "--out-dir", str(out_dir), "--with-compact"])
+            if code != 0:
+                raise CompileError(f"Chain compilation failed for {chain}.")
+            files = {}
+            for path in sorted(out_dir.iterdir()):
+                if path.is_file():
+                    files[path.name] = path.read_text(encoding="utf-8", errors="replace")
+        return {
+            "status": "compiled_chain_package",
+            "target": target,
+            "chain": chain,
+            "files": files,
+            "file_count": len(files),
+        }
+
+    if target == "omni":
+        from compiler.omnichain import compile_omni
+        with tempfile.TemporaryDirectory(prefix="crust-studio-omni-") as tmp:
+            out_dir = Path(tmp) / "omni"
+            report = compile_omni(source, out_dir)
+            files = {}
+            for path in sorted(out_dir.rglob("*")):
+                if path.is_file():
+                    files[path.relative_to(out_dir).as_posix()] = path.read_text(encoding="utf-8", errors="replace")
+        return {
+            "status": "compiled_omni",
+            "target": "omni",
+            "chain": "omni",
+            "report": report,
+            "files": files,
+        }
+
+    raise ValueError(f"Unsupported compilation target '{target}'.")
+
+
+def dispatch_extended(path: str, body: dict) -> dict | None:
+    if not isinstance(body, dict):
+        raise ValueError("JSON object body expected.")
+
+    if path == "/api/generate":
+        tpl = body.get("template_id")
+        if not isinstance(tpl, str):
+            raise ValueError("template_id is required.")
+        params = body.get("params") or {}
+        if not isinstance(params, dict):
+            raise ValueError("params must be an object.")
+        return generate_code(tpl, params)
+
+    if path == "/api/compile-native":
+        return compile_any(body.get("source"), body.get("target"))
+
+    if path == "/api/e2b/run":
+        op = body.get("operation", "compile")
+        template = body.get("template")
+        source = body.get("source")
+        target = body.get("target")
+        return run_e2b_job(operation=op, template=template, source=source, target=target)
+
+    owner_id = str(body.get("_owner_id") or "default")
+
+    if path == "/api/e2b/computer/start":
+        res = body.get("resolution") or [1280, 720]
+        if not (isinstance(res, list) and len(res) == 2 and all(isinstance(v, int) and 640 <= v <= 1920 for v in res)):
+            raise ValueError("resolution must be [width, height] between 640 and 1920.")
+        timeout = int(body.get("timeout", 600))
+        if not 60 <= timeout <= 1800:
+            raise ValueError("timeout must be between 60 and 1800 seconds.")
+        url = body.get("initial_url")
+        if url is not None and (not isinstance(url, str) or not (url.startswith("https://") or url.startswith("http://"))):
+            raise ValueError("initial_url must start with https:// or http://")
+        return start_computer(resolution=(res[0], res[1]), timeout=timeout, initial_url=url, owner_id=owner_id)
+
+    if path == "/api/e2b/computer/exec":
+        sid = body.get("sandbox_id")
+        cmd = body.get("command")
+        if not isinstance(sid, str) or not isinstance(cmd, str) or not 1 <= len(cmd) <= 2048:
+            raise ValueError("sandbox_id and command (1–2048 chars) are required.")
+        return exec_in_computer(sid, cmd, owner_id=owner_id)
+
+    if path == "/api/e2b/computer/open":
+        sid = body.get("sandbox_id")
+        url = body.get("url")
+        if not isinstance(sid, str) or not isinstance(url, str):
+            raise ValueError("sandbox_id and url are required.")
+        return open_in_computer_browser(sid, url, owner_id=owner_id)
+
+    if path == "/api/e2b/computer/push":
+        sid = body.get("sandbox_id")
+        filename = body.get("filename", "program.crust")
+        content = _clean_source(body.get("source"))
+        if not isinstance(sid, str) or not isinstance(filename, str):
+            raise ValueError("sandbox_id, filename, and source are required.")
+        return push_source_to_computer(sid, filename, content, owner_id=owner_id)
+
+    if path == "/api/e2b/computer/screenshot":
+        sid = body.get("sandbox_id")
+        if not isinstance(sid, str):
+            raise ValueError("sandbox_id is required.")
+        return screenshot_computer(sid, owner_id=owner_id)
+
+    if path == "/api/e2b/computer/stop":
+        sid = body.get("sandbox_id")
+        if not isinstance(sid, str):
+            raise ValueError("sandbox_id is required.")
+        return stop_computer(sid, owner_id=owner_id)
+
+    if path == "/api/solana/info":
+        cluster = body.get("cluster", "edgenet")
+        rpc_url = body.get("rpc_url")
+        return cluster_info(cluster, rpc_url)
+
+    if path == "/api/solana/keygen":
+        return generate_keypair()
+
+    if path == "/api/solana/balance":
+        cluster = body.get("cluster", "edgenet")
+        pubkey = body.get("pubkey")
+        rpc_url = body.get("rpc_url")
+        return get_balance(cluster, pubkey, rpc_url)
+
+    if path == "/api/solana/airdrop":
+        cluster = body.get("cluster", "edgenet")
+        pubkey = body.get("pubkey")
+        sol = float(body.get("sol", 2.0))
+        rpc_url = body.get("rpc_url")
+        return request_airdrop(cluster, pubkey, sol, rpc_url)
+
+    if path == "/api/solana/deploy":
+        cluster = body.get("cluster", "edgenet")
+        confirm_mainnet = bool(body.get("confirm_mainnet", False))
+        keypair = body.get("keypair")
+        program_keypair = body.get("program_keypair")
+        rpc_url = body.get("rpc_url")
+        if body.get("binary_b64"):
+            elf_bytes = base64.b64decode(body["binary_b64"])
+        elif body.get("source") and body.get("target"):
+            compiled = compile_any(body["source"], body["target"])
+            if compiled.get("status") != "compiled_sbpf":
+                raise ValueError("Solana deployment requires an sBPF native target.")
+            elf_bytes = base64.b64decode(compiled["binary_b64"])
+        else:
+            raise ValueError("Provide either binary_b64 or (source + sBPF target).")
+        return deploy_program(
+            elf_bytes=elf_bytes,
+            cluster=cluster,
+            keypair=keypair,
+            program_keypair=program_keypair,
+            confirm_mainnet=confirm_mainnet,
+            rpc_url_override=rpc_url,
+        )
+
+    if path == "/api/github/scaffold":
+        name = body.get("name", "crust-program")
+        source = _clean_source(body.get("source"))
+        target = body.get("target", "sbpf-token")
+        chain = body.get("chain", "solana")
+        cluster = body.get("cluster", "edgenet")
+        files = scaffold_repo_files(name=name, source=source, target=target, chain=chain, cluster=cluster)
+        return {"status": "scaffolded", "name": name, "files": files, "file_count": len(files)}
+
+    if path == "/api/github/push":
+        repo = body.get("repo")
+        name = body.get("name", "crust-program")
+        source = _clean_source(body.get("source"))
+        target = body.get("target", "sbpf-token")
+        chain = body.get("chain", "solana")
+        cluster = body.get("cluster", "edgenet")
+        token = body.get("github_token")
+        branch = body.get("branch", "main")
+        private = bool(body.get("private", False))
+        trigger_workflow = body.get("trigger_workflow") or None
+        files = scaffold_repo_files(name=name, source=source, target=target, chain=chain, cluster=cluster)
+        return push_to_github(
+            files=files,
+            repo=repo,
+            token=token,
+            branch=branch,
+            private=private,
+            trigger_workflow=trigger_workflow,
+        )
+
+    if path == "/api/trigger/dispatch":
+        task_id = body.get("task_id")
+        payload = body.get("payload") or {}
+        idempotency_key = body.get("idempotency_key")
+        return trigger_dispatch(task_id=task_id, payload=payload, idempotency_key=idempotency_key)
+
+    if path == "/api/trigger/status":
+        run_id = body.get("run_id")
+        return trigger_get_run(run_id=run_id)
+
+    if path == "/api/pipeline":
+        return inspect_pipeline(body.get("source"))
+
+    if path == "/api/e2b/test-template":
+        return verify_e2b_template(template=body.get("template"))
+
+    if path == "/api/e2b/interpreter":
+        return run_e2b_interpreter(
+            code=body.get("code"),
+            language=body.get("language", "python"),
+            template=body.get("template"),
+        )
+
+    if path == "/api/e2b/computer/files":
+        sid = body.get("sandbox_id")
+        if not isinstance(sid, str):
+            raise ValueError("sandbox_id is required.")
+        return list_files_in_computer(sid, owner_id=owner_id)
+
+    if path == "/api/solana/rpc":
+        cluster = body.get("cluster", "edgenet")
+        method = body.get("method", "getSlot")
+        params = body.get("params") or []
+        rpc_url = body.get("rpc_url")
+        return execute_rpc_method(cluster, method, params, rpc_url_override=rpc_url)
+
+    if path == "/api/solana/probe-all":
+        return probe_all_clusters()
+
+    if path == "/api/sbpf/disassemble":
+        from crustcli.solana_ops import disassemble_sbpf
+        if body.get("binary_b64"):
+            elf_bytes = base64.b64decode(body["binary_b64"])
+        elif body.get("source") and body.get("target"):
+            comp = compile_any(body["source"], body["target"])
+            if comp.get("status") != "compiled_sbpf":
+                raise ValueError("Disassembly requires a native sBPF target.")
+            elf_bytes = base64.b64decode(comp["binary_b64"])
+        else:
+            raise ValueError("Provide binary_b64 or (source + sBPF target).")
+        return disassemble_sbpf(elf_bytes)
+
+    if path == "/api/solana/rehearsal":
+        from studio.workbench import run_rehearsal
+        return run_rehearsal(body.get("kind", "transfer"), use_e2b=bool(body.get("use_e2b", False)))
+
+    if path == "/api/clawd/prove":
+        from studio.workbench import clawd_prove
+        return clawd_prove(
+            body.get("source"),
+            mode=body.get("mode", "auto"),
+            model=body.get("model", "SolanaOS/lean-prover-7b-GGUF"),
+            max_tokens=int(body.get("max_tokens", 512)),
+        )
+
+    if path == "/api/solana/readback":
+        from crustcli.solana_ops import readback_program
+        return readback_program(
+            body.get("cluster", "edgenet"),
+            body.get("program_id"),
+            rpc_url_override=body.get("rpc_url"),
+        )
+
+    if path == "/api/solana/multisig-proposal":
+        from crustcli.solana_ops import build_multisig_proposal
+        if body.get("binary_b64"):
+            elf_bytes = base64.b64decode(body["binary_b64"])
+        elif body.get("source") and body.get("target"):
+            comp = compile_any(body["source"], body["target"])
+            elf_bytes = base64.b64decode(comp["binary_b64"])
+        else:
+            raise ValueError("Provide binary_b64 or (source + sBPF target).")
+        return build_multisig_proposal(
+            elf_bytes=elf_bytes,
+            cluster=body.get("cluster", "edgenet"),
+            authority=body.get("authority"),
+            signers=body.get("signers") or [],
+            threshold=int(body.get("threshold", 1)),
+            program_id=body.get("program_id") or None,
+            pq_attestation_sha256=body.get("pq_attestation_sha256") or None,
+        )
+
+    if path == "/api/pq/attest":
+        from studio.workbench import pq_attestation_payload, pq_sign_ephemeral_and_verify
+        if body.get("binary_b64"):
+            b64 = body["binary_b64"]
+        elif body.get("source") and body.get("target"):
+            comp = compile_any(body["source"], body["target"])
+            b64 = comp["binary_b64"]
+        else:
+            raise ValueError("Provide binary_b64 or (source + sBPF target).")
+        net = body.get("network", "solana.edgenet")
+        if body.get("sign_ephemeral"):
+            return pq_sign_ephemeral_and_verify(b64, net)
+        return pq_attestation_payload(b64, net)
+
+    return None
+
+
+def _ast_to_dict(node, depth: int = 0):
+    if depth > 10:
+        return "..."
+    if node is None or isinstance(node, (str, int, float, bool)):
+        return node
+    if isinstance(node, (list, tuple)):
+        return [_ast_to_dict(x, depth + 1) for x in node]
+    if isinstance(node, dict):
+        return {str(k): _ast_to_dict(v, depth + 1) for k, v in node.items()}
+    if hasattr(node, "__dataclass_fields__"):
+        out = {"_node": type(node).__name__}
+        for fname in node.__dataclass_fields__:
+            if fname == "span":
+                continue
+            out[fname] = _ast_to_dict(getattr(node, fname), depth + 1)
+        return out
+    return str(node)
+
+
+def inspect_pipeline(source: str) -> dict:
+    """Inspect real Crust compiler stages: Lexer -> Parser (AST) -> Typecheck -> Typed IR."""
+    import time as _time
+    from compiler.ast_nodes import FnDecl, PolicyDecl
+    from compiler.ir import lower_module
+    from compiler.lexer import tokenize
+    from compiler.parser import parse_source
+    from compiler.spec import is_spec_source, parse_spec_source
+    from compiler.typecheck import check_module
+
+    source = _clean_source(source)
+    stages = []
+
+    t0 = _time.perf_counter()
+    tokens = tokenize(source)
+    stages.append({
+        "stage": "lexer",
+        "title": "1. Lexer & Tokenization",
+        "status": "ok",
+        "duration_ms": round((_time.perf_counter() - t0) * 1000, 2),
+        "summary": f"{len(tokens)} tokens scanned",
+    })
+
+    if is_spec_source(source):
+        t1 = _time.perf_counter()
+        spec = parse_spec_source(source)
+        stages.append({
+            "stage": "parser",
+            "title": "2. Chain Spec Parser (AST)",
+            "status": "ok",
+            "duration_ms": round((_time.perf_counter() - t1) * 1000, 2),
+            "summary": f"spec '{spec.name}' on chain '{spec.chain}' · {len(spec.obligations)} obligation(s)",
+        })
+        return {
+            "mode": "chain_spec",
+            "stages": stages,
+            "token_count": len(tokens),
+            "tokens_preview": [{"kind": t.kind, "value": t.value, "line": t.line} for t in tokens[:60]],
+            "ast": _ast_to_dict(spec),
+            "ir": None,
+        }
+
+    t1 = _time.perf_counter()
+    module = parse_source(source)
+    n_policies = sum(1 for item in module.items if isinstance(item, PolicyDecl))
+    n_fns = sum(1 for item in module.items if isinstance(item, FnDecl))
+    stages.append({
+        "stage": "parser",
+        "title": "2. Recursive-Descent Parser (AST)",
+        "status": "ok",
+        "duration_ms": round((_time.perf_counter() - t1) * 1000, 2),
+        "summary": f"{n_policies} policy(s), {n_fns} function(s)",
+    })
+
+    t2 = _time.perf_counter()
+    protections = check_module(module)
+    stages.append({
+        "stage": "typecheck",
+        "title": "3. Type & Protection Boundary Checker",
+        "status": "ok",
+        "duration_ms": round((_time.perf_counter() - t2) * 1000, 2),
+        "summary": "Checked u64 arithmetic & explicit protection boundaries verified",
+    })
+
+    t3 = _time.perf_counter()
+    ir = lower_module(module, protections)
+    stages.append({
+        "stage": "ir",
+        "title": "4. Typed IR Lowering (crust/ir/v1)",
+        "status": "ok",
+        "duration_ms": round((_time.perf_counter() - t3) * 1000, 2),
+        "summary": f"Schema {ir.get('schema')} · ready for sBPF v3, Python, or Lean 4 emission",
+    })
+
+    return {
+        "mode": "module",
+        "stages": stages,
+        "token_count": len(tokens),
+        "tokens_preview": [{"kind": t.kind, "value": t.value, "line": t.line} for t in tokens[:60]],
+        "ast": _ast_to_dict(module),
+        "ir": ir,
+    }
+
+
+def crust_reference() -> dict:
+    return {
+        "allowed_rpc_methods": list(ALLOWED_RPC_METHODS),
+        "sections": [
+            {
+                "id": "sbpf-token",
+                "title": "Solana Native sBPF Token Transfer (880 B · 95 CU)",
+                "target": "sbpf-token",
+                "summary": "Pure checked u64 transfer arithmetic compiled directly to native Solana sBPF v3 ELF bytecode.",
+                "code": (ROOT / "stdlib" / "token.crust").read_text(encoding="utf-8"),
+            },
+            {
+                "id": "sbpf-hello",
+                "title": "Minimal Solana Native sBPF Program",
+                "target": "sbpf-hello",
+                "summary": "Emits a standalone ~232-byte sBPF v3 ELF logging a static string on Solana.",
+                "code": 'fn hello() -> str {\n  "Hello, Crust on Solana!"\n}\n',
+            },
+            {
+                "id": "policy",
+                "title": "Declarative Payment Policy & Protection Boundaries",
+                "target": "ir-json",
+                "summary": "Explicit chain, asset, lamport amount, finality, PQ signature, encryption, and replay binding.",
+                "code": (ROOT / "unlock.crust").read_text(encoding="utf-8"),
+            },
+            {
+                "id": "solana-spec",
+                "title": "Solana Chain Verification Spec (Lean 4 Obligations)",
+                "target": "chain:solana",
+                "summary": "Compiles into a deterministic Lean 4 verification package with formal proof obligations.",
+                "code": (ROOT / "chains" / "starter" / "spl_transfer.crust").read_text(encoding="utf-8"),
+            },
+            {
+                "id": "bitcoin-spec",
+                "title": "Bitcoin UTXO Conservation Spec",
+                "target": "chain:bitcoin",
+                "summary": "UTXO value conservation and fee policy checked by Lean 4.",
+                "code": (ROOT / "chains" / "starter" / "bitcoin_payment.crust").read_text(encoding="utf-8"),
+            },
+            {
+                "id": "ethereum-spec",
+                "title": "Ethereum Owned Counter Spec",
+                "target": "chain:ethereum",
+                "summary": "Owner gate and balance conservation spec for Ethereum.",
+                "code": (ROOT / "chains" / "starter" / "eth_owned_counter.crust").read_text(encoding="utf-8"),
+            },
+            {
+                "id": "zcash-spec",
+                "title": "Zcash Sapling Note Policy Spec",
+                "target": "chain:zcash",
+                "summary": "Fee/value arithmetic and spent-note guard for Zcash.",
+                "code": (ROOT / "chains" / "starter" / "sapling_policy.crust").read_text(encoding="utf-8"),
+            },
+        ],
+    }
+

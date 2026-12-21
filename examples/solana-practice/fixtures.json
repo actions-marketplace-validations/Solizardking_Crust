@@ -1,0 +1,47 @@
+{
+  "sdk_revision": "c37e930fdb9b201272bdf33d44bcc6b19818c0f1",
+  "bunker_revision": "323067a54389c5009a6b0805c9bc0228d0184648",
+  "sdk_wallet_hex": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c",
+  "sdk_pdas": [
+    {
+      "program_id": "11111111111111111111111111111111",
+      "registry": "AT48RJadho32TXPKKanNAcUcDtgzqSokeikva1WgQLqp",
+      "bump": 253
+    },
+    {
+      "program_id": "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8",
+      "registry": "p9yEXkvu9VpzF9uP8r8Tgn4j6qyviwPuYgWVDRNDxoh",
+      "bump": 253
+    }
+  ],
+  "bunker_fixture": {
+    "format": "solana-pq-key-registry/v1/keys",
+    "key_set": "0x0101=1,0x0102=1,0x0201=1,0x0301=1",
+    "keys": [
+      {
+        "scheme_id": "0x0101",
+        "key_index": 0,
+        "imported": true,
+        "bytes": 1312
+      },
+      {
+        "scheme_id": "0x0102",
+        "key_index": 0,
+        "imported": true,
+        "bytes": 1952
+      },
+      {
+        "scheme_id": "0x0201",
+        "key_index": 0,
+        "imported": true,
+        "bytes": 897
+      },
+      {
+        "scheme_id": "0x0301",
+        "key_index": 0,
+        "imported": true,
+        "bytes": 32
+      }
+    ]
+  }
+}

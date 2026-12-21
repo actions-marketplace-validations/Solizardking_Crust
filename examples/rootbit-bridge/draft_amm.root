@@ -1,0 +1,33 @@
+program draft_amm  // pragma: allowlist secret
+input tag:u64 arg1:u64 arg2:u64  // pragma: allowlist secret
+account pool mut owned kind:u64 x:u64 y:u64  // pragma: allowlist secret
+if tag == 7219264073434610652  // pragma: allowlist secret
+require pool.kind == 0 else 2013  // pragma: allowlist secret
+require arg1 > 0 else 6001  // pragma: allowlist secret
+require arg2 > 0 else 6001  // pragma: allowlist secret
+pool.kind = 13577703138238765809  // pragma: allowlist secret
+pool.x = arg1  // pragma: allowlist secret
+pool.y = arg2  // pragma: allowlist secret
+else  // pragma: allowlist secret
+require pool.kind == 13577703138238765809 else 6002  // pragma: allowlist secret
+require arg1 > 0 else 6001  // pragma: allowlist secret
+if tag == 17307000065081790255  // pragma: allowlist secret
+let net = arg1 - muldiv(arg1, 3, 1000)  // pragma: allowlist secret
+let q = muldiv(net, pool.y, pool.x + net)  // pragma: allowlist secret
+require q > 0 else 6002  // pragma: allowlist secret
+require q < pool.y else 6002  // pragma: allowlist secret
+require q >= arg2 else 6000  // pragma: allowlist secret
+pool.x = pool.x + arg1  // pragma: allowlist secret
+pool.y = pool.y - q  // pragma: allowlist secret
+else  // pragma: allowlist secret
+require tag == 1376161705249209404 else 6002  // pragma: allowlist secret
+let net = arg1 - muldiv(arg1, 3, 1000)  // pragma: allowlist secret
+let q = muldiv(net, pool.x, pool.y + net)  // pragma: allowlist secret
+require q > 0 else 6002  // pragma: allowlist secret
+require q < pool.x else 6002  // pragma: allowlist secret
+require q >= arg2 else 6000  // pragma: allowlist secret
+pool.y = pool.y + arg1  // pragma: allowlist secret
+pool.x = pool.x - q  // pragma: allowlist secret
+end  // pragma: allowlist secret
+end  // pragma: allowlist secret
+accept  // pragma: allowlist secret

@@ -1,0 +1,32 @@
+# Add Liquidity (finance opcode 5) on the 10-word / 48-byte decisions ABI.
+program add_liquidity
+input op:u64 a:u64 b:u64 c:u64 d:u64 e:u64 f:u64 g:u64 h:u64 i:u64
+account out mut owned status:u64 p:u64 q:u64 r:u64 s:u64 t:u64
+require op == 5
+require e > 0
+if c == 0
+require d > 0
+end
+var minted = 18446744073709551615
+if c > 0
+minted = muldiv(a,e,c)
+end
+if d > 0
+let other = muldiv(b,e,d)
+if other < minted
+minted = other
+end
+end
+require minted > 0
+require minted >= f
+let ca = muldiv_up(minted,c,e)
+let cb = muldiv_up(minted,d,e)
+require ca <= a
+require cb <= b
+out.status = 1
+out.p = minted
+out.q = ca
+out.r = cb
+out.s = 0
+out.t = 0
+accept

@@ -25,6 +25,7 @@ EXAMPLES = {
     "bitcoin": "bitcoin_spend.crust",
     "ethereum": "ethereum_call.crust",
     "zcash": "zcash_spend.crust",
+    "cardano": "cardano_spend.crust",
 }
 
 _LOCAL_ONLY_ENV = {k: v for k, v in os.environ.items()

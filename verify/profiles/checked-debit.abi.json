@@ -1,0 +1,21 @@
+{
+  "schema": "crust/abi-profile/v1",
+  "name": "checked-debit",
+  "accounts": [],
+  "instruction": {
+    "length": 24,
+    "opcode_offset": null,
+    "symbolic": true
+  },
+  "spec": {
+    "schema": "crust/artifact-spec/v1",
+    "kind": "predicate",
+    "name": "checked-debit",
+    "accept": {
+      "and": [
+        {"uge": ["ix0", "ix1"]},
+        {"eq": [{"sub": ["ix0", "ix1"]}, "ix2"]}
+      ]
+    }
+  }
+}

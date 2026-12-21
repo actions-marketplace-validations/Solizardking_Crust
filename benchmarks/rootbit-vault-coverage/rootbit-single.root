@@ -1,0 +1,11 @@
+program decisions
+input op:u64 a:u64 b:u64 c:u64 d:u64 e:u64 f:u64 g:u64 h:u64 i:u64
+account out mut owned status:u64 p:u64 q:u64 r:u64 s:u64 t:u64
+require op == 10
+out.status = 1
+out.p = a-b-c-d
+out.q = e-f-g-h
+out.r = 0
+out.s = 0
+out.t = 0
+accept

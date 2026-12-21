@@ -1,0 +1,21 @@
+{
+  "schema": "crust/rootbit-ir/v1",
+  "program": "prorata",
+  "kernel": "wide-expr",
+  "inputs": [
+    {"name": "amount", "type": "u64"},
+    {"name": "shares", "type": "u64"},
+    {"name": "supply", "type": "u64"}
+  ],
+  "accounts": [
+    {
+      "name": "out",
+      "flags": ["mut", "owned"],
+      "fields": [{"name": "value", "type": "u64"}]
+    }
+  ],
+  "body": [
+    {"op": "store", "target": "out.value", "expr": "muldiv(amount, shares, supply)"},
+    {"op": "accept"}
+  ]
+}

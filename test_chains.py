@@ -60,6 +60,16 @@ class MirrorTests(unittest.TestCase):
         self.assertIsNone(zcash.spend([(1, 100)], [1], [1], [(3, 100)]))
         self.assertIsNone(zcash.spend([(1, 100)], [], [1], [(3, 90)]))
 
+    def test_cardano_examples(self):
+        cardano = get_chain("cardano")
+        utxos = [(1, 100, 7), (2, 50, 0)]
+        self.assertEqual(cardano.spend(utxos, [1], [(3, 98, 9)], 2, True, 10, 20, 15),
+                         [(2, 50, 0), (3, 98, 9)])
+        self.assertIsNone(cardano.spend(utxos, [1], [(3, 99, 9)], 2, True, 10, 20, 15))
+        self.assertIsNone(cardano.spend(utxos, [1], [(3, 98, 9)], 2, False, 10, 20, 15))
+        self.assertIsNone(cardano.spend(utxos, [1], [(3, 98, 9)], 2, True, 10, 20, 20))
+        self.assertIsNone(cardano.spend(utxos, [4], [(3, 98, 9)], 2, True, 10, 20, 15))
+
 
 @unittest.skipUnless(find_lean(), "lean toolchain not available")
 class LeanModelTests(unittest.TestCase):

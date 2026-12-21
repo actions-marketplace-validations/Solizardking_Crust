@@ -1,0 +1,40 @@
+{
+  "schema": "crust/native-finance-wide-fresh/v2",
+  "scope": "fresh seeded Wallet and Claim cases on Solders LiteSVM vs Python big integers; includes rejections",
+  "seed": 20261221,
+  "case_count": 60000,
+  "by_operation": {
+    "Wallet": {
+      "accepted": 15787,
+      "rejected": 14213
+    },
+    "Claim": {
+      "accepted": 20187,
+      "rejected": 9813
+    }
+  },
+  "mismatches": 0,
+  "rejection_account_unchanged": true,
+  "elf_sha256": "7e1c8fcd29e7917c4f524fcf037a196d8ae3bc9a3fd630db8fddfa90ed2f2509",
+  "results_sha256": "b5ca9cd50798022a57a0b4ebabb796b7feb6820f6ca37e2119b71c8003cc3cd8",
+  "success_cu": {
+    "Wallet": {
+      "mean": 54.121745740165956,
+      "min": 52,
+      "p95": 56,
+      "max": 56
+    },
+    "Claim raised<2^42": {
+      "mean": 80,
+      "min": 80,
+      "p95": 80,
+      "max": 80
+    },
+    "Claim raised>=2^42": {
+      "mean": 159.48540609137055,
+      "min": 126,
+      "p95": 197,
+      "max": 233
+    }
+  }
+}

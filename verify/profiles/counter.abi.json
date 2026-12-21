@@ -1,0 +1,24 @@
+{
+  "schema": "crust/abi-profile/v1",
+  "name": "counter",
+  "accounts": [
+    {
+      "data_len": 8,
+      "signer": true,
+      "writable": true,
+      "symbolic": true
+    }
+  ],
+  "instruction": {
+    "length": 0,
+    "opcode_offset": null,
+    "symbolic": false
+  },
+  "spec": {
+    "schema": "crust/artifact-spec/v1",
+    "kind": "predicate",
+    "name": "counter-increment",
+    "accept": {"ne": ["a0_0", {"u64": 18446744073709551615}]},
+    "post": [[{"add": ["a0_0", {"u64": 1}]}]]
+  }
+}

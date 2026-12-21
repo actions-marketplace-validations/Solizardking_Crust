@@ -1,0 +1,4 @@
+program counter  // pragma: allowlist secret
+account state signer mut owned value:u64  // pragma: allowlist secret
+state.value = state.value + 1  // pragma: allowlist secret
+accept  // pragma: allowlist secret

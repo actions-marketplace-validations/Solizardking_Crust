@@ -133,5 +133,14 @@ def _expr(fns, node, env):
                 raise CrustTrap("assertion failed")
             return True
         args = [_expr(fns, a, env) for a in node.args]
+        if node.name in ("muldiv", "ceildiv"):
+            a, b, d = args
+            if not d:
+                raise CrustTrap("division by zero")
+            q, r = divmod(a * b, d)
+            q += bool(r) and node.name == "ceildiv"
+            if q > U64_MAX:
+                raise CrustTrap("u64 overflow/underflow")
+            return q
         return _call_fn(fns, fns[node.name], args)
     raise AssertionError(type(node).__name__)  # pragma: no cover

@@ -1,0 +1,68 @@
+{
+  "address": "FCuEXpfr8X3b4RukatCvYejbzgVGbKxFzwvV3rkRfAXy",
+  "metadata": {
+    "name": "anchor_amm",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Virtual-reserve constant-product AMM used by the 0tx draft replay. Discriminators are the Anchor sha256 prefixes of the original instruction and account names."
+  },
+  "instructions": [
+    {
+      "name": "init",
+      "docs": ["Create a pool. The account must still be zeroed."],
+      "discriminator": [220, 59, 207, 236, 108, 250, 47, 100],
+      "accounts": [
+        {"name": "pool", "writable": true}
+      ],
+      "args": [
+        {"name": "reserve_x", "type": "u64"},
+        {"name": "reserve_y", "type": "u64"}
+      ]
+    },
+    {
+      "name": "swap_x_for_y",
+      "discriminator": [47, 207, 220, 222, 220, 208, 46, 240],
+      "accounts": [
+        {"name": "pool", "writable": true}
+      ],
+      "args": [
+        {"name": "amount_in", "type": "u64"},
+        {"name": "min_out", "type": "u64"}
+      ]
+    },
+    {
+      "name": "swap_y_for_x",
+      "discriminator": [60, 252, 223, 154, 199, 27, 25, 19],
+      "accounts": [
+        {"name": "pool", "writable": true}
+      ],
+      "args": [
+        {"name": "amount_in", "type": "u64"},
+        {"name": "min_out", "type": "u64"}
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Pool",
+      "discriminator": [241, 154, 109, 4, 17, 177, 109, 188]
+    }
+  ],
+  "types": [
+    {
+      "name": "Pool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {"name": "reserve_x", "type": "u64"},
+          {"name": "reserve_y", "type": "u64"}
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {"code": 6000, "name": "Slippage", "msg": "slippage"},
+    {"code": 6001, "name": "ZeroAmount", "msg": "zero amount"},
+    {"code": 6002, "name": "NoLiquidity", "msg": "no liquidity"}
+  ]
+}

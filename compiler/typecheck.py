@@ -13,7 +13,8 @@ from .lexer import P0_RESERVED
 U64_MAX = 2 ** 64 - 1
 TYPES = {"u64", "bool", "str"}
 BUILTIN_CONSTS = {"U64_MAX": "u64"}
-BUILTIN_FNS = {"trap": (["str"], "never"), "assert": (["bool"], "bool")}
+BUILTIN_FNS = {"trap": (["str"], "never"), "assert": (["bool"], "bool"),
+               "muldiv": (["u64"] * 3, "u64"), "ceildiv": (["u64"] * 3, "u64")}
 
 
 def _err(node, msg):

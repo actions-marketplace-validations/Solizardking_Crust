@@ -1,6 +1,6 @@
 """Chain execution models for the Crust toolchain.
 
-One Crust spec language, four chain targets. Each chain module carries:
+One Crust spec language, five chain targets. Each chain module carries:
 
 - ``MODEL_LEAN``: a self-contained Lean 4 model of the chain's
   execution semantics (state, one transition, guard lemmas). The model
@@ -15,13 +15,14 @@ One Crust spec language, four chain targets. Each chain module carries:
 
 Fidelity of everything produced from these models is ``model-level``.
 """
-from . import bitcoin, ethereum, solana, zcash
+from . import bitcoin, cardano, ethereum, solana, zcash
 
 CHAINS = {
     "solana": solana,
     "bitcoin": bitcoin,
     "ethereum": ethereum,
     "zcash": zcash,
+    "cardano": cardano,
 }
 
 FIDELITY_MODEL = "model-level"

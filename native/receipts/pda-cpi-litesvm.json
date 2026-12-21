@@ -1,0 +1,113 @@
+{
+  "scope": "local LiteSVM; no RPC, broadcast, or compiler proof",
+  "solders": "0.29.0",
+  "elf_bytes": 1208,
+  "elf_sha256": "74ce425b561c17afed3e7664399d19af81c413e8e755208fe89450fd8da5cece",
+  "callee_sha256": "954edb27de787754ed368abf78b05fc1c797888e49bc4900c106cfcc95665c0a",
+  "bump": 255,
+  "cases": [
+    {
+      "case": "canonical_pda",
+      "accepted": true,
+      "compute_units": 2588,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 5XZobBCgcyuBM4m1E1rZVei7Me6V8FzwSLexuU194KcN invoke [2]",
+        "Program 5XZobBCgcyuBM4m1E1rZVei7Me6V8FzwSLexuU194KcN consumed 8 of 197421 compute units",
+        "Program 5XZobBCgcyuBM4m1E1rZVei7Me6V8FzwSLexuU194KcN success",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 2588 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ success"
+      ]
+    },
+    {
+      "case": "wrong_pda",
+      "accepted": false,
+      "compute_units": 1579,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 1579 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ failed: custom program error: 0x1"
+      ]
+    },
+    {
+      "case": "wrong_callee",
+      "accepted": false,
+      "compute_units": 25,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 25 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ failed: custom program error: 0x1"
+      ]
+    },
+    {
+      "case": "writable_pda",
+      "accepted": false,
+      "compute_units": 11,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 11 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ failed: custom program error: 0x1"
+      ]
+    },
+    {
+      "case": "nonempty_pda",
+      "accepted": false,
+      "compute_units": 17,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 17 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ failed: custom program error: 0x1"
+      ]
+    },
+    {
+      "case": "bad_data",
+      "accepted": false,
+      "compute_units": 47,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 47 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ failed: custom program error: 0x1"
+      ]
+    },
+    {
+      "case": "missing_account",
+      "accepted": false,
+      "compute_units": 5,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 5 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ failed: custom program error: 0x1"
+      ]
+    },
+    {
+      "case": "extra_account",
+      "accepted": false,
+      "compute_units": 5,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 5 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ failed: custom program error: 0x1"
+      ]
+    },
+    {
+      "case": "duplicate_accounts",
+      "accepted": false,
+      "compute_units": 15,
+      "logs": [
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ invoke [1]",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ consumed 15 of 200000 compute units",
+        "Program 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ failed: custom program error: 0x1"
+      ]
+    },
+    {
+      "case": "unsigned_direct_call",
+      "accepted": false,
+      "compute_units": 8,
+      "logs": [
+        "Program 5XZobBCgcyuBM4m1E1rZVei7Me6V8FzwSLexuU194KcN invoke [1]",
+        "Program 5XZobBCgcyuBM4m1E1rZVei7Me6V8FzwSLexuU194KcN consumed 8 of 200000 compute units",
+        "Program 5XZobBCgcyuBM4m1E1rZVei7Me6V8FzwSLexuU194KcN failed: custom program error: 0x1"
+      ]
+    }
+  ]
+}

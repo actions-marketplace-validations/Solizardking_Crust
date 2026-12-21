@@ -1,0 +1,62 @@
+name: Crust finance regression
+on:
+  pull_request:
+    paths:
+      - 'compiler/**'
+      - 'crustcli/**'
+      - 'native/**'
+      - 'test_native_finance*.py'
+      - '.github/workflows/finance-regression.yml'
+  schedule:
+    - cron: '31 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rootbit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: SrMessiSOL/rootbit
+          ref: e582f7d8cfd868076718add547b241a0d04b6fce
+          path: .rootbit-reference
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Rebuild and verify pinned reference ELF
+        working-directory: .rootbit-reference
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = e582f7d8cfd868076718add547b241a0d04b6fce
+          python rootbit.py --compact-errors compare/full.root -o "$RUNNER_TEMP/rootbit.so"
+          echo "f30f6284959c2b461a8ddfed26ab3fc23017a3353d6d3ceda5aad2ae65c7f0fc  $RUNNER_TEMP/rootbit.so" | sha256sum -c -
+      - name: Enforce head-to-head correctness and CU margins
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: -r native/requirements-replay.txt
+          python -m unittest test_native_finance_regression
+          python -m crustcli compile native/examples/finance_amm.crust --target sbpf-finance-full --out "$RUNNER_TEMP/crust.so"
+          mkdir -p "$RUNNER_TEMP/crust-finance"
+          python -m native.finance_regression "$RUNNER_TEMP/crust.so" --rootbit "$RUNNER_TEMP/rootbit.so" > "$RUNNER_TEMP/crust-finance/locked.json"
+          cmp native/receipts/finance-full-14-op-multiseed.json "$RUNNER_TEMP/crust-finance/locked.json"
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ]; then
+            python -m native.finance_regression "$RUNNER_TEMP/crust.so" --rootbit "$RUNNER_TEMP/rootbit.so" --suite nightly > "$RUNNER_TEMP/crust-finance/nightly.json"
+            cmp native/receipts/finance-full-14-op-nightly.json "$RUNNER_TEMP/crust-finance/nightly.json"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: crust-finance-regression
+          path: ${{ runner.temp }}/crust-finance/*.json
+          if-no-files-found: warn
+          retention-days: 14

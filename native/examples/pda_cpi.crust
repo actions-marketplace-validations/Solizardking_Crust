@@ -1,0 +1,2 @@
+// Native probe: derive a canonical PDA and invoke the fixed signer-check helper.
+fn pda_seed() -> str { "crust-cpi" }

@@ -48,7 +48,7 @@ def _expr(node):
             return "(2 ^ 64 - 1)"
         return node.name
     if isinstance(node, A.Call):
-        if node.name in ("trap", "assert"):
+        if node.name in ("trap", "assert", "muldiv", "ceildiv"):
             _err(node, f"{node.name!r} has no Lean model counterpart; "
                        "spec helpers must be pure and total")
         args = " ".join(_expr(a) for a in node.args)

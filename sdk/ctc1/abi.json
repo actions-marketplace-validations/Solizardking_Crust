@@ -1,0 +1,30 @@
+{
+  "schema": "crust/solana-abi/v1",
+  "program": "ctc1-classical-transfer",
+  "byteOrder": "little",
+  "accountData": {
+    "bytes": 96,
+    "magic": "CTC1",
+    "mode": {"offset": 4, "value": 0},
+    "reserved": {"offset": 5, "bytes": 3},
+    "fields": [
+      {"name": "mint", "type": "bytes32", "offset": 8},
+      {"name": "authority", "type": "bytes32", "offset": 40},
+      {"name": "balance", "type": "u64", "offset": 72},
+      {"name": "nonce", "type": "u64", "offset": 80},
+      {"name": "epoch", "type": "u64", "offset": 88}
+    ]
+  },
+  "transfer": {
+    "bytes": 24,
+    "fields": [
+      {"name": "amount", "offset": 0},
+      {"name": "nonce", "offset": 8},
+      {"name": "epoch", "offset": 16}
+    ],
+    "accounts": [
+      {"name": "source", "isSigner": true, "isWritable": true},
+      {"name": "destination", "isSigner": false, "isWritable": true}
+    ]
+  }
+}

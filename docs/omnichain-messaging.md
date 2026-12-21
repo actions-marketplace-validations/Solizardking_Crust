@@ -1,11 +1,18 @@
-# Crust omnichain message lab
+# Crustacean: Crust omnichain message lab
 
-One source declares `chain omni;`. The compiler produces separate Solana
-and Ethereum Lean model packages, with per-target file hashes and unchanged
-shared theorem statements. It does not emit native sBPF or EVM bytecode.
-An 86-byte versioned fixture frame sends a number from Solana to Ethereum and
-echoes it back. No real chain IDs, wallets, bridge contracts, tokens, RPC,
-signing, or network calls are used in the demo.
+Crustacean is the message layer Crust uses to let chain models talk to each
+other. One source declares `chain omni;`. The compiler produces five separate
+Lean model packages (Solana, Bitcoin, Ethereum, Zcash and Cardano), with
+per-target file hashes and unchanged shared theorem statements. It does not
+emit native sBPF, Script, EVM or Plutus bytecode.
+
+An 86-byte versioned fixture frame carries a source chain, a destination
+chain, an emitter, a receiver, a sequence number and a value. The demo sends a
+number from Solana to Ethereum and back, then delivers one frame across each
+of the 20 ordered pairs of chains, offers every frame to all five inboxes
+(the 80 wrong ones refuse it), refuses each replay, and passes one value
+around a five-hop ring. No real chain IDs, wallets, bridge contracts, tokens,
+RPC, signing, or network calls are used.
 
 ```sh
 out=$(mktemp -d)
@@ -15,12 +22,15 @@ python3 -m chains.omni.replay_proofs --lean "$(elan which lean)"
 python3 -m unittest test_omnichain -v
 ```
 
-The two model packages each have five obligations: reject an unverified
-message, an untrusted emitter, a wrong destination and a consumed message;
-accept when the trusted predicates hold. The runtime fixture checks message
-length and routing and keeps an in-memory replay set. These proofs cover the
-admission rule, not the Python codec, the persistence of a replay log,
-chain consensus, transport authentication or native executable equivalence.
+Each of the five model packages has the same five obligations, 25 in all:
+reject an unverified message, an untrusted emitter, a wrong destination and a
+consumed message; accept when the trusted predicates hold. Lean 4.36.0 checks
+all 25 locally. The runtime fixture checks message length and routing and
+keeps an in-memory replay set. These proofs cover the admission rule, not the
+Python codec, the persistence of a replay log, chain consensus, transport
+authentication or native executable equivalence. Identities are synthetic
+bytes shaped like each chain's native width; the transport verdict is a
+fixture input. This is offline routing between models, not a bridge.
 
 ## What to borrow from Harmonic
 

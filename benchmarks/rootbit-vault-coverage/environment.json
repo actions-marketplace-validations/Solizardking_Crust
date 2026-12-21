@@ -1,0 +1,6 @@
+{
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "target": "x86_64-unknown-linux-gnu",
+  "cargo_lock_sha256": "43380f229455743c0faae920f85b3161d952acfa5a9c43216d211171e59d1cca",
+  "harness_source_sha256": "de80c6ef28c841040ddd2e13dad16ad5b2e73376bcc16193cd60dad23718df1f"
+}
