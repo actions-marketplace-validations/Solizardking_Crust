@@ -8,7 +8,8 @@ It is a checklist, not legal advice; have a lawyer review it.
 
 | File | What it does |
 | --- | --- |
-| [LICENSE](../LICENSE) | All rights reserved. Public visibility grants no license; covers trademarks, AI and data mining, contributions and third-party material. |
+| [LICENSE](../LICENSE) | All rights reserved. Public visibility grants no license; points to the evaluation license; covers trademarks, AI and data mining, contributions and third-party material. |
+| [EVALUATION-LICENSE.md](../EVALUATION-LICENSE.md) | Lets anyone run Crust for evaluation. Not production, real funds, redistribution or AI training. |
 | [BRAND.md](../BRAND.md) | How the Crust name and logo may and may not be used, including tokens and services. |
 | [NOTICE](../NOTICE) | Names the copyright holder and separates third-party material. |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | No code contribution without written authorization and agreed terms. |

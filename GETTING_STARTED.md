@@ -9,7 +9,7 @@ This page uses short sentences. The full page is [README.md](README.md).
 It is also translated: [Deutsch](README.de.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md)
 
 > [!IMPORTANT]
-> Crust is proprietary. You can read this repository. You need written permission to run or reuse the code. See the [license](LICENSE).
+> Crust is proprietary. You may run it for free to try it. See the [evaluation license](EVALUATION-LICENSE.md). You need written permission for production, real funds or sharing copies.
 
 ## What Crust does
 

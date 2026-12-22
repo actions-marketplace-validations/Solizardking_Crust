@@ -20,15 +20,24 @@ Literal policy (fail closed on platform-dependent widths):
   is octal in C and is rejected, including invalid octal such as ``08``.
   Binary ``0b`` / ``0B`` literals are rejected; GCC accepts them as an
   extension and this lexer must not read the leading ``0`` as decimal.
+
+Character policy: gcc must see the same tokens as this lexer. A backslash can
+join lines and a trigraph can spell a backslash, and either can end a comment
+that this lexer thinks is still open, so both are refused everywhere. So are
+control characters and invisible direction marks. Other non-ASCII text is
+allowed in comments only.
 """
 
 from dataclasses import dataclass, field
 
 from .canon import canonical_bytes, sha256_bytes
 from .errors import CError
+from .limits import MAX_SOURCE_BYTES, read_bounded
 
 IR_SCHEMA = "crust/c-ir/v1"
 MAX_TRIPS = 64
+MAX_DIGITS = 40
+_DIRECTION_MARKS = set("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 _TYPES = {
     "uint8_t": (False, 8),
@@ -170,8 +179,28 @@ def _lit_type(value: int, suffix: str, line: int, col: int) -> CType:
     raise CError(f"unsupported integer suffix {suffix!r}", line, col)
 
 
+def _check_characters(text: str) -> None:
+    """Refuse spellings that a C compiler could tokenize differently."""
+    line, start = 1, 0
+    for i, ch in enumerate(text):
+        reason = None
+        if ch == "\n":
+            line, start = line + 1, i + 1
+        elif ch == "\\":
+            reason = "a backslash is outside the C11 subset, comments included"
+        elif ch == "?" and text.startswith("??", i):
+            reason = "?? can start a trigraph and is outside the C11 subset, comments included"
+        elif ch == "\r" and not text.startswith("\r\n", i):
+            reason = "a carriage return without a line feed is outside the C11 subset"
+        elif (ch < " " and ch not in "\t\r\v\f") or "\x7f" <= ch <= "\x9f" or ch in _DIRECTION_MARKS:
+            reason = f"control character U+{ord(ch):04X} is outside the C11 subset"
+        if reason:
+            raise CError(reason, line, i - start + 1)
+
+
 class Lexer:
     def __init__(self, text: str):
+        _check_characters(text)
         self.s = text
         self.n = len(text)
         self.i = 0
@@ -227,6 +256,8 @@ class Lexer:
                 raise CError("string literals are outside the C11 subset", self.line, self.col)
             if ch == "'":
                 raise CError("character literals are outside the C11 subset", self.line, self.col)
+            if not ch.isascii():
+                raise CError(f"character {ch!r} is outside the C11 subset", self.line, self.col)
             if ch.isdigit():
                 self._number()
                 continue
@@ -262,7 +293,7 @@ class Lexer:
             base = 16
         else:
             start = self.i
-            while self._peek().isdigit():
+            while self._peek().isascii() and self._peek().isdigit():
                 self._adv()
             raw = self.s[start:self.i]
             base = 10
@@ -288,6 +319,8 @@ class Lexer:
                 f"integer suffix {''.join(suf)!r} is outside the C11 subset "
                 "(admitted suffixes: none, u, ll, ull)",
                 line, col)
+        if len(raw) > MAX_DIGITS:
+            raise CError(f"integer literal has more than {MAX_DIGITS} digits", line, col)
         value = int(raw, base)
         if value < 0:
             raise CError("internal: negative raw literal", line, col)
@@ -298,7 +331,7 @@ class Lexer:
     def _ident(self) -> None:
         line, col = self.line, self.col
         chars = []
-        while self._peek() == "_" or self._peek().isalnum():
+        while self._peek() == "_" or (self._peek().isascii() and self._peek().isalnum()):
             chars.append(self._adv())
         word = "".join(chars)
         if word in _REJECTED_WORDS and word not in ("void",):
@@ -1292,7 +1325,16 @@ def lower_text(text: str) -> dict:
 
     ``ir_sha256`` is the SHA-256 of the canonical JSON of every other field.
     """
+    try:
+        return _lower_text(text)
+    except RecursionError:
+        raise CError("the source is nested too deeply", 1, 1) from None
+
+
+def _lower_text(text: str) -> dict:
     raw_bytes = text.encode("utf-8")
+    if len(raw_bytes) > MAX_SOURCE_BYTES:
+        raise CError(f"the source is larger than {MAX_SOURCE_BYTES} bytes", 1, 1)
     source_sha = sha256_bytes(raw_bytes)
     try:
         tokens = Lexer(text).tokens
@@ -1321,10 +1363,7 @@ def lower_text(text: str) -> dict:
 
 
 def read_source(path) -> str:
-    try:
-        raw = path.read_bytes()
-    except OSError as exc:
-        raise CError(f"cannot read {path}: {exc}", 1, 1) from exc
+    raw = read_bounded(path, MAX_SOURCE_BYTES)
     try:
         text = raw.decode("utf-8")
     except UnicodeError as exc:

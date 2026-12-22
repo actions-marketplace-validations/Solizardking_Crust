@@ -82,7 +82,7 @@ The registry stores commitments only. Nothing here makes it verify signatures.
   the generated Python.
 
 ```sh
-python -m unittest -v test_pq_registry_verifier
+python -m unittest -v tests.test_pq_registry_verifier
 ```
 
 This is off-chain and synthetic. It does no RPC, PDA derivation or account
@@ -108,7 +108,7 @@ Use Python 3.10+ and the existing optional pinned provider, in a venv:
 ```sh
 python -m pip install --only-binary=:all: -r requirements-pq.txt
 python -m compiler check stdlib/pq.crust
-python -m unittest -v test_pq_shield
+python -m unittest -v tests.test_pq_shield
 python -m pq_shield
 lean PqShield.lean
 ```

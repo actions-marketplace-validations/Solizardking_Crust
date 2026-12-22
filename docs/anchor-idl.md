@@ -116,7 +116,7 @@ This repository reconstructs the **client contract** of that check:
 ```sh
 pip install --only-binary=:all: -r native/requirements-replay.txt
 python3 -m native.draft_amm_anchor_client --receipt /tmp/draft-amm-anchor-client.json
-python3 -m unittest test_anchor_idl test_native_draft_amm_anchor_client -v
+python3 -m unittest tests.test_anchor_idl tests.test_native_draft_amm_anchor_client -v
 ```
 
 The harness:

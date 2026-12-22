@@ -5,7 +5,7 @@ Run from the repository root:
     python3 -m unittest discover -s conformance/tests -p "check_*.py" -v
 
 (The ``check_*.py`` pattern keeps this suite separate from the existing
-root test modules, which ``python3 -m unittest`` runs unchanged.)
+test modules under tests/, which ``python3 -m unittest`` discovers.)
 """
 import copy
 import json

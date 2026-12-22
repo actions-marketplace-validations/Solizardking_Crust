@@ -1,0 +1,13 @@
+{
+  "schema": "crust/e2b-workbench/v1",
+  "operation": "self-test",
+  "deployed": false,
+  "network_verification": false,
+  "revision": "c8dcd25657eb0941f9e1ac47e78cf3f3a296a567",
+  "artifacts": {
+    "alpha-replay.json": "17caa99d382788ca1a86c57cef7a328d06097bfbb1795903ae92addfd4b73677",
+    "alpha.bin": "7e5d6bd44f72cd0237272b09e4b594cc96cfc52c07157d65489b5a5d697033e0",
+    "solana-receipt.json": "a64a443fd85f6ae5dc173fcb586d80e29cb7ff3e522a4bedf36160ce3ad95d30",
+    "wide.so": "b1993a0a56e36e745360ed6cc6bbd7e82ac08f23d1e061156de6c5d7addbfe9a"
+  }
+}

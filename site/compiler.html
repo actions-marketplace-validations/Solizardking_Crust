@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Crust Playground — a Solana desktop for checked programs</title>
-<meta name="description" content="A desktop-style Solana playground for Crust. Open a program, read its source, assembly and hex, and replay recorded LiteSVM receipts. Replay only: no live compiler, no keys, nothing deployed.">
+<meta name="description" content="A desktop-style Solana playground for Crust. Open a program, read its source, assembly and hex, and replay recorded LiteSVM receipts. Replay only: no live compiler and no keys.">
 <style>
 :root{color-scheme:dark;--ink:#06070a;--bg:#0a0c10;--panel:#11151d;--raised:#171d28;--line:#30394a;--soft:#1f2633;--text:#f4f6fc;--muted:#aeb8ca;--green:#14f195;--purple:#9945ff;--lav:#c9b0ff;--coral:#ff6357;--gold:#ffd166;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-family:var(--sans)}
 *{box-sizing:border-box}
@@ -168,7 +168,7 @@ tr.pending td{opacity:.35}
   <button id="mBuild" type="button">▶ Build</button>
   <button id="mTest" type="button">▶ Test</button>
   <button type="button" disabled title="Nothing in this page signs or deploys">Deploy</button>
-  <a href="./index.html">Home</a>
+  <a href="/">Home</a>
   <a href="https://github.com/Solizardking/Crust" rel="noopener">GitHub</a>
  </nav>
  <span class="sp"></span>
@@ -235,9 +235,9 @@ tr.pending td{opacity:.35}
  <section class="win" id="w-wallet" data-title="Wallet · Devnet" data-icon="wallet">
   <div class="body"><div class="wal">
    <div><span class="chip warn">Not connected</span></div>
-   <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.55">This page holds no keys and signs nothing. Nothing here has been deployed to any cluster.</p>
+   <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.55">This page holds no keys and signs nothing. The same three programs run on Solana devnet, deployed separately. <a href="/#devnet">Compare the bytes</a>.</p>
    <div class="row"><span>Cluster</span><span>Devnet</span></div>
-   <div class="row"><span>Deployed</span><span>no</span></div>
+   <div class="row"><span>Deployed</span><span>devnet</span></div>
    <div class="row"><span>Signing</span><span>none</span></div>
    <button class="btn" type="button" disabled>Deploy to Devnet</button>
    <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.5">Deploying is an owner step and is not wired into this page. Build the ELF locally with <span class="mono">crustcli</span>, then deploy with your own tooling.</p>
@@ -375,7 +375,7 @@ function renderBuild(){
  '<div><div class="lab" style="margin-bottom:6px">SHA-256</div><div class="hash"><code id="shav">'+p.sha+'</code><button class="btn" id="cp" type="button">Copy</button></div>'+
  '<div style="margin-top:6px" class="chip '+(ver===true?"ok":ver===false?"bad":"warn")+'">'+(ver===true?ICONS.ok+"Bundled ELF hashes to the receipt":ver===false?ICONS.x+"Hash mismatch":ICONS.warn+"Hash not checked here")+'</div></div>'+
  '<div class="card"><div class="lab">Proof scope</div><p>'+esc(p.proof)+'</p></div>'+
- '<dl class="kv"><dt>Runtime</dt><dd>'+esc(p.runtime)+'</dd><dt>Host</dt><dd>'+esc(p.host)+'</dd><dt>Receipt</dt><dd>'+esc(p.receipt)+'</dd><dt>Deployed</dt><dd>no</dd></dl>'+
+ '<dl class="kv"><dt>Runtime</dt><dd>'+esc(p.runtime)+'</dd><dt>Host</dt><dd>'+esc(p.host)+'</dd><dt>Receipt</dt><dd>'+esc(p.receipt)+'</dd><dt>Deployed</dt><dd>devnet, separately</dd></dl>'+
  '<p style="margin:0;color:var(--muted);font-size:12.5px;line-height:1.55">'+esc(p.note)+' This page replays recorded results. It did not compile anything just now.</p>';
  $("#cp").onclick=async e=>{try{await navigator.clipboard.writeText(p.sha);e.target.textContent="Copied"}catch(_){e.target.textContent="Select hash"}setTimeout(()=>e.target.textContent="Copy",1400)};
 }
@@ -429,7 +429,7 @@ form.onsubmit=async e=>{
   case"test":if(!p)line("no such file: "+a[0],"e");else{open(p.id);runTests();p.cases.forEach(c=>line((c.ok?"ok   ":"rej  ")+String(c.cu).padStart(5)+" CU  "+c.label+"  ["+c.outcome+"]",c.ok?"p":"m"));line(p.cases.length+" recorded cases, "+p.runtime,"m")}break;
   case"sha256":if(!p)line("no such file: "+a[0],"e");else line(p.sha+"  "+p.id+".so");break;
   case"size":if(!p)line("no such file: "+a[0],"e");else line(p.bytes+" bytes, "+p.asm.length+" instructions");break;
-  case"deploy":line("refused: this page holds no keys and signs nothing. Nothing is deployed.","e");line("Build with crustcli locally and deploy with your own tooling.","m");break;
+  case"deploy":line("refused: this page holds no keys and signs nothing.","e");line("Build with crustcli locally and deploy with your own tooling.","m");break;
   case"clear":$$("#term .ln").forEach(n=>n.remove());break;
   default:line(cmd+": command not found. Try help.","e");
  }

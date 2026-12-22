@@ -1,0 +1,64 @@
+// PQ authorization gate for svm-000001 (crypto-notes, branch svm-notes, spec/svm_pq_authorize.crust).
+//
+// `authorize` is the note's rule, unchanged. `gateError` is what the program returns: it adds the
+// two bindings the rule takes for granted. compiler/sbpf_pq_gate.py lowers gateError (and the
+// authorize it calls) to a read-only sBPF v3 program whose facts come from:
+//   pqValid      the PQ verifier's verdict account (owned by the pinned verifier program,
+//                tag "crustpqv", valid byte 1). The verifier itself is a separate program.
+//   registered   the registry record (owned by the pinned registry program, tag "crustpqr", status 1)
+//   edValid      the authority account signed the transaction (the runtime checked its Ed25519 signature)
+//   slot         Clock::slot;  cutover: the record's cutover slot
+//   digestBound  the digest the verifier attested equals the instruction's 32-byte intent digest
+//   ownerBound   the record's authority equals the authority account's key
+//   keyBound     the verdict's PQ key commitment equals the record's committed root
+// Experimental, local fixture only: test-only program ids and keys. Do not deploy or fund.
+spec svm_pq_gate {
+  chain solana;
+
+  fn authorize(pqValid: bool, edValid: bool, registered: bool, slot: u64, cutover: u64) -> bool {
+    registered && pqValid && (slot >= cutover || edValid)
+  }
+
+  // 0 means authorized. Other values are the program's error codes, in check order.
+  fn gateError(pqValid: bool, edValid: bool, registered: bool, digestBound: bool,
+               ownerBound: bool, keyBound: bool, slot: u64, cutover: u64) -> u64 {
+    if !digestBound { 6101 }
+    else if !ownerBound { 6102 }
+    else if !keyBound { 6103 }
+    else if authorize(pqValid, edValid, registered, slot, cutover) { 0 }
+    else { 6100 }
+  }
+
+  obligation classical_alone_denied {
+    statement: "∀ (e r : Bool) (s c : Nat), authorize false e r s c = false";
+    proof: "by intros; simp [authorize]";
+  }
+  obligation unregistered_denied {
+    statement: "∀ (p e : Bool) (s c : Nat), authorize p e false s c = false";
+    proof: "by intros; simp [authorize]";
+  }
+  obligation hybrid_before_cutover {
+    statement: "∀ (s c : Nat), s < c → authorize true false true s c = false";
+    proof: "by intro s c h; simp [authorize]; omega";
+  }
+  obligation pq_only_after_cutover {
+    statement: "∀ (s c : Nat), c ≤ s → authorize true false true s c = true";
+    proof: "by intro s c h; simp [authorize]; omega";
+  }
+  obligation digest_binding {
+    statement: "∀ (p e r o k : Bool) (s c : Nat), gateError p e r false o k s c ≠ 0";
+    proof: "by intros; simp [gateError]";
+  }
+  obligation owner_binding {
+    statement: "∀ (p e r d k : Bool) (s c : Nat), gateError p e r d false k s c ≠ 0";
+    proof: "by intro p e r d k s c; cases d <;> simp [gateError]";
+  }
+  obligation key_binding {
+    statement: "∀ (p e r d o : Bool) (s c : Nat), gateError p e r d o false s c ≠ 0";
+    proof: "by intro p e r d o s c; cases d <;> cases o <;> simp [gateError]";
+  }
+  obligation accepted_iff_bound_and_authorized {
+    statement: "∀ (p e r d o k : Bool) (s c : Nat), gateError p e r d o k s c = 0 ↔ (d = true ∧ o = true ∧ k = true ∧ authorize p e r s c = true)";
+    proof: "by intro p e r d o k s c; cases d <;> cases o <;> cases k <;> cases h : authorize p e r s c <;> simp [gateError, h]";
+  }
+}

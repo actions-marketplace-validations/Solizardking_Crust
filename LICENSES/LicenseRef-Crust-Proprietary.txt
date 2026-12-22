@@ -4,10 +4,12 @@ Copyright (c) 2026 Solana Clawd. All rights reserved.
 
 This repository and all of its contents — including source code, documentation,
 specifications, proofs, and associated files (collectively, the "Software") —
-are proprietary and confidential intellectual property of the copyright holder.
+are proprietary intellectual property of the copyright holder.
 
-NO LICENSE IS GRANTED. Except as expressly permitted by a separate written
-agreement signed by the copyright holder, no person or entity may:
+EVALUATION IS PERMITTED under the Crust Evaluation License in
+EVALUATION-LICENSE.md. NO OTHER LICENSE IS GRANTED. Except as expressly
+permitted by that license or by a separate written agreement signed by the
+copyright holder, no person or entity may:
 
   - copy, reproduce, or distribute the Software, in whole or in part;
   - modify, adapt, translate, or create derivative works from the Software;
@@ -20,8 +22,8 @@ agreement signed by the copyright holder, no person or entity may:
 
 Public visibility. This repository may be publicly viewable. Viewing it, and
 any copying or forking that GitHub's Terms of Service permit within the GitHub
-platform, is not a license to use, run for any other purpose, modify, host,
-distribute or commercialize the Software. Access given to collaborators
+platform, is not by itself a license to use, run for any other purpose, modify,
+host, distribute or commercialize the Software. Access given to collaborators
 authorized by the copyright holder is granted solely for work directed by the
 copyright holder and conveys no ownership interest, license, or other right in
 or to the Software. All right, title, and interest in and to the Software,
@@ -34,8 +36,9 @@ lockup, or any similar name or mark. See BRAND.md.
 
 AI and data mining. The copyright holder reserves all rights in the Software,
 including the right to use it to train, fine-tune or evaluate machine-learning
-models, and to extract text or data from it. No person may do so without
-separate written permission.
+models, and to extract text or data from it. Except as the Crust Evaluation
+License expressly permits, no person may do so without separate written
+permission.
 
 Contributions. Anything you submit to this repository, including issues,
 comments, patches and pull requests, is submitted on these terms. Unless a

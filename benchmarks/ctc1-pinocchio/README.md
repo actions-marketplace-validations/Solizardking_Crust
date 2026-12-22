@@ -58,7 +58,7 @@ for all three builds, and every summary above matched.
     SBF_PLATFORM_TOOLS=/path/to/platform-tools bash benchmarks/ctc1-pinocchio/ci-replay.sh
 
 `check_lock.py` writes a `report-v1` JSON (see `report-v1.schema.json`) and
-exits nonzero on any drift. `test_ctc1_lock.py` runs in ordinary CI without
+exits nonzero on any drift. `tests/test_ctc1_lock.py` runs in ordinary CI without
 platform-tools: it fails if a pinned source changes (cut `workload-v2`; do not
 edit v1) or if the Crust image or its 147-case replay drifts. Evidence level
 for this comparison remains E1. The Crust image separately has a

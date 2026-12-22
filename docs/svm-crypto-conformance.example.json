@@ -1,0 +1,40 @@
+{
+  "schema": "crust/svm-crypto-research/v1",
+  "chain": "solana",
+  "mode": "offline",
+  "question": "Which cryptographic parameter sets have documented local conformance coverage, and which remain unsupported in Crust?",
+  "source_commit": "9b85b0e81a7e3c199baa18aa8e5b6955217bf1c3",
+  "standards": [
+    "FIPS 204",
+    "FIPS 205",
+    "FIPS 206 draft"
+  ],
+  "evidence": [
+    {
+      "kind": "signature_conformance",
+      "status": "reported",
+      "scope": "Crust ML-DSA-44: existing detached fixture and artifact attestation checks use the pinned cryptography provider; this packet does not rerun them."
+    },
+    {
+      "kind": "signature_conformance",
+      "status": "unsupported",
+      "scope": "Crust registry intent verification: FN-DSA-512 and SLH-DSA SHA2/SHAKE-128s do not have a provider in this profile."
+    },
+    {
+      "kind": "signature_conformance",
+      "status": "reported",
+      "scope": "PQai at 7bf752ec4063e3aa2681c25663952c3875b7fac2 reports NIST ACVP keyGen and Falcon round-3 KAT results for its separate registry compatibility implementation."
+    },
+    {
+      "kind": "provenance",
+      "status": "reported",
+      "scope": "PQai source documentation distinguishes Falcon round-3 KAT encoding from Clawd FN-DSA draft encoding."
+    }
+  ],
+  "limitations": [
+    "No new signature verification or fresh known-answer test completed by this manifest.",
+    "Key generation known-answer tests do not establish signature-verification conformance.",
+    "This manifest is not a cryptographic validation certificate or a production authorization."
+  ],
+  "authorization": false
+}

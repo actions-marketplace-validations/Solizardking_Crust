@@ -5,7 +5,7 @@ on:
       - 'compiler/**'
       - 'crustcli/**'
       - 'native/**'
-      - 'test_native_finance*.py'
+      - 'tests/test_native_finance*.py'
       - '.github/workflows/finance-regression.yml'
   schedule:
     - cron: '31 6 * * *'
@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --only-binary=:all: -r native/requirements-replay.txt
-          python -m unittest test_native_finance_regression
+          python -m unittest tests.test_native_finance_regression
           python -m crustcli compile native/examples/finance_amm.crust --target sbpf-finance-full --out "$RUNNER_TEMP/crust.so"
           mkdir -p "$RUNNER_TEMP/crust-finance"
           python -m native.finance_regression "$RUNNER_TEMP/crust.so" --rootbit "$RUNNER_TEMP/rootbit.so" > "$RUNNER_TEMP/crust-finance/locked.json"

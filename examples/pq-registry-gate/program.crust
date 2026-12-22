@@ -1,0 +1,70 @@
+// PQ authorization gate for svm-000003: reads the CLAWD PQ key registry's own records.
+//
+// `authorize` is svm-000001's rule, unchanged. `gateError` is what the program returns.
+// compiler/sbpf_pq_registry_gate.py lowers both to a read-only sBPF v3 program. Its facts:
+//   pqValid      the verdict account belongs to the pinned verifier program, tag "crustpqv", valid 1
+//   registered   the record belongs to the pinned registry program, tag "CLWDPQKR", version 1
+//   edValid      the authority account signed the transaction (the runtime checked Ed25519)
+//   digestBound  the verdict's intent digest equals the instruction's 32 bytes
+//   ownerBound   the record's authority equals the authority account's key
+//   keyBound     the commitment the verified key opens to equals the record's commitment
+//   slot         Clock::slot
+//   cutover      a constant in the program's bytes; no account or instruction can change it
+//   lastSlot     the last slot of the signed intent, from the verdict
+//   updated      the slot of the record's last Register or Replace
+// The registry's own changes need only an Ed25519 signature. So keys count only if they were set
+// before the cutover: whoever breaks Ed25519 later cannot put their own key in and use it.
+// Experimental, local fixture only. Do not deploy or fund.
+spec svm_pq_registry_gate {
+  chain solana;
+
+  fn authorize(pqValid: bool, edValid: bool, registered: bool, slot: u64, cutover: u64) -> bool {
+    registered && pqValid && (slot >= cutover || edValid)
+  }
+
+  // 0 means authorized. Other values are the program's error codes, in check order.
+  fn gateError(pqValid: bool, edValid: bool, registered: bool, digestBound: bool,
+               ownerBound: bool, keyBound: bool, slot: u64, cutover: u64,
+               lastSlot: u64, updated: u64) -> u64 {
+    if !digestBound { 6101 }
+    else if !ownerBound { 6102 }
+    else if !keyBound { 6103 }
+    else if slot > lastSlot { 6104 }
+    else if updated >= cutover { 6105 }
+    else if authorize(pqValid, edValid, registered, slot, cutover) { 0 }
+    else { 6100 }
+  }
+
+  obligation classical_alone_denied {
+    statement: "∀ (e r d o k : Bool) (s c l u : Nat), gateError false e r d o k s c l u ≠ 0";
+    proof: "by intro e r d o k s c l u; cases d <;> cases o <;> cases k <;> simp [gateError, authorize] <;> split <;> (try split) <;> simp";
+  }
+  obligation unregistered_denied {
+    statement: "∀ (p e d o k : Bool) (s c l u : Nat), gateError p e false d o k s c l u ≠ 0";
+    proof: "by intro p e d o k s c l u; cases d <;> cases o <;> cases k <;> simp [gateError, authorize] <;> split <;> (try split) <;> simp";
+  }
+  obligation accepted_iff {
+    statement: "∀ (p e r d o k : Bool) (s c l u : Nat), gateError p e r d o k s c l u = 0 ↔ (d = true ∧ o = true ∧ k = true ∧ s ≤ l ∧ u < c ∧ r = true ∧ p = true ∧ (c ≤ s ∨ e = true))";
+    proof: "by intro p e r d o k s c l u; by_cases h1 : s > l <;> by_cases h2 : u ≥ c <;> by_cases h3 : s ≥ c <;> cases d <;> cases o <;> cases k <;> cases r <;> cases p <;> cases e <;> simp [gateError, authorize, h1, h2, h3] <;> omega";
+  }
+  obligation hybrid_before_cutover {
+    statement: "∀ (p r d o k : Bool) (s c l u : Nat), s < c → gateError p false r d o k s c l u ≠ 0";
+    proof: "by intro p r d o k s c l u h; by_cases h1 : s > l <;> by_cases h2 : u ≥ c <;> by_cases h3 : s ≥ c <;> cases d <;> cases o <;> cases k <;> cases r <;> cases p <;> simp [gateError, authorize, h1, h2, h3] <;> omega";
+  }
+  obligation pq_only_after_cutover {
+    statement: "∀ (s c l u : Nat), c ≤ s → s ≤ l → u < c → gateError true false true true true true s c l u = 0";
+    proof: "by intro s c l u h1 h2 h3; have a : ¬ s > l := (by omega); have b : ¬ u ≥ c := (by omega); simp [gateError, authorize, a, b, h1]";
+  }
+  obligation expired_denied {
+    statement: "∀ (p e r d o k : Bool) (s c l u : Nat), l < s → gateError p e r d o k s c l u ≠ 0";
+    proof: "by intro p e r d o k s c l u h; by_cases h1 : s > l <;> by_cases h2 : u ≥ c <;> by_cases h3 : s ≥ c <;> cases d <;> cases o <;> cases k <;> cases r <;> cases p <;> cases e <;> simp [gateError, authorize, h1, h2, h3] <;> omega";
+  }
+  obligation key_set_after_cutover_denied {
+    statement: "∀ (p e r d o k : Bool) (s c l u : Nat), c ≤ u → gateError p e r d o k s c l u ≠ 0";
+    proof: "by intro p e r d o k s c l u h; by_cases h1 : s > l <;> by_cases h2 : u ≥ c <;> by_cases h3 : s ≥ c <;> cases d <;> cases o <;> cases k <;> cases r <;> cases p <;> cases e <;> simp [gateError, authorize, h1, h2, h3] <;> omega";
+  }
+  obligation bindings_required {
+    statement: "∀ (p e r d o k : Bool) (s c l u : Nat), (d = false ∨ o = false ∨ k = false) → gateError p e r d o k s c l u ≠ 0";
+    proof: "by intro p e r d o k s c l u h; cases d <;> cases o <;> cases k <;> simp_all [gateError]";
+  }
+}

@@ -40,7 +40,7 @@ destination balance, amount and nonce. `specWrites` is exactly
 `[(168, b - a), (10600, d + a), (176, n + 1)]`.
 
 The instruction table was decoded from the pinned image. R1 checks that it
-encodes to exactly those bytes, and `test_ctc1_certificate.py` checks the
+encodes to exactly those bytes, and `tests/test_ctc1_certificate.py` checks the
 same thing without Lean. The *meaning* of the table is not trusted: R3 proves
 its behaviour against the separately written `accepts` specification.
 

@@ -1,0 +1,26 @@
+// A two-pool round trip: sell token A for B in a Raydium constant-product pool, then sell that B for
+// A in one Meteora DLMM bin. Returns the profit in token A after both pool fees and a fixed cost.
+//
+// The point is the refusal: unless the trip returns the amount spent, the cost and the minimum
+// profit, there is no result. x and y are the Raydium reserves of A and B. raydium_rate is in
+// millionths, dlmm_rate in billionths, and the price is A per B in Q64.64.
+//
+// It checks numbers it is given. It does not read pools, move tokens or find opportunities.
+fn round_trip(x: u64, y: u64, spent: u64, raydium_rate: u64, price_hi: u64, price_lo: u64, bin_out: u64,
+              dlmm_rate: u64, cost: u64, minimum: u64) -> u64 {
+    let reserves_set = 1 / x + 1 / y;
+    let raydium_ok = 999999 - raydium_rate;
+    let dlmm_ok = 100000000 - dlmm_rate;
+    let input_fits = x + spent;
+    let first = spent - ceildiv(spent, raydium_rate, 1000000);
+    let middle = muldiv(first, y, x + first);
+    let net = middle - ceildiv(middle, dlmm_rate, 1000000000);
+    let high = price_lo / 4294967296;
+    let low = muldiv(net, price_lo % 4294967296, 4294967296);
+    let left = net % 4294967296 * high % 4294967296;
+    let back = net * price_hi + muldiv(net, high, 4294967296) + (left + low) / 4294967296;
+    let in_bin = bin_out - back;
+    let profit = back - spent - cost;
+    let enough = profit - minimum;
+    profit
+}

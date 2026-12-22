@@ -1,0 +1,141 @@
+{
+  "schema": "solana-evidence/v1",
+  "project": "crust",
+  "source_commit": "21b14e60ab18c9ca72311994a3f01ce9b1b71147",
+  "question": "How far do the svm-000001 authorization gate, the CLAWD PQ key registry and the signature results connect?",
+  "evidence": [
+    {
+      "kind": "lean_theorem",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "Model only: the gate's rule meets svm-000001's four obligations and the digest, owner and key bindings.",
+      "command": "examples/crypto-notes/svm-hybrid-pq-authorization/check.sh full",
+      "artifacts": [
+        {
+          "path": "examples/crypto-notes/svm-hybrid-pq-authorization/program.crust",
+          "sha256": "a3ec2c1c51b78724ae4968d9c1891263ef1dcf4d7403bf54f053468cb2b28a8d"
+        },
+        {
+          "path": "examples/crypto-notes/svm-hybrid-pq-authorization/lean/SvmPqGate.lean",
+          "sha256": "ba1fe008429feec2bd4d9eeed6fb48e20cb1a32c8e6e8b5f6a7e829257e7ef4e"
+        }
+      ]
+    },
+    {
+      "kind": "bytecode_proof",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "Z3 finds no modelled input on which the gate's exact bytes disagree with the rule. This is not a Lean proof of the bytes.",
+      "command": "examples/crypto-notes/svm-hybrid-pq-authorization/check.sh full",
+      "artifacts": [
+        {
+          "path": "compiler/sbpf_pq_gate.py",
+          "sha256": "0cee976d44d93e587ce2b6599c14b64ff2f2f142e433e111619df94590aa6d48"
+        },
+        {
+          "path": "verify/pq_gate.py",
+          "sha256": "196923779d165225791b2773494b0ab374a74725b2e4f85afe60ec27f29224d1"
+        }
+      ]
+    },
+    {
+      "kind": "local_replay",
+      "status": "local_checked",
+      "network": "local",
+      "scope": "In LiteSVM the gate's bytes return the codes of the 512-row Lean table. Program ids, keys and the verifier's verdict are test fixtures.",
+      "command": "examples/crypto-notes/svm-hybrid-pq-authorization/check.sh full",
+      "artifacts": [
+        {
+          "path": "native/pq_gate.py",
+          "sha256": "89874769b0a7fcd6f8e005aef923e557e8ae16e29402f120a80de49f25a21be6"
+        },
+        {
+          "path": "examples/crypto-notes/svm-hybrid-pq-authorization/lean/SvmPqGate.lean",
+          "sha256": "ba1fe008429feec2bd4d9eeed6fb48e20cb1a32c8e6e8b5f6a7e829257e7ef4e"
+        }
+      ]
+    },
+    {
+      "kind": "local_replay",
+      "status": "local_checked",
+      "network": "local",
+      "scope": "Crust decodes the registry's shared record vectors and rejects malformed ones.",
+      "command": "python3 -m unittest tests.test_pq_registry_verifier",
+      "artifacts": [
+        {
+          "path": "fixtures/pq-key-registry-v1.json",
+          "sha256": "83f0d68c42611c7e8f50c55c66ae7fbe906d4b9663a83bd09d6229882fdf80f8"
+        },
+        {
+          "path": "pq_registry.py",
+          "sha256": "6bf1f1fece9c0210c506a98eba23f4de994af474ad1fce7a7aaaa3a5a4c9af3c"
+        },
+        {
+          "path": "stdlib/pq_registry.crust",
+          "sha256": "9212682e64027a807e5ffba978a6a664199fafac08bb7b43fbbc721cd5b16a89"
+        }
+      ]
+    },
+    {
+      "kind": "signature_conformance",
+      "status": "reported",
+      "network": "none",
+      "scope": "Saved ML-DSA results from the vendored NIST ACVP subset. The gate does not run this code; it trusts a separate verifier's verdict account.",
+      "signature_profile": "ml-dsa-fips204",
+      "command": "python3 -m conformance.pq",
+      "artifacts": [
+        {
+          "path": "conformance/pq/results/ml-dsa.json",
+          "sha256": "58738a8efc5afa43d4d2001a7cd301ca39c352f1c91b2b9e4fcfecc0123fef7d"
+        }
+      ]
+    },
+    {
+      "kind": "local_replay",
+      "status": "local_checked",
+      "network": "local",
+      "scope": "The gate refuses every record in the registry's vectors with exit 1. The formats differ: 88 bytes and tag crustpqr against 120 bytes and tag CLWDPQKR.",
+      "command": "python3 -m unittest tests.test_pq_gate_registry_link",
+      "artifacts": [
+        {
+          "path": "tests/test_pq_gate_registry_link.py",
+          "sha256": "67307d4a9c5c867e473d9626f77c90e74e24c6478834b70afffe092fe7a8f07d"
+        },
+        {
+          "path": "fixtures/pq-key-registry-v1.json",
+          "sha256": "83f0d68c42611c7e8f50c55c66ae7fbe906d4b9663a83bd09d6229882fdf80f8"
+        }
+      ]
+    },
+    {
+      "kind": "artifact_correspondence",
+      "status": "unsupported",
+      "network": "none",
+      "scope": "No link exists from the svm-000001 gate to a deployed registry. svm-000003 is a separate gate that reads the registry's records: evidence/records/pq-registry-gate.json.",
+      "artifacts": []
+    },
+    {
+      "kind": "provenance",
+      "status": "reported",
+      "network": "none",
+      "scope": "The devnet registry's bytes, SHA-256 b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c, are rebuilt from source in PQai's CI since commit ac49080e7093abee0281d1511be52acf9a39f56d, evidence/records/registry-devnet.json.",
+      "artifacts": []
+    },
+    {
+      "kind": "provenance",
+      "status": "reported",
+      "network": "none",
+      "scope": "The mainnet registry is a different build, SHA-256 b0808be9a05a93c75ba270f90b47245cacabec06a1d10edfdf101de00fe7855d. Its provenance is kept apart, in the registry's own repository. Nothing in this record was run on mainnet.",
+      "artifacts": []
+    }
+  ],
+  "limitations": [
+    "The three parts are separate. Together they do not show post-quantum authorization working end to end.",
+    "No program verifies an ML-DSA signature for this gate. The verdict account is a fixture, and the gate is only as sound as the verifier that would write it.",
+    "The devnet and mainnet registry programs are different builds. Evidence about one says nothing about the other.",
+    "The registry stores commitments. It does not check that the authority holds the committed keys.",
+    "Replay protection is outside the gate.",
+    "Checked by the project itself. No independent review has been done, and nothing here is audited."
+  ],
+  "authorization": false
+}

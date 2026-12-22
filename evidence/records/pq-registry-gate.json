@@ -1,0 +1,131 @@
+{
+  "schema": "solana-evidence/v1",
+  "project": "crust",
+  "source_commit": "21b14e60ab18c9ca72311994a3f01ce9b1b71147",
+  "question": "svm-000003: can a Solana program authorize a request from the registry's own record and a real ML-DSA-44 signature?",
+  "evidence": [
+    {
+      "kind": "lean_theorem",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "Model only: gateError accepts exactly when the bindings hold, the intent is in time, the key was set before the cutover, the record and verdict are genuine, and the cutover has passed or Ed25519 also signed.",
+      "command": "examples/pq-registry-gate/check.sh",
+      "artifacts": [
+        {
+          "path": "examples/pq-registry-gate/program.crust",
+          "sha256": "d1590fb9be37bf45bd0473d356547edec3f1dc8ee56ec5185b4a0966ba8e83b4"
+        },
+        {
+          "path": "examples/pq-registry-gate/program.receipt.json",
+          "sha256": "3f965f7487757396927a907ead9f6f438da3cf3b99b943fc1916c1425b1a0ec7"
+        }
+      ]
+    },
+    {
+      "kind": "bytecode_proof",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "Z3 finds no modelled input on which the gate's exact bytes disagree with the Crust source or a hand-written copy of the rule, at the test cutover. This is not a Lean proof of the bytes.",
+      "command": "examples/pq-registry-gate/check.sh",
+      "artifacts": [
+        {
+          "path": "compiler/sbpf_pq_registry_gate.py",
+          "sha256": "c3a26f431cbfe721a40036553021d138c437413760de71a0c6389458b2b47862"
+        },
+        {
+          "path": "verify/pq_registry_gate.py",
+          "sha256": "13c738ad26cbf682eb24a1bdd064acda2f5eb6106055a39bcb78381a9787ff3b"
+        },
+        {
+          "path": "examples/pq-registry-gate/results/bytecode-proof.json",
+          "sha256": "3eba8534838de22b2c7cd29546de18b6f6b320b3c1903d24668762a51438615c"
+        }
+      ]
+    },
+    {
+      "kind": "local_replay",
+      "status": "local_checked",
+      "network": "local",
+      "scope": "44 cases in LiteSVM through three real programs: the registry's exact devnet bytes, the ML-DSA-44 verifier and the gate. A forger of Ed25519 who swaps the key after the cutover is refused.",
+      "command": "examples/pq-registry-gate/check.sh",
+      "artifacts": [
+        {
+          "path": "native/pq_registry_gate.py",
+          "sha256": "cca0ea117d4d15c451ec505bf7b149ce335f788e17ace13312f18cb8c8d3db4e"
+        },
+        {
+          "path": "examples/pq-registry-gate/registry/devnet-registry.so.gz",
+          "sha256": "bff66806aa92a46bc576b6509808839ce56aef8eda2644059096ab2161668b8f"
+        },
+        {
+          "path": "examples/pq-registry-gate/results/litesvm.json",
+          "sha256": "5c26dad9f30ee01823846baf654f216e41f8f9f6a70c22383fd879ad53ac080a"
+        },
+        {
+          "path": "tests/test_pq_registry_gate.py",
+          "sha256": "ed7b134c7b2e1857cd7118756195acc7aa94762c14cdcae756bb8e4f45dfd4bc"
+        }
+      ]
+    },
+    {
+      "kind": "artifact_correspondence",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "The verifier's bytes are rebuilt from source with pinned tools and equal the recorded SHA-256.",
+      "command": "examples/pq-registry-gate/check.sh",
+      "artifacts": [
+        {
+          "path": "examples/pq-registry-gate/verifier/src/lib.rs",
+          "sha256": "165e9b512fb3b53679145a3442c3c276d5efabcefa55c36137bbc86491f860e5"
+        },
+        {
+          "path": "examples/pq-registry-gate/verifier/Cargo.toml",
+          "sha256": "323aa06ee5d9b5b765d3119a3f67b65ece5a0363aaf332067c7a297d0f11f97c"
+        },
+        {
+          "path": "examples/pq-registry-gate/verifier/Cargo.lock",
+          "sha256": "9ea8a34ace3d57059f08b4835a3e6cd6c434eed28eb26205e56b89caab563549"
+        },
+        {
+          "path": "examples/pq-registry-gate/verifier/program.so.sha256",
+          "sha256": "dc49bf1a42b2f0b616e5bdc770020e6b5ab5d1efa720580b2e199040927621be"
+        },
+        {
+          "path": "scripts/pq_registry_gate_tools.py",
+          "sha256": "7f7ea326562849c68ce4b3788859fa7feace93bc089a743adff49952f7ee7db1"
+        }
+      ]
+    },
+    {
+      "kind": "measured_cost",
+      "status": "local_checked",
+      "network": "local",
+      "scope": "The verifier used at most 1,346,816 CU over 10,000 random keys, of 1,400,000 allowed. The gate used at most 352 CU. That run is not kept; the check repeats the 44 cases.",
+      "command": "examples/pq-registry-gate/check.sh",
+      "artifacts": [
+        {
+          "path": "examples/pq-registry-gate/results/litesvm.json",
+          "sha256": "5c26dad9f30ee01823846baf654f216e41f8f9f6a70c22383fd879ad53ac080a"
+        }
+      ]
+    },
+    {
+      "kind": "signature_conformance",
+      "status": "not_run",
+      "network": "none",
+      "scope": "The verifier program was not run against the NIST ACVP or Wycheproof vectors. It agreed with the pinned cryptography provider's signatures on the cases above.",
+      "signature_profile": "ml-dsa-fips204",
+      "artifacts": []
+    }
+  ],
+  "limitations": [
+    "Local only. None of the new programs is deployed, and the verifier's program id is a test value.",
+    "The ML-DSA code is the solana-ml-dsa 0.1.0 crate, which its authors say is not independently audited. Nothing here proves it correct.",
+    "A verdict can be used more than once until its last slot. The caller must consume the nonce.",
+    "The caller must compute the intent digest from the action it performs, including the right cluster genesis. The gate cannot check that.",
+    "After the cutover keys cannot be registered or rotated for this gate. An Ed25519 forger can still remove a record, which locks its owner out.",
+    "The transactions themselves are still paid for and signed with Ed25519.",
+    "Checked by the project itself. No independent review has been done, and nothing here is audited."
+  ],
+  "authorization": false
+}

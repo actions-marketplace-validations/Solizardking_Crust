@@ -1,0 +1,428 @@
+{
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The verifiers' booleans (pqValid, edPresent, edValid, scopeMatches) are computed over the exact intent bytes and the enrolled keys; the model takes them as inputs."
+    },
+    {
+      "id": "A2",
+      "text": "ML-DSA-44 (FIPS 204) and Ed25519 (RFC 8032) are unforgeable; the PQ key registry's SHA-256 commitments bind."
+    },
+    {
+      "id": "A3",
+      "text": "The PQ verifier program (pinned as the verdict account's owner) writes valid = 1 only after verifying a signature over the digest it records, with the key whose commitment it records; the registry program writes only records whose authority signed the registration. The intent digest commits to everything the instruction authorizes (cluster, program, authority, action, nonce); replay protection is outside this gate."
+    }
+  ],
+  "chain": "solana",
+  "claims": [
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "policy-spec",
+        "policy-lean"
+      ],
+      "id": "C1",
+      "rests_on": [
+        "A1"
+      ],
+      "text": "In the model, an authorization is accepted only in fixture mode, for the enrolled scope, with a valid ML-DSA-44 signature and a present, valid Ed25519 signature; PQ-only and Ed25519-only inputs are refused.",
+      "trusts": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "pq-shield-lean"
+      ],
+      "id": "C2",
+      "rests_on": [],
+      "text": "The existing PqShield model already requires PQ, the scope, and both signatures under the hybrid suite.",
+      "trusts": [
+        "T1"
+      ]
+    },
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "policy-lean"
+      ],
+      "id": "C3",
+      "rests_on": [],
+      "text": "Over Nat, the gate arithmetic of hybrid_gate.crust equals 1 on 0/1 flags exactly when all five flags are 1.",
+      "trusts": [
+        "T1"
+      ]
+    },
+    {
+      "class": "signature_conformance",
+      "evidence": [
+        "pq-shield-policy"
+      ],
+      "id": "C4",
+      "rests_on": [],
+      "text": "On every input, stdlib/pq.crust accepts a hybrid detached check only with both signatures, in fixture mode, in scope, and never offers live payment or encryption.",
+      "trusts": [
+        "T3"
+      ]
+    },
+    {
+      "class": "signature_conformance",
+      "evidence": [
+        "pq-shield-detached"
+      ],
+      "id": "C5",
+      "rests_on": [
+        "A2"
+      ],
+      "text": "pq_shield.py verifies a fresh hybrid round trip and refuses a missing PQ signature, a missing Ed25519 signature and a changed request.",
+      "trusts": [
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "class": "signature_conformance",
+      "evidence": [
+        "registry-v1",
+        "registry-intents"
+      ],
+      "id": "C6",
+      "rests_on": [
+        "A2"
+      ],
+      "text": "Crust decodes PQ key registry v1 records and inclusion proofs as the registry's vectors do, and never accepts a registry intent that the reference verifier rejects.",
+      "trusts": [
+        "T3",
+        "T4",
+        "T5"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "gate-elf",
+        "gate-matches-source"
+      ],
+      "id": "C7",
+      "rests_on": [],
+      "text": "The arithmetic gate (hybrid_gate.crust) builds to a 552-byte sBPF v3 ELF with a static path of at most 52 instructions, far under the 1.4M CU transaction cap, and its bytes compute the Crust source on every modelled input.",
+      "trusts": [
+        "T6"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "hybrid-inline-exceeds-packet",
+        "mldsa-key-exceeds-packet",
+        "intent-binding-fits",
+        "hybrid-pair-fits-v1",
+        "fn-dsa-pair-exceeds-packet",
+        "fn-dsa-signature-fits"
+      ],
+      "id": "C8",
+      "rests_on": [],
+      "text": "An Ed25519 + ML-DSA-44 signature pair (2,484 bytes) cannot travel in one 1,232-byte legacy or v0 packet, and an ML-DSA-44 key (1,312 bytes) does not fit either. A 4,096-byte v1 transaction has room for both pairs of keys and signatures (3,828 bytes) with 268 bytes left for everything else. An FN-DSA-512 signature (fn-dsa 0.4.0 format) fits the legacy packet if its key is already in an account.",
+      "trusts": []
+    },
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "pq-gate-spec",
+        "pq-gate-lean"
+      ],
+      "id": "C9",
+      "rests_on": [
+        "A3"
+      ],
+      "text": "svm-000001's rule authorize = registered && pqValid && (slot >= cutover || edValid) satisfies its four obligations (classical alone denied, unregistered denied, hybrid required before the cutover, PQ alone suffices from the cutover); the gate gateError returns 0 exactly when the digest, owner and key bindings hold and authorize is true, so it inherits all four; over BitVec 64 the rule equals the Nat rule on the words' values.",
+      "trusts": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "pq-gate-lean"
+      ],
+      "id": "C10",
+      "rests_on": [],
+      "text": "Lean's kernel checks that the Lean gateError gives exactly the exit codes in the generated 512-row table of lean/SvmPqGate.lean (all 64 fact combinations x 8 slot/cutover pairs, including 0 and 2^64-1).",
+      "trusts": [
+        "T1"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "pq-gate-elf",
+        "pq-gate-matches-source",
+        "pq-gate-litesvm"
+      ],
+      "id": "C11",
+      "rests_on": [],
+      "text": "The PQ gate builds with the native sBPF v3 compiler to a small read-only ELF with a static bound far under the 1.4M CU cap; on every modelled input (all account fields, the 32-byte intent, 64-bit slot and cutover) its exit code equals gateError from program.crust and a hand-written copy of the rule, it changes no account and calls only the Clock; in LiteSVM each exit path returns the expected code, with the CU recorded per path.",
+      "trusts": [
+        "T7"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "pq-gate-correspondence"
+      ],
+      "id": "C12",
+      "rests_on": [],
+      "text": "Correspondence: the emitted bytes, executed in LiteSVM on all 512 rows, return exactly the codes in the Lean table that C10 checks against the Lean gateError; and Z3 finds no input with a 64-bit slot and cutover on which the bytes disagree with the rule.",
+      "trusts": [
+        "T7"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "registry-mainnet"
+      ],
+      "id": "C13",
+      "rests_on": [],
+      "text": "The PQ key registry program on Solana mainnet has exactly the pinned bytes. It stores commitments and verifies no PQ signature.",
+      "trusts": [
+        "T8"
+      ]
+    }
+  ],
+  "evidence": {
+    "executable": [
+      {
+        "id": "gate-elf",
+        "kind": "sbpf-build",
+        "source": "hybrid_gate.crust",
+        "target": "sbpf-wide-expr"
+      },
+      {
+        "build": "gate-elf",
+        "id": "gate-matches-source",
+        "kind": "sbpf-wide-expr-proof"
+      },
+      {
+        "id": "pq-gate-elf",
+        "kind": "sbpf-build",
+        "source": "program.crust",
+        "target": "sbpf-pq-gate"
+      },
+      {
+        "build": "pq-gate-elf",
+        "id": "pq-gate-matches-source",
+        "kind": "sbpf-pq-gate-proof"
+      },
+      {
+        "build": "pq-gate-elf",
+        "id": "pq-gate-litesvm",
+        "kind": "sbpf-litesvm-cases"
+      },
+      {
+        "build": "pq-gate-elf",
+        "id": "pq-gate-correspondence",
+        "kind": "sbpf-lean-correspondence",
+        "lean": "lean/SvmPqGate.lean",
+        "theorem": "Crust.SvmPqGate.observed_matches_gateError"
+      },
+      {
+        "components": [
+          "ed25519-signature",
+          "ml-dsa-44-signature"
+        ],
+        "expect": "exceeds",
+        "id": "hybrid-inline-exceeds-packet",
+        "kind": "size-budget",
+        "limit": "packet"
+      },
+      {
+        "components": [
+          "ml-dsa-44-public-key"
+        ],
+        "expect": "exceeds",
+        "id": "mldsa-key-exceeds-packet",
+        "kind": "size-budget",
+        "limit": "packet"
+      },
+      {
+        "components": [
+          "ed25519-signature",
+          "ed25519-public-key",
+          "bytes:32",
+          "bytes:32",
+          "bytes:16"
+        ],
+        "expect": "fits",
+        "id": "intent-binding-fits",
+        "kind": "size-budget",
+        "limit": "packet"
+      },
+      {
+        "components": [
+          "ed25519-signature",
+          "ed25519-public-key",
+          "ml-dsa-44-signature",
+          "ml-dsa-44-public-key"
+        ],
+        "expect": "fits",
+        "id": "hybrid-pair-fits-v1",
+        "kind": "size-budget",
+        "limit": "tx-v1"
+      },
+      {
+        "components": [
+          "ed25519-signature",
+          "fn-dsa-512-signature",
+          "fn-dsa-512-public-key"
+        ],
+        "expect": "exceeds",
+        "id": "fn-dsa-pair-exceeds-packet",
+        "kind": "size-budget",
+        "limit": "packet"
+      },
+      {
+        "components": [
+          "ed25519-signature",
+          "fn-dsa-512-signature"
+        ],
+        "expect": "fits",
+        "id": "fn-dsa-signature-fits",
+        "kind": "size-budget",
+        "limit": "packet"
+      },
+      {
+        "cluster": "mainnet-beta",
+        "elf_sha256": "b0808be9a05a93c75ba270f90b47245cacabec06a1d10edfdf101de00fe7855d",
+        "id": "registry-mainnet",
+        "kind": "onchain-program",
+        "program": "4Qsunqiug2kSojoMWPPtnfShe7U3M3KiWmnBWPBrDkig"
+      }
+    ],
+    "model_proofs": [
+      {
+        "id": "policy-spec",
+        "kind": "crust-spec",
+        "path": "spec.crust"
+      },
+      {
+        "id": "policy-lean",
+        "kind": "lean-file",
+        "path": "lean/SvmHybrid.lean",
+        "theorems": [
+          "Crust.SvmHybrid.requires_pq",
+          "Crust.SvmHybrid.requires_ed25519",
+          "Crust.SvmHybrid.requires_scope",
+          "Crust.SvmHybrid.live_rejected",
+          "Crust.SvmHybrid.unsupported_rejected",
+          "Crust.SvmHybrid.no_pq_only",
+          "Crust.SvmHybrid.no_classical_only",
+          "Crust.SvmHybrid.gate_one_iff"
+        ]
+      },
+      {
+        "id": "pq-shield-lean",
+        "kind": "lean-file",
+        "path": "crust:PqShield.lean",
+        "theorems": [
+          "Crust.PqShield.requires_pq",
+          "Crust.PqShield.requires_scope",
+          "Crust.PqShield.hybrid_requires_both",
+          "Crust.PqShield.live_rejected",
+          "Crust.PqShield.unsupported_rejected"
+        ]
+      },
+      {
+        "id": "pq-gate-spec",
+        "kind": "crust-spec",
+        "path": "program.crust"
+      },
+      {
+        "id": "pq-gate-lean",
+        "kind": "lean-file",
+        "path": "lean/SvmPqGate.lean",
+        "theorems": [
+          "Crust.SvmPqGate.classical_alone_denied",
+          "Crust.SvmPqGate.unregistered_denied",
+          "Crust.SvmPqGate.hybrid_before_cutover",
+          "Crust.SvmPqGate.pq_only_after_cutover",
+          "Crust.SvmPqGate.digest_binding",
+          "Crust.SvmPqGate.owner_binding",
+          "Crust.SvmPqGate.key_binding",
+          "Crust.SvmPqGate.accepted_iff",
+          "Crust.SvmPqGate.gate_classical_alone_denied",
+          "Crust.SvmPqGate.gate_unregistered_denied",
+          "Crust.SvmPqGate.gate_hybrid_before_cutover",
+          "Crust.SvmPqGate.authorize64_eq",
+          "Crust.SvmPqGate.observed_matches_gateError",
+          "Crust.SvmPqGate.observed_length"
+        ]
+      }
+    ],
+    "signature_conformance": [
+      {
+        "id": "pq-shield-policy",
+        "kind": "pq-shield-policy",
+        "required_suite": "ed25519+ml-dsa-44"
+      },
+      {
+        "id": "pq-shield-detached",
+        "kind": "pq-shield-detached"
+      },
+      {
+        "id": "registry-v1",
+        "kind": "registry-v1-commitments",
+        "path": "crust:fixtures/pq-key-registry-v1.json",
+        "sha256": "83f0d68c42611c7e8f50c55c66ae7fbe906d4b9663a83bd09d6229882fdf80f8"
+      },
+      {
+        "id": "registry-intents",
+        "kind": "registry-intent-vectors",
+        "path": "crust:fixtures/pq-registry-intent-v1.json",
+        "sha256": "ddfcc44df95d43b19b79dce36d6db63b0ae0f9c2dec20602fd69020580d42558"
+      }
+    ]
+  },
+  "id": "svm-hybrid-pq-authorization",
+  "kind": "note",
+  "profile": "crust-svm-research/v1",
+  "title": "Hybrid Ed25519 + ML-DSA-44 authorization on the SVM, with no escape hatch",
+  "trusted": [
+    {
+      "id": "T1",
+      "text": "Lean's kernel (the version in lean/lean-toolchain) and the statements of the models, which are read, not proved, to match the policy."
+    },
+    {
+      "id": "T2",
+      "text": "Crust's spec compiler (compiler/spec.py, compiler/codegen_lean.py), which turns spec.crust into the Lean model that crust prove checks."
+    },
+    {
+      "id": "T3",
+      "text": "The Crust interpreter running stdlib/pq.crust and stdlib/pq_registry.crust."
+    },
+    {
+      "id": "T4",
+      "text": "The pinned cryptography provider for ML-DSA-44 and Ed25519 (requirements-pq.txt)."
+    },
+    {
+      "id": "T5",
+      "text": "The vendored vector files, pinned by SHA-256 in note.json."
+    },
+    {
+      "id": "T6",
+      "text": "The sbpf-wide-expr compiler, verify/cu_report.py, and for the bytecode check verify/wide_expr.py's sBPF model with Z3."
+    },
+    {
+      "id": "T7",
+      "text": "For the PQ gate: compiler/sbpf_pq_gate.py's adapter (which account field feeds which fact), the sBPF and Clock model in verify/x402_release.py and verify/pq_gate.py, Z3, LiteSVM (solders 0.29.0) for executed runs, and the textual equality of the Lean gateError with codegen_lean's output (tests/test_pq_gate.py)."
+    },
+    {
+      "id": "T8",
+      "text": "The public RPC that served the account data. A dishonest RPC could return other bytes."
+    }
+  ]
+}

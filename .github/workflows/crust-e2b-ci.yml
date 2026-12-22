@@ -43,7 +43,7 @@ jobs:
         run: |
           if [ -z "${E2B_API_KEY:-}" ]; then
             echo "E2B_API_KEY secret is not configured; running local unittest fallback."
-            python -m unittest test_crustcli.py test_studio.py -v
+            python -m unittest tests.test_crustcli tests.test_studio -v
             exit 0
           fi
           python -m e2b_runtime.run_sandbox "$JOB_OP" \

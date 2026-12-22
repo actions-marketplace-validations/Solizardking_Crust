@@ -14,12 +14,16 @@ The same README links a [German translation](../README.de.md), a
 [简体中文](i18n/README.zh-CN.md), [日本語](i18n/README.ja.md), and
 [한국어](i18n/README.ko.md).
 Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
-(`https://crust.lean.trading/CRUST.md`).
+(`https://crust.trade/CRUST.md`).
 
 ## Language, compiler, and CLI
 
 | Document | What it covers |
 | --- | --- |
+| [../tests/README.md](../tests/README.md) | Test layout and local test commands |
+| [../SKILL.md](../SKILL.md) | Agent skill: MCP tools, CLI commands and how to report results |
+| [../install.sh](../install.sh) | One-line installer, served at `https://install.crust.trade` |
+| [sites.md](sites.md) | How crust.trade, Studio, live benchmarks, the installer and MCP are served and deployed |
 | [../CRUST.md](../CRUST.md) | Agent onboarding runbook: pinned CTC1 pipeline, language/CLI quick reference, operating rules, required report |
 | [../GETTING_STARTED.md](../GETTING_STARTED.md) | Simple-English quickstart: install, prove, verify, build and check, clients, bench |
 | [../README.de.md](../README.de.md) | German translation of the README |
@@ -33,12 +37,15 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 | [rootbit-bridge.md](rootbit-bridge.md) | Rootbit source/IR to Crust sBPF, audit, peephole, frozen LiteSVM compare, gzip pack |
 | [../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md](../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md) | `rootbit-abi-1` adapter subset and the hand-written v1 fixture |
 | [../fixtures/rootbit-abi-1/v2/README.md](../fixtures/rootbit-abi-1/v2/README.md) | v2 fixture exported by the Rootbit compiler |
+| [crust-c.md](crust-c.md) | Crust-C support matrix, differential runner, and what each result means |
 | [../fixtures/crust-c/swap_quote/README.md](../fixtures/crust-c/swap_quote/README.md) | `crust check-c` / `prove-c` / `verify-c`: C11 subset analyzer and Lean prover |
+| [../fixtures/crust-c/capped_debit/README.md](../fixtures/crust-c/capped_debit/README.md) | Capped debit proof: exact post-balance, unchanged on refusal, and two refuted mistakes |
 | [COMING-FROM.md](COMING-FROM.md) | Ten-minute paths from Solana, Bitcoin, Ethereum, and Zcash |
 | [PUBLIC-QUICKSTART.md](PUBLIC-QUICKSTART.md) | Local Studio policy lab |
 | [crust-workbench.md](crust-workbench.md) | Compact source and model coverage while editing |
 | [verification-workflow.md](verification-workflow.md) | Older compile → fixture → prove client path |
 | [receipt-conformance.md](receipt-conformance.md) | Receipt reconstruction and proof-request boundaries |
+| [pq-conformance.md](pq-conformance.md) | ML-DSA / SLH-DSA / Falcon signature conformance against pinned NIST vectors |
 | [release-preview.md](release-preview.md) | Preview CLI packages and the VS Code extension |
 | [github-action.md](github-action.md) | Local GitHub Action for check / compile / gate / verify-artifact |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Public feedback and authorized contribution rules |
@@ -117,11 +124,26 @@ matching document before quoting a CU or size figure.
 | [../INTEROP.md](../INTEROP.md) | Adapter and protection boundaries |
 | [crust-token.md](crust-token.md) | Compact token balance-cell preview |
 | [omnichain-messaging.md](omnichain-messaging.md) | Offline Crustacean routing between chain models |
+| [solana-zcash-research.md](solana-zcash-research.md) | Solana–Zcash interoperability evidence gates |
+| [solana-zcash-bridge-model.md](solana-zcash-bridge-model.md) | Solana–Zcash bridge via CLAWD Chain: model proof only |
+| [solana-zcash-bridge-model-v2.md](solana-zcash-bridge-model-v2.md) | The bridge model under failure: reorgs, stalled relayers and refunds; model proof only |
 | [pq-crust.md](pq-crust.md) | Detached ML-DSA-44 / hybrid verification |
 | [pq-artifact.md](pq-artifact.md) | Offline publisher attestations |
+| [svm-crypto-research.md](svm-crypto-research.md) | Offline SVM cryptography research profile and evidence manifest |
+| [crypto-notes.md](crypto-notes.md) | `crust note`: crypto-notes-style SVM research notes in the `crust-svm-research/v1` evidence profile |
+| [svm-000003](../examples/pq-registry-gate/README.md) | Local PQ authorization from the CLAWD registry's own records, with an on-chain ML-DSA-44 verifier |
+| [pq-stack-review.md](pq-stack-review.md) | Questions for an independent reviewer of the PQ stack |
+| [crypto-notes-catalog.md](crypto-notes-catalog.md) | Pinned independent Solana crypto-notes branches and research integration map |
 | [aristotle-integration.md](aristotle-integration.md) | Optional Aristotle intake caveats |
 | [../chains/starter/README.md](../chains/starter/README.md) | Four chain-spec starters |
 | [x402-release.md](x402-release.md) | `crust x402-preview`: the escrow release as a program, with a proof of the exact binary, Rust and TypeScript clients, and local replay |
+| [studio-safety.md](studio-safety.md) | How Studio handles keys, mainnet, build limits, network checks and the evidence panel |
+| [solana-protocols.md](solana-protocols.md) | Percolator, Raydium, Token-2022 and Metaplex side by side: commands, what is proved, what is tested, and the limits |
+| [agent-permit.md](agent-permit.md) | May this delegate act for this Metaplex agent now? A read-only program with an expiry, beside Metaplex's own code |
+| [token-2022-payout.md](token-2022-payout.md) | A three-way payout: Crust math and an on-chain check, Rust Token-2022 transfers, all or nothing |
+| [raydium-quote.md](raydium-quote.md) | Raydium's exact-in quote as a Crust program: compared with Raydium's own code, with proofs of the source and the bytes |
+| [rise-margin.md](rise-margin.md) | Phoenix perp margin, order and leverage checks, compared with the Rust math in its Rise SDK |
+| [swap-route.md](swap-route.md) | Meteora DLMM quotes, a Raydium-to-Meteora round trip that refuses to lose, and a settlement check for any route, Jupiter included. Quotes compared with Meteora's published client, not its on-chain program |
 | [x402-settlement.md](x402-settlement.md) | Model-level x402 A2A escrow spec, Lean proofs, IDL, and generated clients |
 | [../verify/receipts/finance-proofs.json](../verify/receipts/finance-proofs.json) | Shipped-byte proofs for Block Capacity, Vault Coverage, and unknown opcodes only |
 | [verify-artifact.md](verify-artifact.md) | Configurable ABI checks for Crust-built or other sBPF ELFs; missing solvers stay `unknown` |

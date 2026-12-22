@@ -17,9 +17,9 @@ For changes to `studio/` (Studio, `/api/hub/*`, `POST /mcp`).
 - [ ] State writes are atomic and use restrictive file modes.
 
 ## Verification
-- [ ] `python3 -m unittest test_studio_hub.py`
-- [ ] `python3 -m unittest test_studio.py`
-- [ ] `python3 -m unittest test_security_hardening.py`
+- [ ] `python3 -m unittest tests.test_studio_hub`
+- [ ] `python3 -m unittest tests.test_studio`
+- [ ] `python3 -m unittest tests.test_security_hardening`
 - [ ] New behaviour has a test that fails before the change and passes after.
 - [ ] Report with `checklists/crust-run-report.md` (runtime replay and Lean normally `not-run` for service-only changes).
 

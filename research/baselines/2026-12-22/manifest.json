@@ -1,0 +1,193 @@
+{
+  "schema": "crust-research-baseline/v1",
+  "date": "2026-12-22",
+  "authorization": false,
+  "independently_reproduced": false,
+  "scope": "Pinned reference catalog. GitHub blob IDs verified at pinned commits; no code or proof was executed to produce this catalog.",
+  "artifacts": [
+    {
+      "repository": "Solizardking/Crust",
+      "commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+      "path": "docs/crypto-notes.md",
+      "git_blob_sha": "aab6d40dbd3e3b8568ac6d902df5ed6d997738fa",
+      "url": "https://github.com/Solizardking/Crust/blob/459bf86abbf14938e57417f63b99aa71a4ca49e7/docs/crypto-notes.md"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+      "path": "evidence/records/pq-signature-conformance.json",
+      "git_blob_sha": "589f676d3df5197aa5be29666be3c0885a56752a",
+      "url": "https://github.com/Solizardking/Crust/blob/459bf86abbf14938e57417f63b99aa71a4ca49e7/evidence/records/pq-signature-conformance.json"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+      "path": "evidence/records/pq-stack-link.json",
+      "git_blob_sha": "e57091c1ed382c2df6c10515b2ff70032f386b96",
+      "url": "https://github.com/Solizardking/Crust/blob/459bf86abbf14938e57417f63b99aa71a4ca49e7/evidence/records/pq-stack-link.json"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+      "path": "examples/crypto-notes/svm-hybrid-pq-authorization/results/receipt.json",
+      "git_blob_sha": "975cbe1b7e79708b773a2ff535158c37cb361f4f",
+      "url": "https://github.com/Solizardking/Crust/blob/459bf86abbf14938e57417f63b99aa71a4ca49e7/examples/crypto-notes/svm-hybrid-pq-authorization/results/receipt.json"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+      "path": "chains/bridge/receipts/solana_zcash_bridge_v2.receipt.json",
+      "git_blob_sha": "9673c4e8d27945d2d4f14d4b99ece938abe8683e",
+      "url": "https://github.com/Solizardking/Crust/blob/459bf86abbf14938e57417f63b99aa71a4ca49e7/chains/bridge/receipts/solana_zcash_bridge_v2.receipt.json"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+      "path": "docs/pq-stack-review.md",
+      "git_blob_sha": "b5c1ebfb5b1036e059bdb843f4900500b16f42d7",
+      "url": "https://github.com/Solizardking/Crust/blob/459bf86abbf14938e57417f63b99aa71a4ca49e7/docs/pq-stack-review.md"
+    },
+    {
+      "repository": "Solizardking/pqai",
+      "commit": "a2ab3272a45ad99f379db6ab3ad5aaec05b13e95",
+      "path": "challenges/quantum-readiness/results-2026-12-22-v2.json",
+      "git_blob_sha": "2af844bc8bf3ea3b002438a87448575210f65e1d",
+      "url": "https://github.com/Solizardking/pqai/blob/a2ab3272a45ad99f379db6ab3ad5aaec05b13e95/challenges/quantum-readiness/results-2026-12-22-v2.json"
+    },
+    {
+      "repository": "Solizardking/crypto-notes",
+      "commit": "ab05d6365095cbf2b73c7dd4328b21a41ed59f8f",
+      "path": "notes/svm-000001-solana-pq-authorization/README.md",
+      "git_blob_sha": "75e0706043f40b96f7d19ec30f514a8d4bb3f480",
+      "url": "https://github.com/Solizardking/crypto-notes/blob/ab05d6365095cbf2b73c7dd4328b21a41ed59f8f/notes/svm-000001-solana-pq-authorization/README.md"
+    },
+    {
+      "repository": "Solizardking/crypto-notes",
+      "commit": "e875f3822d4cababbfe7146e015c495a0e35e15f",
+      "path": "notes/svm-000002-pq-solana/README.md",
+      "git_blob_sha": "2f7f71b7bcc9b9ea777e5046560158d4479ad99b",
+      "url": "https://github.com/Solizardking/crypto-notes/blob/e875f3822d4cababbfe7146e015c495a0e35e15f/notes/svm-000002-pq-solana/README.md"
+    },
+    {
+      "repository": "Solizardking/pqai",
+      "commit": "ac49080e7093abee0281d1511be52acf9a39f56d",
+      "path": "evidence/records/registry-devnet.json",
+      "git_blob_sha": "d5b2157f4942356a0dd40aba767dab7be3d9ec0f",
+      "url": "https://github.com/Solizardking/pqai/blob/ac49080e7093abee0281d1511be52acf9a39f56d/evidence/records/registry-devnet.json"
+    },
+    {
+      "repository": "Solizardking/solana-os-pq",
+      "commit": "a93aed9e6e9232028c3474a5408da7dd1060c41f",
+      "path": "receipts/mainnet/index.json",
+      "git_blob_sha": "735761ab4eede2d2a982f64bfd7bdd69f20dcc63",
+      "url": "https://github.com/Solizardking/solana-os-pq/blob/a93aed9e6e9232028c3474a5408da7dd1060c41f/receipts/mainnet/index.json"
+    },
+    {
+      "repository": "Solizardking/crypto-notes",
+      "commit": "ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190",
+      "path": "notes/svm-000003-pq-key-vault/README.md",
+      "git_blob_sha": "34210246e23137cbffd1557b46fc09663dbb2f9a",
+      "url": "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000003-pq-key-vault/README.md"
+    },
+    {
+      "repository": "Solizardking/crypto-notes",
+      "commit": "ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190",
+      "path": "notes/svm-000003-pq-key-vault/EVIDENCE.md",
+      "git_blob_sha": "60bad8a7bcbab067dd1a81d218689307d067a1f6",
+      "url": "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000003-pq-key-vault/EVIDENCE.md"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+      "path": "docs/solana-zcash-bridge-model-v2.md",
+      "git_blob_sha": "8bc848f3ac8fec22de3371fcf0625a0e198073e6",
+      "url": "https://github.com/Solizardking/Crust/blob/459bf86abbf14938e57417f63b99aa71a4ca49e7/docs/solana-zcash-bridge-model-v2.md"
+    }
+  ],
+  "sources": [
+    {
+      "repository": "Solizardking/Crust",
+      "pull_request": 185,
+      "merge_commit": "97507f94fbc41f48d7a48715f2f0c91d6e4e2062",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pull_request": 186,
+      "merge_commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pull_request": 181,
+      "merge_commit": "c9dcc9ee930d0a2aa41ddcbace55390f7ecfd87c",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pull_request": 180,
+      "merge_commit": "a462b5a7f9ba3a3e48b97e25476d4785131752ed",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pull_request": 183,
+      "merge_commit": "7728252bd6e3d4ee68b39e95259d526af86ed910",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pull_request": 184,
+      "merge_commit": "6d91d53a47d07a40441630192026be24be8d3121",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pull_request": 179,
+      "merge_commit": "0bfa34c4e15dab82a37ce01bdfcb0549a3139207",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/pqai",
+      "pull_request": 28,
+      "merge_commit": "a2ab3272a45ad99f379db6ab3ad5aaec05b13e95",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/pqai",
+      "pull_request": 31,
+      "merge_commit": "ac49080e7093abee0281d1511be52acf9a39f56d",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/solana-os-pq",
+      "pull_request": 36,
+      "merge_commit": "a93aed9e6e9232028c3474a5408da7dd1060c41f",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/crypto-notes",
+      "pull_request": 3,
+      "merge_commit": "ab05d6365095cbf2b73c7dd4328b21a41ed59f8f",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/crypto-notes",
+      "pull_request": 4,
+      "merge_commit": "e875f3822d4cababbfe7146e015c495a0e35e15f",
+      "status": "merged"
+    },
+    {
+      "repository": "Solizardking/crypto-notes",
+      "pull_request": 7,
+      "merge_commit": "ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190",
+      "status": "merged"
+    }
+  ],
+  "review_gates": [
+    "Recheck historical model receipts against hardened kernel and independent axiom audit in an isolated environment.",
+    "Separate standards conformance, executable correspondence and deployed-byte provenance.",
+    "Independent custody, cryptography and bridge review; do not authorize or deploy.",
+    "Verify hosted Studio release separately."
+  ]
+}

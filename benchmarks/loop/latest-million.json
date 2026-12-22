@@ -1,0 +1,30 @@
+{
+  "schema": "crust/bench-loop-run/v1",
+  "scope": "fresh seeded transactions, accepted and rejected, each checked against a Python reference; mean and max CU cover accepted transactions; local LiteSVM",
+  "date": "2026-12-22",
+  "commit": "53841bac239198f87d99b871dfb91d84278b93d5",
+  "seed": 20261222,
+  "shards": 8,
+  "transactions": 1000000,
+  "wrong_results": 0,
+  "lanes": {
+    "draft-amm": {
+      "transactions": 500000,
+      "accepted": 485062,
+      "rejected": 14938,
+      "mismatches": 0,
+      "cu_max": 187,
+      "cu_mean": 95.8941,
+      "elf_sha256": "c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c"
+    },
+    "finance-full": {
+      "transactions": 500000,
+      "accepted": 277246,
+      "rejected": 222754,
+      "mismatches": 0,
+      "cu_max": 589,
+      "cu_mean": 92.9569,
+      "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7"
+    }
+  }
+}

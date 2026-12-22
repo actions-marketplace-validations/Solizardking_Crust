@@ -14,7 +14,7 @@ intercept 1045/1024. CI pins its final checkpoint digest on both operating syste
 python3 -m alpha alpha/example.json train --steps 30 --out-dir /tmp/crust-a
 python3 -m alpha alpha/example.json --segment /tmp/crust-a/checkpoint.bin /tmp/crust-a/receipt.json train --steps 50 --out-dir /tmp/crust-b
 python3 -m alpha alpha/example.json --segment /tmp/crust-a/checkpoint.bin /tmp/crust-a/receipt.json --segment /tmp/crust-b/checkpoint.bin /tmp/crust-b/receipt.json verify
-python3 -m unittest test_alpha
+python3 -m unittest tests.test_alpha
 lean alpha/Transition.lean
 ```
 

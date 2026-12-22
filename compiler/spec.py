@@ -32,6 +32,8 @@ from .lexer import KEYWORDS, tokenize
 from .parser import Parser
 
 CHAINS = ("solana", "bitcoin", "ethereum", "zcash", "cardano")
+# Cross-domain composite models (chains.MODELS): model-proof targets only.
+MODEL_TARGETS = ("solana_zcash_bridge", "solana_zcash_bridge_v2")
 FIDELITY_MODEL = "model-level"
 _IDENT = re.compile(r"[a-zA-Z][a-zA-Z0-9_]*")
 
@@ -70,10 +72,11 @@ class SpecParser(Parser):
         # chain field, fixed first position (mirrors the policy grammar)
         self.expect_ident("chain")
         chain_tok = self.expect_ident()
-        if chain_tok.text not in CHAINS:
+        if chain_tok.text not in CHAINS + MODEL_TARGETS:
             raise CompileError(
                 f"unknown chain {chain_tok.text!r} (expected one of "
-                f"{list(CHAINS)})", chain_tok.line, chain_tok.col)
+                f"{list(CHAINS)} or model {list(MODEL_TARGETS)})",
+                chain_tok.line, chain_tok.col)
         spec.chain = chain_tok.text
         self.expect_punct(";")
         seen_obligations = set()

@@ -1,176 +1,168 @@
 """Re-check a crust/c-verification-receipt/v1 document.
 
-The checker recomputes hashes, rebuilds the Lean artifact from the
-embedded source and spec, replays each witness with gcc, and runs Lean
-4 with an axiom audit. ``sorry`` and any axiom outside
-``propext``, ``Classical.choice``, and ``Quot.sound`` are rejected.
+Nothing in the receipt is trusted. The checker takes only the C source and the
+spec from it, proves them again from Crust's own templates, and requires the
+result to equal the receipt in every field. Three fields describe the machine
+that made the receipt and are not compared: ``source_path``, ``gcc_version``
+and ``ubsan_stderr``. No path or command in a receipt is ever used.
 """
 
-import json
-import re
 from pathlib import Path
 
-from . import ALLOWED_AXIOMS, SCHEMA_RECEIPT
-from .canon import canonical_bytes, sha256_text
+from . import FIDELITY, SCHEMA_RECEIPT, profiles
+from .canon import canonical_bytes
 from .errors import CError
 from .frontend import lower_text
-from .lean_emit import build_artifact, match_quote, model_sha256, model_text, spec_matches_pattern
-from .prove import (
-    axioms_ok, find_lean, lean_version, parse_axioms, replay_all, run_lean,
-)
-from .spec import SpecError, load_spec
+from .limits import MAX_RECEIPT_BYTES, read_bounded, strict_json
+from .prove import LeanUnavailable, prove_text
+from .replay import ReplayError, ReplayUnavailable
+from .spec import spec_from_object
+
+SCHEMA_CHECK = "crust/c-receipt-check/v1"
+NOT_RUN = "Unknown/not run"
+MODEL_CHECKED = "C model checked"
+MODEL_REFUTED = "Refuted in the C model"
+WITNESS_REPLAYED = "GCC witness replayed"
+_FIELDS = {
+    "schema": str, "kind": str, "fidelity": str, "scope": str, "function": str, "source_path": str,
+    "source_text": str, "source_sha256": str, "ir": dict, "ir_sha256": str, "spec": dict,
+    "model_text": str, "model_sha256": str, "lean_artifact": str, "lean_artifact_sha256": str,
+    "checker": dict, "axiom_policy": list, "static_ub_sites": list, "witnesses": list,
+    "obligations": list, "summary": dict, "verdict": str,
+}
+_OPTIONAL = {"profile": str, "roles": dict}
+_MACHINE = ("gcc_version", "ubsan_stderr")
 
 
-def _fail(message):
-    return 2, [message]
+def _rows(rows):
+    """Witness rows without the fields that describe the machine."""
+    return [{k: v for k, v in row.items() if k not in _MACHINE} if isinstance(row, dict) else row
+            for row in rows]
 
 
-def verify_receipt(receipt: dict, environ=None):
+def _comparable(receipt: dict) -> dict:
+    out = {k: v for k, v in receipt.items() if k != "source_path"}
+    out["witnesses"] = _rows(out["witnesses"])
+    out["obligations"] = [
+        {**item, "witness": _rows([item.get("witness")])[0]} if isinstance(item, dict) else item
+        for item in out["obligations"]]
+    return out
+
+
+def _same(a, b) -> bool:
+    return canonical_bytes(a) == canonical_bytes(b)          # 1, 1.0 and true are different
+
+
+def _shape_error(receipt):
     if not isinstance(receipt, dict):
-        return 2, ["receipt is not a JSON object"]
+        return "receipt is not a JSON object"
     if receipt.get("schema") != SCHEMA_RECEIPT:
-        return _fail(f"expected schema {SCHEMA_RECEIPT}")
-    required = (
-        "source_text", "source_sha256", "ir", "ir_sha256", "spec",
-        "model_text", "model_sha256", "lean_artifact", "lean_artifact_sha256",
-        "obligations", "summary", "verdict", "witnesses", "function",
-    )
-    missing = [k for k in required if k not in receipt]
-    if missing:
-        return _fail("receipt missing " + ", ".join(missing))
+        return f"expected schema {SCHEMA_RECEIPT}"
+    for name, kind in {**_FIELDS, **_OPTIONAL}.items():
+        if name not in receipt:
+            if name in _FIELDS:
+                return f"receipt missing {name}"
+        elif not isinstance(receipt[name], kind):
+            return f"receipt field {name} has the wrong type"
+    unknown = set(receipt) - set(_FIELDS) - set(_OPTIONAL)
+    if unknown:
+        return f"receipt has unknown field {sorted(unknown)[0]!r}"
+    return None
 
-    source = receipt["source_text"]
-    if receipt["source_sha256"] != sha256_text(source):
-        return _fail("source_sha256 does not match source_text")
+
+def check_receipt(receipt, environ=None) -> dict:
+    """Return a crust/c-receipt-check/v1 report.
+
+    ``status`` is ``proved``, ``refuted`` or ``unknown``. Unknown covers a
+    malformed or altered receipt, a missing tool and a timeout; ``rejected``
+    tells the first group from the other two.
+    """
+    report = {
+        "schema": SCHEMA_CHECK, "status": "unknown", "rejected": False, "reason": None,
+        "labels": {"c_model": NOT_RUN, "gcc_witness": NOT_RUN}, "fidelity": FIDELITY,
+        "function": None, "profile": None, "domain": None, "source_sha256": None,
+        "model_sha256": None, "witnesses": 0, "obligations": [],
+    }
+
+    def reject(reason):
+        report.update(status="unknown", rejected=True, reason=reason, obligations=[],
+                      labels={"c_model": NOT_RUN, "gcc_witness": NOT_RUN})
+        return report
+
     try:
-        ir = lower_text(source)
+        problem = _shape_error(receipt)
+        if problem:
+            return reject(problem)
+        if len(canonical_bytes(receipt)) > MAX_RECEIPT_BYTES:
+            return reject(f"receipt is larger than {MAX_RECEIPT_BYTES} bytes")
+        spec = spec_from_object(receipt["spec"])
+        profile = profiles.match(lower_text(receipt["source_text"]), spec)
     except CError as exc:
-        return _fail(f"embedded source does not lower: {exc}")
-    if ir != receipt["ir"] or ir["ir_sha256"] != receipt["ir_sha256"]:
-        return _fail("ir does not match a fresh lowering of source_text")
-    if receipt["model_text"] != model_text() or receipt["model_sha256"] != model_sha256():
-        return _fail("model_text does not match native/CIntModel.lean")
-    if receipt["lean_artifact_sha256"] != sha256_text(receipt["lean_artifact"]):
-        return _fail("lean_artifact_sha256 does not match lean_artifact")
-    if re.search(r"\bsorry\b", receipt["lean_artifact"]):
-        return _fail("lean artifact contains sorry")
+        return reject(f"embedded source or spec refused: {exc}")
+    except (RecursionError, TypeError, ValueError) as exc:
+        return reject(f"receipt is malformed: {type(exc).__name__}")
+    if profile is None:
+        return reject("embedded source and spec match no proof profile")
 
-    spec_obj = receipt["spec"]
-    if not isinstance(spec_obj, dict):
-        return _fail("spec is not an object")
-    # Re-parse through the spec loader by writing nothing: rebuild ASTs.
+    def replayed(rows):
+        if not _same(_rows(rows), _rows(receipt["witnesses"])):
+            raise CError("witness replay does not match the receipt", 1, 1)
+        report["labels"]["gcc_witness"] = WITNESS_REPLAYED
+        report["witnesses"] = len(rows)
+
     try:
-        spec = _spec_from_obj(spec_obj)
-    except SpecError as exc:
-        return _fail(f"embedded spec is invalid: {exc}")
-    pattern = match_quote(ir, spec["function"])
-    if pattern is None or not spec_matches_pattern(spec, pattern):
-        return _fail("embedded source and spec are not the quote pattern")
+        fresh = prove_text(receipt["source_text"], spec, receipt["source_path"], environ, replayed)["receipt"]
+    except (LeanUnavailable, ReplayUnavailable) as exc:
+        report["reason"] = str(exc)
+        return report
+    except (CError, ReplayError) as exc:
+        return reject(str(exc))
+    mine, theirs = _comparable(fresh), _comparable(receipt)
+    for name in sorted(set(mine) | set(theirs)):
+        if name not in mine or name not in theirs or not _same(mine[name], theirs[name]):
+            return reject(f"receipt field {name} does not match a fresh proof")
+    proved = fresh["verdict"] == "verified"
+    report.update(
+        status="proved" if proved else "refuted", function=fresh["function"], profile=profile["name"],
+        domain=profiles.domain(profile), source_sha256=fresh["source_sha256"], model_sha256=fresh["model_sha256"],
+        obligations=[{k: item[k] for k in ("name", "claim", "verdict", "axioms")} for item in fresh["obligations"]])
+    report["labels"]["c_model"] = MODEL_CHECKED if proved else MODEL_REFUTED
+    return report
 
-    # Witness replay needs a real file because gcc includes the source path.
-    import tempfile
-    with tempfile.TemporaryDirectory(prefix="crust-c-verify-") as tmp:
-        source_path = Path(tmp) / "source.c"
-        source_path.write_text(source, encoding="utf-8")
-        try:
-            fresh = replay_all(source_path, ir, spec)
-        except Exception as exc:
-            return 3, [f"witness replay failed: {exc}"]
-    if _canon_witnesses(fresh) != _canon_witnesses(receipt["witnesses"]):
-        return _fail("witness replay does not match the receipt")
 
-    disagree = [w for w in fresh if w["in_domain"] and not w["matches_spec"]]
-    if pattern["form"] == "narrow":
-        if not disagree:
-            return _fail("narrow receipt has no disagreeing in-domain witness")
-        chosen = disagree[0]
-        artifact, records = build_artifact(
-            pattern, "narrow",
-            (chosen["inputs"], chosen["c_output"], chosen["spec_output"]))
-        expected_verdict = "refuted"
+def verify_receipt(receipt, environ=None):
+    """(exit code, messages): 0 proved, 2 refuted or rejected, 3 could not run."""
+    report = check_receipt(receipt, environ)
+    return exit_code(report), messages(report)
+
+
+def exit_code(report: dict) -> int:
+    if report["status"] == "proved":
+        return 0
+    return 2 if report["status"] == "refuted" or report["rejected"] else 3
+
+
+def messages(report: dict) -> list:
+    if report["status"] == "unknown":
+        word = "receipt rejected" if report["rejected"] else "not checked"
+        lines = [f"{word}: {report['reason']}"]
+        if report["labels"]["gcc_witness"] != NOT_RUN:
+            lines.append(f"{report['labels']['gcc_witness']}: {report['witnesses']} cases; the proof was not checked")
+        return lines
+    lines = [f"obligation {o['name']}: {o['verdict']}, axioms {o['axioms']}" for o in report["obligations"]]
+    lines.append(f"{report['labels']['gcc_witness']}: {report['witnesses']} cases on this machine")
+    lines.append("domain: " + "; ".join(report["domain"]))
+    if report["status"] == "proved":
+        lines.append("receipt verified: every obligation proved (c11 subset model; not machine code)")
     else:
-        if disagree:
-            return _fail("widened quote disagrees with the spec on a witness")
-        artifact, records = build_artifact(pattern, "wide")
-        expected_verdict = "proved"
-    if artifact != receipt["lean_artifact"]:
-        return _fail("lean artifact does not match a fresh emission")
-
-    obligations = receipt["obligations"]
-    if [o.get("name") for o in obligations] != [r["name"] for r in records]:
-        return _fail("obligation names do not match the spec")
-    for record, stored in zip(records, obligations):
-        if stored.get("statement") != record["statement"]:
-            return _fail(f"obligation {record['name']}: statement substitution refused")
-        if stored.get("statement_sha256") != sha256_text(record["statement"].strip()):
-            return _fail(f"obligation {record['name']}: statement_sha256 mismatch")
-        if stored.get("claim") != record["claim"]:
-            return _fail(f"obligation {record['name']}: claim substitution refused")
-        if stored.get("theorem") != record["theorem"]:
-            return _fail(f"obligation {record['name']}: theorem name mismatch")
-        if stored.get("verdict") != expected_verdict:
-            return _fail(f"obligation {record['name']}: verdict does not match the replay")
-        if stored.get("sorry") is not False:
-            return _fail(f"obligation {record['name']}: sorry flag is not false")
-
-    summary = receipt["summary"]
-    proved = sum(1 for o in obligations if o.get("verdict") == "proved")
-    refuted = sum(1 for o in obligations if o.get("verdict") == "refuted")
-    verified = proved == len(obligations) and refuted == 0 and proved > 0
-    if summary.get("total") != len(obligations) or summary.get("proved") != proved \
-            or summary.get("refuted") != refuted or summary.get("verified") != verified:
-        return _fail("summary does not match the obligation verdicts")
-    if receipt["verdict"] != ("verified" if verified else "refuted"):
-        return _fail("verdict does not match the obligation verdicts")
-
-    lean = find_lean(environ)
-    if lean is None:
-        return 3, ["lean toolchain not found; cannot re-check the artifact"]
-    version = lean_version(lean)
-    if version != "4.36.0":
-        return 3, [f"expected Lean 4.36.0, found {version!r}"]
-    rc, out, err = run_lean(lean, receipt["lean_artifact"])
-    if rc != 0:
-        detail = (err or out).strip().splitlines()
-        return _fail("lean re-check refused the artifact: " + (detail[0] if detail else f"exit {rc}"))
-    messages = []
-    for stored in obligations:
-        axioms = parse_axioms(out, stored["theorem"])
-        if not axioms_ok(axioms):
-            return _fail(
-                f"axiom audit failed for {stored['theorem']}: {axioms}")
-        if stored.get("axioms") != axioms:
-            return _fail(f"obligation {stored['name']}: axiom list changed on re-check")
-        messages.append(
-            f"obligation {stored['name']}: {stored['verdict']}, "
-            f"axioms {axioms}")
-    if verified:
-        messages.append("receipt verified: every obligation proved "
-                        "(c11 subset model; not machine code)")
-        return 0, messages
-    messages.append("receipt is consistent and the counterexample is proved, "
-                    "but the spec claim is refuted")
-    return 2, messages
+        lines.append("receipt is consistent and the counterexample is proved, but the spec claim is refuted")
+    return lines
 
 
-def _spec_from_obj(obj: dict) -> dict:
-    import tempfile
-    with tempfile.TemporaryDirectory(prefix="crust-c-spec-") as tmp:
-        path = Path(tmp) / "spec.json"
-        path.write_text(json.dumps(obj), encoding="utf-8")
-        return load_spec(path)
-
-
-def _canon_witnesses(rows):
-    keep = (
-        "inputs", "in_domain", "interpreter_output", "spec_output", "c_output",
-        "c_exit_code", "ubsan_exit_code", "ubsan_silent", "matches_spec",
-    )
-    return [{k: row.get(k) for k in keep} for row in rows]
-
-
-def load_receipt(path: Path) -> dict:
+def load_receipt(path: Path):
+    data = read_bounded(path, MAX_RECEIPT_BYTES)
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        return strict_json(data.decode("utf-8"))
+    except ValueError as exc:                                # includes UnicodeDecodeError
         raise CError(f"cannot read receipt {path}: {exc}", 1, 1) from exc
+

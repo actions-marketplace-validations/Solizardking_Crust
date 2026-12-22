@@ -1,0 +1,369 @@
+{
+  "schema": "crust/protocol-replay/v1",
+  "protocol": "Metaplex agent execution delegates, with an expiry",
+  "instructions": {
+    "check": "read-only: may this delegate act for this agent now?"
+  },
+  "reference": {
+    "registry": {
+      "repository": "https://github.com/metaplex-foundation/mpl-agent",
+      "commit": "a46fba6a13f079c0bc5d4abd983fe12a95905bd6"
+    },
+    "core": {
+      "repository": "https://github.com/metaplex-foundation/mpl-core",
+      "commit": "c85a8f2749db92dba69111b79916df1cf523fded"
+    }
+  },
+  "crust": {
+    "sources": {
+      "agent_permit.crust": "eaf8b21e227b1e7a536ee2b5fbb2aae0002470905c4244ca91deebe8521792ab"
+    }
+  },
+  "binary": [
+    {
+      "file": "agent_permit.so",
+      "bytes": 2440,
+      "sha256": "12f2055ab430298c063cbd3001cd8deba5163c6387525e83a1d771244f6de7ed"
+    }
+  ],
+  "rules_proof": {
+    "checker": "Lean 4.36.0",
+    "status": "proved",
+    "receipt": "chains/demos/receipts/agent_permit.receipt.json"
+  },
+  "binary_proof": {
+    "schema": "crust/agent-permit-proof/v1",
+    "claim": "no modelled input exists on which these ELF bytes and the rules disagree",
+    "elf_sha256": "12f2055ab430298c063cbd3001cd8deba5163c6387525e83a1d771244f6de7ed",
+    "elf_bytes": 2440,
+    "source_sha256": "eaf8b21e227b1e7a536ee2b5fbb2aae0002470905c4244ca91deebe8521792ab",
+    "solver": "z3 5.5.0",
+    "covers": [
+      "the exit code for every input",
+      "no account byte changes",
+      "no call except the clock"
+    ],
+    "assumes": [
+      "the sBPF semantics and clock model in verify/x402_release.py",
+      "the loader",
+      "the serialized input layout"
+    ],
+    "result": {
+      "status": "proved",
+      "paths": 21,
+      "paths_by_exit_code": {
+        "0": 1,
+        "1": 12,
+        "6000": 2,
+        "6001": 1,
+        "6002": 1,
+        "6003": 1,
+        "6004": 1,
+        "6005": 1,
+        "6006": 1
+      }
+    }
+  },
+  "metaplex_registry": [
+    {
+      "step": "delegate registers a profile",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "step": "a stranger tries to grant",
+      "accepted": false,
+      "error": 10
+    },
+    {
+      "step": "owner grants",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "step": "a stranger tries to revoke",
+      "accepted": false,
+      "error": 13
+    },
+    {
+      "step": "owner revokes",
+      "accepted": true,
+      "error": null
+    }
+  ],
+  "runtimes": [
+    {
+      "runtime": "LiteSVM (solders 0.29.0)",
+      "passed": true,
+      "cases": [
+        {
+          "case": "granted by the owner, not expired",
+          "metaplex_core": "approves",
+          "crust_check": "allows",
+          "error_code": null,
+          "compute_units": 405,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "grant expired a day ago",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6006,
+          "compute_units": 406,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "delegate revoked by the owner",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6000,
+          "compute_units": 35,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "delegate never granted",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6000,
+          "compute_units": 35,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "agent sold after the grant",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6005,
+          "compute_units": 402,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "a stranger uses someone else's grant",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6002,
+          "compute_units": 393,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "a grant for a different agent",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6001,
+          "compute_units": 390,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the delegate did not sign",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6003,
+          "compute_units": 396,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the note names a different delegate",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6004,
+          "compute_units": 399,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the note was written by another program",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6004,
+          "compute_units": 399,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the note was set by someone who does not own the agent",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6005,
+          "compute_units": 402,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the record was written by another program",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6000,
+          "compute_units": 387,
+          "accounts_unchanged": true
+        }
+      ],
+      "timeline": [
+        {
+          "step": "the owner grants for one hour",
+          "seconds": 0,
+          "metaplex_core": "approves",
+          "error_code": null
+        },
+        {
+          "step": "the last second",
+          "seconds": 3599,
+          "metaplex_core": "approves",
+          "error_code": null
+        },
+        {
+          "step": "the hour is up",
+          "seconds": 3600,
+          "metaplex_core": "approves",
+          "error_code": 6006
+        },
+        {
+          "step": "the owner extends it",
+          "seconds": 3601,
+          "metaplex_core": "approves",
+          "error_code": null
+        },
+        {
+          "step": "the owner revokes early",
+          "seconds": 3602,
+          "metaplex_core": "abstains",
+          "error_code": 6000
+        }
+      ],
+      "random_against_core": {
+        "cases": 4000,
+        "core": {
+          "abstains": 2536,
+          "approves": 1464
+        },
+        "disagreements": 0
+      }
+    },
+    {
+      "runtime": "agave 4.3.2 (local validator)",
+      "passed": true,
+      "cases": [
+        {
+          "case": "granted by the owner, not expired",
+          "metaplex_core": "approves",
+          "crust_check": "allows",
+          "error_code": null,
+          "compute_units": 405,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "grant expired a day ago",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6006,
+          "compute_units": 406,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "delegate revoked by the owner",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6000,
+          "compute_units": 35,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "delegate never granted",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6000,
+          "compute_units": 35,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "agent sold after the grant",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6005,
+          "compute_units": 402,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "a stranger uses someone else's grant",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6002,
+          "compute_units": 393,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "a grant for a different agent",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6001,
+          "compute_units": 390,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the delegate did not sign",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6003,
+          "compute_units": 396,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the note names a different delegate",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6004,
+          "compute_units": 399,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the note was written by another program",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6004,
+          "compute_units": 399,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the note was set by someone who does not own the agent",
+          "metaplex_core": "approves",
+          "crust_check": "refuses",
+          "error_code": 6005,
+          "compute_units": 402,
+          "accounts_unchanged": true
+        },
+        {
+          "case": "the record was written by another program",
+          "metaplex_core": "abstains",
+          "crust_check": "refuses",
+          "error_code": 6000,
+          "compute_units": 387,
+          "accounts_unchanged": true
+        }
+      ]
+    }
+  ],
+  "execution": {
+    "real": [
+      "the exact Crust ELF above, the clock sysvar and signature checks, in each runtime",
+      "Metaplex's register, grant and revoke code, on the host",
+      "Metaplex Core's approval function, on the host"
+    ],
+    "seeded": [
+      "the agent, record and note accounts are written into each runtime",
+      "the agent's identity account, and the rent sysvar and System Program calls the registry makes"
+    ],
+    "mocked": []
+  },
+  "added_by_this_demo": [
+    "the expiry note and its layout: Metaplex's record has no expiry",
+    "the rule that a grant ends when the agent changes owner"
+  ],
+  "not_covered": [
+    "Metaplex's deployed programs and Core's full execute instruction",
+    "how the owner writes the note",
+    "compressed agents"
+  ],
+  "not_claimed": [
+    "enforcement: Metaplex Core does not call this check, so a delegate who skips it is not stopped",
+    "custody or signing for an agent",
+    "a proof of Metaplex's code",
+    "a deployment",
+    "a security audit",
+    "endorsement by Metaplex"
+  ]
+}

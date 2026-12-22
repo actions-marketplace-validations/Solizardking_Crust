@@ -9,7 +9,7 @@ authorization. Plan key onboarding and rotation before relying on it for a relea
 Install the source CLI's optional dependency in a virtual environment:
 ```sh
 python -m pip install --only-binary=:all: -r requirements-pq.txt
-python -m unittest test_pq_attestation -v
+python -m unittest tests.test_pq_attestation -v
 ```
 
 Generate the exact signing bytes for your own offline signing service:

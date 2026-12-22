@@ -33,6 +33,15 @@ SCHEMES = {
     0x0020: ("ml-dsa-44", 1312, 2420),
 }
 ML_DSA_44 = 0x0020
+# The signature profile behind each id (evidence/evidence-v1.schema.json). Not hashed or
+# signed. 0x0001 is fn-dsa 0.4.0's pre-standard format: not Falcon round-3, whose keys
+# have the same length and are refused by it, and not FIPS 206, which is not final.
+SCHEME_VERSIONS = {
+    0x0001: "fn-dsa-draft-0.4.0",
+    0x0010: "slh-dsa-fips205",
+    0x0011: "slh-dsa-fips205",
+    0x0020: "ml-dsa-fips204",
+}
 RECORD_LEN = 120
 DISCRIMINATOR = b"CLWDPQKR"
 

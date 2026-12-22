@@ -1,0 +1,147 @@
+{
+  "schema": "crust/swap-route/v1",
+  "rules_proof": {
+    "checker": "Lean 4.36.0",
+    "status": "proved",
+    "theorems": [
+      "Crust.SwapRoute.sellX_eq",
+      "Crust.SwapRoute.sellY_eq",
+      "Crust.SwapRoute.roundTrip_eq",
+      "Crust.SwapRoute.settle_eq",
+      "Crust.SwapRoute.roundTrip_never_short"
+    ],
+    "scope": "the exact result of each Crust source on every u64 input, refusals included"
+  },
+  "binary_proof_assumes": [
+    "the sBPF semantics in verify/wide_expr.py",
+    "the loader and the account serialization",
+    "the 128-bit muldiv subroutine returns the exact quotient or its failure flag"
+  ],
+  "solver": "z3 5.5.0",
+  "programs": {
+    "dlmm_sell_x": {
+      "source_sha256": "27d961c2fffa7ff12c380b4a4a335bd0bfe502b494105af079791b103d467324",
+      "bytes": 2464,
+      "sha256": "c14c84cd82f462d8bb49fe4a18b163f54b11e89699bcd9fc0489c561e8a71b56",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 50,
+        "accepting": 1,
+        "rejecting": 29,
+        "at_cuts": 20
+      },
+      "replay": {
+        "accepted": 12360,
+        "refused": 5788
+      },
+      "everyday_compute_units": {
+        "cases": 10647,
+        "mean": 290.4,
+        "max": 390
+      },
+      "single_instruction_edits": {
+        "edits": 107,
+        "refused": 88,
+        "accepted_and_equal_on_replay": 19
+      }
+    },
+    "dlmm_sell_y": {
+      "source_sha256": "4e8db2d0ffaa6987b3f718602f661872ba14c31a4b74678c412476efbdc0a679",
+      "bytes": 2160,
+      "sha256": "b5ac33fae9b5853ff55ea27b1222a40118a3644b25bd1a2be8945885ae3812b3",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 38,
+        "accepting": 1,
+        "rejecting": 23,
+        "at_cuts": 14
+      },
+      "replay": {
+        "accepted": 11345,
+        "refused": 5589
+      },
+      "everyday_compute_units": {
+        "cases": 10950,
+        "mean": 187.7,
+        "max": 267
+      },
+      "single_instruction_edits": {
+        "edits": 78,
+        "refused": 66,
+        "accepted_and_equal_on_replay": 12
+      }
+    },
+    "round_trip": {
+      "source_sha256": "b90fcb99a5cd33999067bdedc83c19f766fae75e17c8522abc09de9a12f0d49c",
+      "bytes": 3056,
+      "sha256": "f696ced8461872e7255b442da34f162df830fefd2a17c772ee3885fb9a1e37ca",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 72,
+        "accepting": 1,
+        "rejecting": 41,
+        "at_cuts": 30
+      },
+      "replay": {
+        "accepted": 9245,
+        "refused": 8136
+      },
+      "everyday_compute_units": {
+        "cases": 7567,
+        "mean": 343.2,
+        "max": 547
+      },
+      "single_instruction_edits": {
+        "edits": 159,
+        "refused": 131,
+        "accepted_and_equal_on_replay": 28
+      }
+    },
+    "settle_swap": {
+      "source_sha256": "1c3a2c2ad2c37ebe3906d502864a65b0f9f216d6c891cd47b3bf1cbe0a0f52a9",
+      "bytes": 488,
+      "sha256": "554bf8b091bdf5f0bc3deaaec460bba3665bbee6c67a537c62cbe7ed35cfaa80",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 17,
+        "accepting": 1,
+        "rejecting": 12,
+        "at_cuts": 4
+      },
+      "replay": {
+        "accepted": 33146,
+        "refused": 23950
+      },
+      "everyday_compute_units": {
+        "cases": 8382,
+        "mean": 44.0,
+        "max": 44
+      },
+      "single_instruction_edits": {
+        "edits": 21,
+        "refused": 18,
+        "accepted_and_equal_on_replay": 3
+      }
+    }
+  },
+  "muldiv_subroutine": {
+    "cases": 21872,
+    "wide_products": 21123,
+    "mismatches": 0
+  },
+  "runtime": "LiteSVM (solders 0.29.0)",
+  "reference": "big integers in native/swap_route.py, written from Meteora's published DLMM formulas",
+  "not_covered": [
+    "Meteora's, Raydium's and Jupiter's on-chain programs: none was run",
+    "swaps that cross bins, limit orders, and pools that take the fee from the output",
+    "transfer fees",
+    "reading pools, moving tokens, or calling another program"
+  ],
+  "not_claimed": [
+    "a proof of the 128-bit muldiv subroutine: it was tested",
+    "a profitable trade",
+    "a deployment",
+    "a security audit",
+    "endorsement by any of these teams"
+  ]
+}

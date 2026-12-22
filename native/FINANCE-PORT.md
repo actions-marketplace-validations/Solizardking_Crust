@@ -39,7 +39,7 @@ python3 -m crustcli compile native/examples/finance.crust --target sbpf-finance 
 awk -F, '$2==9 || $2==10 || $2==11 || $2==12 || $2==13 || $2==14' "$FULL_CSV" > "$out/full.csv"
 (cd "$out" && "$DECISIONS" --full rootbit > native.csv)
 python3 -m native.finance_score "$BASELINE_CSV" "$out/native.csv" "$out/full.csv" "$out/bin/rootbit/full.so"
-python3 -m unittest -v test_native_finance
+python3 -m unittest -v tests.test_native_finance
 ```
 
 The Rust corpus is success-only. Python tests independently cover vesting

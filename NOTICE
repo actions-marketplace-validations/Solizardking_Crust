@@ -3,9 +3,10 @@ Copyright (c) 2026 Solana Clawd. All rights reserved.
 
 This repository is publicly viewable on GitHub and is not open source.
 Public visibility is not a general grant to use, modify, distribute or
-commercialize the current Crust software. See LICENSE and any separate
-written agreement applicable to your use. GitHub's Terms of Service
-govern the platform's viewing and forking permissions.
+commercialize the current Crust software. EVALUATION-LICENSE.md permits
+evaluation. See it, LICENSE and any separate written agreement
+applicable to your use. GitHub's Terms of Service govern the platform's
+viewing and forking permissions.
 
 Earlier material remains subject to licenses validly granted for it,
 and third-party material remains subject to its own applicable terms.
@@ -17,4 +18,17 @@ Third-party material in this repository
   Copyright (c) 2026 Rootbit contributors, covering the Rootbit references
   described in benchmarks/rootbit-vault-coverage/LICENSE-NOTICE.md.
   Rootbit's source and ELF are not redistributed here.
-
+- native/RaydiumQuote.lean, native/examples/raydium_exact_in.crust and
+  native/examples/raydium_exact_in_fees.crust restate the pricing math of
+  raydium-io/raydium-cp-swap (Apache License 2.0), commit 3d69122. They are
+  new code written from that source. sdk/raydium-cpmm-reference downloads and
+  builds that crate; Raydium's source is not redistributed here.
+- site/fonts/inter.woff2 (Inter) and site/fonts/jetbrains-mono.woff2
+  (JetBrains Mono): SIL Open Font License 1.1, with the license texts beside
+  the files.
+- chains/demos/agent_permit.crust and compiler/sbpf_agent_permit.py restate
+  the account layouts and the delegate rule of metaplex-foundation/mpl-agent
+  (commit a46fba6) and metaplex-foundation/mpl-core (commit c85a8f2), both
+  under the Metaplex NFT Open Source License 1.0. They are new code.
+  sdk/metaplex-agent-reference downloads and builds those crates for testing;
+  Metaplex's source is not redistributed here.

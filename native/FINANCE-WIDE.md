@@ -72,5 +72,5 @@ awk -F, '$2==1 || $2==2' "$FULL_CSV" > "$out/full.csv"
 (cd "$out" && "$DECISIONS" --full rootbit > native.csv)
 python3 -m native.finance_wide_score score "$BASELINE_CSV" "$out/native.csv" "$out/full.csv" "$out/bin/rootbit/full.so"
 python3 -m native.finance_wide_score fresh "$out/bin/rootbit/full.so" --seed 20261221 --count 30000
-python3 -m unittest -v test_native_finance_wide
+python3 -m unittest -v tests.test_native_finance_wide
 ```

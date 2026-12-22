@@ -1,0 +1,19 @@
+// Exact-in quote for token X inside one Meteora DLMM bin: out = floor(net * price), fee on the input.
+// Written from Meteora's published formulas. price is Q64.64, passed as price_hi * 2^64 + price_lo.
+// The rate is the pool's total fee rate in billionths; DLMM caps it at 10%.
+//
+// It refuses a rate above the cap, an output of zero, an output above what the bin holds (that swap
+// would cross into the next bin) and an output below the minimum. It moves no tokens.
+fn sell_x(gross: u64, rate: u64, price_hi: u64, price_lo: u64, bin_out: u64, minimum: u64) -> u64 {
+    let rate_ok = 100000000 - rate;
+    let net = gross - ceildiv(gross, rate, 1000000000);
+    // floor(net * price_lo / 2^64), from two 32-bit halves of price_lo.
+    let high = price_lo / 4294967296;
+    let low = muldiv(net, price_lo % 4294967296, 4294967296);
+    let left = net % 4294967296 * high % 4294967296;
+    let out = net * price_hi + muldiv(net, high, 4294967296) + (left + low) / 4294967296;
+    let out_set = 1 / out;
+    let in_bin = bin_out - out;
+    let above_minimum = out - minimum;
+    out
+}

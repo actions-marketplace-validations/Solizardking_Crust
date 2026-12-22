@@ -1,0 +1,59 @@
+{
+ "schema": "crust/site-programs/v1",
+ "programs": [
+  {
+   "program": "hello",
+   "address": "ShaRNFaTX3NRYLiXz9fpZKkLVdhfMXMJDt6WHHRtRMN",
+   "target": "sbpf-hello",
+   "source_path": "native/examples/hello.crust",
+   "source": "fn hello() -> str {\n  \"Hello, world!\"\n}\n",
+   "build_bytes": 232,
+   "build_sha256": "9cf7449e3e766305556fabbacfc8195fdb675dc4772fadf0d650692a7941b97d"
+  },
+  {
+   "program": "counter",
+   "address": "Bvff3sufqGM5Nhvt3dYdxvsLj3LKbdEygKsL4NiMTgXc",
+   "target": "sbpf-counter",
+   "source_path": "native/examples/counter.crust",
+   "source": "fn increment(value: u64) -> u64 { value + 1 }\n",
+   "build_bytes": 272,
+   "build_sha256": "959e16ff326b1839d9f472c0848b04f34a4b0fc4d88ba6a03fd5f5bc1d38678a"
+  },
+  {
+   "program": "checked-debit",
+   "address": "3UkzYWS3v5dRGHDwUb4pugiJPt5usQG5DuNYCjb6k1Bb",
+   "target": "sbpf-canary",
+   "source_path": "native/examples/checked_debit.crust",
+   "source": "// No accounts or state writes. Inputs are three little-endian u64 values.\nfn checked_debit(balance: u64, amount: u64, expected: u64) -> bool {\n    if balance < amount { false } else { balance - amount == expected }\n}\n",
+   "build_bytes": 232,
+   "build_sha256": "584fc5e5b9f58f9c58af1e13a44e0c3601194346b172a7ac8377ceb351fcd147"
+  },
+  {
+   "program": "finance",
+   "address": "ANsmo1hf24Gd9KQgPqeX8GjbNGLN6kEfG5oMMo5oSGKv",
+   "target": "sbpf-finance",
+   "source_path": "native/examples/finance.crust",
+   "source": "fn available(gross: u64, reserved: u64, owed: u64, pending: u64) -> u64 {\n    gross - reserved - owed - pending\n}\n\nfn block_fit(block: u64, allocated: u64, hottest: u64, units: u64, space: u64) -> bool {\n    block + units <= 50000000 && allocated + space <= 50000000 && hottest + units <= 20000000\n}\n\nfn vested(cliff: u64, freq: u64, initial: u64, per: u64, periods: u64, now: u64) -> u64 {\n    if now < cliff { 0 } else {\n        if freq == 0 { initial + periods * per } else {\n            let elapsed = (now - cliff) / freq;\n            if elapsed < periods { initial + elapsed * per } else { initial + periods * per }\n        }\n    }\n}\n\nfn rent_minimum(size: u64, rate: u64, threshold: u64) -> u64 {\n    (128 + size) * rate * threshold\n}\n\nfn rent_allowed(old_balance: u64, old_size: u64, new_balance: u64, new_size: u64, old_min: u64, new_min: u64) -> bool {\n    new_balance == 0 || new_balance >= new_min || (old_size == new_size && new_balance <= old_balance && old_balance < old_min)\n}\n\nfn compute_budget(mode: u64, units: u64, price: u64) -> u64 {\n    if mode == 1 { price } else {\n        if price > 13176245766935 { U64_MAX } else {\n            let product = price * units;\n            if product > U64_MAX - 999999 { 0 } else { (product + 999999) / 1000000 }\n        }\n    }\n}\n\nfn priority_score(tip: u64, bonus: u64, cost: u64) -> u64 {\n    let reward = if tip > U64_MAX - bonus { tip - (U64_MAX - bonus) - 1 } else { tip + bonus };\n    let capped = if reward > 1099511627775 { 1099511627775 } else { reward };\n    capped * 1000000 / (cost + 1)\n}\n",
+   "build_bytes": 2184,
+   "build_sha256": "40322492baf5255a1369d0dcacf28712d15bd525c0a336f1494921412cabed34"
+  },
+  {
+   "program": "token",
+   "address": "A98RnqUSqN4hXSqMMjHiBwyXgHDiHxFsv2MAAoVb9yNT",
+   "target": "sbpf-token",
+   "source_path": "stdlib/token.crust",
+   "source": "// Crust Token v1: pure checked arithmetic shared by fixture backends.\n// Account identity, signature verification and atomic commit are outside this module.\nfn transfer_allowed(balance: u64, recipient: u64, amount: u64, nonce: u64) -> bool {\n    amount > 0 && amount <= balance && amount <= U64_MAX - recipient && nonce < U64_MAX\n}\n\nfn debit(balance: u64, amount: u64) -> u64 {\n    balance - amount\n}\n\nfn credit(balance: u64, amount: u64) -> u64 {\n    balance + amount\n}\n\nfn next_nonce(nonce: u64) -> u64 {\n    nonce + 1\n}\n",
+   "build_bytes": 880,
+   "build_sha256": "3dcd429c04de41885be6747ee3b79aa0c55a5a2dd14e0aae2d3753dea1f20793"
+  },
+  {
+   "program": "draft-amm",
+   "address": "FrL1k9hsaEc87tzEN6n381mthJtC8p6FCXyH2X1qb6NU",
+   "target": "sbpf-draft-amm",
+   "source_path": "native/examples/draft_amm.crust",
+   "source": "// 0tx 24-byte pool and instruction ABI. Arithmetic failures map to 6002.\n// The backend manages account shape, discriminators, and atomic writes.\nfn init_error(kind: u64, x: u64, y: u64) -> u64 {\n    if kind != 0 { 2013 } else { if x == 0 || y == 0 { 6001 } else { 0 } }\n}\nfn init_kind(x: u64, y: u64) -> u64 { 13577703138238765809 }\nfn init_x(x: u64, y: u64) -> u64 { x }\nfn init_y(x: u64, y: u64) -> u64 { y }\nfn net_in(amount: u64) -> u64 { amount - muldiv(amount, 3, 1000) }\nfn quote(reserve_in: u64, reserve_out: u64, amount: u64) -> u64 {\n    let net = net_in(amount);\n    muldiv(net, reserve_out, reserve_in + net)\n}\nfn swap_pre_error(kind: u64, amount: u64) -> u64 {\n    if kind != 13577703138238765809 { 6002 } else { if amount == 0 { 6001 } else { 0 } }\n}\nfn swap_quote_error(q: u64, reserve_out: u64, minimum: u64) -> u64 {\n    if q == 0 || q >= reserve_out { 6002 } else { if q < minimum { 6000 } else { 0 } }\n}\nfn next_in(reserve_in: u64, amount: u64) -> u64 { reserve_in + amount }\nfn next_out(reserve_out: u64, q: u64) -> u64 { reserve_out - q }\n",
+   "build_bytes": 4744,
+   "build_sha256": "c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c"
+  }
+ ]
+}

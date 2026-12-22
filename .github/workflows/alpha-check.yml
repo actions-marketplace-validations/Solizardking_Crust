@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - 'alpha/**'
-      - 'test_alpha.py'
+      - 'tests/test_alpha.py'
       - '.github/workflows/alpha-check.yml'
   workflow_dispatch:
 
@@ -25,4 +25,4 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fit, resume and reject incorrect receipts
-        run: python -m unittest -v test_alpha
+        run: python -m unittest -v tests.test_alpha

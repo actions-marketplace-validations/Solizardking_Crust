@@ -25,10 +25,12 @@
   </nav>
   <span class="pill mode" id="runtime-mode"><span class="dot" aria-hidden="true"></span>Checking runtime…</span>
   <span class="pill state" id="studio-status" aria-hidden="true">Ready</span>
-  <button id="wallet-connect-btn" class="primary wallet-btn" type="button">Connect Solana Wallet</button>
+  <button id="wallet-connect-btn" class="outline wallet-btn" type="button">Connect wallet</button>
   <button id="theme-toggle" class="outline icon-btn" type="button" title="Toggle Dark/Light Theme">☀ / ☾</button>
   <nav class="links" aria-label="Project">
-    <a href="https://crust.lean.trading" target="_blank" rel="noopener noreferrer">Site</a>
+    <a href="https://crust.trade" target="_blank" rel="noopener noreferrer">Site</a>
+    <a href="https://crust.trade/#install" target="_blank" rel="noopener noreferrer">Install</a>
+    <a href="https://crust.trade/#agents" target="_blank" rel="noopener noreferrer">MCP</a>
     <a href="https://github.com/Solizardking/Crust" target="_blank" rel="noopener noreferrer">GitHub</a>
     <a href="https://edgenet.solana.com/info.json" target="_blank" rel="noopener noreferrer">EdgeNet</a>
   </nav>
@@ -42,7 +44,7 @@
       <button id="wallet-modal-close" class="outline mini-btn" type="button" aria-label="Close wallet dialog">✕</button>
     </div>
     <div class="pad-box">
-      <p class="muted" style="margin-top:0">Connect a browser Solana wallet (Phantom, Solflare, Backpack, or Wallet Standard) or spin up a disposable Playground keypair for EdgeNet &amp; Tatum Devnet testing.</p>
+      <p class="muted" style="margin-top:0">Connect a browser Solana wallet (Phantom, Solflare, Backpack, or Wallet Standard) to read a balance or sign a message. Signing happens in the wallet. Studio never asks for a private key or seed phrase.</p>
       <div id="wallet-connected-box" class="wallet-connected-box" hidden>
         <div class="wallet-conn-head">
           <strong id="wallet-conn-provider" class="mono">Connected</strong>
@@ -63,51 +65,22 @@
         <pre id="wallet-sign-output" hidden></pre>
       </div>
       <div id="wallet-providers-list" class="wallet-list"></div>
-      <div class="wallet-divider"><span>OR DISPOSABLE TESTNET KEYPAIR</span></div>
-      <button id="wallet-ephemeral-btn" class="outline full-btn" type="button">Generate Ephemeral Playground Wallet (EdgeNet / Devnet)</button>
     </div>
   </div>
 </div>
 
 <main>
-  <section class="hero-grid">
-    <div class="hero-copy">
-      <span class="eyebrow-pill"><span class="dot-gold"></span>Live Studio · E2B Computer · Solana Native</span>
-      <h1>Code without<br>blind <span class="grad-trust">trust.</span></h1>
-      <p class="hero-lead">A proof-oriented, Rust-inspired programming language for blockchains and financial systems. Write Crust programs, compile native Solana sBPF ELFs, inspect AST &amp; Lean 4 obligations, boot an E2B Crust Computer, and deploy across EdgeNet, Devnet, and Mainnet.</p>
-      <div class="hero-ctas">
-        <a href="#editor-title" class="primary btn-link" id="hero-open-ide">Open Compiler Studio →</a>
-        <button id="hero-wallet-btn" class="outline" type="button">Connect Solana Wallet</button>
-        <button id="hero-boot-computer" class="outline" type="button">Boot Crust Computer</button>
-        <a href="https://github.com/Solizardking/Crust" target="_blank" rel="noopener noreferrer" class="outline btn-link">View GitHub</a>
-      </div>
-      <p class="hero-sub mono">crust compile stdlib/token.crust --target sbpf-token · 880 bytes · 95 CU · EdgeNet + Tatum Devnet + Solana Tracker Mainnet</p>
+  <section class="intro">
+    <div>
+      <h1>Write, check and compile <span class="grad-trust">Crust.</span></h1>
+      <p>You don't need a wallet to edit, check, compile or replay. Studio is a developer preview, and its programs are unaudited.</p>
     </div>
-    <div class="hero-card panel">
-      <div class="panel-top">
-        <span class="mono muted">unlock.crust</span>
-        <span class="mono muted">policy · Crust source</span>
-      </div>
-      <pre class="hero-code"><span class="kw">policy</span> unlock {
-  <span class="kw">chain</span> solana.edgenet;
-  <span class="kw">asset</span> sol;
-  <span class="kw">amount</span> <span class="num">1000000</span> lamports;
-  <span class="kw">recipient</span> quote;
-  <span class="kw">finality</span> finalized;
-  <span class="kw">bind</span> request;
-}</pre>
-      <div class="hero-trace-block">
-        <div class="hero-trace-head">
-          <span class="mono muted">SYNTHETIC FIXTURE TRACE · LIVE REPLAY</span>
-          <button id="edge-connect" class="outline mini-btn" type="button">Verify EdgeNet</button>
-        </div>
-        <div class="trace-row good"><span>exact payment</span><span class="mono">✓ fixture accepted</span></div>
-        <div class="trace-row reject"><span>wrong amount</span><span class="mono">✕ quote_mismatch</span></div>
-        <div class="trace-row reject"><span>replay</span><span class="mono">✕ already_consumed</span></div>
-        <div class="edge-mini" aria-live="polite">
-          <strong id="edge-state">EdgeNet not checked</strong>
-          <small id="edge-detail">Read-only genesis check · wnK3YuJP…</small>
-        </div>
+    <div class="intro-side">
+      <button id="hero-boot-computer" class="outline" type="button">Boot Crust Computer</button>
+      <button id="edge-connect" class="outline" type="button">Verify EdgeNet</button>
+      <div class="edge-mini" aria-live="polite">
+        <strong id="edge-state">EdgeNet not verified</strong>
+        <small id="edge-detail">Studio shows it as connected only after its genesis hash matches wnK3YuJP…</small>
       </div>
     </div>
   </section>
@@ -160,11 +133,12 @@
               <option value="sbpf-lifecycle">sbpf-lifecycle (Full Token Lifecycle)</option>
               <option value="sbpf-hello">sbpf-hello (Native Hello Program)</option>
               <option value="sbpf-counter">sbpf-counter (Checked u64 Counter)</option>
-              <option value="sbpf-finance-full">sbpf-finance-full (All 14 Finance Ops · 10,184 B · 154.41 mean CU)</option>
+              <option value="sbpf-finance-full">sbpf-finance-full (All 14 Finance Ops · 9,952 B · 110.40 mean CU)</option>
               <option value="sbpf-finance">sbpf-finance (6 Institutional Finance Ops · 2,184 B)</option>
               <option value="sbpf-ctc1-vault">sbpf-ctc1-vault (PDA CPI Vault)</option>
               <option value="sbpf-pda-cpi">sbpf-pda-cpi (PDA + CPI Caller)</option>
               <option value="sbpf-anton">sbpf-anton (Anton AMM Trade)</option>
+              <option value="sbpf-draft-amm">sbpf-draft-amm (Draft AMM · 4,744 B)</option>
               <option value="sbpf-canary">sbpf-canary (sBPF Canary)</option>
             </optgroup>
             <optgroup label="Multi-Chain Verification Packages">
@@ -207,6 +181,12 @@
               <button id="send-to-playground" class="primary" type="button" disabled>Open in Solana Playground →</button>
               <button id="e2b-compile-btn" class="outline" type="button">Compile in E2B Sandbox</button>
             </div>
+            <section id="evidence" class="evidence" aria-labelledby="evidence-title" hidden>
+              <div class="evidence-top"><h3 id="evidence-title">Evidence for this build</h3><button id="download-evidence" class="outline mini-btn" type="button">Download JSON</button></div>
+              <div id="evidence-cards" class="evidence-cards"></div>
+              <p id="evidence-stale" class="hint" hidden>The source has changed since this build. Compile again to refresh the evidence.</p>
+              <p class="hint">Evidence is tied to these exact bytes. A replay is a test, not a proof, and neither is a security audit.</p>
+            </section>
             <pre id="artifact-output">Pick a template and click "Compile Target" to emit a native Solana sBPF ELF (.so) or multi-chain verification package.</pre>
           </div>
           <div id="view-pipeline" class="view" hidden>
@@ -285,29 +265,29 @@
         </div>
 
         <div class="panel pad-lg">
-          <span class="badge-pill green-dot">Measured · All 14 operations · 10,184 B ELF</span>
-          <h3>Native finance vs Rootbit v2.5.0</h3>
+          <span class="badge-pill green-dot">Measured · All 14 operations · 9,952 B ELF</span>
+          <h3>Native finance vs Rootbit 3.5</h3>
           <table class="crust-table compact-table">
-            <thead><tr><th>OPERATION (OP)</th><th class="num-col">CRUST CU</th><th class="num-col">ROOTBIT CU</th><th class="num-col">LOWER</th></tr></thead>
+            <thead><tr><th>OPERATION (OP)</th><th class="num-col">CRUST CU</th><th class="num-col">ROOTBIT CU</th></tr></thead>
             <tbody>
-              <tr><td>Wallet (1)</td><td class="num-col mono accent-green">57.14</td><td class="num-col mono">112.27</td><td class="num-col mono">49%</td></tr>
-              <tr><td>Claim (2)</td><td class="num-col mono accent-green">142.32</td><td class="num-col mono">233.63</td><td class="num-col mono">39%</td></tr>
-              <tr><td>Swap, input fee (3)</td><td class="num-col mono accent-green">218.79</td><td class="num-col mono">416.42</td><td class="num-col mono">47%</td></tr>
-              <tr><td>Swap, output fee (4)</td><td class="num-col mono accent-green">214.37</td><td class="num-col mono">418.77</td><td class="num-col mono">49%</td></tr>
-              <tr><td>Add Liquidity (5)</td><td class="num-col mono accent-green">371.55</td><td class="num-col mono">471.80</td><td class="num-col mono">21%</td></tr>
-              <tr><td>Remove Liquidity (6)</td><td class="num-col mono accent-green">206.03</td><td class="num-col mono">251.88</td><td class="num-col mono">18%</td></tr>
-              <tr><td>Pump Curve (7)</td><td class="num-col mono accent-green">397</td><td class="num-col mono">465.69</td><td class="num-col mono">15%</td></tr>
-              <tr><td>Fee Schedule (8)</td><td class="num-col mono accent-green">182.55</td><td class="num-col mono">468.68</td><td class="num-col mono">61%</td></tr>
-              <tr><td>Vesting (9)</td><td class="num-col mono accent-green">52.57</td><td class="num-col mono">68.01</td><td class="num-col mono">23%</td></tr>
-              <tr><td>Vault Coverage (10)</td><td class="num-col mono accent-green">50</td><td class="num-col mono">53</td><td class="num-col mono">6%</td></tr>
-              <tr><td>Rent Transition (11)</td><td class="num-col mono accent-green">60.63</td><td class="num-col mono">73.72</td><td class="num-col mono">18%</td></tr>
-              <tr><td>Compute Budget (12)</td><td class="num-col mono accent-green">66.38</td><td class="num-col mono">95.21</td><td class="num-col mono">30%</td></tr>
-              <tr><td>Priority Cost (13)</td><td class="num-col mono accent-green">88</td><td class="num-col mono">120.50</td><td class="num-col mono">27%</td></tr>
-              <tr><td>Block Fit (14)</td><td class="num-col mono accent-green">54.40</td><td class="num-col mono">71.85</td><td class="num-col mono">24%</td></tr>
-              <tr><td><strong>All 140,000 cases</strong></td><td class="num-col mono accent-green"><strong>154.41</strong></td><td class="num-col mono"><strong>237.24</strong></td><td class="num-col mono accent-green"><strong>34.9%</strong></td></tr>
+              <tr><td>Wallet (1)</td><td class="num-col mono accent-green">56.13</td><td class="num-col mono">56.43</td></tr>
+              <tr><td>Claim (2)</td><td class="num-col mono accent-green">118.04</td><td class="num-col mono">119.19</td></tr>
+              <tr><td>Swap (input fee) (3)</td><td class="num-col mono accent-green">176.66</td><td class="num-col mono">200.52</td></tr>
+              <tr><td>Swap (output fee) (4)</td><td class="num-col mono accent-green">172.69</td><td class="num-col mono">202.42</td></tr>
+              <tr><td>Add Liquidity (5)</td><td class="num-col mono accent-green">273.95</td><td class="num-col mono">361.06</td></tr>
+              <tr><td>Remove Liquidity (6)</td><td class="num-col mono accent-green">156.79</td><td class="num-col mono">190.25</td></tr>
+              <tr><td>Pump Curve (7)</td><td class="num-col mono accent-green">94.35</td><td class="num-col mono">308.99</td></tr>
+              <tr><td>Fee Schedule (8)</td><td class="num-col mono accent-green">125.14</td><td class="num-col mono">152.15</td></tr>
+              <tr><td>Vesting (9)</td><td class="num-col mono">52.44</td><td class="num-col mono accent-green">51.25</td></tr>
+              <tr><td>Vault Coverage (10)</td><td class="num-col mono">50.00</td><td class="num-col mono">50.00</td></tr>
+              <tr><td>Rent Transition (11)</td><td class="num-col mono">60.65</td><td class="num-col mono accent-green">59.75</td></tr>
+              <tr><td>Compute Budget (12)</td><td class="num-col mono">66.46</td><td class="num-col mono accent-green">66.22</td></tr>
+              <tr><td>Priority Cost (13)</td><td class="num-col mono">88.00</td><td class="num-col mono accent-green">87.00</td></tr>
+              <tr><td>Block Fit (14)</td><td class="num-col mono">54.41</td><td class="num-col mono accent-green">52.86</td></tr>
+              <tr><td><strong>All 140,000 cases</strong></td><td class="num-col mono accent-green"><strong>110.41</strong></td><td class="num-col mono"><strong>139.86</strong></td></tr>
             </tbody>
           </table>
-          <blockquote class="scope-note">All 14 ops compile into one 10,184 B sBPF ELF (Rootbit: 10,248 B). On Rootbit's unmodified Rust harness (<code>decisions --full rootbit</code>, LiteSVM 0.18.1) over 140,000 cases: 140,000 wins, 0 ties, 0 losses; narrowest margin opcode 10 (50 vs 53 CU); plus 28,000 fresh seeded cases matching an independent big-integer reference. Development measurement on a pinned harness, not a leaderboard result; differential testing, not a formal proof; fixed lowering of a fixed source profile, not a general compiler; local LiteSVM only.</blockquote>
+          <blockquote class="scope-note">Mean compute units, lower is better. Rootbit 3.5 is lower on five operations, by 0.2 to 1.5 CU, and its program is smaller: 8,392 bytes against 9,952. We ran both sides on LiteSVM. This is a local measurement, not a leaderboard result or a proof.</blockquote>
           <button id="home-load-finance" class="outline" type="button">Load All-14 Finance Profile in Editor →</button>
         </div>
       </div>
@@ -370,6 +350,7 @@
         <span id="computer-badge" class="status">Offline</span>
       </div>
       <div class="controls">
+        <p id="machine-login" class="hint" hidden><a href="/oauth/login?for=machines">Sign in with GitHub</a> to start a cloud machine, job or task. This sign-in reads your public profile and asks for no repository access. Editing, checking and compiling need no account.</p>
         <button id="computer-start" class="primary" type="button">Boot Crust Computer (E2B Desktop)</button>
         <button id="computer-stop" class="outline" type="button" disabled>Shutdown Computer</button>
         <button id="computer-push" class="outline" type="button" disabled>Push Editor .crust → Computer</button>
@@ -436,18 +417,18 @@
           <textarea id="interp-code" class="mini-textarea mono" style="height:170px" spellcheck="false">import matplotlib.pyplot as plt
 
 ops = ["Wallet", "Claim", "SwapIn", "SwapOut", "AddLiq", "RemLiq", "Pump", "FeeSch", "Vest", "Vault", "Rent", "Comp", "Prio", "Block"]
-crust_cu = [57.14, 142.32, 218.79, 214.37, 371.55, 206.03, 397, 182.55, 52.57, 50.0, 60.63, 66.38, 88.0, 54.40]
+crust_cu = [56.14, 118.07, 176.70, 172.69, 273.06, 156.61, 94.61, 125.69, 52.57, 50.00, 60.63, 66.38, 88.00, 54.40]
 rootbit_cu = [112.27, 233.63, 416.42, 418.77, 471.80, 251.88, 465.69, 468.68, 68.01, 53.0, 73.72, 95.21, 120.50, 71.85]
 
 fig, ax = plt.subplots(figsize=(8.6, 3.6))
 x = range(len(ops))
-ax.bar([i - 0.18 for i in x], crust_cu, width=0.36, label="Crust 14-op ELF (10,184 B)", color="#14f195")
+ax.bar([i - 0.18 for i in x], crust_cu, width=0.36, label="Crust 14-op ELF (9,952 B)", color="#14f195")
 ax.bar([i + 0.18 for i in x], rootbit_cu, width=0.36, label="Rootbit v2.5.0 (10,248 B)", color="#9945ff")
 ax.set_ylim(bottom=0)
 ax.set_xticks(list(x))
 ax.set_xticklabels(ops, rotation=30, ha="right")
 ax.set_ylabel("Mean Compute Units (LiteSVM 0.18.1)")
-ax.set_title("All 14 Finance Ops · 140,000-case Corpus (154.41 vs 237.24 mean CU)")
+ax.set_title("All 14 Finance Ops · 140,000-case Corpus (110.40 vs 237.24 mean CU)")
 ax.legend()
 plt.tight_layout()
 plt.show()
@@ -514,17 +495,14 @@ print("Rendered all-14 Crust vs Rootbit CU benchmark chart (zero-based axis)!")<
           <span id="pg-balance-badge" class="status">0 SOL</span>
         </div>
         <div class="controls">
-          <button id="pg-keygen" class="primary" type="button">Generate Ephemeral Keypair</button>
-          <button id="pg-balance" class="outline" type="button">Check Balance</button>
+          <button id="pg-balance" class="primary" type="button">Check Balance</button>
           <input id="pg-airdrop-sol" type="number" min="0.1" max="1000" step="0.5" value="2" class="text-input small mono" aria-label="Airdrop SOL amount">
           <button id="pg-airdrop" class="outline" type="button">Request Airdrop</button>
         </div>
         <div class="pad-box">
-          <label class="field-label" for="pg-pubkey">Deployer Public Key</label>
-          <input id="pg-pubkey" type="text" class="text-input full mono" placeholder="Generate a keypair or paste a Solana public key">
-          <label class="field-label" for="pg-keypair" style="margin-top:10px">Deployer Secret Keypair JSON (64-byte array — sent only to deploy endpoint, never stored)</label>
-          <textarea id="pg-keypair" class="mini-textarea mono" placeholder="[12, 34, ...]" spellcheck="false"></textarea>
-          <pre id="pg-wallet-log">Generate a disposable keypair for EdgeNet or Devnet testing.</pre>
+          <label class="field-label" for="pg-pubkey">Public address</label>
+          <input id="pg-pubkey" type="text" class="text-input full mono" placeholder="Connect a wallet or paste a public address">
+          <pre id="pg-wallet-log">Enter a public address to read its balance or ask a test faucet for SOL. Never paste a private key here.</pre>
         </div>
       </section>
     </div>
@@ -556,17 +534,15 @@ print("Rendered all-14 Crust vs Rootbit CU benchmark chart (zero-based axis)!")<
 
       <section class="panel">
         <div class="panel-top">
-          <h2>Deploy Native Crust sBPF Program (.so)</h2>
+          <h2>Deploy From Your Own Machine</h2>
           <span id="pg-deploy-badge" class="status">Ready</span>
         </div>
         <div class="controls">
-          <span id="pg-artifact-summary" class="muted mono">No compiled .so yet — deploy will compile current editor source using selected sBPF target.</span>
-          <label class="check-label" id="pg-mainnet-guard" hidden>
-            <input type="checkbox" id="pg-confirm-mainnet"> Confirm LIVE Mainnet-beta deploy
-          </label>
-          <button id="pg-deploy-btn" class="primary" type="button">Compile &amp; Deploy to Selected Cluster</button>
+          <span id="pg-artifact-summary" class="muted mono">No compiled .so yet. The editor source will be compiled for the selected target.</span>
+          <span id="pg-mainnet-guard" class="status caution" hidden>Mainnet is read-only</span>
+          <button id="pg-deploy-btn" class="primary" type="button">Prepare Deploy Commands</button>
         </div>
-        <div class="pad-box"><pre id="pg-deploy-output">Compile any native sBPF target (`sbpf-token`, `sbpf-hello`, `sbpf-counter`, `sbpf-lifecycle`, `sbpf-finance`, etc.) and deploy straight to EdgeNet, Devnet, or Mainnet-beta.</pre></div>
+        <div class="pad-box"><pre id="pg-deploy-output">Compile any native sBPF target (`sbpf-token`, `sbpf-hello`, `sbpf-counter`, `sbpf-lifecycle`, `sbpf-finance`, etc.) and get the exact commands to deploy it from your own machine. Studio checks the network first. It never signs or sends.</pre></div>
       </section>
     </div>
 
@@ -621,7 +597,7 @@ print("Rendered all-14 Crust vs Rootbit CU benchmark chart (zero-based axis)!")<
       </div>
       <div class="controls">
         <span id="gh-app-summary" class="muted mono">Checking GitHub App connection…</span>
-        <a id="gh-oauth-login-link" class="outline btn-link" href="/oauth/login">Sign in with GitHub</a>
+        <a id="gh-oauth-login-link" class="outline btn-link" href="/oauth/login">Sign in with GitHub to push</a>
         <a id="gh-app-install-link" class="primary btn-link" href="https://github.com/apps/crustlanguage/installations/new" target="_blank" rel="noopener noreferrer">Install GitHub App ↗</a>
         <button id="gh-app-refresh" class="outline" type="button">Refresh Installations</button>
       </div>
@@ -651,8 +627,8 @@ print("Rendered all-14 Crust vs Rootbit CU benchmark chart (zero-based axis)!")<
         </select>
       </div>
       <div class="controls">
-        <label for="gh-token">GitHub PAT (optional — uses Crust GitHub App automatically if installed)</label>
-        <input id="gh-token" type="password" class="text-input grow mono" placeholder="Leave blank to authenticate via Crust GitHub App">
+        <label for="gh-token">GitHub token (not needed if you signed in with GitHub)</label>
+        <input id="gh-token" type="password" class="text-input grow mono" placeholder="Leave blank to use your GitHub sign-in">
         <label class="check-label"><input type="checkbox" id="gh-private"> Private repo</label>
         <label class="check-label"><input type="checkbox" id="gh-trigger" checked> Trigger E2B CI workflow</label>
       </div>
@@ -680,7 +656,7 @@ print("Rendered all-14 Crust vs Rootbit CU benchmark chart (zero-based axis)!")<
     </section>
   </div>
 
-  <footer><span>Crust Studio · Native sBPF Compiler · E2B Crust Computer · Solana EdgeNet/Devnet/Mainnet Playground</span><span><a href="https://crust.lean.trading/compiler.html" target="_blank" rel="noopener noreferrer">Recorded Playground</a> · <a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a> · Crustaceans everywhere. 🦞</span></footer>
+  <footer><span>Crust Studio · Native sBPF Compiler · E2B Crust Computer · Solana EdgeNet/Devnet/Mainnet Playground</span><span><a href="https://crust.trade/compiler.html" target="_blank" rel="noopener noreferrer">Recorded Playground</a> · <a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a> · Crustaceans everywhere. 🦞</span></footer>
 </main>
 </body>
 </html>

@@ -1,0 +1,8 @@
+// The policy's conjunction as sBPF v3 arithmetic (target sbpf-wide-expr).
+// Inputs are 0/1 verifier results supplied by the caller; this program verifies no
+// signature itself. Experimental, local fixture only: do not deploy or fund.
+fn hybrid_gate(fixture: u64, scope_ok: u64, pq_ok: u64, ed_present: u64, ed_ok: u64) -> u64 {
+    let a = fixture * scope_ok;
+    let b = pq_ok * ed_present;
+    a * b * ed_ok
+}

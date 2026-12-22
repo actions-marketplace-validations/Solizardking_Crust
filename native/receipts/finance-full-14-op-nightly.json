@@ -75,57 +75,57 @@
       },
       "mismatches": 0,
       "rejection_account_unchanged": true,
-      "elf_bytes": 10184,
-      "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+      "elf_bytes": 9952,
+      "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
       "results_sha256": "d05865c3e3cf5119ddec006653384fa5e1b5eaf0d575022c7025cdb0e2b70d86",
       "success_cu": {
         "Wallet": {
-          "mean": 57.1321,
-          "min": 55,
-          "p95": 59,
-          "max": 59
+          "mean": 56.1321,
+          "min": 54,
+          "p95": 58,
+          "max": 58
         },
         "Claim": {
-          "mean": 121.2898,
-          "min": 56,
-          "p95": 206,
-          "max": 232
+          "mean": 104.6574,
+          "min": 57,
+          "p95": 153,
+          "max": 163
         },
         "Swap (input fee)": {
-          "mean": 205.9279,
-          "min": 161,
-          "p95": 241,
-          "max": 252
+          "mean": 176.6811,
+          "min": 173,
+          "p95": 181,
+          "max": 185
         },
         "Swap (output fee)": {
-          "mean": 203.4544,
-          "min": 157,
-          "p95": 236,
-          "max": 251
+          "mean": 172.7007,
+          "min": 169,
+          "p95": 177,
+          "max": 181
         },
         "Add Liquidity": {
-          "mean": 263.4652,
-          "min": 162,
-          "p95": 398,
-          "max": 424
+          "mean": 179.5508,
+          "min": 94,
+          "p95": 290,
+          "max": 377
         },
         "Remove Liquidity": {
-          "mean": 126.4822,
-          "min": 62,
-          "p95": 212,
-          "max": 236
+          "mean": 111.1042,
+          "min": 63,
+          "p95": 160,
+          "max": 172
         },
         "Pump Curve": {
-          "mean": 398.3345,
-          "min": 387,
-          "p95": 410,
-          "max": 415
+          "mean": 92.9253,
+          "min": 84,
+          "p95": 101,
+          "max": 102
         },
         "Fee Schedule": {
-          "mean": 192.9538,
-          "min": 93,
-          "p95": 477,
-          "max": 848
+          "mean": 133.6737,
+          "min": 69,
+          "p95": 324,
+          "max": 587
         },
         "Vesting": {
           "mean": 48.6334,
@@ -312,15 +312,15 @@
         },
         "min_margin_cu": {
           "Wallet": {
-            "accepted": 47,
+            "accepted": 48,
             "rejected": 11
           },
           "Claim": {
-            "accepted": 17,
+            "accepted": 47,
             "rejected": 13
           },
           "Swap (input fee)": {
-            "accepted": 151,
+            "accepted": 155,
             "rejected": 10
           },
           "Swap (output fee)": {
@@ -328,20 +328,20 @@
             "rejected": 10
           },
           "Add Liquidity": {
-            "accepted": 25,
-            "rejected": 6
+            "accepted": 88,
+            "rejected": 15
           },
           "Remove Liquidity": {
-            "accepted": 17,
+            "accepted": 56,
             "rejected": 14
           },
           "Pump Curve": {
-            "accepted": 58,
-            "rejected": 9
+            "accepted": 361,
+            "rejected": 8
           },
           "Fee Schedule": {
-            "accepted": 59,
-            "rejected": 10
+            "accepted": 83,
+            "rejected": 11
           },
           "Vesting": {
             "accepted": 9,
@@ -436,57 +436,57 @@
       },
       "mismatches": 0,
       "rejection_account_unchanged": true,
-      "elf_bytes": 10184,
-      "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+      "elf_bytes": 9952,
+      "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
       "results_sha256": "593c6f4961c191b4591235ef140c43ed72585e682f8bd86cfb019df137e5295c",
       "success_cu": {
         "Wallet": {
-          "mean": 57.2076,
-          "min": 55,
-          "p95": 59,
-          "max": 59
+          "mean": 56.2076,
+          "min": 54,
+          "p95": 58,
+          "max": 58
         },
         "Claim": {
-          "mean": 120.6923,
-          "min": 56,
-          "p95": 206,
-          "max": 230
+          "mean": 104.2023,
+          "min": 57,
+          "p95": 153,
+          "max": 163
         },
         "Swap (input fee)": {
-          "mean": 206.6448,
-          "min": 161,
-          "p95": 241,
-          "max": 256
+          "mean": 176.6885,
+          "min": 173,
+          "p95": 181,
+          "max": 185
         },
         "Swap (output fee)": {
-          "mean": 202.3877,
-          "min": 157,
-          "p95": 237,
-          "max": 250
+          "mean": 172.7227,
+          "min": 169,
+          "p95": 177,
+          "max": 181
         },
         "Add Liquidity": {
-          "mean": 260.9274,
-          "min": 162,
-          "p95": 395,
-          "max": 436
+          "mean": 176.9856,
+          "min": 94,
+          "p95": 290,
+          "max": 392
         },
         "Remove Liquidity": {
-          "mean": 127.0899,
-          "min": 62,
-          "p95": 212,
-          "max": 237
+          "mean": 111.4789,
+          "min": 63,
+          "p95": 160,
+          "max": 170
         },
         "Pump Curve": {
-          "mean": 398.2296,
-          "min": 387,
-          "p95": 410,
-          "max": 416
+          "mean": 92.627,
+          "min": 84,
+          "p95": 101,
+          "max": 108
         },
         "Fee Schedule": {
-          "mean": 195.1211,
-          "min": 93,
-          "p95": 478,
-          "max": 799
+          "mean": 134.9654,
+          "min": 69,
+          "p95": 323,
+          "max": 564
         },
         "Vesting": {
           "mean": 48.6652,
@@ -673,36 +673,36 @@
         },
         "min_margin_cu": {
           "Wallet": {
-            "accepted": 47,
+            "accepted": 48,
             "rejected": 11
           },
           "Claim": {
-            "accepted": 23,
+            "accepted": 56,
             "rejected": 13
           },
           "Swap (input fee)": {
-            "accepted": 152,
+            "accepted": 150,
             "rejected": 11
           },
           "Swap (output fee)": {
-            "accepted": 158,
-            "rejected": 9
+            "accepted": 157,
+            "rejected": 5
           },
           "Add Liquidity": {
-            "accepted": 37,
-            "rejected": 1
+            "accepted": 93,
+            "rejected": 8
           },
           "Remove Liquidity": {
-            "accepted": 23,
+            "accepted": 56,
             "rejected": 14
           },
           "Pump Curve": {
-            "accepted": 58,
-            "rejected": 9
+            "accepted": 355,
+            "rejected": 8
           },
           "Fee Schedule": {
-            "accepted": 59,
-            "rejected": 10
+            "accepted": 83,
+            "rejected": 11
           },
           "Vesting": {
             "accepted": 9,
@@ -797,57 +797,57 @@
       },
       "mismatches": 0,
       "rejection_account_unchanged": true,
-      "elf_bytes": 10184,
-      "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+      "elf_bytes": 9952,
+      "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
       "results_sha256": "3af17eb79e4f39f0675b2504710a34c389e80bd68303c152ca2a1e842777881a",
       "success_cu": {
         "Wallet": {
-          "mean": 57.1922,
-          "min": 55,
-          "p95": 59,
-          "max": 59
+          "mean": 56.1922,
+          "min": 54,
+          "p95": 58,
+          "max": 58
         },
         "Claim": {
-          "mean": 121.2749,
-          "min": 56,
-          "p95": 206,
-          "max": 226
+          "mean": 104.6259,
+          "min": 57,
+          "p95": 153,
+          "max": 163
         },
         "Swap (input fee)": {
-          "mean": 205.7321,
-          "min": 161,
-          "p95": 241,
-          "max": 259
+          "mean": 176.6985,
+          "min": 173,
+          "p95": 181,
+          "max": 185
         },
         "Swap (output fee)": {
-          "mean": 203.4509,
-          "min": 157,
-          "p95": 237,
-          "max": 252
+          "mean": 172.6986,
+          "min": 169,
+          "p95": 177,
+          "max": 181
         },
         "Add Liquidity": {
-          "mean": 259.2653,
-          "min": 162,
-          "p95": 395,
-          "max": 419
+          "mean": 175.0762,
+          "min": 94,
+          "p95": 288,
+          "max": 382
         },
         "Remove Liquidity": {
-          "mean": 126.4344,
-          "min": 62,
-          "p95": 212,
-          "max": 242
+          "mean": 111.0653,
+          "min": 64,
+          "p95": 160,
+          "max": 169
         },
         "Pump Curve": {
-          "mean": 398.3596,
-          "min": 384,
-          "p95": 410,
-          "max": 416
+          "mean": 92.8834,
+          "min": 84,
+          "p95": 101,
+          "max": 108
         },
         "Fee Schedule": {
-          "mean": 190.7218,
-          "min": 93,
-          "p95": 477,
-          "max": 802
+          "mean": 132.0815,
+          "min": 69,
+          "p95": 320,
+          "max": 549
         },
         "Vesting": {
           "mean": 48.5089,
@@ -937,9 +937,9 @@
             "ties": 0,
             "losses": 0,
             "rejected": 5343,
-            "reject_wins": 5342,
+            "reject_wins": 5343,
             "reject_ties": 0,
-            "reject_losses": 1
+            "reject_losses": 0
           },
           "Remove Liquidity": {
             "accepted": 3124,
@@ -1034,36 +1034,36 @@
         },
         "min_margin_cu": {
           "Wallet": {
-            "accepted": 47,
+            "accepted": 48,
             "rejected": 11
           },
           "Claim": {
-            "accepted": 23,
+            "accepted": 56,
             "rejected": 13
           },
           "Swap (input fee)": {
-            "accepted": 154,
+            "accepted": 152,
             "rejected": 10
           },
           "Swap (output fee)": {
-            "accepted": 160,
+            "accepted": 159,
             "rejected": 9
           },
           "Add Liquidity": {
-            "accepted": 33,
-            "rejected": -1
+            "accepted": 86,
+            "rejected": 11
           },
           "Remove Liquidity": {
-            "accepted": 23,
+            "accepted": 56,
             "rejected": 14
           },
           "Pump Curve": {
-            "accepted": 58,
-            "rejected": 9
+            "accepted": 355,
+            "rejected": 8
           },
           "Fee Schedule": {
-            "accepted": 59,
-            "rejected": 10
+            "accepted": 83,
+            "rejected": 11
           },
           "Vesting": {
             "accepted": 9,
@@ -1158,57 +1158,57 @@
       },
       "mismatches": 0,
       "rejection_account_unchanged": true,
-      "elf_bytes": 10184,
-      "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+      "elf_bytes": 9952,
+      "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
       "results_sha256": "61d4a260459620b60aa72ead73aeba4ee42111679f0b8e3eb58be4713421fae2",
       "success_cu": {
         "Wallet": {
-          "mean": 57.1522,
-          "min": 55,
-          "p95": 59,
-          "max": 59
+          "mean": 56.1522,
+          "min": 54,
+          "p95": 58,
+          "max": 58
         },
         "Claim": {
-          "mean": 120.2895,
-          "min": 56,
-          "p95": 206,
-          "max": 226
+          "mean": 104.0593,
+          "min": 57,
+          "p95": 153,
+          "max": 163
         },
         "Swap (input fee)": {
-          "mean": 206.1372,
-          "min": 161,
-          "p95": 240,
-          "max": 253
+          "mean": 176.7157,
+          "min": 173,
+          "p95": 181,
+          "max": 185
         },
         "Swap (output fee)": {
-          "mean": 203.3016,
-          "min": 157,
-          "p95": 236,
-          "max": 251
+          "mean": 172.7,
+          "min": 169,
+          "p95": 177,
+          "max": 181
         },
         "Add Liquidity": {
-          "mean": 262.0676,
-          "min": 162,
-          "p95": 397,
-          "max": 424
+          "mean": 177.6589,
+          "min": 94,
+          "p95": 290,
+          "max": 387
         },
         "Remove Liquidity": {
-          "mean": 128.0762,
-          "min": 62,
-          "p95": 212,
-          "max": 232
+          "mean": 112.0324,
+          "min": 64,
+          "p95": 160,
+          "max": 170
         },
         "Pump Curve": {
-          "mean": 398.2273,
-          "min": 387,
-          "p95": 410,
-          "max": 416
+          "mean": 92.9727,
+          "min": 84,
+          "p95": 101,
+          "max": 108
         },
         "Fee Schedule": {
-          "mean": 195.5121,
-          "min": 93,
-          "p95": 489,
-          "max": 778
+          "mean": 135.0387,
+          "min": 69,
+          "p95": 327,
+          "max": 544
         },
         "Vesting": {
           "mean": 48.6044,
@@ -1395,36 +1395,36 @@
         },
         "min_margin_cu": {
           "Wallet": {
-            "accepted": 47,
+            "accepted": 48,
             "rejected": 11
           },
           "Claim": {
-            "accepted": 24,
+            "accepted": 56,
             "rejected": 13
           },
           "Swap (input fee)": {
-            "accepted": 154,
+            "accepted": 150,
             "rejected": 10
           },
           "Swap (output fee)": {
-            "accepted": 164,
+            "accepted": 157,
             "rejected": 9
           },
           "Add Liquidity": {
-            "accepted": 33,
-            "rejected": 4
+            "accepted": 89,
+            "rejected": 15
           },
           "Remove Liquidity": {
-            "accepted": 21,
+            "accepted": 47,
             "rejected": 14
           },
           "Pump Curve": {
-            "accepted": 58,
-            "rejected": 9
+            "accepted": 355,
+            "rejected": 8
           },
           "Fee Schedule": {
-            "accepted": 59,
-            "rejected": 10
+            "accepted": 83,
+            "rejected": 11
           },
           "Vesting": {
             "accepted": 9,

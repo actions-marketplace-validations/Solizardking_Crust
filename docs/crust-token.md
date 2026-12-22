@@ -112,7 +112,7 @@ not automatically mean lower fees, and there is no SPL wallet/DEX compatibility.
 From the repository root, with the existing pinned optional crypto dependency
 installed:
 
-    python3 -m unittest -v test_crust_token
+    python3 -m unittest -v tests.test_crust_token
     python3 -m crust_token
     lean CrustToken.lean
 

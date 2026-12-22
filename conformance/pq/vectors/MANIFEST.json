@@ -1,0 +1,207 @@
+{
+  "schema": "crust.pq-vectors.manifest/v1",
+  "pinned_on": "2026-12-22",
+  "policy": "Official public sources only. Every file is pinned by URL and SHA-256; the vendored subset is a deterministic selection of whole upstream test cases (see each subset.rule), never edited or generated.",
+  "fn_dsa_fips206": {
+    "status": "no-official-vectors",
+    "statement": "FIPS 206 (FN-DSA) is not final and NIST ACVP-Server publishes no FN-DSA vector files (checked: gen-val/json-files at commit 3adf0837732eab0f801b387692b2db2166687208 lists ML-DSA and SLH-DSA but no FN-DSA directory). This suite does not invent FN-DSA vectors; the Falcon track uses the Falcon-512 round-3 KATs instead.",
+    "checked_listing": "https://github.com/usnistgov/ACVP-Server/tree/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files"
+  },
+  "vectors": [
+    {
+      "id": "ML-DSA-keyGen-FIPS204",
+      "scheme": "ML-DSA",
+      "mode": "keyGen",
+      "standard": "FIPS 204",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "format": "acvp-internal-projection-json",
+      "upstream": {
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/ML-DSA-keyGen-FIPS204/internalProjection.json",
+        "repo": "https://github.com/usnistgov/ACVP-Server",
+        "commit": "3adf0837732eab0f801b387692b2db2166687208",
+        "path": "gen-val/json-files/ML-DSA-keyGen-FIPS204/internalProjection.json",
+        "file_name": "internalProjection.json",
+        "bytes": 882437,
+        "sha256": "d4f2771fcb883f8cb77503b6e10416b0e2d4f7c20f5cd4998fa387a3b8ac9c8c",
+        "test_cases": 75,
+        "note": "internalProjection.json is NIST's published join of prompt.json and expectedResults.json for the same vector set (vsId 42)."
+      },
+      "subset": {
+        "file": "subset/ML-DSA-keyGen-FIPS204.subset.json.gz",
+        "sha256": "ff3b6dbf01383e1c0b53050b8e4e7ca8612d23b8fc97a772ac40dca1243994fc",
+        "content_sha256": "41018d856390664e4111e2694147187f198dcacd36846237657c0d35a247ec03",
+        "bytes": 79463,
+        "test_cases": 12,
+        "rule": "every test group; first 4 test cases per group in tcId order"
+      }
+    },
+    {
+      "id": "ML-DSA-sigGen-FIPS204",
+      "scheme": "ML-DSA",
+      "mode": "sigGen",
+      "standard": "FIPS 204",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "format": "acvp-internal-projection-json",
+      "upstream": {
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/ML-DSA-sigGen-FIPS204/internalProjection.json",
+        "repo": "https://github.com/usnistgov/ACVP-Server",
+        "commit": "3adf0837732eab0f801b387692b2db2166687208",
+        "path": "gen-val/json-files/ML-DSA-sigGen-FIPS204/internalProjection.json",
+        "file_name": "internalProjection.json",
+        "bytes": 8959562,
+        "sha256": "ba88872cab864233a00a440bd8702fc6592ab28c46f556d608c82e36a6b0d3b6",
+        "test_cases": 360,
+        "note": "internalProjection.json is NIST's published join of prompt.json and expectedResults.json for the same vector set (vsId 42)."
+      },
+      "subset": {
+        "file": "subset/ML-DSA-sigGen-FIPS204.subset.json.gz",
+        "sha256": "e5c069a3b1100eb9908379518fad83c089846d4ebf2011ba1a33753a533f4bef",
+        "content_sha256": "20e8f087be91ac859af249758ae6576489b7f150ef226b94364af5f588e37742",
+        "bytes": 532081,
+        "test_cases": 48,
+        "rule": "every test group; first 2 test cases per group in tcId order whose message/mu is <= 1024 bytes (shortest others fill in if fewer)"
+      }
+    },
+    {
+      "id": "ML-DSA-sigVer-FIPS204",
+      "scheme": "ML-DSA",
+      "mode": "sigVer",
+      "standard": "FIPS 204",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "format": "acvp-internal-projection-json",
+      "upstream": {
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json",
+        "repo": "https://github.com/usnistgov/ACVP-Server",
+        "commit": "3adf0837732eab0f801b387692b2db2166687208",
+        "path": "gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json",
+        "file_name": "internalProjection.json",
+        "bytes": 4641144,
+        "sha256": "4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a",
+        "test_cases": 180,
+        "note": "internalProjection.json is NIST's published join of prompt.json and expectedResults.json for the same vector set (vsId 42)."
+      },
+      "subset": {
+        "file": "subset/ML-DSA-sigVer-FIPS204.subset.json.gz",
+        "sha256": "1eb57877ddd3b7b4b362cb7eda8d3b43cc54fbbb6a9f796e0603e174bf069d1a",
+        "content_sha256": "1eef9b62bf84c028b8f50708302513bafa595baabb09458b5ca7a29a869aba84",
+        "bytes": 758161,
+        "test_cases": 60,
+        "rule": "every test group; for each distinct (testPassed, reason) the first test case in tcId order, swapped for a later one only if the first has a message over 1024 bytes and the later one is shorter"
+      }
+    },
+    {
+      "id": "SLH-DSA-keyGen-FIPS205",
+      "scheme": "SLH-DSA",
+      "mode": "keyGen",
+      "standard": "FIPS 205",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "format": "acvp-internal-projection-json",
+      "upstream": {
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/SLH-DSA-keyGen-FIPS205/internalProjection.json",
+        "repo": "https://github.com/usnistgov/ACVP-Server",
+        "commit": "3adf0837732eab0f801b387692b2db2166687208",
+        "path": "gen-val/json-files/SLH-DSA-keyGen-FIPS205/internalProjection.json",
+        "file_name": "internalProjection.json",
+        "bytes": 75294,
+        "sha256": "37e3005b8c9592ea602157e46eb7d9cd17d95455b9c5fc0c1a1a4726609c8592",
+        "test_cases": 120,
+        "note": "internalProjection.json is NIST's published join of prompt.json and expectedResults.json for the same vector set (vsId 53)."
+      },
+      "subset": {
+        "file": "subset/SLH-DSA-keyGen-FIPS205.subset.json.gz",
+        "sha256": "3c44e014c30fa87f434981a9cb6213c3b1fbe5360a88ef0268ee6fc7a33da123",
+        "content_sha256": "93e9aa880a40004e5ab9f10316b464c46964088934f5c2b14166488a4bd6ab4a",
+        "bytes": 7088,
+        "test_cases": 48,
+        "rule": "every test group; first 4 test cases per group in tcId order"
+      }
+    },
+    {
+      "id": "SLH-DSA-sigGen-FIPS205",
+      "scheme": "SLH-DSA",
+      "mode": "sigGen",
+      "standard": "FIPS 205",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "format": "acvp-internal-projection-json",
+      "upstream": {
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/SLH-DSA-sigGen-FIPS205/internalProjection.json",
+        "repo": "https://github.com/usnistgov/ACVP-Server",
+        "commit": "3adf0837732eab0f801b387692b2db2166687208",
+        "path": "gen-val/json-files/SLH-DSA-sigGen-FIPS205/internalProjection.json",
+        "file_name": "internalProjection.json",
+        "bytes": 38236348,
+        "sha256": "88ebee9d9aa95a38cd4ecf6c0bb63668782c3af9a931acbcd6364f86e6693347",
+        "test_cases": 624,
+        "note": "internalProjection.json is NIST's published join of prompt.json and expectedResults.json for the same vector set (vsId 53)."
+      },
+      "subset": {
+        "file": "subset/SLH-DSA-sigGen-FIPS205.subset.json.gz",
+        "sha256": "73a6fb811b8b462c3f5d45f8164168f24016dab0adc452c307fff319910d15d2",
+        "content_sha256": "c5ab511b2f13ad3516e3149bc528d870e2c633564ef45a0b939237ba84314d92",
+        "bytes": 1455143,
+        "test_cases": 48,
+        "rule": "every non-preHash test group; first test case per group in tcId order whose message is <= 1024 bytes"
+      }
+    },
+    {
+      "id": "SLH-DSA-sigVer-FIPS205",
+      "scheme": "SLH-DSA",
+      "mode": "sigVer",
+      "standard": "FIPS 205",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "format": "acvp-internal-projection-json",
+      "upstream": {
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/SLH-DSA-sigVer-FIPS205/internalProjection.json",
+        "repo": "https://github.com/usnistgov/ACVP-Server",
+        "commit": "3adf0837732eab0f801b387692b2db2166687208",
+        "path": "gen-val/json-files/SLH-DSA-sigVer-FIPS205/internalProjection.json",
+        "file_name": "internalProjection.json",
+        "bytes": 30797642,
+        "sha256": "fc63f0985992bad1e68d24a74b3eec2b82199b4a94b06ba7195b61c44ec092d0",
+        "test_cases": 504,
+        "note": "internalProjection.json is NIST's published join of prompt.json and expectedResults.json for the same vector set (vsId 53)."
+      },
+      "subset": {
+        "file": "subset/SLH-DSA-sigVer-FIPS205.subset.json.gz",
+        "sha256": "2870fb41bdacd7f98ea4d6e147f89c2215af1e50d6d69a846fbedc391c290abc",
+        "content_sha256": "7995b8c8429ed11ef0d0c586792e0443d5983a5e76cd4ab23046efca595a0bfb",
+        "bytes": 1545049,
+        "test_cases": 48,
+        "rule": "every non-preHash test group; first passing and first failing test case in tcId order (same 1024-byte message preference)"
+      }
+    },
+    {
+      "id": "falcon512-round3-KAT",
+      "scheme": "Falcon",
+      "mode": "KAT",
+      "standard": "Falcon round-3 specification (NIST PQC round 3); NOT FIPS 206",
+      "publisher": "Falcon team round-3 submission package (falcon-sign.info), identical KAT in NIST's round-3 submission archive",
+      "format": "nist-pqc-kat-rsp",
+      "upstream": {
+        "url": "https://falcon-sign.info/falcon-round3.zip",
+        "sha256": "d625407dbda9e5835f610aaeba1147e029988a6610e0107dfd292033138e1d47",
+        "bytes": 4015378,
+        "archive_member": "falcon-round3/KAT/falcon512-KAT.rsp",
+        "file_name": "falcon512-KAT.rsp",
+        "member_sha256": "dd75c946fdedef4ec46a2bee7e10c65c9126f1a839b9ced6921fd45f7354b5cd",
+        "member_bytes": 1250115,
+        "test_cases": 100,
+        "cross_check": {
+          "url": "https://csrc.nist.gov/CSRC/media/Projects/post-quantum-cryptography/documents/round-3/submissions/Falcon-Round3.zip",
+          "sha256": "fd58f0454f6bfb4713734e60b2d2d75d96fbae62d5180fceeef1039df5362f44",
+          "archive_member": "Falcon/falcon-round3/KAT/falcon512-KAT.rsp",
+          "member_sha256": "dd75c946fdedef4ec46a2bee7e10c65c9126f1a839b9ced6921fd45f7354b5cd",
+          "note": "NIST's round-3 archive carries a byte-identical falcon512-KAT.rsp (checked when this manifest was pinned). Its zip hash differs from falcon-sign.info's, so it is recorded here rather than used as a download mirror."
+        }
+      },
+      "subset": {
+        "file": "subset/falcon512-round3-KAT.subset.rsp",
+        "sha256": "f76cde33aaf1d7e3c391ceaec5a0c29b00dde599320f53463ded3c3dfed4c9e6",
+        "content_sha256": "f76cde33aaf1d7e3c391ceaec5a0c29b00dde599320f53463ded3c3dfed4c9e6",
+        "bytes": 65582,
+        "test_cases": 10,
+        "rule": "header plus the first 10 KAT records (count = 0..9), verbatim"
+      }
+    }
+  ]
+}

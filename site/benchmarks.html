@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Crust benchmarks, live</title>
+<meta name="description" content="Live Crust benchmarks from GitHub Actions: fresh transactions every six hours, every comparison, and the results Crust loses.">
+<meta property="og:title" content="Crust benchmarks, live">
+<meta property="og:description" content="Fresh transactions every six hours, every comparison, and the results Crust loses.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://benchmarks.crust.trade/">
+<meta property="og:image" content="https://crust.trade/og.png">
+<meta property="og:image:alt" content="Crust. Code without blind trust.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://benchmarks.crust.trade/">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="bench.css">
+<script src="bench.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+  <a class="brand" href="https://crust.trade/" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
+  <nav aria-label="Primary">
+    <a href="#trends">Trends</a>
+    <a href="#rivals">Head to head</a>
+    <a class="opt" href="#sub-100">Challenge</a>
+    <a href="#trading">Trading</a>
+    <a href="#programs">Programs</a>
+    <a class="opt" href="#checks">Checks</a>
+    <a class="opt" href="#cards">Cards</a>
+    <a href="#report">Full report</a>
+    <a href="https://github.com/Solizardking/Crust">GitHub</a>
+  </nav>
+  <a class="btn small" href="https://studio.crust.trade">Open Studio</a>
+</div></header>
+
+<main id="main">
+<div class="hero live-hero">
+  <div class="pitch">
+    <h1>Crust benchmarks, <span class="grad">live.</span></h1>
+    <p class="lede">GitHub Actions replays fresh transactions every six hours and after each compiler change. This page reads the results straight from the repository.</p>
+    <p class="fine">Everything runs in a local test VM on synthetic accounts. These are not network fees, a leaderboard or a proof.</p>
+  </div>
+  <div class="card run" id="run">
+    <div class="runtop"><span class="label">Latest loop on main</span><span id="run-chip"></span></div>
+    <p class="runbig" id="run-big">Loading</p>
+    <p id="run-text" role="status">Reading the newest run from GitHub.</p>
+    <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
+    <dl class="facts" id="run-facts"></dl>
+  </div>
+</div>
+<noscript><section><p>This page needs JavaScript to read live results. The same numbers are in <a href="https://github.com/Solizardking/Crust/blob/main/BENCHMARK.md">BENCHMARK.md</a>.</p></section></noscript>
+
+<section id="sub-100" aria-labelledby="h-sub-100">
+  <div class="head"><h2 id="h-sub-100">The Sub-100 CU Challenge</h2><p>Can your compiler beat these frozen local compute targets on the same inputs, VM and correctness contract?</p></div>
+  <div class="scroll">
+    <table>
+      <caption>December 22, 2026 benchmark snapshot. Accepted-case mean; total includes rejections.</caption>
+      <thead><tr><th scope="col">Track</th><th scope="col">Mean CU</th><th scope="col">Transactions</th><th scope="col">Wrong results</th></tr></thead>
+      <tbody><tr><th scope="row">Finance (14 operations)</th><td>92.9569</td><td>500,000</td><td>0</td></tr><tr><th scope="row">Draft AMM</th><td>95.8941</td><td>500,000</td><td>0</td></tr></tbody>
+    </table>
+  </div>
+  <p class="fine subfine">Local synthetic workloads only. A valid entry matches all reference outcomes and preserves rejected state; independent review and fresh held-out replay determine the result. No prize or payout is promised.</p>
+  <p><a class="btn small" href="https://github.com/Solizardking/Crust/blob/main/benchmarks/SUB-100-CHALLENGE.md">Read the rules and submit your result</a></p>
+</section>
+
+<section class="alt" id="trends" aria-labelledby="h-trends">
+  <div class="head"><h2 id="h-trends">Every run on main</h2><p>Each point is one run with new random inputs. Point at a chart, or use the arrow keys, to read a run.</p></div>
+  <div class="charts" id="charts"></div>
+  <details class="more"><summary>Show the runs as a table</summary><div class="scroll" id="history"></div></details>
+</section>
+
+<section id="rivals" aria-labelledby="h-rivals">
+  <div class="head"><h2 id="h-rivals">Head to head</h2><p>Mean compute units, unless a title says otherwise. Shorter is better, and bars start at zero. Each block has its own inputs, so don't compare blocks with each other.</p></div>
+  <div class="blocks" id="blocks"></div>
+</section>
+
+<section class="alt" id="trading" aria-labelledby="h-trading">
+  <div class="head"><h2 id="h-trading">Swaps, routes and perps</h2><p>Nine small programs that check a trade: Meteora quotes, a Raydium-to-Meteora round trip, settlement after any swap, and Phoenix margin. They do the arithmetic only. They read no pool, move no token and place no order.</p></div>
+  <img class="art" loading="lazy" src="benchmarks/crust-trading-art.webp" width="2000" height="1125" alt="Artwork: stacked purple and green price bins, with a loop of light passing through them and back">
+  <div class="scroll" id="trading-table"></div>
+  <p class="fine subfine">Meteora and Phoenix rows use code those teams publish, never a program on chain. &ldquo;Proved&rdquo; assumes one shared 128-bit division routine that was tested, not proved. Compute is the mean at everyday sizes. No team has reviewed or endorsed this.</p>
+</section>
+
+<section id="programs" aria-labelledby="h-programs">
+  <div class="head"><h2 id="h-programs">All 24 compiled programs</h2><p>Each run compiles every target three times, then looks for a smaller version. A program that grows past its baseline fails the run.</p></div>
+  <div class="scroll" id="targets"></div>
+</section>
+
+<section class="alt" id="checks" aria-labelledby="h-checks">
+  <div class="head"><h2 id="h-checks">Protocol checks</h2><p>Programs whose compiled bytes were compared with their rules on every path, under Crust's model and stated assumptions.</p></div>
+  <div class="scroll" id="protocols"></div>
+  <h3 class="subhead">Workflows</h3>
+  <p class="fine subfine">The most recent run of each workflow on any branch, so a failure here can come from unmerged work.</p>
+  <div class="scroll" id="workflows"></div>
+</section>
+
+<section id="cards" aria-labelledby="h-cards">
+  <div class="head"><h2 id="h-cards">Benchmark cards</h2><p>Drawn from committed receipts. A test fails if a receipt changes and its card does not. Keep the footer when you share one.</p></div>
+  <div class="shots">
+    <figure><a href="benchmarks/crust-headline.webp"><img loading="lazy" src="benchmarks/crust-headline.webp" width="2000" height="1125" alt="Crust 110.41 mean compute units against 139.86 for Rootbit 3.5"></a><figcaption>Finance suite against Rootbit 3.5</figcaption></figure>
+    <figure><a href="benchmarks/crust-per-operation.webp"><img loading="lazy" src="benchmarks/crust-per-operation.webp" width="2000" height="1675" alt="All 14 finance operations, Crust and Rootbit 3.5"></a><figcaption>Every operation, including the five where Rootbit leads</figcaption></figure>
+    <figure><a href="benchmarks/crust-progress.webp"><img loading="lazy" src="benchmarks/crust-progress.webp" width="2000" height="1375" alt="Finance program before and after one compiler change"></a><figcaption>Before and after one compiler change</figcaption></figure>
+    <figure><a href="benchmarks/crust-amm.webp"><img loading="lazy" src="benchmarks/crust-amm.webp" width="2000" height="1675" alt="One draft AMM in three compilers at eight pool sizes"></a><figcaption>One swap program, three compilers</figcaption></figure>
+    <figure><a href="benchmarks/crust-everyday-math.webp"><img loading="lazy" src="benchmarks/crust-everyday-math.webp" width="2000" height="1375" alt="Seven common calculations, now and before"></a><figcaption>Common calculations, now and before</figcaption></figure>
+    <figure><a href="benchmarks/crust-proofs.webp"><img loading="lazy" src="benchmarks/crust-proofs.webp" width="2000" height="1125" alt="Four programs checked on their compiled bytes"></a><figcaption>Programs checked on their compiled bytes</figcaption></figure>
+    <figure><a href="benchmarks/crust-what-ran.webp"><img loading="lazy" src="benchmarks/crust-what-ran.webp" width="2000" height="1125" alt="Seven test runs and their results"></a><figcaption>Every run, its size and its result</figcaption></figure>
+    <figure><a href="benchmarks/crust-social.webp"><img loading="lazy" src="benchmarks/crust-social.webp" width="2000" height="2000" alt="21% less compute than Rootbit 3.5, on average, across 14 finance operations"></a><figcaption>The finance mean, for sharing</figcaption></figure>
+    <figure><a href="benchmarks/crust-trading.webp"><img loading="lazy" src="benchmarks/crust-trading.webp" width="2000" height="1675" alt="Compute and size of nine trading programs, from 44 to 343 compute units"></a><figcaption>Nine trading checks: compute and size</figcaption></figure>
+    <figure><a href="benchmarks/crust-same-answers.webp"><img loading="lazy" src="benchmarks/crust-same-answers.webp" width="2000" height="1125" alt="45,531 cases beside Phoenix Rise, 44,136 beside Raydium and 20,519 beside Meteora"></a><figcaption>Crust beside code from Phoenix, Raydium and Meteora</figcaption></figure>
+    <figure><a href="benchmarks/crust-trading-art.webp"><img loading="lazy" src="benchmarks/crust-trading-art.webp" width="2000" height="1125" alt="Artwork of price bins with a loop of light passing through them"></a><figcaption>Artwork for the trading checks</figcaption></figure>
+  </div>
+</section>
+
+<section class="alt" id="report" aria-labelledby="h-report">
+  <div class="head"><h2 id="h-report">The full report</h2><p>This is <a href="https://github.com/Solizardking/Crust/blob/main/BENCHMARK.md">BENCHMARK.md</a> as it stands on main.</p></div>
+  <article class="doc" id="doc"><p class="fine">Loading the report.</p></article>
+</section>
+
+</main>
+
+<footer>
+  <div class="fcols">
+    <div><strong>Crust</strong><p>A language for Solana programs whose rules you can check.</p></div>
+    <div><span class="label">Build</span><ul><li><a href="https://studio.crust.trade">Studio</a></li><li><a href="https://crust.trade/#install">Install</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/language.md">Language guide</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">All docs</a></li></ul></div>
+    <div><span class="label">Evidence</span><ul><li><a href="https://crust.trade/#devnet">Devnet programs</a></li><li><a href="https://crust.trade/evidence.html">Evidence and research</a></li><li><a href="https://benchmarks.crust.trade">Live benchmarks</a></li><li><a href="https://crust.trade/compiler.html">Recorded playground</a></li></ul></div>
+    <div><span class="label">Project</span><ul><li><a href="https://github.com/Solizardking/Crust">GitHub</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue</a></li><li><a href="https://crust.trade/brand.html">Brand</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a></li></ul></div>
+  </div>
+  <p class="legal">© 2026 Solana Clawd. All rights reserved. Crust is publicly viewable, proprietary and not open source. Crust and the Crust logo are not licensed for reuse. Crust is independent of the Solana Foundation and Solana Labs.</p>
+</footer>
+<div id="tip" class="tip" hidden></div>
+</body>
+</html>

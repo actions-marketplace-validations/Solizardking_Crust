@@ -13,6 +13,16 @@ from urllib.request import Request, urlopen
 
 GITHUB_API = "https://api.github.com"
 
+# The Crust that generated workflows run: a reviewed commit on main. Raise it on purpose.
+CRUST_COMMIT = "1643befd9ec69c3c57dbfe1932e33398d3166630"
+
+_ACTIONS = {
+    "CHECKOUT": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+    "PYTHON": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0",
+    "UPLOAD": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2",
+    "DOWNLOAD": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0",
+}
+
 
 def _slug(name: str) -> str:
     cleaned = re.sub(r"[^a-zA-Z0-9_-]+", "-", name.strip()).strip("-").lower()
@@ -22,6 +32,8 @@ def _slug(name: str) -> str:
 
 
 def build_e2b_ci_workflow(project_name: str, source_rel: str, target: str, chain: str) -> str:
+    if not all(re.fullmatch(r"[A-Za-z0-9_./:-]+", v) for v in (project_name, source_rel, target)):
+        raise ValueError("the project, source or target has characters that are not allowed in a workflow")
     if target.startswith("sbpf-"):
         compile_step = (
             f"python3 -m crustcli compile {source_rel} --target {target} --out build/{project_name}.so"
@@ -47,16 +59,18 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   crust-e2b-verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: {_ACTIONS["CHECKOUT"]}
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: {_ACTIONS["PYTHON"]}
         with:
           python-version: "3.12"
 
@@ -101,17 +115,24 @@ jobs:
 """
 
 
-def build_solana_deploy_workflow(project_name: str, source_rel: str, target: str, default_cluster: str = "edgenet") -> str:
-    so_target = target if target.startswith("sbpf-") else "sbpf-token"
-    return f"""name: Crust Solana Deploy ({project_name})
+_DEPLOY_WORKFLOW = """name: Crust Solana Deploy (@NAME@)
 
+# Two jobs. `build` compiles and has no secrets. `deploy` holds the keypair, runs none of
+# this repository's code, and only sends the exact bytes that `build` produced.
+#
+# Crust is pinned to one commit. To upgrade, change it in both jobs.
+#
+# Mainnet is closed by default. It also needs all of these:
+#   1. a `solana-mainnet-beta` environment (Settings > Environments) with required reviewers
+#   2. in that environment, the variable MAINNET_DEPLOY_ENABLED set to true
+#   3. a run from the default branch, with DEPLOY-MAINNET typed in
 on:
   workflow_dispatch:
     inputs:
       cluster:
         description: Target Solana cluster
         required: true
-        default: {default_cluster}
+        default: @CLUSTER@
         type: choice
         options:
           - edgenet
@@ -123,81 +144,158 @@ on:
         default: ""
         type: string
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: solana-deploy-${{ inputs.cluster }}
+  cancel-in-progress: false  # stopping halfway can strand SOL in a buffer account
 
 jobs:
-  compile-and-deploy:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.compile.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Guard mainnet deployment
-        if: ${{{{ github.event.inputs.cluster == 'mainnet-beta' && github.event.inputs.confirm_mainnet != 'DEPLOY-MAINNET' }}}}
-        run: |
-          echo "Mainnet deployment requires confirm_mainnet=DEPLOY-MAINNET"
-          exit 1
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - uses: @CHECKOUT@
+        with:
+          path: project
+          persist-credentials: false
+      - uses: @CHECKOUT@
+        with:
+          repository: Solizardking/Crust
+          ref: @COMMIT@
+          path: crust
+          persist-credentials: false
+      - uses: @PYTHON@
         with:
           python-version: "3.12"
-
-      - name: Clone Crust compiler toolchain
-        run: git clone --depth 1 https://github.com/Solizardking/Crust.git /tmp/crust-toolchain
-
-      - name: Compile native sBPF ELF with Crust
+      - name: Compile and inspect
+        id: compile
+        shell: bash
+        working-directory: crust
         run: |
-          mkdir -p dist
-          PYTHONPATH=/tmp/crust-toolchain python3 -m crustcli compile {source_rel} --target {so_target} --out dist/{project_name}.so
-          sha256sum dist/{project_name}.so | tee dist/{project_name}.so.sha256
+          mkdir -p ../dist
+          python3 -m crustcli compile ../project/@SOURCE@ --target @TARGET@ --out ../dist/program.so
+          python3 -m crustcli solana inspect ../dist/program.so | tee ../dist/elf-inspect.json
+          (cd ../dist && sha256sum program.so | tee program.so.sha256)
+          echo "sha256=$(cut -d' ' -f1 ../dist/program.so.sha256)" >> "$GITHUB_OUTPUT"
+      - uses: @UPLOAD@
+        with:
+          name: program-${{ github.run_id }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
 
-      - name: Verify EdgeNet genesis hash (when targeting edgenet)
-        if: ${{{{ github.event.inputs.cluster == 'edgenet' }}}}
-        run: |
-          GENESIS=$(curl -sS https://edgenet.solana.com/info.json | jq -r .genesis_hash)
-          echo "EdgeNet genesis: $GENESIS"
-          test "$GENESIS" = "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk"
-
-      - name: Install Solana CLI (Agave)
-        run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
-          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
-
-      - name: Deploy sBPF program
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: solana-${{ inputs.cluster }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash  # adds pipefail, so a failed command piped to tee fails the job
+    env:
+      CLUSTER: ${{ inputs.cluster }}
+    steps:
+      - name: Refuse mainnet unless every gate is open
+        if: ${{ inputs.cluster == 'mainnet-beta' }}
         env:
-          CLUSTER: ${{{{ github.event.inputs.cluster }}}}
-          SOLANA_DEPLOYER_KEYPAIR: ${{{{ secrets.SOLANA_DEPLOYER_KEYPAIR }}}}
-          SOLANA_TRACKER_RPC_URL: ${{{{ secrets.SOLANA_TRACKER_RPC_URL }}}}
-          SOLANA_TRACKER_ACCESS_KEY: ${{{{ secrets.SOLANA_TRACKER_ACCESS_KEY }}}}
+          CONFIRM: ${{ inputs.confirm_mainnet }}
+          ENABLED: ${{ vars.MAINNET_DEPLOY_ENABLED }}
+          REF: ${{ github.ref }}
+          DEFAULT_REF: refs/heads/${{ github.event.repository.default_branch }}
+        run: |
+          [ "$CONFIRM" = DEPLOY-MAINNET ] || { echo "Blocked: type DEPLOY-MAINNET to confirm."; exit 1; }
+          [ "$REF" = "$DEFAULT_REF" ] || { echo "Blocked: mainnet deploys run from the default branch only."; exit 1; }
+          [ "$ENABLED" = true ] || { echo "Blocked: MAINNET_DEPLOY_ENABLED is not true in the solana-mainnet-beta environment."; exit 1; }
+      - uses: @CHECKOUT@
+        with:
+          repository: Solizardking/Crust
+          ref: @COMMIT@
+          persist-credentials: false
+      - uses: @PYTHON@
+        with:
+          python-version: "3.12"
+      - uses: @DOWNLOAD@
+        with:
+          name: program-${{ github.run_id }}
+          path: dist
+      - name: Check these are the bytes that were built
+        env:
+          BUILT: ${{ needs.build.outputs.sha256 }}
+        run: |
+          [ "${#BUILT}" = 64 ]
+          echo "$BUILT  dist/program.so" | sha256sum -c -
+      - name: Install the pinned Agave CLI
+        run: |
+          python3 scripts/fetch_solana.py "$RUNNER_TEMP/solana"
+          echo "$RUNNER_TEMP/solana" >> "$GITHUB_PATH"
+      - name: Deploy
+        env:
+          CONFIRM_MAINNET: ${{ inputs.confirm_mainnet }}
+          SOLANA_DEPLOYER_KEYPAIR: ${{ secrets.SOLANA_DEPLOYER_KEYPAIR }}
+          # Each cluster sees only the RPC secrets it uses.
+          CRUST_RPC_URL: ${{ inputs.cluster == 'devnet' && secrets.CRUST_RPC_URL || '' }}
+          SOLANA_TRACKER_RPC_URL: ${{ inputs.cluster == 'mainnet-beta' && secrets.SOLANA_TRACKER_RPC_URL || '' }}
+          SOLANA_TRACKER_WSS_URL: ${{ inputs.cluster == 'mainnet-beta' && secrets.SOLANA_TRACKER_WSS_URL || '' }}
+          SOLANA_TRACKER_ACCESS_KEY: ${{ inputs.cluster == 'mainnet-beta' && secrets.SOLANA_TRACKER_ACCESS_KEY || '' }}
         run: |
           set -eu
-          if [ "$CLUSTER" = "edgenet" ]; then
-            RPC_URL="https://edgenet.solana.com"
-          elif [ "$CLUSTER" = "devnet" ]; then
-            RPC_URL="https://api.devnet.solana.com"
-          else
-            RPC_URL="${{SOLANA_TRACKER_RPC_URL:-https://api.mainnet-beta.solana.com}}"
-            if [ -n "${{SOLANA_TRACKER_ACCESS_KEY:-}}" ]; then
-              RPC_URL="${{RPC_URL}}?api-key=${{SOLANA_TRACKER_ACCESS_KEY}}"
-            fi
-          fi
-          if [ -z "${{SOLANA_DEPLOYER_KEYPAIR:-}}" ]; then
-            echo "SOLANA_DEPLOYER_KEYPAIR secret not configured; compiled artifact uploaded only."
-            exit 0
+          if [ -z "${SOLANA_DEPLOYER_KEYPAIR:-}" ]; then
+            echo "::error::SOLANA_DEPLOYER_KEYPAIR is not set, so nothing was deployed. The compiled program is in the build artifact."
+            exit 1
           fi
           umask 077
-          printf '%s' "$SOLANA_DEPLOYER_KEYPAIR" > /tmp/deployer.json
-          solana program deploy dist/{project_name}.so --url "$RPC_URL" --keypair /tmp/deployer.json --output json > dist/deploy-receipt.json
-          rm -f /tmp/deployer.json
-          cat dist/deploy-receipt.json
-
-      - name: Upload compiled program & receipt
-        uses: actions/upload-artifact@v4
+          keyfile=$(mktemp)
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$SOLANA_DEPLOYER_KEYPAIR" > "$keyfile"
+          unset SOLANA_DEPLOYER_KEYPAIR
+          EXTRA=()
+          if [ "$CLUSTER" = "mainnet-beta" ] && [ "$CONFIRM_MAINNET" = "DEPLOY-MAINNET" ]; then
+            EXTRA+=(--confirm-mainnet)
+          fi
+          if [ "$CLUSTER" = "devnet" ] && [ -n "${CRUST_RPC_URL:-}" ]; then
+            EXTRA+=(--rpc-url "$CRUST_RPC_URL")
+          fi
+          # Stops if the RPC is not really the chosen cluster.
+          python3 -m crustcli solana deploy dist/program.so \\
+            --cluster "$CLUSTER" \\
+            --keypair "$keyfile" \\
+            "${EXTRA[@]}" | tee dist/deploy-receipt.json
+          test "$(jq -r .status dist/deploy-receipt.json)" = deployed
+      - name: Upload the deployment receipt
+        if: ${{ always() }}
+        uses: @UPLOAD@
         with:
-          name: crust-solana-${{{{ github.event.inputs.cluster }}}}
+          name: crust-solana-${{ inputs.cluster }}-${{ github.run_id }}
           path: dist/*
+          if-no-files-found: ignore
+          retention-days: 14
 """
+
+
+def _fill(template: str, **values: str) -> str:
+    """Replace each @KEY@. Values end up in a script, so only plain characters are allowed."""
+    for key, value in values.items():
+        if not re.fullmatch(r"[A-Za-z0-9_./:-]+", value) or ".." in value:
+            raise ValueError(f"{key.lower()} has characters that are not allowed in a workflow")
+        template = template.replace(f"@{key}@", value)
+    for key, value in _ACTIONS.items():
+        template = template.replace(f"@{key}@", value)
+    return template
+
+
+def build_solana_deploy_workflow(project_name: str, source_rel: str, target: str, default_cluster: str = "edgenet") -> str:
+    if default_cluster not in ("edgenet", "devnet", "mainnet-beta"):
+        raise ValueError(f"unknown cluster {default_cluster!r}")
+    so_target = target if target.startswith("sbpf-") else "sbpf-token"
+    return _fill(_DEPLOY_WORKFLOW, NAME=project_name, SOURCE=source_rel, TARGET=so_target, CLUSTER=default_cluster,
+                 COMMIT=CRUST_COMMIT)
 
 
 def scaffold_repo_files(
@@ -241,7 +339,13 @@ crust solana deploy build/{slug}.so --cluster {cluster}
 
 - `E2B_API_KEY` — runs isolated Crust compilation & verification in E2B sandboxes
 - `SOLANA_DEPLOYER_KEYPAIR` — 64-byte JSON keypair array for Solana program deploys
+- `CRUST_RPC_URL` — optional devnet RPC
 - `SOLANA_TRACKER_RPC_URL` / `SOLANA_TRACKER_WSS_URL` / `SOLANA_TRACKER_ACCESS_KEY` — Mainnet RPC
+
+Store the keypair in an environment (`solana-edgenet`, `solana-devnet` or `solana-mainnet-beta`,
+under Settings > Environments), so only the deploy job can read it. Mainnet is closed until you
+add required reviewers to `solana-mainnet-beta` and set its variable `MAINNET_DEPLOY_ENABLED`
+to `true`.
 """
     return {
         source_rel: source,

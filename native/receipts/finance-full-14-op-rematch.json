@@ -1,0 +1,616 @@
+{
+  "schema": "crust/native-finance-rematch/v1",
+  "scope": "local LiteSVM sampling on this corpus; not a claim about every input",
+  "seed": 10443294274603112228,
+  "corpus_sha256": "69e890f630112e8590df69e14b05b6e64feaa6d627d9d322d6f1aa667716d2b1",
+  "crust": {
+    "elf_bytes": 9952,
+    "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7"
+  },
+  "rootbit": {
+    "elf_bytes": 8392,
+    "elf_sha256": "d1e20ccedc37100b888cd8b567b6b022b22f544f9a7afd63a4cc52106335b88f"
+  },
+  "accepted": {
+    "mean_cu": {
+      "crust": 110.4091,
+      "rootbit": 139.8631
+    },
+    "paired": {
+      "lower": 70267,
+      "tied": 30401,
+      "higher": 39332
+    },
+    "per_operation": {
+      "Wallet": {
+        "opcode": 1,
+        "count": 10000,
+        "crust": {
+          "mean": 56.1339,
+          "min": 54,
+          "p95": 58,
+          "max": 58
+        },
+        "rootbit": {
+          "mean": 56.4266,
+          "min": 54,
+          "p95": 59,
+          "max": 59
+        },
+        "lower": 2927,
+        "tied": 7073,
+        "higher": 0
+      },
+      "Claim": {
+        "opcode": 2,
+        "count": 10000,
+        "crust": {
+          "mean": 118.0417,
+          "min": 84,
+          "p95": 158,
+          "max": 170
+        },
+        "rootbit": {
+          "mean": 119.1936,
+          "min": 70,
+          "p95": 169,
+          "max": 185
+        },
+        "lower": 5000,
+        "tied": 0,
+        "higher": 5000
+      },
+      "Swap (input fee)": {
+        "opcode": 3,
+        "count": 10000,
+        "crust": {
+          "mean": 176.6595,
+          "min": 173,
+          "p95": 181,
+          "max": 187
+        },
+        "rootbit": {
+          "mean": 200.523,
+          "min": 186,
+          "p95": 211,
+          "max": 217
+        },
+        "lower": 10000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Swap (output fee)": {
+        "opcode": 4,
+        "count": 10000,
+        "crust": {
+          "mean": 172.694,
+          "min": 169,
+          "p95": 177,
+          "max": 186
+        },
+        "rootbit": {
+          "mean": 202.4177,
+          "min": 180,
+          "p95": 213,
+          "max": 219
+        },
+        "lower": 10000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Add Liquidity": {
+        "opcode": 5,
+        "count": 10000,
+        "crust": {
+          "mean": 273.9527,
+          "min": 142,
+          "p95": 341,
+          "max": 431
+        },
+        "rootbit": {
+          "mean": 361.0617,
+          "min": 251,
+          "p95": 384,
+          "max": 408
+        },
+        "lower": 9799,
+        "tied": 14,
+        "higher": 187
+      },
+      "Remove Liquidity": {
+        "opcode": 6,
+        "count": 10000,
+        "crust": {
+          "mean": 156.7933,
+          "min": 90,
+          "p95": 168,
+          "max": 178
+        },
+        "rootbit": {
+          "mean": 190.2515,
+          "min": 170,
+          "p95": 204,
+          "max": 216
+        },
+        "lower": 10000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Pump Curve": {
+        "opcode": 7,
+        "count": 10000,
+        "crust": {
+          "mean": 94.3517,
+          "min": 84,
+          "p95": 108,
+          "max": 108
+        },
+        "rootbit": {
+          "mean": 308.9879,
+          "min": 303,
+          "p95": 314,
+          "max": 315
+        },
+        "lower": 10000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Fee Schedule": {
+        "opcode": 8,
+        "count": 10000,
+        "crust": {
+          "mean": 125.1431,
+          "min": 69,
+          "p95": 311,
+          "max": 524
+        },
+        "rootbit": {
+          "mean": 152.1472,
+          "min": 84,
+          "p95": 355,
+          "max": 569
+        },
+        "lower": 10000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Vesting": {
+        "opcode": 9,
+        "count": 10000,
+        "crust": {
+          "mean": 52.4384,
+          "min": 41,
+          "p95": 57,
+          "max": 57
+        },
+        "rootbit": {
+          "mean": 51.2482,
+          "min": 41,
+          "p95": 56,
+          "max": 56
+        },
+        "lower": 0,
+        "tied": 2851,
+        "higher": 7149
+      },
+      "Vault Coverage": {
+        "opcode": 10,
+        "count": 10000,
+        "crust": {
+          "mean": 50.0,
+          "min": 50,
+          "p95": 50,
+          "max": 50
+        },
+        "rootbit": {
+          "mean": 50.0,
+          "min": 50,
+          "p95": 50,
+          "max": 50
+        },
+        "lower": 0,
+        "tied": 10000,
+        "higher": 0
+      },
+      "Rent Transition": {
+        "opcode": 11,
+        "count": 10000,
+        "crust": {
+          "mean": 60.6494,
+          "min": 59,
+          "p95": 65,
+          "max": 66
+        },
+        "rootbit": {
+          "mean": 59.746,
+          "min": 58,
+          "p95": 60,
+          "max": 62
+        },
+        "lower": 0,
+        "tied": 7928,
+        "higher": 2072
+      },
+      "Compute Budget": {
+        "opcode": 12,
+        "count": 10000,
+        "crust": {
+          "mean": 66.4595,
+          "min": 62,
+          "p95": 70,
+          "max": 71
+        },
+        "rootbit": {
+          "mean": 66.2196,
+          "min": 60,
+          "p95": 72,
+          "max": 73
+        },
+        "lower": 2541,
+        "tied": 2535,
+        "higher": 4924
+      },
+      "Priority Cost": {
+        "opcode": 13,
+        "count": 10000,
+        "crust": {
+          "mean": 88.0,
+          "min": 87,
+          "p95": 89,
+          "max": 89
+        },
+        "rootbit": {
+          "mean": 87.0,
+          "min": 86,
+          "p95": 88,
+          "max": 88
+        },
+        "lower": 0,
+        "tied": 0,
+        "higher": 10000
+      },
+      "Block Fit": {
+        "opcode": 14,
+        "count": 10000,
+        "crust": {
+          "mean": 54.4096,
+          "min": 53,
+          "p95": 56,
+          "max": 56
+        },
+        "rootbit": {
+          "mean": 52.8605,
+          "min": 51,
+          "p95": 55,
+          "max": 55
+        },
+        "lower": 0,
+        "tied": 0,
+        "higher": 10000
+      }
+    }
+  },
+  "rejected": {
+    "mean_cu": {
+      "crust": 45.7853,
+      "rootbit": 54.8914
+    },
+    "paired": {
+      "lower": 24198,
+      "tied": 820,
+      "higher": 2982
+    },
+    "per_operation": {
+      "Wallet": {
+        "opcode": 1,
+        "count": 2000,
+        "crust": {
+          "mean": 31.55,
+          "min": 30,
+          "p95": 33,
+          "max": 33
+        },
+        "rootbit": {
+          "mean": 40.0305,
+          "min": 39,
+          "p95": 41,
+          "max": 41
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Claim": {
+        "opcode": 2,
+        "count": 2000,
+        "crust": {
+          "mean": 30.325,
+          "min": 28,
+          "p95": 32,
+          "max": 32
+        },
+        "rootbit": {
+          "mean": 41.1625,
+          "min": 40,
+          "p95": 42,
+          "max": 42
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Swap (input fee)": {
+        "opcode": 3,
+        "count": 2000,
+        "crust": {
+          "mean": 64.267,
+          "min": 32,
+          "p95": 124,
+          "max": 129
+        },
+        "rootbit": {
+          "mean": 84.749,
+          "min": 37,
+          "p95": 196,
+          "max": 201
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Swap (output fee)": {
+        "opcode": 4,
+        "count": 2000,
+        "crust": {
+          "mean": 64.066,
+          "min": 33,
+          "p95": 113,
+          "max": 143
+        },
+        "rootbit": {
+          "mean": 77.8205,
+          "min": 37,
+          "p95": 150,
+          "max": 158
+        },
+        "lower": 1920,
+        "tied": 0,
+        "higher": 80
+      },
+      "Add Liquidity": {
+        "opcode": 5,
+        "count": 2000,
+        "crust": {
+          "mean": 65.3675,
+          "min": 27,
+          "p95": 128,
+          "max": 200
+        },
+        "rootbit": {
+          "mean": 114.042,
+          "min": 39,
+          "p95": 162,
+          "max": 210
+        },
+        "lower": 1974,
+        "tied": 0,
+        "higher": 26
+      },
+      "Remove Liquidity": {
+        "opcode": 6,
+        "count": 2000,
+        "crust": {
+          "mean": 75.9335,
+          "min": 31,
+          "p95": 152,
+          "max": 161
+        },
+        "rootbit": {
+          "mean": 82.7,
+          "min": 40,
+          "p95": 152,
+          "max": 199
+        },
+        "lower": 1289,
+        "tied": 0,
+        "higher": 711
+      },
+      "Pump Curve": {
+        "opcode": 7,
+        "count": 2000,
+        "crust": {
+          "mean": 37.304,
+          "min": 36,
+          "p95": 39,
+          "max": 39
+        },
+        "rootbit": {
+          "mean": 39.3675,
+          "min": 38,
+          "p95": 41,
+          "max": 41
+        },
+        "lower": 1015,
+        "tied": 820,
+        "higher": 165
+      },
+      "Fee Schedule": {
+        "opcode": 8,
+        "count": 2000,
+        "crust": {
+          "mean": 37.0305,
+          "min": 35,
+          "p95": 52,
+          "max": 52
+        },
+        "rootbit": {
+          "mean": 40.7155,
+          "min": 39,
+          "p95": 55,
+          "max": 55
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Vesting": {
+        "opcode": 9,
+        "count": 2000,
+        "crust": {
+          "mean": 48.89,
+          "min": 45,
+          "p95": 49,
+          "max": 49
+        },
+        "rootbit": {
+          "mean": 51.322,
+          "min": 47,
+          "p95": 52,
+          "max": 55
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Vault Coverage": {
+        "opcode": 10,
+        "count": 2000,
+        "crust": {
+          "mean": 32.2085,
+          "min": 27,
+          "p95": 43,
+          "max": 43
+        },
+        "rootbit": {
+          "mean": 35.826,
+          "min": 32,
+          "p95": 45,
+          "max": 45
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Rent Transition": {
+        "opcode": 11,
+        "count": 2000,
+        "crust": {
+          "mean": 40.4315,
+          "min": 37,
+          "p95": 43,
+          "max": 43
+        },
+        "rootbit": {
+          "mean": 41.822,
+          "min": 39,
+          "p95": 44,
+          "max": 44
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Compute Budget": {
+        "opcode": 12,
+        "count": 2000,
+        "crust": {
+          "mean": 40.0655,
+          "min": 40,
+          "p95": 40,
+          "max": 45
+        },
+        "rootbit": {
+          "mean": 38.0655,
+          "min": 38,
+          "p95": 38,
+          "max": 43
+        },
+        "lower": 0,
+        "tied": 0,
+        "higher": 2000
+      },
+      "Priority Cost": {
+        "opcode": 13,
+        "count": 2000,
+        "crust": {
+          "mean": 38.0195,
+          "min": 37,
+          "p95": 39,
+          "max": 42
+        },
+        "rootbit": {
+          "mean": 41.0195,
+          "min": 40,
+          "p95": 42,
+          "max": 45
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      },
+      "Block Fit": {
+        "opcode": 14,
+        "count": 2000,
+        "crust": {
+          "mean": 35.536,
+          "min": 34,
+          "p95": 40,
+          "max": 42
+        },
+        "rootbit": {
+          "mean": 39.8375,
+          "min": 39,
+          "p95": 43,
+          "max": 44
+        },
+        "lower": 2000,
+        "tied": 0,
+        "higher": 0
+      }
+    }
+  },
+  "protocol": {
+    "tool": "Rootbit compare/agreement35.py at ec5fd4d5fce63b28d5b73841d6b2885266edd277, both sides run by the Crust side; no Rootbit endorsement",
+    "commitment": "7d1692b0558cb5beb11b2740173d7633c2848c0e3453e2228d796178fb0dfb74",
+    "frozen": {
+      "cases_per_operation": 10000,
+      "operations": 14,
+      "python": "3.12.3",
+      "schema": "rootbit-paired-v1",
+      "scope": "accepted only",
+      "sha256": {
+        "crust": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
+        "generate": "c2fa6af27d947bc524e0a18ccce7afd583048028a0a0a4462b40ca1e7c32c78d",
+        "generator": "b0dd9440444d308b0e7ae0c21b2b0257f45d717677e1c964e6951e5444bbf354",
+        "harness": "6cced0121e00c08811b9a428ed719daccbda5869b7c5c892c3f134bd88eea35b",
+        "oracle": "524bca2514b6cd04b568a89129eb250cd6cb11e49e300b89b37034830302b261",
+        "protocol": "fb43f42e748a46b6c12667862c537a63dd6839adf9dcb4c6b00a406be31bce9b",
+        "reader": "fe5fbaaa22b687256bfda48de1624fe0a0f4ade59d795fa6b5894f2ebc068db9",
+        "rootbit": "d1e20ccedc37100b888cd8b567b6b022b22f544f9a7afd63a4cc52106335b88f",
+        "runner": "1ad06c90e503c0f11f0be8641c6c9de329b4ca25d503ee881a997f962c62d40e"
+      }
+    },
+    "order": "the seed was drawn from the operating system after the commitment was written",
+    "harness": "Rootbit's unmodified decisions runner (LiteSVM 0.18.1); the lanes below repeat the replay in Solders 0.29.0 with the same CU",
+    "runs": [
+      {
+        "seed": "350035",
+        "inputs": "12f6deb263de36b2832c680dd93c91c6ef630eb840701dd64e9e162fc0191c0a",
+        "crust_mean_cu": 110.477,
+        "rootbit_mean_cu": 139.9632
+      },
+      {
+        "seed": "350037",
+        "inputs": "6b58f6d56d80b27c86061b4b7d91bd64982e1c7422c554ddaee18a56d93bef49",
+        "crust_mean_cu": 110.4506,
+        "rootbit_mean_cu": 139.893
+      },
+      {
+        "seed": "10443294274603112228",
+        "inputs": "69e890f630112e8590df69e14b05b6e64feaa6d627d9d322d6f1aa667716d2b1",
+        "crust_mean_cu": 110.4091,
+        "rootbit_mean_cu": 139.8631
+      }
+    ]
+  }
+}

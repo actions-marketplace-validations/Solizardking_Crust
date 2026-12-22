@@ -1,0 +1,269 @@
+"""Read-only toolchain tools for the public MCP endpoint (stdlib only).
+
+Checks and compiles bounded Crust source in process, and compares the six
+recorded devnet programs with a fresh build. Nothing here runs uploaded
+Python, Lean or native code, signs, deploys, or contacts a caller-supplied
+URL. A byte match says which program is deployed. It is not a proof.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+from pathlib import Path
+import threading
+import time
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+MAX_SOURCE = 16384
+DEVNET_RPC = "https://api.devnet.solana.com"
+RPC_TIMEOUT = 8
+RPC_MAX_BYTES = 2_000_000
+DEVNET_CACHE_SECONDS = 120
+PROGRAMDATA_HEADER = 45
+SITE = "https://crust.trade"
+
+# Deployed 22 December 2026 (Solizardking/crust-computer PR #10).
+DEVNET_PROGRAMS = {
+    "hello": ("ShaRNFaTX3NRYLiXz9fpZKkLVdhfMXMJDt6WHHRtRMN", "sbpf-hello", "native/examples/hello.crust"),
+    "counter": ("Bvff3sufqGM5Nhvt3dYdxvsLj3LKbdEygKsL4NiMTgXc", "sbpf-counter", "native/examples/counter.crust"),
+    "checked-debit": ("3UkzYWS3v5dRGHDwUb4pugiJPt5usQG5DuNYCjb6k1Bb", "sbpf-canary", "native/examples/checked_debit.crust"),
+    "finance": ("ANsmo1hf24Gd9KQgPqeX8GjbNGLN6kEfG5oMMo5oSGKv", "sbpf-finance", "native/examples/finance.crust"),
+    "token": ("A98RnqUSqN4hXSqMMjHiBwyXgHDiHxFsv2MAAoVb9yNT", "sbpf-token", "stdlib/token.crust"),
+    "draft-amm": ("FrL1k9hsaEc87tzEN6n381mthJtC8p6FCXyH2X1qb6NU", "sbpf-draft-amm", "native/examples/draft_amm.crust"),
+}
+MATCH_NOTE = ("A match identifies the deployed bytes. It is not a proof or an audit, and the "
+              "upgrade authority can still replace the program.")
+
+
+def _source(value) -> str:
+    if type(value) is not str or not 1 <= len(value) <= MAX_SOURCE:
+        raise ValueError(f"source must contain 1-{MAX_SOURCE} characters.")
+    return value
+
+
+def _emitters() -> tuple:
+    from studio.playground import SBPF_EMITTERS
+    return SBPF_EMITTERS
+
+
+def list_targets() -> dict:
+    from crustcli.sbpf_targets import SBPF_TARGETS
+    hosted = set(_emitters())
+    return {
+        "count": len(SBPF_TARGETS),
+        "targets": [{k: t[k] for k in ("name", "kind", "source_shape", "example_source")}
+                    | {"hosted": t["name"] in hosted} for t in SBPF_TARGETS],
+        "note": "Each target accepts one program shape. Crust is not a general Solana compiler.",
+    }
+
+
+def example(target: str) -> dict:
+    from crustcli.sbpf_targets import SBPF_TARGETS
+    for item in SBPF_TARGETS:
+        if item["name"] == target:
+            text = (ROOT / item["example_source"]).read_text(encoding="utf-8")
+            return {"target": target, "path": item["example_source"], "source": text}
+    raise ValueError("Unknown target. Call crust_targets for the list.")
+
+
+def check(source) -> dict:
+    from compiler.errors import CompileError
+    from compiler.parser import parse_source
+    from compiler.spec import check_spec, is_spec_source, parse_spec_source
+    from compiler.typecheck import check_module
+    source = _source(source)
+    digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
+    kind = "module"
+    try:
+        if is_spec_source(source):
+            kind = "chain-spec"
+            check_spec(parse_spec_source(source))
+        else:
+            check_module(parse_source(source))
+    except CompileError as exc:
+        return {"ok": False, "kind": kind, "error": exc.format("source.crust"),
+                "line": exc.line, "col": exc.col, "source_sha256": digest}
+    return {"ok": True, "kind": kind, "source_sha256": digest,
+            "note": "The source parsed and type-checked. No proof was run."}
+
+
+def compile_source(source, target) -> dict:
+    from compiler.errors import CompileError
+    from studio.playground import compile_any
+    source = _source(source)
+    if target not in _emitters():
+        raise ValueError("target must be one of " + ", ".join(_emitters()) + ".")
+    try:
+        built = compile_any(source, target)
+    except CompileError as exc:
+        return {"ok": False, "target": target, "error": exc.format("source.crust"),
+                "line": exc.line, "col": exc.col}
+    return {"ok": True, "target": target, "filename": built["filename"],
+            "size_bytes": built["size_bytes"], "sha256": built["sha256"],
+            "elf_base64": built["binary_b64"],
+            "note": "Built, not proved, replayed or deployed."}
+
+
+def benchmarks() -> dict:
+    receipts = ROOT / "native/receipts"
+    amm = json.loads((receipts / "draft-amm-same-vm.json").read_text(encoding="utf-8"))
+    fin = json.loads((receipts / "finance-full-14-op-rematch.json").read_text(encoding="utf-8"))
+    p = amm["programs"]
+    mean = fin["accepted"]["mean_cu"]
+    return {
+        "unit": "mean compute units in a local test VM; lower is better",
+        "rows": [
+            {"workload": "Token transfer", "cases": 147, "crust": {"cu": 95, "bytes": 880},
+             "pinocchio_0.10.2": {"cu": 127, "bytes": 1688}},
+            {"workload": "14 finance operations", "cases": 140000,
+             "crust": {"cu": round(mean["crust"], 2), "bytes": fin["crust"]["elf_bytes"]},
+             "rootbit_3.5": {"cu": round(mean["rootbit"], 2), "bytes": fin["rootbit"]["elf_bytes"]},
+             "crust_paired": fin["accepted"]["paired"]},
+            {"workload": "Draft AMM", "cases": amm["swaps"],
+             "crust": {"cu": p["crust"]["mean_cu"], "bytes": p["crust"]["elf_bytes"]},
+             "rootbit": {"cu": p["rootbit"]["mean_cu"], "bytes": p["rootbit"]["elf_bytes"]},
+             "rattle_0.4.0": {"cu": p["rattle"]["mean_cu"], "bytes": p["rattle"]["elf_bytes"]}},
+        ],
+        "limits": ["Rows use different programs and inputs, so do not compare rows.",
+                   "Rootbit has the smaller binary on both finance and the AMM.",
+                   "Local measurement only: not network fees, a leaderboard result or a proof."],
+        "live": "https://benchmarks.crust.trade",
+        "receipts": "https://github.com/Solizardking/Crust/tree/main/native/receipts",
+    }
+
+
+# -------------------------------------------------------------- devnet compare
+
+_CACHE: dict = {}
+_CACHE_LOCK = threading.Lock()
+
+
+def _rpc(method: str, params: list):
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    req = urllib.request.Request(DEVNET_RPC, data=body, headers={
+        "Content-Type": "application/json", "User-Agent": "crust-devnet-compare"})
+    with urllib.request.urlopen(req, timeout=RPC_TIMEOUT) as resp:
+        raw = resp.read(RPC_MAX_BYTES + 1)
+    if len(raw) > RPC_MAX_BYTES:
+        raise ValueError("response too large")
+    return json.loads(raw)["result"]
+
+
+def _build(name: str) -> tuple[bytes, dict]:
+    from studio.playground import _emit_sbpf
+    address, target, path = DEVNET_PROGRAMS[name]
+    source = (ROOT / path).read_text(encoding="utf-8")
+    elf = _emit_sbpf(source, target)
+    return elf, {"program": name, "address": address, "target": target, "source_path": path,
+                 "source": source, "build_bytes": len(elf),
+                 "build_sha256": hashlib.sha256(elf).hexdigest(),
+                 "explorer": f"https://explorer.solana.com/address/{address}?cluster=devnet"}
+
+
+def devnet_compare(name, rpc=None) -> dict:
+    """Build one recorded program now and compare it with the bytes on devnet."""
+    if name not in DEVNET_PROGRAMS:
+        raise ValueError("program must be one of " + ", ".join(DEVNET_PROGRAMS) + ".")
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        hit = _CACHE.get(name)
+        if rpc is None and hit and now - hit[0] < DEVNET_CACHE_SECONDS:
+            return dict(hit[1], cached=True)
+    elf, out = _build(name)
+    call = rpc or _rpc
+    try:
+        parsed = call("getAccountInfo", [out["address"], {"encoding": "jsonParsed"}])
+        data_address = parsed["value"]["data"]["parsed"]["info"]["programData"]
+        account = call("getAccountInfo", [data_address, {"encoding": "base64"}])
+        raw = base64.b64decode(account["value"]["data"][0])
+        slot = account["context"]["slot"]
+    except Exception as exc:  # offline, rate limited, closed or malformed
+        return out | {"status": "unavailable", "reason": f"Devnet read failed ({type(exc).__name__}).",
+                      "note": "No comparison was made."}
+    chain = raw[PROGRAMDATA_HEADER:]
+    # The loader may leave zero padding after the program.
+    match = chain[:len(elf)] == elf and not any(chain[len(elf):])
+    out |= {"status": "match" if match else "different", "cluster": "devnet", "read_at_slot": slot,
+            "upgradeable": len(raw) > 12 and raw[12] == 1, "note": MATCH_NOTE, "cached": False}
+    if rpc is None:
+        with _CACHE_LOCK:
+            _CACHE[name] = (now, out)
+    return out
+
+
+def devnet_programs() -> dict:
+    items = []
+    for name in DEVNET_PROGRAMS:
+        _, item = _build(name)
+        item.pop("source")
+        items.append(item)
+    return {"cluster": "devnet", "count": len(items), "programs": items,
+            "note": "Unaudited test programs. Call crust_devnet_compare to check the live bytes."}
+
+
+# ------------------------------------------------------------------------- MCP
+
+def _schema(properties=None, required=()):
+    return {"type": "object", "properties": properties or {}, "required": list(required),
+            "additionalProperties": False}
+
+
+_SOURCE_PROP = {"type": "string", "minLength": 1, "maxLength": MAX_SOURCE, "description": "Crust source text."}
+
+
+def _tool(name, description, properties=None, required=(), open_world=False):
+    return {"name": name, "description": description, "inputSchema": _schema(properties, required),
+            "annotations": {"readOnlyHint": True, "openWorldHint": open_world}}
+
+
+TOOLS = [
+    _tool("crust_check", "Parse and type-check Crust source. Returns ok, or an error with its line and column. Runs no proof.",
+          {"source": _SOURCE_PROP}, ("source",)),
+    _tool("crust_compile", "Compile Crust source for one native Solana target. Returns the ELF as base64 with its size and SHA-256. "
+          "Does not deploy. Call crust_targets first: each target accepts one program shape.",
+          {"source": _SOURCE_PROP, "target": {"type": "string", "description": "A hosted target name from crust_targets."}},
+          ("source", "target")),
+    _tool("crust_targets", "List the native Solana targets and the program shape each one accepts."),
+    _tool("crust_example", "Get the example source for one target.",
+          {"target": {"type": "string"}}, ("target",)),
+    _tool("crust_devnet_programs", "List the six Crust programs on Solana devnet with addresses and build hashes."),
+    _tool("crust_devnet_compare", "Build one listed program now, read it from Solana devnet, and compare every byte.",
+          {"program": {"type": "string", "enum": list(DEVNET_PROGRAMS)}}, ("program",), open_world=True),
+    _tool("crust_benchmarks", "Read the recorded compute-unit and size comparisons, including the ones Crust loses."),
+]
+TOOL_NAMES = frozenset(t["name"] for t in TOOLS)
+METERED = frozenset({"crust_check", "crust_compile", "crust_devnet_compare"})
+
+
+def call_tool(name: str, args: dict) -> dict:
+    spec = next(t for t in TOOLS if t["name"] == name)["inputSchema"]
+    if set(args) - set(spec["properties"]) or set(spec["required"]) - set(args):
+        raise ValueError("Unexpected or missing arguments for " + name + ".")
+    if name in ("crust_check", "crust_compile"):
+        from studio import sandbox
+        return sandbox.run("tool", name, args)
+    if name == "crust_targets":
+        return list_targets()
+    if name == "crust_example":
+        return example(args["target"])
+    if name == "crust_devnet_programs":
+        return devnet_programs()
+    if name == "crust_devnet_compare":
+        return devnet_compare(args["program"])
+    return benchmarks()
+
+
+def site_programs() -> str:
+    """Content of site/programs.json, the page's copy of the six programs."""
+    keys = ("program", "address", "target", "source_path", "source", "build_bytes", "build_sha256")
+    items = []
+    for name in DEVNET_PROGRAMS:
+        _, item = _build(name)
+        items.append({k: item[k] for k in keys})
+    return json.dumps({"schema": "crust/site-programs/v1", "programs": items}, indent=1) + "\n"
+
+
+if __name__ == "__main__":  # python3 -m studio.toolchain > site/programs.json
+    print(site_programs(), end="")

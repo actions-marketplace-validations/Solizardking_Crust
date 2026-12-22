@@ -1,0 +1,37 @@
+{
+  "schema": "solana-evidence/v1",
+  "project": "crust",
+  "source_commit": "ac919cf24aa4718420246c2771300dddca929bfa",
+  "question": "Does the bridge model's accounting survive reorgs and stalled relayers, and can stuck funds be refunded?",
+  "evidence": [
+    {
+      "kind": "lean_theorem",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "In the model, with no reorg below finality, fewer faulty attesters than the quorum, sound Sapling proofs and no timeout refund, the escrow always covers every claim. A stalled lock is not lost and can be refunded once a quorum answers. Dropping any one of these breaks the backing.",
+      "command": "python3 -m crustcli verify chains/bridge/receipts/solana_zcash_bridge_v2.receipt.json",
+      "artifacts": [
+        {
+          "path": "chains/solana_zcash_bridge_v2.py",
+          "sha256": "6e487aa78ba7f4fc744a9b961cd5caf3f903225ac130e2e54bded274e2eec95e"
+        },
+        {
+          "path": "chains/bridge/solana_zcash_bridge_v2.crust",
+          "sha256": "f4bf70de080b3635ad7d490509dd0fea4171eca300bb3940ba555890f11823a8"
+        },
+        {
+          "path": "chains/bridge/receipts/solana_zcash_bridge_v2.receipt.json",
+          "sha256": "49ddb3ab08d93c110697fa6effb06f67ee0d10e95a38199191f7b3f32c1c2d8c"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "A model only: there is no Sapling cryptography, bridge, adapter or program behind it.",
+    "Zcash has no smart contracts. The model assumes that nothing mints a lock twice or mints a cancelled lock, and does not say how that is enforced.",
+    "The recovery theorems say a refund is possible, not that it happens. If the attesters never return, funds stay in escrow.",
+    "Transfers inside the shielded pool, recipients, fees and reorgs of the relay chain are not modeled.",
+    "No one outside the project has replayed or reviewed it. Nothing here is post-quantum."
+  ],
+  "authorization": false
+}

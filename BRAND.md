@@ -25,7 +25,7 @@ accent colours only and imply no affiliation.
 
 Nothing is endorsed as an official Crust token, coin, airdrop, presale, mint,
 fund or paid service unless it is announced in this repository and on
-`crust.lean.trading`. Do not use the Crust name or logo to offer one.
+`crust.trade`. Do not use the Crust name or logo to offer one.
 
 ## Reporting impersonation
 
@@ -35,4 +35,4 @@ and the date.
 
 This page does not grant software or brand rights, change the repository
 license, supersede third-party terms, or limit lawful uses. See
-[LICENSE](LICENSE), [NOTICE](NOTICE) and [CONTRIBUTING.md](CONTRIBUTING.md).
+[LICENSE](LICENSE), [EVALUATION-LICENSE.md](EVALUATION-LICENSE.md), [NOTICE](NOTICE) and [CONTRIBUTING.md](CONTRIBUTING.md).

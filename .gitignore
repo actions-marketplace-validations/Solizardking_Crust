@@ -5,7 +5,59 @@ fixtures/rootbit-abi-1/v1/clients/**/Cargo.lock
 fixtures/rootbit-abi-1/v2/clients/**/Cargo.lock
 sdk/x402-settlement/**/target/
 sdk/x402-release/target/
+sdk/raydium-cpmm-reference/target/
+sdk/rise-margin-reference/target/
+sdk/token-2022-payout/target/
+sdk/metaplex-agent-reference/target/
 
 # Crust Agent Council runtime handovers (keep directory via .gitkeep)
 council/handovers/*.stand.md
 council/handovers/.handover.lock
+
+# Local dependencies and caches
+node_modules/
+.pnpm-store/
+.venv/
+.pytest_cache/
+*.py[cod]
+.DS_Store
+
+# Local environment and credential files
+.env
+.env.*
+!.env.example
+!.env.sample
+.npmrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Local Solana signing material (never commit real keys)
+**/.solana/
+**/.authority/
+**/keypairs/
+**/signers/
+**/secrets/
+**/credentials/
+**/id.json
+**/*keypair*.json
+**/*private-key*.json
+**/*wallet-key*.json
+**/*signer-key*.json
+**/*secret*.json
+**/*mnemonic*.json
+**/*seed-phrase*.json
+**/*credentials*.json
+**/service-account*.json
+
+# Local logs and security reports
+*.log
+npm-debug.log*
+**/npm-audit*.json
+
+# PQ conformance: Rust harness build output and the full fetched vector set
+conformance/pq/rust/target/
+conformance/pq/vectors/.cache/

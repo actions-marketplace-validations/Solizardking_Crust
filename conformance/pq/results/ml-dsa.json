@@ -1,0 +1,181 @@
+{
+  "schema": "crust.pq-conformance.result/v1",
+  "suite_version": "0.1.0",
+  "scheme": "ML-DSA",
+  "standard": "FIPS 204",
+  "evidence_class": "signature-conformance",
+  "evidence_note": "Known-answer conformance of a signature implementation against published test vectors. Kept distinct from model proofs (Lean/kernel evidence) and from executable or on-chain evidence (receipts, deployed programs); it implies neither.",
+  "status": "passed",
+  "status_rule": "passed = at least one implementation ran and every case it ran matched; failed = any case mismatched; incompatible = an implementation ran but rejected the vector encodings as outside its format, so no conformance claim either way; not-run = no implementation ran",
+  "vector_set": "subset",
+  "vectors": [
+    {
+      "id": "ML-DSA-keyGen-FIPS204",
+      "mode": "keyGen",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "source_url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/ML-DSA-keyGen-FIPS204/internalProjection.json",
+      "source_sha256": "d4f2771fcb883f8cb77503b6e10416b0e2d4f7c20f5cd4998fa387a3b8ac9c8c",
+      "source_test_cases": 75,
+      "file_used": "subset/ML-DSA-keyGen-FIPS204.subset.json.gz",
+      "file_used_sha256": "ff3b6dbf01383e1c0b53050b8e4e7ca8612d23b8fc97a772ac40dca1243994fc",
+      "test_cases_used": 12,
+      "selection_rule": "every test group; first 4 test cases per group in tcId order"
+    },
+    {
+      "id": "ML-DSA-sigGen-FIPS204",
+      "mode": "sigGen",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "source_url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/ML-DSA-sigGen-FIPS204/internalProjection.json",
+      "source_sha256": "ba88872cab864233a00a440bd8702fc6592ab28c46f556d608c82e36a6b0d3b6",
+      "source_test_cases": 360,
+      "file_used": "subset/ML-DSA-sigGen-FIPS204.subset.json.gz",
+      "file_used_sha256": "e5c069a3b1100eb9908379518fad83c089846d4ebf2011ba1a33753a533f4bef",
+      "test_cases_used": 48,
+      "selection_rule": "every test group; first 2 test cases per group in tcId order whose message/mu is <= 1024 bytes (shortest others fill in if fewer)"
+    },
+    {
+      "id": "ML-DSA-sigVer-FIPS204",
+      "mode": "sigVer",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "source_url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json",
+      "source_sha256": "4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a",
+      "source_test_cases": 180,
+      "file_used": "subset/ML-DSA-sigVer-FIPS204.subset.json.gz",
+      "file_used_sha256": "1eb57877ddd3b7b4b362cb7eda8d3b43cc54fbbb6a9f796e0603e174bf069d1a",
+      "test_cases_used": 60,
+      "selection_rule": "every test group; for each distinct (testPassed, reason) the first test case in tcId order, swapped for a later one only if the first has a message over 1024 bytes and the later one is shorter"
+    }
+  ],
+  "implementations": [
+    {
+      "name": "cryptography",
+      "language": "python",
+      "version": "50.0.0",
+      "pinned": "50.0.0",
+      "pin_source": "requirements-pq.txt",
+      "backend": "OpenSSL 4.0.1 9 Jun 2026",
+      "used_by": [
+        "pq_shield.py",
+        "pq_registry.py",
+        "crustcli/pq.py",
+        "shield_edgenet.py"
+      ],
+      "status": "passed",
+      "checks": {
+        "keyGen": "ML-DSA.KeyGen_internal(seed): encoded public key must equal the vector pk (the API exposes only the seed form of the private key, so sk is not compared)",
+        "sigVer": "ML-DSA.Verify on (pk, message, context, signature) must match testPassed; internal-interface cases reach Verify_internal through verify_mu with mu = H(H(pk)||M) computed by the runner",
+        "sigGen": "not run: the API cannot import an expanded FIPS 204 private key and signs only hedged with its own randomness, so vector signatures cannot be reproduced",
+        "sigGen-verify-expected": "the vector's expected signature from each sigGen case must verify under the vector pk (a verification check, not sigGen)"
+      },
+      "parameter_sets": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "totals": {
+        "passed": 93,
+        "failed": 0,
+        "skipped": 75
+      },
+      "by_mode": {
+        "keyGen": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        },
+        "sigGen": {
+          "passed": 0,
+          "failed": 0,
+          "skipped": 48
+        },
+        "sigGen-verify-expected": {
+          "passed": 36,
+          "failed": 0,
+          "skipped": 12
+        },
+        "sigVer": {
+          "passed": 45,
+          "failed": 0,
+          "skipped": 15
+        }
+      },
+      "skip_reasons": {
+        "sigGen-verify-expected: HashML-DSA (pre-hash) is not exposed by the cryptography API": 12,
+        "sigGen: expanded-sk import / deterministic signing not exposed": 48,
+        "sigVer: HashML-DSA (pre-hash) is not exposed by the cryptography API": 15
+      },
+      "failures": [],
+      "failures_truncated": 0
+    },
+    {
+      "name": "rust:ml-dsa",
+      "language": "rust",
+      "crates": {
+        "ml-dsa": "0.1.2"
+      },
+      "harness_reported": {
+        "ml-dsa": "0.1.2",
+        "slh-dsa": "0.2.0",
+        "fn-dsa": "0.4.0",
+        "fn-dsa-vrfy": "0.4.0"
+      },
+      "pinned_by": {
+        "repo": "https://github.com/Solizardking/bunker-mode",
+        "commit": "323067a54389c5009a6b0805c9bc0228d0184648",
+        "file": "Cargo.toml"
+      },
+      "used_by": [
+        "bunker-mode (crates/bunker-pqc)",
+        "clawd-wallet"
+      ],
+      "harness": "conformance/pq/rust",
+      "build": "cargo build --release --locked",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "status": "passed",
+      "checks": {
+        "keyGen": "KeyGen_internal(seed): pk and expanded sk must equal the vector bytes",
+        "sigGen": "Sign (external/pure with context), Sign_internal, or external-mu signing, deterministic or with the vector rnd: signature must equal the vector bytes",
+        "sigVer": "Verify / Verify_internal / verify_mu result must match testPassed"
+      },
+      "parameter_sets": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
+      "totals": {
+        "passed": 93,
+        "failed": 0,
+        "skipped": 27
+      },
+      "by_mode": {
+        "keyGen": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        },
+        "sigGen": {
+          "passed": 36,
+          "failed": 0,
+          "skipped": 12
+        },
+        "sigVer": {
+          "passed": 45,
+          "failed": 0,
+          "skipped": 15
+        }
+      },
+      "skip_reasons": {
+        "sigGen: HashML-DSA (pre-hash) is not exposed by ml-dsa 0.1.2": 12,
+        "sigVer: HashML-DSA (pre-hash) is not exposed by ml-dsa 0.1.2": 15
+      },
+      "failures": [],
+      "failures_truncated": 0
+    }
+  ],
+  "environment": {
+    "python": "3.12.16",
+    "platform": "linux",
+    "machine": "aarch64"
+  },
+  "disclaimer": "Passing means the named library build reproduced the listed public vectors in this environment. It is not an audit, not a side-channel or constant-time assessment, not FIPS 140 / CAVP validation, and not on-chain verification. All keys are public test keys from the vectors and must never hold value."
+}

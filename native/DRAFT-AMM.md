@@ -67,7 +67,7 @@ low digit only.
 - `native/draft_amm_replay.py` — in-process LiteSVM replay and receipt writer.
 - `native/receipts/draft-amm-replay.json` — the current local LiteSVM receipt
   for the PR #112 source-driven build (below).
-- `test_native_draft_amm.py` — controls, ELF shape, and the LiteSVM run.
+- `tests/test_native_draft_amm.py` — controls, ELF shape, and the LiteSVM run.
 - `tests/test_draft_amm_source.py` — source-sensitivity checks, including a
   fee-rate edit that must change both swap directions.
 - `native/draft_amm_anchor_client.py` — in-repo unchanged Anchor-client

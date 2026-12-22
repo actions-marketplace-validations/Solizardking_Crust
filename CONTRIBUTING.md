@@ -16,10 +16,10 @@ everywhere, regardless of their preferred chain or experience level.
   private reporting.
 
 The repository is publicly viewable and proprietary. This community invitation
-does not grant rights to copy, modify, redistribute, or submit source code.
+does not grant rights to redistribute or submit source code. You may run and
+change your own copy under the [evaluation license](EVALUATION-LICENSE.md).
 For code contributions, request the owner's separate written authorization and
 agree on the applicable contribution terms before preparing or submitting a patch.
-The existing LICENSE remains unchanged.
 
 Anything you submit is submitted on the terms in [LICENSE](LICENSE), including the
 contributions clause. Before a patch is considered, the owner needs a written

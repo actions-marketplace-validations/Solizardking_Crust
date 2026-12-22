@@ -131,7 +131,8 @@ def dispatch(path, body):
             raise ValueError("Payment replay unavailable. Check Node 24 and solders 0.29.0.") from exc
     if path == "/api/check":
         exact_fields(body, ("source",))
-        return compile_source(body["source"])
+        from studio import sandbox
+        return sandbox.run("check", source_text(body["source"]))
     if path == "/api/run":
         exact_fields(body, ("source", "target", "scenario"))
         return policy_fixture(body["source"], body["target"], body["scenario"])
@@ -145,7 +146,10 @@ def dispatch(path, body):
     if path == "/api/edgenet":
         exact_fields(body, ())
         # Fixed official endpoint and read-only getGenesisHash, no user URLs.
-        return check_edgenet()
+        try:
+            return check_edgenet()
+        except (OSError, RuntimeError, ValueError) as exc:
+            return {"mode": "read_only_rpc", "genesis_matches": False, "transaction_verified": False, "reason": str(exc)}
     from studio.playground import dispatch_extended
     extended = dispatch_extended(path, body)
     if extended is not None:

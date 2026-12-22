@@ -21,15 +21,13 @@ leaderboard result, an audit, or a live-fee statement.
 
 ```sh
 python3 -m pip install --only-binary=:all: -r native/requirements-replay.txt
-python3 -m pip install pillow
 python3 benchmarks/draft-amm-802/replay.py /tmp/draft-amm-802
-python3 benchmarks/graphics/draft-amm/render.py
 ```
 
 The replay fetches the pinned CSV over HTTPS, then runs entirely in local
-LiteSVM. It does not use a wallet, RPC, or deployment. Chart rendering needs
-Pillow. `render.py` discovers Inter / JetBrains Mono or falls back to other
-installed sans and mono fonts.
+LiteSVM. It does not use a wallet, RPC, or deployment. The
+[AMM card](../../marketing/crust-amm.png) is drawn by
+[`render.py`](../graphics/README.md#native-solana).
 
 The committed summary is [`native/receipts/draft-amm-802.json`](../../native/receipts/draft-amm-802.json).
 

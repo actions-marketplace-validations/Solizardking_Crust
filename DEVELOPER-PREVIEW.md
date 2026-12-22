@@ -49,7 +49,7 @@ Use a virtual environment supported by the pinned cryptography distribution
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-pq.txt
-python -m unittest -v test_shield_edgenet
+python -m unittest -v tests.test_shield_edgenet
 python shield_edgenet.py demo
 python shield_edgenet.py probe
 ```

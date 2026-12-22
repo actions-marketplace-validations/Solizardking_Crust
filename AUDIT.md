@@ -54,7 +54,7 @@ Requirements: Python 3.12 or later. The core suite needs no network and no crede
 python3 -m unittest discover -p 'test_*.py'                          # 221 tests, 1 skipped
 python3 -m unittest discover -s conformance/tests -p 'check_*.py' -v
 python3 -m crustcli compile native/examples/finance_amm.crust --target sbpf-finance-full --out /tmp/full.so
-sha256sum /tmp/full.so   # b7cb6b15…d3d1 at 23cb4c6; the bytes are reproducible offline
+sha256sum /tmp/full.so   # b7cb6b15…e3d1 at 23cb4c6; the bytes are reproducible offline
 python3 -m studio        # local Studio on 127.0.0.1:8040
 ```
 
@@ -77,25 +77,25 @@ The suite above passed on this revision. Agave, LiteSVM and E2B tests are opt-in
    - In public mode, loopback, private, link-local and unspecified addresses, `*.localhost`, `*.internal` and URLs with embedded credentials are now refused.
    - Local mode keeps `http://localhost` validators.
    - Regression tests cover both modes.
+6. **Deploy workflow split.** The build job has no secrets. The deploy job checks the build's SHA-256 before it reads the keypair, and each cluster gets only its own RPC secrets. Mainnet is closed until the owner creates the `solana-mainnet-beta` environment and sets `MAINNET_DEPLOY_ENABLED` there.
+7. **Container.** The image is pinned by digest, checks the SHA-256 of the Solana tools, installs hash-locked Python packages and runs as user 10001. Node.js and `curl | bash` are gone.
+8. **Installer.** Lean's version manager is a fixed release checked by SHA-256 before it runs, and Python packages are hash-locked.
 
 ### Open, for the auditor to assess
 
-1. **No authentication or quotas on costly hosted routes.**
-   - The routes are `/api/e2b/interpreter`, `/api/e2b/run`, `/api/e2b/computer/*` and `/api/trigger/*`. In public mode, any visitor can run code or tasks billed to the operator's keys.
-   - Per-visitor cookies keep one user's sandboxes isolated from another's, but they don't stop abuse.
-   - Recommendation: require GitHub login plus per-user quotas, or disable these routes in public mode.
-2. **Keys in transit through the hosted server.**
-   - `/api/solana/keygen` generates a secret key on the server and returns it.
-   - `/api/solana/deploy` accepts a keypair in the request body.
-   - Both are acceptable on loopback but not on a shared host. Recommendation: generate and sign client-side, and disable both routes in public mode.
+1. **Costly hosted routes: sign-in added, please confirm.**
+   - On the hosted Studio, every `/api/e2b/*` and `/api/trigger/*` route needs a GitHub session, as do prover and rehearsal requests that use a cloud machine. Without GitHub OAuth set up, those routes stay closed.
+   - The GitHub account owns its machines. Starting one is limited to 10 in 10 minutes for each account. The count is in memory, so it restarts with the server.
+   - Any GitHub account is accepted, so someone with many accounts can still run up cost. Actions inside a running machine are not counted. When 12 machines are running, a new one closes the oldest.
+   - A Studio running on your own computer needs no sign-in, because it uses your own keys.
+2. **Keys in transit through the hosted server: closed in the code, please confirm.**
+   - `/api/solana/keygen` is gone. `/api/solana/deploy` returns commands to run locally and never signs or sends.
+   - Every other Studio request is refused if it carries a field named like a key, or 32 or 64 bytes written as a JSON array. `POST /mcp` has its own argument schemas and is not scanned. This is a safety net: a key pasted as base58 or as words into an unrelated field is not detected.
 3. **DNS-based SSRF.** Fix 5 checks hostnames and IP literals but does not resolve names. A public hostname that resolves to a private address still passes. Recommendation: resolve, check and pin the address per request, or use an egress proxy.
 4. **Proxy header trust.** The public-mode same-origin check trusts `X-Forwarded-Host`. That is safe only if the hosting proxy overwrites the header, so confirm this for Render and Railway.
-5. **Container.** The image runs as root and installs Node.js via `curl | bash` from NodeSource. Recommendation: use a non-root `USER` and pinned packages or checksums.
-6. **Dependency pins.**
-   - `e2b-desktop>=2.0.0` and `cryptography>=44.0.0` in `e2b_runtime/requirements.txt` are open ranges.
-   - No requirements file uses hashes.
-   - Recommendation: pin exact versions with `--require-hashes`.
-7. **Mainnet deploy gate.** Mainnet deployment is gated only by typing `DEPLOY-MAINNET`. Recommendation: a protected GitHub environment with required reviewers for the deploy job.
+5. **Hosted app files are world-readable in the image.** The image runs as an unprivileged user and is pinned by digest and hash, but `COPY . /app` still ships tests and docs. Recommendation: copy only what Studio serves.
+6. **CI dependencies without hashes.** The image and the installer use hash-locked files. Most workflows still install `solders` and `z3-solver` by version only, and Lean from Ubuntu's `elan` package.
+7. **Repositories generated earlier.** Workflows that Crust writes now have the same split and pins as `solana-deploy.yml`. Repositories created before that still have the old one, which kept the keypair in `/tmp` and ran the latest Crust and Agave. Their owners need to generate it again. New ones run the commit in `CRUST_COMMIT` (`crustcli/github_ops.py`), which has to be raised by hand.
 8. **Reporting channel.** `SECURITY.md` names no concrete private channel. Recommendation: enable GitHub private vulnerability reporting before the audit starts.
 
 ## Suggested focus, in order

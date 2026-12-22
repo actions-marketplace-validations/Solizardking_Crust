@@ -22,7 +22,7 @@ installed in a virtual environment as in `native/README.md`:
 out=$(mktemp -d)
 python -m crustcli compile native/examples/pda_cpi.crust --target sbpf-pda-cpi --out "$out/pda-cpi.so"
 python -m native.pda_cpi_replay "$out/pda-cpi.so" > "$out/pda-cpi.json"
-python -m unittest -v test_native_pda_cpi
+python -m unittest -v tests.test_native_pda_cpi
 ```
 
 The first test lane measures a successful nested invocation plus nine

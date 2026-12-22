@@ -1,15 +1,15 @@
 {
   "schema": "crust/native-finance-full/v1",
   "scope": "one native Crust ELF for all 14 opcodes vs the full 14-op Rootbit v2.5.0 reference ELF",
-  "harness": "unmodified decisions --full rootbit (Rust 1.100.1, LiteSVM 0.18.1); output account asserted by the harness",
+  "harness": "unmodified decisions --full rootbit (Rust 1.97.1, LiteSVM 0.18.1); output account asserted by the harness",
   "rootbit_commit": "e582f7d8cfd868076718add547b241a0d04b6fce",
   "corpus_sha256": "9efd6a62061d39bcda875181901b6516611bc8c7f90e9a1c9c04f7196245d0db",
   "baseline_csv_sha256": "a3f6d6fb04983ab88253ec1c2a7359cb64a1fc14ae21d6c890c40980aa96f832",
-  "native_csv_sha256": "4695a567630b8059ee76d9424932fc6d388c2e8dffeedd213385ed046193d436",
+  "native_csv_sha256": "0dd2a1af21f1a92902013abb6b523cef22119905d425f8b1f8f9280dd0d58047",
   "case_count": 140000,
-  "elf_bytes": 10184,
+  "elf_bytes": 9952,
   "rootbit_elf_bytes": 10248,
-  "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+  "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
   "aggregate": {
     "rootbit": {
       "mean": 237.2446,
@@ -18,10 +18,10 @@
       "max": 2367
     },
     "crust": {
-      "mean": 154.4093,
+      "mean": 110.397,
       "min": 41,
-      "p95": 400,
-      "max": 746
+      "p95": 265,
+      "max": 500
     },
     "wins": 140000,
     "ties": 0,
@@ -38,10 +38,10 @@
         "max": 122
       },
       "crust": {
-        "mean": 57.1388,
-        "min": 55,
-        "p95": 59,
-        "max": 59
+        "mean": 56.1388,
+        "min": 54,
+        "p95": 58,
+        "max": 58
       },
       "wins": 10000,
       "ties": 0,
@@ -57,10 +57,10 @@
         "max": 271
       },
       "crust": {
-        "mean": 142.3227,
+        "mean": 118.0721,
         "min": 84,
-        "p95": 215,
-        "max": 240
+        "p95": 158,
+        "max": 170
       },
       "wins": 10000,
       "ties": 0,
@@ -76,10 +76,10 @@
         "max": 449
       },
       "crust": {
-        "mean": 218.7918,
-        "min": 196,
-        "p95": 240,
-        "max": 253
+        "mean": 176.6993,
+        "min": 173,
+        "p95": 181,
+        "max": 187
       },
       "wins": 10000,
       "ties": 0,
@@ -95,10 +95,10 @@
         "max": 455
       },
       "crust": {
-        "mean": 214.3681,
-        "min": 192,
-        "p95": 236,
-        "max": 258
+        "mean": 172.693,
+        "min": 169,
+        "p95": 177,
+        "max": 183
       },
       "wins": 10000,
       "ties": 0,
@@ -114,10 +114,10 @@
         "max": 515
       },
       "crust": {
-        "mean": 371.5512,
-        "min": 226,
-        "p95": 416,
-        "max": 446
+        "mean": 273.0646,
+        "min": 142,
+        "p95": 339,
+        "max": 417
       },
       "wins": 10000,
       "ties": 0,
@@ -133,10 +133,10 @@
         "max": 278
       },
       "crust": {
-        "mean": 206.0287,
+        "mean": 156.6065,
         "min": 90,
-        "p95": 229,
-        "max": 256
+        "p95": 168,
+        "max": 179
       },
       "wins": 10000,
       "ties": 0,
@@ -152,10 +152,10 @@
         "max": 478
       },
       "crust": {
-        "mean": 396.9957,
-        "min": 385,
-        "p95": 410,
-        "max": 415
+        "mean": 94.6117,
+        "min": 84,
+        "p95": 108,
+        "max": 108
       },
       "wins": 10000,
       "ties": 0,
@@ -171,10 +171,10 @@
         "max": 2367
       },
       "crust": {
-        "mean": 182.5464,
-        "min": 89,
-        "p95": 474,
-        "max": 746
+        "mean": 125.685,
+        "min": 67,
+        "p95": 314,
+        "max": 500
       },
       "wins": 10000,
       "ties": 0,

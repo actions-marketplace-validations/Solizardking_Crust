@@ -11,8 +11,8 @@ proves the binary, and replays it locally:
 It needs no wallet and no RPC endpoint. Expect about five minutes the first
 time, mostly to compile the Rust test app, and under a minute after that.
 
-Crust is proprietary. Running this needs written permission; see
-[LICENSE](../LICENSE).
+You may run this for free to evaluate it, under the
+[evaluation license](../EVALUATION-LICENSE.md).
 
 ## Before you start
 

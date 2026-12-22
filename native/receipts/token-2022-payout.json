@@ -1,0 +1,567 @@
+{
+  "schema": "crust/protocol-replay/v1",
+  "protocol": "Token-2022 checked payout splitter",
+  "instructions": {
+    "payout": "one transaction: the Crust check, then three TransferCheckedWithFee"
+  },
+  "mint_setup": {
+    "program": "Token-2022",
+    "extensions": [
+      "TransferFeeConfig"
+    ],
+    "decimals": 6,
+    "fee_basis_points": 100,
+    "maximum_fee": 5000000
+  },
+  "crust": {
+    "sources": {
+      "payout_check.crust": "4d3a12603185498fc716c103981dabcce21175a99f84f39101f3872d0562a9b8",
+      "payout_rules.crust": "ca427041898de9fc1e224764cbc55322845974c1bea25b83bb87cdc2098c44fc"
+    }
+  },
+  "binary": [
+    {
+      "file": "payout_check.so",
+      "bytes": 2136,
+      "sha256": "300012f2b1064806aabd533f28a43bacc315e9e94d8a9634d0066e1860b27054"
+    }
+  ],
+  "rules_proof": {
+    "checker": "Lean 4.36.0",
+    "status": "proved",
+    "theorem": "Crust.PayoutSplit.check_accepts_iff",
+    "also": [
+      "units_kept",
+      "share_is_close",
+      "last_is_close",
+      "payout_accounts_for_every_unit"
+    ]
+  },
+  "binary_proof": {
+    "schema": "crust/wide-expr-proof/v1",
+    "function": "payout_check",
+    "claim": "no modelled input exists on which these ELF bytes and the Crust source disagree",
+    "elf_sha256": "300012f2b1064806aabd533f28a43bacc315e9e94d8a9634d0066e1860b27054",
+    "elf_bytes": 2136,
+    "source_sha256": "4d3a12603185498fc716c103981dabcce21175a99f84f39101f3872d0562a9b8",
+    "solver": "z3 5.5.0",
+    "assumes": [
+      "the sBPF semantics in verify/wide_expr.py",
+      "the loader and the account serialization",
+      "the 128-bit muldiv subroutine returns the exact quotient or its failure flag"
+    ],
+    "result": {
+      "status": "proved",
+      "paths": 86,
+      "accepting": 9,
+      "rejecting": 77
+    }
+  },
+  "generated_rust": {
+    "file": "sdk/token-2022-payout/src/math.rs",
+    "calls": 50002,
+    "traps": 11037,
+    "mismatches": 0
+  },
+  "runtimes": [
+    {
+      "app_refusals": [
+        {
+          "case": "a mint from the older token program",
+          "passed": true,
+          "reason": "the mint does not belong to Token-2022",
+          "refused_by": "app"
+        },
+        {
+          "case": "a mint with another extension",
+          "passed": true,
+          "reason": "unsupported mint extensions: [TransferFeeConfig, NonTransferable]",
+          "refused_by": "app"
+        },
+        {
+          "case": "transfers out of order",
+          "passed": true,
+          "reason": "the instructions are not the planned payout",
+          "refused_by": "app"
+        },
+        {
+          "case": "a recipient replaced after the check was built",
+          "passed": true,
+          "reason": "the instructions are not the planned payout",
+          "refused_by": "app"
+        },
+        {
+          "case": "rates that do not add up to 100%",
+          "passed": true,
+          "reason": "no plan",
+          "refused_by": "app"
+        }
+      ],
+      "cases": [
+        {
+          "accepted": true,
+          "case": "even split",
+          "compute_units": 9052,
+          "passed": true,
+          "units": {
+            "fees_collected": 10000,
+            "paid": 1000000,
+            "received": 990000,
+            "withheld": 10000
+          }
+        },
+        {
+          "accepted": true,
+          "case": "odd units go to the last recipient",
+          "compute_units": 9052,
+          "passed": true,
+          "units": {
+            "fees_collected": 10001,
+            "paid": 1000001,
+            "received": 990000,
+            "withheld": 10001
+          }
+        },
+        {
+          "accepted": true,
+          "case": "fee reaches the mint's cap",
+          "compute_units": 9050,
+          "passed": true,
+          "units": {
+            "fees_collected": 14000000,
+            "paid": 2000000000,
+            "received": 1986000000,
+            "withheld": 14000000
+          }
+        },
+        {
+          "accepted": true,
+          "case": "one unit",
+          "compute_units": 8452,
+          "passed": true,
+          "units": {
+            "fees_collected": 1,
+            "paid": 1,
+            "received": 0,
+            "withheld": 1
+          }
+        },
+        {
+          "accepted": true,
+          "case": "one recipient takes everything",
+          "compute_units": 8478,
+          "passed": true,
+          "units": {
+            "fees_collected": 8,
+            "paid": 777,
+            "received": 769,
+            "withheld": 8
+          }
+        },
+        {
+          "accepted": true,
+          "case": "the whole u64 range",
+          "compute_units": 9236,
+          "passed": true,
+          "units": {
+            "fees_collected": 15000000,
+            "paid": 18446744073709551615,
+            "received": 18446744073694551615,
+            "withheld": 15000000
+          }
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: first share one unit high",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: one unit moved between recipients",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: last share one unit low",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: rates add up to 99.99%",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: rates add up to 100.01%",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: total is zero",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: state account belongs to another program",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "payer is one unit short: third transfer fails",
+          "error_code": 1,
+          "instruction": 3,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "third recipient is frozen",
+          "error_code": 17,
+          "instruction": 3,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "second recipient is frozen",
+          "error_code": 17,
+          "instruction": 2,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "third recipient holds another mint",
+          "error_code": 3,
+          "instruction": 3,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "expected fee is wrong on the third transfer",
+          "error_code": 32,
+          "instruction": 3,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "signer does not own the source",
+          "error_code": 4,
+          "instruction": 1,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "wrong decimals",
+          "error_code": 18,
+          "instruction": 1,
+          "passed": true,
+          "refused_by": "Token-2022"
+        }
+      ],
+      "fees_equal_to_token_2022": 256,
+      "passed": true,
+      "runtime": "litesvm 0.18.4"
+    },
+    {
+      "app_refusals": [
+        {
+          "case": "a mint from the older token program",
+          "passed": true,
+          "reason": "the mint does not belong to Token-2022",
+          "refused_by": "app"
+        },
+        {
+          "case": "a mint with another extension",
+          "passed": true,
+          "reason": "unsupported mint extensions: [TransferFeeConfig, NonTransferable]",
+          "refused_by": "app"
+        },
+        {
+          "case": "transfers out of order",
+          "passed": true,
+          "reason": "the instructions are not the planned payout",
+          "refused_by": "app"
+        },
+        {
+          "case": "a recipient replaced after the check was built",
+          "passed": true,
+          "reason": "the instructions are not the planned payout",
+          "refused_by": "app"
+        },
+        {
+          "case": "rates that do not add up to 100%",
+          "passed": true,
+          "reason": "no plan",
+          "refused_by": "app"
+        }
+      ],
+      "cases": [
+        {
+          "accepted": true,
+          "case": "even split",
+          "compute_units": 8947,
+          "passed": true,
+          "units": {
+            "fees_collected": 10000,
+            "paid": 1000000,
+            "received": 990000,
+            "withheld": 10000
+          }
+        },
+        {
+          "accepted": true,
+          "case": "odd units go to the last recipient",
+          "compute_units": 8947,
+          "passed": true,
+          "units": {
+            "fees_collected": 10001,
+            "paid": 1000001,
+            "received": 990000,
+            "withheld": 10001
+          }
+        },
+        {
+          "accepted": true,
+          "case": "fee reaches the mint's cap",
+          "compute_units": 8945,
+          "passed": true,
+          "units": {
+            "fees_collected": 14000000,
+            "paid": 2000000000,
+            "received": 1986000000,
+            "withheld": 14000000
+          }
+        },
+        {
+          "accepted": true,
+          "case": "one unit",
+          "compute_units": 8249,
+          "passed": true,
+          "units": {
+            "fees_collected": 1,
+            "paid": 1,
+            "received": 0,
+            "withheld": 1
+          }
+        },
+        {
+          "accepted": true,
+          "case": "one recipient takes everything",
+          "compute_units": 8275,
+          "passed": true,
+          "units": {
+            "fees_collected": 8,
+            "paid": 777,
+            "received": 769,
+            "withheld": 8
+          }
+        },
+        {
+          "accepted": true,
+          "case": "the whole u64 range",
+          "compute_units": 9116,
+          "passed": true,
+          "units": {
+            "fees_collected": 15000000,
+            "paid": 18446744073709551615,
+            "received": 18446744073694551615,
+            "withheld": 15000000
+          }
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: first share one unit high",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: one unit moved between recipients",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: last share one unit low",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: rates add up to 99.99%",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: rates add up to 100.01%",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: total is zero",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "check: state account belongs to another program",
+          "error_code": 1,
+          "instruction": 0,
+          "passed": true,
+          "refused_by": "Crust check"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "payer is one unit short: third transfer fails",
+          "error_code": 1,
+          "instruction": 3,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "third recipient is frozen",
+          "error_code": 17,
+          "instruction": 3,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "second recipient is frozen",
+          "error_code": 17,
+          "instruction": 2,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "third recipient holds another mint",
+          "error_code": 3,
+          "instruction": 3,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "expected fee is wrong on the third transfer",
+          "error_code": 32,
+          "instruction": 3,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "signer does not own the source",
+          "error_code": 4,
+          "instruction": 1,
+          "passed": true,
+          "refused_by": "Token-2022"
+        },
+        {
+          "accepted": false,
+          "accounts_unchanged": 6,
+          "case": "wrong decimals",
+          "error_code": 18,
+          "instruction": 1,
+          "passed": true,
+          "refused_by": "Token-2022"
+        }
+      ],
+      "fees_equal_to_token_2022": 256,
+      "passed": true,
+      "runtime": "agave 4.3.2 (local validator)"
+    }
+  ],
+  "execution": {
+    "real": [
+      "the Token-2022 program bundled with each runtime",
+      "the exact Crust check above",
+      "mint and account creation, minting, freezing and fee collection",
+      "transaction rollback"
+    ],
+    "seeded": [
+      "lamports for the fee payer",
+      "the check program is loaded at a fixed address"
+    ],
+    "mocked": []
+  },
+  "not_covered": [
+    "mints with any other extension: the app refuses them",
+    "more or fewer than three recipients",
+    "paying the same payout twice: nothing here remembers an earlier payout"
+  ],
+  "not_claimed": [
+    "an on-chain program that holds or moves funds: the payer signs the transfers",
+    "on-chain proof that the transfers match the check: the app's audit compares them before signing",
+    "a proof of the Rust app or of Token-2022",
+    "a deployment",
+    "a security audit"
+  ]
+}

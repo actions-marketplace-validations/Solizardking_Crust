@@ -20,7 +20,7 @@ it as a token program.
 ```sh
 OUT=$(mktemp -d)
 python3 -m crustcli compile stdlib/token.crust --target sbpf-token --out "$OUT/crust-token.so"
-python3 -m unittest test_crust_token test_native_token -v
+python3 -m unittest tests.test_crust_token tests.test_native_token -v
 python3 -m native.token_replay "$OUT/crust-token.so"
 lean CrustToken.lean
 lean native/TokenSupply.lean
@@ -81,7 +81,7 @@ on any rejection.
 ```sh
 OUT=$(mktemp -d)
 python3 -m crustcli compile stdlib/token_supply.crust --target sbpf-token-supply --out "$OUT/supply.so"
-python3 -m unittest test_native_supply -v
+python3 -m unittest tests.test_native_supply -v
 python3 -m native.supply_replay "$OUT/supply.so"
 lean native/TokenSupply.lean
 lean native/SupplyGuards.lean

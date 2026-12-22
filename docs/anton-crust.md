@@ -53,7 +53,7 @@ From the repository root:
 
 ```bash
 dir=$(mktemp -d)
-python3 -m unittest -v test_native_anton
+python3 -m unittest -v tests.test_native_anton
 python3 -m crustcli compile native/examples/anton_trade.crust \
   --target sbpf-anton --out "$dir/anton-trade.so"
 python3 -m native.anton_replay "$dir/anton-trade.so"

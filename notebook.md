@@ -8,7 +8,7 @@ Crust has its own syntax, compiler, and standard library. Lean checks the formal
 
 **Reading only?** Follow the example below, then see the [matched transfer benchmark](https://github.com/Solizardking/Crust/pull/47) or the [Crust Check release notes](https://github.com/Solizardking/Crust/releases/tag/v.1.0).
 
-**Running the examples?** The repository is publicly viewable but proprietary, not open source. Follow the [repository license](https://github.com/Solizardking/Crust/blob/main/LICENSE) and the terms of any separately licensed release. Repository visibility does not grant rights to run, modify, redistribute, or contribute code. Crust was formerly called Dionysus. New examples use `.crust`; some historical identifiers remain for compatibility. Use the formats documented for your version.
+**Running the examples?** The repository is publicly viewable but proprietary, not open source. You may run them for free under the [evaluation license](https://github.com/Solizardking/Crust/blob/main/EVALUATION-LICENSE.md). Production use, redistribution and code contributions need separate written permission. Crust was formerly called Dionysus. New examples use `.crust`; some historical identifiers remain for compatibility. Use the formats documented for your version.
 
 ## 1. Try a payment policy without making a payment
 

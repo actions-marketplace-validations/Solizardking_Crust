@@ -7,7 +7,7 @@ python3 native/dot_bench.py          # JSON receipt: CU per variant, floors, pin
 python3 native/dot_bench.py --asm    # the emitted kernel, disassembled
 python3 -m crustcli compile native/examples/dot5.crust --target sbpf-wide-expr --out /tmp/dot.so
 python3 -m crustcli cu-report /tmp/dot.so --asm   # static ELF size, path CU, spills
-python3 -m unittest test_native_dot  # parity with the interpreter, and the floor, in LiteSVM
+python3 -m unittest tests.test_native_dot  # parity with the interpreter, and the floor, in LiteSVM
 ```
 
 Everything runs locally in LiteSVM (solders 0.29.0). Nothing touches a cluster, a wallet or an RPC.

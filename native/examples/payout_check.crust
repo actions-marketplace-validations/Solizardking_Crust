@@ -1,0 +1,20 @@
+// Refuses a three-way payout unless every amount is exactly right.
+// Rates are in hundredths of a percent and must add up to 10000. The first two shares round down
+// and the last recipient gets what is left, so the three amounts always add up to the total.
+// It returns the total. It moves no tokens: the transfers follow in the same transaction.
+fn payout_check(total: u64, rate_a: u64, rate_b: u64, rate_c: u64, pay_a: u64, pay_b: u64, pay_c: u64) -> u64 {
+    let has_total = 1 / total;
+    let rates = rate_a + rate_b + rate_c;
+    let rates_min = rates - 10000;
+    let rates_max = 10000 - rates;
+    let share_a = muldiv(total, rate_a, 10000);
+    let share_b = muldiv(total, rate_b, 10000);
+    let share_c = total - share_a - share_b;
+    let a_min = pay_a - share_a;
+    let a_max = share_a - pay_a;
+    let b_min = pay_b - share_b;
+    let b_max = share_b - pay_b;
+    let c_min = pay_c - share_c;
+    let c_max = share_c - pay_c;
+    total
+}

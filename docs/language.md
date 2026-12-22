@@ -89,7 +89,7 @@ protection request) and functions as typed expression trees.
   `core.evaluate` / `core.recheck` on plain dicts (quote and evidence
   as dicts, state as a tuple of `(target, receipt_id)` pairs). Receipts
   produced by compiled Python are byte-identical to the interpreter's,
-  digests included; the differential tests in `test_compiler.py` prove
+  digests included; the differential tests in `tests/test_compiler.py` prove
   this for acceptance, replay, every mismatch class, all four targets
   and live-mode refusal. The generated policy runtime assumes
   well-typed dict inputs — `core.py`'s dataclass type checks have no
@@ -128,7 +128,7 @@ bytes, SPL compatibility, or an on-chain deployment. See
 
 `compiler.interp` is the reference interpreter for the function layer;
 the Python backend must agree with it on every input, and
-`test_compiler.py` / `test_stdlib.py` run both on every case.
+`tests/test_compiler.py` / `tests/test_stdlib.py` run both on every case.
 
 ## Standard library (`stdlib/`, written in Crust)
 

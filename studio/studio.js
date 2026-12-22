@@ -41,6 +41,7 @@ async function api(path, body) {
   if (!response.ok) {
     const error = Error(data.error || "Operation unavailable.");
     error.status = response.status;
+    error.login = data.login_path === "/oauth/login?for=machines";
     throw error;
   }
   return data;
@@ -129,7 +130,14 @@ async function runAction(fn) {
   if (busy) return;
   busy = true;
   try { await fn(); }
-  catch (error) { message(error.handled || failure(error), true); }
+  catch (error) {
+    message(error.handled || failure(error), true);
+    if (error.login) {
+      const a = document.createElement("a");
+      a.href = "/oauth/login?for=machines"; a.textContent = "Sign in with GitHub";
+      status.append(" ", a);
+    }
+  }
   finally { busy = false; }
 }
 
@@ -311,7 +319,7 @@ function updatePlaygroundArtifactSummary() {
   if (c && c.status === "compiled_sbpf") {
     $("pg-artifact-summary").textContent = `Ready ELF: ${c.filename} · ${c.size_bytes} bytes · SHA-256 ${c.sha256.slice(0, 16)}…`;
   } else {
-    $("pg-artifact-summary").textContent = "No compiled .so yet — deploy will compile current editor source using selected sBPF target.";
+    $("pg-artifact-summary").textContent = "No compiled .so yet. The editor source will be compiled for the selected target.";
   }
 }
 
@@ -319,7 +327,10 @@ $("compile-native").addEventListener("click", () => runAction(async () => {
   const compileTarget = $("compile-target").value;
   tab("artifact");
   message(`Compiling for ${compileTarget}…`, false, "busy");
-  const data = await api("/api/compile-native", { source: source.value, target: compileTarget });
+  const built = source.value;
+  showEvidence(null, "");
+  const data = await api("/api/compile-native", { source: built, target: compileTarget });
+  showEvidence(data.evidence, built);
   artifacts.compiled = data;
   $("download-so").disabled = false;
   $("send-to-playground").disabled = data.status !== "compiled_sbpf";
@@ -342,6 +353,42 @@ $("compile-native").addEventListener("click", () => runAction(async () => {
     message(`Compiled ${data.filename} (${data.size_bytes} bytes).`, false, "good");
   }
 }));
+
+// A balance counts only when the endpoint proved which network it serves.
+function showBalance(id, data, cluster) {
+  const ok = data.network && data.network.verified;
+  setBadge(id, ok ? `${data.sol} SOL (${cluster})` : `${cluster} not verified`, ok ? (data.sol > 0 ? "good" : "") : "reject");
+}
+
+// --- Evidence for the last build ---
+let buildEvidence = null, evidenceSource = "";
+function evidenceCard(title, state, lines) {
+  const card = document.createElement("div"), head = document.createElement("small"), main = document.createElement("strong");
+  card.className = "evidence-card " + state;
+  head.textContent = title; main.textContent = (state === "good" ? "✓ " : state === "reject" ? "✕ " : "") + lines[0];
+  card.append(head, main);
+  for (const line of lines.slice(1)) { const p = document.createElement("p"); p.textContent = line; card.appendChild(p); }
+  return card;
+}
+function showEvidence(e, text) {
+  buildEvidence = e || null; evidenceSource = text;
+  $("evidence").hidden = !e; $("evidence-stale").hidden = true;
+  if (!e) return;
+  const t = e.toolchain, box = e.sandbox || {}, seen = e.recorded_in.length, same = e.built_twice === "same bytes";
+  $("evidence-cards").replaceChildren(
+    evidenceCard("SHA-256", same ? "good" : "reject", [same ? "Built twice, same bytes" : "Two builds differed",
+      `Artifact ${e.artifact_sha256}`, `Source ${e.source_sha256}`]),
+    evidenceCard("Toolchain", "", [t.commit ? `Crust ${t.commit.slice(0, 7)}` : "Local Crust checkout", `Compiler ${t.compiler_sha256.slice(0, 16)}…`,
+      `Python ${t.python}. Sandbox: ${box.wall_seconds} s, ${box.network === "isolated" ? "no network" : "network not isolated"}`]),
+    evidenceCard("Proof scope", e.proof.status === "none" ? "" : "good", [e.proof.status === "none" ? "Not proved" : "Proved in part", e.proof.summary]),
+    evidenceCard("Replay", e.replay.status === "passed" ? "good" : e.replay.status === "failed" ? "reject" : "", [
+      e.replay.status === "passed" ? "Passed" : e.replay.status === "failed" ? "Failed" : "Not run", e.replay.summary,
+      seen ? `These bytes also appear in ${seen} recorded receipt${seen === 1 ? "" : "s"}.` : "No recorded receipt names these bytes."]));
+}
+source.addEventListener("input", () => { if (buildEvidence) $("evidence-stale").hidden = source.value === evidenceSource; });
+$("download-evidence").addEventListener("click", () => {
+  if (buildEvidence) download(JSON.stringify(buildEvidence, null, 2) + "\n", "crust-build-evidence.json", "application/json");
+});
 
 $("download-so").addEventListener("click", () => {
   const c = artifacts.compiled;
@@ -408,11 +455,13 @@ $("shield").addEventListener("click", () => runAction(async () => {
 }));
 
 $("edge-connect").addEventListener("click", () => runAction(async () => {
-  $("edge-state").textContent = "Checking…"; $("edge-detail").textContent = "Read-only genesis request";
-  const data = await api("/api/edgenet", {});
-  $("edge-state").textContent = data.genesis_matches ? "Genesis matched" : "Not verified";
-  $("edge-detail").textContent = `Pinned: ${data.genesis || "wnK3YuJP..."}`;
-  message(data.genesis_matches ? "EdgeNet genesis matched." : "EdgeNet genesis mismatch.", !data.genesis_matches, "good");
+  $("edge-state").textContent = "Checking…"; $("edge-detail").textContent = "Reading the genesis hash";
+  let data;
+  try { data = await api("/api/edgenet", {}); } catch (err) { data = { genesis_matches: false, reason: err.message }; }
+  const ok = data.genesis_matches === true;
+  $("edge-state").textContent = ok ? "EdgeNet verified" : "EdgeNet not verified";
+  $("edge-detail").textContent = ok ? `Genesis ${data.genesis.slice(0, 8)}… matched at ${new Date().toLocaleTimeString()}` : data.reason || "The genesis hash did not match.";
+  message(ok ? "EdgeNet's genesis hash matches." : "EdgeNet is not verified.", !ok, "good");
 }));
 
 $("download-source").addEventListener("click", () => download(source.value, $("editor-filename").textContent || "playground.crust", "text/plain"));
@@ -635,9 +684,9 @@ $("pg-probe-all").addEventListener("click", () => runAction(async () => {
   box.replaceChildren();
   for (const [name, c] of Object.entries(data.clusters || {})) {
     const card = document.createElement("div");
-    card.className = "probe-card " + (c.online ? "good" : "reject");
+    card.className = "probe-card " + (c.verified ? "good" : "reject");
     const h = document.createElement("strong");
-    h.textContent = `${name} · ${c.online ? "ONLINE" : "ERROR"} (${c.duration_ms} ms)`;
+    h.textContent = `${name} · ${c.verified ? "VERIFIED" : c.online ? "WRONG NETWORK" : "UNREACHABLE"} (${c.duration_ms} ms)`;
     const d = document.createElement("small");
     d.textContent = c.online
       ? `provider: ${c.provider} · slot: ${c.slot} · core: ${(c.version && c.version["solana-core"]) || "?"}`
@@ -666,8 +715,7 @@ $("rpc-call-btn").addEventListener("click", () => runAction(async () => {
 $("pg-cluster").addEventListener("change", () => {
   const c = $("pg-cluster").value;
   $("pg-mainnet-guard").hidden = c !== "mainnet-beta";
-  $("pg-airdrop").disabled = c === "mainnet-beta";
-  if (c !== "mainnet-beta") $("pg-confirm-mainnet").checked = false;
+  $("pg-airdrop").disabled = $("pg-deploy-btn").disabled = c === "mainnet-beta";
 });
 
 $("pg-refresh-cluster").addEventListener("click", () => runAction(async () => {
@@ -675,16 +723,8 @@ $("pg-refresh-cluster").addEventListener("click", () => runAction(async () => {
   const rpc_url = $("pg-rpc-override").value.trim() || undefined;
   setBadge("pg-cluster-badge", "Querying…", "caution");
   const data = await api("/api/solana/info", { cluster, rpc_url });
-  setBadge("pg-cluster-badge", data.online ? `${data.provider} · slot ${data.slot}` : "RPC error", data.online ? "good" : "reject");
+  setBadge("pg-cluster-badge", data.verified ? `Verified · slot ${data.slot}` : data.online ? "Wrong network" : "Unreachable", data.verified ? "good" : "reject");
   $("pg-cluster-output").textContent = JSON.stringify(data, null, 2);
-}));
-
-$("pg-keygen").addEventListener("click", () => runAction(async () => {
-  const data = await api("/api/solana/keygen", {});
-  $("pg-pubkey").value = data.pubkey;
-  $("pg-keypair").value = JSON.stringify(data.secret_key_array);
-  $("pg-wallet-log").textContent = `Generated fresh Ed25519 keypair: ${data.pubkey}`;
-  message("Generated playground Solana keypair.", false, "good");
 }));
 
 $("pg-balance").addEventListener("click", () => runAction(async () => {
@@ -692,7 +732,7 @@ $("pg-balance").addEventListener("click", () => runAction(async () => {
     cluster: $("pg-cluster").value, pubkey: $("pg-pubkey").value.trim(),
     rpc_url: $("pg-rpc-override").value.trim() || undefined,
   });
-  setBadge("pg-balance-badge", `${data.sol} SOL`, data.sol > 0 ? "good" : "");
+  showBalance("pg-balance-badge", data, data.cluster);
   $("pg-wallet-log").textContent = JSON.stringify(data, null, 2);
 }));
 
@@ -710,22 +750,16 @@ $("pg-airdrop").addEventListener("click", () => runAction(async () => {
 
 $("pg-deploy-btn").addEventListener("click", () => runAction(async () => {
   const cluster = $("pg-cluster").value;
-  const confirm_mainnet = $("pg-confirm-mainnet").checked;
-  if (cluster === "mainnet-beta" && !confirm_mainnet) throw Error("Check the Mainnet confirmation box before deploying to mainnet-beta.");
-  setBadge("pg-deploy-badge", `Deploying to ${cluster}…`, "caution");
-  $("pg-deploy-output").textContent = `Deploying native sBPF program to Solana ${cluster}…`;
-  const payload = { cluster, confirm_mainnet, rpc_url: $("pg-rpc-override").value.trim() || undefined };
-  const kpText = $("pg-keypair").value.trim();
-  if (kpText) payload.keypair = kpText;
-  if (artifacts.compiled && artifacts.compiled.status === "compiled_sbpf" && artifacts.compiled.binary_b64) {
-    payload.binary_b64 = artifacts.compiled.binary_b64;
-  } else {
-    payload.source = source.value; payload.target = $("compile-target").value;
-  }
-  const data = await api("/api/solana/deploy", payload);
-  setBadge("pg-deploy-badge", data.status === "deployed" ? `Deployed · ${(data.program_id || "").slice(0, 10)}` : data.status, data.status === "deployed" ? "good" : "caution");
-  $("pg-deploy-output").textContent = JSON.stringify(data, null, 2);
-  message(data.status === "deployed" ? `Deployed to Solana ${cluster}: ${data.program_id}` : `Deploy status: ${data.status}`, false, "good");
+  if (cluster === "mainnet-beta") throw Error("Mainnet is read-only in Studio.");
+  setBadge("pg-deploy-badge", `Verifying ${cluster}…`, "caution");
+  const payload = { cluster, rpc_url: $("pg-rpc-override").value.trim() || undefined };
+  if (artifacts.compiled && artifacts.compiled.binary_b64) payload.binary_b64 = artifacts.compiled.binary_b64;
+  else { payload.source = source.value; payload.target = $("compile-target").value; }
+  let data;
+  try { data = await api("/api/solana/deploy", payload); } catch (err) { setBadge("pg-deploy-badge", "Not ready", "reject"); throw err; }
+  setBadge("pg-deploy-badge", `${cluster} verified`, "good");
+  $("pg-deploy-output").textContent = `${data.commands.join("\n")}\n\n${data.note}`;
+  message("Deploy commands are ready to run on your own machine.", false, "good");
 }));
 
 // --- GitHub App & Actions CI/CD ---
@@ -778,8 +812,14 @@ async function loadGitHubAppStatus() {
       setBadge("gh-app-badge", `Connected · App #${app.app_id}`, "good");
       $("gh-app-summary").textContent = `${app.name} (slug: ${app.slug}) · ${app.installations_count} installation(s)`;
       if (app.install_url) $("gh-app-install-link").href = app.install_url;
-      const inst = await api("/api/github/installations");
       const sel = $("gh-installed-select");
+      let inst;
+      try {
+        inst = await api("/api/github/installations");
+      } catch (err) {
+        sel.replaceChildren(new Option(err.message, ""));
+        return;
+      }
       sel.replaceChildren();
       if (inst.repositories && inst.repositories.length > 0) {
         sel.add(new Option("Select installed repository…", ""));
@@ -875,7 +915,7 @@ $("wb-pq-btn").addEventListener("click", () => runAction(async () => {
 
 $("ms-build-btn").addEventListener("click", () => runAction(async () => {
   const auth = $("ms-authority").value.trim() || $("pg-pubkey").value.trim();
-  if (!auth) throw Error("Enter a Multisig Authority pubkey (or generate a Playground keypair first).");
+  if (!auth) throw Error("Enter a Multisig Authority pubkey (or connect a wallet first).");
   const threshold = parseInt($("ms-threshold").value || "1", 10);
   const payload = {
     cluster: $("pg-cluster").value,
@@ -907,8 +947,8 @@ $("bench-load-btn").addEventListener("click", () => runAction(async () => {
   $("ms-output").textContent = JSON.stringify({ pinocchio: data.pinocchio, rootbit: data.rootbit, receipts: data.receipts_available }, null, 2);
 }));
 
-// --- Proper Solana Wallet Connect (Phantom, Solflare, Backpack, Wallet Standard + Ephemeral Playground) ---
-let connectedWallet = null; // { name, pubkey, provider, kind, secretArray? }
+// --- Proper Solana Wallet Connect (Phantom, Solflare, Backpack, Wallet Standard) ---
+let connectedWallet = null; // { name, pubkey, provider, kind }
 const walletStandardList = [];
 
 function registerStandardWallet(wallet) {
@@ -970,10 +1010,9 @@ function syncWalletUI() {
     // Automatically sync into Solana Playground & Multisig authority
     $("pg-pubkey").value = connectedWallet.pubkey;
     if (!$("ms-authority").value.trim()) $("ms-authority").value = connectedWallet.pubkey;
-    if (connectedWallet.secretArray) $("pg-keypair").value = JSON.stringify(connectedWallet.secretArray);
   } else {
-    btn.textContent = "Connect Solana Wallet";
-    if (heroBtn) heroBtn.textContent = "Connect Solana Wallet";
+    btn.textContent = "Connect wallet";
+    if (heroBtn) heroBtn.textContent = "Connect wallet";
     box.hidden = true;
     $("wallet-sign-output").hidden = true;
   }
@@ -985,8 +1024,8 @@ async function refreshConnectedWalletBalance() {
   setBadge("wallet-conn-balance", "Checking…", "caution");
   try {
     const data = await api("/api/solana/balance", { cluster, pubkey: connectedWallet.pubkey });
-    setBadge("wallet-conn-balance", `${data.sol} SOL (${cluster})`, data.sol > 0 ? "good" : "");
-    setBadge("pg-balance-badge", `${data.sol} SOL`, data.sol > 0 ? "good" : "");
+    showBalance("wallet-conn-balance", data, cluster);
+    showBalance("pg-balance-badge", data, data.cluster);
   } catch (err) {
     setBadge("wallet-conn-balance", "RPC error", "reject");
   }
@@ -1048,19 +1087,10 @@ function openWalletModal() {
 function closeWalletModal() { $("wallet-modal").hidden = true; }
 
 $("wallet-connect-btn").addEventListener("click", openWalletModal);
-$("hero-wallet-btn").addEventListener("click", openWalletModal);
 $("wallet-modal-close").addEventListener("click", closeWalletModal);
 $("wallet-modal").addEventListener("click", (e) => { if (e.target === $("wallet-modal")) closeWalletModal(); });
 $("wallet-cluster-select").addEventListener("change", () => runAction(refreshConnectedWalletBalance));
 $("wallet-refresh-bal").addEventListener("click", () => runAction(refreshConnectedWalletBalance));
-
-$("wallet-ephemeral-btn").addEventListener("click", () => runAction(async () => {
-  const data = await api("/api/solana/keygen", {});
-  connectedWallet = { name: "Playground Keypair", pubkey: data.pubkey, provider: null, kind: "ephemeral", secretArray: data.secret_key_array };
-  syncWalletUI();
-  await refreshConnectedWalletBalance();
-  message(`Connected disposable Playground wallet (${shortAddr(data.pubkey)}).`, false, "good");
-}));
 
 $("wallet-sign-proof").addEventListener("click", () => runAction(async () => {
   if (!connectedWallet) return;
@@ -1079,7 +1109,7 @@ $("wallet-sign-proof").addEventListener("click", () => runAction(async () => {
     const hex = Array.from(new Uint8Array(res.signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
     out.textContent = `Signed via Wallet Standard (${connectedWallet.name}):\nSignature (hex): ${hex}`;
   } else {
-    out.textContent = `Ephemeral Playground keypair ready for local/EdgeNet/Devnet deploys: ${connectedWallet.pubkey}`;
+    out.textContent = `${connectedWallet.name} cannot sign messages.`;
   }
 }));
 
@@ -1178,6 +1208,7 @@ function renderReference(refData) {
     }
     selectFile(activeFileId);
 
+    $("machine-login").hidden = !health.machines_need_sign_in;
     const e2bOk = health.e2b && health.e2b.e2b_configured;
     $("runtime-mode").innerHTML = `<span class="dot" aria-hidden="true"></span>${e2bOk ? "E2B Live · " + health.e2b.default_template : "Local Compiler Mode"}`;
     loadGitHubAppStatus();

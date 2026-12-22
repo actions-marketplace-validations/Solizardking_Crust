@@ -1,4 +1,5 @@
 """Offline source-sensitivity regression for the draft AMM backend."""
+import importlib.util
 import struct
 import unittest
 from pathlib import Path
@@ -36,6 +37,7 @@ def run_swap(elf, state, tag, amount, minimum):
     return code, struct.unpack("<3Q", bytes(vm.get_account(pool).data))
 
 
+@unittest.skipUnless(importlib.util.find_spec("solders"), "native replay extra required")
 class DraftAmmSourceTests(unittest.TestCase):
     def test_baseline_replay(self):
         r, failures = run_replay()

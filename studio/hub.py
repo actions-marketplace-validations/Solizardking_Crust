@@ -22,6 +22,8 @@ import time
 import urllib.error
 import urllib.request
 
+from studio import toolchain
+
 REPO = "Solizardking/Crust"
 RECEIPT_SCHEMA = "crust/ctc1-developer-preview/v1"
 BASELINE_SHA = "41ac10eaec24449a03c206cd5fa4c7205aeb2c7b"
@@ -37,7 +39,7 @@ GITHUB_TIMEOUT = 8
 GITHUB_MAX_BYTES = 1_000_000
 GITHUB_MAX_ITEMS = 30
 MCP_PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
-MCP_SERVER_INFO = {"name": "crust-bot-hub", "version": "0.1.0"}
+MCP_SERVER_INFO = {"name": "crust-bot-hub", "version": "0.2.0", "title": "Crust"}
 STATE_SCHEMA = "crust/bot-hub-state/v1"
 
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,31}$")
@@ -81,7 +83,7 @@ class HubRateLimitError(HubError):
     status = 429
 
     def __init__(self, retry_after: int):
-        super().__init__("Hub write rate limit exceeded; retry later.")
+        super().__init__("Rate limit exceeded; retry later.")
         self.retry_after = retry_after
 
 
@@ -458,6 +460,7 @@ class SlidingWindowLimiter:
 
 
 _LIMITER = SlidingWindowLimiter()
+_TOOL_LIMITER = SlidingWindowLimiter(60, 60.0)
 
 
 def configure_limiter(limit=None, window=None, clock=None) -> SlidingWindowLimiter:
@@ -730,6 +733,7 @@ MCP_TOOLS = [
      "inputSchema": _obj_schema({}),
      "annotations": {"readOnlyHint": True}},
 ]
+MCP_TOOLS += toolchain.TOOLS
 _TOOL_NAMES = {t["name"] for t in MCP_TOOLS}
 
 
@@ -792,9 +796,12 @@ def mcp_handle(message, fetcher=None, token=None, client: str = "local"):
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": dict(MCP_SERVER_INFO),
-            "instructions": ("Crust Bot Hub: directory of opted-in Crust bots, sanitized CTC1 "
-                             "preview receipts, and a read-only Solizardking/Crust feed. "
-                             "A matching hash is not a proof."),
+            "instructions": ("Crust is a language for Solana programs whose rules you can check. "
+                             "Use crust_targets and crust_example, then crust_check and crust_compile. "
+                             "crust_devnet_compare checks a live devnet program against a fresh build. "
+                             "The crust_hub tools hold a bot directory and self-reported receipts. "
+                             "Nothing here signs or deploys. A matching hash is not a proof. "
+                             f"Full guide: {toolchain.SITE}/SKILL.md"),
         })
     if method == "ping":
         return 200, _rpc_result(rid, {})
@@ -808,6 +815,13 @@ def mcp_handle(message, fetcher=None, token=None, client: str = "local"):
         if type(args) is not dict:
             return 200, _rpc_error(rid, -32602, "arguments must be an object.")
         try:
+            if name in toolchain.TOOL_NAMES:
+                if name in toolchain.METERED:
+                    _TOOL_LIMITER.check(client)
+                output = toolchain.call_tool(name, args)
+                return 200, _rpc_result(rid, {
+                    "content": [{"type": "text", "text": json.dumps(output, ensure_ascii=True, sort_keys=True)}],
+                    "structuredContent": output, "isError": False})
             if name in MCP_WRITE_TOOLS:
                 _LIMITER.check(client)
             if type(args) is dict and "bot_token" in args:
@@ -820,7 +834,7 @@ def mcp_handle(message, fetcher=None, token=None, client: str = "local"):
             return 429, err
         except HubAuthError as exc:
             return exc.status, _rpc_error(rid, -32001 if exc.status == 401 else -32003, str(exc))
-        except HubError as exc:
+        except ValueError as exc:  # includes HubError; messages are safe to return
             return 200, _rpc_result(rid, {"content": [{"type": "text", "text": str(exc)}],
                                           "isError": True})
         return 200, _rpc_result(rid, {

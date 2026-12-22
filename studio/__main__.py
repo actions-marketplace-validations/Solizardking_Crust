@@ -20,12 +20,14 @@ from crustcli.github_app import (
     handle_webhook,
     list_installed_repositories,
     oauth_config,
+    webhook_secret_set,
 )
 import secrets
 from studio.playground import crust_reference, studio_health
+from studio.sandbox import SandboxBusy
 from studio.service import dispatch, examples
 from studio.workbench import load_benchmarks
-from studio import hub
+from studio import gateway, hub
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
@@ -38,7 +40,7 @@ LARGE_BODY_ROUTES = {
     "/api/github/webhook", "/api/compile-native", "/api/e2b/run",
     "/api/e2b/computer/push", "/api/e2b/interpreter", "/api/pipeline",
     "/api/sbpf/disassemble", "/api/clawd/prove", "/api/solana/multisig-proposal",
-    "/api/pq/attest",
+    "/api/pq/attest", "/mcp",
 }
 MAX_LARGE_BODY = 524288
 STATIC = {
@@ -46,6 +48,8 @@ STATIC = {
     "/studio.css": ("studio.css", "text/css; charset=utf-8"),
     "/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
     "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+    "/fonts/inter.woff2": ("../site/fonts/inter.woff2", "font/woff2"),
+    "/fonts/jetbrains-mono.woff2": ("../site/fonts/jetbrains-mono.woff2", "font/woff2"),
 }
 POSTS = {
     "/api/payment",
@@ -74,7 +78,6 @@ POSTS = {
     "/api/solana/rehearsal",
     "/api/solana/readback",
     "/api/solana/multisig-proposal",
-    "/api/solana/keygen",
     "/api/solana/balance",
     "/api/solana/airdrop",
     "/api/solana/deploy",
@@ -87,6 +90,52 @@ POSTS = {
     "/api/trigger/dispatch",
     "/api/trigger/status",
 } | set(hub.POST_ROUTES)
+
+
+# Requests that start a compiler job, and requests that start a paid cloud machine.
+BUILD_ROUTES = {"/api/compile-native", "/api/check", "/api/pipeline", "/api/sbpf/disassemble", "/api/solana/deploy",
+                "/api/solana/multisig-proposal", "/api/pq/attest"}
+MACHINE_ROUTES = {"/api/e2b/run", "/api/e2b/test-template", "/api/e2b/interpreter", "/api/e2b/computer/start",
+                  "/api/trigger/dispatch"}
+BUILD_LIMITER = hub.SlidingWindowLimiter(30, 60.0)
+MACHINE_LIMITER = hub.SlidingWindowLimiter(10, 600.0)
+SECRET_FIELDS = {"keypair", "program_keypair", "secret_key", "secretkey", "secret_key_array", "secret_key_b64",
+                 "private_key", "privatekey", "seed_phrase", "mnemonic"}
+
+
+def uses_machine(path: str, body) -> bool:
+    """True for a request that starts, drives or reads a cloud machine or task."""
+    if path.startswith(("/api/e2b/", "/api/trigger/")):
+        return True
+    if path == "/api/clawd/prove":
+        return not isinstance(body, dict) or body.get("mode", "auto") != "generate"
+    return path == "/api/solana/rehearsal" and isinstance(body, dict) and bool(body.get("use_e2b"))
+
+
+def starts_machine(path: str, body) -> bool:
+    return path in MACHINE_ROUTES or path in ("/api/clawd/prove", "/api/solana/rehearsal") and uses_machine(path, body)
+
+
+def refuse_keys(value, depth=0) -> None:
+    """Stop a request that carries a wallet key, whatever field it is in. The value is never echoed."""
+    if depth > 6:
+        return
+    if isinstance(value, dict):
+        for name, item in value.items():
+            if str(name).lower().replace("-", "_") in SECRET_FIELDS and item not in (None, "", [], {}):
+                raise ValueError("Studio does not accept private keys or seed phrases. Sign in your own wallet or terminal.")
+            refuse_keys(item, depth + 1)
+    elif isinstance(value, list):
+        if len(value) in (32, 64) and all(type(x) is int and 0 <= x <= 255 for x in value):
+            raise ValueError("That looks like a private key. Studio does not accept keys. Nothing was stored.")
+        for item in value:
+            refuse_keys(item, depth + 1)
+    elif isinstance(value, str) and len(value) < 2000 and value.strip()[:1] == "[":
+        try:
+            parsed = json.loads(value)
+        except (ValueError, RecursionError):
+            return
+        refuse_keys(parsed, depth + 1)
 
 
 class LocalHandler(BaseHTTPRequestHandler):
@@ -102,6 +151,12 @@ class LocalHandler(BaseHTTPRequestHandler):
         c = SimpleCookie()
         c.load(raw)
         return c[name].value if name in c else None
+
+    def _own_installations(self, installations) -> list[dict]:
+        """On the hosted Studio, a visitor sees only installations on their own GitHub account."""
+        sess = get_oauth_session(self._cookie("crust_gh_session"))
+        login = str((sess or {}).get("login") or "").lower()
+        return [i for i in installations or [] if login and str(i.get("account") or "").lower() == login]
 
     def _user_id(self) -> tuple[str, list[tuple[str, str]]]:
         uid = self._cookie("crust_uid")
@@ -137,6 +192,36 @@ class LocalHandler(BaseHTTPRequestHandler):
         host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
         return parsed.netloc == host
 
+    def _site(self) -> str:
+        override = getattr(self.server, "site", None)
+        if override:
+            return override
+        return gateway.site_for(self.headers.get("Host")) if self._public_mode() else "studio"
+
+    def _public_site(self, site: str, path: str):
+        status, body, headers = gateway.respond(site, path, self.headers.get("If-None-Match"))
+        self.send_response(status)
+        if status != 304:
+            self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        for key, value in headers:
+            self.send_header(key, value)
+        self.end_headers()
+        if self.command != "HEAD" and body:
+            self.wfile.write(body)
+
+    def _mcp_get(self, site: str):
+        """This server has no event stream. Send a browser to the setup guide."""
+        if "text/html" in (self.headers.get("Accept") or ""):
+            return self._redirect("/#agents" if site == "landing" else "https://crust.trade/#agents")
+        self.json(405, {"jsonrpc": "2.0", "id": None,
+                        "error": {"code": -32000, "message": "Send JSON-RPC with POST."}},
+                  [("Allow", "POST")])
+
+    def do_HEAD(self):
+        self.do_GET()
+
     def reply(self, status, payload, content_type, extra_headers=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -147,14 +232,15 @@ class LocalHandler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'none'; script-src 'self'; style-src 'self'; "
-            "connect-src 'self'; img-src 'self' data: https://avatars.githubusercontent.com; "
+            "connect-src 'self'; font-src 'self'; img-src 'self' data: https://avatars.githubusercontent.com; "
             "frame-src https://*.e2b.app https://*.e2b.dev; "
             "base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
         )
         for k, v in (extra_headers or []):
             self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(payload)
+        if self.command != "HEAD":
+            self.wfile.write(payload)
 
     def json(self, status, payload, extra_headers=None):
         self.reply(status, json.dumps(payload, ensure_ascii=True).encode(), "application/json", extra_headers)
@@ -164,13 +250,21 @@ class LocalHandler(BaseHTTPRequestHandler):
             return self.json(403, {"error": "Localhost host required."})
         parsed_req = urlparse(self.path)
         path = parsed_req.path
+        site = self._site()
+        if path == "/mcp" and site in ("studio", "landing"):
+            return self._mcp_get(site)
+        if site != "studio" and path == "/api/health":
+            return self.json(200, {"status": "ok", "service": f"crust-{site}"})
+        if site != "studio":
+            return self._public_site(site, path)
         if path in hub.GET_ROUTES:
             try:
                 return self.json(200, hub.hub_get(path, parse_qs(parsed_req.query, keep_blank_values=True)))
             except ValueError as exc:
                 return self.json(422, {"error": str(exc)})
         if path == "/api/health":
-            return self.json(200, studio_health())
+            signed_in = bool(get_oauth_session(self._cookie("crust_gh_session")))
+            return self.json(200, dict(studio_health(), machines_need_sign_in=self._public_mode() and not signed_in))
         if path == "/api/examples":
             return self.json(200, examples())
         if path == "/api/templates":
@@ -182,13 +276,20 @@ class LocalHandler(BaseHTTPRequestHandler):
         if path == "/api/github/app":
             try:
                 info = get_app_info()
+                if self._public_mode():
+                    info["installations"] = self._own_installations(info.get("installations"))
                 info["oauth"] = oauth_config()
                 return self.json(200, info)
             except Exception as exc:
                 return self.json(502, {"error": str(exc)})
         if path == "/api/github/installations":
             try:
-                return self.json(200, list_installed_repositories())
+                if not self._public_mode():
+                    return self.json(200, list_installed_repositories())
+                sess = get_oauth_session(self._cookie("crust_gh_session"))
+                if not sess or not sess.get("login"):
+                    return self.json(401, {"error": "Sign in with GitHub to list your repositories."})
+                return self.json(200, list_installed_repositories(account=sess["login"]))
             except Exception as exc:
                 return self.json(502, {"error": str(exc)})
         if path == "/api/github/me":
@@ -206,7 +307,7 @@ class LocalHandler(BaseHTTPRequestHandler):
             return self.json(200, {"authenticated": False, "oauth": cfg})
         if path == "/oauth/login":
             try:
-                url, state = build_oauth_authorize_url()
+                url, state = build_oauth_authorize_url(parse_qs(parsed_req.query).get("for") == ["machines"])
             except ValueError as exc:
                 return self.json(503, {"error": str(exc)})
             sec = "; Secure" if self._public_mode() else ""
@@ -246,6 +347,9 @@ class LocalHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+        site = self._site()
+        if site in ("install", "benchmarks") or (site == "landing" and path != "/mcp"):
+            return self.json(404, {"error": "Unknown route."})
         is_webhook = path == "/api/github/webhook"
         is_hub = path in hub.POST_ROUTES
         # Hub/MCP writes come from installed bots (no browser Origin header). A
@@ -273,9 +377,27 @@ class LocalHandler(BaseHTTPRequestHandler):
         try:
             body = json.loads(raw_bytes)
             hub_token = hub.token_from_headers(self.headers) if is_hub else None
-            hub_client = self.client_address[0] if self.client_address else "local"
+            hub_client = gateway.client_key(
+                self.headers, self.client_address[0] if self.client_address else "local")
             if path == "/mcp":
                 return self._mcp(body, hub_token, hub_client)
+            if not is_webhook:
+                refuse_keys(body)
+            if path in BUILD_ROUTES:
+                BUILD_LIMITER.check(hub_client)
+            owner = uid
+            if uses_machine(path, body):
+                if self._public_mode():
+                    login = str((get_oauth_session(self._cookie("crust_gh_session")) or {}).get("login") or "").lower()
+                    if not login:
+                        ready = oauth_config()["configured"]
+                        return self.json(401 if ready else 503, {
+                            "error": "Sign in with GitHub to use cloud machines." if ready else
+                                     "Cloud machines need GitHub sign-in, which is not set up on this server.",
+                            "login_path": "/oauth/login?for=machines" if ready else None}, uid_headers)
+                    owner = f"github:{login}"
+                if starts_machine(path, body):
+                    MACHINE_LIMITER.check(owner if self._public_mode() else hub_client)
             if is_hub:
                 return self.json(200, hub.hub_post(path, body, hub_token, hub_client), uid_headers)
             if path == "/api/github/logout":
@@ -284,20 +406,31 @@ class LocalHandler(BaseHTTPRequestHandler):
                     ("Set-Cookie", "crust_gh_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0")
                 ])
             if is_webhook:
+                if self._public_mode() and not webhook_secret_set():
+                    return self.json(503, {"error": "Webhooks are off: GITHUB_APP_WEBHOOK_SECRET is not set."})
                 event = self.headers.get("X-GitHub-Event", "ping")
                 sig = self.headers.get("X-Hub-Signature-256")
                 result = handle_webhook(event, body, raw_bytes, sig)
             else:
-                if path == "/api/github/push" and isinstance(body, dict) and not body.get("github_token"):
-                    sess = get_oauth_session(self._cookie("crust_gh_session"))
-                    if sess and sess.get("access_token"):
-                        body = dict(body, github_token=sess["access_token"])
+                if path == "/api/github/push" and isinstance(body, dict):
+                    token = body.get("github_token")
+                    token = token.strip() if isinstance(token, str) else ""
+                    if not token:
+                        sess = get_oauth_session(self._cookie("crust_gh_session"))
+                        token = (sess or {}).get("access_token") or ""
+                    # Without a token, push falls back to the server's own GitHub access.
+                    # That is right on your own machine and never right for a visitor.
+                    if not token and self._public_mode():
+                        raise PermissionError("Sign in with GitHub or enter your own token to push.")
+                    body = dict(body, github_token=token)
                 if path.startswith("/api/e2b/computer/") and isinstance(body, dict):
-                    body = dict(body, _owner_id=uid)
+                    body = dict(body, _owner_id=owner)
                 result = dispatch(path, body)
         except hub.HubRateLimitError as exc:
             return self.json(429, {"error": str(exc), "retry_after": exc.retry_after},
                              list(uid_headers) + [("Retry-After", str(exc.retry_after))])
+        except SandboxBusy as exc:
+            return self.json(429, {"error": str(exc), "retry_after": 5}, list(uid_headers) + [("Retry-After", "5")])
         except hub.HubAuthError as exc:
             extra = [("WWW-Authenticate", "Bearer")] if exc.status == 401 else []
             return self.json(exc.status, {"error": str(exc)}, list(uid_headers) + extra)
@@ -349,11 +482,14 @@ def main():
     parser.add_argument("--host", default=default_host)
     parser.add_argument("--port", type=int, default=default_port)
     parser.add_argument("--public", action="store_true", default=public_env)
+    parser.add_argument("--site", choices=gateway.SITES,
+                        help="always serve this site, instead of choosing by host name")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
     with ThreadingHTTPServer((args.host, args.port), LocalHandler) as server:
         server.public_mode = bool(args.public)
+        server.site = args.site
         mode = "public cloud" if server.public_mode else "local loopback"
         print(f"Crust Studio ({mode}): http://{args.host}:{server.server_port}", flush=True)
         try:

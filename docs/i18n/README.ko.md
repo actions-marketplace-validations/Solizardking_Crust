@@ -13,7 +13,7 @@
   · <a href="#what-is-proved">증명된 내용</a>
   · <a href="#benchmarks">벤치마크</a>
   · <a href="../INDEX.md">문서</a>
-  · <a href="https://crust.lean.trading">웹사이트</a>
+  · <a href="https://crust.trade">웹사이트</a>
 </p>
 
 # Crust
@@ -23,7 +23,7 @@ Crust는 규칙을 검사할 수 있는 Solana 프로그램을 위한 언어이�
 모든 결과에는 무엇을 검사했고 무엇을 검사하지 않았는지 기록한 영수증이 함께 제공됩니다.
 
 > [!IMPORTANT]
-> Crust는 개발자 프리뷰이며 독점 소프트웨어입니다. 이 저장소를 읽을 수는 있지만, 코드를 실행하거나 재사용하려면 서면 허가가 필요합니다. [라이선스](../../LICENSE)를 참고하세요.
+> Crust는 개발자 프리뷰이며 독점 소프트웨어입니다. 평가 목적이라면 누구나 무료로 실행할 수 있습니다. [평가 라이선스](../../EVALUATION-LICENSE.md)(영문)를 참고하세요. 프로덕션 사용, 실제 자금 사용, 재배포에는 서면 허가가 필요합니다.
 
 ## 예시
 
@@ -132,7 +132,7 @@ python3 -m pip install z3-solver
 ## 벤치마크
 
 <p align="center">
-  <img src="../assets/readme-bench.svg" alt="평균 컴퓨트 유닛이며 낮을수록 좋습니다. 토큰 전송: Crust 95, Pinocchio 127. 금융: Crust 154.4, Rootbit 237.2. 500K 풀의 Draft AMM: Crust 73, Rootbit 121." width="100%">
+  <img src="../assets/readme-bench.svg" alt="평균 컴퓨트 유닛이며 낮을수록 좋습니다. 토큰 전송: Crust 95, Pinocchio 127. 금융: Crust 110.4, Rootbit 139.9. 500K 풀의 Draft AMM: Crust 73, Rootbit 121." width="100%">
 </p>
 
 승인된 토큰 전송, 모든 금융 사례, AMM 스왑의 평균 컴퓨트 유닛입니다. 각 행은 서로 다른 프로그램이고 테스트 세트도 다르므로 행끼리 비교하지 마세요.
@@ -140,7 +140,7 @@ python3 -m pip install z3-solver
 | 프로그램 | Crust | 비교 대상 | 결과 | 증거 |
 | --- | ---: | ---: | --- | --- |
 | 토큰 전송 | **95 CU**, 880 B | Pinocchio 0.10.2: 127 CU, 1,688 B | 빌드마다 147개 사례 | [방법](../../benchmarks/ctc1-pinocchio/README.md) |
-| 금융 연산 14가지 | **154.4 CU**, 10,184 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | 140,000개 사례 모두에서 더 낮음 | [영수증](../../native/receipts/finance-full-14-op.json) |
+| 금융 연산 14가지 | **110.4 CU**, 9,952 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | 140,000개 사례 모두에서 더 낮음 | [영수증](../../native/receipts/finance-full-14-op.json) |
 | Draft AMM, 500K~5T 풀 | **73.0~174.0 CU**, 4,744 B | Rootbit v3.5 candidate: 121.0~180.2 CU | 771건 더 낮음, 29건 같음, 0건 더 높음 | [영수증](../../native/receipts/draft-amm-802.json) |
 
 수치를 인용할 때는 다음 한계를 함께 밝혀 주세요.

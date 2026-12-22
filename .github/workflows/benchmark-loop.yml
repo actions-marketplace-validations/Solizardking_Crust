@@ -1,6 +1,8 @@
 name: Crust benchmark loop
 # Load grows with the workflow run number and spreads over more parallel jobs.
-# Read-only: this workflow never pushes, opens a PR, deploys or signs.
+# Every job is read-only except `publish`. It runs only on main, and writes only
+# the benchmark-data branch, which feeds https://benchmarks.crust.trade.
+# Nothing here changes code, opens a PR, deploys or signs.
 on:
   schedule:
     - cron: '17 */6 * * *'
@@ -12,7 +14,7 @@ on:
       - 'native/**'
       - 'stdlib/**'
       - 'benchmarks/loop/**'
-      - 'test_bench_loop.py'
+      - 'tests/test_bench_loop.py'
       - '.github/workflows/benchmark-loop.yml'
   pull_request:
     paths:
@@ -21,7 +23,7 @@ on:
       - 'native/**'
       - 'stdlib/**'
       - 'benchmarks/loop/**'
-      - 'test_bench_loop.py'
+      - 'tests/test_bench_loop.py'
       - '.github/workflows/benchmark-loop.yml'
   workflow_dispatch:
 
@@ -113,7 +115,7 @@ jobs:
       - name: Test the loop, then compile and search every target
         run: |
           set -euo pipefail
-          python -m unittest test_bench_loop
+          python -m unittest tests.test_bench_loop
           mkdir -p results
           python -m native.bench_loop search > results/search.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -153,3 +155,53 @@ jobs:
           path: report.json
           if-no-files-found: warn
           retention-days: 90
+
+  publish:
+    needs: gate
+    # A failed gate is published too, so the live page shows failures.
+    if: >-
+      always() && github.repository == 'Solizardking/Crust' && github.ref == 'refs/heads/main'
+      && github.event_name != 'pull_request'
+      && (needs.gate.result == 'success' || needs.gate.result == 'failure')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: benchmark-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: crust-benchmark-loop
+          path: report
+      - name: Add this run to the benchmark-data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          data="$RUNNER_TEMP/data"
+          git init -q "$data"
+          git -C "$data" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git -C "$data" config credential.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+          git -C "$data" config user.name 'github-actions[bot]'
+          git -C "$data" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git -C "$data" fetch -q --depth 1 origin benchmark-data; then
+            git -C "$data" checkout -q -B benchmark-data FETCH_HEAD
+          else
+            git -C "$data" checkout -q --orphan benchmark-data
+          fi
+          python -m native.bench_publish --report report/report.json --out "$data" \
+            --run-id "$GITHUB_RUN_ID" --run-number "$GITHUB_RUN_NUMBER" --commit "$GITHUB_SHA" \
+            --event "$EVENT" --date "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git -C "$data" add latest.json history.json
+          git -C "$data" diff --cached --quiet && exit 0
+          git -C "$data" commit -qm "Benchmark run $GITHUB_RUN_NUMBER at ${GITHUB_SHA:0:7}"
+          git -C "$data" push -q origin HEAD:refs/heads/benchmark-data

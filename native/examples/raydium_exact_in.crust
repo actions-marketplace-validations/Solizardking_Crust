@@ -1,0 +1,26 @@
+// The exact-in quote of Raydium's constant-product pool (cp-swap 3d69122), as one native function.
+// Rates are in millionths. creator_on_input is 1 when the creator fee is taken from the input token
+// and 0 when it is taken from the output token.
+//
+// The fee on the input rounds up, the swap rounds down, and a creator fee on the output rounds up.
+// It refuses exactly what the swap refuses for pools and rates Raydium can hold: a zero input rate
+// when the creator fee is on the input, an output of zero, and an output below the minimum.
+// It also refuses inputs outside that range: an empty reserve, rates adding up to 100% or more, and
+// x + gross past u64, which a token with a u64 supply cannot reach.
+//
+// This is the pricing only. It moves no tokens, and mints with a transfer fee are not covered.
+fn exact_in(x: u64, y: u64, gross: u64, trade_rate: u64, creator_rate: u64, creator_on_input: u64,
+            minimum: u64) -> u64 {
+    let creator_on_output = 1 - creator_on_input;
+    let rate_room = 999999 - trade_rate - creator_rate;
+    let input_rate = trade_rate + creator_rate * creator_on_input;
+    let input_rate_set = 1 / (input_rate + creator_on_output);
+    let reserves_set = 1 / x + 1 / y;
+    let input_fits = x + gross;
+    let net = gross - ceildiv(gross, input_rate, 1000000);
+    let swapped = muldiv(net, y, x + net);
+    let out = swapped - ceildiv(swapped, creator_rate * creator_on_output, 1000000);
+    let out_set = 1 / out;
+    let above_minimum = out - minimum;
+    out
+}

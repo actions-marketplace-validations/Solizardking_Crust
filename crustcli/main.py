@@ -137,6 +137,8 @@ def _sbpf_emitters():
     from compiler.sbpf_draft_amm import compile_draft_amm
     from compiler.sbpf_schedule_b import compile_schedule_b
     from compiler.sbpf_x402_release import compile_x402_release
+    from compiler.sbpf_pq_gate import compile_pq_gate
+    from compiler.sbpf_pq_registry_gate import compile_pq_registry_gate
 
     def _emit_lifecycle(src_text):
         supply_path = Path(__file__).resolve().parent.parent / "stdlib" / "token_supply.crust"
@@ -159,6 +161,8 @@ def _sbpf_emitters():
         "sbpf-draft-amm": compile_draft_amm,
         "sbpf-schedule-b": compile_schedule_b,
         "sbpf-x402-release": compile_x402_release,
+        "sbpf-pq-gate": compile_pq_gate,
+        "sbpf-pq-registry-gate": compile_pq_registry_gate,
     }
 
 
@@ -176,7 +180,7 @@ def _emit_sbpf(target, source, out) -> int:
         print(f"crust: {exc}", file=sys.stderr)
         return 3
     if target in ("sbpf-payment", "sbpf-ctc1-vault", "sbpf-draft-amm", "sbpf-schedule-b",
-                  "sbpf-x402-release"):
+                  "sbpf-x402-release", "sbpf-pq-gate", "sbpf-pq-registry-gate"):
         print("Local fixture only. Do not deploy or fund.", file=sys.stderr)
     print(f"{out}: {len(artifact)} bytes (experimental sBPF v3: {target})")
     return 0
@@ -184,7 +188,8 @@ def _emit_sbpf(target, source, out) -> int:
 
 def _cmd_compile(args) -> int:
     from .sbpf_targets import SBPF_TARGET_NAMES
-    if args.target in SBPF_TARGET_NAMES or args.target in ("sbpf-schedule-b", "sbpf-x402-release"):
+    if args.target in SBPF_TARGET_NAMES or args.target in ("sbpf-schedule-b", "sbpf-x402-release",
+                                                             "sbpf-pq-gate", "sbpf-pq-registry-gate"):
         return _emit_sbpf(args.target, args.source, args.out)
     import compiler.__main__ as compiler_cli
     argv = ["compile", str(args.source)]
@@ -758,6 +763,68 @@ def _cmd_verify_c(args) -> int:
     return cmd_verify_c(args)
 
 
+def _cmd_note(args) -> int:
+    from .note import (NoteError, PROFILE, check_note, init_note, validate_receipt,
+                       write_outputs)
+    if args.note_command == "init":
+        try:
+            written = init_note(args.dir, chain=args.chain, note_id=args.id,
+                                title=args.title, force=args.force)
+        except NoteError as exc:
+            print(f"crust note: {exc}", file=sys.stderr)
+            return 2
+        except (OSError, FileExistsError) as exc:
+            print(f"crust note: {exc}", file=sys.stderr)
+            return 3
+        for name in written:
+            print(f"{args.dir / name}")
+        print(f"{PROFILE} note scaffolded; run ./check.sh quick in {args.dir}")
+        return 0
+    if args.note_command == "validate":
+        try:
+            receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            print(f"crust note: cannot read receipt: {exc}", file=sys.stderr)
+            return 3
+        errors = validate_receipt(receipt, note_dir=args.note)
+        for e in errors:
+            print(e, file=sys.stderr)
+        if errors:
+            return 2
+        print(f"{args.receipt}: valid {PROFILE} receipt, verdict {receipt['verdict']}")
+        return 0
+    try:
+        receipt = check_note(args.dir, mode=args.mode, online=args.online)
+    except NoteError as exc:
+        print(f"crust note: {exc}", file=sys.stderr)
+        return 2
+    except FileNotFoundError as exc:
+        print(f"crust note: {exc}", file=sys.stderr)
+        return 3
+    out = write_outputs(args.dir, receipt, out=args.out, soundness=not args.no_soundness)
+    if args.json:
+        sys.stdout.write(json.dumps(receipt, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
+    else:
+        for cls, items in receipt["evidence"].items():
+            print(f"[{cls}]")
+            for item in items:
+                line = f"  {item['id']} ({item['kind']}): {item['label']}"
+                if item.get("reason"):
+                    line += f" - {item['reason']}"
+                print(line)
+        for c in receipt["claims"]:
+            print(f"{c['id']} [{c['class']}]: {c['status']}")
+        for e in receipt["structure_errors"]:
+            print(f"structure: {e}")
+        print(f"receipt -> {out}")
+        print(f"verdict: {receipt['verdict']} ({args.mode})")
+    if receipt["verdict"] == "fail":
+        return 2
+    if receipt["verdict"] == "incomplete" and args.mode == "full":
+        return 3
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="crust",
@@ -784,6 +851,7 @@ def main(argv=None) -> int:
     p.add_argument("source", type=Path)
     p.add_argument("--target", choices=[
         "python", "ir-json", *SBPF_TARGET_NAMES, "sbpf-schedule-b", "sbpf-x402-release",
+        "sbpf-pq-gate", "sbpf-pq-registry-gate",
     ])
     p.add_argument("--out", type=Path)
     p.add_argument("--chain",
@@ -1133,7 +1201,38 @@ def main(argv=None) -> int:
         "verify-c",
         help="re-check a crust/c-verification-receipt/v1 receipt")
     p.add_argument("receipt", type=Path)
+    p.add_argument("--json", action="store_true",
+                   help="print a crust/c-receipt-check/v1 report")
     p.set_defaults(func=_cmd_verify_c)
+
+    p = sub.add_parser(
+        "note",
+        help="crypto-notes-style SVM research notes (crust-svm-research/v1): init, check, validate")
+    note_sub = p.add_subparsers(dest="note_command", required=True)
+    a = note_sub.add_parser("init", help="scaffold a note directory")
+    a.add_argument("dir", type=Path)
+    a.add_argument("--chain", required=True, help="solana (the only chain of this profile)")
+    a.add_argument("--id", default=None)
+    a.add_argument("--title", default=None)
+    a.add_argument("--force", action="store_true")
+    a.set_defaults(func=_cmd_note)
+    a = note_sub.add_parser("check", help="run every evidence item and write the receipt")
+    a.add_argument("dir", type=Path)
+    a.add_argument("--mode", choices=["quick", "full"], default="quick",
+                   help="full exits 3 unless every check ran")
+    a.add_argument("--online", action="store_true",
+                   help="also compare deployed programs with their pinned hashes (reads a public "
+                        "RPC, or CRUST_NOTE_RPC_URL)")
+    a.add_argument("--out", type=Path, default=None,
+                   help="receipt path (default <dir>/results/receipt.json)")
+    a.add_argument("--no-soundness", action="store_true", help="do not regenerate SOUNDNESS.md")
+    a.add_argument("--json", action="store_true")
+    a.set_defaults(func=_cmd_note)
+    a = note_sub.add_parser("validate", help="re-check a receipt without running anything")
+    a.add_argument("receipt", type=Path)
+    a.add_argument("--note", type=Path, default=None,
+                   help="note directory whose files must still match the receipt's hashes")
+    a.set_defaults(func=_cmd_note)
 
     args = parser.parse_args(argv)
     if args.command == "compile" and not args.chain and not args.target:

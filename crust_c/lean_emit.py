@@ -334,14 +334,18 @@ def theorem_statements(p, form: str, counter=None) -> list:
     ]
 
 
-def lean_context(p, form: str) -> str:
-    """Model definitions plus the generated quote functions, namespace left open."""
+def open_model() -> str:
+    """The Lean model with its namespace left open."""
     text = model_text()
     marker = "end Crust.CInt"
     if not text.rstrip().endswith(marker):
         raise CError("CIntModel.lean does not end with the expected namespace close", 1, 1)
-    head = text.rstrip()[: -len(marker)].rstrip() + "\n\n"
-    return head + _defs(p, form)
+    return text.rstrip()[: -len(marker)].rstrip() + "\n\n"
+
+
+def lean_context(p, form: str) -> str:
+    """Model definitions plus the generated quote functions, namespace left open."""
+    return open_model() + _defs(p, form)
 
 
 def build_artifact(p, form: str, counter=None) -> tuple[str, list]:

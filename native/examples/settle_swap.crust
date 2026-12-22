@@ -1,0 +1,13 @@
+// The check to run after any swap, whoever routed it: Jupiter, Raydium, Meteora or several together.
+// Give it the token balances read before and after. It returns the amount received.
+//
+// It refuses when more than max_in left the input account, when the input balance rose, or when less
+// than min_out arrived. For a round trip in one token, use the same account for both sides and put
+// the required profit in min_out and zero in max_in.
+fn settle_swap(in_before: u64, in_after: u64, max_in: u64, out_before: u64, out_after: u64, min_out: u64) -> u64 {
+    let spent = in_before - in_after;
+    let within_budget = max_in - spent;
+    let received = out_after - out_before;
+    let enough = received - min_out;
+    received
+}

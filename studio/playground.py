@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 
@@ -14,12 +15,12 @@ from crustcli.github_ops import push_to_github, scaffold_repo_files
 from crustcli.solana_ops import (
     ALLOWED_RPC_METHODS,
     CLUSTERS,
+    GENESIS,
     _find_solana_cli,
     cluster_config,
     cluster_info,
-    deploy_program,
     execute_rpc_method,
-    generate_keypair,
+    network_identity,
     get_balance,
     inspect_elf,
     probe_all_clusters,
@@ -60,6 +61,7 @@ SBPF_EMITTERS = (
     "sbpf-pda-cpi",
     "sbpf-canary",
     "sbpf-anton",
+    "sbpf-draft-amm",
 )
 CHAIN_TARGETS = ("chain:solana", "chain:bitcoin", "chain:ethereum", "chain:zcash")
 
@@ -122,7 +124,60 @@ def _emit_sbpf(source: str, target: str) -> bytes:
     if target == "sbpf-anton":
         from compiler.sbpf_anton import compile_anton
         return compile_anton(source)
+    if target == "sbpf-draft-amm":
+        from compiler.sbpf_draft_amm import compile_draft_amm
+        return compile_draft_amm(source)
     raise ValueError(f"Unsupported sBPF target '{target}'.")
+
+
+def build(source: str, target: str, replay: bool = False) -> dict:
+    """Compile in the sandbox, with the evidence for these exact bytes."""
+    from studio import sandbox
+    if type(target) is not str:
+        raise ValueError("Target must be a string.")
+    return sandbox.run("build", _clean_source(source), target, replay)
+
+
+def _artifact(body: dict) -> bytes:
+    """The ELF a request is about: bytes it carries, or a fresh sandboxed build."""
+    if body.get("binary_b64"):
+        return base64.b64decode(body["binary_b64"])
+    if body.get("source") and body.get("target"):
+        built = build(body["source"], body["target"])
+        if built.get("status") != "compiled_sbpf":
+            raise ValueError("This needs a native Solana target.")
+        return base64.b64decode(built["binary_b64"])
+    raise ValueError("Provide either binary_b64 or (source + sBPF target).")
+
+
+def require_network(cluster: str, rpc_url: str | None = None) -> dict:
+    identity = network_identity(cluster, rpc_url)
+    if not identity["verified"]:
+        raise ValueError(f"{cluster} is not verified, so nothing was sent. {identity['reason']}")
+    return identity
+
+
+def mainnet_enabled() -> bool:
+    """Off unless whoever runs this server turns it on."""
+    return os.environ.get("CRUST_STUDIO_MAINNET", "").strip().lower() in ("1", "true", "yes")
+
+
+def deploy_plan(body: dict) -> dict:
+    """The commands to deploy from the owner's own machine. Studio never holds a key, signs or sends."""
+    cluster = body.get("cluster", "edgenet")
+    if cluster == "mainnet-beta" and not mainnet_enabled():
+        raise ValueError("Mainnet is read-only in Studio.")
+    elf = _artifact(body)
+    info = inspect_elf(elf)
+    if not info["valid_sbpf"]:
+        raise ValueError(f"This is not a Solana program image ({info['machine']}).")
+    url = cluster_config(cluster, body.get("rpc_url"))["rpc_url"]
+    return {"status": "sign_locally", "cluster": cluster, "network": require_network(cluster, body.get("rpc_url")),
+            "elf": info, "commands": [
+                f"sha256sum program.so   # must print {info['sha256']}",
+                f"solana genesis-hash --url {url}   # must print {GENESIS[cluster]}",
+                f"solana program deploy program.so --url {url} --keypair <YOUR_KEYPAIR_FILE>"],
+            "note": "Nothing was signed or sent. Download the .so and run these on your own machine, where your key stays."}
 
 
 def compile_any(source: str, target: str) -> dict:
@@ -143,7 +198,7 @@ def compile_any(source: str, target: str) -> dict:
             "sha256": elf_info["sha256"],
             "elf": elf_info,
             "binary_b64": base64.b64encode(elf).decode("ascii"),
-            "warning": "Local fixture shape only — review before funding." if target in ("sbpf-payment", "sbpf-ctc1-vault") else None,
+            "warning": "Local fixture shape only — review before funding." if target in ("sbpf-payment", "sbpf-ctc1-vault", "sbpf-draft-amm") else None,
         }
 
     if target in ("ir-json", "python"):
@@ -225,7 +280,7 @@ def dispatch_extended(path: str, body: dict) -> dict | None:
         return generate_code(tpl, params)
 
     if path == "/api/compile-native":
-        return compile_any(body.get("source"), body.get("target"))
+        return build(body.get("source"), body.get("target"), replay=body.get("replay") is not False)
 
     if path == "/api/e2b/run":
         op = body.get("operation", "compile")
@@ -287,45 +342,22 @@ def dispatch_extended(path: str, body: dict) -> dict | None:
         rpc_url = body.get("rpc_url")
         return cluster_info(cluster, rpc_url)
 
-    if path == "/api/solana/keygen":
-        return generate_keypair()
-
     if path == "/api/solana/balance":
         cluster = body.get("cluster", "edgenet")
         pubkey = body.get("pubkey")
         rpc_url = body.get("rpc_url")
-        return get_balance(cluster, pubkey, rpc_url)
+        return dict(get_balance(cluster, pubkey, rpc_url), network=network_identity(cluster, rpc_url))
 
     if path == "/api/solana/airdrop":
         cluster = body.get("cluster", "edgenet")
         pubkey = body.get("pubkey")
         sol = float(body.get("sol", 2.0))
         rpc_url = body.get("rpc_url")
+        require_network(cluster, rpc_url)
         return request_airdrop(cluster, pubkey, sol, rpc_url)
 
     if path == "/api/solana/deploy":
-        cluster = body.get("cluster", "edgenet")
-        confirm_mainnet = bool(body.get("confirm_mainnet", False))
-        keypair = body.get("keypair")
-        program_keypair = body.get("program_keypair")
-        rpc_url = body.get("rpc_url")
-        if body.get("binary_b64"):
-            elf_bytes = base64.b64decode(body["binary_b64"])
-        elif body.get("source") and body.get("target"):
-            compiled = compile_any(body["source"], body["target"])
-            if compiled.get("status") != "compiled_sbpf":
-                raise ValueError("Solana deployment requires an sBPF native target.")
-            elf_bytes = base64.b64decode(compiled["binary_b64"])
-        else:
-            raise ValueError("Provide either binary_b64 or (source + sBPF target).")
-        return deploy_program(
-            elf_bytes=elf_bytes,
-            cluster=cluster,
-            keypair=keypair,
-            program_keypair=program_keypair,
-            confirm_mainnet=confirm_mainnet,
-            rpc_url_override=rpc_url,
-        )
+        return deploy_plan(body)
 
     if path == "/api/github/scaffold":
         name = body.get("name", "crust-program")
@@ -368,7 +400,8 @@ def dispatch_extended(path: str, body: dict) -> dict | None:
         return trigger_get_run(run_id=run_id)
 
     if path == "/api/pipeline":
-        return inspect_pipeline(body.get("source"))
+        from studio import sandbox
+        return sandbox.run("pipeline", _clean_source(body.get("source")))
 
     if path == "/api/e2b/test-template":
         return verify_e2b_template(template=body.get("template"))
@@ -398,15 +431,7 @@ def dispatch_extended(path: str, body: dict) -> dict | None:
 
     if path == "/api/sbpf/disassemble":
         from crustcli.solana_ops import disassemble_sbpf
-        if body.get("binary_b64"):
-            elf_bytes = base64.b64decode(body["binary_b64"])
-        elif body.get("source") and body.get("target"):
-            comp = compile_any(body["source"], body["target"])
-            if comp.get("status") != "compiled_sbpf":
-                raise ValueError("Disassembly requires a native sBPF target.")
-            elf_bytes = base64.b64decode(comp["binary_b64"])
-        else:
-            raise ValueError("Provide binary_b64 or (source + sBPF target).")
+        elf_bytes = _artifact(body)
         return disassemble_sbpf(elf_bytes)
 
     if path == "/api/solana/rehearsal":
@@ -424,21 +449,14 @@ def dispatch_extended(path: str, body: dict) -> dict | None:
 
     if path == "/api/solana/readback":
         from crustcli.solana_ops import readback_program
-        return readback_program(
-            body.get("cluster", "edgenet"),
-            body.get("program_id"),
-            rpc_url_override=body.get("rpc_url"),
-        )
+        cluster = body.get("cluster", "edgenet")
+        found = readback_program(cluster, body.get("program_id"), rpc_url_override=body.get("rpc_url"))
+        identity = network_identity(cluster, body.get("rpc_url"))
+        return dict(found, network=identity, verified_executable=found["verified_executable"] and identity["verified"])
 
     if path == "/api/solana/multisig-proposal":
         from crustcli.solana_ops import build_multisig_proposal
-        if body.get("binary_b64"):
-            elf_bytes = base64.b64decode(body["binary_b64"])
-        elif body.get("source") and body.get("target"):
-            comp = compile_any(body["source"], body["target"])
-            elf_bytes = base64.b64decode(comp["binary_b64"])
-        else:
-            raise ValueError("Provide binary_b64 or (source + sBPF target).")
+        elf_bytes = _artifact(body)
         return build_multisig_proposal(
             elf_bytes=elf_bytes,
             cluster=body.get("cluster", "edgenet"),
@@ -451,13 +469,7 @@ def dispatch_extended(path: str, body: dict) -> dict | None:
 
     if path == "/api/pq/attest":
         from studio.workbench import pq_attestation_payload, pq_sign_ephemeral_and_verify
-        if body.get("binary_b64"):
-            b64 = body["binary_b64"]
-        elif body.get("source") and body.get("target"):
-            comp = compile_any(body["source"], body["target"])
-            b64 = comp["binary_b64"]
-        else:
-            raise ValueError("Provide binary_b64 or (source + sBPF target).")
+        b64 = base64.b64encode(_artifact(body)).decode("ascii")
         net = body.get("network", "solana.edgenet")
         if body.get("sign_ephemeral"):
             return pq_sign_ephemeral_and_verify(b64, net)

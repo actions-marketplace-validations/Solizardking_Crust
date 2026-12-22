@@ -1,0 +1,10 @@
+// Margin for one resting bid from a trader with no position. Rise charges the position's margin times
+// a discount in basis points, rounded up twice, plus the loss if the bid fills above the mark price.
+//
+// This covers a bid at or above the mark. For a lower bid there is no such loss: pass limit = mark.
+fn bid(size: u64, limit: u64, mark: u64, tick_size: u64, leverage: u64, discount: u64) -> u64 {
+    let in_range = 4294967295 - size + (4294967295 - limit) + (10000 - tick_size) + (10000 - discount);
+    let fill_loss = (limit - mark) * tick_size * size;
+    let margin = ceildiv(size * (mark * tick_size), 1, leverage);
+    ceildiv(margin, discount, 10000) + fill_loss
+}

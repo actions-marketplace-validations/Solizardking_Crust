@@ -1,0 +1,6 @@
+{
+  "verified": true,
+  "scope": "explicit training replay",
+  "step": 80,
+  "checkpoint_sha256": "7e5d6bd44f72cd0237272b09e4b594cc96cfc52c07157d65489b5a5d697033e0"
+}

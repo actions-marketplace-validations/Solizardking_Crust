@@ -43,14 +43,14 @@ def load_benchmarks() -> dict:
                 pass
 
     rootbit_table = [
-        {"workload": "Wallet", "opcode": 1, "crust_cu": 57.14, "rootbit_cu": 112.27, "reduction_pct": 49, "crust_max": 59, "rootbit_max": 122},
-        {"workload": "Claim", "opcode": 2, "crust_cu": 142.32, "rootbit_cu": 233.63, "reduction_pct": 39, "crust_max": 240, "rootbit_max": 271},
-        {"workload": "Swap (input fee)", "opcode": 3, "crust_cu": 218.79, "rootbit_cu": 416.42, "reduction_pct": 47, "crust_max": 253, "rootbit_max": 449},
-        {"workload": "Swap (output fee)", "opcode": 4, "crust_cu": 214.37, "rootbit_cu": 418.77, "reduction_pct": 49, "crust_max": 258, "rootbit_max": 455},
-        {"workload": "Add Liquidity", "opcode": 5, "crust_cu": 371.55, "rootbit_cu": 471.80, "reduction_pct": 21, "crust_max": 446, "rootbit_max": 515},
-        {"workload": "Remove Liquidity", "opcode": 6, "crust_cu": 206.03, "rootbit_cu": 251.88, "reduction_pct": 18, "crust_max": 256, "rootbit_max": 278},
-        {"workload": "Pump Curve", "opcode": 7, "crust_cu": 397.00, "rootbit_cu": 465.69, "reduction_pct": 15, "crust_max": 415, "rootbit_max": 478},
-        {"workload": "Fee Schedule", "opcode": 8, "crust_cu": 182.55, "rootbit_cu": 468.68, "reduction_pct": 61, "crust_max": 746, "rootbit_max": 2367},
+        {"workload": "Wallet", "opcode": 1, "crust_cu": 56.14, "rootbit_cu": 112.27, "reduction_pct": 50, "crust_max": 58, "rootbit_max": 122},
+        {"workload": "Claim", "opcode": 2, "crust_cu": 118.07, "rootbit_cu": 233.63, "reduction_pct": 49, "crust_max": 170, "rootbit_max": 271},
+        {"workload": "Swap (input fee)", "opcode": 3, "crust_cu": 176.70, "rootbit_cu": 416.42, "reduction_pct": 58, "crust_max": 187, "rootbit_max": 449},
+        {"workload": "Swap (output fee)", "opcode": 4, "crust_cu": 172.69, "rootbit_cu": 418.77, "reduction_pct": 59, "crust_max": 183, "rootbit_max": 455},
+        {"workload": "Add Liquidity", "opcode": 5, "crust_cu": 273.06, "rootbit_cu": 471.80, "reduction_pct": 42, "crust_max": 417, "rootbit_max": 515},
+        {"workload": "Remove Liquidity", "opcode": 6, "crust_cu": 156.61, "rootbit_cu": 251.88, "reduction_pct": 38, "crust_max": 179, "rootbit_max": 278},
+        {"workload": "Pump Curve", "opcode": 7, "crust_cu": 94.61, "rootbit_cu": 465.69, "reduction_pct": 80, "crust_max": 108, "rootbit_max": 478},
+        {"workload": "Fee Schedule", "opcode": 8, "crust_cu": 125.69, "rootbit_cu": 468.68, "reduction_pct": 73, "crust_max": 500, "rootbit_max": 2367},
         {"workload": "Vesting", "opcode": 9, "crust_cu": 52.57, "rootbit_cu": 68.01, "reduction_pct": 23, "crust_max": 57, "rootbit_max": 77},
         {"workload": "Vault Coverage", "opcode": 10, "crust_cu": 50.00, "rootbit_cu": 53.00, "reduction_pct": 6, "crust_max": 50, "rootbit_max": 53},
         {"workload": "Rent Transition", "opcode": 11, "crust_cu": 60.63, "rootbit_cu": 73.72, "reduction_pct": 18, "crust_max": 66, "rootbit_max": 76},
@@ -61,20 +61,20 @@ def load_benchmarks() -> dict:
     rootbit_summary = {
         "operations_implemented": 14,
         "operations_total": 14,
-        "crust_elf_bytes": 10184,
+        "crust_elf_bytes": 9952,
         "rootbit_elf_bytes": 10248,
-        "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+        "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
         "corpus_cases": 140000,
-        "crust_mean_cu": 154.41,
+        "crust_mean_cu": 110.40,
         "rootbit_mean_cu": 237.24,
-        "lower_by_pct": 34.9,
+        "lower_by_pct": 53.5,
         "wins": 140000,
         "ties": 0,
         "losses": 0,
         "fresh_seeded_cases": 28000,
         "fresh_disagreements": 0,
         "narrowest_margin": "Opcode 10 (Vault Coverage): 50 vs 53 CU",
-        "harness": "decisions --full rootbit (Rust 1.100.1, LiteSVM 0.18.1), Rootbit v2.5.0 (e582f7d8)",
+        "harness": "decisions --full rootbit (Rust 1.97.1, LiteSVM 0.18.1), Rootbit v2.5.0 (e582f7d8)",
         "scope": (
             "Development measurement on a pinned harness, not a leaderboard result; "
             "differential testing, not a formal proof; fixed lowering of a fixed source profile, "

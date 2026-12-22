@@ -1,0 +1,7 @@
+// Is this position above its liquidation line? Returns the collateral above maintenance margin.
+// Maintenance margin is a share of initial margin in basis points, rounded down, as in Rise.
+fn health(collateral: u64, size: u64, mark: u64, tick_size: u64, leverage: u64, maintenance: u64) -> u64 {
+    let in_range = 4294967295 - size + (4294967295 - mark) + (10000 - tick_size) + (10000 - maintenance);
+    let initial = ceildiv(size * (mark * tick_size), 1, leverage);
+    collateral - muldiv(initial, maintenance, 10000)
+}

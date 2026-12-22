@@ -239,20 +239,25 @@ def _claim_wide_share(asm, base, off, out, knuth=None):
     asm.label(done)
 
 
-def emit_wallet(asm, reject):
+def emit_wallet(asm, reject, immediate=False):
     """Wallet (opcode 1).  The cap is muldiv(max(floor, raised), bps, 10000)
     with 1 <= bps <= 10000.  With soft = sq*10000 + sr the quotient is
     sq*bps + floor(sr*bps/10000): sq*bps <= soft and sr*bps < 10^8, so both
-    terms and their sum (<= soft) fit u64 and no overflow guard is reachable."""
+    terms and their sum (<= soft) fit u64 and no overflow guard is reachable.
+    ``immediate`` divides by the literal 10000 instead of a register."""
     op, jmp = asm.op, asm.jmp
     soft, left, fits = asm.fresh("w.soft"), asm.fresh("w.left"), asm.fresh("w.fits")
     op(LDX, 3, 1, IX + 16); jmp(JLTI, 3, 0, reject, 10000000)
     op(LDX, 4, 1, IX + 32); jmp(JEQI, 4, 0, reject, 0); jmp(JGTI, 4, 0, reject, 10000)
     op(LDX, 5, 1, IX + 24); jmp(JGE, 3, 5, soft); op(MOV, 3, 5)
     asm.label(soft)
-    op(MOVI, 6, i=10000)
-    op(MOV, 0, 3); op(DIV, 0, 6); op(MUL, 0, 4)
-    op(MOD, 3, 6); op(MUL, 3, 4); op(DIV, 3, 6); op(ADD, 0, 3)      # limit
+    if immediate:
+        div, mod = (lambda r: op(0x37, r, i=10000)), (lambda r: op(0x97, r, i=10000))
+    else:
+        op(MOVI, 6, i=10000)
+        div, mod = (lambda r: op(DIV, r, 6)), (lambda r: op(MOD, r, 6))
+    op(MOV, 0, 3); div(0); op(MUL, 0, 4)
+    mod(3); op(MUL, 3, 4); div(3); op(ADD, 0, 3)      # limit
     op(LDX, 5, 1, IX + 40); op(MOVI, 7, i=0); jmp(JGE, 5, 0, left)
     op(MOV, 7, 0); op(SUB, 7, 5)
     asm.label(left)

@@ -1,0 +1,222 @@
+{
+  "schema": "crust/rise-margin/v1",
+  "reference": {
+    "repository": "https://github.com/Ellipsis-Labs/rise-public",
+    "commit": "e181622f568c444ada2d2db217fa0ef49baddb6c",
+    "crate": "phoenix-rise-math 0.21.2",
+    "license": "MIT"
+  },
+  "rules_proof": {
+    "checker": "Lean 4.36.0",
+    "status": "proved",
+    "theorems": [
+      "Crust.RiseMargin.margin_eq",
+      "Crust.RiseMargin.spare_eq",
+      "Crust.RiseMargin.health_eq",
+      "Crust.RiseMargin.health_covers",
+      "Crust.RiseMargin.bid_eq",
+      "Crust.RiseMargin.leverage_eq"
+    ],
+    "scope": "the exact result of each Crust source on every input, refusals included"
+  },
+  "binary_proof_assumes": [
+    "the sBPF semantics in verify/wide_expr.py",
+    "the loader and the account serialization",
+    "the 128-bit muldiv subroutine returns the exact quotient or its failure flag"
+  ],
+  "solver": "z3 5.5.0",
+  "programs": {
+    "rise_margin": {
+      "source_sha256": "409a44ee1e2aa171cd22a99b6a87b84145b6623b3d4f83cce54ecc84b8699524",
+      "bytes": 1824,
+      "sha256": "539ba4ab1c80b9664f1705fd0dfb5428fea56db31a1cfe421b5821a9d4823ef8",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 23,
+        "accepting": 5,
+        "rejecting": 17,
+        "at_cuts": 1
+      },
+      "beside_rise": {
+        "refused: past u64": 41,
+        "same margin": 4283
+      },
+      "not_asked_of_rise": {
+        "cases": 800,
+        "refused": 800
+      },
+      "everyday_compute_units": {
+        "cases": 3625,
+        "mean": 62.6,
+        "max": 63
+      },
+      "single_instruction_edits": {
+        "edits": 56,
+        "refused": 44,
+        "accepted_and_equal_on_replay": 12
+      }
+    },
+    "rise_open": {
+      "source_sha256": "24757e96a2cf0fd96d61b3065b3ad0d7d3c94327b5671b344bea26a66ac96c46",
+      "bytes": 1928,
+      "sha256": "76fd29212adafec2919d75e2d9dbda9f11fc49b0766735025e49c2600bc85ecb",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 28,
+        "accepting": 1,
+        "rejecting": 20,
+        "at_cuts": 7
+      },
+      "beside_rise": {
+        "allowed": 9405,
+        "refused: not Safe": 4245,
+        "refused: past u64": 90
+      },
+      "not_asked_of_rise": {
+        "cases": 1014,
+        "refused": 907
+      },
+      "everyday_compute_units": {
+        "cases": 6309,
+        "mean": 75.1,
+        "max": 76
+      },
+      "single_instruction_edits": {
+        "edits": 60,
+        "refused": 48,
+        "accepted_and_equal_on_replay": 12
+      }
+    },
+    "rise_health": {
+      "source_sha256": "955e8f9a90ff68f5512a69f495cbdaaf2e432bcf9500bbfbc6363a571613b8e4",
+      "bytes": 2040,
+      "sha256": "21fa3a8bdde8f3b627232f00a798f9c39a1b8d54c789d6baa84976cfd4b78dfa",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 30,
+        "accepting": 3,
+        "rejecting": 21,
+        "at_cuts": 6
+      },
+      "beside_rise": {
+        "above the line": 12990,
+        "refused: BackstopLiquidatable": 278,
+        "refused: HighRisk": 364,
+        "refused: Liquidatable": 2709,
+        "refused: past u64": 84
+      },
+      "not_asked_of_rise": {
+        "cases": 1000,
+        "refused": 1000
+      },
+      "everyday_compute_units": {
+        "cases": 9585,
+        "mean": 85.3,
+        "max": 120
+      },
+      "single_instruction_edits": {
+        "edits": 74,
+        "refused": 59,
+        "accepted_and_equal_on_replay": 15
+      }
+    },
+    "rise_bid": {
+      "source_sha256": "92404098ebc10d44ebf345bd112665a1170b144f55fe5fc0034a4e4721b8a5e1",
+      "bytes": 2232,
+      "sha256": "ecb5bc94327b3a7fcc75c61c2b0218dfe50decebd3e5606bc3c4afca5c564a6f",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 41,
+        "accepting": 5,
+        "rejecting": 27,
+        "at_cuts": 9
+      },
+      "beside_rise": {
+        "refused: past u64": 239,
+        "same margin": 6677
+      },
+      "not_asked_of_rise": {
+        "cases": 1197,
+        "refused": 1197
+      },
+      "everyday_compute_units": {
+        "cases": 5190,
+        "mean": 104.8,
+        "max": 156
+      },
+      "single_instruction_edits": {
+        "edits": 98,
+        "refused": 83,
+        "accepted_and_equal_on_replay": 15
+      }
+    },
+    "rise_leverage": {
+      "source_sha256": "77dba28e9f47ddd56e3a18c27eb173aeb7fb6c26c213aa7927bb0df9dcc1fef0",
+      "bytes": 1768,
+      "sha256": "1e2de1fe776c87702af47dcf5521a7fa49f9c035c180e6554b930a990aa121a3",
+      "binary_proof": {
+        "status": "proved",
+        "paths": 24,
+        "accepting": 5,
+        "rejecting": 18,
+        "at_cuts": 1
+      },
+      "beside_rise": {
+        "Rise one lower": 4,
+        "same leverage": 4122
+      },
+      "not_asked_of_rise": {
+        "cases": 1000,
+        "refused": 1000
+      },
+      "everyday_compute_units": {
+        "cases": 4126,
+        "mean": 57.7,
+        "max": 58
+      },
+      "single_instruction_edits": {
+        "edits": 45,
+        "refused": 38,
+        "accepted_and_equal_on_replay": 7
+      }
+    }
+  },
+  "leverage_between_tiers": {
+    "Rise's default tiers": {
+      "cases": 100057,
+      "same": 100057,
+      "rise_one_lower": 0
+    },
+    "invented tiers, at a whole-number point": {
+      "cases": 52058,
+      "same": 51960,
+      "rise_one_lower": 98
+    },
+    "invented tiers, anywhere": {
+      "cases": 47942,
+      "same": 47942,
+      "rise_one_lower": 0
+    }
+  },
+  "muldiv_subroutine": {
+    "cases": 21872,
+    "wide_products": 21123,
+    "mismatches": 0
+  },
+  "runtime": "LiteSVM (solders 0.29.0)",
+  "not_covered": [
+    "Phoenix's on-chain program: only its published client math was run",
+    "funding, profit and loss, several markets, spot collateral and withdrawals",
+    "asks, reduce-only orders, more than one order, and orders beside a position",
+    "choosing the tier: the caller supplies the leverage",
+    "reading accounts, placing orders, or moving money"
+  ],
+  "not_claimed": [
+    "a proof of Rise's Rust code: it was tested beside Crust",
+    "a proof of the 128-bit muldiv subroutine: it was tested",
+    "a compute comparison with Phoenix",
+    "a deployment",
+    "a security audit",
+    "endorsement by Ellipsis Labs"
+  ]
+}

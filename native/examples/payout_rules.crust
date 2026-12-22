@@ -1,0 +1,15 @@
+// The payout math the Rust app uses. compiler/codegen_rust.py turns this file into Rust.
+// payout_check.crust checks the shares again on chain, and Token-2022 checks the fee.
+fn rates_ok(rate_a: u64, rate_b: u64, rate_c: u64) -> bool { rate_a + rate_b + rate_c == 10000 }
+
+fn share(total: u64, rate: u64) -> u64 { muldiv(total, rate, 10000) }
+
+fn last_share(total: u64, share_a: u64, share_b: u64) -> u64 { total - share_a - share_b }
+
+// What a Token-2022 mint with a transfer fee withholds: rounded up, then capped.
+fn transfer_fee(amount: u64, rate: u64, cap: u64) -> u64 {
+    let fee = ceildiv(amount, rate, 10000);
+    if fee < cap { fee } else { cap }
+}
+
+fn received(amount: u64, fee: u64) -> u64 { amount - fee }

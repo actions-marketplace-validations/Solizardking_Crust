@@ -1,0 +1,92 @@
+// Crust model spec: a Solana <-> Zcash bridge that survives failure, or says why not.
+//
+// Evidence class: MODEL PROOF ONLY, about chains/solana_zcash_bridge_v2.py. No Sapling
+// cryptography, adapter, program or bridge. Nothing here is post-quantum.
+//
+// `Trusted` means every step satisfies three named assumptions: no reorg below a final
+// height (NoDeepReorg), attesters who are not faulty sign only what is final
+// (HonestSigners), and Sapling proofs are sound (SaplingSound). `Sound p` is what a
+// deployment must choose: fewer faulty attesters than the quorum, and no timeout refund.
+// See docs/solana-zcash-bridge-model-v2.md.
+spec solana_zcash_bridge_v2 {
+  chain solana_zcash_bridge_v2;
+
+  // --- Under the assumptions, in every state: mid-reorg, mid-stall, mid-refund
+  obligation accounting_holds_through_failure {
+    statement: "∀ (p : Params), Sound p → ∀ (s : State), Trusted p s → total s.locks = awaitingMint s + supply s + awaitingRelease s + total s.releases + total s.refunds";
+    proof: "accounting";
+  }
+
+  obligation escrow_covers_every_claim_exactly {
+    statement: "∀ (p : Params), Sound p → ∀ (s : State), Trusted p s → escrow s = awaitingMint s + supply s + awaitingRelease s";
+    proof: "escrow_covers_every_claim";
+  }
+
+  obligation a_lock_is_never_both_minted_and_refunded {
+    statement: "∀ (p : Params), Sound p → ∀ (s : State), Trusted p s → ∀ i ∈ ids s.mints, i ∉ ids s.refunds";
+    proof: "never_minted_and_refunded";
+  }
+
+  obligation a_final_lock_survives_any_allowed_reorg {
+    statement: "∀ (p : Params) (s t : State) (k : Nat) (m : Msg), FinalIn s.locks s.solFinal m → StepSound p s (Action.reorgSolana k) → apply p s (Action.reorgSolana k) = some t → FinalIn t.locks t.solFinal m";
+    proof: "final_lock_survives_reorg";
+  }
+
+  obligation a_stalled_lock_is_stuck_and_not_lost {
+    statement: "∀ (p : Params), Sound p → ∀ (s t : State) (m : Msg), Trusted p s → FinalIn s.locks s.solFinal m → m ∉ s.lockAtts → Run p (fun u a => StepSound p u a ∧ NoAttester a) s t → m ∈ msgs t.locks ∧ m.id ∉ ids t.mints ∧ m.id ∉ ids t.refunds ∧ m.amount ≤ escrow t";
+    proof: "stalled_lock_is_stuck_not_lost";
+  }
+
+  obligation an_unminted_lock_can_be_refunded_once_a_quorum_answers {
+    statement: "∀ (p : Params), Sound p → ∀ (s : State) (m : Msg) (q : List Nat), Trusted p s → Quorum p q → m ∈ msgs s.locks → m.id ∉ ids s.mints → m.id ∉ ids s.refunds → ∃ t, Run p (StepSound p) s t ∧ m ∈ msgs t.refunds";
+    proof: "unminted_lock_can_be_refunded";
+  }
+
+  obligation a_burn_can_be_released_once_a_quorum_answers {
+    statement: "∀ (p : Params), Sound p → ∀ (s : State) (m : Msg) (q : List Nat), Trusted p s → Quorum p q → m ∈ msgs s.burns → m.id ∉ ids s.releases → ∃ t, Run p (StepSound p) s t ∧ m ∈ msgs t.releases";
+    proof: "burn_can_be_released";
+  }
+
+  // --- With no assumption at all: any reorg, any signer, any proof
+  obligation each_id_is_used_once_on_each_log {
+    statement: "∀ (p : Params) (s : State), Reachable p s → (ids s.mints).Nodup ∧ (ids s.releases).Nodup ∧ (ids s.refunds).Nodup";
+    proof: "once_each";
+  }
+
+  obligation nothing_is_both_minted_and_cancelled {
+    statement: "∀ (p : Params) (s : State), Reachable p s → ∀ i ∈ ids s.mints, i ∉ ids s.cancels";
+    proof: "never_minted_and_cancelled";
+  }
+
+  // --- The good paths exist, so the theorems above are not empty
+  obligation a_round_trip_exists {
+    statement: "∃ (p : Params) (s : State), Sound p ∧ Trusted p s ∧ ⟨7, 5⟩ ∈ msgs s.releases ∧ escrow s = 0 ∧ supply s = 0";
+    proof: "round_trip_exists";
+  }
+
+  obligation a_refund_after_reorgs_on_both_chains_exists {
+    statement: "∃ (p : Params) (s : State), Sound p ∧ p.faulty.length = 1 ∧ Trusted p s ∧ ⟨7, 5⟩ ∈ msgs s.refunds ∧ escrow s = 0 ∧ supply s = 0";
+    proof: "reorged_then_refunded_exists";
+  }
+
+  // --- Each assumption is needed: keep the others, drop one, and notes are unbacked
+  obligation without_finality_backing_breaks {
+    statement: "∃ (p : Params) (s : State), Sound p ∧ Run p (fun s a => HonestSigners p s a ∧ SaplingSound s a) State.init s ∧ escrow s < supply s";
+    proof: "deep_reorg_breaks_backing";
+  }
+
+  obligation with_as_many_faulty_attesters_as_the_quorum_backing_breaks {
+    statement: "∃ (p : Params) (s : State), p.timeoutRefund = none ∧ p.faulty.length = p.quorum ∧ Trusted p s ∧ escrow s < supply s";
+    proof: "faulty_quorum_breaks_backing";
+  }
+
+  obligation without_sapling_soundness_backing_breaks {
+    statement: "∃ (p : Params) (s : State), Sound p ∧ Run p (fun s a => NoDeepReorg s a ∧ HonestSigners p s a) State.init s ∧ escrow s < supply s";
+    proof: "forged_proof_breaks_backing";
+  }
+
+  obligation with_a_timeout_refund_backing_breaks_though_nobody_lies {
+    statement: "∃ (p : Params) (s : State), p.faulty.length < p.quorum ∧ p.timeoutRefund = some 3 ∧ Trusted p s ∧ escrow s < supply s";
+    proof: "timeout_refund_breaks_backing";
+  }
+}

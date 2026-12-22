@@ -4,7 +4,8 @@
 // of 100% or more, x + gross past u64, or an output below the minimum.
 // A zero fee rate is refused too, as in Raydium's default pool mode, which
 // divides by the total fee rate. Set creator_on_output to 1 for a swap whose
-// creator fee is on the output token; Raydium accepts a zero rate there.
+// creator fee is on the output token; Raydium accepts a zero rate there. This
+// quote does not subtract that output fee: raydium_exact_in.crust does.
 // Local fixture only. It moves no tokens and is not Raydium's program.
 fn cpmm_quote(x: u64, y: u64, gross: u64, rate: u64, protocol: u64, fund: u64, minimum: u64,
               creator_on_output: u64) -> u64 {

@@ -66,7 +66,7 @@ def tail_code():
     for label, emit in (("op3", lambda: emit_swap(k)), ("op5", lambda: emit_add_liquidity(k)),
                         ("op6", lambda: emit_remove_liquidity(k)), ("op7", lambda: emit_pump(k)),
                         ("op8", lambda: emit_schedule(k)), ("op2", lambda: emit_claim_cs(k)),
-                        ("op1", lambda: emit_wallet(asm, "reject"))):
+                        ("op1", lambda: emit_wallet(asm, "reject", immediate=True))):
         asm.label(label)
         emit()
     asm.label("reject")

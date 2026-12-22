@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from native.finance_full_score import NAMES, ROOTBIT, ROOTBIT_ELF_SHA256, _fresh
 
 
-def check_report(report, *, known_nightly_loss=False):
+def check_report(report):
     head = report["rootbit_head_to_head"]
     paired = 0
     failures = []
@@ -18,19 +18,13 @@ def check_report(report, *, known_nightly_loss=False):
         if not op["accepted"] or not op["rejected"]:
             failures.append(f"{name}: missing accept/reject coverage")
         paired += op["accepted"] + op["rejected"]
-        # A broader held-out run found one 1-CU rejection loss. Do not
-        # hide it, but fail if the count or worst lead gets any worse.
-        allowed_loss = int(known_nightly_loss and name == "Add Liquidity")
-        if (op["wins"] != op["accepted"]
-                or op["reject_wins"] < op["rejected"] - allowed_loss):
+        if op["wins"] != op["accepted"] or op["reject_wins"] != op["rejected"]:
             failures.append(f"{name}: tie or loss")
-        if any(op[k] for k in ("ties", "losses", "reject_ties")) or op["reject_losses"] > allowed_loss:
+        if any(op[k] for k in ("ties", "losses", "reject_ties", "reject_losses")):
             failures.append(f"{name}: nonzero ties/losses")
     # Every fiftieth case is an unknown opcode: checked for semantics, not CU.
     if paired != report["case_count"] - (report["case_count"] + 49) // 50:
         failures.append("paired count mismatch")
-    if known_nightly_loss and (head["min_margin_cu"]["Add Liquidity"]["rejected"] or 0) < -1:
-        failures.append("Add Liquidity rejected lead worsened beyond -1 CU")
     if (head["min_margin_cu"]["Vault Coverage"]["accepted"] or 0) < 3:
         failures.append("Vault Coverage accepted lead fell below 3 CU")
     return paired, failures
@@ -51,7 +45,7 @@ def main():
     runs, failures = [], []
     for seed in seeds:
         report = _fresh(SimpleNamespace(elf=a.elf, rootbit=a.rootbit, seed=seed, count=count))
-        paired, problems = check_report(report, known_nightly_loss=a.suite == "nightly" and seed == 257)
+        paired, problems = check_report(report)
         runs.append(dict(paired_cases=paired, **report))
         failures.extend(f"seed {seed}: {problem}" for problem in problems)
     print(json.dumps(dict(

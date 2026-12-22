@@ -52,12 +52,14 @@ def _calls(node):
     return False
 
 
-def compile_wide_expr(source, spill_params=False):
+def compile_wide_expr(source, spill_params=False, cuts=None):
     """Compile one straight-line u64 function to an sBPF ELF.
 
     Parameters are read from the instruction where they are used (r1 survives
     every emitted call).  ``spill_params`` restores the earlier lowering, which
-    first copies every parameter to the frame; it is kept for measurement."""
+    first copies every parameter to the frame; it is kept for measurement.
+    A list given as ``cuts`` receives (instruction, stack slot) after each let:
+    hints for ``verify.wide_expr``, which checks them. The bytes do not change."""
     mod = parse_source(source)
     check_module(mod)
     if len(mod.items) != 1 or not isinstance(mod.items[0], A.FnDecl):
@@ -234,6 +236,8 @@ def compile_wide_expr(source, spill_params=False):
         a = slot()
         asm.op(STX, 10, 2, a)
         env[stmt.name] = (10, a)
+        if cuts is not None:
+            cuts.append((len(asm.rows), a))
     if fn.body.tail is None:
         raise CompileError("sbpf-wide-expr expects a tail expression")
     expr(fn.body.tail, 2)

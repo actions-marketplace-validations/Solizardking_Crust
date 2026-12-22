@@ -10,6 +10,9 @@ from .errors import CError
 from .frontend import _parse_type_name
 
 
+MAX_STEPS = 200_000
+
+
 class Undefined(Exception):
     def __init__(self, kind, line):
         self.kind = kind
@@ -46,6 +49,13 @@ class Interpreter:
         self.ir = ir
         self.functions = {fn["name"]: fn for fn in ir["functions"]}
         self.buffers = {buf["name"]: buf for buf in ir["buffers"]}
+        self.steps = 0
+
+    def _tick(self, line: int) -> None:
+        """Nested loops and call chains are bounded but can still be enormous."""
+        self.steps += 1
+        if self.steps > MAX_STEPS:
+            raise CError(f"evaluation needs more than {MAX_STEPS} steps", line, 1)
 
     def run(self, name: str, args: dict) -> int:
         fn = self.functions.get(name)
@@ -92,6 +102,7 @@ class Interpreter:
         if kind == "for":
             index = stmt["index"]
             for value in range(stmt["start"], stmt["end"]):
+                self._tick(stmt.get("line", 1))
                 env[index] = value
                 self._stmts(fn, stmt["body"], env, depth)
             env.pop(index, None)
@@ -102,6 +113,7 @@ class Interpreter:
         kind = expr["kind"]
         typ = _parse_type_name(expr["type"])
         line = expr["line"]
+        self._tick(line)
         if kind == "lit":
             return int(expr["value"])
         if kind == "var":

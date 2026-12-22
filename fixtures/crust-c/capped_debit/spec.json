@@ -1,0 +1,18 @@
+{
+  "schema": "crust/c-spec/v1",
+  "function": "capped_debit",
+  "description": "Debit with overdraft refusal. The result is the balance after the call. Spec arithmetic is mathematical, not C wrapping.",
+  "domain": "Each argument is a uint64_t value: an integer in 0 .. 2^64-1.",
+  "preconditions": [],
+  "refusal": { "when": "amount > balance", "result": "balance" },
+  "result": "balance - amount",
+  "witnesses": [
+    { "balance": 1000, "amount": 0, "note": "amount zero" },
+    { "balance": 1000, "amount": 1000, "note": "exact balance" },
+    { "balance": 1000, "amount": 1001, "note": "one above the balance" },
+    { "balance": 1000, "amount": 250, "note": "ordinary debit" },
+    { "balance": 0, "amount": 1, "note": "empty balance" },
+    { "balance": 18446744073709551615, "amount": 18446744073709551615, "note": "largest exact debit" },
+    { "balance": 0, "amount": 18446744073709551615, "note": "largest refusal" }
+  ]
+}

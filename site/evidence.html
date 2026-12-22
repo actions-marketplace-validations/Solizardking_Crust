@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Crust evidence: benchmarks, replays and proofs</title>
+<meta name="description" content="Every Crust measurement, replay and proof, with what each one covers and what it does not.">
+<meta property="og:title" content="Crust evidence">
+<meta property="og:description" content="Every Crust measurement, replay and proof, with its scope.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://crust.trade/evidence.html">
+<meta property="og:image" content="https://crust.trade/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crust. Code without blind trust.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://crust.trade/og.png">
+<link rel="canonical" href="https://crust.trade/evidence.html">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--ink:#0a0c10;--panel:#11151d;--raised:#171d28;--line:#30394a;--soft:#1f2633;--text:#f4f6fc;--muted:#aeb8ca;--green:#14f195;--purple:#9945ff;--lav:#c9b0ff;--coral:#ff6357;--gold:#ffd166;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ink);color:var(--text);line-height:1.55;font-size:16px}
+a{color:var(--text)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--green);color:var(--ink);padding:8px 12px;border-radius:8px;z-index:9}
+.wrap{max-width:1200px;margin:auto;padding:0 clamp(16px,4vw,40px)}
+.mono{font-family:var(--mono)}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.16em;color:var(--lav);text-transform:uppercase;margin:0 0 12px}
+header{position:sticky;top:0;z-index:5;background:rgba(10,12,16,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.bar{display:flex;align-items:center;gap:24px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.16em}
+.mark{fill:var(--coral);flex:none}
+nav{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted);font-size:14px}
+nav a:hover{color:var(--text);text-decoration:underline}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--raised);font-weight:700;text-decoration:none;font-size:15px}
+.btn:hover{border-color:var(--purple)}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--ink)}
+.btn.primary:hover{background:#6dffc0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--soft);background:var(--panel);border-radius:8px;padding:4px 10px;font:600 12px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.chip.ok{color:var(--green)}.chip.ok .dot{background:var(--green)}
+.hero{padding-top:72px;padding-bottom:56px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1;letter-spacing:-.045em;margin:16px 0;font-weight:800}
+h1 span{background:linear-gradient(90deg,var(--purple),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:34em;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.code{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.code .top{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 12px var(--mono);color:var(--muted)}
+pre{margin:0;padding:16px;font:14px/1.7 var(--mono);overflow-x:auto;color:#d6fbe9}
+.k{color:var(--lav)}.n{color:var(--gold)}
+.trace{border-top:1px solid var(--line);padding:14px;display:grid;gap:8px}
+.trace .label{font:600 11px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:12px;font:13px var(--mono);padding:8px 10px;border-radius:8px;background:var(--raised);border-left:3px solid var(--green)}
+.row.bad{border-left-color:var(--coral)}
+.row b{font-weight:700}.row .g{color:var(--green)}.row .r{color:var(--coral)}
+section{padding:56px 0;border-top:1px solid var(--soft)}
+h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.035em;line-height:1.1;margin:0 0 12px}
+h2 span{color:var(--green)}
+.sub{color:var(--muted);max-width:44em;margin:0 0 32px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}
+.flow li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.flow li::before{content:"0" counter(s);display:block;font:700 12px var(--mono);color:var(--purple);margin-bottom:10px;letter-spacing:.1em}
+.flow b{display:block;font-size:18px;margin-bottom:6px}
+.flow p,.card p,.target p{color:var(--muted);font-size:14px;margin:0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.target{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;border-top:3px solid var(--a)}
+.target .sym{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--raised);color:var(--a);font-size:20px;margin-bottom:14px}
+.target b{display:block;font-size:17px}.target small{display:block;font:600 11px var(--mono);letter-spacing:.08em;color:var(--a);margin:4px 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.card .chip{align-self:flex-start}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:22px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+.shots figcaption{color:var(--muted);font-size:13px;margin-top:8px}
+.card.dash{border-style:dashed}
+.card h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin:4px 0}
+.stat div{display:grid}
+.stat b{font:800 32px/1.1 var(--mono);letter-spacing:-.03em}
+.stat b em{font-style:normal;color:var(--muted);font-size:18px}
+.stat span{font:600 11px var(--mono);letter-spacing:.1em;color:var(--muted)}
+.scope{font-size:13px;color:var(--muted);border-left:2px solid var(--gold);padding-left:12px}
+.card a.more{font:600 13px var(--mono);color:var(--green);text-decoration:none;margin-top:auto}
+.card a.more:hover{text-decoration:underline}
+.bars{display:grid;gap:10px;margin:4px 0}
+.bar-row{display:grid;grid-template-columns:150px 1fr 52px;gap:12px;align-items:center;font-size:13px}
+.bar-row .track{display:flex;gap:4px}
+.bar-row i{height:14px;flex:1;border-radius:3px;background:var(--soft)}
+.bar-row i.on{background:var(--green)}
+.bar-row b{font-family:var(--mono);text-align:right}
+.ntable{width:100%;border-collapse:collapse;font-size:14px}
+.ntable th,.ntable td{padding:10px 12px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
+.ntable th{font:600 11px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.ntable td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+.ntable td.num.win{color:var(--green)}
+.ntable td small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.evi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.evi .wide{grid-column:span 2}
+.evi .card b.big{font:800 28px/1.1 var(--mono);letter-spacing:-.03em}
+.lean-list{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;color:var(--muted)}
+.lean-list b{color:var(--text);font-family:var(--mono)}
+.community{text-align:center}
+.community h2{font-size:clamp(32px,4.4vw,52px)}
+.community .sub{margin:0 auto 24px}
+.community .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+@media(max-width:960px){.evi{grid-template-columns:1fr}.evi .wide{grid-column:auto}.hero{grid-template-columns:1fr;padding-top:48px}.grid4,.flow{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}nav a.opt{display:none}}
+@media(max-width:560px){.grid4,.flow{grid-template-columns:1fr}nav{gap:14px}.bar-row{grid-template-columns:1fr 44px}.bar-row .track{grid-column:1/-1;grid-row:2}.stat b{font-size:26px}}
+.labels{display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0;margin:16px 0 0}
+.pipe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none;margin:0;padding:18px 0 4px;font:600 13px var(--mono);color:var(--muted)}
+.pipe li{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--panel)}
+.pipe li.sep{border:0;background:none;padding:0;color:var(--purple)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.strip .card b.big{font:800 30px/1.1 var(--mono);letter-spacing:-.03em}
+.strip .card p{margin:0}
+.strip.wrapgap{padding-top:24px}
+.vsub{padding:40px 0 0;border:0}
+.next{border:1px solid var(--gold);border-left-width:4px;border-radius:12px;padding:14px 18px;background:var(--panel);margin:0 0 20px;font-size:14px}
+.next b{font:700 12px var(--mono);letter-spacing:.1em;color:var(--gold);display:block;margin-bottom:4px}
+.next p{margin:0;color:var(--text)}.next p+p{color:var(--muted);margin-top:6px}
+.vw{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:18px}
+.vw h3{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.scen{display:flex;gap:8px;flex-wrap:wrap}
+.scen button,.tabs button,.copy{font:600 13px var(--mono);color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+.scen button:hover,.tabs button:hover,.copy:hover{border-color:var(--purple)}
+.scen button[aria-pressed=true],.tabs button[aria-selected=true]{border-color:var(--purple);background:#241a3a;box-shadow:inset 0 -2px 0 var(--purple)}
+.scen button[aria-pressed=true]::before{content:"● "}
+.state{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0}
+.state div{background:var(--raised);border:1px solid var(--soft);border-radius:10px;padding:12px}
+.state dt{font:600 11px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.state dd{margin:4px 0 0;font:700 20px var(--mono)}
+.state dd small{display:block;font:500 12px/1.4 system-ui,sans-serif;color:var(--muted);margin-top:2px}
+#vw-body{display:grid;gap:22px}
+#vw-body[hidden],.fallback[hidden],.vw [hidden]{display:none}
+.state .chg dd{color:var(--green)}.state .chg dt::after{content:" · changed";color:var(--green)}
+.vnote{font-size:13px;color:var(--muted);margin:0}
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;margin:0;padding:0}
+.path li{background:var(--raised);border:1px solid var(--soft);border-radius:10px;padding:12px;font-size:14px}
+.path li b{display:block;font:700 13px var(--mono)}
+.path li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.path li.notreached{border-style:dashed;opacity:.75}
+.path li.fail{border-color:var(--coral)}.path li.fail b{color:var(--coral)}
+.path li.good b{color:var(--green)}
+.banner{border-radius:10px;padding:12px 14px;font-weight:600;border:1px solid var(--line);border-left-width:4px}
+.banner.ok{border-left-color:var(--green)}.banner.cpi{border-left-color:var(--coral)}.banner.pre{border-left-color:var(--gold)}
+.rcpt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0;font:13px var(--mono)}
+.rcpt dt{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.rcpt dd{margin:2px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabpanel{background:var(--raised);border:1px solid var(--soft);border-radius:10px;padding:16px;display:grid;gap:10px;font-size:14px}
+.tabpanel[hidden]{display:none}
+.tabpanel p{margin:0;color:var(--muted)}.tabpanel p b{color:var(--text);font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block}
+.digest{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:13px var(--mono)}
+.digest code{background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.copy{min-height:36px;padding:4px 12px}
+.links{display:flex;gap:16px;flex-wrap:wrap;font:600 13px var(--mono)}.links a{color:var(--green)}
+.vw details{border-top:1px solid var(--soft);padding-top:12px}.vw summary{cursor:pointer;font:600 13px var(--mono);color:var(--lav);min-height:32px}
+.fallback{border:1px dashed var(--gold);border-radius:10px;padding:14px;color:var(--text)}
+.fallback a{color:var(--green)}
+@media(max-width:960px){.strip{grid-template-columns:1fr}.state,.rcpt{grid-template-columns:1fr 1fr}.path{grid-template-columns:1fr}}
+@media(max-width:560px){.state,.rcpt{grid-template-columns:1fr}.pipe li.sep{display:none}}
+
+.evi{align-items:start}.evi>*,.grid2>*,.strip>*{min-width:0}
+</style>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="edgenet.css">
+</head>
+<body class="site">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+  <a class="brand" href="/" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
+  <nav aria-label="Primary">
+    <a href="/">Home</a>
+    <a class="opt" href="#native">Native</a>
+    <a class="opt" href="#ml">ML</a>
+    <a class="opt" href="#vault">Vault</a>
+    <a class="opt" href="#finance">Examples</a>
+    <a class="opt" href="#research">Research</a>
+    <a href="https://studio.crust.trade">Studio</a>
+    <a href="https://github.com/Solizardking/Crust">GitHub</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<div class="wrap" style="padding-top:64px;padding-bottom:16px">
+    <h1>Every number has a <span>scope.</span></h1>
+    <p class="lede">Measurements, replays and proofs, each with what it covers and what it does not. For a shorter version, start at the <a href="/">home page</a>.</p>
+</div>
+
+<div class="wrap" style="padding-top:24px;padding-bottom:40px">
+  <p class="eyebrow">Evidence, one claim at a time</p>
+  <ul class="strip">
+    <li class="card">
+      <span class="chip ok"><span class="dot" aria-hidden="true"></span>Exact artifact proof</span>
+      <b class="big">880-byte transfer ELF</b>
+      <p>Exact transfer artifact checked in Lean, under a scoped sBPF model.</p>
+      <a class="more" href="https://github.com/Solizardking/Crust/blob/main/docs/ctc1-refinement-plan.md">Proof scope →</a>
+    </li>
+    <li class="card">
+      <span class="chip"><span class="dot" aria-hidden="true"></span>Local replay</span>
+      <b class="big">12/12 vault cases</b>
+      <p>Local LiteSVM replay of a 3,280-byte candidate. Not deployed.</p>
+      <a class="more" href="https://github.com/Solizardking/Crust/blob/main/native/receipts/ctc1-vault-candidate-litesvm.json">Replay receipt →</a>
+    </li>
+    <li class="card">
+      <span class="chip"><span class="dot" aria-hidden="true"></span>Model proof</span>
+      <b class="big">5 vault model theorems</b>
+      <p>Lean kernel checked. This checks an abstract model, not the bytecode.</p>
+      <a class="more" href="https://github.com/Solizardking/Crust/blob/main/native/VaultCandidate.lean">Lean model →</a>
+    </li>
+  </ul>
+</div>
+
+<section id="native"><div class="wrap">
+  <p class="eyebrow">Native Solana</p>
+  <h2>From Crust source to <span>sBPF.</span></h2>
+  <p class="sub">The compiler emits reproducible sBPF ELFs for specific, scoped profiles, then replays them in LiteSVM with full receipts. Local compute only: no wallet, RPC, deployment or live fees. These are fixed lowerings for named targets, not general-purpose codegen.</p>
+  <div class="tablewrap"><table class="ntable">
+    <thead><tr><th>Workload</th><th>What was checked</th><th style="text-align:right">Result</th></tr></thead>
+    <tbody>
+      <tr><td><b>CTC1 transfer</b><small>880-byte ELF</small></td><td>147/147 fixtures matched against Pinocchio 0.10.2 O3; stale nonce rejected</td><td class="num win">95 CU <small>vs 127</small></td></tr>
+      <tr><td><b>Draft AMM</b><small>4,744-byte ELF</small></td><td>802 swaps on one VM. Rootbit's 3.5 candidate: 142.54 CU in 2,392 bytes. Rattle 0.4.0: 235.24 CU in 6,904 bytes</td><td class="num win">109.09 CU <small>vs 142.54</small></td></tr>
+      <tr><td><b>CTC1 mint &amp; burn</b></td><td>151/151 fixtures matched. Separate Lean <em>model</em> proofs; the transfer binary's exact-artifact proof does not cover them</td><td class="num">97 / 95 CU</td></tr>
+      <tr><td><b>PDA-signed CPI</b><small>1,208-byte ELF</small></td><td>Runtime PDA derivation, nested signer check, nine rejections</td><td class="num">2,588 CU</td></tr>
+      <tr><td><b>CTC1 payout vault</b><small>3,280-byte candidate</small></td><td>PDA signs a payout through the unchanged CTC1 program; 12 local replay cases. Building the vault address in cuts a payout from 4,307 to 1,220 CU. <a href="#vault">Walk through the default build</a></td><td class="num">12/12</td></tr>
+      <tr><td><b>TypeScript client</b></td><td>Generated from one versioned ABI; bytes replayed against the native ELF</td><td class="num">matches</td></tr>
+    </tbody>
+  </table></div>
+  <div class="evi">
+    <article class="card">
+      <span class="chip ok"><span class="dot" aria-hidden="true"></span>Kernel-checked · E3</span>
+      <h3>Exact-ELF refinement</h3>
+      <b class="big">R1–R8</b>
+      <p>Lean 4.36.0 checks properties of the exact 880-byte CTC1 image: byte identity, in-bounds access, loads before stores and control flow. No <span class="mono">sorry</span>; only the standard axioms.</p>
+      <p class="scope">About this one artifact. It does not certify the vault or other compositions.</p>
+      <a class="more" href="https://github.com/Solizardking/Crust/blob/main/docs/ctc1-refinement-plan.md">Refinement plan →</a>
+    </article>
+    <article class="card wide">
+      <span class="chip ok"><span class="dot" aria-hidden="true"></span>Measured · All 14 operations</span>
+      <h3>Native finance vs Rootbit 3.5</h3>
+      <div class="tablewrap"><table class="ntable">
+        <thead><tr><th>Operation (opcode)</th><th style="text-align:right">Crust mean CU</th><th style="text-align:right">Rootbit 3.5</th><th style="text-align:right">Crust vs 3.5</th></tr></thead>
+        <tbody>
+          <tr><td>Wallet (1)</td><td class="num win">56.13</td><td class="num">56.43</td><td class="num win">1% lower</td></tr>
+          <tr><td>Claim (2)</td><td class="num win">118.04</td><td class="num">119.19</td><td class="num win">1% lower</td></tr>
+          <tr><td>Swap, input fee (3)</td><td class="num win">176.66</td><td class="num">200.52</td><td class="num win">12% lower</td></tr>
+          <tr><td>Swap, output fee (4)</td><td class="num win">172.69</td><td class="num">202.42</td><td class="num win">15% lower</td></tr>
+          <tr><td>Add Liquidity (5)</td><td class="num win">273.95</td><td class="num">361.06</td><td class="num win">24% lower</td></tr>
+          <tr><td>Remove Liquidity (6)</td><td class="num win">156.79</td><td class="num">190.25</td><td class="num win">18% lower</td></tr>
+          <tr><td>Pump Curve (7)</td><td class="num win">94.35</td><td class="num">308.99</td><td class="num win">69% lower</td></tr>
+          <tr><td>Fee Schedule (8)</td><td class="num win">125.14</td><td class="num">152.15</td><td class="num win">18% lower</td></tr>
+          <tr><td>Vesting (9)</td><td class="num">52.44</td><td class="num">51.25</td><td class="num">+1.2 CU</td></tr>
+          <tr><td>Vault Coverage (10)</td><td class="num">50.00</td><td class="num">50.00</td><td class="num">tied</td></tr>
+          <tr><td>Rent Transition (11)</td><td class="num">60.65</td><td class="num">59.75</td><td class="num">+0.9 CU</td></tr>
+          <tr><td>Compute Budget (12)</td><td class="num">66.46</td><td class="num">66.22</td><td class="num">+0.2 CU</td></tr>
+          <tr><td>Priority Cost (13)</td><td class="num">88.00</td><td class="num">87.00</td><td class="num">+1.0 CU</td></tr>
+          <tr><td>Block Fit (14)</td><td class="num">54.41</td><td class="num">52.86</td><td class="num">+1.5 CU</td></tr>
+          <tr><td><b>All 14, equal weight</b></td><td class="num win"><b>110.41</b></td><td class="num"><b>139.86</b></td><td class="num win"><b>21% lower</b></td></tr>
+        </tbody>
+      </table></div>
+      <p class="scope">All 14 operations compile into one 9,952 B sBPF ELF. Rootbit 3.5's is smaller, 8,392 B. Both binaries were hash-frozen before the seed was drawn, then run on the same 140,000 accepted inputs with Rootbit's own runner (LiteSVM 0.18.1). All outputs matched. Case by case, Crust was lower on 70,267, equal on 30,401 and higher on 39,332. A separate 28,000 rejected inputs averaged 45.79 CU against 54.89, with no account changed. Crust ran both sides and Rootbit has not endorsed the result. Testing, not a formal proof of this program; a fixed lowering of a fixed source profile, not a general compiler; local only.</p>
+      <a class="more" href="https://github.com/Solizardking/Crust/blob/main/native/FINANCE-FULL.md">Read FINANCE-FULL.md &amp; receipts →</a>
+    </article>
+  </div>
+  <div class="shots">
+    <figure><img loading="lazy" src="benchmarks/crust-headline.webp" width="2000" height="1125" alt="110.41 mean compute units for Crust against 139.86 for Rootbit 3.5 on 140,000 accepted inputs. Crust is lower on 8 operations and tied on 1. Rootbit is lower on 5 and has the smaller program."><figcaption>Both programs frozen before the inputs were chosen.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-per-operation.webp" width="2000" height="1675" alt="Mean compute units per operation, Crust and Rootbit 3.5. The table above has the same numbers."><figcaption>Per operation, including the five where Rootbit leads.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-progress.webp" width="2000" height="1375" alt="Crust before and after one compiler change on the same inputs: mean 154.55 to 110.48 compute units. Pump Curve fell 76%, Fee Schedule 31% and Add Liquidity 27%."><figcaption>What one compiler change did.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-amm.webp" width="2000" height="1675" alt="Mean compute units per swap for one draft AMM at eight pool sizes. Crust 73 to 173.95, Rootbit 3.5 121 to 180.16, Rattle 202.5 to 292.95. Rootbit has the smallest program."><figcaption>One draft AMM, three compilers, one VM.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-everyday-math.webp" width="2000" height="1375" alt="Compute units now and before for seven common calculations: payment fee 39 from 80, launchpad fee split 44 from 138, swap output 37 from 73, royalty and marketplace fee 50 from 144, payment channel balance 30 from 38, pro-rata stake share 34 from 70, stock split or dividend 36 from 78."><figcaption>Common calculations, compiled from Crust source.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-proofs.webp" width="2000" height="1125" alt="Programs whose compiled bytes were checked on every path with no counterexample: x402 escrow release, Raydium exact-in quote, Token-2022 payout check, and two finance operations."><figcaption>Checked on the compiled bytes, with stated assumptions.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-what-ran.webp" width="2000" height="1125" alt="Seven test runs and their results: a 140,000-case rematch with Rootbit 3.5, 28,000 rejected inputs, 140,000 cases on Rootbit 2.5's own corpus, a 274,400-case sweep, a 439,040-case nightly suite, a one-million-transaction loop and 31,752 Raydium quotes."><figcaption>Every run, its size and its result.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="ml"><div class="wrap">
+  <p class="eyebrow">Crust ML · checked before it runs</p>
+  <h2>Fastest on all seven <span>workloads.</span></h2>
+  <p class="sub">Crust generates matrix-product and training kernels for fixed shapes and proves, before compiling, that every SIMD lane adds its products in the same order as the plain scalar loop. On the seven CPU workloads the Boros framework publishes, Crust was faster than PyTorch, NumPy and Candle on the same machine, and ahead of every Boros result.</p>
+  <div class="shots">
+    <figure><img loading="lazy" src="benchmarks/crust-ml-same-machine.webp" width="2000" height="1683" alt="Median microseconds on one machine. Matrix product 13 by 17 by 11: Crust 0.26, Candle 0.91, NumPy 1.23, PyTorch 1.75. 32 cubed: Crust 0.87, Candle 2.46, NumPy 1.98, PyTorch 2.63. 64 cubed: Crust 6.46, Candle 14.57, NumPy 7.93, PyTorch 8.17. Twenty training steps 4 by 3 by 2: Crust 0.78, Candle 70.42, NumPy 168.06, PyTorch 459.86. Twenty training steps 32 by 16 by 8: Crust 6.82, Candle 104.1, NumPy 209.71, PyTorch 485.82. Reverse mode 4 by 3 by 2: Crust 0.83, Candle 252.22, PyTorch 1557.34. Reverse mode 32 by 16 by 8: Crust 12.2, Candle 338.28, PyTorch 1549.01."><figcaption>Same machine, same inputs, one CPU thread.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-vs-boros-ten-rows.webp" width="2000" height="1683" alt="Crust against all ten Boros benchmark rows, in microseconds, Crust first: 0.26 and 0.30; 0.33 and 0.35; 1.54 and 1.80; 1.76 and 2.06; 12.10 and 14.26; 13.51 and 15.20; 0.78 and 2.98; 6.82 and 15.13; 0.83 and 11.17; 12.20 and 45.05."><figcaption>Boros figures are its published medians, not re-run.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-vs-boros-headline.webp" width="2000" height="1233" alt="Twenty Linear training steps: Crust 6.82 microseconds, Boros 15.13. One 64 by 64 checked matrix product: Crust 13.51 microseconds, Boros 15.20. Both Crust results are bit-exact."><figcaption>The two workloads on Boros's own poster.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-vs-boros-fair-hardware.webp" width="2000" height="1125" alt="Time as a fraction of the same plain C loop on each machine, AVX2 only. 64 cubed checked product: Crust 0.17, Boros 0.32. 32 cubed checked product: Crust 0.19, Boros 0.34."><figcaption>Normalized by a control that ran on both machines.</figcaption></figure>
+    <figure><img loading="lazy" src="benchmarks/crust-checked-before-it-runs.webp" width="2000" height="1125" alt="One edit breaks the proof. Accepted: acc equals acc plus a times b. Rejected: acc equals acc plus acc, which doubles the old sum instead. 4,096 outputs of the 64 by 64 product checked lane by lane."><figcaption>The lane check runs before the kernel is compiled.</figcaption></figure>
+  </div>
+  <p class="scope">Median of 18 rounds, one CPU thread, microseconds. Boros was not rebuilt: its figures are the published medians at commit 8a1a3046 on an Intel Core i5-14400; Crust ran on an Intel Xeon at 2.1 GHz. Five of the ten Crust results against Boros use AVX-512, which the Boros machine lacks; with AVX2 only, Crust is ahead on all ten rows relative to the same C and Candle controls and ahead in raw time on six. The two larger same-machine products use a fused multiply-add lane checked by tolerance; every other Crust result is bit-identical to the ordered scalar calculation. The proof covers the kernel's operation schedule; GCC is trusted and covered by bit-exact tests. One machine, not a claim about every machine.</p>
+  <p><a class="more" href="https://github.com/Solizardking/Crust/blob/main/ml/README.md">Read ml/README.md &amp; the receipt →</a></p>
+</div></section>
+
+<section id="vault"><div class="wrap">
+  <p class="eyebrow">CTC1 payout vault · read-only walkthrough</p>
+  <h2>Why a rejection leaves balances <span>unchanged.</span></h2>
+  <p class="sub">Replay receipts from the merged candidate (<a href="https://github.com/Solizardking/Crust/pull/68">PR #68</a>), bundled on this page. Nothing here runs a transaction. There is no wallet, RPC or deploy control.</p>
+  <div class="next" role="note"><b>WHAT'S NEXT · NOT DEPLOYED</b>
+    <p>Devnet not started. The current replay supplies prebuilt test balances. A live rehearsal first needs token-cell initialization and supply accounting.</p>
+    <p>Mainnet remains off the table until exact artifacts, independent review, devnet readback, and separate approval.</p>
+  </div>
+  <div class="vw" id="vw">
+    <p id="vw-load" class="vnote" role="status">Loading bundled receipt…</p>
+    <noscript><p class="fallback">Scenarios need JavaScript. The receipt is checked in: <a href="https://github.com/Solizardking/Crust/blob/main/native/receipts/ctc1-vault-candidate-litesvm.json">view the checked-in example</a>.</p></noscript>
+    <div id="vw-fallback" class="fallback" hidden>Receipt unavailable. <a href="https://github.com/Solizardking/Crust/blob/main/native/receipts/ctc1-vault-candidate-litesvm.json">View the checked-in example.</a></div>
+    <div id="vw-body" hidden>
+      <div><h3 id="h-scen">1 · Pick a scenario</h3><div class="scen" id="scen" role="group" aria-labelledby="h-scen"></div></div>
+      <div><h3>2 · State before and after</h3><dl class="state" id="state"></dl><p class="vnote" id="statenote"></p></div>
+      <div><h3>3 · Execution</h3><ol class="path" id="path"></ol><p class="banner" id="banner" role="status"></p><dl class="rcpt" id="rcpt"></dl></div>
+      <div><h3>4 · Inspect evidence</h3>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Evidence"></div>
+        <div id="panels"></div>
+      </div>
+      <details><summary>All receipt cases</summary><div class="tablewrap" style="margin-top:10px"><table class="ntable" id="cases"><thead><tr><th>Case</th><th>Outcome</th><th>CPI invoked</th><th style="text-align:right">CU</th></tr></thead><tbody></tbody></table></div>
+      <p class="vnote" style="margin-top:8px">The older 7-case vault fixture, including its forced post-CPI rollback, is a separate historical example. It is not part of these 12 cases.</p></details>
+    </div>
+    <div class="links"><a href="https://github.com/Solizardking/Crust/blob/main/native/receipts/ctc1-vault-candidate-litesvm.json">Replay receipt →</a><a href="https://github.com/Solizardking/Crust/pull/68">PR #68 →</a><a href="https://github.com/Solizardking/Crust/blob/main/native/CTC1-VAULT.md">Instructions and scope →</a></div>
+  </div>
+  <script type="application/json" id="vw-data">{"schema":"crust/ctc1-vault-candidate-replay/v1","local_only":true,"build":{"vault_elf_bytes":3280,"vault_elf_sha256":"021236d64e7597def6ccbea47b61fda66f3548227daa5895efe6f37ed29dde16","token_elf_sha256":"3dcd429c04de41885be6747ee3b79aa0c55a5a2dd14e0aae2d3753dea1f20793","deployed":false,"token_cells_initialized":false,"executable_refinement_proved":false},"cases":[{"name":"before-init","accepted":false,"cpi_invoked":false,"before":{"counter":0,"source":100,"recipient":50,"nonce":0},"after":{"counter":0,"source":100,"recipient":50,"nonce":0},"compute_units":3200},{"name":"wrong-init-controller","accepted":false,"cpi_invoked":false,"before":{"counter":0,"source":100,"recipient":50,"nonce":0},"after":{"counter":0,"source":100,"recipient":50,"nonce":0},"compute_units":28},{"name":"unsigned-counter-init","accepted":false,"cpi_invoked":false,"before":{"counter":0,"source":100,"recipient":50,"nonce":0},"after":{"counter":0,"source":100,"recipient":50,"nonce":0},"compute_units":19},{"name":"initialize","accepted":true,"cpi_invoked":false,"before":{"counter":0,"source":100,"recipient":50,"nonce":0},"after":{"counter":1,"source":100,"recipient":50,"nonce":0},"compute_units":90},{"name":"duplicate-init","accepted":false,"cpi_invoked":false,"before":{"counter":1,"source":100,"recipient":50,"nonce":0},"after":{"counter":1,"source":100,"recipient":50,"nonce":0},"compute_units":89},{"name":"wrong-controller","accepted":false,"cpi_invoked":false,"before":{"counter":1,"source":100,"recipient":50,"nonce":0},"after":{"counter":1,"source":100,"recipient":50,"nonce":0},"compute_units":59},{"name":"wrong-counter","accepted":false,"cpi_invoked":false,"before":{"counter":1,"source":100,"recipient":50,"nonce":0},"after":{"counter":1,"source":100,"recipient":50,"nonce":0},"compute_units":107},{"name":"wrong-callee","accepted":false,"cpi_invoked":false,"before":{"counter":1,"source":100,"recipient":50,"nonce":0},"after":{"counter":1,"source":100,"recipient":50,"nonce":0},"compute_units":83},{"name":"fixture-flag-not-accepted","accepted":false,"cpi_invoked":false,"before":{"counter":1,"source":100,"recipient":50,"nonce":0},"after":{"counter":1,"source":100,"recipient":50,"nonce":0},"compute_units":136},{"name":"payout","accepted":true,"cpi_invoked":true,"before":{"counter":1,"source":100,"recipient":50,"nonce":0},"after":{"counter":2,"source":70,"recipient":80,"nonce":1},"compute_units":4307},{"name":"stale-nonce","accepted":false,"cpi_invoked":true,"before":{"counter":2,"source":70,"recipient":80,"nonce":1},"after":{"counter":2,"source":70,"recipient":80,"nonce":1},"compute_units":4290},{"name":"overdraft","accepted":false,"cpi_invoked":true,"before":{"counter":2,"source":70,"recipient":80,"nonce":1},"after":{"counter":2,"source":70,"recipient":80,"nonce":1},"compute_units":4296}]}</script>
+</div></section>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function fail(){var l=$("vw-load");if(l)l.hidden=true;$("vw-fallback").hidden=false}
+var D;
+try{D=JSON.parse($("vw-data").textContent)}catch(e){return fail()}
+function num(v){return typeof v==="number"&&isFinite(v)}
+function st(s){return s&&num(s.counter)&&num(s.source)&&num(s.recipient)&&num(s.nonce)}
+function okCase(c){return c&&typeof c.name==="string"&&typeof c.accepted==="boolean"&&typeof c.cpi_invoked==="boolean"&&st(c.before)&&st(c.after)&&num(c.compute_units)}
+var hex=/^[0-9a-f]{64}$/;
+if(!D||D.schema!=="crust/ctc1-vault-candidate-replay/v1"||!Array.isArray(D.cases)||!D.build||!hex.test(D.build.vault_elf_sha256)||!hex.test(D.build.token_elf_sha256)||!D.cases.every(okCase))return fail();
+var LABEL={"before-init":["Not initialized","Payout attempted before the counter was initialized."],"payout":["Successful payout","Initialized controller pays 30 through the PDA-authorized token CPI."],"stale-nonce":["Stale nonce","The same payout repeated with an old nonce."],"overdraft":["Overdraft","Amount larger than the vault balance."],"wrong-controller":["Wrong controller","A signer other than the configured controller."]};
+var ORDER=["before-init","payout","stale-nonce","overdraft","wrong-controller"];
+var byName={};D.cases.forEach(function(c){byName[c.name]=c});
+var list=ORDER.filter(function(n){return byName[n]});
+if(!list.length)return fail();
+var cur=list.indexOf("payout")>=0?"payout":list[0];
+var scen=$("scen");
+list.forEach(function(n){var b=h("button",null,LABEL[n][0]);b.type="button";b.dataset.n=n;b.onclick=function(){cur=n;render()};scen.appendChild(b)});
+function fmt(n){return n.toLocaleString("en-US")}
+function render(){
+  var c=byName[cur];
+  Array.prototype.forEach.call(scen.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.n===cur))});
+  var s=$("state");s.textContent="";
+  function item(label,a,b,extra){var d=h("div",a!==b?"chg":null);d.appendChild(h("dt",null,label));var dd=h("dd",null,a===b?fmt(a):fmt(a)+" → "+fmt(b));if(a===b)dd.appendChild(h("small",null,"unchanged"));if(extra)dd.appendChild(h("small",null,extra));d.appendChild(dd);s.appendChild(d)}
+  item("Vault balance",c.before.source,c.after.source);
+  item("Recipient",c.before.recipient,c.after.recipient);
+  item("Source nonce",c.before.nonce,c.after.nonce);
+  function pay(x){return x.counter>0?String(x.counter-1):"uninitialized"}
+  item("Raw counter",c.before.counter,c.after.counter,"Completed payouts: "+pay(c.before)+" → "+pay(c.after));
+  $("statenote").textContent="Raw counter and completed payouts differ by one. Zero is reserved for an uninitialized counter, so raw 1 means zero payouts completed.";
+  var unchanged=JSON.stringify(c.before)===JSON.stringify(c.after);
+  var p=$("path");p.textContent="";
+  function step(t,sub,cls){var li=h("li",cls);li.appendChild(h("b",null,t));li.appendChild(h("span",null,sub));p.appendChild(li)}
+  step("1 Controller","Signer presented","good");
+  var banner=$("banner");
+  if(c.accepted){
+    step("2 Crust vault","Checks passed","good");step("3 Token CPI","PDA-authorized, invoked and accepted","good");
+    banner.className="banner ok";banner.textContent="✓ Accepted. Vault and token state were committed."
+  }else if(c.cpi_invoked){
+    step("2 Crust vault","Checks passed","good");step("3 Token CPI","Invoked, then rejected","fail");
+    banner.className="banner cpi";banner.textContent=unchanged?"✕ Token CPI rejected. No vault or token state was committed.":"✕ Rejected after the token CPI. Compare the state values above."
+  }else{
+    step("2 Crust vault","Rejected here","fail");step("3 Token CPI","Not reached","notreached");
+    banner.className="banner pre";banner.textContent=unchanged?"⊘ Rejected before CPI. No state changed.":"⊘ Rejected before CPI."
+  }
+  var r=$("rcpt");r.textContent="";
+  [["Outer result",c.accepted?"accepted":"rejected"],["CPI invoked",c.cpi_invoked?"yes":"no"],["Compute",fmt(c.compute_units)+" CU, local LiteSVM"],["State committed",unchanged?"no change":"yes"]].forEach(function(x){var d=h("div");d.appendChild(h("dt",null,x[0]));d.appendChild(h("dd",null,x[1]));r.appendChild(d)});
+}
+function short(x){return x.slice(0,10)+"…"+x.slice(-8)}
+function digest(label,full){
+  var d=h("div","digest");d.appendChild(h("span",null,label));var c=h("code",null,short(full));c.title="Full digest is copied by the button";d.appendChild(c);
+  var b=h("button","copy","Copy full digest");b.type="button";var live=h("span",null,"");live.setAttribute("role","status");
+  b.onclick=function(){
+    function done(m){live.textContent=m;setTimeout(function(){live.textContent=""},2000)}
+    try{navigator.clipboard.writeText(full).then(function(){done("Copied")},function(){done("Copy blocked. Select the digest in the receipt.")})}catch(e){done("Copy unavailable. Select the digest in the receipt.")}
+  };
+  d.appendChild(b);d.appendChild(live);return d}
+function panel(id,chip,rows,extra){
+  var p=h("div","tabpanel");p.id="pan-"+id;p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby","tab-"+id);p.hidden=true;
+  if(chip){var ch=h("span","chip ok");ch.appendChild(h("span","dot"));ch.lastChild.setAttribute("aria-hidden","true");ch.appendChild(document.createTextNode(chip));ch.style.alignSelf="flex-start";p.appendChild(ch)}
+  rows.forEach(function(r){var q=h("p");q.appendChild(h("b",null,r[0]));q.appendChild(document.createTextNode(r[1]));p.appendChild(q)});
+  if(extra)p.appendChild(extra);return p}
+var B=D.build,T=[
+ ["replay","Runtime replay",panel("replay","Local replay · not deployed",[
+  ["Checked","12 LiteSVM cases of the "+fmt(B.vault_elf_bytes)+"-byte candidate calling the unchanged transfer ELF. Outcomes, account state and compute were compared against expectations."],
+  ["Assumed","Token cells are injected synthetic fixtures. Controller, counter and program addresses are public fixture values."],
+  ["Not covered","Devnet, mainnet, real fees or latency, and token-cell initialization on a live cluster."]],digest("Candidate ELF sha-256",B.vault_elf_sha256))],
+ ["lean","Lean model",panel("lean","Model proof · kernel checked",[
+  ["Checked","Five theorems about an abstract vault model: one-time initialization, conservation on an authorized payout, and no modeled commit after a failed CPI, an unauthorized caller or a stale nonce."],
+  ["Assumed","Authorization and CPI outcomes are abstract inputs to the model."],
+  ["Not covered","The emitted caller bytecode, the Solana loader, the syscall boundary and runtime rollback."]])],
+ ["exact","Exact transfer artifact",panel("exact","Exact artifact proof · 880-byte transfer only",[
+  ["Checked","The matched transfer ELF under a scoped sBPF model: balance conservation, nonce advancement, rejection without changes and write boundaries."],
+  ["Assumed","The scoped sBPF model."],
+  ["Not covered","CPI, loader behavior, duplicate-account behavior, fees, native PQ, deployment, and the vault caller."]],(function(){var w=h("div");w.appendChild(digest("Transfer ELF sha-256",B.token_elf_sha256));var a=h("a",null,"Proof scope →");a.href="https://github.com/Solizardking/Crust/blob/main/docs/ctc1-refinement-plan.md";a.style.cssText="color:var(--green);font:600 13px var(--mono)";w.appendChild(a);return w})())]
+];
+var tabs=$("tabs"),panels=$("panels");
+T.forEach(function(t,i){var b=h("button",null,t[1]);b.type="button";b.id="tab-"+t[0];b.setAttribute("role","tab");b.setAttribute("aria-controls","pan-"+t[0]);b.dataset.k=t[0];tabs.appendChild(b);panels.appendChild(t[2])});
+function pick(k,focus){Array.prototype.forEach.call(tabs.children,function(b){var on=b.dataset.k===k;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus()});T.forEach(function(t){$("pan-"+t[0]).hidden=t[0]!==k})}
+tabs.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.dataset.k)});
+tabs.addEventListener("keydown",function(e){var ks=T.map(function(t){return t[0]}),i=ks.indexOf(document.activeElement.dataset.k);if(i<0)return;var n=e.key==="ArrowRight"?(i+1)%ks.length:e.key==="ArrowLeft"?(i+ks.length-1)%ks.length:e.key==="Home"?0:e.key==="End"?ks.length-1:-1;if(n>=0){e.preventDefault();pick(ks[n],true)}});
+var tb=document.querySelector("#cases tbody");
+D.cases.forEach(function(c){var tr=h("tr");tr.appendChild(h("td",null,c.name));tr.appendChild(h("td",null,c.accepted?"accepted":"rejected"));tr.appendChild(h("td",null,c.cpi_invoked?"yes":"no"));tr.appendChild(h("td","num",fmt(c.compute_units)));tb.appendChild(tr)});
+pick("replay");render();
+$("vw-load").hidden=true;$("vw-body").hidden=false;
+})();
+</script>
+
+<section id="research"><div class="wrap">
+  <p class="eyebrow">Evidence &amp; research</p>
+  <h2>More <span>results.</span></h2>
+  <p class="sub">Results are shown with what they measured. Models, fixtures, native replay and on-chain evidence are kept separate.</p>
+  <div class="grid2">
+    <article class="card">
+      <span class="chip ok"><span class="dot" aria-hidden="true"></span>Measured · CTC1</span>
+      <h3>Native token transfer vs Pinocchio</h3>
+      <div class="stat">
+        <div><b>95 <em>vs</em> 127</b><span>COMPUTE UNITS</span></div>
+        <div><b>880 <em>vs</em> 1,688</b><span>BYTES</span></div>
+      </div>
+      <p class="scope">One matched synthetic token-transfer workload: Crust versus Pinocchio 0.10.2 at opt-level 3, LiteSVM, 147 shared cases. Not a fee estimate and not a framework-wide win.</p>
+      <a class="more" href="https://github.com/Solizardking/Crust/pull/47">Read the benchmark →</a>
+    </article>
+    <article class="card">
+      <span class="chip ok"><span class="dot" aria-hidden="true"></span>Replayed · Raydium quote</span>
+      <h3>Raydium exact-in quote</h3>
+      <div class="stat">
+        <div><b>44,136</b><span>SWAPS, SAME ANSWER</span></div>
+        <div><b>167 CU</b><span>MEAN, EVERYDAY SIZES</span></div>
+      </div>
+      <p class="scope">Compared with Raydium's own code at a pinned commit. Pricing and its input checks only: no token transfers. The 128-bit division is tested, not proved. Raydium's program was not measured, so this is not a speed comparison.</p>
+      <a class="more" href="https://github.com/Solizardking/Crust/blob/main/docs/raydium-quote.md">What is checked →</a>
+    </article>
+    <article class="card dash" style="grid-column:1/-1">
+      <span class="chip"><span class="dot" aria-hidden="true"></span>Research note · Lean prover</span>
+      <h3>Can a local model draft Lean proofs?</h3>
+      <p>The proof drafting runs separately from Crust. A model draft counts only after the Lean kernel accepts it, and the axiom audit checks what it relies on. Deterministic automation still beats the model.</p>
+      <div class="bars" role="img" aria-label="Eight-task Lean 4 smoke test: model 1 of 8, scripted control 8 of 8">
+        <div class="bar-row"><span>7B model, one try each</span><span class="track" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>1/8</b></div>
+        <div class="bar-row"><span>Scripted control</span><span class="track" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><b>8/8</b></div>
+      </div>
+      <ul class="lean-list">
+        <li><b>7/12</b> — automation only, on 12 Solana and Ethereum program-model tasks. No model involved.</li>
+        <li><b>29/29</b> — core-Lean regression suite, solved by deterministic tactics. Adding the model contributed no solves.</li>
+        <li><b>1/8</b> — SolanaOS Lean Prover 7B Q4_K_M; seven outputs were rejected by the format filter before Lean ran.</li>
+      </ul>
+      <p class="scope">These results are about proof goals and models, not deployed programs. A proof about a model is not a proof about a binary.</p>
+      <a class="more" href="https://huggingface.co/SolanaOS/lean-prover-7b-GGUF">Model card →</a>
+    </article>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">Fixture targets</p>
+  <h2>One language, four modeled <span>targets.</span></h2>
+  <p class="sub">18 of 18 bundled model goals are checked in Lean: Solana 5, Bitcoin 4, Ethereum 4, Zcash 5. These are models and offline fixtures, not four native production runtimes, live interoperability or deployed contracts. No bridge, no live settlement, and no shielded Zcash claim. <a href="https://lean.trading/crust/index.html#start-here">Research notebook</a></p>
+  <div class="grid4">
+    <div class="target" style="--a:#14f195"><div class="sym" aria-hidden="true">≋</div><b>Solana EdgeNet</b><small>DEFAULT</small><p>Synthetic payment the policy actually executes against.</p></div>
+    <div class="target" style="--a:#f7931a"><div class="sym" aria-hidden="true">₿</div><b>Bitcoin</b><small>UTXO FIXTURE</small><p>Interface-shape check of a UTXO spend.</p></div>
+    <div class="target" style="--a:#8fa2ff"><div class="sym" aria-hidden="true">◇</div><b>Ethereum</b><small>FINALITY FIXTURE</small><p>Interface-shape check of finalized-block evidence.</p></div>
+    <div class="target" style="--a:#e8b93f"><div class="sym" aria-hidden="true">Z</div><b>Zcash</b><small>TRANSPARENT FIXTURE</small><p>Transparent outputs only. No shielded pool.</p></div>
+  </div>
+</div></section>
+
+<section id="finance"><div class="wrap">
+  <p class="eyebrow">Institutional finance</p>
+  <h2>Verifiable by <span>design.</span></h2>
+  <p class="sub">Design financial applications for Solana, Ethereum, Bitcoin and Zcash while retaining control over privacy, execution, and infrastructure. Keep your own ledger, custody, and settlement policies. Use Crust to express and verify specific rules rather than replacing the networks you rely on.</p>
+  <div class="next" role="note"><b>RELEASE SCOPE</b><p>The examples run locally or describe models. The institutional workflows are proposed designs. Each network retains its own consensus and settlement rules.</p></div>
+  <div class="grid2" style="grid-template-columns:repeat(3,1fr)" id="fxcards"><article class="card"><span class="chip "><span class="dot" aria-hidden="true"></span>Proposed workflow</span><h3>Tokenized real-world assets and stablecoins</h3><p>Model issuance, eligibility, transfer restrictions, redemption, and supply reconciliation.</p></article><article class="card"><span class="chip "><span class="dot" aria-hidden="true"></span>Proposed workflow</span><h3>Institutional payment networks</h3><p>Specify approvals, limits, fee allocation, and safe retries.</p></article><article class="card"><span class="chip "><span class="dot" aria-hidden="true"></span>Proposed · not a live bridge</span><h3>Cross-chain treasury settlement</h3><p>Reconcile legs across networks while respecting each chain's separate finality rules. This is a proposed workflow, not a live bridge or atomic settlement service.</p></article><article class="card"><span class="chip "><span class="dot" aria-hidden="true"></span>Design guidance</span><h3>Privacy and selective disclosure</h3><p>Define what each reviewer can see, and keep sensitive source records off public chains.</p></article><article class="card"><span class="chip ok"><span class="dot" aria-hidden="true"></span>Lean available · ZK proposed</span><h3>Lean verification and zero-knowledge architecture</h3><p>Check stated invariants with Lean. The proposed ZK layer would provide selective evidence; it is separate from Lean and is not shipped as a production prover.</p></article><article class="card"><span class="chip "><span class="dot" aria-hidden="true"></span>Application policies</span><h3>Configurable compliance and execution policies</h3><p>Version controls for authorization, permitted assets and limits. These are application policies, not a compliance certification.</p></article></div>
+  <p style="margin:20px 0 0"><a class="btn" href="institutional.html">Read the institutional finance brief →</a></p>
+  <h3 id="four-network-examples" style="margin:40px 0 8px;font-size:22px;letter-spacing:-.02em">Four network-specific Crust examples</h3>
+  <p class="sub" style="margin-bottom:16px">Starter files you can check locally. Lean re-verified every receipt: 5, 3, 3 and 4 obligations proved. See <a href="https://github.com/Solizardking/Crust/blob/main/docs/COMING-FROM.md">the starter guide</a>.</p>
+  <div class="vw" id="fx">
+    <div class="tabs" id="fxtabs" role="tablist" aria-label="Network examples" style="margin:0"><button type="button" role="tab" id="fxt-solana" aria-controls="fxp-solana">Solana transfer</button><button type="button" role="tab" id="fxt-ethereum" aria-controls="fxp-ethereum">Ethereum authorization</button><button type="button" role="tab" id="fxt-bitcoin" aria-controls="fxp-bitcoin">Bitcoin payment</button><button type="button" role="tab" id="fxt-zcash" aria-controls="fxp-zcash">Zcash spend policy</button></div>
+    <div id="fxpanels"><div class="tabpanel" role="tabpanel" id="fxp-solana" aria-labelledby="fxt-solana" hidden>
+        <div class="digest"><span class="chip ok"><span class="dot" aria-hidden="true"></span>5/5 obligations proved · model-level</span><span class="chip"><span class="dot" aria-hidden="true"></span>Not a deployed contract</span></div>
+        <p><b>Accepted</b>A signed transfer of 30 between matching mints with balances 100 and 50.</p><p><b>Rejected</b>Wrong mint, missing signature flag or recipient overflow.</p><p><b>Scope</b>SPL-style policy model, not the SPL Token program.</p>
+        <figure class="code" style="margin:0"><div class="top"><span>chains/starter/spl_transfer.crust</span><span>full file</span></div><pre>// SPL-style transfer policy, not the SPL Token program or its ABI.
+spec spl_transfer {
+  chain solana;
+  fn permitted(signed: bool, sameMint: bool, debit: u64, credit: u64, amount: u64) -&gt; bool {
+    signed &amp;&amp; sameMint &amp;&amp; amount &lt;= debit &amp;&amp; amount &lt;= U64_MAX - credit
+  }
+  obligation accepts_authorized_transfer {
+    statement: &quot;permitted true true 100 50 30 = true&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation rejects_wrong_mint {
+    statement: &quot;permitted true false 100 50 30 = false&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation rejects_unsigned {
+    statement: &quot;permitted false true 100 50 30 = false&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation rejects_credit_overflow {
+    statement: &quot;permitted true true 100 18446744073709551615 1 = false&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation accepted_amount_conserves {
+    statement: &quot;∀ (b c a : Nat), a ≤ b → (b - a) + (c + a) = b + c&quot;;
+    proof: &quot;by intro b c a h; omega&quot;;
+  }
+}</pre></figure>
+        <a class="more" style="color:var(--green);font:600 13px var(--mono)" href="https://github.com/Solizardking/Crust/blob/main/chains/starter/spl_transfer.crust">View on GitHub →</a>
+      </div><div class="tabpanel" role="tabpanel" id="fxp-ethereum" aria-labelledby="fxt-ethereum" hidden>
+        <div class="digest"><span class="chip ok"><span class="dot" aria-hidden="true"></span>3/3 obligations proved · model-level</span><span class="chip"><span class="dot" aria-hidden="true"></span>Not a deployed contract</span></div>
+        <p><b>Accepted</b>Owner 7 advances a counter from 41 to 42.</p><p><b>Rejected</b>Caller 8 cannot change it. The maximum value cannot increment.</p><p><b>Scope</b>Owner-gated state model. An EVM contract would need separate testing.</p>
+        <figure class="code" style="margin:0"><div class="top"><span>chains/starter/eth_owned_counter.crust</span><span>full file</span></div><pre>// Owner-gated storage update, expressed as a model, not EVM bytecode.
+spec eth_owned_counter {
+  chain ethereum;
+  fn permitted(caller: u64, owner: u64, current: u64) -&gt; bool {
+    caller == owner &amp;&amp; current &lt; U64_MAX
+  }
+  fn nextCounter(caller: u64, owner: u64, current: u64) -&gt; u64 {
+    if permitted(caller, owner, current) { current + 1 } else { current }
+  }
+  obligation owner_increments {
+    statement: &quot;nextCounter 7 7 41 = 42&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation strangers_cannot_change_state {
+    statement: &quot;∀ (caller owner current : Nat), caller ≠ owner → nextCounter caller owner current = current&quot;;
+    proof: &quot;by intro caller owner current h; simp [nextCounter, permitted, h]&quot;;
+  }
+  obligation overflow_rejected {
+    statement: &quot;nextCounter 7 7 18446744073709551615 = 18446744073709551615&quot;;
+    proof: &quot;by decide&quot;;
+  }
+}</pre></figure>
+        <a class="more" style="color:var(--green);font:600 13px var(--mono)" href="https://github.com/Solizardking/Crust/blob/main/chains/starter/eth_owned_counter.crust">View on GitHub →</a>
+      </div><div class="tabpanel" role="tabpanel" id="fxp-bitcoin" aria-labelledby="fxt-bitcoin" hidden>
+        <div class="digest"><span class="chip ok"><span class="dot" aria-hidden="true"></span>3/3 obligations proved · model-level</span><span class="chip"><span class="dot" aria-hidden="true"></span>Not a deployed contract</span></div>
+        <p><b>Accepted</b>70,000 sats in, 50,000 paid, 19,000 returned and 1,000 in fees.</p><p><b>Rejected</b>One extra satoshi in change or a failed script verdict.</p><p><b>Scope</b>Offline value accounting with a supplied script verdict.</p>
+        <figure class="code" style="margin:0"><div class="top"><span>chains/starter/bitcoin_payment.crust</span><span>full file</span></div><pre>// Offline transaction template with one spent UTXO, payment and change.
+spec bitcoin_payment {
+  chain bitcoin;
+  obligation pay_and_return_change {
+    statement: &quot;spend [⟨1, 70000⟩] [1] [⟨2, 50000⟩, ⟨3, 19000⟩] 1000 true = some [⟨2, 50000⟩, ⟨3, 19000⟩]&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation rejects_fee_mismatch {
+    statement: &quot;spend [⟨1, 70000⟩] [1] [⟨2, 50000⟩, ⟨3, 19001⟩] 1000 true = none&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation rejects_bad_script_verdict {
+    statement: &quot;spend [⟨1, 70000⟩] [1] [⟨2, 50000⟩, ⟨3, 19000⟩] 1000 false = none&quot;;
+    proof: &quot;by decide&quot;;
+  }
+}</pre></figure>
+        <a class="more" style="color:var(--green);font:600 13px var(--mono)" href="https://github.com/Solizardking/Crust/blob/main/chains/starter/bitcoin_payment.crust">View on GitHub →</a>
+      </div><div class="tabpanel" role="tabpanel" id="fxp-zcash" aria-labelledby="fxt-zcash" hidden>
+        <div class="digest"><span class="chip ok"><span class="dot" aria-hidden="true"></span>4/4 obligations proved · model-level</span><span class="chip"><span class="dot" aria-hidden="true"></span>Not a deployed contract</span></div>
+        <p><b>Accepted</b>An unspent note worth 100 covers 60 paid, 39 returned and 1 in fees with a positive proof verdict.</p><p><b>Rejected</b>Failed proof verdict, previously spent note or incorrect fee.</p><p><b>Scope</b>Sapling-inspired arithmetic. The caller supplies proof and spent status; proof verification is not implemented.</p>
+        <figure class="code" style="margin:0"><div class="top"><span>chains/starter/sapling_policy.crust</span><span>full file</span></div><pre>// Sapling-inspired spend policy only; proof verification is not implemented.
+spec sapling_policy {
+  chain zcash;
+  fn permitted(proofOk: bool, alreadySpent: bool, noteValue: u64, payment: u64, change: u64, fee: u64) -&gt; bool {
+    proofOk &amp;&amp; !alreadySpent &amp;&amp; payment &lt;= noteValue &amp;&amp; change &lt;= noteValue - payment &amp;&amp; fee == noteValue - payment - change
+  }
+  obligation accepts_balanced_spend {
+    statement: &quot;permitted true false 100 60 39 1 = true&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation rejects_unverified_proof {
+    statement: &quot;permitted false false 100 60 39 1 = false&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation rejects_existing_nullifier {
+    statement: &quot;permitted true true 100 60 39 1 = false&quot;;
+    proof: &quot;by decide&quot;;
+  }
+  obligation rejects_fee_mismatch {
+    statement: &quot;permitted true false 100 60 40 1 = false&quot;;
+    proof: &quot;by decide&quot;;
+  }
+}</pre></figure>
+        <a class="more" style="color:var(--green);font:600 13px var(--mono)" href="https://github.com/Solizardking/Crust/blob/main/chains/starter/sapling_policy.crust">View on GitHub →</a>
+      </div></div>
+  </div>
+</div></section>
+<style>@media(max-width:960px){#fxcards{grid-template-columns:1fr!important}}#fxpanels pre{font-size:12.5px;white-space:pre}#fxpanels p b{display:inline;margin-right:8px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text)}</style>
+<script>
+(function(){var tabs=document.getElementById("fxtabs"),ks=["solana","ethereum","bitcoin","zcash"];
+function pick(k,f){Array.prototype.forEach.call(tabs.children,function(b){var on=b.id==="fxt-"+k;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;if(on&&f)b.focus()});ks.forEach(function(x){document.getElementById("fxp-"+x).hidden=x!==k})}
+tabs.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.id.slice(4))});
+tabs.addEventListener("keydown",function(e){var i=ks.indexOf(document.activeElement.id.slice(4));if(i<0)return;var n=e.key==="ArrowRight"?(i+1)%4:e.key==="ArrowLeft"?(i+3)%4:e.key==="Home"?0:e.key==="End"?3:-1;if(n>=0){e.preventDefault();pick(ks[n],true)}});
+pick("solana")})();
+</script>
+<section class="community"><div class="wrap">
+  <p class="eyebrow">Community</p>
+  <h2>Crustaceans everywhere. 🦞</h2>
+  <p class="sub">Feedback and non-sensitive issues are welcome. Source changes need authorization under the license and contributing guide. Publicly viewable is not the same as open source.</p>
+  <div class="cta">
+    <a class="btn" href="https://github.com/Solizardking/Crust/blob/main/CONTRIBUTING.md">Contributing</a>
+    <a class="btn" href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue privately</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Solana Clawd. All rights reserved. · <a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a> · <a href="https://github.com/Solizardking/Crust/blob/main/BRAND.md">Name and brand policy</a> · <a href="brand.html">Brand</a> · <a href="/CRUST.md">Agent onboarding</a> · <a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Security</a></span>
+  <span class="mono">Developer preview · synthetic fixtures · no wallet · no settlement</span>
+<p class="legal">Crust and the Crust logo identify this independent project of Solana Clawd and are not licensed for reuse. This repository is publicly viewable, proprietary and not open source. Crust is not affiliated with or endorsed by the Solana Foundation or Solana Labs.</p>
+</div></footer>
+</body>
+</html>

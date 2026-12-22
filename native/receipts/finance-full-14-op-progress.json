@@ -1,0 +1,133 @@
+{
+  "schema": "crust/native-finance-progress/v1",
+  "scope": "the previous and current Crust finance ELF on the same 140,000 accepted inputs, same runner",
+  "seed": 350035,
+  "corpus_sha256": "12f6deb263de36b2832c680dd93c91c6ef630eb840701dd64e9e162fc0191c0a",
+  "harness": "unmodified decisions --full rootbit (LiteSVM 0.18.1); output account asserted by the harness",
+  "before": {
+    "commit": "1ff00474c9c938ec1839e149b9ee8eb79171d806",
+    "elf_bytes": 10184,
+    "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+    "mean_cu": 154.5473
+  },
+  "after": {
+    "pull": 150,
+    "elf_bytes": 9952,
+    "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
+    "mean_cu": 110.477
+  },
+  "per_operation": {
+    "Wallet": {
+      "opcode": 1,
+      "before": 57.1364,
+      "after": 56.1364,
+      "lower": 10000,
+      "equal": 0,
+      "higher": 0
+    },
+    "Claim": {
+      "opcode": 2,
+      "before": 142.2075,
+      "after": 118.0117,
+      "lower": 5000,
+      "equal": 5000,
+      "higher": 0
+    },
+    "Swap (input fee)": {
+      "opcode": 3,
+      "before": 218.7219,
+      "after": 176.6799,
+      "lower": 10000,
+      "equal": 0,
+      "higher": 0
+    },
+    "Swap (output fee)": {
+      "opcode": 4,
+      "before": 214.2944,
+      "after": 172.682,
+      "lower": 10000,
+      "equal": 0,
+      "higher": 0
+    },
+    "Add Liquidity": {
+      "opcode": 5,
+      "before": 371.3898,
+      "after": 272.7624,
+      "lower": 9998,
+      "equal": 0,
+      "higher": 2
+    },
+    "Remove Liquidity": {
+      "opcode": 6,
+      "before": 206.1627,
+      "after": 156.6637,
+      "lower": 9782,
+      "equal": 218,
+      "higher": 0
+    },
+    "Pump Curve": {
+      "opcode": 7,
+      "before": 396.8952,
+      "after": 94.6887,
+      "lower": 10000,
+      "equal": 0,
+      "higher": 0
+    },
+    "Fee Schedule": {
+      "opcode": 8,
+      "before": 184.913,
+      "after": 127.1127,
+      "lower": 10000,
+      "equal": 0,
+      "higher": 0
+    },
+    "Vesting": {
+      "opcode": 9,
+      "before": 52.5008,
+      "after": 52.5008,
+      "lower": 0,
+      "equal": 10000,
+      "higher": 0
+    },
+    "Vault Coverage": {
+      "opcode": 10,
+      "before": 50.0,
+      "after": 50.0,
+      "lower": 0,
+      "equal": 10000,
+      "higher": 0
+    },
+    "Rent Transition": {
+      "opcode": 11,
+      "before": 60.6256,
+      "after": 60.6256,
+      "lower": 0,
+      "equal": 10000,
+      "higher": 0
+    },
+    "Compute Budget": {
+      "opcode": 12,
+      "before": 66.4127,
+      "after": 66.4127,
+      "lower": 0,
+      "equal": 10000,
+      "higher": 0
+    },
+    "Priority Cost": {
+      "opcode": 13,
+      "before": 88.0,
+      "after": 88.0,
+      "lower": 0,
+      "equal": 10000,
+      "higher": 0
+    },
+    "Block Fit": {
+      "opcode": 14,
+      "before": 54.4019,
+      "after": 54.4019,
+      "lower": 0,
+      "equal": 10000,
+      "higher": 0
+    }
+  }
+}

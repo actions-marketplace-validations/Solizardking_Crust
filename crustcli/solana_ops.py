@@ -32,6 +32,11 @@ MAINNET_FALLBACK_RPC = "https://api.mainnet-beta.solana.com"
 MAINNET_FALLBACK_WSS = "wss://api.mainnet-beta.solana.com"
 
 CLUSTERS = ("edgenet", "devnet", "mainnet-beta")
+GENESIS = {
+    "edgenet": EDGENET_GENESIS,
+    "devnet": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "mainnet-beta": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+}
 B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
@@ -163,7 +168,7 @@ def cluster_config(cluster: str, rpc_url_override: str | None = None) -> dict:
         "allow_airdrop": cluster in ("edgenet", "devnet"),
         "max_airdrop_sol": 1000 if cluster == "edgenet" else (5 if cluster == "devnet" else 0),
         "requires_mainnet_confirmation": cluster == "mainnet-beta",
-        "expected_genesis_hash": EDGENET_GENESIS if cluster == "edgenet" else None,
+        "expected_genesis_hash": GENESIS[cluster],
         "info_url": EDGENET_INFO_URL if cluster == "edgenet" else None,
     }
 
@@ -247,17 +252,32 @@ def fetch_edgenet_info(timeout: int = 10) -> dict:
     }
 
 
+def network_identity(cluster: str, rpc_url_override: str | None = None) -> dict:
+    """Ask the endpoint which network it serves. Only the pinned genesis hash counts as verified."""
+    expected = GENESIS[cluster] if cluster in GENESIS else None
+    if expected is None:
+        raise ValueError(f"Unsupported Solana cluster '{cluster}'.")
+    out = {"cluster": cluster, "expected_genesis": expected, "observed_genesis": None, "verified": False}
+    try:
+        out["observed_genesis"] = rpc_call(cluster, "getGenesisHash", rpc_url_override=rpc_url_override)
+    except Exception as exc:
+        return dict(out, status="unreachable", reason=str(exc))
+    out["verified"] = out["observed_genesis"] == expected
+    return dict(out, status="verified" if out["verified"] else "wrong_network",
+                reason=None if out["verified"] else f"This endpoint serves a different network, not {cluster}.")
+
+
 def cluster_info(cluster: str, rpc_url_override: str | None = None) -> dict:
     cfg = cluster_config(cluster, rpc_url_override)
     result = dict(cfg)
     try:
         if cfg["provider"] == "tatum-devnet":
             # Tatum free tier disallows JSON-RPC batch arrays (HTTP 402) and caps at 3 RPS.
-            # Two single calls (getEpochInfo + getVersion) stay under 3 RPS and return slot + version.
+            # Three single calls stay within that and return the genesis hash, slot and version.
+            genesis = rpc_call(cluster, "getGenesisHash", rpc_url_override=rpc_url_override)
             epoch = rpc_call(cluster, "getEpochInfo", [], rpc_url_override=rpc_url_override)
             version = rpc_call(cluster, "getVersion", [], rpc_url_override=rpc_url_override)
             slot = epoch.get("absoluteSlot") if isinstance(epoch, dict) else None
-            genesis = None
         else:
             genesis, version, slot, epoch = rpc_batch(
                 cluster,
@@ -272,13 +292,14 @@ def cluster_info(cluster: str, rpc_url_override: str | None = None) -> dict:
         result.update({
             "online": True,
             "genesis_hash": genesis,
-            "genesis_matches_pin": (genesis == EDGENET_GENESIS) if cluster == "edgenet" else True,
+            "genesis_matches_pin": genesis == GENESIS[cluster],
+            "verified": genesis == GENESIS[cluster],
             "version": version,
             "slot": slot,
             "epoch_info": epoch,
         })
     except Exception as exc:
-        result.update({"online": False, "rpc_error": str(exc)})
+        result.update({"online": False, "verified": False, "genesis_matches_pin": False, "rpc_error": str(exc)})
     if cluster == "edgenet":
         try:
             result["edgenet_info"] = fetch_edgenet_info()
@@ -403,6 +424,7 @@ def probe_all_clusters() -> dict:
             "slot": info.get("slot"),
             "version": info.get("version"),
             "genesis_matches_pin": info.get("genesis_matches_pin"),
+            "verified": bool(info.get("verified")),
             "error": info.get("rpc_error"),
         }
 
@@ -657,6 +679,22 @@ def _find_solana_cli() -> str | None:
     return None
 
 
+def _require_cluster(cluster: str, rpc_url: str) -> None:
+    """Refuse a custom remote RPC that serves a different network than requested."""
+    if urlparse(rpc_url).hostname in ("127.0.0.1", "localhost"):
+        return
+    if rpc_call(cluster, "getGenesisHash", rpc_url_override=rpc_url) != GENESIS[cluster]:
+        raise ValueError(f"The custom RPC is not {cluster}. Nothing was deployed.")
+
+
+def _redact(text: str, *secrets: str) -> str:
+    """Drop RPC credentials and the buffer seed phrase from CLI output."""
+    for secret in secrets:
+        if secret:
+            text = text.replace(secret, "***")
+    return re.sub(r"(?m)^(?:[a-z]+ ){11,23}[a-z]+$", "[seed phrase removed]", text)
+
+
 def deploy_program(
     elf_bytes: bytes,
     cluster: str,
@@ -664,7 +702,6 @@ def deploy_program(
     program_keypair=None,
     confirm_mainnet: bool = False,
     rpc_url_override: str | None = None,
-    use_e2b_fallback: bool = True,
 ) -> dict:
     """Deploy a compiled native sBPF ELF program to Solana EdgeNet, Devnet, or Mainnet-beta."""
     elf_info = inspect_elf(elf_bytes)
@@ -677,6 +714,8 @@ def deploy_program(
 
     rpc_url, _, headers, provider = _resolve_endpoint(cluster, rpc_url_override)
     cfg = cluster_config(cluster, rpc_url_override)
+    if rpc_url_override:
+        _require_cluster(cluster, rpc_url)
 
     # Effective RPC URL for solana CLI (supports ?api-key=... when Solana Tracker URL already includes it,
     # or header-based auth isn't needed for public/keyed URLs)
@@ -717,9 +756,9 @@ def deploy_program(
                 cmd += ["--program-id", str(prog_path)]
 
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-            # Sanitize any access key out of output
-            stdout = proc.stdout.replace(tracker_key, "***") if tracker_key else proc.stdout
-            stderr = proc.stderr.replace(tracker_key, "***") if tracker_key else proc.stderr
+            query = urlparse(effective_cli_url).query
+            secrets = (effective_cli_url, query, *(v.partition("=")[2] for v in query.split("&")), tracker_key)
+            stdout, stderr = _redact(proc.stdout, *secrets), _redact(proc.stderr, *secrets)
             if proc.returncode != 0:
                 raise RuntimeError(f"solana program deploy failed (exit {proc.returncode}): {(stderr or stdout)[-1500:]}")
             parsed_out = {}
@@ -745,21 +784,7 @@ def deploy_program(
                 "raw_output": parsed_out or stdout.strip(),
             }
 
-    # Try E2B sandbox deployment if E2B_API_KEY is configured and allowed
-    if use_e2b_fallback and os.environ.get("E2B_API_KEY"):
-        from e2b_runtime.controller import deploy_solana_in_e2b
-        return deploy_solana_in_e2b(
-            elf_bytes=elf_bytes,
-            cluster=cluster,
-            rpc_url=effective_cli_url,
-            display_rpc_url=cfg["rpc_url"],
-            provider=provider,
-            keypair_array=_parse_keypair_input(keypair) if keypair is not None else generate_keypair()["secret_key_array"],
-            program_keypair_array=_parse_keypair_input(program_keypair) if program_keypair is not None else None,
-            elf_info=elf_info,
-        )
-
-    # Otherwise return an honest, ready-to-execute CLI deploy bundle (never fake a deployment!)
+    # Without the CLI, never send the key to another machine. Return an honest, ready-to-execute CLI deploy bundle (never fake a deployment!)
     cli_rpc = cfg["rpc_url"]
     return {
         "status": "cli_ready",
@@ -773,5 +798,5 @@ def deploy_program(
             *(["solana airdrop 10"] if cluster in ("edgenet", "devnet") else []),
             f"solana program deploy program.so --url {cli_rpc}",
         ],
-        "note": "Solana CLI is not installed on this host and E2B sandbox deploy was not invoked. Run the commands above or connect an E2B template with Solana CLI.",
+        "note": "Nothing was deployed: the Solana CLI is not installed here. Install it, then run the commands above on this machine. Your key was not sent anywhere.",
     }

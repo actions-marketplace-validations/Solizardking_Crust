@@ -13,7 +13,7 @@
   · <a href="#what-is-proved">证明了什么</a>
   · <a href="#benchmarks">基准测试</a>
   · <a href="../INDEX.md">文档</a>
-  · <a href="https://crust.lean.trading">网站</a>
+  · <a href="https://crust.trade">网站</a>
 </p>
 
 # Crust
@@ -23,7 +23,7 @@ Crust 是面向 Solana 程序的语言和工具链，让程序规则可以被检
 每个结果都附有一份收据，写明检查了什么、没有检查什么。
 
 > [!IMPORTANT]
-> Crust 是开发者预览版，属于专有软件。您可以阅读本仓库，但运行或复用代码需要书面许可。请参阅[许可](../../LICENSE)。
+> Crust 是开发者预览版，属于专有软件。任何人都可以免费运行它来进行评估，请参阅[评估许可](../../EVALUATION-LICENSE.md)（英文）。用于生产环境、真实资金或再分发需要书面许可。
 
 ## 示例
 
@@ -132,7 +132,7 @@ python3 -m pip install z3-solver
 ## 基准测试
 
 <p align="center">
-  <img src="../assets/readme-bench.svg" alt="平均计算单元，越低越好。代币转账：Crust 95，Pinocchio 127。金融：Crust 154.4，Rootbit 237.2。500K 池规模的 Draft AMM：Crust 73，Rootbit 121。" width="100%">
+  <img src="../assets/readme-bench.svg" alt="平均计算单元，越低越好。代币转账：Crust 95，Pinocchio 127。金融：Crust 110.4，Rootbit 139.9。500K 池规模的 Draft AMM：Crust 73，Rootbit 121。" width="100%">
 </p>
 
 以下为平均计算单元，分别统计被接受的代币转账、全部金融用例和 AMM 兑换。每一行都是不同的程序，使用各自的测试集，因此请不要在行与行之间比较。
@@ -140,7 +140,7 @@ python3 -m pip install z3-solver
 | 程序 | Crust | 对比对象 | 结果 | 证据 |
 | --- | ---: | ---: | --- | --- |
 | 代币转账 | **95 CU**, 880 B | Pinocchio 0.10.2: 127 CU, 1,688 B | 每个构建 147 个用例 | [方法](../../benchmarks/ctc1-pinocchio/README.md) |
-| 14 项金融运算 | **154.4 CU**, 10,184 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | 全部 140,000 个用例都更低 | [收据](../../native/receipts/finance-full-14-op.json) |
+| 14 项金融运算 | **110.4 CU**, 9,952 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | 全部 140,000 个用例都更低 | [收据](../../native/receipts/finance-full-14-op.json) |
 | Draft AMM，500K 至 5T 池 | **73.0 至 174.0 CU**，4,744 B | Rootbit v3.5 candidate：121.0 至 180.2 CU | 771 次更低，29 次相同，0 次更高 | [收据](../../native/receipts/draft-amm-802.json) |
 
 引用这些数字时，请一并说明以下限制：

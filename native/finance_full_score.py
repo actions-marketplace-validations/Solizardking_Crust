@@ -67,7 +67,7 @@ def score(a):
     print(json.dumps(dict(
         schema="crust/native-finance-full/v1",
         scope="one native Crust ELF for all 14 opcodes vs the full 14-op Rootbit v2.5.0 reference ELF",
-        harness="unmodified decisions --full rootbit (Rust 1.100.1, LiteSVM 0.18.1); output account asserted by the harness",
+        harness="unmodified decisions --full rootbit (Rust 1.97.1, LiteSVM 0.18.1); output account asserted by the harness",
         rootbit_commit=ROOTBIT, corpus_sha256=CORPUS, baseline_csv_sha256=BASELINE,
         native_csv_sha256=digest(a.candidate), case_count=len(every),
         elf_bytes=size, rootbit_elf_bytes=ROOTBIT_ELF_BYTES, elf_sha256=digest(a.elf),

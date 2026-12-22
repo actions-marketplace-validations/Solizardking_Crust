@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crust.trade/schema/svm-crypto-research-v1",
+  "title": "Crust SVM offline research evidence manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "chain",
+    "mode",
+    "question",
+    "source_commit",
+    "standards",
+    "evidence",
+    "limitations",
+    "authorization"
+  ],
+  "properties": {
+    "schema": {
+      "const": "crust/svm-crypto-research/v1"
+    },
+    "chain": {
+      "const": "solana"
+    },
+    "mode": {
+      "const": "offline"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "standards": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "FIPS 203",
+          "FIPS 204",
+          "FIPS 205",
+          "FIPS 206 draft",
+          "SP 800-208"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 5
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "status",
+          "scope"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "model",
+              "signature_conformance",
+              "artifact_correspondence",
+              "local_replay",
+              "static_cost",
+              "measured_cost",
+              "provenance"
+            ]
+          },
+          "status": {
+            "enum": [
+              "not_run",
+              "reported",
+              "local_checked",
+              "independently_reviewed",
+              "unsupported"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "authorization": {
+      "const": false
+    }
+  }
+}

@@ -1,0 +1,8 @@
+// Maximum leverage between two size tiers: a straight line from (size_1, max_1) down to
+// (size_2, max_2), rounded down. This is the exact integer answer. Rise works it out in floating point.
+//
+// It refuses a size outside the two tiers, and tiers that are out of order.
+fn leverage(size_1: u64, max_1: u64, size_2: u64, max_2: u64, size: u64) -> u64 {
+    let below_top = size_2 - size;
+    max_1 - ceildiv(max_1 - max_2, size - size_1, size_2 - size_1)
+}

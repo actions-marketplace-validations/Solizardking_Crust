@@ -1,0 +1,93 @@
+// Crust model spec: a Solana <-> Zcash shielded bridge routed through Clawd Chain.
+//
+// Evidence class: MODEL PROOF ONLY. The obligations are statements about the
+// Lean model in chains/solana_zcash_bridge.py (Crust.SolanaZcashBridge, which
+// reuses Crust.Zcash from chains/zcash.py). No Sapling cryptography, no live
+// adapter, no asset bridge, no native Zcash compiler target; Sapling is
+// elliptic-curve, so nothing here is post-quantum. Trust assumptions (honest
+// attester quorum at finality, Sapling spend-proof and binding-signature
+// soundness) are hypotheses carried by StepSound / TrustedReachable, not axioms.
+// See docs/solana-zcash-bridge-model.md.
+spec solana_zcash_bridge {
+  chain solana_zcash_bridge;
+
+  obligation each_lock_mints_at_most_once {
+    statement: "∀ (p : Params) (s : State), Reachable p s → s.minted.Nodup";
+    proof: "fun p s h => no_double_mint p s h";
+  }
+
+  obligation minted_lock_cannot_mint_again {
+    statement: "∀ (p : Params) (s : State) (l : Lock), l.id ∈ s.minted → apply p s (Action.mintShielded l) = none";
+    proof: "fun p s l h => mint_rejected_once_minted p s l h";
+  }
+
+  obligation each_nullifier_releases_at_most_once {
+    statement: "∀ (p : Params) (s : State), Reachable p s → s.releasedNfs.Nodup";
+    proof: "fun p s h => no_replayed_release p s h";
+  }
+
+  obligation released_nullifier_cannot_release_again {
+    statement: "∀ (p : Params) (s : State) (b : Crust.Zcash.Note), b.id ∈ s.releasedNfs → apply p s (Action.releaseOnSolana b) = none";
+    proof: "fun p s b h => release_rejected_once_released p s b h";
+  }
+
+  obligation invariant_holds_initially {
+    statement: "Inv State.init";
+    proof: "inv_init";
+  }
+
+  obligation invariant_preserved_by_every_trusted_step {
+    statement: "∀ (p : Params) (s s' : State) (a : Action), Inv s → StepSound p s a → apply p s a = some s' → Inv s'";
+    proof: "fun p s s' a hi hs ha => inv_step p s s' a hi hs ha";
+  }
+
+  obligation value_conserved_on_every_trusted_trace {
+    statement: "∀ (p : Params) (s : State), TrustedReachable p s → s.lockedTotal = pendingMint s + shieldedSupply s + pendingRelease s + s.released";
+    proof: "fun p s h => conservation p s h";
+  }
+
+  obligation locked_equals_shielded_plus_released_when_settled {
+    statement: "∀ (p : Params) (s : State), TrustedReachable p s → s.pendingLocks = [] → s.pendingBurns = [] → s.lockedTotal = shieldedSupply s + s.released ∧ s.escrow = shieldedSupply s";
+    proof: "fun p s h hl hb => conservation_quiescent p s h hl hb";
+  }
+
+  obligation release_requires_attested_unreleased_burn {
+    statement: "∀ (p : Params) (s s' : State) (b : Crust.Zcash.Note), apply p s (Action.releaseOnSolana b) = some s' → b ∈ s.burnAttests ∧ b.id ∉ s.releasedNfs";
+    proof: "fun p s s' b h => release_needs_attested_burn p s s' b h";
+  }
+
+  obligation release_backed_by_prior_valid_burn {
+    statement: "∀ (p : Params) (s : State), TrustedReachable p s → ∀ nf ∈ s.releasedNfs, ∃ v, (⟨nf, v⟩ : Crust.Zcash.Note) ∈ s.burnLog ∧ nf ∈ s.nullified";
+    proof: "fun p s h nf hr => release_requires_prior_burn p s h nf hr";
+  }
+
+  obligation burn_requires_proof_and_fresh_nullifier {
+    statement: "∀ (p : Params) (s s' : State) (b : Crust.Zcash.Note) (ok : Bool), apply p s (Action.burnShielded b ok) = some s' → ok = true ∧ b.id ∉ s.nullified";
+    proof: "fun p s s' b ok h => burn_needs_proof_and_fresh_nullifier p s s' b ok h";
+  }
+
+  obligation mint_requires_attestation {
+    statement: "∀ (p : Params) (s s' : State) (l : Lock), apply p s (Action.mintShielded l) = some s' → l ∈ s.lockAttests ∧ l.id ∉ s.minted";
+    proof: "fun p s s' l h => mint_needs_attestation p s s' l h";
+  }
+
+  obligation attestation_requires_quorum_and_finality {
+    statement: "∀ (p : Params) (s s' : State) (l : Lock) (n d : Nat), apply p s (Action.attestLockOnClawd l n d) = some s' → p.quorum ≤ n ∧ p.solanaFinality ≤ d";
+    proof: "fun p s s' l n d h => attest_needs_quorum_lock p s s' l n d h";
+  }
+
+  obligation mint_backed_by_solana_lock {
+    statement: "∀ (p : Params) (s : State), TrustedReachable p s → ∀ id ∈ s.minted, ∃ amt, (⟨id, amt⟩ : Lock) ∈ s.lockLog";
+    proof: "fun p s h id hm => mint_requires_solana_lock p s h id hm";
+  }
+
+  obligation sapling_hypothesis_is_load_bearing {
+    statement: "∀ (p : Params), ∃ s, Reachable p s ∧ s.lockedTotal ≠ pendingMint s + shieldedSupply s + pendingRelease s + s.released";
+    proof: "fun p => unsound_burn_breaks_conservation p";
+  }
+
+  obligation quorum_hypothesis_is_load_bearing {
+    statement: "∀ (p : Params), ∃ s, Reachable p s ∧ s.burnLog = [] ∧ s.escrow = 0 ∧ s.released = 5";
+    proof: "fun p => dishonest_quorum_drains_escrow p";
+  }
+}

@@ -1,0 +1,8 @@
+// Initial margin of one Phoenix perp position, as Rise computes it: notional / leverage, rounded up.
+// Units are Rise's: size in base lots, mark in ticks, tick_size in quote lots per base lot per tick.
+//
+// It refuses a value outside Rise's limits, zero leverage, and a notional past u64.
+fn margin(size: u64, mark: u64, tick_size: u64, leverage: u64) -> u64 {
+    let in_range = 4294967295 - size + (4294967295 - mark) + (10000 - tick_size);
+    ceildiv(size * (mark * tick_size), 1, leverage)
+}

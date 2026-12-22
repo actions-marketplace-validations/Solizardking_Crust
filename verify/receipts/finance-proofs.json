@@ -2,8 +2,8 @@
   "schema": "crust/verify-finance/v1",
   "claim": "for each opcode marked proved, no instruction input exists on which the ELF text and the specification disagree (accept or reject, and all six output words on accept)",
   "scope": "sBPF model in verify/sbpf.py; canonical input shape; compute units not modelled; 'unknown' means not decided within the limit, never proved",
-  "elf_bytes": 10184,
-  "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+  "elf_bytes": 9952,
+  "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
   "solver": "z3 5.5.0",
   "timeout_ms": 600000,
   "results": [
@@ -14,7 +14,7 @@
       "accepting": 1,
       "rejecting": 6,
       "status": "proved",
-      "seconds": 128.47
+      "seconds": 112.44
     },
     {
       "name": "Block Capacity",
@@ -23,7 +23,7 @@
       "accepting": 4,
       "rejecting": 5,
       "status": "proved",
-      "seconds": 0.03
+      "seconds": 0.02
     },
     {
       "name": "Unknown opcode",
@@ -32,7 +32,7 @@
       "accepting": 0,
       "rejecting": 2,
       "status": "proved",
-      "seconds": 0.02
+      "seconds": 0.01
     }
   ]
 }

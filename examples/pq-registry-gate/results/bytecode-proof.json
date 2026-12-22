@@ -1,0 +1,23 @@
+{
+  "schema": "crust/pq-registry-gate-proof/v1",
+  "claim": "no modelled input exists on which these ELF bytes disagree with gateError from the Crust source at this cutover, or with the rule written by hand",
+  "elf_sha256": "9a1de26fdc794dff879d278f622663a7fc3191ae496c98aa4c94ffb9ee372eed",
+  "elf_bytes": 2008,
+  "cutover": 1000000,
+  "source_sha256": "d1590fb9be37bf45bd0473d356547edec3f1dc8ee56ec5185b4a0966ba8e83b4",
+  "solver": "z3 5.5.0",
+  "result": {
+    "status": "proved",
+    "paths": 18,
+    "paths_by_exit_code": {
+      "0": 2,
+      "1": 8,
+      "6100": 3,
+      "6101": 1,
+      "6102": 1,
+      "6103": 1,
+      "6104": 1,
+      "6105": 1
+    }
+  }
+}

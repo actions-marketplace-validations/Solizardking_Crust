@@ -1,0 +1,138 @@
+{
+  "schema": "crust.pq-conformance.result/v1",
+  "suite_version": "0.1.0",
+  "scheme": "SLH-DSA",
+  "standard": "FIPS 205",
+  "evidence_class": "signature-conformance",
+  "evidence_note": "Known-answer conformance of a signature implementation against published test vectors. Kept distinct from model proofs (Lean/kernel evidence) and from executable or on-chain evidence (receipts, deployed programs); it implies neither.",
+  "status": "passed",
+  "status_rule": "passed = at least one implementation ran and every case it ran matched; failed = any case mismatched; incompatible = an implementation ran but rejected the vector encodings as outside its format, so no conformance claim either way; not-run = no implementation ran",
+  "vector_set": "subset",
+  "vectors": [
+    {
+      "id": "SLH-DSA-keyGen-FIPS205",
+      "mode": "keyGen",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "source_url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/SLH-DSA-keyGen-FIPS205/internalProjection.json",
+      "source_sha256": "37e3005b8c9592ea602157e46eb7d9cd17d95455b9c5fc0c1a1a4726609c8592",
+      "source_test_cases": 120,
+      "file_used": "subset/SLH-DSA-keyGen-FIPS205.subset.json.gz",
+      "file_used_sha256": "3c44e014c30fa87f434981a9cb6213c3b1fbe5360a88ef0268ee6fc7a33da123",
+      "test_cases_used": 48,
+      "selection_rule": "every test group; first 4 test cases per group in tcId order"
+    },
+    {
+      "id": "SLH-DSA-sigGen-FIPS205",
+      "mode": "sigGen",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "source_url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/SLH-DSA-sigGen-FIPS205/internalProjection.json",
+      "source_sha256": "88ebee9d9aa95a38cd4ecf6c0bb63668782c3af9a931acbcd6364f86e6693347",
+      "source_test_cases": 624,
+      "file_used": "subset/SLH-DSA-sigGen-FIPS205.subset.json.gz",
+      "file_used_sha256": "73a6fb811b8b462c3f5d45f8164168f24016dab0adc452c307fff319910d15d2",
+      "test_cases_used": 48,
+      "selection_rule": "every non-preHash test group; first test case per group in tcId order whose message is <= 1024 bytes"
+    },
+    {
+      "id": "SLH-DSA-sigVer-FIPS205",
+      "mode": "sigVer",
+      "publisher": "NIST ACVP-Server (usnistgov/ACVP-Server)",
+      "source_url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files/SLH-DSA-sigVer-FIPS205/internalProjection.json",
+      "source_sha256": "fc63f0985992bad1e68d24a74b3eec2b82199b4a94b06ba7195b61c44ec092d0",
+      "source_test_cases": 504,
+      "file_used": "subset/SLH-DSA-sigVer-FIPS205.subset.json.gz",
+      "file_used_sha256": "2870fb41bdacd7f98ea4d6e147f89c2215af1e50d6d69a846fbedc391c290abc",
+      "test_cases_used": 48,
+      "selection_rule": "every non-preHash test group; first passing and first failing test case in tcId order (same 1024-byte message preference)"
+    }
+  ],
+  "implementations": [
+    {
+      "name": "cryptography",
+      "language": "python",
+      "status": "not-run",
+      "reason": "cryptography (the only PQ provider pinned in requirements-pq.txt) has no SLH-DSA API, and Crust's Python code does not use SLH-DSA",
+      "totals": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "rust:slh-dsa",
+      "language": "rust",
+      "crates": {
+        "slh-dsa": "0.2.0"
+      },
+      "harness_reported": {
+        "ml-dsa": "0.1.2",
+        "slh-dsa": "0.2.0",
+        "fn-dsa": "0.4.0",
+        "fn-dsa-vrfy": "0.4.0"
+      },
+      "pinned_by": {
+        "repo": "https://github.com/Solizardking/bunker-mode",
+        "commit": "323067a54389c5009a6b0805c9bc0228d0184648",
+        "file": "Cargo.toml"
+      },
+      "used_by": [
+        "bunker-mode (crates/bunker-pqc)",
+        "clawd-wallet"
+      ],
+      "harness": "conformance/pq/rust",
+      "build": "cargo build --release --locked",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "status": "passed",
+      "checks": {
+        "keyGen": "slh_keygen_internal(skSeed, skPrf, pkSeed): pk and sk must equal the vector bytes",
+        "sigGen": "slh_sign (external/pure with context) or slh_sign_internal, deterministic or with the vector additionalRandomness: signature must equal the vector bytes",
+        "sigVer": "slh_verify / slh_verify_internal result must match testPassed"
+      },
+      "parameter_sets": [
+        "SLH-DSA-SHA2-128f",
+        "SLH-DSA-SHA2-128s",
+        "SLH-DSA-SHA2-192f",
+        "SLH-DSA-SHA2-192s",
+        "SLH-DSA-SHA2-256f",
+        "SLH-DSA-SHA2-256s",
+        "SLH-DSA-SHAKE-128f",
+        "SLH-DSA-SHAKE-128s",
+        "SLH-DSA-SHAKE-192f",
+        "SLH-DSA-SHAKE-192s",
+        "SLH-DSA-SHAKE-256f",
+        "SLH-DSA-SHAKE-256s"
+      ],
+      "totals": {
+        "passed": 144,
+        "failed": 0,
+        "skipped": 0
+      },
+      "by_mode": {
+        "keyGen": {
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0
+        },
+        "sigGen": {
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0
+        },
+        "sigVer": {
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "skip_reasons": {},
+      "failures": [],
+      "failures_truncated": 0
+    }
+  ],
+  "environment": {
+    "python": "3.12.16",
+    "platform": "linux",
+    "machine": "aarch64"
+  },
+  "disclaimer": "Passing means the named library build reproduced the listed public vectors in this environment. It is not an audit, not a side-channel or constant-time assessment, not FIPS 140 / CAVP validation, and not on-chain verification. All keys are public test keys from the vectors and must never hold value."
+}

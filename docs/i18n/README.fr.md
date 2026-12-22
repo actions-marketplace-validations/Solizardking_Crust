@@ -13,7 +13,7 @@
   · <a href="#what-is-proved">Ce qui est prouvé</a>
   · <a href="#benchmarks">Mesures</a>
   · <a href="../INDEX.md">Documentation</a>
-  · <a href="https://crust.lean.trading">Site web</a>
+  · <a href="https://crust.trade">Site web</a>
 </p>
 
 # Crust
@@ -23,7 +23,7 @@ Crust est un langage et une chaîne d'outils pour des programmes Solana dont on 
 Chaque résultat est accompagné d'un reçu qui indique ce qui a été vérifié et ce qui ne l'a pas été.
 
 > [!IMPORTANT]
-> Crust est une version préliminaire pour développeurs, sous licence propriétaire. Vous pouvez lire ce dépôt, mais exécuter ou réutiliser le code demande une autorisation écrite. Voir la [licence](../../LICENSE).
+> Crust est une version préliminaire pour développeurs, sous licence propriétaire. Chacun peut l'exécuter gratuitement pour l'évaluer, selon la [licence d'évaluation](../../EVALUATION-LICENSE.md) (en anglais). L'usage en production, avec des fonds réels, ou la redistribution demandent une autorisation écrite.
 
 ## Un exemple
 
@@ -132,7 +132,7 @@ Le compilateur lui-même n'est pas vérifié, et rien de tout cela n'est un audi
 ## Mesures
 
 <p align="center">
-  <img src="../assets/readme-bench.svg" alt="Moyenne d'unités de calcul, moins c'est mieux. Transfert de token : Crust 95, Pinocchio 127. Finance : Crust 154.4, Rootbit 237.2. Draft AMM avec un pool de 500K : Crust 73, Rootbit 121." width="100%">
+  <img src="../assets/readme-bench.svg" alt="Moyenne d'unités de calcul, moins c'est mieux. Transfert de token : Crust 95, Pinocchio 127. Finance : Crust 110.4, Rootbit 139.9. Draft AMM avec un pool de 500K : Crust 73, Rootbit 121." width="100%">
 </p>
 
 Moyenne d'unités de calcul pour les transferts de token acceptés, pour tous les cas financiers et pour les swaps de l'AMM. Chaque ligne est un programme différent avec ses propres tests : ne comparez donc pas les lignes entre elles.
@@ -140,7 +140,7 @@ Moyenne d'unités de calcul pour les transferts de token acceptés, pour tous le
 | Programme | Crust | Comparé à | Résultat | Élément probant |
 | --- | ---: | ---: | --- | --- |
 | Transfert de token | **95 CU**, 880 B | Pinocchio 0.10.2: 127 CU, 1,688 B | 147 cas par binaire | [Méthode](../../benchmarks/ctc1-pinocchio/README.md) |
-| 14 opérations financières | **154.4 CU**, 10,184 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | Plus bas dans les 140,000 cas | [Reçu](../../native/receipts/finance-full-14-op.json) |
+| 14 opérations financières | **110.4 CU**, 9,952 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | Plus bas dans les 140,000 cas | [Reçu](../../native/receipts/finance-full-14-op.json) |
 | Draft AMM, pools de 500K à 5T | **73.0 à 174.0 CU**, 4,744 B | Rootbit v3.5 candidate : 121.0 à 180.2 CU | 771 plus bas, 29 égaux, 0 plus haut | [Reçu](../../native/receipts/draft-amm-802.json) |
 
 Ces limites comptent si vous citez les chiffres :

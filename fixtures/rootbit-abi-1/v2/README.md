@@ -36,7 +36,7 @@ four ordered account metas are the same as v1.
 ## Verify
 
 ```sh
-python3 -m unittest test_rootbit_abi_v2_fixture
+python3 -m unittest tests.test_rootbit_abi_v2_fixture
 cargo test --manifest-path fixtures/rootbit-abi-1/v2/examples/rust/Cargo.toml
 node --experimental-strip-types fixtures/rootbit-abi-1/v2/examples/ts/check.ts
 ```

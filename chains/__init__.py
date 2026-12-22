@@ -14,8 +14,13 @@ One Crust spec language, five chain targets. Each chain module carries:
   may unfold.
 
 Fidelity of everything produced from these models is ``model-level``.
+
+``MODELS`` holds cross-domain composite models (for example the
+Solana-Zcash bridge model routed through Clawd Chain). They are spec
+targets for model proofs only: not chain targets, not compiler
+backends, and not counted among the five chains.
 """
-from . import bitcoin, cardano, ethereum, solana, zcash
+from . import bitcoin, cardano, ethereum, solana, solana_zcash_bridge, solana_zcash_bridge_v2, zcash
 
 CHAINS = {
     "solana": solana,
@@ -25,12 +30,19 @@ CHAINS = {
     "cardano": cardano,
 }
 
+MODELS = {
+    "solana_zcash_bridge": solana_zcash_bridge,
+    "solana_zcash_bridge_v2": solana_zcash_bridge_v2,
+}
+
 FIDELITY_MODEL = "model-level"
 
 
 def get_chain(name):
-    try:
+    if name in CHAINS:
         return CHAINS[name]
-    except KeyError:
-        raise KeyError(
-            f"unknown chain {name!r} (expected one of {sorted(CHAINS)})") from None
+    if name in MODELS:
+        return MODELS[name]
+    raise KeyError(
+        f"unknown chain {name!r} (expected one of {sorted(CHAINS)} "
+        f"or model {sorted(MODELS)})")

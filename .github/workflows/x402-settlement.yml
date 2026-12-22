@@ -12,13 +12,13 @@ on:
       - 'compiler/sbpf_x402_release.py'
       - 'verify/x402_release.py'
       - 'sdk/x402-release/**'
-      - 'test_x402_release.py'
+      - 'tests/test_x402_release.py'
       - 'docs/x402-release.md'
       - 'fixtures/anchor/x402_settlement.idl.json'
       - 'sdk/x402-settlement/**'
       - 'compiler/client_gen.py'
       - 'compiler/idl_export.py'
-      - 'test_x402_settlement.py'
+      - 'tests/test_x402_settlement.py'
       - 'docs/x402-settlement.md'
       - '.github/workflows/x402-settlement.yml'
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
       - name: Spec, Lean model, IDL, clients, and receipt
         run: |
           set -euo pipefail
-          python -m unittest test_x402_settlement test_client_gen test_idl_export -v
+          python -m unittest tests.test_x402_settlement tests.test_client_gen tests.test_idl_export -v
           python -m crustcli prove chains/demos/x402_settlement.crust --out /tmp/x402_settlement.receipt.json
           python -m crustcli verify /tmp/x402_settlement.receipt.json
           python -m crustcli verify chains/demos/receipts/x402_settlement.receipt.json
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install z3-solver==5.5.0
-          python -m unittest test_x402_release -v
+          python -m unittest tests.test_x402_release -v
           python -m crustcli x402-preview --out-dir "$RUNNER_TEMP/x402-preview"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

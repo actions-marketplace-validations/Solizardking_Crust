@@ -1,0 +1,70 @@
+{
+  "schema": "solana-evidence/v1",
+  "project": "crust",
+  "source_commit": "5327126ed539a1fb2f9afbf8b773ef991ac6d5db",
+  "question": "Which signature formats does the code that Crust ships agree with?",
+  "evidence": [
+    {
+      "kind": "signature_conformance",
+      "status": "reported",
+      "network": "none",
+      "scope": "The saved run passed every case it could run from the vendored NIST ACVP subset, in both the Python and Rust implementations. Skipped cases are listed in the file.",
+      "signature_profile": "ml-dsa-fips204",
+      "command": "python3 -m conformance.pq",
+      "artifacts": [
+        {
+          "path": "conformance/pq/results/ml-dsa.json",
+          "sha256": "58738a8efc5afa43d4d2001a7cd301ca39c352f1c91b2b9e4fcfecc0123fef7d"
+        }
+      ]
+    },
+    {
+      "kind": "signature_conformance",
+      "status": "reported",
+      "network": "none",
+      "scope": "The saved run passed all 144 vendored NIST ACVP cases in the Rust implementation. Crust has no Python implementation.",
+      "signature_profile": "slh-dsa-fips205",
+      "command": "python3 -m conformance.pq",
+      "artifacts": [
+        {
+          "path": "conformance/pq/results/slh-dsa.json",
+          "sha256": "2b0845db38b64dfabf053fa3ab35162f419bc00d6dfca9fa7900104e23644a1a"
+        }
+      ]
+    },
+    {
+      "kind": "signature_conformance",
+      "status": "reported",
+      "network": "none",
+      "scope": "A reference verifier written for this check accepted all 10 vendored official signatures and refused each after a one-bit message change. Crust ships no Falcon round-3 support, and the fn-dsa 0.4.0 crate refuses these keys.",
+      "signature_profile": "falcon-round3",
+      "command": "python3 -m conformance.pq",
+      "artifacts": [
+        {
+          "path": "conformance/pq/results/falcon.json",
+          "sha256": "9548a1c5d7b7779c41ec7c75f094365b947e33f35c5e0bbc46f7c86e91fb370d"
+        }
+      ]
+    },
+    {
+      "kind": "signature_conformance",
+      "status": "reported",
+      "network": "none",
+      "scope": "No official vectors exist and FIPS 206 is not final, so this is not conformance to a standard. The fn-dsa 0.4.0 crates agreed with themselves on 20 generated keys, and that format and Falcon round-3 refused each other's keys.",
+      "signature_profile": "fn-dsa-draft-0.4.0",
+      "command": "python3 -m conformance.pq",
+      "artifacts": [
+        {
+          "path": "conformance/pq/results/fn-dsa.json",
+          "sha256": "05125c08a33d6b652cd1987013dd0e021920a01bc6c1aeee4157b117bf512926"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "These are saved results. Checking this record does not run the vectors again.",
+    "The vectors are a subset of the official files.",
+    "Agreement on test vectors is not proof of security, and does not show that Solana accepts these signatures."
+  ],
+  "authorization": false
+}

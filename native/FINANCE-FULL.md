@@ -1,14 +1,14 @@
 # Native finance: all 14 Rootbit operations in one Crust ELF
 
 `crust compile native/examples/finance_amm.crust --target sbpf-finance-full`
-emits one 10,184 B sBPF v3 ELF that runs all 14 operations of
+emits one 9,952 B sBPF v3 ELF that runs all 14 operations of
 [Rootbit's](https://github.com/SrMessiSOL/rootbit) finance benchmark. Rootbit's
 reference build of the same 14 operations is 10,248 B.
 
 ## Result
 
 Rootbit's own unmodified Rust harness (`decisions --full rootbit`, Rust
-1.100.1, LiteSVM 0.18.1) ran the full official corpus: 140,000 accepted
+1.97.1, LiteSVM 0.18.1) ran the full official corpus: 140,000 accepted
 cases, 10,000 per operation. The harness asserts the full 48-byte output
 account on every case. Crust used fewer compute units than Rootbit v2.5.0
 (e582f7d8) on **every one of the 140,000 paired cases**: 140,000 wins, 0
@@ -16,21 +16,21 @@ ties, 0 losses.
 
 | Operation (opcode) | Crust mean CU | Rootbit mean CU | Lower by | Crust max | Rootbit max |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Wallet (1) | 57.14 | 112.27 | 49% | 59 | 122 |
-| Claim (2) | 142.32 | 233.63 | 39% | 240 | 271 |
-| Swap, input fee (3) | 218.79 | 416.42 | 47% | 253 | 449 |
-| Swap, output fee (4) | 214.37 | 418.77 | 49% | 258 | 455 |
-| Add Liquidity (5) | 371.55 | 471.80 | 21% | 446 | 515 |
-| Remove Liquidity (6) | 206.03 | 251.88 | 18% | 256 | 278 |
-| Pump Curve (7) | 397 | 465.69 | 15% | 415 | 478 |
-| Fee Schedule (8) | 182.55 | 468.68 | 61% | 746 | 2,367 |
+| Wallet (1) | 56.14 | 112.27 | 50% | 58 | 122 |
+| Claim (2) | 118.07 | 233.63 | 49% | 170 | 271 |
+| Swap (input fee) (3) | 176.70 | 416.42 | 58% | 187 | 449 |
+| Swap (output fee) (4) | 172.69 | 418.77 | 59% | 183 | 455 |
+| Add Liquidity (5) | 273.06 | 471.80 | 42% | 417 | 515 |
+| Remove Liquidity (6) | 156.61 | 251.88 | 38% | 179 | 278 |
+| Pump Curve (7) | 94.61 | 465.69 | 80% | 108 | 478 |
+| Fee Schedule (8) | 125.69 | 468.68 | 73% | 500 | 2,367 |
 | Vesting (9) | 52.57 | 68.01 | 23% | 57 | 77 |
-| Vault Coverage (10) | 50 | 53 | 6% | 50 | 53 |
+| Vault Coverage (10) | 50.00 | 53.00 | 6% | 50 | 53 |
 | Rent Transition (11) | 60.63 | 73.72 | 18% | 66 | 76 |
 | Compute Budget (12) | 66.38 | 95.21 | 30% | 71 | 111 |
-| Priority Cost (13) | 88 | 120.50 | 27% | 89 | 122 |
+| Priority Cost (13) | 88.00 | 120.50 | 27% | 89 | 122 |
 | Block Fit (14) | 54.40 | 71.85 | 24% | 56 | 74 |
-| **All 140,000** | **154.41** | **237.24** | **34.9%** | 746 | 2,367 |
+| **All 140,000** | **110.40** | **237.24** | **53.5%** | 500 | 2,367 |
 
 Receipts: [paired harness score](receipts/finance-full-14-op.json) and the
 [fresh lane](receipts/finance-full-14-op-fresh.json). The fresh lane has
@@ -39,7 +39,19 @@ rejections and boundary values. It found 0 mismatches against the
 big-integer reference, and every rejection failed with the account
 unchanged.
 
-## Head to head on fresh inputs
+## Against Rootbit 3.5
+
+Rootbit v2.5.0 is not its best build. Against the 3.5 range build
+(8,392 B) on a seed drawn after both binaries were frozen, Crust averages
+110.41 CU and Rootbit 139.86 over 140,000 accepted inputs, with equal weight per
+operation. Rootbit is lower on five operations by 0.2 to 1.5 CU. The per-operation
+table is in [BENCHMARK.md](../BENCHMARK.md#all-14-finance-operations).
+
+```sh
+python3 -m native.finance_rematch CRUST_ELF ROOTBIT_ELF CORPUS_CSV --seed SEED
+```
+
+## Head to head on fresh inputs, v2.5.0
 
 The corpus is Rootbit's own. To check the claim off the corpus too, the
 fresh lane can run Rootbit's pinned reference ELF (sha256 `f30f6284…`, not
@@ -65,23 +77,12 @@ no tie or loss, 0 disagreements) through `test_native_finance_full`.
 This is sampling, not a proof. It supports "cheaper on every case tried",
 across the official corpus and about 300,000 fresh cases. It does not
 prove "cheaper on every possible input". The narrowest observed margin
-in the sweep is 1 CU (an Add Liquidity rejection); on the official corpus
+in the sweep is 2 CU (an Add Liquidity rejection); on the official corpus
 it is 3 CU (Vault Coverage).
 
-What made fresh inputs win (an earlier build tied or lost on about 4% of
-them, on shapes the corpus never has):
-
-- **Claim and Remove Liquidity with a divisor of 2^42 or more:** a share
-  whose product fits u64 is now one multiply and one division, and a lone
-  wide share goes through the shared `muldiv`.
-- **`muldiv` with a divisor below 2^32** uses two u64 divisions (base-2^32
-  schoolbook). A divisor with its top bit set skips normalization.
-- **Add Liquidity** drops redundant loads and a zero-divisor test that no
-  call site can reach, and moves the empty-reserve case out of line.
-- **Priority Cost** jumps straight to its body instead of walking the
-  six-op chain's five opcode tests.
-- A 47-instruction copy of the division loop that nothing called was
-  removed, which paid for all of the above in bytes.
+Small operands need care: a product that fits u64 is one multiply and one
+division, so Claim, Remove and Add Liquidity test for a narrow operand before the
+128-bit path. Without that test about 2% of fresh cases cost more than v2.5.0.
 
 ## How it is built
 
@@ -100,23 +101,30 @@ them, on shapes the corpus never has):
     term fits in u64.
   - `x*y/10^18` with `x, y <= 10^18` (the schedule's binary-exponentiation
     decay) splits both factors at 10^9.
-  - Shares over one divisor with `a <= d` (Claim and Remove Liquidity)
-    share one function. It uses three u64 divisions when `d < 2^42`;
-    otherwise `a` is shifted along with `d` during normalization, so the
-    product is already the normalized dividend.
-  - Everything else uses an exact 128-bit `muldiv` (normalized two-digit
-    Knuth D). The ceiling is recovered from low words:
-    `a*b - q*d < d`, so it is nonzero exactly when
-    `lo64(a*b) != lo64(q*d)`.
+  - `a*x/d` with `a <= d` (Claim, both swaps, Add and Remove Liquidity) scales
+    `a` and `d` by `floor((2^64-1)/d)`. That puts the divisor's top bit in place
+    with one division and two multiplies, and the quotient always fits u64. Two
+    base-2^32 digits follow, each corrected at most twice. Claim and Remove share
+    the scaling between their two quotients, and use three u64 divisions each when
+    `d < 2^42`.
+  - Add Liquidity has cheaper paths for a narrow operand, and a general
+    128-bit `muldiv` when both operands exceed the divisor.
+  - The ceiling is recovered from low words: `a*b - q*d < d`, so it is nonzero
+    exactly when `lo64(a*b) != lo64(q*d)`.
+- **Pump Curve** needs no 128-bit arithmetic. The curve is constant-product, so
+  the amount bought is `VT - 1 - floor(VT*VS / (VS+q))`, two u64 divisions, and
+  buying it back costs exactly `q` again.
+- [`FinanceFast.lean`](FinanceFast.lean) proves these identities, the correction
+  bound, and that each omitted kernel check cannot fail. It is about natural
+  numbers, not the emitted bytes.
 - **Add Liquidity** does not divide again on the side that sets
   `delta = min(shares)`. With `share*res = dep*liq - rem`, its cost is
   exactly `dep - floor(rem/liq)`.
 - **The decay loop exits early** once the factor or the accumulator
   reaches zero (both exact).
-- **sBPF v3 internal calls** (`call` with src = 1, pc-relative) share the
-  `muldiv`, ceiling, shares and scale-multiply code across operations. Each
-  call gets its own frame, and the caller's r6-r9 survive. This is what
-  keeps all 14 operations under Rootbit's size.
+- **sBPF v3 internal calls** (`call` with src = 1, pc-relative) share the ratio
+  code across operations. Each call gets its own frame, and the caller's r6-r9
+  survive.
 
 `emit_muldiv` rejects a quotient of 2^64 or more where the kernels truncate.
 At every call site the quotient is bounded by an operand, so that branch is
@@ -165,7 +173,7 @@ python3 -m native.finance_full_score fresh "$out/bin/rootbit/full.so" --seed 202
 # optional head to head, with the pinned Rootbit reference ELF:
 python3 -m native.finance_full_score fresh "$out/bin/rootbit/full.so" --seed 20261220 --count 28000 --rootbit "$ROOTBIT_ELF"
 python3 -m native.finance_full_score sweep "$out/bin/rootbit/full.so" --rootbit "$ROOTBIT_ELF" --seeds 20261220 1 777 424242 99991 --count 56000
-python3 -m unittest -v test_native_finance_full
+python3 -m unittest -v tests.test_native_finance_full
 ```
 
 ## Automated reference rebuild
@@ -174,10 +182,9 @@ CI can rebuild Rootbit's pinned 2.5 reference from source without redistributing
 its ELF. It verifies the resulting ELF hash and replays three fixed seeds on
 pull requests. The separate nightly corpus uses four seeds and 448,000 inputs.
 Its [baseline receipt](receipts/finance-full-14-op-nightly.json) records 439,040
-paired results, with one Add Liquidity rejection costing Crust 1 CU more
-(seed 257), no ties, no other losses, and no output disagreements. The gate
+paired results, with no ties, no losses and no output disagreements. The gate
 compares the exact receipt, retains the 3-CU accepted Vault Coverage floor,
-and rejects any additional loss; the known loss is not counted as a win.
+and rejects any loss.
 The five-seed sweep above remains a separate receipt.
 
 ```sh

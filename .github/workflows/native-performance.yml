@@ -9,11 +9,12 @@ on:
       - 'sdk/ctc1-rs/**'
       - 'docs/ctc1-rust-quickstart.md'
       - 'native/ctc1_developer_preview.py'
-      - 'test_ctc1_developer_preview.py'
+      - 'tests/test_ctc1_developer_preview.py'
       - 'fixtures/anchor/**'
       - 'docs/anchor-idl.md'
-      - 'test_native*.py'
-      - 'test_anchor_idl.py'
+      - 'tests/test_native*.py'
+      - 'tests/test_draft_amm*.py'
+      - 'tests/test_anchor_idl.py'
       - 'native/X402Settlement.lean'
       - 'sdk/x402-settlement/**'
       - '.github/workflows/native-performance.yml'
@@ -47,8 +48,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m unittest test_native_canary test_native_performance
-          python -m unittest test_anchor_idl test_native_draft_amm test_native_draft_amm_anchor_client
+          python -m unittest tests.test_native_canary tests.test_native_performance
+          python -m unittest tests.test_anchor_idl tests.test_native_draft_amm tests.test_native_draft_amm_anchor_client
           PYTHONPATH=. python3 tests/test_draft_amm_source.py
           python -m native.draft_amm_anchor_client --receipt "$RUNNER_TEMP/draft-amm-anchor-client.json"
           for demo in hello counter; do
@@ -71,11 +72,11 @@ jobs:
           cmp native/receipts/ctc1-lifecycle-litesvm.json "$RUNNER_TEMP/ctc1-lifecycle.json"
           python -m native.lifecycle_walk --steps 600 > "$RUNNER_TEMP/ctc1-lifecycle-walk.json"
           cmp native/receipts/ctc1-lifecycle-walk.json "$RUNNER_TEMP/ctc1-lifecycle-walk.json"
-          python -m unittest test_native_finance_full test_native_finance_wide
+          python -m unittest tests.test_native_finance_full tests.test_native_finance_wide
           python -m crustcli compile native/examples/finance_amm.crust --target sbpf-finance-full --out "$RUNNER_TEMP/finance-full.so"
           python -m native.finance_full_score fresh "$RUNNER_TEMP/finance-full.so" --seed 20261220 --count 28000 > "$RUNNER_TEMP/finance-full-fresh.json"
           cmp native/receipts/finance-full-14-op-fresh.json "$RUNNER_TEMP/finance-full-fresh.json"
-          python -m unittest test_native_payment
+          python -m unittest tests.test_native_payment
           python -m crustcli compile native/examples/vault.crust --target sbpf-payment --out "$RUNNER_TEMP/payment.so"
           python -m native.payment_preflight "$RUNNER_TEMP/payment.so" --cluster local > "$RUNNER_TEMP/payment.json"
           python -m native.reference_differential | tee "$RUNNER_TEMP/checked-debit.json"
@@ -114,6 +115,7 @@ jobs:
           lean -DwarningAsError=true native/VaultCandidate.lean | tee -a "$RUNNER_TEMP/payment-model.log"
           lean -DwarningAsError=true native/TokenLifecycle.lean | tee -a "$RUNNER_TEMP/payment-model.log"
           lean -DwarningAsError=true native/LifecycleSupply.lean | tee -a "$RUNNER_TEMP/payment-model.log"
+          lean -DwarningAsError=true native/FinanceFast.lean | tee -a "$RUNNER_TEMP/payment-model.log"
           lean -DwarningAsError=true native/DraftAmm.lean | tee -a "$RUNNER_TEMP/payment-model.log"
           lean -DwarningAsError=true native/X402Settlement.lean | tee -a "$RUNNER_TEMP/payment-model.log"
           if grep -Eq 'sorryAx|native_decide|ofReduceBool' "$RUNNER_TEMP/payment-model.log"; then exit 1; fi

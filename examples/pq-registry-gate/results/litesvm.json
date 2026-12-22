@@ -1,0 +1,339 @@
+{
+  "schema": "crust/pq-registry-gate-litesvm/v1",
+  "runtime": "LiteSVM (solders 0.29.0)",
+  "network": "local",
+  "programs": {
+    "registry": {
+      "sha256": "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c",
+      "is": "the bytes on Solana devnet"
+    },
+    "verifier": {
+      "sha256": "1695b322ce75397856179f749e07e1fbc39039120d8435431569f01aed65081a",
+      "bytes": 285816
+    },
+    "gate": {
+      "sha256": "9a1de26fdc794dff879d278f622663a7fc3191ae496c98aa4c94ffb9ee372eed",
+      "bytes": 2008,
+      "cutover": 1000000
+    }
+  },
+  "source_sha256": "d1590fb9be37bf45bd0473d356547edec3f1dc8ee56ec5185b4a0966ba8e83b4",
+  "stage": {
+    "transactions": 6,
+    "compute_units": 3381
+  },
+  "verifier_cu_max": 1346051,
+  "transaction_cu_limit": 1400000,
+  "cases": [
+    {
+      "program": "verifier",
+      "case": "valid signature, 1 registered key(s)",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 1345792
+    },
+    {
+      "program": "gate",
+      "case": "both signatures before the cutover, 1 key(s)",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 352
+    },
+    {
+      "program": "verifier",
+      "case": "valid signature, 2 registered key(s)",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 1345750
+    },
+    {
+      "program": "gate",
+      "case": "both signatures before the cutover, 2 key(s)",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 352
+    },
+    {
+      "program": "verifier",
+      "case": "valid signature, 3 registered key(s)",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 1346051
+    },
+    {
+      "program": "gate",
+      "case": "both signatures before the cutover, 3 key(s)",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 352
+    },
+    {
+      "program": "verifier",
+      "case": "valid signature, 4 registered key(s)",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 1345990
+    },
+    {
+      "program": "gate",
+      "case": "both signatures before the cutover, 4 key(s)",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 352
+    },
+    {
+      "program": "gate",
+      "case": "PQ signature alone before the cutover",
+      "exit": 6100,
+      "expected": 6100,
+      "compute_units": 350
+    },
+    {
+      "program": "gate",
+      "case": "PQ signature alone in the last slot before the cutover",
+      "exit": 6100,
+      "expected": 6100,
+      "compute_units": 350
+    },
+    {
+      "program": "gate",
+      "case": "PQ signature alone from the cutover slot",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 350
+    },
+    {
+      "program": "gate",
+      "case": "the intent's last slot",
+      "exit": 0,
+      "expected": 0,
+      "compute_units": 350
+    },
+    {
+      "program": "gate",
+      "case": "one slot after the intent's last slot",
+      "exit": 6104,
+      "expected": 6104,
+      "compute_units": 337
+    },
+    {
+      "program": "gate",
+      "case": "forged Ed25519 after the cutover: Replace with the attacker's key",
+      "exit": 6105,
+      "expected": 6105,
+      "compute_units": 340
+    },
+    {
+      "program": "gate",
+      "case": "forged Ed25519 after the cutover: Remove and Register with the attacker's key",
+      "exit": 6105,
+      "expected": 6105,
+      "compute_units": 340
+    },
+    {
+      "program": "gate",
+      "case": "forged Ed25519 and the attacker's unregistered key",
+      "exit": 6103,
+      "expected": 6103,
+      "compute_units": 333
+    },
+    {
+      "program": "gate",
+      "case": "another action than the signed one",
+      "exit": 6101,
+      "expected": 6101,
+      "compute_units": 327
+    },
+    {
+      "program": "gate",
+      "case": "another wallet with the same key, own record",
+      "exit": 6103,
+      "expected": 6103,
+      "compute_units": 333
+    },
+    {
+      "program": "gate",
+      "case": "another wallet, the owner's record",
+      "exit": 6102,
+      "expected": 6102,
+      "compute_units": 330
+    },
+    {
+      "program": "gate",
+      "case": "the key was replaced before the cutover",
+      "exit": 6103,
+      "expected": 6103,
+      "compute_units": 333
+    },
+    {
+      "program": "gate",
+      "case": "the record was removed",
+      "exit": 1,
+      "expected": 1,
+      "compute_units": 17
+    },
+    {
+      "program": "gate",
+      "case": "a copy of the record owned by another program",
+      "exit": 6100,
+      "expected": 6100,
+      "compute_units": 343
+    },
+    {
+      "program": "gate",
+      "case": "a copy of the verdict owned by another program",
+      "exit": 6100,
+      "expected": 6100,
+      "compute_units": 345
+    },
+    {
+      "program": "verifier",
+      "case": "signature with byte 0 changed",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345528
+    },
+    {
+      "program": "verifier",
+      "case": "signature with byte 31 changed",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345509
+    },
+    {
+      "program": "verifier",
+      "case": "signature with byte 32 changed",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345415
+    },
+    {
+      "program": "verifier",
+      "case": "signature with byte 1200 changed",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345929
+    },
+    {
+      "program": "verifier",
+      "case": "signature with byte 2335 changed",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345452
+    },
+    {
+      "program": "verifier",
+      "case": "signature with byte 2336 changed",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345561
+    },
+    {
+      "program": "verifier",
+      "case": "signature with byte 2419 changed",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 135101
+    },
+    {
+      "program": "verifier",
+      "case": "signature of zeros",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 137082
+    },
+    {
+      "program": "verifier",
+      "case": "another action than the signed one",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345531
+    },
+    {
+      "program": "verifier",
+      "case": "a later last slot than the signed one",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345960
+    },
+    {
+      "program": "verifier",
+      "case": "another authority than the signed one",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345649
+    },
+    {
+      "program": "verifier",
+      "case": "key count changed in the proof",
+      "exit": 6202,
+      "expected": 6202,
+      "compute_units": 1535
+    },
+    {
+      "program": "verifier",
+      "case": "index out of range",
+      "exit": 6202,
+      "expected": 6202,
+      "compute_units": 716
+    },
+    {
+      "program": "verifier",
+      "case": "no keys",
+      "exit": 6202,
+      "expected": 6202,
+      "compute_units": 716
+    },
+    {
+      "program": "verifier",
+      "case": "an extra proof step",
+      "exit": 6202,
+      "expected": 6202,
+      "compute_units": 1532
+    },
+    {
+      "program": "verifier",
+      "case": "the verdict account does not sign",
+      "exit": 6200,
+      "expected": 6200,
+      "compute_units": 643
+    },
+    {
+      "program": "verifier",
+      "case": "a proof step on the wrong side",
+      "exit": 6202,
+      "expected": 6202,
+      "compute_units": 1548
+    },
+    {
+      "program": "verifier",
+      "case": "a changed sibling gives another commitment, so the signature fails",
+      "exit": 6204,
+      "expected": 6204,
+      "compute_units": 1345755
+    },
+    {
+      "program": "verifier",
+      "case": "an intent that has already expired",
+      "exit": 6203,
+      "expected": 6203,
+      "compute_units": 1825
+    },
+    {
+      "program": "verifier",
+      "case": "a verdict account that is already filled",
+      "exit": 6201,
+      "expected": 6201,
+      "compute_units": 692
+    },
+    {
+      "program": "verifier",
+      "case": "a stage written by someone else",
+      "exit": 6200,
+      "expected": 6200,
+      "compute_units": 510
+    }
+  ],
+  "keys": "test-only, derived from fixed seeds",
+  "authorization": false
+}

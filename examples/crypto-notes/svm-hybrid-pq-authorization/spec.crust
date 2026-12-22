@@ -1,0 +1,42 @@
+// SVM hybrid authorization: Ed25519 + ML-DSA-44 over one scoped intent, no escape hatch.
+// A model: `crust prove` checks these obligations in Lean; it says nothing about bytecode.
+spec svm_hybrid_pq_policy {
+  chain solana;
+
+  // fixture: synthetic fixture mode (live use is out of scope and refused)
+  // scopeMatches: enrolled scope (cluster, program, authority, epoch) equals the intent's
+  // pqValid: ML-DSA-44 verified; edPresent/edValid: Ed25519 signature present and verified
+  fn accepts(fixture: bool, scopeMatches: bool, pqValid: bool, edPresent: bool, edValid: bool) -> bool {
+    fixture && scopeMatches && pqValid && edPresent && edValid
+  }
+
+  obligation acceptance_requires_pq {
+    statement: "∀ (f s p e v : Bool), accepts f s p e v = true → p = true";
+    proof: "by decide";
+  }
+
+  obligation acceptance_requires_ed25519 {
+    statement: "∀ (f s p e v : Bool), accepts f s p e v = true → e = true ∧ v = true";
+    proof: "by decide";
+  }
+
+  obligation acceptance_requires_scope {
+    statement: "∀ (f s p e v : Bool), accepts f s p e v = true → s = true";
+    proof: "by decide";
+  }
+
+  obligation live_mode_is_refused {
+    statement: "∀ (s p e v : Bool), accepts false s p e v = false";
+    proof: "by decide";
+  }
+
+  obligation pq_only_is_refused {
+    statement: "∀ (f s p v : Bool), accepts f s p false v = false";
+    proof: "by decide";
+  }
+
+  obligation classical_only_is_refused {
+    statement: "∀ (f s e v : Bool), accepts f s false e v = false";
+    proof: "by decide";
+  }
+}

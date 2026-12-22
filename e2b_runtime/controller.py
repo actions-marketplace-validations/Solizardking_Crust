@@ -1,4 +1,4 @@
-"""Server-side E2B controller for Crust Studio, Compiler Sandboxes, Solana deploys, and Crust Computer."""
+"""Server-side E2B controller for Crust Studio, Compiler Sandboxes and Crust Computer."""
 from __future__ import annotations
 
 import base64
@@ -29,19 +29,17 @@ _SESSIONS: dict[str, CrustComputerSession] = {}
 
 
 def e2b_status(owner_id: str | None = None) -> dict:
+    """Without an owner, only the count: a machine's links let whoever holds them see or control it."""
     with _LOCK:
-        active = [
-            s.to_dict()
-            for (oid, _), s in _SESSIONS.items()
-            if owner_id is None or oid == owner_id
-        ]
+        count = len(_SESSIONS)
+        mine = [s.to_dict() for (oid, _), s in _SESSIONS.items() if owner_id is not None and oid == owner_id]
     return {
         "e2b_configured": bool(os.environ.get("E2B_API_KEY", "").strip()),
         "default_template": os.environ.get("CRUST_E2B_TEMPLATE", DEFAULT_TEMPLATE),
         "pinned_revision": REV,
         "isolated_per_user": True,
-        "active_computers": len(active),
-        "computers": active,
+        "active_computers": count if owner_id is None else len(mine),
+        "computers": mine,
     }
 
 
@@ -106,69 +104,6 @@ def run_e2b_job(
             "template": tpl,
             "receipt": receipt,
             "artifacts": artifacts_out,
-        }
-
-
-def deploy_solana_in_e2b(
-    elf_bytes: bytes,
-    cluster: str,
-    rpc_url: str,
-    display_rpc_url: str,
-    provider: str,
-    keypair_array: list[int],
-    program_keypair_array: list[int] | None,
-    elf_info: dict,
-    template: str | None = None,
-) -> dict:
-    if not os.environ.get("E2B_API_KEY", "").strip():
-        raise ValueError("E2B_API_KEY is not configured for sandboxed Solana deployment.")
-    from e2b import Sandbox
-    from crustcli.solana_ops import explorer_address_url, explorer_tx_url
-
-    tpl = _template_name(template)
-    with ExitStack() as cleanup:
-        sb = Sandbox.create(template=tpl, timeout=240, secure=True, allow_internet_access=True)
-        cleanup.callback(sb.kill)
-        work = "/tmp/sol-deploy-" + secrets.token_hex(6)
-        sb.commands.run(f"mkdir -p {work}", timeout=15)
-        sb.files.write(f"{work}/program.so", elf_bytes)
-        sb.files.write(f"{work}/payer.json", json.dumps(keypair_array))
-        cmd = (
-            f"set -eu; chmod 600 {work}/payer.json; "
-            f"solana program deploy {work}/program.so --url \"$SOLANA_RPC_URL\" --keypair {work}/payer.json --output json"
-        )
-        if program_keypair_array is not None:
-            sb.files.write(f"{work}/prog.json", json.dumps(program_keypair_array))
-            cmd = (
-                f"set -eu; chmod 600 {work}/payer.json {work}/prog.json; "
-                f"solana program deploy {work}/program.so --url \"$SOLANA_RPC_URL\" "
-                f"--keypair {work}/payer.json --program-id {work}/prog.json --output json"
-            )
-        res = sb.commands.run(cmd, envs={"SOLANA_RPC_URL": rpc_url}, timeout=180)
-        if res.exit_code != 0:
-            raise RuntimeError(f"E2B Solana deploy failed: {(res.stderr or res.stdout)[-1500:]}")
-        parsed = {}
-        try:
-            parsed = json.loads(res.stdout)
-        except json.JSONDecodeError:
-            m = re.search(r"Program Id:\s*([1-9A-HJ-NP-Za-km-z]{32,44})", res.stdout)
-            if m:
-                parsed["programId"] = m.group(1)
-        program_id = parsed.get("programId") or parsed.get("program_id")
-        sig = parsed.get("signature")
-        return {
-            "status": "deployed",
-            "executor": "e2b-solana-sandbox",
-            "sandbox_id": sb.sandbox_id,
-            "cluster": cluster,
-            "provider": provider,
-            "rpc_url": display_rpc_url,
-            "program_id": program_id,
-            "signature": sig,
-            "elf": elf_info,
-            "explorer_program_url": explorer_address_url(cluster, program_id) if program_id else None,
-            "explorer_tx_url": explorer_tx_url(cluster, sig) if sig else None,
-            "raw_output": parsed or res.stdout.strip(),
         }
 
 

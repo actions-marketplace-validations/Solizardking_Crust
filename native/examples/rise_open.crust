@@ -1,0 +1,8 @@
+// May this position be open with this much collateral? Returns what is left above its initial margin.
+// It refuses when the collateral is short, or the spare amount is below the caller's own buffer.
+fn open(collateral: u64, size: u64, mark: u64, tick_size: u64, leverage: u64, buffer: u64) -> u64 {
+    let in_range = 4294967295 - size + (4294967295 - mark) + (10000 - tick_size);
+    let spare = collateral - ceildiv(size * (mark * tick_size), 1, leverage);
+    let enough = spare - buffer;
+    spare
+}

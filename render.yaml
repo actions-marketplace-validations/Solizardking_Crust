@@ -5,6 +5,12 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
+    # One service, four sites. studio/gateway.py picks the site by host name.
+    domains:
+      - crust.trade
+      - studio.crust.trade
+      - install.crust.trade
+      - benchmarks.crust.trade
     envVars:
       - key: PORT
         value: "8040"
@@ -19,7 +25,7 @@ services:
       - key: GITHUB_CLIENT_ID
         value: "Ov23libo01BDpRQa1Ufz"
       - key: GITHUB_OAUTH_REDIRECT_URI
-        value: "https://studio.lean.trading/oauth/redirect"
+        value: "https://studio.crust.trade/oauth/redirect"
       - key: E2B_API_KEY
         sync: false
       - key: TATUM_API_KEY
@@ -37,4 +43,7 @@ services:
       - key: GITHUB_APP_PRIVATE_KEY_B64
         sync: false
       - key: GITHUB_CLIENT_SECRET
+        sync: false
+      # Webhooks stay off until this is set, here and in the GitHub App.
+      - key: GITHUB_APP_WEBHOOK_SECRET
         sync: false

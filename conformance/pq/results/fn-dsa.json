@@ -1,0 +1,76 @@
+{
+  "schema": "crust.pq-conformance.result/v1",
+  "suite_version": "0.1.0",
+  "scheme": "FN-DSA",
+  "standard": "none yet: fn-dsa 0.4.0's pre-standard format",
+  "evidence_class": "signature-conformance",
+  "evidence_note": "Known-answer conformance of a signature implementation against published test vectors. Kept distinct from model proofs (Lean/kernel evidence) and from executable or on-chain evidence (receipts, deployed programs); it implies neither.",
+  "status": "pending-standard",
+  "status_rule": "pending-standard = FIPS 206 is not final and has no official vectors, so this track reports self-consistency and cross-format refusals only and is never 'passed'; checks_status says whether those checks ran and held",
+  "vector_set": "subset",
+  "vectors": [],
+  "implementations": [
+    {
+      "name": "rust:fn-dsa",
+      "language": "rust",
+      "scheme": "fn-dsa-draft-0.4.0",
+      "crates": {
+        "fn-dsa": "0.4.0",
+        "fn-dsa-vrfy": "0.4.0"
+      },
+      "status": "passed",
+      "checks": {
+        "self-consistency": "fn-dsa 0.4.0 generates a key and signs; fn-dsa-vrfy 0.4.0 accepts the signature and refuses it for a changed message. A library agreeing with itself, not conformance to a standard",
+        "refuses-round3-key": "fn-dsa-vrfy 0.4.0 refuses each round-3 KAT public key at decode",
+        "round3-refuses-fn-dsa-key": "the round-3 reference verifier refuses each fn-dsa 0.4.0 public key at decode, although both are 897 bytes with the same header byte",
+        "round3-refuses-fn-dsa-signature": "the round-3 reference verifier refuses each fn-dsa 0.4.0 signature under a round-3 KAT key"
+      },
+      "parameter_sets": [
+        "FN-DSA-512"
+      ],
+      "totals": {
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0
+      },
+      "by_mode": {
+        "refuses-round3-key": {
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        "round3-refuses-fn-dsa-key": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        "round3-refuses-fn-dsa-signature": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        "self-consistency": {
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "skip_reasons": {},
+      "failures": [],
+      "failures_truncated": 0
+    }
+  ],
+  "environment": {
+    "python": "3.13.18",
+    "platform": "linux",
+    "machine": "x86_64"
+  },
+  "disclaimer": "Passing means the named library build reproduced the listed public vectors in this environment. It is not an audit, not a side-channel or constant-time assessment, not FIPS 140 / CAVP validation, and not on-chain verification. All keys are public test keys from the vectors and must never hold value.",
+  "scheme_version": "fn-dsa-draft-0.4.0",
+  "checks_status": "passed",
+  "fn_dsa_fips206": {
+    "status": "no-official-vectors",
+    "statement": "FIPS 206 (FN-DSA) is not final and NIST ACVP-Server publishes no FN-DSA vector files (checked: gen-val/json-files at commit 3adf0837732eab0f801b387692b2db2166687208 lists ML-DSA and SLH-DSA but no FN-DSA directory). This suite does not invent FN-DSA vectors; the Falcon track uses the Falcon-512 round-3 KATs instead.",
+    "checked_listing": "https://github.com/usnistgov/ACVP-Server/tree/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files"
+  }
+}

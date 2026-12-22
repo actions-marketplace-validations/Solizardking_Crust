@@ -1,0 +1,37 @@
+[package]
+name = "crust-pq-verifier"
+description = "EXPERIMENTAL, UNAUDITED, local fixture only: checks an ML-DSA-44 registry intent and records the result for Crust's PQ registry gate."
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+solana-account-info = "3.2"
+solana-address = "2.8"
+solana-clock = { version = "4", features = ["sysvar"] }
+solana-get-sysvar = "1"
+solana-ml-dsa = "=0.1.0"
+solana-program-entrypoint = "3.1.1"
+solana-program-error = "3.0.1"
+solana-sha256-hasher = { version = "3.1.0", features = ["sha2"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+overflow-checks = true
+
+# As its authors build and test it. With overflow checks its functions outgrow sBPF's branch range.
+[profile.release.package.solana-ml-dsa]
+overflow-checks = false
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("custom-heap", "custom-panic"))'] }

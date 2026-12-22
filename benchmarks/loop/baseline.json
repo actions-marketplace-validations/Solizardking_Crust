@@ -8,6 +8,42 @@
   "finance-full": {
    "seed": 20261220,
    "transactions": 28000
+  },
+  "dlmm-sell-x": {
+   "seed": 20261222,
+   "transactions": 2000
+  },
+  "dlmm-sell-y": {
+   "seed": 20261222,
+   "transactions": 2000
+  },
+  "round-trip": {
+   "seed": 20261222,
+   "transactions": 2000
+  },
+  "settle-swap": {
+   "seed": 20261222,
+   "transactions": 2000
+  },
+  "rise-margin": {
+   "seed": 20261222,
+   "transactions": 2000
+  },
+  "rise-open": {
+   "seed": 20261222,
+   "transactions": 2000
+  },
+  "rise-health": {
+   "seed": 20261222,
+   "transactions": 2000
+  },
+  "rise-bid": {
+   "seed": 20261222,
+   "transactions": 2000
+  },
+  "rise-leverage": {
+   "seed": 20261222,
+   "transactions": 2000
   }
  },
  "targets": {
@@ -42,9 +78,9 @@
    "elf_bytes": 2184
   },
   "finance-full": {
-   "elf_bytes": 10184,
-   "cu_mean": 132.0346,
-   "cu_max": 771
+   "elf_bytes": 9952,
+   "cu_mean": 93.3393,
+   "cu_max": 524
   },
   "payment": {
    "elf_bytes": 2424
@@ -59,6 +95,51 @@
   },
   "schedule-b": {
    "elf_bytes": 1648
+  },
+  "dlmm-sell-x": {
+   "elf_bytes": 2464,
+   "cu_mean": 297.6999,
+   "cu_max": 390
+  },
+  "dlmm-sell-y": {
+   "elf_bytes": 2160,
+   "cu_mean": 188.9641,
+   "cu_max": 267
+  },
+  "round-trip": {
+   "elf_bytes": 3056,
+   "cu_mean": 340.1318,
+   "cu_max": 549
+  },
+  "settle-swap": {
+   "elf_bytes": 488,
+   "cu_mean": 44.0,
+   "cu_max": 44
+  },
+  "rise-margin": {
+   "elf_bytes": 1824,
+   "cu_mean": 62.6839,
+   "cu_max": 63
+  },
+  "rise-open": {
+   "elf_bytes": 1928,
+   "cu_mean": 75.6213,
+   "cu_max": 76
+  },
+  "rise-health": {
+   "elf_bytes": 2040,
+   "cu_mean": 85.9229,
+   "cu_max": 136
+  },
+  "rise-bid": {
+   "elf_bytes": 2232,
+   "cu_mean": 101.6651,
+   "cu_max": 156
+  },
+  "rise-leverage": {
+   "elf_bytes": 1768,
+   "cu_mean": 57.7395,
+   "cu_max": 58
   }
  }
 }

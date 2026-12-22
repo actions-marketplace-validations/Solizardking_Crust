@@ -9,7 +9,7 @@ partial built-ins rather than silently interpreting their traps.
 ```sh
 python -m compiler check native/examples/wide_expr.crust
 python -m crustcli compile native/examples/wide_expr.crust --target sbpf-wide-expr --out pro-rata.so
-python -m unittest test_native_finance_builtins test_native_dot
+python -m unittest tests.test_native_finance_builtins tests.test_native_dot
 ```
 
 The experimental native target lowers literals, parameter references,
@@ -23,5 +23,5 @@ tuple results, or the shared two-share path. The ABI reads
 arguments from an 80-byte instruction, requires one writable 48-byte
 output account owned by the program and writes the returned u64 to the
 first 8 bytes. Failure leaves the output account unchanged. The original
-10,184 B benchmark is still the fixed-profile lowering; its results
+finance benchmark is still the fixed-profile lowering; its results
 do not describe this target.

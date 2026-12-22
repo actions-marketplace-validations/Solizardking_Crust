@@ -1,8 +1,8 @@
 {
   "schema": "crust/native-finance-full-sweep/v1",
   "scope": "same seeded inputs on Crust's ELF and Rootbit's pinned ELF in one LiteSVM; outputs, accept/reject and CU compared case by case",
-  "elf_bytes": 10184,
-  "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+  "elf_bytes": 9952,
+  "elf_sha256": "ebf25f9bc57e8c9a041debb11b0ed428e2e4cecd97845fa6d37bd2cd8bde36b7",
   "rootbit_elf_bytes": 10248,
   "rootbit_elf_sha256": "f30f6284959c2b461a8ddfed26ab3fc23017a3353d6d3ceda5aad2ae65c7f0fc",
   "seeds": [
@@ -95,9 +95,9 @@
     "disagreements": 0
   },
   "narrowest_margin": {
-    "cu": 1,
-    "operation": "Add Liquidity",
-    "kind": "rejected"
+    "cu": 3,
+    "operation": "Vault Coverage",
+    "kind": "accepted"
   },
   "note": "sampling, not a proof: it supports 'cheaper on every case tried', not 'on every possible input'"
 }

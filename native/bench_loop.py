@@ -26,7 +26,7 @@ from pathlib import Path
 import native.draft_amm_reference as amm
 from compiler.sbpf_draft_amm import compile_draft_amm
 from compiler.sbpf_peep import PeepError, optimize_elf
-from native import finance_full_score, supply_replay, token_replay, vault_replay
+from native import finance_full_score, rise_margin, supply_replay, swap_route, token_replay, vault_replay
 from native.draft_amm_replay import SPEC_PROGRAM_ID
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +35,9 @@ SCHEMA = "crust/bench-loop/v1"
 
 # Load grows by STEP per workflow run up to LOAD_CAP, SHARD transactions per job.
 STEP, LOAD_CAP, SHARD, PR_LOAD = 100_000, 2_000_000, 125_000, 50_000
-FIXED = {"draft-amm": (42, 10_000), "finance-full": (20261220, 28_000)}
+TRADING = {n.replace("_", "-"): (module, n) for module, names in (
+    (swap_route, swap_route.PROGRAMS), (rise_margin, rise_margin.PROGRAMS)) for n in names}
+FIXED = {"draft-amm": (42, 10_000), "finance-full": (20261220, 28_000), **dict.fromkeys(TRADING, (20261222, 2_000))}
 
 TARGETS = {
     "canary": "native/examples/checked_debit.crust",
@@ -53,6 +55,7 @@ TARGETS = {
     "ctc1-vault": "native/examples/token_vault.crust",
     "draft-amm": "native/examples/draft_amm.crust",
     "schedule-b": "native/examples/schedule_b.crust",
+    **{name: f"native/examples/{program}.crust" for name, (_, program) in TRADING.items()},
 }
 
 
@@ -150,7 +153,27 @@ def finance_load(elf, seed, count):
             "results_sha256": r["results_sha256"]}
 
 
-LOADS = {"draft-amm": amm_load, "finance-full": finance_load}
+def trading_load(name):
+    """Seeded cases for one Meteora, round-trip, settlement or Rise check, against big integers."""
+    module, program = TRADING[name]
+
+    def run(elf, seed, count):
+        from native.wide_expr_bench import VM
+        vm, trace, cu, mismatches = VM(), hashlib.sha256(), [], 0
+        pid = vm.deploy(elf)
+        for words in module.bases(program, count, seed):
+            got, used = vm.run(pid, words)
+            mismatches += got != module.REFERENCE[program](*words)
+            trace.update(f"{got};".encode())
+            if got is not None:
+                cu.append(used)
+        return {"transactions": count, "accepted": len(cu), "rejected": count - len(cu), "mismatches": mismatches,
+                "cu_sum": sum(cu), "cu_mean": round(sum(cu) / len(cu), 4) if cu else None,
+                "cu_max": max(cu, default=None), "results_sha256": trace.hexdigest()}
+    return run
+
+
+LOADS = {"draft-amm": amm_load, "finance-full": finance_load, **{name: trading_load(name) for name in TRADING}}
 # Small deterministic replays for targets with no load lane.
 REPLAYS = {"token": token_replay.replay, "token-supply": supply_replay.replay, "ctc1-vault": vault_replay.replay}
 
@@ -177,7 +200,7 @@ def compile_target(name):
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "out.so"
         subprocess.run([sys.executable, "-m", "crustcli", "compile", TARGETS[name],
-                        "--target", f"sbpf-{name}", "--out", str(out)],
+                        "--target", "sbpf-wide-expr" if name in TRADING else f"sbpf-{name}", "--out", str(out)],
                        cwd=ROOT, check=True, capture_output=True)
         return out.read_bytes()
 

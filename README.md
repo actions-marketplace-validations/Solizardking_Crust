@@ -14,7 +14,8 @@
   · <a href="#what-is-proved">What is proved</a>
   · <a href="#benchmarks">Benchmarks</a>
   · <a href="docs/INDEX.md">Docs</a>
-  · <a href="https://crust.lean.trading">Website</a>
+  · <a href="https://benchmarks.crust.trade">Live benchmarks</a>
+  · <a href="https://crust.trade">Website</a>
 </p>
 
 # Crust
@@ -24,7 +25,7 @@ Crust is a language and toolchain for Solana programs whose rules you can check.
 Every result comes with a receipt that says what was checked and what was not.
 
 > [!IMPORTANT]
-> Crust is a developer preview and is proprietary. You can read this repository, but running or reusing the code needs written permission. See the [license](LICENSE).
+> Crust is a developer preview and is proprietary. Anyone may run it for free to evaluate it, under the [evaluation license](EVALUATION-LICENSE.md). Production use, real funds and redistribution need written permission.
 
 ## See it work
 
@@ -58,7 +59,15 @@ VERIFIED: 3/3 obligations proved (model-level)
 
 ## Quickstart
 
-Run these from the repository root. You need Python 3.10 or newer. No wallet or RPC endpoint is needed.
+Install the `crust` command on Linux or macOS. Add `-s -- --lean` for proofs:
+
+```bash
+curl -fsSL https://install.crust.trade | sh
+```
+
+[`install.sh`](install.sh) works for the current user only, never uses sudo, and checks that the compiler reproduces a known program before it installs anything. Remove it with `-s -- --uninstall`. You can also try Crust in [Studio](https://studio.crust.trade), or connect an agent to `https://crust.trade/mcp` ([skill file](SKILL.md)).
+
+Or work from a checkout. Run these from the repository root. You need Python 3.10 or newer. No wallet or RPC endpoint is needed.
 
 **1. Check a spec.** This uses only the Python standard library.
 
@@ -92,7 +101,7 @@ There is also a [simple-English quickstart](GETTING_STARTED.md), and a [runbook 
 
 ## Crust Model Check
 
-Run [Crust Model Check](https://github.com/marketplace/actions/crust-model-check) on each pull request. With permission to run Crust under the [license](https://github.com/Solizardking/Crust/blob/main/LICENSE), save this workflow as `.github/workflows/crust.yml` and replace `specs/payment.crust` with a file in your repository.
+Run [Crust Model Check](https://github.com/marketplace/actions/crust-model-check) on each pull request. The [evaluation license](https://github.com/Solizardking/Crust/blob/main/EVALUATION-LICENSE.md) covers trying it in your CI. Save this workflow as `.github/workflows/crust.yml` and replace `specs/payment.crust` with a file in your repository.
 
 ```yaml
 name: Crust Model Check
@@ -176,12 +185,14 @@ A proof covers only the thing it names. These are the kinds of evidence in this 
 
 The compiler itself is not verified, and none of this is a security audit.
 
+To see this on real protocols, read [Solana protocols in Crust](docs/solana-protocols.md): Percolator, Raydium, Token-2022 and Metaplex, each replayed beside the protocol's own code.
+
 <a id="native-solana-compute"></a>
 
 ## Benchmarks
 
 <p align="center">
-  <img src="docs/assets/readme-bench.svg" alt="Mean compute units, lower is better. Token transfer: Crust 95, Pinocchio 127. Finance: Crust 154.4, Rootbit 237.2. Draft AMM at the 500K pool size: Crust 73, Rootbit 121." width="100%">
+  <img src="docs/assets/readme-bench.svg" alt="Mean compute units, lower is better. Token transfer: Crust 95, Pinocchio 127. Finance: Crust 110.4, Rootbit 139.9. Draft AMM at the 500K pool size: Crust 73, Rootbit 121." width="100%">
 </p>
 
 Mean compute units on accepted token transfers, across all finance cases, and across AMM swaps. Each row is a different program with its own test set, so don't compare rows with each other.
@@ -189,7 +200,7 @@ Mean compute units on accepted token transfers, across all finance cases, and ac
 | Program | Crust | Compared with | Result | Evidence |
 | --- | ---: | ---: | --- | --- |
 | Token transfer | **95 CU**, 880 B | Pinocchio 0.10.2: 127 CU, 1,688 B | 147 cases per build | [Method](benchmarks/ctc1-pinocchio/README.md) |
-| 14 finance operations | **154.4 CU**, 10,184 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | Lower on all 140,000 cases | [Receipt](native/receipts/finance-full-14-op.json) |
+| 14 finance operations | **110.4 CU**, 9,952 B | Rootbit 3.5: 139.9 CU, **8,392 B** | Lower mean; 70,267 lower, 30,401 equal, 39,332 higher | [Receipt](native/receipts/finance-full-14-op-rematch.json) |
 | Draft AMM, 500K to 5T pools | **73.0 to 174.0 CU**, 4,744 B | Rootbit v3.5 candidate: 121.0 to 180.2 CU | 771 lower, 29 equal, 0 higher | [Receipt](native/receipts/draft-amm-802.json) |
 | Draft AMM, same 800 swaps | **73.0 to 174.0 CU**, 4,744 B | Rattle v0.4.0: 202.5 to 293.0 CU, 6,904 B | Lower on all 800 swaps | [Receipt](native/receipts/draft-amm-same-vm.json) |
 
@@ -197,7 +208,7 @@ These limits matter when you quote the numbers:
 
 - **The AMM test is one program on one client.** All three binaries were rebuilt and run on LiteSVM 0.13.1, and every reading matched [0sumTX's published data](https://github.com/0sumTX/rootbit-amm-replay). 0sumTX adapted the Rattle and Rootbit AMMs to that client. This is not a comparison of whole languages.
 - **Rootbit's AMM binary is smaller:** 2,392 bytes, against 4,744 for Crust.
-- **The finance comparison is against an older Rootbit.** Rootbit 3.5 now leads that suite, at 139.96 mean CU to Crust's 154.55 in Rootbit's own replay. See [`BENCHMARK.md`](BENCHMARK.md#all-14-finance-operations).
+- **The finance result is a mean, not a clean sweep.** Crust is lower on 8 of 14 operations and ties one. Rootbit 3.5 is lower by 0.2 to 1.5 CU on the other five and has the smaller binary. We ran both sides ourselves on a seed drawn after both binaries were frozen. See [`BENCHMARK.md`](BENCHMARK.md#all-14-finance-operations).
 - **The token transfer is one narrow program,** not a comparison of whole frameworks.
 
 <details>
@@ -234,6 +245,9 @@ The [benchmark loop](BENCHMARK.md) replays fresh transactions every six hours an
 | [`sdk/`](sdk/) | Generated clients for x402 settlement and the CTC1 token |
 | [`fixtures/rootbit-abi-1/`](fixtures/rootbit-abi-1/) | Rootbit test fixtures: [v1](fixtures/rootbit-abi-1/v1/ABI-SUBSET.md) for the adapter, [v2](fixtures/rootbit-abi-1/v2/README.md) exported by Rootbit's compiler |
 | [`studio/`](studio/), [`editors/vscode/`](editors/vscode/README.md) | A local browser editor and VS Code support |
+| [`tests/`](tests/) | Python unit, compiler and replay tests; see the [test guide](tests/README.md) |
+| [`benchmarks/`](benchmarks/), [`conformance/`](conformance/) | Benchmark harnesses, fixtures and reproducibility checks |
+| [`docs/`](docs/INDEX.md), [`examples/`](examples/) | Developer guides and example programs |
 
 Coming from another chain? Start with [this guide](docs/COMING-FROM.md). Everything else is in the [documentation index](docs/INDEX.md).
 
@@ -252,12 +266,14 @@ python3 -m unittest -q
 python3 -m unittest discover -s conformance/tests -p 'check_*.py' -q
 ```
 
+Run an individual suite with `python3 -m unittest tests.test_compiler -v`. See [tests/README.md](tests/README.md) for the layout and optional dependencies.
+
 CI also runs [finance regression](https://github.com/Solizardking/Crust/actions/workflows/finance-regression.yml), [native performance](https://github.com/Solizardking/Crust/actions/workflows/native-performance.yml) and [Solana readiness](https://github.com/Solizardking/Crust/actions/workflows/solana-readiness.yml) checks. Some run only when related files change.
 
 ## Feedback, security and license
 
 Ideas and bug reports are welcome in [issues](https://github.com/Solizardking/Crust/issues). Code contributions need a written agreement first, as explained in [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately through [SECURITY.md](SECURITY.md).
 
-Copyright © 2026 Solana Clawd. All rights reserved. Crust is proprietary, and public visibility is not a license to use it. Crust is independent of the Solana Foundation and Solana Labs.
+Copyright © 2026 Solana Clawd. All rights reserved. Crust is proprietary. The [evaluation license](EVALUATION-LICENSE.md) says what you may do for free, and the [license](LICENSE) covers everything else. Crust is independent of the Solana Foundation and Solana Labs.
 
 **Other languages:** [Deutsch](README.de.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md). Translations may lag behind this page.

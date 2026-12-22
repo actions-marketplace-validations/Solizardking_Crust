@@ -85,7 +85,7 @@ sum of its cells' balances.
 [Receipt](receipts/ctc1-lifecycle-walk.json): 539 transactions, 165 accepted,
 374 rejected, 0 mismatches, 0 invariant failures. Measured here: transfer
 118 CU; mint and burn 117 CU; InitMint 73 CU alone; InitCell 259 CU together
-with its `CreateAccount`. `test_ctc1_lifecycle_walk.py` also checks that the
+with its `CreateAccount`. `tests/test_ctc1_lifecycle_walk.py` also checks that the
 two embedded bodies equal the text of the 880-byte transfer ELF (`3dcd429c…`)
 and the 1,064-byte mint/burn ELF (`8e776bfc…`), byte for byte.
 

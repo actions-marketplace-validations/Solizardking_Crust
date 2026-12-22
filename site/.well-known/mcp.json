@@ -1,0 +1,8 @@
+{
+  "name": "crust",
+  "title": "Crust",
+  "description": "Check and compile Crust programs for Solana, and compare live devnet programs with a fresh build. Read-only toolchain, no key.",
+  "transport": { "type": "streamable-http", "url": "https://crust.trade/mcp" },
+  "authentication": { "required": false },
+  "documentation": "https://crust.trade/SKILL.md"
+}

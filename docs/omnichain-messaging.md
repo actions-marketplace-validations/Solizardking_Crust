@@ -19,7 +19,7 @@ out=$(mktemp -d)
 python3 -m crustcli omni chains/omni/message.crust --out-dir "$out/build"
 python3 -m chains.omni.roundtrip "$out/build"
 python3 -m chains.omni.replay_proofs --lean "$(elan which lean)"
-python3 -m unittest test_omnichain -v
+python3 -m unittest tests.test_omnichain -v
 ```
 
 Each of the five model packages has the same five obligations, 25 in all:

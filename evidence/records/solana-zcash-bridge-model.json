@@ -1,0 +1,36 @@
+{
+  "schema": "solana-evidence/v1",
+  "project": "crust",
+  "source_commit": "7ebba3eb0bca5e4cd2ddb354130737e6f7808214",
+  "question": "Can the Solana-Zcash bridge model mint or release more than was locked?",
+  "evidence": [
+    {
+      "kind": "lean_theorem",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "In the model, each lock mints at most once and each burn releases at most once. If the attesters are honest and Sapling is sound, the locked value always equals what is in flight, shielded and released.",
+      "command": "python3 -m crustcli verify chains/bridge/receipts/solana_zcash_bridge.receipt.json",
+      "artifacts": [
+        {
+          "path": "chains/solana_zcash_bridge.py",
+          "sha256": "8dee6871da39cd647aefb1b83ed38ef527f95108b2bbd2aade71c961511e8c1b"
+        },
+        {
+          "path": "chains/bridge/solana_zcash_bridge.crust",
+          "sha256": "a8b28336a7dac4bce7f2fdcfafbb0e0bb115ac8db34a7e7e79e835f152147d5a"
+        },
+        {
+          "path": "chains/bridge/receipts/solana_zcash_bridge.receipt.json",
+          "sha256": "d8cd1ed473bff6e2bdce75e3ff8a66ec20e76de338fc39964626455b29961df4"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "A model only: there is no Sapling cryptography, bridge, adapter or program behind it.",
+    "Dishonest attesters can release the whole escrow. The model proves this too.",
+    "Transfers inside the shielded pool, refunds and stuck funds are not modeled.",
+    "Nothing here is post-quantum."
+  ],
+  "authorization": false
+}

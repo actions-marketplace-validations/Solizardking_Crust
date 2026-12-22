@@ -103,7 +103,7 @@ TEMPLATES: dict[str, dict] = {
         "kind": "sbpf",
         "target": "sbpf-finance-full",
         "filename": "finance_amm.crust",
-        "description": "All 14 Rootbit finance operations in one 10,184-byte sBPF v3 ELF (mean 154.41 CU vs 237.24 on 140,000-case corpus).",
+        "description": "All 14 Rootbit finance operations in one 9,952-byte sBPF v3 ELF (mean 110.40 CU vs 237.24 on 140,000-case corpus).",
         "source_path": "native/examples/finance_amm.crust",
         "params": [],
     },

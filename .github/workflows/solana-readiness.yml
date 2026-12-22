@@ -6,12 +6,12 @@ on:
       - 'crustcli/**'
       - 'native/**'
       - 'examples/solana-practice/**'
-      - 'test_solana_practice.py'
+      - 'tests/test_solana_practice.py'
       - 'stdlib/**'
-      - 'test_native_finance_builtins.py'
-      - 'test_native_dot.py'
-      - 'test_ctc1_lifecycle_walk.py'
-      - 'test_pq*.py'
+      - 'tests/test_native_finance_builtins.py'
+      - 'tests/test_native_dot.py'
+      - 'tests/test_ctc1_lifecycle_walk.py'
+      - 'tests/test_pq*.py'
       - 'pq_shield.py'
       - 'pq_policy.py'
       - 'pq_registry.py'
@@ -49,7 +49,7 @@ jobs:
           python -m native.solana_readiness --out "$RUNNER_TEMP/solana-readiness"
       - name: Run the Solana developer practice lab
         run: |
-          python -m unittest -v test_solana_practice
+          python -m unittest -v tests.test_solana_practice
           python -m native.solana_practice --out "$RUNNER_TEMP/solana-readiness/practice.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

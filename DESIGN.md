@@ -2,7 +2,7 @@
 
 Crust looks like a Solana cluster dashboard: pure black, thin zinc borders, one saturated purple, status pills, and a single purple call-to-action card. The structure comes from the edgenet cluster page at `edgenet.solana.com`, measured from its published CSS. The accents are Solana purple `#9945FF` and Solana green `#14F195`. The logotype is Crust's own.
 
-Implementation: `site/tokens.css` (tokens, loaded by every page), `site/edgenet.css` (marketing components), `site/brand/*.svg` (logos). Studio carries the same tokens in `studio/studio.css`. The playground (`site/compiler.html`) keeps its desktop layout and takes only the tokens.
+Implementation: `site/tokens.css` (tokens, loaded by every page), `site/home.css` (home page), `site/edgenet.css` (the other site pages), `site/brand/*.svg` (logos). Studio carries the same tokens in `studio/studio.css`. The playground (`site/compiler.html`) keeps its desktop layout and takes only the tokens.
 
 ## Principles
 
@@ -37,10 +37,10 @@ White text on `#9945FF` is 4.5:1, which passes for body text. Green on purple is
 
 ## Type
 
-- Interface: Inter, then system sans. 15px body, line-height 1.6, antialiased.
-- Values and code: system monospace, 13 to 14px, tabular numerals.
+- Interface: Inter, self-hosted in `site/fonts/`, then system sans. 15px body, line-height 1.6, antialiased.
+- Values and code: JetBrains Mono, self-hosted, then system monospace. 13 to 14px, tabular numerals. Ligatures stay off, so commands read exactly as typed.
 - Page headline: 700, tight tracking (-0.04em), `clamp(36px, 5.6vw, 64px)`. Section heading: 700, `clamp(24px, 3vw, 34px)`.
-- Label: 11px, 600, uppercase, 0.06em tracking, `--faint`.
+- Label: 11px, 600, uppercase. On the home page, mono with 0.1em tracking in `--dim`. Elsewhere, Inter with 0.06em tracking in `--faint`.
 
 ## Layout
 
@@ -56,6 +56,7 @@ White text on `#9945FF` is 4.5:1, which passes for body text. Green on purple is
 - Card: black, 1px border, 12px radius, 20 to 24px padding. A dashed border marks something proposed rather than shipped.
 - Table: black surface, 12px radius, uppercase faint headers, 1px row borders, faint row hover.
 - Call-to-action card: `#9945FF` fill, 16px radius, large soft shadow. Inside, fields are `--primary-deep`, secondary buttons are deep-purple pills, and the primary action is a white pill with uppercase 700 text.
+- Byte map: one cell per program byte. Purple is built, green is matched with devnet, coral is changed. The words beside it always say the same thing.
 - Key-value block: label left in faint caps, monospace value, optional Copy button right.
 
 ## Logotype

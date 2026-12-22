@@ -25,7 +25,7 @@ and pinned Lean 4.36.0:
 
 ```sh
 dir=$(mktemp -d)
-python -m unittest -v test_native_anton test_anton_certificate
+python -m unittest -v tests.test_native_anton tests.test_anton_certificate
 python -m crustcli compile native/examples/anton_trade.crust \
   --target sbpf-anton --out "$dir/anton-trade.so"
 python -m native.anton_replay "$dir/anton-trade.so"

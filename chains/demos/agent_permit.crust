@@ -1,0 +1,46 @@
+// Crust chain spec: may this delegate act for this agent right now?
+//
+// The first three checks are Metaplex Core's own rule for an execution delegate: a live delegate
+// record that names this agent and this delegate. Core also requires the delegate's signature.
+//
+// Metaplex's record has no expiry, and it stays valid when the agent is sold. The last three checks
+// add both limits from a separate note. The note is this demo's own format, not Metaplex's.
+//
+// compiler/sbpf_agent_permit.py lowers permitError to a read-only Solana program, and
+// verify/agent_permit.py checks the emitted bytes against it.
+spec agent_permit {
+  chain solana;
+
+  // 0 means yes. Other values are the program's error codes, in check order.
+  fn permitError(recordLive: bool, forThisAgent: bool, forThisDelegate: bool, delegateSigned: bool,
+                 noteMatches: bool, setByOwner: bool, now: u64, expiresAt: u64) -> u64 {
+    if !recordLive { 6000 }
+    else if !forThisAgent { 6001 }
+    else if !forThisDelegate { 6002 }
+    else if !delegateSigned { 6003 }
+    else if !noteMatches { 6004 }
+    else if !setByOwner { 6005 }
+    else if now >= expiresAt { 6006 }
+    else { 0 }
+  }
+
+  obligation permitted_means_every_check_passed {
+    statement: "∀ (l a d s n o : Bool) (now exp : Nat), permitError l a d s n o now exp = 0 ↔ (l = true ∧ a = true ∧ d = true ∧ s = true ∧ n = true ∧ o = true ∧ now < exp)";
+    proof: "by intro l a d s n o now exp; exact (Nat.lt_or_ge now exp).elim (fun h => by have h2 : ¬ exp ≤ now := Nat.not_le.mpr h; cases l <;> cases a <;> cases d <;> cases s <;> cases n <;> cases o <;> simp [permitError, h, h2]) (fun h => by have h2 : ¬ now < exp := Nat.not_lt.mpr h; cases l <;> cases a <;> cases d <;> cases s <;> cases n <;> cases o <;> simp [permitError, h, h2])";
+  }
+
+  obligation revoked_delegate_is_refused {
+    statement: "∀ (a d s n o : Bool) (now exp : Nat), permitError false a d s n o now exp = 6000";
+    proof: "by intros; simp [permitError]";
+  }
+
+  obligation expired_grant_is_refused {
+    statement: "∀ (l a d s n o : Bool) (now exp : Nat), exp ≤ now → permitError l a d s n o now exp ≠ 0";
+    proof: "by intro l a d s n o now exp h; cases l <;> cases a <;> cases d <;> cases s <;> cases n <;> cases o <;> simp [permitError, h]";
+  }
+
+  obligation former_owners_grant_is_refused {
+    statement: "∀ (l a d s n : Bool) (now exp : Nat), permitError l a d s n false now exp ≠ 0";
+    proof: "by intro l a d s n now exp; cases l <;> cases a <;> cases d <;> cases s <;> cases n <;> simp [permitError]";
+  }
+}

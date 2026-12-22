@@ -1,0 +1,15 @@
+[package]
+name = "raydium-cpmm-reference"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Runs Raydium cp-swap's own exact-in curve code on the host, one case per line"
+
+[dependencies]
+raydium-cp-swap = { git = "https://github.com/raydium-io/raydium-cp-swap", rev = "3d69122790e97cd6aff24e8ba95940793773f58c", features = ["no-entrypoint"] }
+
+# Raydium builds its program with overflow checks; the reference must do the same.
+[profile.release]
+overflow-checks = true
+
+[workspace]

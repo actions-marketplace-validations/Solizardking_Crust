@@ -13,7 +13,7 @@
   · <a href="#what-is-proved">Was bewiesen ist</a>
   · <a href="#benchmarks">Benchmarks</a>
   · <a href="docs/INDEX.md">Dokumentation</a>
-  · <a href="https://crust.lean.trading">Website</a>
+  · <a href="https://crust.trade">Website</a>
 </p>
 
 # Crust
@@ -23,7 +23,7 @@ Crust ist eine Sprache und Toolchain für Solana-Programme, deren Regeln sich pr
 Zu jedem Ergebnis gehört ein Receipt, der festhält, was geprüft wurde und was nicht.
 
 > [!IMPORTANT]
-> Crust ist eine Entwicklervorschau und proprietär. Sie dürfen dieses Repository lesen, aber zum Ausführen oder Weiterverwenden des Codes brauchen Sie eine schriftliche Erlaubnis. Siehe die [Lizenz](LICENSE).
+> Crust ist eine Entwicklervorschau und proprietär. Zur Evaluierung darf es jeder kostenlos ausführen, siehe [Evaluierungslizenz](EVALUATION-LICENSE.md) (Englisch). Produktiver Einsatz, echte Vermögenswerte und Weitergabe brauchen eine schriftliche Erlaubnis.
 
 ## Ein Beispiel
 
@@ -132,7 +132,7 @@ Der Compiler selbst ist nicht verifiziert, und nichts davon ist ein Sicherheitsa
 ## Benchmarks
 
 <p align="center">
-  <img src="docs/assets/readme-bench.svg" alt="Mittlere Compute Units, weniger ist besser. Token-Transfer: Crust 95, Pinocchio 127. Finanzen: Crust 154.4, Rootbit 237.2. Draft AMM mit 500K-Pool: Crust 73, Rootbit 121." width="100%">
+  <img src="docs/assets/readme-bench.svg" alt="Mittlere Compute Units, weniger ist besser. Token-Transfer: Crust 95, Pinocchio 127. Finanzen: Crust 110.4, Rootbit 139.9. Draft AMM mit 500K-Pool: Crust 73, Rootbit 121." width="100%">
 </p>
 
 Mittlere Compute Units für akzeptierte Token-Transfers, für alle Finanzfälle und für AMM-Swaps. Jede Zeile ist ein anderes Programm mit eigenen Testfällen, vergleichen Sie die Zeilen also nicht miteinander.
@@ -140,7 +140,7 @@ Mittlere Compute Units für akzeptierte Token-Transfers, für alle Finanzfälle 
 | Programm | Crust | Verglichen mit | Ergebnis | Beleg |
 | --- | ---: | ---: | --- | --- |
 | Token-Transfer | **95 CU**, 880 B | Pinocchio 0.10.2: 127 CU, 1,688 B | 147 Fälle je Build | [Methode](benchmarks/ctc1-pinocchio/README.md) |
-| 14 Finanzoperationen | **154.4 CU**, 10,184 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | Niedriger in allen 140,000 Fällen | [Receipt](native/receipts/finance-full-14-op.json) |
+| 14 Finanzoperationen | **110.4 CU**, 9,952 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | Niedriger in allen 140,000 Fällen | [Receipt](native/receipts/finance-full-14-op.json) |
 | Draft AMM, Pools von 500K bis 5T | **73.0 bis 174.0 CU**, 4,744 B | Rootbit v3.5 candidate: 121.0 bis 180.2 CU | 771 niedriger, 29 gleich, 0 höher | [Receipt](native/receipts/draft-amm-802.json) |
 
 Diese Einschränkungen gehören dazu, wenn Sie die Zahlen zitieren:

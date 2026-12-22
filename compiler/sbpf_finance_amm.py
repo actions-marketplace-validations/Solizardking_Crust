@@ -21,11 +21,9 @@ call site below bounds the quotient by an operand (see the comments), so
 that branch is unreachable on any input the kernels accept, and the fuzz
 lane checks rejections as well as accepts.
 """
-from .sbpf_finance_wide import (Asm, elf, prelude, emit_muldiv, _normalize, _knuth_tail, IX, OUT,
-                                emit_small_share, _claim_wide_share, emit_knuth_fn, SMALL_BITS, CHUNK,
-                                AND,
-                                LDX, STX, ST, ADD, ADDI, SUB, MUL, DIV, MOD,
-                                LSHI, RSHI, MOV, MOVI, OR, ANDI, JA, JEQI, JNEI, JNE, JGT, JGTI, JGE, EXIT)
+from .sbpf_finance_wide import (Asm, elf, prelude, emit_muldiv, IX, OUT, emit_small_share, SMALL_BITS, CHUNK,
+                                AND, LDX, STX, ST, ADD, ADDI, SUB, MUL, DIV, MOD, LSHI, RSHI, MOV, MOVI, OR,
+                                ANDI, JA, JEQI, JNEI, JGT, JGTI, JGE, EXIT)
 
 JEQ, JLT, JLTI, JGEI, JLE = 0x1d, 0xad, 0xa5, 0x35, 0xbd
 ORI = 0x47
@@ -56,68 +54,84 @@ class CallAsm(Asm):
 
 
 def emit_muldiv_fn(asm):
-    """Shared internal functions.  Each call gets its own frame, and the
-    caller's r6-r9 are restored on return, so arguments travel in r6-r9.
-
-    md:  r0 = floor(r6*r7/r8); r5 = 0, or 1 if r8 == 0 or the quotient
-         exceeds u64.
-    mdc: the ceiling (wrapping +1), same flags.
-    cs:  for 0 <= r8 = a <= r2 = d (d > 0), store floor(a*r3/d) at OUT+8 and
-         floor(a*r9/d) at OUT+16 (the Claim lowering: three u64 divisions when
-         d < 2^42, else a is shifted with d during normalization so each
-         product is already the normalized dividend).
-    ms:  mul_scale (see ``emit_mul_scale_fn``)."""
+    """Shared internal functions (r1 survives; r6-r9 are the caller's):
+    ratio: r0 = floor(r6*r7/r8) for r6 <= r8, r8 > 0.  Always fits u64.
+    any:   the same for any r8 > 0; r3 = 0 only if the quotient exceeds u64.
+           Either operand may play the part of a <= d; the general 128-bit
+           helper runs only when both exceed the divisor.
+    cs:    for 0 <= r8 = a <= r2 = d (d > 0), store floor(a*r3/d) at OUT+8 and
+           floor(a*r9/d) at OUT+16: three u64 divisions each when d < 2^42,
+           else two scaled quotients sharing one ``_scale``."""
     op, jmp = asm.op, asm.jmp
-    asm.label("md")
-    emit_muldiv(asm, "md.fail", short=True, nonzero=True)   # every call site has d != 0                              # Knuth tail inlined: hot path
-    op(MOV, 0, 6); op(MOVI, 5, i=0); op(EXIT)
-    asm.label("md.fail"); op(MOVI, 5, i=1); op(EXIT)
-    asm.label("mdc")
-    op(MOV, 2, 6); op(MUL, 2, 7); op(STX, 10, 2, -16); op(STX, 10, 8, -24)
-    asm.call("md")
-    jmp(JNEI, 5, 0, "mdc.ret", 0)
-    op(LDX, 2, 10, -16); op(LDX, 3, 10, -24); op(MUL, 3, 0)
-    jmp(JEQ, 2, 3, "mdc.ret"); op(ADDI, 0, i=1)
-    asm.label("mdc.ret"); op(EXIT)
+    X, Y, LIMIT = -24, -32, (1 << 31) - 1
+    asm.label("any")
+    jmp(JLTI, 7, 0, "any.small", LIMIT); jmp(JLTI, 6, 0, "any.flip", LIMIT)
+    asm.label("any.wide")
+    jmp(JGT, 6, 8, "any.swap")
+    asm.label("ratio")                                       # leaves r3 = vn1, nonzero
+    op(STX, 10, 7, X); _scale(asm, 6, 8)
+    _scaled_quotient(asm, 10, X, lambda: op(EXIT))
+    asm.label("any.swap")
+    jmp(JGT, 7, 8, "any.big")
+    op(MOV, 0, 6); op(MOV, 6, 7); op(MOV, 7, 0); jmp(JA, 0, 0, "ratio")
+    asm.label("any.flip")
+    op(MOV, 0, 6); op(MOV, 6, 7); op(MOV, 7, 0)
+    asm.label("any.small")                                   # r7 < 2^31
+    jmp(JEQI, 7, 0, "any.zero", 0)
+    op(MOVI, 5, i=-1); op(DIV, 5, 7)                         # floor(MAX/r7): exact, also the overflow limit
+    jmp(JGT, 6, 5, "any.narrow")
+    op(MOV, 0, 6); op(MUL, 0, 7); op(DIV, 0, 8); op(MOVI, 3, i=1); op(EXIT)
+    asm.label("any.narrow")
+    # d < 2^32: with r6 = q*d + r the quotient is q*r7 + floor(r*r7/d), r*r7 < 2^63.
+    op(MOV, 0, 8); op(RSHI, 0, i=32); jmp(JNEI, 0, 0, "any.wide", 0)
+    op(MOV, 0, 6); op(DIV, 0, 8); jmp(JGT, 0, 5, "any.fail")
+    op(MOD, 6, 8); op(MUL, 6, 7); op(DIV, 6, 8)
+    op(MUL, 0, 7); op(ADD, 0, 6); jmp(JGT, 6, 0, "any.fail")             # carry
+    op(MOVI, 3, i=1); op(EXIT)
+    asm.label("any.big")
+    # floor(a/d) > floor(MAX/x) already means a*x/d > MAX: skip the product.
+    op(MOV, 0, 6); op(DIV, 0, 8); op(MOVI, 4, i=-1); op(DIV, 4, 7); jmp(JGT, 0, 4, "any.fail")
+    emit_muldiv(asm, "any.fail", short=True, nonzero=True)
+    op(MOV, 0, 6); op(MOVI, 3, i=1); op(EXIT)
+    asm.label("any.zero"); op(MOVI, 0, i=0); op(MOVI, 3, i=1); op(EXIT)
+    asm.label("any.fail"); op(MOVI, 3, i=0); op(EXIT)
     asm.label("cs")
     op(MOV, 0, 2); op(RSHI, 0, i=SMALL_BITS); jmp(JNEI, 0, 0, "cs.wide", 0)
     op(MOV, 7, 8); op(RSHI, 7, i=CHUNK); op(MOV, 6, 8); op(ANDI, 6, i=(1 << CHUNK) - 1)
     emit_small_share(asm, 3, OUT + 8)
     emit_small_share(asm, 9, OUT + 16)
     op(EXIT)
-    asm.label("cs.wide")
-    # d >= 2^42.  A share whose product fits u64 (x <= MAX / (a | 1) <=
-    # MAX / a) is one multiply and one u64 division.  If only one share is
-    # wide it goes through ``md`` (its quotient is at most x, so it fits).
+    asm.label("cs.small")
+    # One narrow operand.  A share whose product fits u64 (x <= MAX/(a|1)) is
+    # one multiply and one division; a lone wide share goes through ``ratio``.
     op(MOV, 0, 8); op(ORI, 0, i=1); op(MOVI, 4, i=-1); op(DIV, 4, 0)
     jmp(JGT, 3, 4, "cs.w1")
     op(MUL, 3, 8); op(DIV, 3, 2); op(STX, 1, 3, OUT + 8)
-    jmp(JGT, 9, 4, "cs.m2")
+    jmp(JGT, 9, 4, "cs.w2")
     op(MUL, 9, 8); op(DIV, 9, 2); op(STX, 1, 9, OUT + 16)
     op(EXIT)
-    asm.label("cs.m2")
-    op(MOV, 6, 8); op(MOV, 7, 9); op(MOV, 8, 2); asm.call("md"); op(STX, 1, 0, OUT + 16)
+    asm.label("cs.w2")
+    op(MOV, 6, 8); op(MOV, 7, 9); op(MOV, 8, 2); asm.call("ratio"); op(STX, 1, 0, OUT + 16)
     op(EXIT)
     asm.label("cs.w1")
     jmp(JGT, 9, 4, "cs.long")
     op(MUL, 9, 8); op(DIV, 9, 2); op(STX, 1, 9, OUT + 16)
-    op(MOV, 6, 8); op(MOV, 7, 3); op(MOV, 8, 2); asm.call("md"); op(STX, 1, 0, OUT + 8)
+    op(MOV, 6, 8); op(MOV, 7, 3); op(MOV, 8, 2); asm.call("ratio"); op(STX, 1, 0, OUT + 8)
     op(EXIT)
+    asm.label("cs.wide")
+    for r in (8, 3, 9):
+        jmp(JLTI, r, 0, "cs.small", LIMIT)
     asm.label("cs.long")
-    op(STX, 10, 3, -48); op(STX, 10, 9, -40)
-    op(MOVI, 4, i=-1); op(RSHI, 4, i=32)
-    _normalize(asm, also=(8,))
-    op(STX, 10, 8, -32)
-    op(MOV, 0, 8); op(AND, 0, 4); op(STX, 10, 0, -16)
-    op(RSHI, 8, i=32); op(STX, 10, 8, -24)
-    op(MOV, 3, 2); op(RSHI, 3, i=32)
-    op(MOV, 0, 2); op(AND, 0, 4); op(STX, 10, 0, -8)
-    _claim_wide_share(asm, 10, -48, OUT + 8)                 # Knuth tail inlined: hot path
-    _claim_wide_share(asm, 10, -40, OUT + 16)
-    op(EXIT)
-    emit_mul_scale_fn(asm)
+    op(STX, 10, 3, X); op(STX, 10, 9, Y); _scale(asm, 8, 2)
+    _scaled_quotient(asm, 10, X, lambda: (op(STX, 1, 0, OUT + 8), jmp(JA, 0, 0, "cs.second")))
+    asm.label("cs.second")
+    _scaled_quotient(asm, 10, Y, lambda: (op(STX, 1, 0, OUT + 16), op(EXIT)))
+
+
 MAX = (1 << 64) - 1
 BILLION = 10**9
+MAX_RATE = 890_000_000
+LDDW, LDXW, MULI, DIVI, MODI = 0x18, 0x61, 0x27, 0x37, 0x97
 
 
 def word(k):
@@ -171,77 +185,88 @@ class K:
                 self.ld(2, x); op(STX, 1, 2, OUT + 8 + 8 * j)
         op(MOVI, 0, i=0); op(EXIT)
 
-    def _call(self, entry, dst, a, b, d):
-        self.ld(6, a); self.ld(7, b); self.ld(8, d)
-        self.a.call(entry)
-        self.a.jmp(JNEI, 5, 0, self.reject, 0)
-        self.st(dst, 0)
-
-    def muldiv(self, dst, a, b, d):
-        """dst = floor(a*b/d); rejects d == 0 or a quotient >= 2^64."""
-        self._call("md", dst, a, b, d)
-
-    def ceildiv(self, dst, a, b, d):
-        """dst = ceil(a*b/d) (wrapping +1, as the kernels' u64 cast)."""
-        self._call("mdc", dst, a, b, d)
-
-    def ceil_bn(self, dst, x, r):
-        """dst = ceil(x*r/10^9) for a register-free r < 10^9 (value or slot)."""
-        op = self.a.op
-        self.ld(2, x); self.const(4, BILLION)
-        op(MOV, 3, 2); op(DIV, 3, 4); op(MOD, 2, 4)          # xh, xl
-        self.ld(5, r)
-        op(MUL, 3, 5); op(MUL, 2, 5)
-        self.const(0, BILLION - 1); op(ADD, 2, 0); op(DIV, 2, 4)
-        op(ADD, 3, 2); self.st(dst, 3)
-
-
-def protocol_rate(k, dst, rate_reg):
-    """dst = protocol_rate(rate) for rate in a register; clobbers r0, r2."""
-    a = k.a
-    op, jmp = a.op, a.jmp
-    mid, big, done = a.fresh("pr.mid"), a.fresh("pr.big"), a.fresh("pr.done")
-    jmp(JGEI, rate_reg, 0, mid, 5_000_000)
-    op(MOV, 2, rate_reg); op(RSHI, 2, i=1); jmp(JA, 0, 0, done)
-    a.label(mid)
-    jmp(JGTI, rate_reg, 0, big, 10_000_000)
-    op(MOVI, 2, i=2_500_000); jmp(JA, 0, 0, done)
-    a.label(big)
-    op(MOV, 2, rate_reg); op(MOVI, 0, i=10_000_000); op(SUB, 2, 0)
-    op(MOVI, 0, i=10); op(DIV, 2, 0); op(ADDI, 2, i=2_500_000)
-    a.label(done)
-    k.st(dst, 2)
-
 
 def _ceil_bn(asm, dst, x, r):
-    """dst = ceil(x*r/10^9) for registers x and r < 10^9; temps r0, r2-r4.
-    x = xh*10^9 + xl gives xh*r + ceil(xl*r/10^9), each term below 2^64."""
+    """dst = ceil(x*r/10^9) for registers x and r < 10^9; temp r2.
+    x = xh*10^9 + xl gives xh*r + ceil(xl*r/10^9), each term below 2^64.
+    dst may equal x, but neither r nor r2."""
     op = asm.op
-    op(MOV, 2, x); op(MOVI, 4, i=BILLION)
-    op(MOV, 3, 2); op(DIV, 3, 4); op(MOD, 2, 4)
-    op(MUL, 3, r); op(MUL, 2, r)
-    op(MOVI, 0, i=BILLION - 1); op(ADD, 2, 0); op(DIV, 2, 4)
-    op(ADD, 3, 2); op(MOV, dst, 3)
+    op(MOV, 2, x); op(MODI, 2, i=BILLION); op(MUL, 2, r)
+    op(ADDI, 2, i=BILLION - 1); op(DIVI, 2, i=BILLION)
+    if dst != x:
+        op(MOV, dst, x)
+    op(DIVI, dst, i=BILLION); op(MUL, dst, r); op(ADD, dst, 2)
 
 
-def _protocol_rate(asm, src, dst):
-    """dst = protocol_rate(src); temp r0."""
+def _protocol_rate(asm, r):
+    """r = protocol_rate(r)."""
     op, jmp = asm.op, asm.jmp
-    mid, big, done = asm.fresh("pr.mid"), asm.fresh("pr.big"), asm.fresh("pr.done")
-    jmp(JGEI, src, 0, mid, 5_000_000)
-    op(MOV, dst, src); op(RSHI, dst, i=1); jmp(JA, 0, 0, done)
+    mid, small, done = asm.fresh("pr.mid"), asm.fresh("pr.small"), asm.fresh("pr.done")
+    jmp(JLTI, r, 0, small, 5_000_000); jmp(JLTI, r, 0, mid, 10_000_001)
+    op(ADDI, r, i=-10_000_000); op(DIVI, r, i=10); op(ADDI, r, i=2_500_000); jmp(JA, 0, 0, done)
+    asm.label(small)
+    op(RSHI, r, i=1); jmp(JA, 0, 0, done)
     asm.label(mid)
-    jmp(JGTI, src, 0, big, 10_000_000)
-    op(MOVI, dst, i=2_500_000); jmp(JA, 0, 0, done)
-    asm.label(big)
-    op(MOV, dst, src); op(MOVI, 0, i=10_000_000); op(SUB, dst, 0)
-    op(MOVI, 0, i=10); op(DIV, dst, 0); op(ADDI, dst, i=2_500_000)
+    op(MOVI, r, i=2_500_000)
     asm.label(done)
+
+
+# Scaled-ratio division.  For 0 <= a <= d and d > 0 let t = floor((2^64-1)/d).
+# Then v = d*t has its top bit set and a*t <= v, both in u64, and
+# floor(a*x/d) = floor((a*t)*x / v): one division and two multiplies replace
+# the bit-by-bit normalization, and the 128-bit dividend already has hi < v.
+V, AN = -8, -16                                              # stack: v, a*t
+
+
+def _scale(asm, a, d):
+    """Spill v and a*t; leave vn0 in r2, vn1 in r3 and 2^32-1 in r8."""
+    op = asm.op
+    op(MOVI, 0, i=-1); op(DIV, 0, d); op(MUL, d, 0); op(MUL, a, 0)
+    op(STX, 10, d, V); op(STX, 10, a, AN)
+    op(LDXW, 2, 10, V); op(LDXW, 3, 10, V + 4)
+    op(MOVI, 8, i=-1); op(RSHI, 8, i=32)
+
+
+def _scaled_quotient(asm, base, off, finish):
+    """r0 = floor(a*x/d) for the u64 x at [base+off] after ``_scale``;
+    ``finish()`` must leave the block.  Clobbers r4-r7, r9.
+
+    128-bit product from 32-bit halves, then two base-2^32 digits.  A digit
+    estimate never undershoots and is at most 2 too large; an estimate that is
+    too large (including one >= 2^32) makes estimate*vn0 exceed the partial
+    remainder, and v is added back until that u64 addition carries."""
+    op, jmp = asm.op, asm.jmp
+    d0, end, f1, f2, g1 = (asm.fresh(n) for n in ("sq.d0", "sq.end", "sq.f1", "sq.f2", "sq.g1"))
+    op(LDXW, 5, base, off); op(LDXW, 4, base, off + 4)       # x0, x1
+    op(LDXW, 0, 10, AN); op(LDXW, 9, 10, AN + 4)             # a0, a1
+    op(MOV, 7, 0); op(MUL, 7, 5); op(RSHI, 7, i=32)          # k = a0*x0 >> 32
+    op(MUL, 5, 9); op(ADD, 5, 7)                             # t = a1*x0 + k
+    op(MUL, 0, 4); op(MUL, 9, 4)                             # a0*x1, a1*x1
+    op(MOV, 7, 5); op(RSHI, 7, i=32); op(ADD, 9, 7)
+    op(AND, 5, 8); op(ADD, 0, 5); op(RSHI, 0, i=32); op(ADD, 9, 0)       # hi
+    op(LDX, 6, base, off); op(LDX, 4, 10, AN); op(MUL, 6, 4)             # lo
+    op(MOV, 4, 6); op(RSHI, 4, i=32); op(AND, 6, 8)          # un1, un0
+    op(MOV, 7, 9); op(DIV, 7, 3); op(MOD, 9, 3); op(LSHI, 9, i=32); op(OR, 9, 4)
+    op(MOV, 5, 7); op(MUL, 5, 2); jmp(JGT, 5, 9, f1); op(SUB, 9, 5)
+    asm.label(d0)
+    op(MOV, 0, 9); op(DIV, 0, 3); op(MOD, 9, 3); op(LSHI, 9, i=32); op(OR, 9, 6)
+    op(MOV, 4, 0); op(MUL, 4, 2); jmp(JGT, 4, 9, f2)
+    asm.label(end)
+    op(LSHI, 7, i=32); op(ADD, 0, 7)
+    finish()
+    asm.label(f1)
+    op(SUB, 9, 5); op(LDX, 5, 10, V)
+    op(ADDI, 7, i=-1); op(ADD, 9, 5); jmp(JGT, 5, 9, d0)     # carried: remainder >= 0
+    op(ADDI, 7, i=-1); op(ADD, 9, 5); jmp(JA, 0, 0, d0)
+    asm.label(f2)
+    op(SUB, 9, 4); op(LDX, 5, 10, V)
+    op(ADDI, 0, i=-1); op(ADD, 9, 5); jmp(JGT, 5, 9, end)
+    op(ADDI, 0, i=-1); jmp(JA, 0, 0, end)
 
 
 def emit_swap(k):
     """Opcodes 3 (fee on the input) and 4 (fee on the output) share one
-    register-allocated body.  The single wide division runs in ``md``; r6-r8
+    register-allocated body.  The single wide division runs in ``ratio``; r6-r8
     (paid, eout, ein + paid) are its arguments and survive the call.  For
     opcode 3 the input fee is recovered as net - paid, so it is never stored."""
     a, R = k.a, k.reject
@@ -263,7 +288,7 @@ def emit_swap(k):
     a.label(paid)
     op(MOV, 2, 8); op(ADD, 8, 6); jmp(JGT, 2, 8, R)          # ein + paid, no wrap
     # gross = paid*eout/(ein+paid) < eout: the quotient always fits.
-    a.call("md"); jmp(JNEI, 5, 0, R, 0)
+    a.call("ratio")
     op(MOV, 7, 0)                                            # gross
     jmp(JEQI, 7, 0, R, 0); op(LDX, 3, 1, word(2)); jmp(JGE, 7, 3, R)
     op(LDX, 0, 1, word(0)); jmp(JNEI, 0, 0, out2, 3)
@@ -272,14 +297,14 @@ def emit_swap(k):
     a.label(out2)
     op(MOV, 8, 7); op(LDX, 5, 1, word(6)); _ceil_bn(a, 9, 7, 5)   # basis = gross
     a.label(fee)
-    op(LDX, 3, 1, word(6)); _protocol_rate(a, 3, 5)
-    _ceil_bn(a, 5, 8, 5)                                     # protocol
+    op(LDX, 3, 1, word(6)); _protocol_rate(a, 3)
+    _ceil_bn(a, 5, 8, 3)                                     # protocol
     jmp(JGE, 9, 8, R); jmp(JGT, 5, 9, R)                     # fee >= basis, protocol > fee
     op(MOV, 8, 9); op(SUB, 8, 5)                             # lp
     # retained = lp*compound/10^4 with compound <= 10^4, via lp = q*10^4 + r.
-    op(MOVI, 4, i=10_000); op(LDX, 0, 1, word(7))
-    op(MOV, 3, 8); op(DIV, 3, 4); op(MUL, 3, 0)
-    op(MOV, 2, 8); op(MOD, 2, 4); op(MUL, 2, 0); op(DIV, 2, 4); op(ADD, 3, 2)
+    op(LDX, 0, 1, word(7))
+    op(MOV, 3, 8); op(DIVI, 3, i=10_000); op(MUL, 3, 0)
+    op(MOV, 2, 8); op(MODI, 2, i=10_000); op(MUL, 2, 0); op(DIVI, 2, i=10_000); op(ADD, 3, 2)
     op(SUB, 8, 3)                                            # lp - retained
     op(LDX, 4, 1, word(2)); op(SUB, 4, 7)                    # real_out - gross
     op(LDX, 0, 1, word(0)); jmp(JNEI, 0, 0, out3, 3)
@@ -305,7 +330,8 @@ def emit_add_liquidity(k):
         zero, done = a.fresh("al.zero"), a.fresh("al.done")
         op(LDX, 8, 1, word(res)); jmp(JEQI, 8, 0, zero, 0)   # empty reserve: out of line
         op(LDX, 6, 1, word(dep)); op(LDX, 7, 1, word(5))
-        a.call("md"); jmp(JNEI, 5, 0, R, 0)                  # > u64 rejects, as the kernel
+        a.call("any"); jmp(JEQI, 3, 0, R, 0)                 # > u64 rejects, as the kernel
+        op(LDX, 2, 1, word(6)); jmp(JGT, 2, 0, R)            # min(sa, sb) < min_out: reject now
         k.st(name, 0)
         a.label(done)
         zeros.append((zero, done, name))
@@ -322,19 +348,23 @@ def emit_add_liquidity(k):
         if side == "b":
             k.ld(2, mine)                                    # side a falls through with r2 = sa
         jmp(JEQI, 2, 0, R, 0)
-        op(LDX, 3, 1, word(6)); jmp(JGT, 3, 2, R)            # delta < min_out
         k.st("delta", 2)
         op(LDX, 3, 1, word(res)); op(MUL, 3, 2)             # lo(delta*res)
         op(LDX, 4, 1, word(dep)); op(LDX, 5, 1, word(5)); op(MUL, 4, 5)   # lo(dep*liq)
         op(SUB, 4, 3); op(DIV, 4, 5)
         op(LDX, 3, 1, word(dep)); op(SUB, 3, 4); k.st("ca" if side == "a" else "cb", 3)
         # other cost <= its deposit because delta <= its share: quotient fits.
-        k.ceildiv(other, "delta", ("v", ores), ("v", 5))
+        k.ld(6, "delta"); op(LDX, 7, 1, word(ores)); op(LDX, 8, 1, word(5))
+        a.call("any")                                        # ceiling: compare low words
+        same = a.fresh("al.exact")
+        op(MUL, 6, 7); op(MUL, 8, 0); jmp(JEQ, 6, 8, same); op(ADDI, 0, i=1)
+        a.label(same)
+        k.st(other, 0)
         if side == "a":
             jmp(JA, 0, 0, costed)
     a.label(costed)
-    for name, dep in (("ca", 1), ("cb", 2)):
-        k.ld(2, name); op(LDX, 3, 1, word(dep)); jmp(JGT, 2, 3, R)
+    # Neither cost can exceed its deposit (delta*res <= share*res <= dep*liq), so
+    # the kernel's last two checks are omitted; see native/FinanceFast.lean.
     k.out(["delta", "ca", "cb", 0, 0])
     for zero, done, name in zeros:
         a.label(zero)
@@ -377,78 +407,97 @@ def emit_claim_cs(k):
 VT, VS, BOUGHT_CAP, HARD_CAP = 1_073_000_000_000_000, 30_000_000_000, 793_100_000_000_000, 91_492_610_144
 
 
+def _load(asm, r, value):
+    """One-instruction constant."""
+    if value < 1 << 31:
+        asm.op(MOVI, r, i=value)
+        return
+    low, high = value & 0xffffffff, value >> 32
+    asm.op(LDDW, r, i=low - (1 << 32) if low >> 31 else low)
+    asm.op(0, i=high - (1 << 32) if high >> 31 else high)
+
+
+def _pump_cost(sol):
+    return sol + (sol * 195 + 9_999) // 10_000 + (sol * 30 + 9_999) // 10_000
+
+
 def emit_pump(k):
+    """The curve is constant-product, so neither 128-bit division is needed.
+
+    With D = VS + q and K = VT*VS, the bought amount is VT - 1 - floor(K/D).
+    K is a multiple of 2^22 and D < 2^37, so floor(K/D) is two u64 divisions.
+    Buying that amount back costs exactly q again, so spent = pump_cost(q);
+    only a capped purchase differs, and its cost is a constant.
+    ``native/FinancePump.lean`` proves both identities and that the kernel's
+    used/fee check and, for the first two candidates, its net check hold."""
     a, R = k.a, k.reject
     op, jmp = a.op, a.jmp
-    op(LDX, 2, 1, word(1)); jmp(JLTI, 2, 0, R, 10_000_000)
-    op(LDX, 3, 1, word(2)); jmp(JLTI, 3, 0, R, 10_000_000)
-    k.const(4, HARD_CAP); jmp(JGT, 3, 4, R)
-    lo = a.fresh("p.budget")
-    jmp(JGE, 3, 2, lo); op(MOV, 2, 3)                        # budget = min(raised, hard)
-    a.label(lo)
-    k.st("budget", 2)
-    op(MOV, 5, 2); op(MOVI, 0, i=20); op(DIV, 5, 0); op(MOV, 0, 2); op(SUB, 0, 5)
-    k.st("net", 0)                                           # net < 2^37
-    op(MOV, 6, 0); op(MOVI, 2, i=10_000); op(MUL, 6, 2); op(MOVI, 2, i=10_225); op(DIV, 6, 2)   # raw
-    op(MOVI, 9, i=195); op(MOVI, 8, i=30)
-    k.ld(7, "net"); op(MOVI, 4, i=10_000)
-    for _ in range(2):                                       # one, then q: pump_cost inlined
-        keep = a.fresh("p.keep")
-        op(MOV, 0, 6); op(MUL, 0, 9); op(ADDI, 0, i=9_999); op(DIV, 0, 4)   # ceil(x*195/10^4)
-        op(MOV, 3, 6); op(MUL, 3, 8); op(ADDI, 3, i=9_999); op(DIV, 3, 4)   # ceil(x*30/10^4)
+    lo, dec, have, capped, bought, under = (a.fresh(n) for n in (
+        "p.budget", "p.dec", "p.have", "p.cap", "p.bought", "p.used"))
+    product = VT * VS
+    assert product % (1 << 22) == 0 and product >> 22 < 1 << 64 and VS + HARD_CAP < 1 << 37
+
+    def cost():                                              # r0 = pump_cost(r6); temp r3
+        op(MOV, 0, 6); op(MULI, 0, i=195); op(ADDI, 0, i=9_999); op(DIVI, 0, i=10_000)
+        op(MOV, 3, 6); op(MULI, 3, i=30); op(ADDI, 3, i=9_999); op(DIVI, 3, i=10_000)
         op(ADD, 0, 3); op(ADD, 0, 6)
-        jmp(JGE, 7, 0, keep); op(ADDI, 6, i=-1)
-        a.label(keep)
-    k.st("q", 6)
-    # bought = min(cap, ceil(q*VT/(VS+q)) - 1); the quotient is below VT.
-    op(MOV, 2, 6); k.const(3, VS); op(ADD, 2, 3); k.st("den", 2)
-    k.ceildiv("c", "q", VT, "den")
-    k.ld(2, "c"); op(ADDI, 2, i=-1); k.const(3, BOUGHT_CAP)
-    small = a.fresh("p.cap")
-    jmp(JGE, 3, 2, small); op(MOV, 2, 3)
-    a.label(small)
-    k.st("bought", 2)
-    # bought <= 7.931e14 < VT, so VS*bought/(VT-bought) < 9e10.
-    k.const(3, VT); op(SUB, 3, 2); k.st("den", 3)
-    k.muldiv("s", VS, "bought", "den")
-    k.ld(2, "s"); op(ADDI, 2, i=1)                           # spent = pump_cost(s + 1)
-    op(MOVI, 4, i=10_000); op(MOVI, 5, i=195)
-    op(MOV, 6, 2); op(MUL, 6, 5); op(ADDI, 6, i=9_999); op(DIV, 6, 4)
-    op(MOV, 3, 2); op(MOVI, 5, i=30); op(MUL, 3, 5); op(ADDI, 3, i=9_999); op(DIV, 3, 4)
-    op(ADD, 6, 3); op(ADD, 6, 2)
-    k.ld(7, "net"); jmp(JGT, 6, 7, R)
-    op(SUB, 7, 6); jmp(JGTI, 7, 0, R, 2)
-    k.st("spent", 6)
-    op(MOV, 2, 6); op(MOVI, 0, i=19); op(DIV, 2, 0); op(ADD, 2, 6)
-    k.ld(3, "budget")
-    under = a.fresh("p.used")
-    jmp(JGE, 3, 2, under); op(MOV, 2, 3)
-    a.label(under)
-    k.st("used", 2)
-    op(MOV, 4, 2); op(MOVI, 0, i=20); op(DIV, 4, 0); k.st("fee", 4)
-    op(SUB, 2, 4); jmp(JNE, 2, 6, R)
-    op(LDX, 2, 1, word(1)); k.ld(3, "used"); op(SUB, 2, 3); k.st("rest", 2)
-    k.out(["bought", "used", "fee", "spent", "rest"])
+
+    op(LDX, 2, 1, word(1)); op(LDX, 3, 1, word(2))
+    _load(a, 4, HARD_CAP); jmp(JGT, 3, 4, R)
+    jmp(JGE, 3, 2, lo); op(MOV, 2, 3)                        # r2 = budget = min(raised, hard)
+    a.label(lo)
+    jmp(JLTI, 2, 0, R, 10_000_000)                           # so both inputs are large enough
+    op(MOV, 7, 2); op(MOV, 0, 2); op(DIVI, 0, i=20); op(SUB, 7, 0)       # r7 = net < 2^37
+    op(MOV, 6, 7); op(MULI, 6, i=10_000); op(DIVI, 6, i=10_225)          # r6 = q candidate
+    cost()
+    jmp(JGT, 0, 7, dec)
+    a.label(have)                                            # r0 = pump_cost(q) <= net
+    _load(a, 3, VS); op(ADD, 3, 6)
+    _load(a, 5, product >> 22); op(MOV, 4, 5)
+    op(DIV, 5, 3); op(MOD, 4, 3); op(LSHI, 5, i=22); op(LSHI, 4, i=22)
+    op(DIV, 4, 3); op(ADD, 5, 4)                             # floor(K / D)
+    _load(a, 4, VT - 1); op(SUB, 4, 5)
+    _load(a, 5, BOUGHT_CAP); jmp(JGT, 4, 5, capped)
+    a.label(bought)                                          # r4 = bought, r0 = spent
+    op(MOV, 8, 0); op(DIVI, 8, i=19); op(ADD, 8, 0)
+    jmp(JGE, 2, 8, under); op(MOV, 8, 2)
+    a.label(under)                                           # r8 = used
+    op(MOV, 3, 8); op(DIVI, 3, i=20)                         # fee
+    op(LDX, 5, 1, word(1)); op(SUB, 5, 8)
+    op(ST, 1, 0, OUT, 1)
+    for j, r in enumerate((4, 8, 3, 0, 5)):
+        op(STX, 1, r, OUT + 8 + 8 * j)
+    op(MOVI, 0, i=0); op(EXIT)
+
+    a.label(dec)                                             # runs at most twice
+    op(ADDI, 6, i=-1); cost(); jmp(JGT, 0, 7, dec)
+    op(MOV, 5, 7); op(SUB, 5, 0); jmp(JGTI, 5, 0, R, 2)
+    jmp(JA, 0, 0, have)
+    a.label(capped)
+    op(MOV, 4, 5)
+    _load(a, 0, _pump_cost(VS * BOUGHT_CAP // (VT - BOUGHT_CAP) + 1))
+    jmp(JGT, 0, 7, R)
+    op(MOV, 5, 7); op(SUB, 5, 0); jmp(JGTI, 5, 0, R, 2)
+    jmp(JA, 0, 0, bought)
 
 
-def emit_mul_scale_fn(asm):
-    """ms: r0 = floor(r2*r3/10^18) for r2, r3 <= 10^18, with 10^9 in r9.
-    Both factors split at 10^9; every partial sum fits u64."""
+def _square_scale(asm, r):
+    """r = floor(r^2 / 10^18) for r <= 10^18; temps r0, r5.  Split at 10^9."""
     op = asm.op
-    asm.label("ms")
-    op(MOV, 4, 3); op(DIV, 4, 9)                             # yh
-    op(MOD, 3, 9)                                            # yl
-    op(MOV, 5, 2); op(MOD, 5, 9); op(DIV, 2, 9)              # xl, xh
-    op(MOV, 0, 5); op(MUL, 0, 3); op(DIV, 0, 9)              # xl*yl / 10^9
-    op(MUL, 5, 4); op(ADD, 0, 5)                             # + xl*yh
-    op(MOV, 5, 2); op(MUL, 5, 3); op(ADD, 0, 5)              # + xh*yl  (< 2^64)
-    op(DIV, 0, 9); op(MUL, 2, 4); op(ADD, 0, 2)              # / 10^9 + xh*yh
-    op(EXIT)
+    op(MOV, 5, r); op(MODI, 5, i=BILLION); op(DIVI, r, i=BILLION)        # xl, xh
+    op(MOV, 0, 5); op(MUL, 0, 5); op(DIVI, 0, i=BILLION)
+    op(MUL, 5, r); op(LSHI, 5, i=1); op(ADD, 0, 5); op(DIVI, 0, i=BILLION)
+    op(MUL, r, r); op(ADD, r, 0)
 
 
-def _mul_scale(k, x, y, dst):
-    op = k.a.op
-    op(MOV, 2, x); op(MOV, 3, y); k.a.call("ms"); op(MOV, dst, 0)
+def _mul_scale(asm, x, y):
+    """x = floor(x*y / 10^18) for x, y <= 10^18; temps r0, r3, r4, r5."""
+    op = asm.op
+    op(MOV, 3, y); op(MODI, 3, i=BILLION); op(MOV, 4, y); op(DIVI, 4, i=BILLION)
+    op(MOV, 5, x); op(MODI, 5, i=BILLION); op(DIVI, x, i=BILLION)
+    op(MOV, 0, 5); op(MUL, 0, 3); op(DIVI, 0, i=BILLION)                 # xl*yl
+    op(MUL, 5, 4); op(ADD, 0, 5); op(MUL, 3, x); op(ADD, 0, 3)           # + xl*yh + xh*yl
+    op(DIVI, 0, i=BILLION); op(MUL, x, 4); op(ADD, x, 0)
 
 
 def emit_schedule(k):
@@ -457,72 +506,88 @@ def emit_schedule(k):
     op(LDX, 2, 1, word(1)); jmp(JGTI, 2, 0, R, 2)            # mode
     op(LDX, 3, 1, word(2)); jmp(JLTI, 3, 0, R, 500_000); jmp(JGTI, 3, 0, R, 890_000_000)
     op(LDX, 4, 1, word(3)); jmp(JGTI, 4, 0, R, 65_535)
-    k.const(5, 16_777_215)
-    op(LDX, 6, 1, word(8)); jmp(JGT, 6, 5, R)
-    op(LDX, 6, 1, word(9)); jmp(JGT, 6, 5, R)
+    op(LDX, 6, 1, word(8)); jmp(JGTI, 6, 0, R, 16_777_215)
+    op(LDX, 9, 1, word(9)); jmp(JGTI, 9, 0, R, 16_777_215)
+    have, count, kall, one = (a.fresh(n) for n in ("s.base", "s.count", "s.kall", "s.one"))
+    jmp(JEQI, 2, 0, have, 0)                                 # flat: base = cliff
     op(LDX, 5, 1, word(5))                                   # cut
-    m2, chk_done = a.fresh("s.m2"), a.fresh("s.chk")
-    jmp(JNEI, 2, 0, m2, 1)
-    jmp(JEQI, 4, 0, chk_done, 0)                             # periods == 0: product 0
+    jmp(JEQI, 2, 0, one, 1)
+    jmp(JGTI, 5, 0, R, 10_000)
+    decay = a.fresh("s.decay")
+
+    def periods(then):
+        """r4 = elapsed periods, or straight to ``have`` when freq == 0."""
+        keep = a.fresh("s.k")
+        op(LDX, 0, 1, word(4)); jmp(JEQI, 0, 0, have, 0)
+        op(LDX, 7, 1, word(6)); op(LDX, 8, 1, word(7)); jmp(JGT, 7, 8, keep)
+        op(SUB, 8, 7); op(DIV, 8, 0)
+        jmp(JGE, 8, 4, keep); op(MOV, 4, 8)
+        a.label(keep)
+        then()
+
+    def exponential():
+        # base = floor(cliff * factor^count / 10^18), rounding as the kernel does:
+        # its first multiplication is 10^18 * f / 10^18 = f, so it is a copy.
+        strip, loop, next_bit, last, zero = (a.fresh(n) for n in (
+            "s.strip", "s.loop", "s.next", "s.last", "s.zero"))
+        jmp(JEQI, 4, 0, have, 0)                             # factor^0: base = cliff
+        op(MOVI, 7, i=10_000); op(SUB, 7, 5)
+        _load(a, 8, 10**14); op(MUL, 7, 8)                   # factor
+        a.label(strip)
+        op(MOV, 0, 4); op(ANDI, 0, i=1); jmp(JNEI, 0, 0, loop, 0)
+        jmp(JEQI, 7, 0, zero, 0)
+        _square_scale(a, 7); op(RSHI, 4, i=1); jmp(JA, 0, 0, strip)
+        a.label(loop)
+        op(MOV, 8, 7)                                        # acc = factor at the lowest set bit
+        a.label(next_bit)
+        op(RSHI, 4, i=1); jmp(JEQI, 4, 0, last, 0)
+        jmp(JEQI, 7, 0, zero, 0)
+        _square_scale(a, 7)
+        op(MOV, 0, 4); op(ANDI, 0, i=1); jmp(JEQI, 0, 0, next_bit, 0)
+        op(STX, 10, 4, -16)
+        op(MOV, 2, 3); _mul_scale(a, 8, 7); op(MOV, 3, 2)
+        op(LDX, 4, 10, -16); jmp(JNEI, 8, 0, next_bit, 0)
+        a.label(last)                                        # cliff < 10^9, so one split is enough
+        op(MOV, 4, 8); op(MODI, 4, i=BILLION); op(DIVI, 8, i=BILLION)
+        op(MUL, 4, 3); op(DIVI, 4, i=BILLION); op(MUL, 3, 8); op(ADD, 3, 4); op(DIVI, 3, i=BILLION)
+        jmp(JA, 0, 0, have)
+        a.label(zero)                                        # the remaining set bits zero the product
+        op(MOVI, 3, i=0); jmp(JA, 0, 0, have)
+
+    def linear():
+        op(MUL, 4, 5); op(SUB, 3, 4)                         # cliff - k*cut
+
+    a.label(decay)
+    periods(exponential)
+    a.label(one)
+    jmp(JEQI, 4, 0, have, 0)                                 # periods == 0: any cut, base = cliff
     jmp(JGT, 5, 3, R)                                        # cut > cliff, periods >= 1
     op(MOV, 0, 4); op(MUL, 0, 5); jmp(JGT, 0, 3, R)          # < 2^46
-    jmp(JA, 0, 0, chk_done)
-    a.label(m2)
-    jmp(JNEI, 2, 0, chk_done, 2); jmp(JGTI, 5, 0, R, 10_000)
-    a.label(chk_done)
-    flat, have = a.fresh("s.flat"), a.fresh("s.base")
-    jmp(JEQI, 2, 0, flat, 0)
-    op(LDX, 6, 1, word(4)); jmp(JEQI, 6, 0, flat, 0)         # freq == 0
-    op(LDX, 7, 1, word(6)); op(LDX, 8, 1, word(7))           # k: r0
-    kall, kmin = a.fresh("s.kall"), a.fresh("s.kmin")
-    op(MOV, 0, 4); jmp(JGT, 7, 8, kall)
-    op(SUB, 8, 7); op(DIV, 8, 6)
-    jmp(JGE, 8, 4, kmin); op(MOV, 0, 8)
-    a.label(kmin)
-    a.label(kall)
-    m1 = a.fresh("s.m1")
-    jmp(JNEI, 2, 0, m1, 2)
-    # mode 2: base = cliff * decay((10^4 - cut)*10^14, k) / 10^18
-    op(MOV, 6, 0)                                            # count
-    op(MOVI, 7, i=10_000); op(SUB, 7, 5); k.const(8, 100_000_000_000_000); op(MUL, 7, 8)   # factor
-    k.const(8, 10**18)                                       # acc
-    k.const(9, BILLION)
-    loop, even, end, zero = a.fresh("s.loop"), a.fresh("s.even"), a.fresh("s.end"), a.fresh("s.zero")
-    a.label(loop)
-    jmp(JEQI, 6, 0, end, 0)
-    # count > 0 has a set bit left, so a zero factor zeroes acc; zero acc stays zero.
-    jmp(JEQI, 7, 0, zero, 0)
-    op(MOV, 0, 6); op(ANDI, 0, i=1); jmp(JEQI, 0, 0, even, 0)
-    _mul_scale(k, 8, 7, 8)
-    jmp(JEQI, 8, 0, end, 0)
-    a.label(even)
-    op(RSHI, 6, i=1); jmp(JEQI, 6, 0, end, 0)                # the last square is dead
-    _mul_scale(k, 7, 7, 7)
-    jmp(JA, 0, 0, loop)
-    a.label(zero)
-    op(MOVI, 8, i=0)
-    a.label(end)
-    op(LDX, 3, 1, word(2))
-    _mul_scale(k, 3, 8, 3)                                   # cliff < 10^9 <= split
-    jmp(JA, 0, 0, have)
-    a.label(m1)
-    op(MUL, 0, 5); op(SUB, 3, 0)                             # cliff - k*cut
-    a.label(flat)
-    a.label(have)
-    k.st("base", 3)
+    periods(linear)
+    a.label(have)                                            # r3 = base; nothing below rejects
+    op(STX, 1, 3, OUT + 8)
     # variable = ceil(v8^2 * v9 / 10^11); v8^2 = xh*10^11 + xl.
-    op(LDX, 2, 1, word(8)); op(MUL, 2, 2); k.const(4, 100_000_000_000)
-    op(MOV, 3, 2); op(DIV, 3, 4); op(MOD, 2, 4)
-    op(LDX, 5, 1, word(9)); op(MUL, 3, 5); op(MUL, 2, 5)
-    k.const(0, 99_999_999_999); op(ADD, 2, 0); op(DIV, 2, 4); op(ADD, 3, 2)
-    k.st("var", 3)
-    k.ld(6, "base"); op(ADD, 6, 3)
+    op(MUL, 6, 6); _load(a, 4, 100_000_000_000)
+    op(MOV, 2, 6); op(DIV, 2, 4); op(MOD, 6, 4)
+    op(MUL, 2, 9); op(MUL, 6, 9)
+    _load(a, 0, 99_999_999_999); op(ADD, 6, 0); op(DIV, 6, 4); op(ADD, 2, 6)
+    op(STX, 1, 2, OUT + 16)
+    op(ADD, 3, 2)
     capped = a.fresh("s.cap")
-    jmp(JLTI, 6, 0, capped, 890_000_001); op(MOVI, 6, i=890_000_000)
+    jmp(JLTI, 3, 0, capped, MAX_RATE + 1); op(MOVI, 3, i=MAX_RATE)
     a.label(capped)
-    k.st("rate", 6)
-    protocol_rate(k, "prate", 6)
-    k.out(["base", "var", "rate", "prate", 0])
+    op(STX, 1, 3, OUT + 24)
+    small, middle, done = (a.fresh(n) for n in ("pr.small", "pr.mid", "pr.done"))
+    jmp(JLTI, 3, 0, small, 5_000_000); jmp(JLTI, 3, 0, middle, 10_000_001)
+    op(ADDI, 3, i=-10_000_000); op(DIVI, 3, i=10); op(ADDI, 3, i=2_500_000)
+    a.label(done)
+    op(STX, 1, 3, OUT + 32)
+    op(ST, 1, 0, OUT, 1); op(ST, 1, 0, OUT + 40, 0)
+    op(MOVI, 0, i=0); op(EXIT)
+    a.label(small)
+    op(RSHI, 3, i=1); jmp(JA, 0, 0, done)
+    a.label(middle)
+    op(MOVI, 3, i=2_500_000); jmp(JA, 0, 0, done)
 
 
 def amm_image():

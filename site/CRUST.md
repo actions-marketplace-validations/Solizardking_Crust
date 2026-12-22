@@ -2,9 +2,9 @@
 
 **Mission:** Build useful, verifiable Solana software with Crust. Start with the CTC1 Rust/SVM preview, then make the smallest requested change that survives build, replay, and review. Return evidence, not just a plan.
 
-**Repository:** [Solizardking/Crust](https://github.com/Solizardking/Crust). This runbook pins [41ac10e](https://github.com/Solizardking/Crust/commit/41ac10eaec24449a03c206cd5fa4c7205aeb2c7b) as a baseline, not a claim that it is the latest. Read [LICENSE](https://github.com/Solizardking/Crust/blob/41ac10eaec24449a03c206cd5fa4c7205aeb2c7b/LICENSE) and [CONTRIBUTING.md](https://github.com/Solizardking/Crust/blob/main/CONTRIBUTING.md). Public visibility is not an open-source license. Use a reviewed checkout you are authorized to run. Do not redistribute source or binaries without permission.
+**Repository:** [Solizardking/Crust](https://github.com/Solizardking/Crust). This runbook pins [41ac10e](https://github.com/Solizardking/Crust/commit/41ac10eaec24449a03c206cd5fa4c7205aeb2c7b) as a baseline, not a claim that it is the latest. Read the [evaluation license](https://github.com/Solizardking/Crust/blob/main/EVALUATION-LICENSE.md), which also covers this baseline, and [CONTRIBUTING.md](https://github.com/Solizardking/Crust/blob/main/CONTRIBUTING.md). Public visibility is not an open-source license. Do not redistribute source or binaries without permission.
 
-**Fetch this file:** [https://crust.lean.trading/CRUST.md](https://crust.lean.trading/CRUST.md) (also `/crust.md`).
+**Fetch this file:** [https://crust.trade/CRUST.md](https://crust.trade/CRUST.md) (also `/crust.md`).
 
 ## One-shot pipeline
 

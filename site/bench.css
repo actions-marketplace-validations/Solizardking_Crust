@@ -1,0 +1,74 @@
+/* benchmarks.crust.trade. Loaded after tokens.css and home.css. */
+.live-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.run{padding:24px;display:grid;gap:12px;background:rgba(0,0,0,.82);border-color:var(--line-strong)}
+.run p{color:var(--muted)}
+.runtop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:26px}
+.run .runbig{font:700 clamp(28px,3.4vw,42px)/1.1 var(--font);letter-spacing:-.035em;color:var(--fg)}
+.progress{height:6px;border-radius:3px;background:var(--raised);overflow:hidden}
+.progress span{display:block;height:100%;width:0;border-radius:3px;background:var(--primary);transition:width .4s}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin:6px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.facts:empty{display:none}
+.facts div{display:grid;gap:2px}
+.facts dt{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.facts dd{margin:0;font-size:15px;color:var(--fg);overflow-wrap:anywhere}
+
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chart{padding:20px 20px 12px;min-width:0}
+.chart h3{font-size:16px}
+.chart .now{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px;color:var(--dim);font-size:13.5px}
+.chart .now b{font:600 26px/1.2 var(--font);letter-spacing:-.02em;color:var(--fg)}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart text{font:11px var(--mono);fill:var(--dim)}
+.chart .grid{stroke:var(--line)}
+.chart .line{fill:none;stroke:var(--primary);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .dot{fill:var(--primary);stroke:var(--bg);stroke-width:2}
+.chart .cross{stroke:var(--line-strong)}
+.tip{position:fixed;z-index:20;max-width:270px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--muted);font-size:13px;line-height:1.5;pointer-events:none;white-space:pre-line}
+.tip b{color:var(--fg);display:block}
+.more{margin-top:16px}
+.more summary{cursor:pointer;color:var(--link);font-size:14.5px;padding:6px 0;width:max-content}
+.more .scroll{margin-top:10px;max-height:420px;overflow:auto}
+.scroll td.sha{font-family:var(--mono);font-size:13px}
+.scroll table{white-space:nowrap}
+#doc .scroll table,#protocols table{white-space:normal}
+
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.block{padding:24px;display:grid;gap:18px;min-width:0}
+.block.wide{grid-column:1/-1}
+.block .top{display:grid;gap:8px}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i,.meter i{display:block;background:#a1a1aa}
+.legend i{width:16px;height:9px;border-radius:2px}
+.meter i{height:9px;min-width:2px;border-radius:0 3px 3px 0}
+.legend .s0,.meter .s0{background:var(--primary)}
+.legend .s2,.meter .s2{background:#63636b}
+.rows{display:grid;gap:13px}
+.rows>div{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 84px;gap:4px 14px;align-items:center}
+.block.wide .rows>div{grid-template-columns:180px minmax(0,1fr) 100px}
+.rows .name{font-size:14px;line-height:1.35;color:var(--fg)}
+.rows .set{display:grid;gap:3px;min-width:0}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:8px;align-items:center;font:12px/1.2 var(--mono);color:var(--dim)}
+.meter:first-child{color:var(--fg);font-weight:600}
+.rows .diff{text-align:right;font:600 12px var(--mono);color:var(--dim)}
+.rows .diff.win{color:var(--ok)}
+.art{display:block;width:100%;height:auto;margin:0 0 20px;border:1px solid var(--line);border-radius:14px}
+#trading-table table{white-space:normal}
+#trading .subfine{margin:16px 0 0}
+.subhead{margin:44px 0 6px;font-size:22px}
+.subfine{margin-bottom:16px}
+.problem{padding:18px;color:var(--muted);font-size:14.5px}
+
+/* BENCHMARK.md */
+.doc{max-width:920px;color:var(--muted);display:grid;gap:14px}
+.doc>*{min-width:0}
+.doc h3{font-size:26px;letter-spacing:-.03em;margin-top:28px}
+.doc h4{font-size:19px;color:var(--fg);margin:16px 0 0}
+.doc strong{color:var(--fg);font-weight:600}
+.doc ul,.doc ol{margin:0;padding-left:22px;display:grid;gap:7px}
+.doc pre{margin:0;padding:16px;border:1px solid var(--line);border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.65;color:var(--code-text)}
+.doc img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.doc table{font-size:13.5px}
+.doc td,.doc th{padding:10px 14px}
+@media(max-width:1020px){.live-hero,.charts,.blocks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.rows>div,.block.wide .rows>div{grid-template-columns:minmax(0,1fr) auto}.rows .set{grid-column:1/-1;grid-row:2}.block,.run{padding:18px}.chart text{font-size:16px}}

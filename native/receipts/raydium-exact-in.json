@@ -1,0 +1,114 @@
+{
+  "schema": "crust/protocol-replay/v1",
+  "protocol": "Raydium cp-swap exact-in quote",
+  "instructions": {
+    "quote": "the pricing step of swap_base_input"
+  },
+  "reference": {
+    "repository": "https://github.com/raydium-io/raydium-cp-swap",
+    "commit": "3d69122790e97cd6aff24e8ba95940793773f58c",
+    "version": "0.2.0",
+    "called": "CurveCalculator::swap_base_input, compiled for the host",
+    "repeated_in_harness": "the zero-output and minimum-output checks that follow it"
+  },
+  "crust": {
+    "sources": {
+      "raydium_exact_in.crust": "d32dcaeedda68f42ec2f9c1947be26120c1c43d74c1582e381eb5d740118f3ef",
+      "raydium_exact_in_fees.crust": "e5c8483ec4e8771823e96038a3c5c1e224e936a67f8639cd2a797d1a201cad7b"
+    }
+  },
+  "binary": [
+    {
+      "file": "raydium_exact_in.so",
+      "bytes": 2576,
+      "sha256": "7c784edf405464995c3e446f82682253f02b91c6f2d5817bd91d6ed14bd81c8d"
+    }
+  ],
+  "rules_proof": {
+    "checker": "Lean 4.36.0",
+    "status": "proved",
+    "theorem": "Crust.RaydiumQuote.kernel_eq_raydium",
+    "also": [
+      "minimum_boundary",
+      "product_kept"
+    ],
+    "scope": "the Crust source equals the Lean transcription of Raydium's math, on Domain",
+    "transcription_checked_on_raydium_answers": 2007
+  },
+  "binary_proof": {
+    "schema": "crust/wide-expr-proof/v1",
+    "function": "exact_in",
+    "claim": "no modelled input exists on which these ELF bytes and the Crust source disagree",
+    "elf_sha256": "7c784edf405464995c3e446f82682253f02b91c6f2d5817bd91d6ed14bd81c8d",
+    "elf_bytes": 2576,
+    "source_sha256": "d32dcaeedda68f42ec2f9c1947be26120c1c43d74c1582e381eb5d740118f3ef",
+    "solver": "z3 5.5.0",
+    "assumes": [
+      "the sBPF semantics in verify/wide_expr.py",
+      "the loader and the account serialization",
+      "the 128-bit muldiv subroutine returns the exact quotient or its failure flag"
+    ],
+    "result": {
+      "status": "proved",
+      "paths": 293,
+      "accepting": 60,
+      "rejecting": 233
+    }
+  },
+  "runtimes": [
+    {
+      "runtime": "LiteSVM (solders 0.29.0)",
+      "passed": true,
+      "outcomes": {
+        "accepted": 31752,
+        "refused: no-result": 320,
+        "refused: outside the domain": 500,
+        "refused: slippage": 10584,
+        "refused: zero-output": 1480
+      },
+      "fee_amounts_compared": 31752,
+      "compute_units": {
+        "everyday": {
+          "cases": 22755,
+          "mean": 167.3,
+          "max": 231
+        },
+        "wide": {
+          "cases": 8997,
+          "mean": 279.0,
+          "max": 374
+        }
+      },
+      "muldiv_subroutine": {
+        "cases": 21872,
+        "wide_products": 21123,
+        "mismatches": 0
+      }
+    }
+  ],
+  "domain": "0 < x, 0 < y < 2^64, x + gross < 2^64, trade + creator rate below 100%, protocol and fund rates at most 100%, as Raydium's config instructions require",
+  "execution": {
+    "real": [
+      "Raydium's own curve and fee code, on the host",
+      "the exact Crust ELF above, in LiteSVM"
+    ],
+    "seeded": [
+      "reserves, rates and amounts are given as numbers, not read from a pool"
+    ],
+    "mocked": []
+  },
+  "not_covered": [
+    "Raydium's deployed program, or its code compiled to sBPF",
+    "exact-out swaps",
+    "Token-2022 transfer fees",
+    "pool accounts, status, open time and token transfers"
+  ],
+  "not_claimed": [
+    "a proof of Raydium's Rust code: the Lean transcription was written by hand and tested",
+    "a proof of the 128-bit muldiv subroutine: it was tested",
+    "a compute comparison with Raydium",
+    "a deployment",
+    "a security audit",
+    "endorsement by Raydium"
+  ]
+}

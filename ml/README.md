@@ -101,7 +101,7 @@ How to read it:
 
 ```sh
 python3 -m ml.build out                 # lane-check, emit and compile all three lanes
-python3 -m unittest test_ml
+python3 -m unittest tests.test_ml
 gcc -O3 -ffp-contract=off -std=c11 BOROS/benchmark/native.c -o native_c
 python3 -m ml.bench out.json --native-c ./native_c --candle ./boros-candle-bench --numpy --torch
 ```

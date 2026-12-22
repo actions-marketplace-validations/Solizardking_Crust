@@ -1,0 +1,40 @@
+{
+  "schema": "crust/solana-readiness/v1",
+  "scope": "offline development conformance, not deployment",
+  "solana_endorsed": false,
+  "broadcast": false,
+  "edgenet_txv2_verified": false,
+  "on_chain_pq_verified": false,
+  "mainnet_ready": false,
+  "evidence": {
+    "source_driven_wide": {
+      "source": "native/examples/wide_expr.crust",
+      "source_sha256": "1b8bc9e4df05a5cb6f6e7d0b3b604a89973eebe92ba7ca32015d847327d6002b",
+      "target": "sbpf-wide-expr",
+      "deterministic": true,
+      "bytes": 1568,
+      "sha256": "b1993a0a56e36e745360ed6cc6bbd7e82ac08f23d1e061156de6c5d7addbfe9a"
+    },
+    "fixed_finance_profile": {
+      "source": "native/examples/finance_amm.crust",
+      "source_sha256": "9cb1273b01592a9549f56bf200820c103122e23be62b54f9aa97b78f6ffbfc71",
+      "target": "sbpf-finance-full",
+      "deterministic": true,
+      "bytes": 10184,
+      "sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1"
+    },
+    "local_svm": {
+      "scope": "wide-expression fixtures and token lifecycle local replay",
+      "log_sha256": "f4425b76bfa329f5094a8e283e69e3975e8016862fd55b5b7174f57df14761c3"
+    },
+    "lean_wallet_cap": {
+      "scope": "fixed finance ELF, Wallet cap PCs 803\u2013810 only",
+      "elf_sha256": "b7cb6b158144b1ee0d9aa1c3425e6343d69e56125fb53b55f61df22e529cd3d1",
+      "log_sha256": "a8fa8c80a1ac5b1a3f403e6daf8ff94a7500a083cd721f22345b26c7a3543953"
+    },
+    "detached_pq": {
+      "scope": "offline artifact and intent fixture verification; no TxV2",
+      "log_sha256": "42c6e5c23f56b66d7d44d742b64ec58caaa0b0447147a67e359920cddcde1810"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "rise-margin-reference"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Runs Phoenix Rise's own margin math on the host, one case per line"
+
+[dependencies]
+phoenix-rise-math = { git = "https://github.com/Ellipsis-Labs/rise-public", rev = "e181622f568c444ada2d2db217fa0ef49baddb6c" }
+
+# Rise multiplies with plain `*`. With checks on, an overflow stops instead of wrapping.
+[profile.release]
+overflow-checks = true
+
+[workspace]

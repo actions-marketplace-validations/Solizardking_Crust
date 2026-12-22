@@ -14,7 +14,7 @@ Run from the repository root in the UTM guest, or another local Linux host:
 dir=$(mktemp -d)
 python3 -m crustcli compile native/examples/checked_debit.crust --target sbpf-canary --out "$dir/checked-debit.so"
 lean native/CheckedDebit.lean
-python3 -m unittest test_native_canary -v
+python3 -m unittest tests.test_native_canary -v
 ```
 
 For the independent replay, use a Python installation with a compatible

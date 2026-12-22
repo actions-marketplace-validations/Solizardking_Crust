@@ -6,10 +6,11 @@ recorded in the receipt):
 1. Local Lean kernel check of the generated model module plus the
    obligation's theorem: the spec's provided proof script first, then
    the automation ladder (decide / simp over the model definitions /
-   omega). The verdict derives ONLY from the Lean exit code, and the
-   axiom list is read back from `#print axioms` in the same run —
-   the rattle-prover verdict-of-record pattern, with Lean as the
-   checker and Crust as the language.
+   omega). The verdict comes from prover/lean_audit.py: Lean must accept
+   the artifact, `leanchecker` must replay it through the kernel, and the
+   theorem's axioms, read from the compiled file by a separate process,
+   must be within the standard three. An exit code alone is not a proof:
+   `sorry` is only a warning.
 2. A prover v2 endpoint, when CRUST_PROVER_URL is configured. Without
    CRUST_PROVER_API_KEY the fallback fails closed (recorded, nothing
    submitted). A response counts only with an explicit kernel
@@ -43,6 +44,7 @@ from compiler.codegen_lean import (canonical_json, generate_module,
 from compiler.errors import CompileError
 from compiler.spec import check_spec, parse_spec_source
 from conformance.proof_request import record_kernel_check
+from prover.lean_audit import audit as audit_lean_proof
 
 RECEIPT_SCHEMA = "crust/verification-receipt/v1"
 RECEIPT_KIND = "toolchain"
@@ -102,19 +104,6 @@ def run_lean(lean, source_text, timeout=LEAN_TIMEOUT):
     return done.returncode, done.stdout, done.stderr
 
 
-def parse_axioms(output, theorem):
-    """Axiom list for `theorem` from `#print axioms` output, or None."""
-    match = re.search(
-        rf"'{re.escape(theorem)}' does not depend on any axioms", output)
-    if match:
-        return []
-    match = re.search(
-        rf"'{re.escape(theorem)}' depends on axioms:\s*\[([^\]]*)\]", output)
-    if match:
-        return [a.strip() for a in match.group(1).split(",") if a.strip()]
-    return None
-
-
 # ------------------------------------------------------------------ artifacts
 
 def obligation_artifact(module_text, chain_module, obligation, proof_script):
@@ -141,6 +130,10 @@ def _first_error(log, limit=300):
     return log.strip().splitlines()[0][:limit] if log.strip() else "no checker output"
 
 
+def _refusal(check):
+    return _first_error(check.log) if "error" in check.log else check.reason
+
+
 # -------------------------------------------------------------------- proving
 
 def _try_local(lean, version, spec, source_text, module_text, chain_module,
@@ -150,27 +143,29 @@ def _try_local(lean, version, spec, source_text, module_text, chain_module,
     if obligation.proof:
         candidates.append(("provided proof", obligation.proof))
     candidates += [("automation", t) for t in automation_ladder(chain_module)]
-    last = None
+    last = provided = None
     for label, script in candidates:
         artifact = obligation_artifact(module_text, chain_module,
                                        obligation, script)
-        rc, out, err = run_lean(lean, artifact)
+        check = audit_lean_proof(lean, artifact, [obligation.name], LEAN_TIMEOUT)
+        detail = f"{label}: lean exit {check.returncode}"
+        if check.returncode == 0 and check.reason:
+            detail = f"{label}: {check.reason}"
         record["attempts"].append({
             "backend": "lean-local",
-            "outcome": "accepted" if rc == 0 else "refused",
-            "detail": f"{label}: lean exit {rc}",
+            "outcome": "accepted" if check.accepted else "refused",
+            "detail": detail,
         })
         record["proof_script"] = script
         record["proof_sha256"] = _sha(artifact)
-        last = (rc, out, err, artifact)
-        if rc == 0:
-            axioms = parse_axioms(out, obligation.name)
+        last = (check, artifact)
+        if label == "provided proof":
+            provided = check
+        if check.accepted:
             record["status"] = "proved"
             record["backend"] = "lean-local"
-            record["axioms"] = axioms if axioms is not None else []
-            record["axioms_source"] = (
-                "local #print axioms" if axioms is not None
-                else "axiom list not reported by checker")
+            record["axioms"] = check.theorems[obligation.name]["axioms"]
+            record["axioms_source"] = "kernel replay + compiled-module axiom audit"
             from conformance.aristotle import build_proof_request
             request = build_proof_request(
                 request_id=f"{spec.name}-{obligation.name}",
@@ -180,10 +175,10 @@ def _try_local(lean, version, spec, source_text, module_text, chain_module,
                 artifact_bytes=artifact.encode("utf-8"))
             record["kernel_evidence"] = record_kernel_check(
                 request, checker_exit_code=0, axioms=record["axioms"],
-                log_bytes=(out + err).encode("utf-8"))
+                log_bytes=check.log.encode("utf-8"))
             record["reason"] = None
             return True
-    rc, out, err, artifact = last
+    check, artifact = last
     from conformance.aristotle import build_proof_request
     request = build_proof_request(
         request_id=f"{spec.name}-{obligation.name}",
@@ -192,9 +187,11 @@ def _try_local(lean, version, spec, source_text, module_text, chain_module,
         source_bytes=source_text.encode("utf-8"),
         artifact_bytes=artifact.encode("utf-8"))
     record["kernel_evidence"] = record_kernel_check(
-        request, checker_exit_code=rc if rc != 0 else 1, axioms=[],
-        log_bytes=(out + err).encode("utf-8"))
-    record["reason"] = f"local kernel refused every attempt; last: {_first_error(err or out)}"
+        request, checker_exit_code=check.returncode or 1, axioms=[],
+        log_bytes=check.log.encode("utf-8"))
+    record["reason"] = (f"local kernel refused every attempt; provided proof: {_refusal(provided)}"
+                        if provided else
+                        f"local kernel refused every attempt; last: {_refusal(check)}")
     return False
 
 
@@ -487,13 +484,12 @@ def verify_receipt(receipt, *, environ=None):
             if record["proof_sha256"] != _sha(artifact):
                 return 2, [f"obligation {record['name']}: proof_sha256 "
                            "does not match the reconstructed artifact"]
-            rc, out, err = run_lean(lean, artifact)
-            if rc != 0:
+            check = audit_lean_proof(lean, artifact, [record["name"]], LEAN_TIMEOUT)
+            if not check.accepted:
                 return 2, [f"obligation {record['name']}: kernel re-check "
-                           f"refused the artifact: {_first_error(err or out)}"]
-            axioms = parse_axioms(out, record["name"])
-            if axioms is not None and record["axioms"] is not None \
-                    and axioms != record["axioms"]:
+                           f"refused the artifact: {_refusal(check)}"]
+            axioms = check.theorems[record["name"]]["axioms"]
+            if set(record["axioms"] or []) != set(axioms):
                 return 2, [f"obligation {record['name']}: axiom list "
                            "differs on re-check"]
             evidence = record["kernel_evidence"]

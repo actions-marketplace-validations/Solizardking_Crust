@@ -26,6 +26,8 @@ jobs:
         run: python -m unittest -v
       - name: Receipt and prover-intake conformance
         run: python -m unittest discover -s conformance/tests -p 'check_*.py' -v
+      - name: Evidence records match their files
+        run: python scripts/check_evidence.py
       - name: Fixture target smokes
         run: |
           python preview_targets.py solana.edgenet
