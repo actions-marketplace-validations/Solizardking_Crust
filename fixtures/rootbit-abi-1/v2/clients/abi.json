@@ -1,0 +1,346 @@
+{
+  "schema": "crust/anchor-abi/v1",
+  "origin": "rootbit-abi-1",
+  "program": "vault",
+  "version": "0.1.0",
+  "address": null,
+  "idlSpec": "rootbit-abi-1",
+  "byteOrder": "little",
+  "wire": {
+    "instructionDiscriminator": false,
+    "accountDiscriminator": false,
+    "instructionBytes": 41
+  },
+  "discriminator": {
+    "bytes": 8,
+    "instructionPrefix": "global:",
+    "accountPrefix": "account:",
+    "eventPrefix": "event:",
+    "note": "Anchor/Codama mapping only. Native Rootbit instruction data is packed inputs with no leading discriminator."
+  },
+  "customErrorOffset": 0,
+  "instructions": [
+    {
+      "name": "vault",
+      "rustName": "vault",
+      "preimage": "global:vault",
+      "discriminator": {
+        "bytes": [
+          3,
+          235,
+          215,
+          215,
+          66,
+          231,
+          178,
+          223
+        ],
+        "hex": "03ebd7d742e7b2df",
+        "u64": 16119200290587536131
+      },
+      "bytes": 41,
+      "accounts": [
+        {
+          "name": "authority",
+          "isSigner": true,
+          "isWritable": true
+        },
+        {
+          "name": "delegate",
+          "isSigner": true,
+          "isWritable": false
+        },
+        {
+          "name": "vault",
+          "isSigner": false,
+          "isWritable": true
+        },
+        {
+          "name": "mint",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64",
+          "offset": 0,
+          "bytes": 8,
+          "variable": false
+        },
+        {
+          "name": "bump",
+          "type": "u8",
+          "offset": 8,
+          "bytes": 1,
+          "variable": false
+        },
+        {
+          "name": "owner",
+          "type": "pubkey",
+          "offset": 9,
+          "bytes": 32,
+          "variable": false
+        }
+      ],
+      "docs": [
+        "Mapped from rootbit-abi-1. Native Rootbit instruction bytes are the packed inputs; there is no leading Anchor discriminator."
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "authority",
+      "kind": "struct",
+      "bytes": null,
+      "variable": false,
+      "discriminator": {
+        "bytes": [
+          243,
+          186,
+          99,
+          253,
+          247,
+          7,
+          43,
+          115
+        ],
+        "hex": "f3ba63fdf7072b73",
+        "u64": 8298735500049758963
+      },
+      "fields": [],
+      "signer": true,
+      "writable": true,
+      "flags": [
+        "mut",
+        "signer"
+      ],
+      "rootbitSize": null
+    },
+    {
+      "name": "delegate",
+      "kind": "struct",
+      "bytes": null,
+      "variable": false,
+      "discriminator": {
+        "bytes": [
+          237,
+          209,
+          220,
+          217,
+          7,
+          37,
+          5,
+          39
+        ],
+        "hex": "edd1dcd907250527",
+        "u64": 2811694258012869101
+      },
+      "fields": [],
+      "signer": true,
+      "writable": false,
+      "flags": [
+        "signer"
+      ],
+      "rootbitSize": null
+    },
+    {
+      "name": "vault",
+      "kind": "struct",
+      "bytes": 41,
+      "variable": false,
+      "discriminator": {
+        "bytes": [
+          222,
+          213,
+          79,
+          124,
+          216,
+          238,
+          238,
+          131
+        ],
+        "hex": "ded54f7cd8eeee83",
+        "u64": 9506798476991649246
+      },
+      "fields": [
+        {
+          "name": "balance",
+          "type": "u64",
+          "offset": 0,
+          "bytes": 8,
+          "variable": false
+        },
+        {
+          "name": "bump",
+          "type": "u8",
+          "offset": 8,
+          "bytes": 1,
+          "variable": false
+        },
+        {
+          "name": "holder",
+          "type": "pubkey",
+          "offset": 9,
+          "bytes": 32,
+          "variable": false
+        }
+      ],
+      "signer": false,
+      "writable": true,
+      "flags": [
+        "mut",
+        "owned"
+      ],
+      "rootbitSize": 41
+    },
+    {
+      "name": "mint",
+      "kind": "struct",
+      "bytes": null,
+      "variable": false,
+      "discriminator": {
+        "bytes": [
+          106,
+          94,
+          221,
+          83,
+          192,
+          10,
+          74,
+          74
+        ],
+        "hex": "6a5edd53c00a4a4a",
+        "u64": 5353102928240270954
+      },
+      "fields": [],
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "rootbitSize": null
+    }
+  ],
+  "types": [],
+  "events": [],
+  "errors": [
+    {
+      "name": "unauthorized",
+      "code": 16,
+      "msg": "unauthorized"
+    },
+    {
+      "name": "insufficient_funds",
+      "code": 17,
+      "msg": "insufficient_funds"
+    },
+    {
+      "name": "invalid_amount",
+      "code": 18,
+      "msg": "invalid_amount"
+    }
+  ],
+  "pdas": [],
+  "rootbit": {
+    "format": "rootbit-abi-1",
+    "program": "vault",
+    "accounts": [
+      {
+        "name": "authority",
+        "signer": true,
+        "writable": true,
+        "flags": [
+          "mut",
+          "signer"
+        ],
+        "address": null,
+        "size": null,
+        "fields": []
+      },
+      {
+        "name": "delegate",
+        "signer": true,
+        "writable": false,
+        "flags": [
+          "signer"
+        ],
+        "address": null,
+        "size": null,
+        "fields": []
+      },
+      {
+        "name": "vault",
+        "signer": false,
+        "writable": true,
+        "flags": [
+          "mut",
+          "owned"
+        ],
+        "address": null,
+        "size": 41,
+        "fields": [
+          {
+            "name": "balance",
+            "type": "u64",
+            "offset": 0,
+            "bytes": 8,
+            "variable": false
+          },
+          {
+            "name": "bump",
+            "type": "u8",
+            "offset": 8,
+            "bytes": 1,
+            "variable": false
+          },
+          {
+            "name": "holder",
+            "type": "pubkey",
+            "offset": 9,
+            "bytes": 32,
+            "variable": false
+          }
+        ]
+      },
+      {
+        "name": "mint",
+        "signer": false,
+        "writable": false,
+        "flags": [],
+        "address": null,
+        "size": null,
+        "fields": []
+      }
+    ],
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "u64",
+        "offset": 0,
+        "bytes": 8,
+        "variable": false
+      },
+      {
+        "name": "bump",
+        "type": "u8",
+        "offset": 8,
+        "bytes": 1,
+        "variable": false
+      },
+      {
+        "name": "owner",
+        "type": "pubkey",
+        "offset": 9,
+        "bytes": 32,
+        "variable": false
+      }
+    ],
+    "instructionBytes": 41,
+    "pdas": [],
+    "errors": {
+      "unauthorized": 16,
+      "insufficient_funds": 17,
+      "invalid_amount": 18
+    }
+  }
+}

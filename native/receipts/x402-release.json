@@ -1,0 +1,551 @@
+{
+  "schema": "crust/x402-release-preview/v1",
+  "instruction": "release_escrow",
+  "revision": {
+    "commit": null,
+    "note": "recorded before the commit that adds this file; `crust x402-preview` records its own revision"
+  },
+  "source": {
+    "path": "chains/demos/x402_release.crust",
+    "sha256": "16bab40cadb7f1b48daf131b283d2b58785ce5601c03a0f356b5dd1897e46ed8"
+  },
+  "binary": {
+    "bytes": 6776,
+    "sha256": "0d8a1f9239eb7afbbc46dc0ab766af0cf5676faa550b814b1435cc4123c6861b"
+  },
+  "rules_proof": {
+    "checker": "Lean 4.36.0",
+    "status": "proved",
+    "obligations": "8/8",
+    "model_link": "Crust.X402Release.admitted_iff_model_releases",
+    "scope": "the release rules, not the compiled program"
+  },
+  "binary_proof": {
+    "schema": "crust/x402-release-proof/v1",
+    "claim": "no modelled input exists on which these ELF bytes and the release specification disagree",
+    "elf_bytes": 6776,
+    "elf_sha256": "0d8a1f9239eb7afbbc46dc0ab766af0cf5676faa550b814b1435cc4123c6861b",
+    "source_sha256": "16bab40cadb7f1b48daf131b283d2b58785ce5601c03a0f356b5dd1897e46ed8",
+    "solver": "z3 5.5.0",
+    "result": {
+      "status": "proved",
+      "paths": 59,
+      "accepting": 4,
+      "rejecting": 55,
+      "exit_codes": {
+        "0": 4,
+        "1": 35,
+        "6000": 1,
+        "6001": 2,
+        "6002": 2,
+        "6003": 1,
+        "6007": 2,
+        "6009": 2,
+        "6010": 8,
+        "6011": 2
+      },
+      "seconds": 1.74
+    },
+    "covers": [
+      "release_escrow only",
+      "the exit code on every path",
+      "every account byte after an accepted release",
+      "the program, accounts, data and signer seeds of both SPL Token transfers"
+    ],
+    "assumes": [
+      "the sBPF and runtime-call semantics in verify/x402_release.py",
+      "the loader and the aligned account serialization",
+      "a failed token transfer aborts the transaction",
+      "the SPL Token program moves exactly the requested amount"
+    ],
+    "not_covered": [
+      "initialize, create_escrow, refund_escrow and record_payment",
+      "compute units",
+      "signature verification and consensus"
+    ]
+  },
+  "clients": {
+    "accounts": 8,
+    "data_hex": "92fd81e91491b5ce5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+    "instruction_bytes": 40,
+    "passed": true
+  },
+  "runtimes": [
+    {
+      "cases": [
+        {
+          "accepted": true,
+          "case": "sender releases",
+          "compute_units": 5972,
+          "error_code": null,
+          "expected_error": null,
+          "passed": true,
+          "problem": null,
+          "runtime_error": null
+        },
+        {
+          "accepted": false,
+          "case": "the same release repeated",
+          "compute_units": null,
+          "error_code": 6000,
+          "expected_error": 6000,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6000))"
+        },
+        {
+          "accepted": true,
+          "case": "arbiter releases",
+          "compute_units": 5973,
+          "error_code": null,
+          "expected_error": null,
+          "passed": true,
+          "problem": null,
+          "runtime_error": null
+        },
+        {
+          "accepted": true,
+          "case": "zero fee",
+          "compute_units": 5977,
+          "error_code": null,
+          "expected_error": null,
+          "passed": true,
+          "problem": null,
+          "runtime_error": null
+        },
+        {
+          "accepted": true,
+          "case": "fee takes the whole amount",
+          "compute_units": 7490,
+          "error_code": null,
+          "expected_error": null,
+          "passed": true,
+          "problem": null,
+          "runtime_error": null
+        },
+        {
+          "accepted": false,
+          "case": "outsider cannot release",
+          "compute_units": null,
+          "error_code": 6001,
+          "expected_error": 6001,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6001))"
+        },
+        {
+          "accepted": false,
+          "case": "caller must sign",
+          "compute_units": null,
+          "error_code": 6001,
+          "expected_error": 6001,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6001))"
+        },
+        {
+          "accepted": false,
+          "case": "recipient token account has another owner",
+          "compute_units": null,
+          "error_code": 6002,
+          "expected_error": 6002,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6002))"
+        },
+        {
+          "accepted": false,
+          "case": "token accounts use another mint",
+          "compute_units": null,
+          "error_code": 6007,
+          "expected_error": 6007,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6007))"
+        },
+        {
+          "accepted": false,
+          "case": "escrow has expired",
+          "compute_units": null,
+          "error_code": 6011,
+          "expected_error": 6011,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6011))"
+        },
+        {
+          "accepted": false,
+          "case": "nonce is already settled",
+          "compute_units": null,
+          "error_code": 6003,
+          "expected_error": 6003,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6003))"
+        },
+        {
+          "accepted": false,
+          "case": "escrow is already released",
+          "compute_units": null,
+          "error_code": 6000,
+          "expected_error": 6000,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6000))"
+        },
+        {
+          "accepted": false,
+          "case": "escrow amount is zero",
+          "compute_units": null,
+          "error_code": 6009,
+          "expected_error": 6009,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6009))"
+        },
+        {
+          "accepted": false,
+          "case": "fee arithmetic would overflow",
+          "compute_units": null,
+          "error_code": 6010,
+          "expected_error": 6010,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6010))"
+        },
+        {
+          "accepted": false,
+          "case": "fee rate is above 100%",
+          "compute_units": null,
+          "error_code": 6010,
+          "expected_error": 6010,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(6010))"
+        },
+        {
+          "accepted": false,
+          "case": "treasury belongs to someone else",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(1))"
+        },
+        {
+          "accepted": false,
+          "case": "signature hash does not match",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(1))"
+        },
+        {
+          "accepted": false,
+          "case": "settled-nonce account is for another payment",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(1))"
+        },
+        {
+          "accepted": false,
+          "case": "escrow is not its PDA",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(1))"
+        },
+        {
+          "accepted": false,
+          "case": "settlement state is not its PDA",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(1))"
+        },
+        {
+          "accepted": false,
+          "case": "treasury and recipient are the same account",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(1))"
+        },
+        {
+          "accepted": false,
+          "case": "escrow token account is underfunded",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "InstructionError(0, Custom(1))"
+        }
+      ],
+      "passed": true,
+      "runtime": "litesvm 0.18.4"
+    },
+    {
+      "cases": [
+        {
+          "accepted": true,
+          "case": "sender releases",
+          "compute_units": 5972,
+          "error_code": null,
+          "expected_error": null,
+          "passed": true,
+          "problem": null,
+          "runtime_error": null
+        },
+        {
+          "accepted": false,
+          "case": "the same release repeated",
+          "compute_units": null,
+          "error_code": 6000,
+          "expected_error": 6000,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6000}]}"
+        },
+        {
+          "accepted": true,
+          "case": "arbiter releases",
+          "compute_units": 5973,
+          "error_code": null,
+          "expected_error": null,
+          "passed": true,
+          "problem": null,
+          "runtime_error": null
+        },
+        {
+          "accepted": true,
+          "case": "zero fee",
+          "compute_units": 5977,
+          "error_code": null,
+          "expected_error": null,
+          "passed": true,
+          "problem": null,
+          "runtime_error": null
+        },
+        {
+          "accepted": true,
+          "case": "fee takes the whole amount",
+          "compute_units": 7490,
+          "error_code": null,
+          "expected_error": null,
+          "passed": true,
+          "problem": null,
+          "runtime_error": null
+        },
+        {
+          "accepted": false,
+          "case": "outsider cannot release",
+          "compute_units": null,
+          "error_code": 6001,
+          "expected_error": 6001,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6001}]}"
+        },
+        {
+          "accepted": false,
+          "case": "caller must sign",
+          "compute_units": null,
+          "error_code": 6001,
+          "expected_error": 6001,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6001}]}"
+        },
+        {
+          "accepted": false,
+          "case": "recipient token account has another owner",
+          "compute_units": null,
+          "error_code": 6002,
+          "expected_error": 6002,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6002}]}"
+        },
+        {
+          "accepted": false,
+          "case": "token accounts use another mint",
+          "compute_units": null,
+          "error_code": 6007,
+          "expected_error": 6007,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6007}]}"
+        },
+        {
+          "accepted": false,
+          "case": "escrow has expired",
+          "compute_units": null,
+          "error_code": 6011,
+          "expected_error": 6011,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6011}]}"
+        },
+        {
+          "accepted": false,
+          "case": "nonce is already settled",
+          "compute_units": null,
+          "error_code": 6003,
+          "expected_error": 6003,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6003}]}"
+        },
+        {
+          "accepted": false,
+          "case": "escrow is already released",
+          "compute_units": null,
+          "error_code": 6000,
+          "expected_error": 6000,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6000}]}"
+        },
+        {
+          "accepted": false,
+          "case": "escrow amount is zero",
+          "compute_units": null,
+          "error_code": 6009,
+          "expected_error": 6009,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6009}]}"
+        },
+        {
+          "accepted": false,
+          "case": "fee arithmetic would overflow",
+          "compute_units": null,
+          "error_code": 6010,
+          "expected_error": 6010,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6010}]}"
+        },
+        {
+          "accepted": false,
+          "case": "fee rate is above 100%",
+          "compute_units": null,
+          "error_code": 6010,
+          "expected_error": 6010,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":6010}]}"
+        },
+        {
+          "accepted": false,
+          "case": "treasury belongs to someone else",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":1}]}"
+        },
+        {
+          "accepted": false,
+          "case": "signature hash does not match",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":1}]}"
+        },
+        {
+          "accepted": false,
+          "case": "settled-nonce account is for another payment",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":1}]}"
+        },
+        {
+          "accepted": false,
+          "case": "escrow is not its PDA",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":1}]}"
+        },
+        {
+          "accepted": false,
+          "case": "settlement state is not its PDA",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":1}]}"
+        },
+        {
+          "accepted": false,
+          "case": "treasury and recipient are the same account",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":1}]}"
+        },
+        {
+          "accepted": false,
+          "case": "escrow token account is underfunded",
+          "compute_units": null,
+          "error_code": 1,
+          "expected_error": 1,
+          "passed": true,
+          "problem": null,
+          "runtime_error": "{\"InstructionError\":[0,{\"Custom\":1}]}"
+        }
+      ],
+      "passed": true,
+      "runtime": "agave 4.3.2 (local validator)"
+    }
+  ],
+  "execution": {
+    "real": [
+      "the exact ELF above",
+      "both SPL Token transfers",
+      "PDA derivation and signing",
+      "the clock sysvar",
+      "transaction rollback"
+    ],
+    "seeded": [
+      "the escrow, settlement-state, settled-nonce, mint and token accounts are written directly, because no program here creates them"
+    ],
+    "mocked": []
+  },
+  "not_implemented": [
+    "initialize",
+    "create_escrow",
+    "refund_escrow",
+    "record_payment"
+  ],
+  "not_claimed": [
+    "a deployment",
+    "a security audit",
+    "correctness of the compiler for other sources"
+  ]
+}

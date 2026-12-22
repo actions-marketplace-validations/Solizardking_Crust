@@ -1,0 +1,103 @@
+{
+  "format": "rootbit-abi-1",
+  "program": "decisions",
+  "accounts": [
+    {
+      "name": "out",
+      "signer": false,
+      "writable": true,
+      "flags": [
+        "mut",
+        "owned"
+      ],
+      "address": null,
+      "size": 48,
+      "fields": [
+        {
+          "name": "status",
+          "offset": 0,
+          "type": "u64"
+        },
+        {
+          "name": "p",
+          "offset": 8,
+          "type": "u64"
+        },
+        {
+          "name": "q",
+          "offset": 16,
+          "type": "u64"
+        },
+        {
+          "name": "r",
+          "offset": 24,
+          "type": "u64"
+        },
+        {
+          "name": "s",
+          "offset": 32,
+          "type": "u64"
+        },
+        {
+          "name": "t",
+          "offset": 40,
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "op",
+      "offset": 0,
+      "type": "u64"
+    },
+    {
+      "name": "a",
+      "offset": 8,
+      "type": "u64"
+    },
+    {
+      "name": "b",
+      "offset": 16,
+      "type": "u64"
+    },
+    {
+      "name": "c",
+      "offset": 24,
+      "type": "u64"
+    },
+    {
+      "name": "d",
+      "offset": 32,
+      "type": "u64"
+    },
+    {
+      "name": "e",
+      "offset": 40,
+      "type": "u64"
+    },
+    {
+      "name": "f",
+      "offset": 48,
+      "type": "u64"
+    },
+    {
+      "name": "g",
+      "offset": 56,
+      "type": "u64"
+    },
+    {
+      "name": "h",
+      "offset": 64,
+      "type": "u64"
+    },
+    {
+      "name": "i",
+      "offset": 72,
+      "type": "u64"
+    }
+  ],
+  "instructionBytes": 80,
+  "pdas": []
+}

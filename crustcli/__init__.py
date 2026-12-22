@@ -9,6 +9,10 @@ prover and the receipt verifier.
     crust prove   <spec.crust> [--out <receipt.json>]
     crust verify  <receipt.json>
     crust verify-artifact <program.so> --abi <profile|layout.json>
+    crust check-c <file.c> [--spec <spec.json>] [--json]
+    crust prove-c <file.c> --spec <spec.json> [--out <receipt.json>]
+                  [--obligations-out <manifest.json>]
+    crust verify-c <receipt.json>
     crust gate
     crust cu-report <elf> [--compare <other_elf>] [--json] [--asm]
     crust rootbit-compile <file.root|ir.json> --out-dir <dir>
@@ -18,8 +22,11 @@ prover and the receipt verifier.
     crust rootbit-pack <elf> --out <elf.gz>
     crust rootbit-unpack <elf.gz> --expected-raw-sha256 <hex> --out <elf>
     crust ctc1-preview --out-dir <dir> [--agave] [--lean]
-    crust idl-import <idl.json> --out-dir <dir>
+    crust idl-import <idl.json|rootbit-abi-1.json> [--check|--json|--out-dir <dir>]
     crust anchor-skeleton <idl.json> --out-dir <dir>
+    crust idl-export <abi.json> --format anchor|codama [--abi-format auto|rootbit-abi-1]
+    crust client-gen <abi.json> --out-dir <dir> [--abi-format auto|rootbit-abi-1]
+    crust bench draft-amm|schedule-b [--against name=elf]
 
 Exit codes follow the conformance CLI conventions: 0 = ok / proved /
 verified; 2 = invalid (compile error, malformed or mismatched

@@ -1,0 +1,21 @@
+// Raydium-style exact-input constant-product quote, as one native function.
+// Fees are in millionths. The trade fee rounds up and the output rounds down.
+// Any refused input traps: empty reserves, zero input or output, a fee rate
+// of 100% or more, x + gross past u64, or an output below the minimum.
+// A zero fee rate is refused too, as in Raydium's default pool mode, which
+// divides by the total fee rate. Set creator_on_output to 1 for a swap whose
+// creator fee is on the output token; Raydium accepts a zero rate there.
+// Local fixture only. It moves no tokens and is not Raydium's program.
+fn cpmm_quote(x: u64, y: u64, gross: u64, rate: u64, protocol: u64, fund: u64, minimum: u64,
+              creator_on_output: u64) -> u64 {
+    let nonempty = 1 / x + 1 / y + 1 / gross;
+    let fee_side = 1 / (rate + creator_on_output);
+    let rate_room = 999999 - rate;
+    let share_room = 1000000 - protocol - fund;
+    let total = x + gross;
+    let net = gross - ceildiv(gross, rate, 1000000);
+    let out = muldiv(net, y, x + net);
+    let nonzero = 1 / out;
+    let room = out - minimum;
+    out
+}

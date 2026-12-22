@@ -1,0 +1,88 @@
+{
+  "address": "11111111111111111111111111111111",
+  "metadata": {
+    "name": "schedule_b",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Curve v2 Schedule B fee kernel: 100 bps total, 50 bps creator, protocol is the remainder."
+  },
+  "instructions": [
+    {
+      "name": "quote_fees",
+      "docs": [
+        "Write Schedule B fees for gross amount G."
+      ],
+      "discriminator": [
+        129,
+        164,
+        173,
+        182,
+        58,
+        216,
+        2,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "quote",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "gross",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "FeeQuote",
+      "discriminator": [
+        228,
+        252,
+        197,
+        237,
+        1,
+        50,
+        181,
+        20
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "FeeQuote",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "creator",
+            "type": "u64"
+          },
+          {
+            "name": "protocol",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "UnknownInstruction",
+      "msg": "unknown instruction"
+    },
+    {
+      "code": 6001,
+      "name": "Arithmetic",
+      "msg": "checked arithmetic failed"
+    }
+  ]
+}

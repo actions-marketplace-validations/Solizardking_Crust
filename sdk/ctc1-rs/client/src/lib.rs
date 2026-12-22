@@ -135,6 +135,14 @@ mod tests {
             InstructionFailure::Program(ProgramError::Rejected)
         );
         assert_eq!(
+            decode_instruction_error("custom program error: 0x10"),
+            InstructionFailure::Program(ProgramError::UnknownCustom(16))
+        );
+        assert_eq!(
+            decode_instruction_error("{\"Custom\":10}"),
+            InstructionFailure::Program(ProgramError::UnknownCustom(10))
+        );
+        assert_eq!(
             decode_custom_code(7),
             ProgramError::UnknownCustom(7)
         );

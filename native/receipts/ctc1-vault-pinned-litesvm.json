@@ -1,0 +1,235 @@
+{
+  "schema": "crust/ctc1-vault-candidate-replay/v1",
+  "local_only": true,
+  "token_cell_provisioning": "synthetic fixtures",
+  "canonical_bump": 254,
+  "build": {
+    "candidate_only": true,
+    "deployed": false,
+    "executable_refinement_proved": false,
+    "pinned_program_id": "9ca1BNy78qjcDwu9sBaDYxfU4WHvoYYpG1ffi9ExikDh",
+    "schema": "crust/ctc1-vault-candidate/v1",
+    "token_cells_initialized": false,
+    "token_elf_sha256": "3dcd429c04de41885be6747ee3b79aa0c55a5a2dd14e0aae2d3753dea1f20793",
+    "vault_elf_bytes": 2280,
+    "vault_elf_sha256": "1f783bd2a26545ce9591de9b2f1978782806a1314eb5bdab02b2ba591709a46a"
+  },
+  "cases": [
+    {
+      "name": "before-init",
+      "accepted": false,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 0,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 0,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 113
+    },
+    {
+      "name": "wrong-init-controller",
+      "accepted": false,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 0,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 0,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 28
+    },
+    {
+      "name": "unsigned-counter-init",
+      "accepted": false,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 0,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 0,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 19
+    },
+    {
+      "name": "initialize",
+      "accepted": true,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 0,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 66
+    },
+    {
+      "name": "duplicate-init",
+      "accepted": false,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 65
+    },
+    {
+      "name": "wrong-controller",
+      "accepted": false,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 29
+    },
+    {
+      "name": "wrong-counter",
+      "accepted": false,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 53
+    },
+    {
+      "name": "wrong-callee",
+      "accepted": false,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 41
+    },
+    {
+      "name": "fixture-flag-not-accepted",
+      "accepted": false,
+      "cpi_invoked": false,
+      "before": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "compute_units": 70
+    },
+    {
+      "name": "payout",
+      "accepted": true,
+      "cpi_invoked": true,
+      "before": {
+        "counter": 1,
+        "source": 100,
+        "recipient": 50,
+        "nonce": 0
+      },
+      "after": {
+        "counter": 2,
+        "source": 70,
+        "recipient": 80,
+        "nonce": 1
+      },
+      "compute_units": 1220
+    },
+    {
+      "name": "stale-nonce",
+      "accepted": false,
+      "cpi_invoked": true,
+      "before": {
+        "counter": 2,
+        "source": 70,
+        "recipient": 80,
+        "nonce": 1
+      },
+      "after": {
+        "counter": 2,
+        "source": 70,
+        "recipient": 80,
+        "nonce": 1
+      },
+      "compute_units": 1203
+    },
+    {
+      "name": "overdraft",
+      "accepted": false,
+      "cpi_invoked": true,
+      "before": {
+        "counter": 2,
+        "source": 70,
+        "recipient": 80,
+        "nonce": 1
+      },
+      "after": {
+        "counter": 2,
+        "source": 70,
+        "recipient": 80,
+        "nonce": 1
+      },
+      "compute_units": 1209
+    }
+  ]
+}

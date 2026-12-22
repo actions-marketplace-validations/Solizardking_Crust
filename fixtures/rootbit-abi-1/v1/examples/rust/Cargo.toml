@@ -1,0 +1,9 @@
+[package]
+name = "rootbit-abi-1-v1-example"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = "1"
+vault-client = { path = "../../clients/rust" }

@@ -78,13 +78,18 @@ Existing `check`, `compile`, and `gate` modes are unchanged. Artifact
 verification is opt-in:
 
 ```yaml
+- run: python -m pip install z3-solver==5.5.0
 - uses: ./
   with:
     mode: verify-artifact
     artifact: dist/program.so
     abi: verify/profiles/counter.abi.json
     spec: native/examples/counter.crust
+    require-proved: 'true'
 ```
+
+Without `z3-solver` the symbolic verdict is `unknown`, and the step still passes
+unless `require-proved` is set.
 
 The action writes a receipt path and a fidelity label:
 `artifact-proved-model`, `artifact-replay-only`, or `artifact-unknown`.

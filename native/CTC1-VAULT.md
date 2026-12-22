@@ -36,6 +36,25 @@ then forces outer failure and verifies both token writes and the counter
 write roll back. Wrong controller, missing signer, wrong PDA and foreign
 counter owner reject before CPI. The replay only measures local compute.
 
+## Compute units
+
+| Payout, including the token call | Address search at run time | Address built in |
+| --- | ---: | ---: |
+| Fixture, bump 252 | 7,285 CU | 1,210 CU |
+| Candidate, bump 254 | 4,307 CU | 1,220 CU |
+
+The search costs 1,500 CU per attempt, so its price depends on the program
+address. A vault address never changes for a given program address and seed.
+The compiler now finds the address and bump once (`compiler/pda.py`) and
+stores them in the ELF. The fixture always does this. The candidate does it
+when you pass `--program-id`, and the ELF without that flag is unchanged.
+
+This does not move trust to the compiler. The runtime still derives the
+signer from the seed, the bump and the program that is executing. Tests load
+a pinned ELF at another address and confirm that it cannot sign, and that
+non-canonical and foreign vault addresses are refused. A pinned ELF only
+works at the program address it was built for.
+
 ## Parameterized candidate, still offline
 
 `python -m native.build_vault_candidate --controller PUBLIC_KEY --token-program
@@ -63,6 +82,9 @@ python -O -m native.vault_candidate_replay > "$work/candidate.json"
 cmp native/receipts/ctc1-vault-candidate-litesvm.json "$work/candidate.json"
 lean -DwarningAsError=true native/VaultCandidate.lean
 ```
+
+For the pinned build, add `--pinned` to the replay and compare with
+`native/receipts/ctc1-vault-pinned-litesvm.json`.
 
 The 12 LiteSVM cases check initialization, payout, nonce replay, natural CPI
 overdraft rollback, and authorization and format rejections. The Lean model

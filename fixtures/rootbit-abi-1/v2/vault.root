@@ -1,0 +1,16 @@
+program vault
+input amount:u64 bump:u8 owner:pubkey
+account authority signer mut
+account delegate signer
+account vault mut owned balance:u64 bump:u8 holder:pubkey
+account mint
+
+error unauthorized = 16
+error insufficient_funds = 17
+error invalid_amount = 18
+
+require vault.holder == authority.key else unauthorized
+require amount > 0 else invalid_amount
+require vault.balance >= amount else insufficient_funds
+vault.balance = vault.balance - amount
+accept

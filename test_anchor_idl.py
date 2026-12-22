@@ -47,6 +47,20 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(pool.fields[0].offset, 8)
         self.assertEqual(pool.fields[1].offset, 16)
         self.assertEqual([e.code for e in abi.errors], [6000, 6001, 6002])
+        option_idl = {
+            "name": "option_layout",
+            "instructions": [{
+                "name": "take",
+                "accounts": [],
+                "args": [
+                    {"name": "maybe", "type": {"option": "u64"}},
+                    {"name": "next", "type": "u64"},
+                ],
+            }],
+        }
+        option_abi = parse_idl(option_idl)
+        self.assertIsNone(option_abi.instructions[0].data_size)
+        self.assertTrue(option_abi.instructions[0].args[0]["variable"])
         for ix in abi.instructions:
             self.assertEqual(ix.data_size, 24)
 

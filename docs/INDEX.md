@@ -3,10 +3,16 @@
 This index maps the developer preview. It does not add claims. Each linked
 page keeps its own scope: fixture replay, Lean model proofs, and local
 LiteSVM measurements are separate from bytecode proofs, audits, and
-deployments. Nothing in this repository is deployed.
+deployments. No page here claims a live deployment. `crust solana` is the
+one command that can deploy; see the [README](../README.md#deployment).
 
 Start with the [README](../README.md) and the
-[Solana/SVM quickstart](../README.md#crust-for-solanasvm-developers).
+[quickstart](../README.md#quickstart).
+The same README links a [German translation](../README.de.md), a
+[simple-English quickstart](../GETTING_STARTED.md), and localized pages for
+[Español](i18n/README.es.md), [Français](i18n/README.fr.md),
+[简体中文](i18n/README.zh-CN.md), [日本語](i18n/README.ja.md), and
+[한국어](i18n/README.ko.md).
 Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 (`https://crust.lean.trading/CRUST.md`).
 
@@ -15,12 +21,19 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 | Document | What it covers |
 | --- | --- |
 | [../CRUST.md](../CRUST.md) | Agent onboarding runbook: pinned CTC1 pipeline, language/CLI quick reference, operating rules, required report |
+| [../GETTING_STARTED.md](../GETTING_STARTED.md) | Simple-English quickstart: install, prove, verify, build and check, clients, bench |
+| [../README.de.md](../README.de.md) | German translation of the README |
 | [language.md](language.md) | Crust grammar, checked `u64` arithmetic, IR/Python backends, and the 14 native sBPF v3 targets |
 | [crust-toolchain.md](crust-toolchain.md) | Chain specs, fidelity labels, `crust prove` / `verify` / `gate` |
-| [anchor-idl.md](anchor-idl.md) | `crust idl-import` / `anchor-skeleton`: Anchor IDL to a Crust skeleton |
+| [anchor-idl.md](anchor-idl.md) | `crust idl-import` / `idl-export`: Anchor IDL ↔ `abi.json`, Codama, and `rootbit-abi-1` |
+| [client-gen.md](client-gen.md) | `crust client-gen`: Rust, `no_std` CPI, and TypeScript clients from `abi.json` or `rootbit-abi-1` |
+| [crust-bench.md](crust-bench.md) | `crust bench`: same-ABI LiteSVM comparison receipts |
 | [verify-artifact.md](verify-artifact.md) | `crust verify-artifact`: offline sBPF ELF replay and symbolic check |
 | [cu-report.md](cu-report.md) | `crust cu-report`: static sBPF ELF size, path CU bounds, spills, and calls |
 | [rootbit-bridge.md](rootbit-bridge.md) | Rootbit source/IR to Crust sBPF, audit, peephole, frozen LiteSVM compare, gzip pack |
+| [../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md](../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md) | `rootbit-abi-1` adapter subset and the hand-written v1 fixture |
+| [../fixtures/rootbit-abi-1/v2/README.md](../fixtures/rootbit-abi-1/v2/README.md) | v2 fixture exported by the Rootbit compiler |
+| [../fixtures/crust-c/swap_quote/README.md](../fixtures/crust-c/swap_quote/README.md) | `crust check-c` / `prove-c` / `verify-c`: C11 subset analyzer and Lean prover |
 | [COMING-FROM.md](COMING-FROM.md) | Ten-minute paths from Solana, Bitcoin, Ethereum, and Zcash |
 | [PUBLIC-QUICKSTART.md](PUBLIC-QUICKSTART.md) | Local Studio policy lab |
 | [crust-workbench.md](crust-workbench.md) | Compact source and model coverage while editing |
@@ -40,6 +53,9 @@ python3 -m crustcli build --list-targets
 python3 -m crustcli build stdlib/token.crust --target sbpf --kernel token --out /tmp/token.so
 python3 -m crustcli compile stdlib/token.crust --target sbpf-token --out /tmp/token.so
 python3 -m crustcli idl-import fixtures/anchor/draft_amm.idl.json --check
+python3 -m crustcli idl-export fixtures/anchor/draft_amm.idl.json --format anchor
+python3 -m crustcli bench draft-amm
+python3 -m crustcli bench schedule-b
 python3 -m crustcli compile native/examples/counter.crust --target sbpf-counter --out /tmp/counter.so
 python3 -m crustcli verify-artifact /tmp/counter.so --abi counter --json
 python3 -m crustcli cu-report /tmp/token.so
@@ -51,7 +67,9 @@ python3 -m crustcli rootbit-audit /tmp/rb-vault/vault_coverage.so
 `crust compile --target sbpf-*` remains the backwards-compatible native
 path. `crust build` is the unified sBPF front end over the same 14 targets.
 `idl-import` and `anchor-skeleton` recover an Anchor wire ABI; they do not
-emit sBPF. `verify-artifact` checks a compiled ELF against a declared ABI.
+emit sBPF. `idl-export` writes Anchor or Codama JSON from that ABI.
+`client-gen` emits typed clients. `bench` replays same-ABI ELFs in LiteSVM.
+`verify-artifact` checks a compiled ELF against a declared ABI.
 `cu-report` profiles static instruction CU of a compiled ELF; it is not a
 LiteSVM receipt.
 
@@ -103,6 +121,8 @@ matching document before quoting a CU or size figure.
 | [pq-artifact.md](pq-artifact.md) | Offline publisher attestations |
 | [aristotle-integration.md](aristotle-integration.md) | Optional Aristotle intake caveats |
 | [../chains/starter/README.md](../chains/starter/README.md) | Four chain-spec starters |
+| [x402-release.md](x402-release.md) | `crust x402-preview`: the escrow release as a program, with a proof of the exact binary, Rust and TypeScript clients, and local replay |
+| [x402-settlement.md](x402-settlement.md) | Model-level x402 A2A escrow spec, Lean proofs, IDL, and generated clients |
 | [../verify/receipts/finance-proofs.json](../verify/receipts/finance-proofs.json) | Shipped-byte proofs for Block Capacity, Vault Coverage, and unknown opcodes only |
 | [verify-artifact.md](verify-artifact.md) | Configurable ABI checks for Crust-built or other sBPF ELFs; missing solvers stay `unknown` |
 
@@ -130,7 +150,7 @@ statements.
 
 | Path | Role |
 | --- | --- |
-| [`crustcli/`](../crustcli/) | User-facing CLI: check, compile, build, prove, verify-artifact, cu-report, rootbit-compile/audit/compare/peep/pack, ctc1-preview, idl-import, templates, new |
+| [`crustcli/`](../crustcli/) | User-facing CLI: check, compile, build, prove, verify-artifact, cu-report, rootbit-compile/audit/compare/peep/pack, ctc1-preview, idl-import, idl-export, client-gen, bench, templates, new |
 | [`compiler/`](../compiler/) | Parser, type checker, IR/Python backends, sBPF emitters, Anchor IDL import |
 | [`studio/`](../studio/) | Local Studio preview |
 | [`sdk/ctc1/`](../sdk/ctc1/README.md) | Generated TypeScript client for the CTC1 transfer |
@@ -144,7 +164,7 @@ statements.
 
 ## Workflows
 
-GitHub Actions status is listed in the
-[README CI table](../README.md#ci-workflows). Path-filtered workflows stay
+GitHub Actions badges and the main checks are in the
+[README](../README.md#ci-workflows). Path-filtered workflows stay
 idle until a matching change lands. Dispatch-only workflows do not run on
 every pull request.

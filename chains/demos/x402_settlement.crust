@@ -1,0 +1,125 @@
+// Crust chain spec: hardened x402 A2A escrow and exact-payment settlement.
+//
+// The helpers are the admission predicates for create / release / refund /
+// record. Obligations are statements about those predicates in the Lean
+// model emitted by `crust prove`. They are model-level: they do not prove
+// a deployed program, a facilitator, or a live payment.
+spec x402_settlement {
+  chain solana;
+
+  fn conserveSplit(recipient: u64, fee: u64, escrow: u64) -> bool {
+    recipient + fee == escrow
+  }
+
+  fn admitRelease(pending: bool, callerIsSender: bool, callerIsArbiter: bool,
+                  recipientOwnerOk: bool, nonceFresh: bool, beforeExpiry: bool) -> bool {
+    pending && (callerIsSender || callerIsArbiter) && recipientOwnerOk && nonceFresh && beforeExpiry
+  }
+
+  fn admitRefund(pending: bool, expired: bool, refundToSender: bool) -> bool {
+    pending && expired && refundToSender
+  }
+
+  fn exactBind(paid: u64, required: u64, mintOk: bool, payToOk: bool, nonceFresh: bool) -> bool {
+    required > 0 && paid == required && mintOk && payToOk && nonceFresh
+  }
+
+  fn admitCreate(amount: u64, expiresAt: u64, now: u64, nonceFresh: bool) -> bool {
+    amount > 0 && expiresAt > now && nonceFresh
+  }
+
+  obligation conservation_holds {
+    statement: "∀ (recipient fee escrow : Nat), conserveSplit recipient fee escrow = true → recipient + fee = escrow";
+    proof: "by intro recipient fee escrow h; simp [conserveSplit] at h; exact h";
+  }
+
+  obligation conservation_rejects_mismatch {
+    statement: "∀ (recipient fee escrow : Nat), recipient + fee ≠ escrow → conserveSplit recipient fee escrow = false";
+    proof: "by intro recipient fee escrow h; simp [conserveSplit, h]";
+  }
+
+  obligation unauthorized_release_denied {
+    statement: "∀ (pending owner nonce expiry : Bool), admitRelease pending false false owner nonce expiry = false";
+    proof: "by intros; simp [admitRelease]";
+  }
+
+  obligation wrong_recipient_owner_denied {
+    statement: "∀ (pending sender arbiter nonce expiry : Bool), admitRelease pending sender arbiter false nonce expiry = false";
+    proof: "by intros; simp [admitRelease]";
+  }
+
+  obligation replayed_release_denied {
+    statement: "∀ (pending sender arbiter owner expiry : Bool), admitRelease pending sender arbiter owner false expiry = false";
+    proof: "by intros; simp [admitRelease]";
+  }
+
+  obligation settled_escrow_cannot_release {
+    statement: "∀ (sender arbiter owner nonce expiry : Bool), admitRelease false sender arbiter owner nonce expiry = false";
+    proof: "by intros; simp [admitRelease]";
+  }
+
+  obligation refund_before_expiry_denied {
+    statement: "∀ (pending toSender : Bool), admitRefund pending false toSender = false";
+    proof: "by intros; simp [admitRefund]";
+  }
+
+  obligation refund_not_to_sender_denied {
+    statement: "∀ (pending expired : Bool), admitRefund pending expired false = false";
+    proof: "by intros; simp [admitRefund]";
+  }
+
+  obligation settled_escrow_cannot_refund {
+    statement: "∀ (expired toSender : Bool), admitRefund false expired toSender = false";
+    proof: "by intros; simp [admitRefund]";
+  }
+
+  obligation timeout_refund_allowed {
+    statement: "admitRefund true true true = true";
+    proof: "by decide";
+  }
+
+  obligation authorized_release_allowed {
+    statement: "admitRelease true true false true true true = true";
+    proof: "by decide";
+  }
+
+  obligation arbiter_release_allowed {
+    statement: "admitRelease true false true true true true = true";
+    proof: "by decide";
+  }
+
+  obligation exact_amount_required {
+    statement: "∀ (paid required : Nat) (mint pay nonce : Bool), paid ≠ required → exactBind paid required mint pay nonce = false";
+    proof: "by intro paid required mint pay nonce h; simp [exactBind, h]";
+  }
+
+  obligation wrong_mint_denied {
+    statement: "∀ (paid required : Nat) (pay nonce : Bool), exactBind paid required false pay nonce = false";
+    proof: "by intros; simp [exactBind]";
+  }
+
+  obligation wrong_pay_to_denied {
+    statement: "∀ (paid required : Nat) (mint nonce : Bool), exactBind paid required mint false nonce = false";
+    proof: "by intros; simp [exactBind]";
+  }
+
+  obligation replayed_payment_denied {
+    statement: "∀ (paid required : Nat) (mint pay : Bool), exactBind paid required mint pay false = false";
+    proof: "by intros; simp [exactBind]";
+  }
+
+  obligation matching_payment_admitted {
+    statement: "exactBind 4242 4242 true true true = true";
+    proof: "by decide";
+  }
+
+  obligation create_requires_fresh_nonce {
+    statement: "∀ (amount expires now : Nat), admitCreate amount expires now false = false";
+    proof: "by intros; simp [admitCreate]";
+  }
+
+  obligation create_requires_positive_amount {
+    statement: "∀ (expires now : Nat) (fresh : Bool), admitCreate 0 expires now fresh = false";
+    proof: "by intros; simp [admitCreate]";
+  }
+}

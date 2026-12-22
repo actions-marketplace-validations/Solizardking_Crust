@@ -52,7 +52,9 @@ reserve_out -= quote
 `quote` uses the draft-AMM exact 128-bit floor division in
 `compiler/sbpf_draft_amm.py`, so there is no precision loss. When exactly
 one factor is below `2^32`, the 128-bit product is formed from two 32×64
-multiplies before the shared divider.
+multiplies before the shared divider. When the first Knuth quotient digit
+is zero, the divider skips the high-digit correction and finishes with the
+low digit only.
 
 ## Files
 
@@ -116,17 +118,20 @@ from the original instruction names and never reads a candidate IDL.
 Current source-driven build, replayed locally against this checkout:
 
 - 7/7 controls pass; 100/100 swaps match the oracle.
-- ELF: **5,936 bytes**, sBPF v3.
-- SHA-256: `7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a`.
-- Compute units per swap: **mean 78.0** (min 77, p95 79, max 79).
+- ELF: **4,744 bytes**, sBPF v3.
+- SHA-256: `c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c`.
+- Compute units per swap: **mean 73.0** (min 72, p95 74, max 74).
 
 The committed receipt `native/receipts/draft-amm-replay.json` records that
 local replay. The in-repo Anchor-client harness
-(`native/receipts/draft-amm-anchor-client.json`) reports the same 5,936 B
-ELF and **mean 78.0 CU** on solders LiteSVM 0.29.0.
+(`native/receipts/draft-amm-anchor-client.json`) reports the same 4,744 B
+ELF and **mean 73.0 CU** on solders LiteSVM 0.29.0.
 
-The previous [PR #112](https://github.com/Solizardking/Crust/pull/112) image
-was 3,160 bytes, SHA-256
+The previous [PR #123](https://github.com/Solizardking/Crust/pull/123) image
+was 5,936 bytes, SHA-256
+`7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a`, mean
+**78.0 CU**. The earlier [PR #112](https://github.com/Solizardking/Crust/pull/112)
+image was 3,160 bytes, SHA-256
 `6ce56fe1ad3f5771582eb540aa8e7c1b80e4b84ca9744852a8aa74f60ef66fe2`, mean
 **109.5 CU**.
 
@@ -136,12 +141,12 @@ Earlier fixed-emitter receipt, kept for comparison:
 - Compute units per swap: **mean 122.0** (min 119, p95 125, max 125).
 
 This is on 0tx's exact 0.3% constant-product swap and ABI — a like-for-like
-workload, measured here in local LiteSVM. The 78.0 CU figure is below the
+workload, measured here in local LiteSVM. The 73.0 CU figure is below the
 quoted Rootbit reference of 121 CU on the original 500K comparison. The
 **independent 0sumTX Draft Compare harness (LiteSVM 0.13.1) is still
 pending**: that check needs the original Anchor `.so` and `cargo-build-sbf`.
 The CU model is consensus-level, so a later independent harness run should
-land near these figures; until that rerun exists, treat 78.0 CU as a local
+land near these figures; until that rerun exists, treat 73.0 CU as a local
 LiteSVM measurement only. This is not a chart result, a formal proof of the
 emitted bytes, or a deployment. Do not compare this number against Crust's
 Rootbit-finance swap op (a different, heavier kernel) or any other workload.

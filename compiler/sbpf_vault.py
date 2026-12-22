@@ -1,10 +1,18 @@
-"""Fixed local CTC1 payout vault. Existing token ELF stays byte-identical."""
+"""Fixed local CTC1 payout vault. Existing token ELF stays byte-identical.
+
+A pinned build knows its program id, so it carries the vault address and bump
+as constants instead of searching for them on every payout. The runtime still
+derives the signer from the seed, bump and executing program id, so a pinned
+ELF loaded at any other address cannot sign for a vault.
+"""
+from .pda import find_program_address
 from .sbpf_pda_cpi import _elf, FIND_PDA, INVOKE_SIGNED
 from .errors import CompileError
 from .parser import parse_source
 from .typecheck import check_module
 from .ast_nodes import FnDecl, StrLit
 
+PROGRAM = b"V" * 32
 TOKEN = b"T" * 32
 # Public fixture authority. Keys in the local replay are deliberately disposable.
 CONTROLLER = bytes.fromhex("8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c")
@@ -22,20 +30,24 @@ def parse_vault_seed(source):
     return seed
 
 def compile_vault(source):
-    return _build(parse_vault_seed(source))
+    return _build(parse_vault_seed(source), program=PROGRAM)
 
-def compile_vault_candidate(source, *, controller, token, counter):
+def compile_vault_candidate(source, *, controller, token, counter, program=None):
+    """Without ``program`` the caller searches for the vault address at run time."""
     # All three are public addresses, not key material. No test defaults.
-    keys = (controller, token, counter)
+    keys = (controller, token, counter) + ((program,) if program is not None else ())
     if (any(type(k) is not bytes or len(k) != 32 or k == bytes(32)
             or k in (CONTROLLER, TOKEN, b"V"*32) for k in keys)
-            or len(set(keys)) != 3):
-        raise CompileError("candidate requires three distinct non-fixture 32-byte public addresses")
+            or len(set(keys)) != len(keys)):
+        raise CompileError("candidate requires distinct non-fixture 32-byte public addresses")
     # Reuse the same literal seed validation as the original profile.
-    return _build(parse_vault_seed(source), controller, token, counter)
+    return _build(parse_vault_seed(source), controller, token, counter, program)
 
-def _build(seed, controller=CONTROLLER, token_key=TOKEN, counter_key=None):
+def _build(seed, controller=CONTROLLER, token_key=TOKEN, counter_key=None, program=None):
     candidate = counter_key is not None
+    pinned = program is not None
+    if pinned:
+        vault_key, bump = find_program_address([seed], program)
     rows=[]; bad=[]
     def op(c,d=0,s=0,o=0,i=0):
         i=((i+2**31)%2**32)-2**31
@@ -65,14 +77,23 @@ def _build(seed, controller=CONTROLLER, token_key=TOKEN, counter_key=None):
     def addr(d,off):
         base,k=axis(off);ptr(d,base,k)
     def key(start,keybytes):
+        if pinned:
+            for k in range(0,32,8):
+                word=int.from_bytes(keybytes[k:k+8],"little")
+                read(2,start+8+k);op(0x18,3,i=word);op(0,i=word>>32);ck(0x5d,2,3)
+            return
         for k in range(0,32,4):
             read(2,start+8+k,0x61)
             op(0x18,3,i=int.from_bytes(keybytes[k:k+4],"little"));op(0)
             ck(0x5d,2,3)
     # Validate each fixed account before reading the following record.
     for start,size,sign,writable in ((ctrl,0,1,0),(counter,8,0,1),(left,96,0,1),(right,96,0,1),(token,None,0,0)):
-        for off,eq in ((0,255),(1,sign),(2,writable),(3,int(size is None))):
-            read(2,start+off,0x71);ck(0x55,2,i=eq)
+        flags=(255,sign,writable,int(size is None))
+        if pinned:                              # the four flag bytes are one aligned word
+            read(2,start,0x61);ck(0x55,2,i=int.from_bytes(bytes(flags),"little"))
+        else:
+            for off,eq in enumerate(flags):
+                read(2,start+off,0x71);ck(0x55,2,i=eq)
         if size is not None:
             read(2,start+80);ck(0x55,2,i=size)
     key(ctrl,controller);key(token,token_key)
@@ -86,14 +107,22 @@ def _build(seed, controller=CONTROLLER, token_key=TOKEN, counter_key=None):
         ld(2,7,32);ck(0x25,2,i=1)
     for k in range(0,32,8):
         ld(2,7,program_offset+k);read(3,counter+40+k);ck(0x5d,2,3)
-    for i,b in enumerate(seed):v(-32+i,b,True)
-    v(-40,0)
-    for off in range(-72,-40,8):v(off,0)
-    ptr(1,10,-32);st(-104,1);v(-96,len(seed))
-    ptr(1,10,-104);op(0xb7,2,i=1);ptr(3,7,program_offset)
-    ptr(4,10,-72);ptr(5,10,-40);op(0x85,i=FIND_PDA);ck(0x55,0)
-    for k in range(0,32,8):
-        read(2,left+8+k);ld(3,10,-72+k);ck(0x5d,2,3)
+    if pinned:
+        key(left,vault_key)
+        for i in range(0,len(seed),8):
+            word=int.from_bytes(seed[i:i+8],"little")
+            op(0x18,2,i=word);op(0,i=word>>32);st(-32+i,2)
+        v(-40,bump)
+        ptr(1,10,-32);st(-104,1);v(-96,len(seed))
+    else:
+        for i,b in enumerate(seed):v(-32+i,b,True)
+        v(-40,0)
+        for off in range(-72,-40,8):v(off,0)
+        ptr(1,10,-32);st(-104,1);v(-96,len(seed))
+        ptr(1,10,-104);op(0xb7,2,i=1);ptr(3,7,program_offset)
+        ptr(4,10,-72);ptr(5,10,-40);op(0x85,i=FIND_PDA);ck(0x55,0)
+        for k in range(0,32,8):
+            read(2,left+8+k);ld(3,10,-72+k);ck(0x5d,2,3)
     ptr(1,10,-40);st(-88,1);v(-80,1)
     ptr(1,10,-104);st(-120,1);v(-112,2)
     # Counter write happens before the CPI, so failures exercise actual rollback.

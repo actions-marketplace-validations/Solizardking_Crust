@@ -69,6 +69,7 @@ class MirrorTests(unittest.TestCase):
         self.assertIsNone(cardano.spend(utxos, [1], [(3, 98, 9)], 2, False, 10, 20, 15))
         self.assertIsNone(cardano.spend(utxos, [1], [(3, 98, 9)], 2, True, 10, 20, 20))
         self.assertIsNone(cardano.spend(utxos, [4], [(3, 98, 9)], 2, True, 10, 20, 15))
+        self.assertIsNone(cardano.spend([(1, 10, 0)], [1, 1], [(2, 20, 0)], 0, True, 0, 10, 1))
 
 
 @unittest.skipUnless(find_lean(), "lean toolchain not available")

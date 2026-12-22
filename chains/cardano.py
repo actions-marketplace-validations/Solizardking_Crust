@@ -38,21 +38,29 @@ def valueOf (utxos : List Utxo) (id : Nat) : Nat :=
 def removeId (utxos : List Utxo) (id : Nat) : List Utxo :=
   utxos.filter (fun u => !(u.id == id))
 
+/-- Input IDs are unique: a UTXO cannot be spent twice in one transition. -/
+def uniqueIds (inputs : List Nat) : Bool :=
+  match inputs with
+  | [] => true
+  | x :: rest => !(rest.contains x) && uniqueIds rest
+
 /-- The validity interval [lo, hi) contains the current slot. -/
 def inWindow (lo hi slot : Nat) : Bool :=
   Nat.ble lo slot && Nat.blt slot hi
 
 /-- One spend transition: consume `inputs`, create `outputs`, pay `fee`.
     Fails unless the slot is inside the validity interval, every spent
-    validator accepted, every input is present, and input value exactly
-    covers outputs plus fee (no creation, no loss). -/
+    validator accepted, every input ID is unique and present, and input
+    value exactly covers outputs plus fee (no creation, no loss). -/
 def spend (utxos : List Utxo) (inputs : List Nat) (outputs : List Utxo)
     (fee : Nat) (validatorsOk : Bool) (lo hi slot : Nat) : Option (List Utxo) :=
   if inWindow lo hi slot = true then
     if validatorsOk = true then
-      if inputs.all (present utxos) then
-        if (inputs.map (valueOf utxos)).sum = (outputs.map Utxo.value).sum + fee then
-          some (inputs.foldl removeId utxos ++ outputs)
+      if uniqueIds inputs = true then
+        if inputs.all (present utxos) then
+          if (inputs.map (valueOf utxos)).sum = (outputs.map Utxo.value).sum + fee then
+            some (inputs.foldl removeId utxos ++ outputs)
+          else none
         else none
       else none
     else none
@@ -75,10 +83,16 @@ theorem spend_none_of_missing_input (utxos : List Utxo) (inputs : List Nat)
     spend utxos inputs outputs fee ok lo hi slot = none := by
   simp [spend, h]
 
+theorem spend_none_of_duplicate_input (utxos : List Utxo) (inputs : List Nat)
+    (outputs : List Utxo) (fee : Nat) (ok : Bool) (lo hi slot : Nat)
+    (h : uniqueIds inputs = false) :
+    spend utxos inputs outputs fee ok lo hi slot = none := by
+  simp [spend, h]
+
 end Crust.Cardano
 """
 
-SIMP_DEFS = ["spend", "present", "valueOf", "removeId", "inWindow"]
+SIMP_DEFS = ["spend", "present", "valueOf", "removeId", "inWindow", "uniqueIds"]
 
 
 def spend(utxos, inputs, outputs, fee, validators_ok, lo, hi, slot):
@@ -94,6 +108,8 @@ def spend(utxos, inputs, outputs, fee, validators_ok, lo, hi, slot):
     by_id = {}
     for uid, value, _ in utxos:
         by_id.setdefault(uid, value)
+    if len(inputs) != len(set(inputs)):
+        return None
     if any(i not in by_id for i in inputs):
         return None
     if sum(by_id[i] for i in inputs) != sum(o[1] for o in outputs) + fee:

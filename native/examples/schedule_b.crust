@@ -1,0 +1,6 @@
+// lean.trading Curve v2 Schedule B fee kernel.
+// total = floor(G * 100 / 10000), creator = floor(G * 50 / 10000),  // pragma: allowlist secret
+// protocol = total - creator. Local fixture only. Do not deploy.
+fn total(g: u64) -> u64 { muldiv(g, 100, 10000) }  // pragma: allowlist secret
+fn creator(g: u64) -> u64 { muldiv(g, 50, 10000) }  // pragma: allowlist secret
+fn protocol(g: u64) -> u64 { total(g) - creator(g) }

@@ -433,10 +433,19 @@ def _instruction_bytes(ix, instruction, opcode):
         if isinstance(payload, (bytes, bytearray)):
             payload = disc + payload[len(disc):]
         else:
-            raw = b"".join(
-                struct.pack("<Q", int(v) if isinstance(v, int) else 0) for v in payload
-            )[:ix.length].ljust(ix.length, b"\0")
-            payload = disc + raw[len(disc):]
+            words = list(payload)
+            if ix.length % 8 == 0 and all(isinstance(word, int) for word in words):
+                # Concrete words take a discriminator of any length.
+                raw = b"".join(struct.pack("<Q", word) for word in words)
+                raw = disc + raw[len(disc):]
+                words = [struct.unpack_from("<Q", raw, i)[0] for i in range(0, len(raw), 8)]
+            elif len(disc) != 8 or ix.length < 8 or ix.length % 8:
+                raise AbiError(
+                    "symbolic discriminator overlay requires an 8-byte discriminator"
+                )
+            else:
+                words[0] = int.from_bytes(disc, "little")
+            payload = words
     if opcode_value is not None and ix.opcode_offset is not None:
         if isinstance(payload, (bytes, bytearray)):
             buf = bytearray(payload)
@@ -487,22 +496,29 @@ def elf_text(image):
     chosen = None
     for vaddr, segment, offset in executable:
         if vaddr == 1 << 32 or chosen is None:
-            chosen = (segment, offset)
+            chosen = (segment, offset, vaddr)
             if vaddr == 1 << 32:
                 break
     if chosen is None:
         for vaddr, _flags, segment, offset in loads:
             if vaddr == 1 << 32:
-                chosen = (segment, offset)
+                chosen = (segment, offset, vaddr)
                 break
     if chosen is None and loads:
-        chosen = (loads[-1][2], loads[-1][3])
+        chosen = (loads[-1][2], loads[-1][3], loads[-1][0])
     if chosen is None:
         raise AbiError("ELF has no loadable sBPF text")
-    text, offset = chosen
+    text, offset, vaddr = chosen
     if len(text) < 8 or len(text) % 8:
         raise AbiError("sBPF text length is not a positive multiple of 8")
-    return text, offset
+    e_entry = struct.unpack_from("<Q", image, 24)[0]
+    if vaddr <= e_entry < vaddr + len(text) and (e_entry - vaddr) % 8 == 0:
+        entry_pc = (e_entry - vaddr) // 8
+    elif offset <= e_entry < offset + len(text) and (e_entry - offset) % 8 == 0:
+        entry_pc = (e_entry - offset) // 8
+    else:
+        raise AbiError("ELF entry point is outside the executable sBPF text")
+    return text, offset, entry_pc
 
 
 def read_words(mem, offset, count):

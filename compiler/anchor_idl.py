@@ -265,15 +265,14 @@ class _TypeResolver:
             if defined:
                 return self.size_of_defined(defined)
             if "option" in spec:
-                inner, variable = self.size_of(spec["option"])
-                if variable or inner is None:
-                    return None, True
-                return 1 + inner, False
+                # Borsh Option is variable: None is one tag byte, Some(T) is
+                # the tag plus T. Do not publish a fixed following offset.
+                self.size_of(spec["option"])
+                return None, True
             if "coption" in spec:
-                inner, variable = self.size_of(spec["coption"])
-                if variable or inner is None:
-                    return None, True
-                return 4 + inner, False
+                # COption uses a 4-byte tag, but None still omits the payload.
+                self.size_of(spec["coption"])
+                return None, True
             if "vec" in spec:
                 return None, True
             if "array" in spec:

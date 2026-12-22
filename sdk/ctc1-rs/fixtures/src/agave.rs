@@ -337,9 +337,10 @@ impl Rpc {
         while Instant::now() < deadline {
             let status = self.call("getSignatureStatuses", json!([[sig.clone()]]))?;
             if let Some(entry) = status["value"][0].as_object() {
+                let failed = entry.get("err").is_some_and(|err| !err.is_null());
                 if entry.get("confirmationStatus").and_then(Value::as_str) == Some("confirmed")
                     || entry.get("confirmationStatus").and_then(Value::as_str) == Some("finalized")
-                    || entry.get("err").is_some()
+                    || failed
                 {
                     return Ok(SendOutcome {
                         err: entry.get("err").cloned().filter(|v| !v.is_null()),

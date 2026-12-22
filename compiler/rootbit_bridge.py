@@ -8,6 +8,7 @@ mul/div, constant-fee mul/div, and reduced stack spills.
 """
 from __future__ import annotations
 
+import re
 import hashlib
 import json
 import struct
@@ -181,10 +182,16 @@ def emit_wide_expr(program: RootbitProgram) -> str:
     if len(params) > 10:
         raise RootbitBridgeError("wide-expr lowering accepts at most ten u64 inputs")
     env: dict[str, str] = {}
+    bindings: list[tuple[str, str]] = []
+    source_names = {*params, *(stmt.name for stmt in program.stmts if stmt.kind in ("let", "var"))}
     result = None
     for stmt in program.stmts:
         if stmt.kind in ("let", "var"):
-            env[stmt.name] = _subst(expr_to_crust(stmt.expr), env, program)
+            value = _subst(expr_to_crust(stmt.expr), env, program)
+            env[stmt.name] = f"let{len(bindings)}_"
+            while env[stmt.name] in source_names:
+                env[stmt.name] += "_"
+            bindings.append((env[stmt.name], value))
         elif stmt.kind == "store":
             result = _subst(expr_to_crust(stmt.expr), env, program)
         elif stmt.kind == "result":
@@ -206,9 +213,20 @@ def emit_wide_expr(program: RootbitProgram) -> str:
             raise RootbitBridgeError(f"unsupported statement {stmt.kind} for wide-expr", stmt.line)
     if not result:
         raise RootbitBridgeError("wide-expr lowering needs a stored u64 result")
+    # Inline a binding used exactly once. Keep every other one as a let, so an
+    # unused initializer that can trap still runs and a shared one runs once.
+    lets = []
+    while bindings:
+        name, value = bindings.pop(0)
+        later = [text for _, text in bindings] + [result]
+        if sum(len(re.findall(rf"\b{name}\b", text)) for text in later) == 1:
+            bindings = [(n, _replace_ident(text, name, f"({value})")) for n, text in bindings]
+            result = _replace_ident(result, name, f"({value})")
+        else:
+            lets.append(f"    let {name} = {value};\n")
     args = ", ".join(f"{name}: u64" for name in params)
     ident = program.name if program.name.isidentifier() else "kernel"
-    return f"fn {ident}({args}) -> u64 {{\n    {result}\n}}\n"
+    return f"fn {ident}({args}) -> u64 {{\n{''.join(lets)}    {result}\n}}\n"
 
 
 def measure_litesvm(elf: bytes, kernel: str, fixtures_path: Path) -> dict:
@@ -372,10 +390,9 @@ def _subst(expr: str, env: dict[str, str], program: RootbitProgram) -> str:
     for acct in program.accounts:
         for fld in acct.fields:
             out = out.replace(f"{acct.name}.{fld.name}", fld.name)
-    # Longest names first so `amount` does not eat `amount_in`.
-    for name in sorted(env, key=len, reverse=True):
-        out = _replace_ident(out, name, f"({env[name]})")
-    return out
+    # One pass over whole identifiers, so replacement text is never replaced again.
+    return re.sub(r"\b[A-Za-z_]\w*\b",
+                  lambda m: f"({env[m[0]]})" if m[0] in env else m[0], out)
 
 
 def _replace_ident(expr: str, name: str, replacement: str) -> str:

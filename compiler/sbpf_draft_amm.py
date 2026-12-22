@@ -55,6 +55,7 @@ class Expressions:
         self.asm, self.functions = asm, functions
         self.depth = 3  # ABI scratch at -8, -16, -24
         self.r0_name = None
+        self.live = {}  # register -> ("mem", base, offset)
 
     def slot(self):
         self.depth += 1
@@ -64,6 +65,52 @@ class Expressions:
 
     def fail(self, node):
         raise CompileError("unsupported draft AMM expression", node.line, node.col)
+
+    def forget(self, *regs):
+        """Drop cached locations for written registers. No args clears all."""
+        if not regs:
+            self.live.clear()
+            self.r0_name = None
+            return
+        for reg in regs:
+            self.live.pop(reg, None)
+            if reg == 0:
+                self.r0_name = None
+
+    def remember(self, reg, base, off):
+        loc = ("mem", base, off)
+        for other, held in list(self.live.items()):
+            if held == loc and other != reg:
+                self.live.pop(other)
+        self.live[reg] = loc
+
+    def load(self, reg, base, off):
+        """Load [base+off] into reg, reusing a live copy when one exists."""
+        want = ("mem", base, off)
+        if self.live.get(reg) == want:
+            return
+        for other, held in self.live.items():
+            if held == want:
+                if other != reg:
+                    self.asm.op(MOV, reg, other)
+                    if reg == 0:
+                        self.r0_name = None
+                    self.live[reg] = want
+                return
+        self.asm.op(LDX, reg, base, off)
+        if reg == 0:
+            self.r0_name = None
+        self.remember(reg, base, off)
+
+    def live_reg(self, loc):
+        """Return a register that already holds ``loc``, if any."""
+        if loc[0] == "reg":
+            return loc[1]
+        want = ("mem", loc[0], loc[1])
+        for reg, held in self.live.items():
+            if held == want:
+                return reg
+        return None
 
     def call(self, name, args, scope, active=()):
         a = self.asm
@@ -80,6 +127,7 @@ class Expressions:
                 slow, done = a.fresh("md.ksplit"), a.fresh("md.kdone")
                 if b == 0:
                     a.op(MOVI, 0, i=0)
+                    self.forget()
                     return
                 limit = ((1 << 64) - 1) // b
                 _load64(a, 2, limit)
@@ -92,6 +140,7 @@ class Expressions:
                 a.op(MOV, 2, 0); a.op(DIV, 2, 4); a.op(MUL, 2, 3)
                 a.op(MOD, 0, 4); a.op(MUL, 0, 3); a.op(DIV, 0, 4); a.op(ADD, 0, 2)
                 a.label(done)
+                self.forget()
                 return
             def has_muldiv(node):
                 if isinstance(node, A.Call) and node.name == "muldiv":
@@ -107,8 +156,26 @@ class Expressions:
                             or has_muldiv(node.otherwise.tail))
                 return False
 
-            if not any(has_muldiv(arg) for arg in args):
+            def clobbers_muldiv_regs(node):
+                if isinstance(node, A.Call) and node.name == "muldiv":
+                    return True
+                if isinstance(node, A.BinOp) and node.op == "*":
+                    return True
+                if isinstance(node, A.Call):
+                    return any(clobbers_muldiv_regs(arg) for arg in node.args)
+                if isinstance(node, A.BinOp):
+                    return clobbers_muldiv_regs(node.left) or clobbers_muldiv_regs(node.right)
+                if isinstance(node, A.Compare):
+                    return (clobbers_muldiv_regs(node.first)
+                            or any(clobbers_muldiv_regs(r) for _, r in node.ops))
+                if isinstance(node, A.If):
+                    return (clobbers_muldiv_regs(node.cond) or clobbers_muldiv_regs(node.then.tail)
+                            or clobbers_muldiv_regs(node.otherwise.tail))
+                return False
+
+            if not any(clobbers_muldiv_regs(arg) for arg in args):
                 # Evaluate straight-line args into r6/r7/r8 with no stack traffic.
+                # A later `*` lowers through those registers, so such args spill.
                 for reg, arg in zip((6, 7, 8), args):
                     if isinstance(arg, A.Ident) and arg.name in scope:
                         if self.r0_name == arg.name:
@@ -116,12 +183,23 @@ class Expressions:
                         else:
                             loc = scope[arg.name]
                             if loc[0] == "reg":
-                                a.op(MOV, reg, loc[1])
+                                if loc[1] != reg:
+                                    a.op(MOV, reg, loc[1])
+                                held = self.live.get(loc[1])
+                                if held:
+                                    self.live[reg] = held
+                                else:
+                                    self.live.pop(reg, None)
                             else:
-                                a.op(LDX, reg, *loc)
+                                self.load(reg, loc[0], loc[1])
                     else:
                         self.expr(arg, scope, active)
                         a.op(MOV, reg, 0)
+                        held = self.live.get(0)
+                        if held:
+                            self.live[reg] = held
+                        else:
+                            self.live.pop(reg, None)
             else:
                 slots = []
                 for arg in args:
@@ -132,7 +210,13 @@ class Expressions:
                         slots.append((10, self.slot()))
                         a.op(STX, 10, 0, slots[-1][1])
                 for reg, loc in zip((6, 7, 8), slots):
-                    a.op(LDX, reg, *loc)
+                    if loc[0] == "reg":
+                        if loc[1] != reg:
+                            a.op(MOV, reg, loc[1])
+                    elif loc[0] == 10:
+                        a.op(LDX, reg, *loc)
+                    else:
+                        self.load(reg, loc[0], loc[1])
             slow_full, done = a.fresh("md.slow"), a.fresh("md.fast.done")
             slow_a, slow_b = a.fresh("md.slowa"), a.fresh("md.slowb")
             fit32 = a.fresh("md.fit32")
@@ -180,9 +264,9 @@ class Expressions:
             a.label(slow_full)
             _emit_wide_product(a, "full")
             a.label(wide)
-            emit_draft_divide(a, "arithmetic_error")
-            a.op(MOV, 0, 6)
+            emit_draft_divide(a, "arithmetic_error", result_reg=0)
             a.label(done)
+            self.forget()
             return
         if name in active or name not in self.functions or len(active) >= 16:
             raise CompileError(f"unsupported draft AMM call: {name}")
@@ -224,11 +308,17 @@ class Expressions:
                     return
                 loc = scope[e.name]
                 if loc[0] == "reg":
-                    a.op(MOV, 0, loc[1])
+                    if loc[1] != 0:
+                        a.op(MOV, 0, loc[1])
+                    held = self.live.get(loc[1])
+                    self.forget(0)
+                    if held:
+                        self.live[0] = held
                 else:
-                    a.op(LDX, 0, *loc)
+                    self.load(0, loc[0], loc[1])
             elif e.name == "U64_MAX":
                 _load64(a, 0, (1 << 64) - 1)
+                self.forget(0)
             else:
                 self.fail(e)
         elif isinstance(e, (A.IntLit, A.BoolLit)):
@@ -237,6 +327,7 @@ class Expressions:
                 a.op(MOVI, 0, i=value)
             else:
                 _load64(a, 0, value)
+            self.forget(0)
         elif isinstance(e, A.Call):
             self.call(e.name, e.args, scope, active)
         elif isinstance(e, A.BinOp) and e.op in ("&&", "||"):
@@ -245,6 +336,7 @@ class Expressions:
             a.jmp(JEQI if e.op == "&&" else JNEI, 0, 0, done, 0)
             self.expr(e.right, scope, active)
             a.label(done)
+            self.forget(0)
         elif isinstance(e, A.If) and isinstance(e.otherwise, A.Block):
             no, done = a.fresh("if.no"), a.fresh("if.done")
             self.jump_false(e.cond, scope, active, no)
@@ -255,15 +347,20 @@ class Expressions:
                 if label == no:
                     a.jmp(JA, 0, 0, done)
                 a.label(label)
+            self.forget()
         elif isinstance(e, A.Compare) and len(e.ops) == 1:
             op, right = e.ops[0]
-            self.pair(e.first, right, scope, active)
+            left_reg = self._compare_left_reg(e.first, right, scope, active)
             yes, done = a.fresh("cmp.yes"), a.fresh("cmp.done")
-            a.jmp({"==": JEQ, "!=": JNE, "<": JLT, "<=": JLE, ">": JGT, ">=": JGE}[op], 2, 0, yes)
+            a.jmp({"==": JEQ, "!=": JNE, "<": JLT, "<=": JLE, ">": JGT, ">=": JGE}[op], left_reg, 0, yes)
             a.op(MOVI, 0, i=0)
             a.jmp(JA, 0, 0, done)
             a.label(yes); a.op(MOVI, 0, i=1); a.label(done)
+            self.forget(0)
         elif isinstance(e, A.BinOp) and e.op in ("+", "-", "*", "/"):
+            if e.op == "-" and self._sub_into_r0(e.left, e.right, scope, active):
+                self.forget()
+                return
             self.pair(e.left, e.right, scope, active)
             if e.op == "+":
                 a.op(ADD, 0, 2)
@@ -277,6 +374,7 @@ class Expressions:
             else:
                 a.jmp(JEQI, 0, 0, error, 0)
                 a.op(DIV, 2, 0); a.op(MOV, 0, 2)
+            self.forget()
         else:
             self.fail(e)
 
@@ -286,29 +384,95 @@ class Expressions:
             self.jump_false(e.left, scope, active, label)
             self.jump_false(e.right, scope, active, label)
         elif isinstance(e, A.BinOp) and e.op == "||":
-            rhs, yes = a.fresh("or.rhs"), a.fresh("or.yes")
-            self.jump_false(e.left, scope, active, rhs)
-            a.jmp(JA, 0, 0, yes)
-            a.label(rhs)
+            done = a.fresh("or.done")
+            self.jump_true(e.left, scope, active, done)
             self.jump_false(e.right, scope, active, label)
-            a.label(yes)
+            a.label(done)
         elif isinstance(e, A.Compare) and len(e.ops) == 1:
             op, right = e.ops[0]
             if op in ("==", "!=") and isinstance(right, A.IntLit) and right.value <= 0x7fffffff:
-                if (isinstance(e.first, A.Ident) and e.first.name in scope
-                        and scope[e.first.name][0] == "reg"):
-                    a.jmp(JNEI if op == "==" else JEQI, scope[e.first.name][1], 0, label, right.value)
-                else:
-                    self.expr(e.first, scope, active)
-                    a.jmp(JNEI if op == "==" else JEQI, 0, 0, label, right.value)
+                reg = self._imm_compare_reg(e.first, scope, active)
+                a.jmp(JNEI if op == "==" else JEQI, reg, 0, label, right.value)
             else:
                 depth = self.depth
-                self.pair(e.first, right, scope, active)
-                a.jmp({"==": JNE, "!=": JEQ, "<": JGE, "<=": JGT, ">": JLE, ">=": JLT}[op], 2, 0, label)
+                left_reg = self._compare_left_reg(e.first, right, scope, active)
+                a.jmp({"==": JNE, "!=": JEQ, "<": JGE, "<=": JGT, ">": JLE, ">=": JLT}[op], left_reg, 0, label)
                 self.depth = depth
         else:
             self.expr(e, scope, active)
             a.jmp(JEQI, 0, 0, label, 0)
+
+    def jump_true(self, e, scope, active, label):
+        a = self.asm
+        if isinstance(e, A.BinOp) and e.op == "&&":
+            skip = a.fresh("and.skip")
+            self.jump_false(e.left, scope, active, skip)
+            self.jump_true(e.right, scope, active, label)
+            a.label(skip)
+        elif isinstance(e, A.BinOp) and e.op == "||":
+            self.jump_true(e.left, scope, active, label)
+            self.jump_true(e.right, scope, active, label)
+        elif isinstance(e, A.Compare) and len(e.ops) == 1:
+            op, right = e.ops[0]
+            if op in ("==", "!=") and isinstance(right, A.IntLit) and right.value <= 0x7fffffff:
+                reg = self._imm_compare_reg(e.first, scope, active)
+                a.jmp(JEQI if op == "==" else JNEI, reg, 0, label, right.value)
+            else:
+                depth = self.depth
+                left_reg = self._compare_left_reg(e.first, right, scope, active)
+                a.jmp({"==": JEQ, "!=": JNE, "<": JLT, "<=": JLE, ">": JGT, ">=": JGE}[op], left_reg, 0, label)
+                self.depth = depth
+        else:
+            self.expr(e, scope, active)
+            a.jmp(JNEI, 0, 0, label, 0)
+
+    def _imm_compare_reg(self, first, scope, active):
+        if isinstance(first, A.Ident) and first.name in scope:
+            loc = scope[first.name]
+            held = self.live_reg(loc)
+            if held is not None:
+                return held
+            if loc[0] != "reg":
+                self.load(0, loc[0], loc[1])
+                self.r0_name = first.name
+                return 0
+            return loc[1]
+        self.expr(first, scope, active)
+        return 0
+
+    def _simple(self, node):
+        return isinstance(node, (A.Ident, A.IntLit, A.BoolLit))
+
+    def _compare_left_reg(self, left, right, scope, active):
+        """Evaluate ``right`` into r0 and return a register holding ``left``."""
+        left_reg = None
+        if (self._simple(right) and isinstance(left, A.Ident) and left.name in scope):
+            held = self.live_reg(scope[left.name])
+            if held not in (None, 0):
+                left_reg = held
+        if left_reg is None and not (isinstance(left, A.Ident) and left.name in scope):
+            self.expr(left, scope, active)
+            slot = self.slot()
+            self.asm.op(STX, 10, 0, slot)
+            self.expr(right, scope, active)
+            self.asm.op(LDX, 2, 10, slot)
+            self.forget(2)
+            return 2
+        self.expr(right, scope, active)
+        if left_reg is not None:
+            return left_reg
+        loc = scope[left.name]
+        if loc[0] == "reg":
+            if loc[1] != 2:
+                self.asm.op(MOV, 2, loc[1])
+                held = self.live.get(loc[1])
+                if held:
+                    self.live[2] = held
+                else:
+                    self.live.pop(2, None)
+            return 2
+        self.load(2, loc[0], loc[1])
+        return 2
 
     def guard(self, name, locations):
         """Lower an error-code function as branches to ``ret``.
@@ -329,7 +493,11 @@ class Expressions:
                 self.fail(e)
             otherwise = a.fresh("guard.else")
             self.jump_false(e.cond, scope, (), otherwise)
+            # The error arm is skipped on the success path; keep that path's
+            # live registers so later kernels can reuse them.
+            saved_live, saved_name = dict(self.live), self.r0_name
             self.guard_expr(e.then.tail, scope)
+            self.live, self.r0_name = saved_live, saved_name
             a.label(otherwise)
             self.guard_expr(e.otherwise.tail, scope)
             return
@@ -338,20 +506,59 @@ class Expressions:
         self.expr(e, scope, ())
         a.jmp(JNEI, 0, 0, "ret", 0)
 
+    def _sub_into_r0(self, left, right, scope, active):
+        """Subtract when the subtrahend already lives in a nonzero register.
+
+        Leaves the difference in r0 without the copy-back used by the generic
+        r2/r0 pair path. Returns False when the generic path is required.
+        """
+        if not (isinstance(right, A.Ident) and right.name in scope):
+            return False
+        right_reg = self.live_reg(scope[right.name])
+        if right_reg in (None, 0):
+            return False
+        if not (isinstance(left, A.Ident) and left.name in scope):
+            return False
+        loc = scope[left.name]
+        if loc[0] == "reg":
+            if loc[1] != 0:
+                self.asm.op(MOV, 0, loc[1])
+        else:
+            self.load(0, loc[0], loc[1])
+        self.asm.jmp(JLT, 0, right_reg, "arithmetic_error")
+        self.asm.op(SUB, 0, right_reg)
+        return True
+
     def pair(self, left, right, scope, active):
         if isinstance(left, A.Ident) and left.name in scope:
-            self.expr(right, scope, active)
             loc = scope[left.name]
+            held = self.live_reg(loc) if self._simple(right) else None
+            self.expr(right, scope, active)
+            if held is not None and held != 0:
+                if held != 2:
+                    self.asm.op(MOV, 2, held)
+                    if held in self.live:
+                        self.live[2] = self.live[held]
+                    else:
+                        self.live.pop(2, None)
+                return
             if loc[0] == "reg":
-                self.asm.op(MOV, 2, loc[1])
+                if loc[1] != 2:
+                    self.asm.op(MOV, 2, loc[1])
+                held = self.live.get(loc[1])
+                if held:
+                    self.live[2] = held
+                else:
+                    self.live.pop(2, None)
             else:
-                self.asm.op(LDX, 2, *loc)
+                self.load(2, loc[0], loc[1])
             return
         self.expr(left, scope, active)
         slot = self.slot()
         self.asm.op(STX, 10, 0, slot)
         self.expr(right, scope, active)
         self.asm.op(LDX, 2, 10, slot)
+        self.forget(2)
 
 
 def _knuth_tail_reg(asm, result):
@@ -361,6 +568,10 @@ def _knuth_tail_reg(asm, result):
                                                        "kn.f1", "kn.x1", "kn.f2", "kn.done"))
     op(MOV, 6, 5); op(RSHI, 6, i=32); op(AND, 5, 4)
     op(MOV, 7, 9); op(DIV, 7, 3); op(MOV, 2, 9); op(MOD, 2, 3)
+    # q1 == 0 means the high quotient digit is zero, so the first correction
+    # and remainder multiply are identities. Keep the two-digit path for q1 > 0.
+    z1 = L("kn.z1")
+    jmp(JEQI, 7, 0, z1, 0)
     asm.label(l1)
     jmp(JGT, 7, 4, f1)
     op(MOV, 9, 2); op(LSHI, 9, i=32); op(OR, 9, 6)
@@ -382,6 +593,9 @@ def _knuth_tail_reg(asm, result):
     op(MOV, 0, 8); op(MUL, 0, 7); op(SUB, 9, 0); jmp(JA, 0, 0, d2)
     asm.label(f2)
     op(ADDI, 6, i=-1); op(ADD, 2, 3); jmp(JGT, 2, 4, e2); jmp(JA, 0, 0, l2)
+    asm.label(z1)
+    op(LSHI, 9, i=32); op(OR, 9, 6)
+    jmp(JA, 0, 0, d2)
     asm.label(done)
 
 
@@ -425,16 +639,18 @@ def _emit_wide_product(asm, product):
     asm.label(nocarry)
 
 
-def emit_draft_divide(asm, reject):
-    """Divide the 128-bit product r9:r5 by r8. Result in r6.
+def emit_draft_divide(asm, reject, result_reg=6):
+    """Divide the 128-bit product r9:r5 by r8. Result in ``result_reg``.
 
     ``r4`` must already hold 2^32-1. Rejects a quotient that does not fit u64.
+    ``result_reg`` is 6 for the shared helper and 0 when the caller returns r0.
+    r6 remains scratch during Knuth digit estimation.
     """
     op, jmp = asm.op, asm.jmp
     done, wide, top = asm.fresh("md.done"), asm.fresh("md.wide"), asm.fresh("md.top")
     op(MOV, 2, 8)
     jmp(JNEI, 9, 0, wide, 0)
-    op(DIV, 5, 2); op(MOV, 6, 5); jmp(JA, 0, 0, done)
+    op(DIV, 5, 2); op(MOV, result_reg, 5); jmp(JA, 0, 0, done)
     asm.label(wide)
     jmp(JGE, 9, 2, reject)
     big = asm.fresh("md.big")
@@ -442,7 +658,10 @@ def emit_draft_divide(asm, reject):
     op(LSHI, 9, i=32); op(MOV, 0, 5); op(RSHI, 0, i=32); op(OR, 9, 0)
     op(MOV, 6, 9); op(DIV, 6, 2); op(MOD, 9, 2)
     op(LSHI, 9, i=32); op(AND, 5, 4); op(OR, 9, 5); op(DIV, 9, 2)
-    op(LSHI, 6, i=32); op(ADD, 6, 9); jmp(JA, 0, 0, done)
+    op(LSHI, 6, i=32); op(ADD, 6, 9)
+    if result_reg != 6:
+        op(MOV, result_reg, 6)
+    jmp(JA, 0, 0, done)
     asm.label(big)
     jmp(JSLT, 2, 0, top, 0)
     op(MOVI, 8, i=0)
@@ -457,7 +676,7 @@ def emit_draft_divide(asm, reject):
     asm.label(top)
     op(MOV, 3, 2); op(RSHI, 3, i=32)
     op(MOV, 8, 2); op(AND, 8, 4)
-    _knuth_tail_reg(asm, lambda r: op(MOV, 6, r))
+    _knuth_tail_reg(asm, lambda r: None if result_reg == r else op(MOV, result_reg, r))
     asm.label(done)
 
 
@@ -471,7 +690,7 @@ def emit_draft_muldiv(asm, reject, nonzero=False, product="full"):
     if not nonzero:
         asm.jmp(JEQI, 8, 0, reject, 0)
     _emit_wide_product(asm, product)
-    emit_draft_divide(asm, reject)
+    emit_draft_divide(asm, reject, result_reg=6)
 
 
 def _image(functions):
@@ -491,45 +710,46 @@ def _image(functions):
     # Discriminators are 64-bit; lddw keeps each compare to two slots / 1 CU.
     jmp(JA, 0, 0, "arithmetic_error")
 
-    def emit(name, *locations):
-        scope = {f"a{i}": loc for i, loc in enumerate(locations)}
-        args = [A.Ident(name=k) for k in scope]
-        Expressions(asm, functions).call(name, args, scope)
-
-    def guard(name, *locations):
-        Expressions(asm, functions).guard(name, locations)
-
     def abi(*offsets):
         return [(1, off) for off in offsets]
 
     asm.label("init")
-    emit("init_error", *abi(KIND, ARG1, ARG2))
-    jmp(JNEI, 0, 0, "ret")
-    for f, slot in (("init_kind", -8), ("init_x", -16), ("init_y", -24)):
-        emit(f, *abi(ARG1, ARG2))
-        op(STX, 10, 0, slot)
-    for off, slot in ((KIND, -8), (XOFF, -16), (YOFF, -24)):
-        op(LDX, 0, 10, slot); op(STX, 1, 0, off)
+    init = Expressions(asm, functions)
+    init.guard("init_error", abi(KIND, ARG1, ARG2))
+    for name, off in (("init_kind", KIND), ("init_x", XOFF), ("init_y", YOFF)):
+        scope = {"a0": (1, ARG1), "a1": (1, ARG2)}
+        init.call(name, [A.Ident(name="a0"), A.Ident(name="a1")], scope)
+        op(STX, 1, 0, off)
+        init.forget(0)
     op(MOVI, 0, i=0); op(EXIT)
 
     for label, rin, rout in (("xy", XOFF, YOFF), ("yx", YOFF, XOFF)):
         asm.label(label)
-        guard("swap_pre_error", *abi(KIND, ARG1))
-        emit("quote", *abi(rin, rout, ARG1))
+        swap = Expressions(asm, functions)
+        swap.guard("swap_pre_error", abi(KIND, ARG1))
+        swap.call("quote", [A.Ident(name="a0"), A.Ident(name="a1"), A.Ident(name="a2")],
+                  {"a0": (1, rin), "a1": (1, rout), "a2": (1, ARG1)})
         op(MOV, 9, 0)
-        guard("swap_quote_error", ("reg", 9), *abi(rout, ARG2))
-        emit("next_in", *abi(rin, ARG1)); op(MOV, 8, 0)
-        emit("next_out", (1, rout), ("reg", 9))
+        swap.forget()
+        swap.guard("swap_quote_error", [("reg", 9), (1, rout), (1, ARG2)])
+        swap.forget()
+        swap.call("next_in", [A.Ident(name="a0"), A.Ident(name="a1")],
+                  {"a0": (1, rin), "a1": (1, ARG1)})
+        op(MOV, 8, 0)
+        swap.forget()
+        swap.call("next_out", [A.Ident(name="a0"), A.Ident(name="a1")],
+                  {"a0": (1, rout), "a1": ("reg", 9)})
         op(STX, 1, 8, rin); op(STX, 1, 0, rout)
         op(MOVI, 0, i=0); op(EXIT)
 
     asm.label("reject_shape"); op(MOVI, 0, i=ERR_SHAPE); op(EXIT)
     asm.label("arithmetic_error"); op(MOVI, 0, i=ERR_NO_LIQUIDITY)
     asm.label("ret"); op(EXIT)
-    asm.label("md")
-    emit_draft_muldiv(asm, "md.fail")
-    op(MOV, 0, 6); op(MOVI, 5, i=0); op(EXIT)
-    asm.label("md.fail"); op(MOVI, 5, i=1); op(EXIT)
+    if asm.calls:
+        asm.label("md")
+        emit_draft_muldiv(asm, "md.fail")
+        op(MOV, 0, 6); op(MOVI, 5, i=0); op(EXIT)
+        asm.label("md.fail"); op(MOVI, 5, i=1); op(EXIT)
 
     _drop_unread_spills(asm)
     from .sbpf_finance_wide import elf

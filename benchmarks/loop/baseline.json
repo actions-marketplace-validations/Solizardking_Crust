@@ -1,0 +1,64 @@
+{
+ "schema": "crust/bench-loop/v1",
+ "fixed_lanes": {
+  "draft-amm": {
+   "seed": 42,
+   "transactions": 10000
+  },
+  "finance-full": {
+   "seed": 20261220,
+   "transactions": 28000
+  }
+ },
+ "targets": {
+  "canary": {
+   "elf_bytes": 232
+  },
+  "hello": {
+   "elf_bytes": 232
+  },
+  "counter": {
+   "elf_bytes": 272
+  },
+  "anton": {
+   "elf_bytes": 384
+  },
+  "token": {
+   "elf_bytes": 880
+  },
+  "token-supply": {
+   "elf_bytes": 1064
+  },
+  "lifecycle": {
+   "elf_bytes": 3312
+  },
+  "pda-cpi": {
+   "elf_bytes": 1208
+  },
+  "wide-expr": {
+   "elf_bytes": 664
+  },
+  "finance": {
+   "elf_bytes": 2184
+  },
+  "finance-full": {
+   "elf_bytes": 10184,
+   "cu_mean": 132.0346,
+   "cu_max": 771
+  },
+  "payment": {
+   "elf_bytes": 2424
+  },
+  "ctc1-vault": {
+   "elf_bytes": 1600
+  },
+  "draft-amm": {
+   "elf_bytes": 4744,
+   "cu_mean": 98.0425,
+   "cu_max": 187
+  },
+  "schedule-b": {
+   "elf_bytes": 1648
+  }
+ }
+}

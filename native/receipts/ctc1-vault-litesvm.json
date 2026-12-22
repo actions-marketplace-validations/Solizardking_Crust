@@ -2,8 +2,8 @@
   "schema": "crust/ctc1-payout-vault/v1",
   "local_only": true,
   "runtime": "LiteSVM/Solders 0.29.0",
-  "vault_elf_bytes": 2216,
-  "vault_elf_sha256": "6630b07e17daf0830ea26e16c0e8e571a7e1878411d945756af28b14802e80a4",
+  "vault_elf_bytes": 1600,
+  "vault_elf_sha256": "3e3352bd8fe2bd38b67aab90d47aa06e4544fb725cee808c8f4d9bce1f671472",
   "token_elf_sha256": "3dcd429c04de41885be6747ee3b79aa0c55a5a2dd14e0aae2d3753dea1f20793",
   "canonical_bump": 252,
   "cases": [
@@ -24,7 +24,7 @@
         "recipient": 80,
         "nonce": 1
       },
-      "cu": 7285
+      "cu": 1210
     },
     {
       "case": "cpi_overdraft",
@@ -43,7 +43,7 @@
         "recipient": 50,
         "nonce": 0
       },
-      "cu": 7272
+      "cu": 1197
     },
     {
       "case": "post_cpi_rollback",
@@ -62,7 +62,7 @@
         "recipient": 50,
         "nonce": 0
       },
-      "cu": 7285
+      "cu": 1210
     },
     {
       "case": "missing_controller_signature",
@@ -81,7 +81,7 @@
         "recipient": 50,
         "nonce": 0
       },
-      "cu": 11
+      "cu": 9
     },
     {
       "case": "wrong_controller",
@@ -100,7 +100,7 @@
         "recipient": 50,
         "nonce": 0
       },
-      "cu": 58
+      "cu": 28
     },
     {
       "case": "wrong_pda",
@@ -119,7 +119,7 @@
         "recipient": 50,
         "nonce": 0
       },
-      "cu": 6158
+      "cu": 74
     },
     {
       "case": "wrong_counter_owner",
@@ -138,7 +138,7 @@
         "recipient": 50,
         "nonce": 0
       },
-      "cu": 116
+      "cu": 62
     }
   ]
 }

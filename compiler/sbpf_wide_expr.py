@@ -4,12 +4,16 @@ Reads one exact 48-byte writable output account and 80-byte instruction.
 The u64 arguments are the instruction words starting at word zero.
 Writes the computed u64 into the first eight bytes; a trap writes nothing.
 
-Expressions are literals, variables, lets, ``muldiv`` and the checked
+Expressions are literals, variables, lets, ``muldiv``, ``ceildiv`` and the checked
 operators ``+ - * / %``.  Every operator rejects exactly where the Crust
 interpreter traps: overflow, underflow and division by zero.  Operands are
 kept in registers r2-r9 (r0 is the check scratch); a left operand whose
 right-hand side contains a ``muldiv`` call is spilled to the frame, because
 the call clobbers r0-r8.
+
+Literals use one instruction.  ``muldiv`` and ``ceildiv`` multiply and divide
+inline when the product fits u64; only a wide product calls the 128-bit
+helper, from a cold block after the main path.
 """
 from . import ast_nodes as A
 from .errors import CompileError
@@ -17,11 +21,26 @@ from .parser import parse_source
 from .typecheck import check_module
 from .sbpf_finance_amm import CallAsm
 from .sbpf_finance_wide import (
-    ADD, ADDI, DIV, EXIT, IX, JEQI, JGT, JNEI, LDX, LSHI, MOD, MOV, MOVI, MUL, OUT, STX, SUB,
+    ADD, ADDI, DIV, EXIT, IX, JEQI, JGT, JLTI, JNEI, LDX, MOD, MOV, MOVI, MUL, OUT, STX, SUB,
     elf, emit_muldiv, prelude,
 )
 
 REGS = (2, 3, 4, 5, 6, 7, 8, 9)
+LDDW, MULI, DIVI, MODI, JEQ, JA = 0x18, 0x27, 0x37, 0x97, 0x1d, 0x05
+U64 = (1 << 64) - 1
+IMM_MAX = 0x7fffffff                            # larger immediates would sign-extend
+
+
+def _small(node):
+    """Whether node is a literal usable as a non-negative 32-bit immediate."""
+    return isinstance(node, A.IntLit) and node.value <= IMM_MAX
+
+
+def _registers(node):
+    """Registers a call-free expression needs, counted from its destination."""
+    if isinstance(node, A.BinOp):
+        return max(_registers(node.left), 1 + _registers(node.right))
+    return 1
 
 
 def _calls(node):
@@ -50,6 +69,7 @@ def compile_wide_expr(source, spill_params=False):
     prelude(asm, "reject")
     slots = 0
     env = {}
+    cold = []
 
     def slot():
         nonlocal slots
@@ -63,31 +83,24 @@ def compile_wide_expr(source, spill_params=False):
             base, off = env[node.name]
             asm.op(LDX, dst, base, off)
         elif isinstance(node, A.IntLit):
-            words = [(node.value >> i) & 0xffff for i in (48, 32, 16, 0)]
-            asm.op(MOVI, dst, i=words[0])
-            for word in words[1:]:
-                asm.op(LSHI, dst, i=16)
-                if word:
-                    asm.op(ADDI, dst, i=word)
+            const(dst, node.value)
         elif isinstance(node, A.Ident) and node.name == "U64_MAX":
             asm.op(MOVI, dst, i=-1)
-        elif isinstance(node, A.Call) and node.name == "muldiv":
-            args = []
-            for arg in node.args:
-                expr(arg, 2)
-                a = slot()
-                asm.op(STX, 10, 2, a)
-                args.append(a)
-            for reg, a in zip((6, 7, 8), args):
-                asm.op(LDX, reg, 10, a)
-            asm.call("muldiv")
-            if dst != 0:
-                asm.op(MOV, dst, 0)
-            asm.jmp(JNEI, 5, 0, "reject", 0)
+        elif isinstance(node, A.Call) and node.name in ("muldiv", "ceildiv"):
+            ratio(node)
+            if dst != 6:
+                asm.op(MOV, dst, 6)
         elif isinstance(node, A.BinOp) and node.op in "+-*/%" and len(node.op) == 1:
             if dst == REGS[-1]:
                 raise CompileError("sbpf-wide-expr expression is nested too deeply", node.line, node.col)
             t = REGS[REGS.index(dst) + 1]
+            left, right = node.left, node.right
+            if node.op in "+*" and _small(left):
+                left, right = right, left
+            if _small(right) and right.value:
+                expr(left, dst)
+                binop_imm(node.op, dst, right.value)
+                return
             if _calls(node.right):
                 expr(node.left, dst)
                 a = slot()
@@ -100,8 +113,92 @@ def compile_wide_expr(source, spill_params=False):
                 expr(node.right, t)
             binop(node.op, dst, t)
         else:
-            raise CompileError("sbpf-wide-expr supports literals, variables, lets, muldiv calls "
+            raise CompileError("sbpf-wide-expr supports literals, variables, lets, muldiv and ceildiv calls "
                                "and + - * / %", node.line, node.col)
+
+    def const(dst, value):
+        if value <= IMM_MAX:
+            asm.op(MOVI, dst, i=value)
+        else:
+            low, high = value & 0xffffffff, value >> 32
+            asm.op(LDDW, dst, i=low - (1 << 32) if low >> 31 else low)
+            asm.op(0, i=high - (1 << 32) if high >> 31 else high)
+
+    def ratio(node):
+        """r6 = floor or ceiling of a * b / d.  Clobbers r0 and r6-r8 plus the
+        registers its arguments need.  All traps share one reject path, so
+        argument order is not observable."""
+        a, b, d = node.args
+        if isinstance(a, A.IntLit) and not isinstance(b, A.IntLit):
+            a, b = b, a
+        up = node.name == "ceildiv"
+        spilled = {}
+        for reg, arg in zip((6, 7, 8), (a, b, d)):
+            if _calls(arg) or _registers(arg) > 10 - reg:
+                expr(arg, 2)
+                spilled[reg] = slot()
+                asm.op(STX, 10, 2, spilled[reg])
+        for reg, arg in zip((6, 7, 8), (a, b, d)):
+            if reg not in spilled:
+                expr(arg, reg)
+        for reg, off in spilled.items():
+            asm.op(LDX, reg, 10, off)
+        wide, back = asm.fresh("ratio.wide"), asm.fresh("ratio.back")
+        # a * b fits u64 iff a <= MAX / b.  b == 0 takes the helper.
+        if isinstance(b, A.IntLit) and b.value:
+            if b.value > 1:
+                const(0, U64 // b.value)
+                asm.jmp(JGT, 6, 0, wide)
+        else:
+            asm.jmp(JEQI, 7, 0, wide, 0)
+            asm.op(MOVI, 0, i=-1)
+            asm.op(DIV, 0, 7)
+            asm.jmp(JGT, 6, 0, wide)
+        asm.op(MUL, 6, 7)
+        fixed = _small(d) and d.value > 0
+        if not (isinstance(d, A.IntLit) and d.value):
+            asm.jmp(JEQI, 8, 0, "reject", 0)
+        if up:
+            asm.op(MOV, 0, 6)
+            asm.op(MODI, 0, i=d.value) if fixed else asm.op(MOD, 0, 8)
+        asm.op(DIVI, 6, i=d.value) if fixed else asm.op(DIV, 6, 8)
+        if up:                                  # a remainder means d > 1, so +1 cannot wrap
+            asm.jmp(JEQI, 0, 0, back, 0)
+            asm.op(ADDI, 6, i=1)
+        asm.label(back)
+        cold.append((wide, back, up))
+
+    def emit_cold(wide, back, up):
+        asm.label(wide)
+        asm.call("muldiv")                      # the VM restores r6-r9 on return
+        asm.jmp(JNEI, 5, 0, "reject", 0)
+        if up:                                  # exact iff the low words agree: remainder < 2^64
+            exact = asm.fresh("ratio.exact")
+            asm.op(MUL, 6, 7)
+            asm.op(MOV, 7, 0)
+            asm.op(MUL, 7, 8)
+            asm.jmp(JEQ, 6, 7, exact)
+            asm.jmp(JEQI, 0, 0, "reject", -1)
+            asm.op(ADDI, 0, i=1)
+            asm.label(exact)
+        asm.op(MOV, 6, 0)
+        asm.jmp(JA, 0, 0, back)
+
+    def binop_imm(op, d, value):
+        """The checked operators with a literal in 1..2^31-1 on the right."""
+        if op == "+":
+            asm.op(ADDI, d, i=value)
+            asm.jmp(JLTI, d, 0, "reject", value)
+        elif op == "-":
+            asm.jmp(JLTI, d, 0, "reject", value)
+            asm.op(ADDI, d, i=-value)
+        elif op == "*":
+            if value > 1:
+                const(0, U64 // value)
+                asm.jmp(JGT, d, 0, "reject")
+                asm.op(MULI, d, i=value)
+        else:
+            asm.op(DIVI if op == "/" else MODI, d, i=value)
 
     def binop(op, d, t):
         if op == "+":                                   # wraps iff the sum is below an operand
@@ -143,6 +240,8 @@ def compile_wide_expr(source, spill_params=False):
     asm.op(STX, 1, 2, OUT)
     asm.op(MOVI, 0, i=0)
     asm.op(EXIT)
+    for block in cold:
+        emit_cold(*block)
     asm.label("reject")
     asm.op(MOVI, 0, i=1)
     asm.op(EXIT)

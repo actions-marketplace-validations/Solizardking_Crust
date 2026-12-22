@@ -1,0 +1,23 @@
+{
+  "schema": "crust/c-spec/v1",
+  "function": "swap_quote",
+  "description": "Constant-product quote with a 0.3% input fee rounded down. Spec arithmetic is mathematical (unbounded), not C wrapping.",
+  "domain": "Each argument is a uint64_t value: an integer in 0 .. 2^64-1.",
+  "preconditions": [
+    "amount_in * 3 < 2^64",
+    "reserve_in + (amount_in - amount_in * 3 / 1000) != 0"  // pragma: allowlist secret
+  ],
+  "safe_region": [
+    "(amount_in - amount_in * 3 / 1000) * reserve_out < 2^64",  // pragma: allowlist secret
+    "reserve_in + (amount_in - amount_in * 3 / 1000) < 2^64"  // pragma: allowlist secret
+  ],
+  "result": "(amount_in - amount_in * 3 / 1000) * reserve_out / (reserve_in + (amount_in - amount_in * 3 / 1000))",  // pragma: allowlist secret
+  "witnesses": [
+    {
+      "amount_in": 10000000000,  // pragma: allowlist secret
+      "reserve_in": 1000000000,  // pragma: allowlist secret
+      "reserve_out": 10000000000,  // pragma: allowlist secret
+      "note": "net_in * reserve_out exceeds 2^64. The mathematical quote is 9088422971. The wrapping uint64 kernel returns 680608899. gcc -fsanitize=undefined exits 0 because unsigned wrap is defined."
+    }
+  ]
+}

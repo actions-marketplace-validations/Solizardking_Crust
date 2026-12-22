@@ -81,6 +81,9 @@ crust verify  <receipt.json>
 crust gate
 crust cu-report <elf> [--compare <other_elf>] [--json] [--asm]
 crust idl-import <idl.json> --out-dir <dir>
+crust idl-export <abi.json> --format anchor|codama [--abi-format auto|rootbit-abi-1]
+crust client-gen <abi.json> --out-dir <dir> [--abi-format auto|rootbit-abi-1]
+crust bench draft-amm|schedule-b [--against name=elf]
 ```
 
 `cu-report` is a static sBPF ELF profiler (size, instruction CU bounds,

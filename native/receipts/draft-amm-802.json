@@ -1,12 +1,12 @@
 {
   "schema": "crust/draft-amm-802/v1",
   "scope": "local solders 0.29.0 LiteSVM replay of 2 one-unit boundary swaps plus 800 pool-size swaps; Rootbit CU from the pinned 0sumTX CSV, not a local Rootbit ELF rerun",
-  "commit": "fd9f139eb6991ea718a25603bf21c94992c3cf35",
-  "pr": 117,
+  "commit": "996937eef7c20eb4debc3d025eb1607747033079",
+  "pr": 123,
   "build": "python3 -m crustcli compile native/examples/draft_amm.crust --target sbpf-draft-amm --out draft_amm.so",
   "solders_version": "0.29.0",
-  "elf_bytes": 5936,
-  "elf_sha256": "7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a",
+  "elf_bytes": 4744,
+  "elf_sha256": "c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c",
   "inputs": {
     "source": "https://github.com/0sumTX/rootbit-amm-replay/blob/443a66affb037ba8a357e188c9227373f999d4f2/results/pool-sizes.csv",
     "sha256": "40485a1682336b670f146a7f7a2799d0cbf75b9a9ea56c514036e21c8bc1c869",
@@ -29,7 +29,7 @@
       "min_out": 357116778,
       "crust_112_cu": 106,
       "rootbit_cu": 118,
-      "crust_main_cu": 77
+      "crust_main_cu": 72
     },
     {
       "y": 4294967296,
@@ -39,19 +39,19 @@
       "min_out": 357116778,
       "crust_112_cu": 139,
       "rootbit_cu": 118,
-      "crust_main_cu": 85
+      "crust_main_cu": 80
     }
   ],
   "challenge_target_cu": 117,
   "pools": [
-    {"size": 500000, "label": "500K", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 78.00, "wins": 100, "ties": 0, "losses": 0},
-    {"size": 5000000, "label": "5M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 78.00, "wins": 100, "ties": 0, "losses": 0},
-    {"size": 50000000, "label": "50M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 78.00, "wins": 100, "ties": 0, "losses": 0},
-    {"size": 500000000, "label": "500M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 78.00, "wins": 100, "ties": 0, "losses": 0},
-    {"size": 5000000000, "label": "5B", "swaps": 100, "crust_112_mean": 130.29, "rootbit_mean": 121.00, "crust_main_mean": 83.04, "wins": 100, "ties": 0, "losses": 0},
-    {"size": 50000000000, "label": "50B", "swaps": 100, "crust_112_mean": 206.81, "rootbit_mean": 176.25, "crust_main_mean": 167.50, "wins": 99, "ties": 0, "losses": 1},
-    {"size": 500000000000, "label": "500B", "swaps": 100, "crust_112_mean": 209.79, "rootbit_mean": 179.37, "crust_main_mean": 176.46, "wins": 84, "ties": 0, "losses": 16},
-    {"size": 5000000000000, "label": "5T", "swaps": 100, "crust_112_mean": 211.68, "rootbit_mean": 180.16, "crust_main_mean": 179.05, "wins": 65, "ties": 0, "losses": 35}
+    {"size": 500000, "label": "500K", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 73.00, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 5000000, "label": "5M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 73.00, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 50000000, "label": "50M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 73.00, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 500000000, "label": "500M", "swaps": 100, "crust_112_mean": 109.50, "rootbit_mean": 121.00, "crust_main_mean": 73.00, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 5000000000, "label": "5B", "swaps": 100, "crust_112_mean": 130.29, "rootbit_mean": 121.00, "crust_main_mean": 78.04, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 50000000000, "label": "50B", "swaps": 100, "crust_112_mean": 206.81, "rootbit_mean": 176.25, "crust_main_mean": 158.35, "wins": 100, "ties": 0, "losses": 0},
+    {"size": 500000000000, "label": "500B", "swaps": 100, "crust_112_mean": 209.79, "rootbit_mean": 179.37, "crust_main_mean": 171.01, "wins": 91, "ties": 9, "losses": 0},
+    {"size": 5000000000000, "label": "5T", "swaps": 100, "crust_112_mean": 211.68, "rootbit_mean": 180.16, "crust_main_mean": 173.95, "wins": 80, "ties": 20, "losses": 0}
   ],
   "swaps_passed": 802,
   "all_pass": true

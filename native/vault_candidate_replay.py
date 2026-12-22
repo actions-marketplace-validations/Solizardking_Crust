@@ -24,7 +24,7 @@ from native.vault_replay import require
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def replay():
+def replay(pinned=False):
     require(__version__ == "0.29.0", "Use pinned Solders")
     # Public deterministic fixtures; never fund or deploy these addresses.
     def fixture(role):
@@ -37,7 +37,8 @@ def replay():
         elf = Path(tmp) / "vault.so"
         raw = subprocess.check_output([sys.executable, "-m", "native.build_vault_candidate",
             "--controller", str(ctrl.pubkey()), "--token-program", str(tpid),
-            "--counter", str(ctr.pubkey()), "--out", str(elf)], cwd=ROOT)
+            "--counter", str(ctr.pubkey()), "--out", str(elf),
+            *(["--program-id", str(pid)] if pinned else [])], cwd=ROOT)
         build = json.loads(raw)
         vault = elf.read_bytes()
     token = compile_token((ROOT / "stdlib/token.crust").read_text())
@@ -117,4 +118,4 @@ def replay():
 
 
 if __name__ == "__main__":
-    print(json.dumps(replay(), indent=2))
+    print(json.dumps(replay("--pinned" in sys.argv[1:]), indent=2))

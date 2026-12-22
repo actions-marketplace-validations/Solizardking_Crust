@@ -125,12 +125,46 @@ A Rootbit frontend can emit `--emit-crust-ir` as:
 match the admitted specification exactly. A kernel tag alone is not
 enough.
 
+## `rootbit-abi-1` clients
+
+Rootbit also emits `rootbit-abi-1` JSON (`format`, `program`,
+`accounts` with `signer` / `writable` / `flags` / `size` / `fields`,
+and `inputs` with `name` / `offset` / `type`). `crust idl-import`,
+`crust idl-export`, and `crust client-gen` accept that file.
+`idl-export` and `client-gen` auto-detect `"format": "rootbit-abi-1"`;
+`--abi-format rootbit-abi-1` forces the adapter. `idl-import` requires
+the format field.
+
+```sh
+python3 -m crustcli idl-import fixtures/rootbit-abi-1/v1/manifest.rootbit-abi-1.json --check
+python3 -m crustcli idl-export fixtures/rootbit/decisions.abi.json --format anchor
+python3 -m crustcli idl-export fixtures/rootbit/decisions.abi.json --format codama
+python3 -m crustcli client-gen fixtures/rootbit/decisions.abi.json --out-dir /tmp/decisions-clients
+```
+
+`fixtures/rootbit-abi-1/v1/` is the versioned comparison fixture:
+one `vault` instruction, four account-meta flag pairs, three custom
+errors, and committed Anchor, Codama, Rust, and TypeScript output.
+The supported subset and the verify commands are in
+[../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md](../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md).
+
+The adapter maps the packed Rootbit layout onto Anchor 0.30+ IDL and a
+Codama `rootNode`. Native Rootbit instruction bytes are the packed
+inputs (80 bytes for the finance `decisions` fixture) and account data
+is the declared fields (48 bytes). Generated Rust, `no_std` CPI, and
+TypeScript clients pack that native layout. Anchor discriminator arrays
+in the exported IDL are a mapping for Anchor tooling only.
+
 ## Auditor, Add Liquidity, and peepholes
 
 `crust rootbit-audit` decodes the ELF with the same primitives as
 `cu-report` and reports:
 
 - multi-instruction 64-bit constant construction versus `lddw`
+- `lddw rX, 0x100000000` followed by `div` / `mod` / `mul` by `rX` <!-- pragma: allowlist secret -->
+  (32-bit limb splitting). The finding lists the `lddw` PC, every use
+  PC, and the use count. The compiler fix is `rsh 32` / `lsh 32` /
+  `and 0xffffffff`.
 - wide multiply/divide without a visible 64-bit product fast path
 - stack spill/reload sites, including Add Liquidity hot spots
 - redundant moves
@@ -139,8 +173,7 @@ enough.
 Add Liquidity (opcode 5) is a first-class profile. The auditor finds the
 dispatch (`jeq …, 5` or the `jgt 5` / `jle 4` fallthrough), walks the
 reachable body, and lists only redundant instructions that the
-disassembly actually shows, with PC and text. A copy-back that is a jump
-target is held, not rewritten.
+disassembly actually shows, with PC and text.
 
 `crust rootbit-peep` reports or applies conservative rewrites:
 
@@ -148,8 +181,19 @@ target is held, not rewritten.
 - ALU identities (`add 0`, `mul 1`, …)
 - `lddw` of a signed 32-bit immediate → `mov`
 - jumps whose both edges fall through
-- same-register store/reload that is not a join
-- straight-line copy-back that is not a join
+- store/reload of the same stack slot, including a join target when
+  every incoming predecessor establishes the same slot holder
+- copy-back, including a join target when every predecessor already
+  has the two registers equal
+- a later reload of an unchanged slot after a join-target load, rewritten
+  to `mov` from a live holder (for example
+  `ldxdw r3, [r10-24]; div r3, 20; ldxdw r2, [r10-24]` when `r0` still
+  holds the stored value)
+
+When predecessors disagree, the finding stays held and lists the exact
+incoming predecessor PCs so the upstream compiler can fix the spill.
+Rewrites keep jump offsets consistent with the surviving instructions.
+Every applied rewrite sets `proof_recheck_required`.
 
 Held findings stay in the report with the upstream compiler change
 Rootbit can make. After any applied rewrite:

@@ -1,0 +1,90 @@
+{
+  "errors": {
+    "unauthorized": 16,
+    "insufficient_funds": 17,
+    "invalid_amount": 18
+  },
+  "format": "rootbit-abi-1",
+  "program": "vault",
+  "accounts": [
+    {
+      "name": "authority",
+      "signer": true,
+      "writable": true,
+      "flags": [
+        "mut",
+        "signer"
+      ],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "delegate",
+      "signer": true,
+      "writable": false,
+      "flags": [
+        "signer"
+      ],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "vault",
+      "signer": false,
+      "writable": true,
+      "flags": [
+        "mut",
+        "owned"
+      ],
+      "address": null,
+      "size": 41,
+      "fields": [
+        {
+          "name": "balance",
+          "offset": 0,
+          "type": "u64"
+        },
+        {
+          "name": "bump",
+          "offset": 8,
+          "type": "u8"
+        },
+        {
+          "name": "holder",
+          "offset": 9,
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "mint",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    }
+  ],
+  "inputs": [
+    {
+      "name": "amount",
+      "offset": 0,
+      "type": "u64"
+    },
+    {
+      "name": "bump",
+      "offset": 8,
+      "type": "u8"
+    },
+    {
+      "name": "owner",
+      "offset": 9,
+      "type": "pubkey"
+    }
+  ],
+  "instructionBytes": 41,
+  "pdas": []
+}

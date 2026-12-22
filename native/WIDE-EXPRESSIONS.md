@@ -13,13 +13,13 @@ python -m unittest test_native_finance_builtins test_native_dot
 ```
 
 The experimental native target lowers literals, parameter references,
-sequential lets, nested `muldiv` calls and the checked operators
+sequential lets, nested `muldiv` and `ceildiv` calls and the checked operators
 `+ - * / %` from the checked AST. Each operator rejects exactly where the
 interpreter traps (overflow, underflow, a zero divisor). Operands stay in
 registers r2-r9, and parameters are read from the instruction where they
 are used. See [the dot-product study](../docs/dot-product-cu.md). Nothing
 matches a fixed source hash. It does not yet lower control flow,
-`ceildiv`, tuple results, or the shared two-share path. The ABI reads
+tuple results, or the shared two-share path. The ABI reads
 arguments from an 80-byte instruction, requires one writable 48-byte
 output account owned by the program and writes the returned u64 to the
 first 8 bytes. Failure leaves the output account unchanged. The original

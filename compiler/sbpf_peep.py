@@ -1,11 +1,14 @@
 """Conservative post-compile sBPF peephole optimizer.
 
-Only rewrites instruction patterns that are locally proved redundant:
+Rewrites instruction patterns that are locally proved redundant:
 identity moves, ALU identities, ``lddw`` of a signed 32-bit immediate,
-jumps whose both edges fall through, and same-register store/reload pairs
-that are not join points. Every applied change is listed with the original
-PC and text. Callers must re-verify the rewritten ELF; this module does
-not claim semantic equivalence by itself.
+jumps whose both edges fall through, store/reload pairs, copy-backs, and
+duplicate stack reloads. Join targets are rewritten only when every
+incoming predecessor establishes the same register/slot equivalence.
+When predecessors disagree, the finding stays held and lists those PCs.
+Every applied change is listed with the original PC and text. Callers
+must re-verify the rewritten ELF; this module does not claim semantic
+equivalence by itself.
 """
 from __future__ import annotations
 
@@ -24,11 +27,10 @@ SIGNED32_MIN = -(1 << 31)
 SIGNED32_MAX = (1 << 31) - 1
 
 # ALU identities: (mnemonic, imm) pairs that leave the destination unchanged.
+# 32-bit forms are not identities: they also rewrite the upper half.
 ALU_IDENTITY = {
     ("add", 0), ("sub", 0), ("or", 0), ("xor", 0), ("lsh", 0), ("rsh", 0),
     ("arsh", 0), ("mul", 1), ("div", 1),
-    ("add32", 0), ("sub32", 0), ("or32", 0), ("xor32", 0), ("lsh32", 0),
-    ("rsh32", 0), ("mul32", 1), ("div32", 1),
 }
 
 UPSTREAM = {
@@ -50,10 +52,15 @@ UPSTREAM = {
         "Drop jumps whose taken and fallthrough edges are the next instruction."
     ),
     "store-reload-same": (
-        "After stxdw [mem], rS, keep rS live and skip an immediate ldxdw rS, [mem]."
+        "After stxdw [mem], rS, keep rS live and skip an immediate ldxdw of the "
+        "same slot, including at a join when every predecessor agrees."
     ),
     "copy-back": (
         "After mov rD, rS, do not emit mov rS, rD unless a join path needs the restore."
+    ),
+    "duplicate-reload": (
+        "After a load of an unchanged stack slot, reuse the live holder instead of "
+        "reloading the same slot."
     ),
     "dead-reload": (
         "If a loaded input word is still live in a register, reuse that register "
@@ -84,7 +91,7 @@ def analyze_peepholes(data: bytes) -> dict:
         "notes": [
             "Findings come from the decoded instruction stream.",
             "apply=true patterns are locally safe; still re-verify the rewritten ELF.",
-            "Held findings need a join-aware rewrite or an upstream compiler change.",
+            "Held findings list disagreeing predecessor PCs for an upstream compiler fix.",
         ],
     }
 
@@ -99,6 +106,7 @@ def optimize_elf(data: bytes) -> tuple[bytes, dict]:
         findings = find_peepholes(insns)
         drop = set()
         replace = {}
+        replace_reg = {}
         for item in findings:
             if not item["apply"]:
                 continue
@@ -106,13 +114,15 @@ def optimize_elf(data: bytes) -> tuple[bytes, dict]:
                 drop.add(item["pc"])
             elif item["action"] == "replace-mov":
                 replace[item["pc"]] = item["replace_imm"]
-        if not drop and not replace:
+            elif item["action"] == "replace-mov-reg":
+                replace_reg[item["pc"]] = item["replace_src"]
+        if not drop and not replace and not replace_reg:
             break
-        insns, step = _apply(insns, drop, replace)
+        insns, step = _apply(insns, drop, replace, replace_reg)
         applied.extend(step)
         changed = True
     new_text = encode_insns(insns)
-    if image["text_offset"] != 120 or image["section_headers"]:
+    if image["text_offset"] != 120 or image["section_headers"] or image["entry_pc"] != 0:
         # Rebuild compact images only; other layouts stay report-only.
         if applied:
             raise PeepError(
@@ -152,14 +162,16 @@ def optimize_elf(data: bytes) -> tuple[bytes, dict]:
 
 def find_peepholes(insns: list[dict]) -> list[dict]:
     targets = _jump_targets(insns)
+    cfg = build_cfg(insns)
     findings = []
     findings.extend(_identity_moves(insns))
     findings.extend(_alu_identities(insns))
     findings.extend(_lddw_to_mov(insns))
     findings.extend(_split_constants(insns))
     findings.extend(_fallthrough_jumps(insns))
-    findings.extend(_store_reload_same(insns, targets))
-    findings.extend(_copy_back(insns, targets))
+    findings.extend(_store_reload_same(insns, targets, cfg))
+    findings.extend(_copy_back(insns, targets, cfg))
+    findings.extend(_duplicate_reloads(insns, cfg))
     findings.extend(_dead_reloads(insns, targets))
     findings.sort(key=lambda item: (item["pc"], item["id"]))
     return findings
@@ -215,6 +227,201 @@ def _jump_targets(insns: list[dict]) -> set[int]:
             else:
                 targets.add(insn["pc"] + 1 + insn["imm"])
     return {pc for pc in targets if pc in by_pc or True}
+
+
+def _successors(insn: dict, by_pc: dict[int, dict]) -> list[int]:
+    nxt = insn["pc"] + insn["slots"]
+    mnemonic = insn["mnemonic"]
+    if mnemonic == "exit":
+        return []
+    if mnemonic == "ja":
+        target = insn["pc"] + 1 + insn["off"]
+        return [target] if target in by_pc else []
+    if insn["class"] == "jmp":
+        out = []
+        if nxt in by_pc:
+            out.append(nxt)
+        target = insn["pc"] + 1 + insn["off"]
+        if target in by_pc and target not in out:
+            out.append(target)
+        return out
+    if mnemonic == "call" and insn.get("call_kind") == "internal":
+        out = []
+        target = insn.get("call_target")
+        if target is None:
+            target = insn["pc"] + 1 + insn["imm"]
+        if target in by_pc:
+            out.append(target)
+        if nxt in by_pc:
+            out.append(nxt)
+        return out
+    return [nxt] if nxt in by_pc else []
+
+
+def build_cfg(insns: list[dict]) -> dict:
+    """Predecessor/successor map for the decoded instruction stream."""
+    by_pc = {insn["pc"]: insn for insn in insns}
+    succs = {insn["pc"]: _successors(insn, by_pc) for insn in insns}
+    preds = {insn["pc"]: [] for insn in insns}
+    for pc, targets in succs.items():
+        for target in targets:
+            if pc not in preds[target]:
+                preds[target].append(pc)
+    for pc in preds:
+        preds[pc].sort()
+    return {"by_pc": by_pc, "succs": succs, "preds": preds}
+
+
+_WIDTHS = {"b": 1, "h": 2, "w": 4, "dw": 8}
+
+
+def _slot_key(insn: dict) -> tuple[int, int] | None:
+    """The full-width slot a register store or load names, if any.
+
+    Narrow accesses truncate, so a register never equals such a slot."""
+    if insn["mnemonic"] == "stxdw":
+        return (insn["dst"], insn["off"])
+    if insn["mnemonic"] == "ldxdw":
+        return (insn["src"], insn["off"])
+    return None
+
+
+def _is_store(insn: dict) -> bool:
+    return insn["form"] in ("store", "store-imm")
+
+
+def _survives_store(slot: tuple[int, int], insn: dict) -> bool:
+    """Whether an 8-byte slot is untouched by a store of any width.
+
+    Two different base registers may hold the same address."""
+    suffix = insn["mnemonic"].removeprefix("stx").removeprefix("st")
+    width = _WIDTHS.get(suffix, 8)
+    base, off = slot
+    return base == insn["dst"] and (off + 8 <= insn["off"] or insn["off"] + width <= off)
+
+
+def _writes_reg(insn: dict) -> int | None:
+    if insn["form"] == "store" or insn["mnemonic"] in ("ja", "exit", "call", "callx"):
+        return None
+    if insn["class"] == "jmp":
+        return None
+    if insn["form"] in ("load", "imm", "reg") or insn["mnemonic"] in ("neg", "neg32", "le", "be", "lddw"):
+        return insn["dst"]
+    return None
+
+
+def _transfer_facts(facts: dict, insn: dict) -> dict:
+    if insn["mnemonic"] in ("call", "callx"):
+        # A callee or syscall may write memory and r0-r5.
+        return {"slots": {}, "equals": {}}
+    slots = dict(facts["slots"])
+    equals = {reg: set(group) for reg, group in facts["equals"].items()}
+
+    def kill_reg(reg: int) -> None:
+        group = set(equals.get(reg, {reg}))
+        aliases = group - {reg}
+        equals.pop(reg, None)
+        for other in group:
+            if other in equals:
+                equals[other].discard(reg)
+                if equals[other] == {other}:
+                    equals.pop(other, None)
+        for key, holder in list(slots.items()):
+            if holder == reg:
+                replacement = next((alias for alias in sorted(aliases) if alias != reg), None)
+                if replacement is None:
+                    slots.pop(key, None)
+                else:
+                    slots[key] = replacement
+            if key[0] == reg:
+                slots.pop(key, None)
+
+    def union(a: int, b: int) -> None:
+        left = set(equals.get(a, {a}))
+        right = set(equals.get(b, {b}))
+        merged = left | right
+        for reg in merged:
+            equals[reg] = set(merged)
+
+    written = _writes_reg(insn)
+    if written is not None:
+        kill_reg(written)
+    key = _slot_key(insn)
+    if _is_store(insn):
+        slots = {slot: holder for slot, holder in slots.items() if _survives_store(slot, insn)}
+        if key is not None:
+            slots[key] = insn["src"]
+    elif insn["form"] == "load":
+        # A load into its own base register no longer names the same address.
+        if key is not None and insn["dst"] != insn["src"]:
+            holder = slots.get(key)
+            if holder is not None:
+                union(insn["dst"], holder)
+            slots[key] = insn["dst"]
+    elif insn["mnemonic"] == "mov" and insn["form"] == "reg":
+        union(insn["dst"], insn["src"])
+        for key, holder in list(slots.items()):
+            if holder == insn["src"]:
+                slots[key] = insn["dst"]
+    return {"slots": slots, "equals": equals}
+
+
+def _intersect_facts(items: list[dict]) -> dict:
+    if not items:
+        return {"slots": {}, "equals": {}}
+    slots = dict(items[0]["slots"])
+    for other in items[1:]:
+        slots = {
+            key: holder
+            for key, holder in slots.items()
+            if other["slots"].get(key) == holder
+        }
+    equals: dict[int, set[int]] = {}
+    first = items[0]["equals"]
+    for reg, group in first.items():
+        agreed = set(group)
+        for other in items[1:]:
+            agreed &= set(other["equals"].get(reg, {reg}))
+        if len(agreed) > 1:
+            equals[reg] = agreed
+    return {"slots": slots, "equals": equals}
+
+
+def analyze_facts(insns: list[dict], cfg: dict | None = None) -> dict[int, dict]:
+    """Must-analysis of stack-slot holders and register equality at each PC."""
+    cfg = cfg or build_cfg(insns)
+    empty = {"slots": {}, "equals": {}}
+    incoming = {insn["pc"]: {"slots": {}, "equals": {}} for insn in insns}
+    outgoing = {insn["pc"]: {"slots": {}, "equals": {}} for insn in insns}
+    if not insns:
+        return incoming
+    # The program entry and every internal function start with nothing known.
+    entries = {insns[0]["pc"]}
+    for insn in insns:
+        if insn["mnemonic"] == "call" and insn.get("call_kind") == "internal":
+            target = insn.get("call_target")
+            entries.add(insn["pc"] + 1 + insn["imm"] if target is None else target)
+    changed = True
+    while changed:
+        changed = False
+        for insn in insns:
+            pc = insn["pc"]
+            preds = cfg["preds"][pc]
+            if pc in entries or not preds:
+                inn = {"slots": {}, "equals": {}}
+            else:
+                inn = _intersect_facts([outgoing[pred] for pred in preds])
+            out = _transfer_facts(inn, insn)
+            if inn != incoming[pc] or out != outgoing[pc]:
+                incoming[pc] = inn
+                outgoing[pc] = out
+                changed = True
+    return incoming
+
+
+def _preds_disagree_note(preds: list[int]) -> str:
+    listed = ", ".join(str(pc) for pc in preds) if preds else "none"
+    return f"; held because predecessors disagree (incoming PCs {listed})"
 
 
 def _finding(insn, fid, summary, apply, action, **extra):
@@ -341,32 +548,62 @@ def _fallthrough_jumps(insns):
     return out
 
 
-def _store_reload_same(insns, targets):
+def _store_reload_same(insns, targets, cfg):
+    facts_in = analyze_facts(insns, cfg)
     out = []
     for i, insn in enumerate(insns[:-1]):
         nxt = insns[i + 1]
-        if insn["form"] != "store" or nxt["form"] != "load":
+        slot = _slot_key(nxt)
+        if insn["mnemonic"] != "stxdw" or nxt["mnemonic"] != "ldxdw" or slot != _slot_key(insn):
             continue
-        if insn["dst"] != nxt["src"] or insn["off"] != nxt["off"]:
-            continue
+        preds = list(cfg["preds"].get(nxt["pc"], []))
+        join = nxt["pc"] in targets or len(preds) > 1
+        incoming = facts_in.get(nxt["pc"], {"slots": {}, "equals": {}})
+        holder = incoming["slots"].get(slot)
+        src_live = holder == insn["src"] or insn["src"] in incoming["equals"].get(holder or -1, set())
         same = insn["src"] == nxt["dst"]
-        join = nxt["pc"] in targets
-        apply = same and not join
+        apply = False
+        action = "report"
+        replace_src = None
+        note = ""
+        if holder is not None and (src_live or holder == nxt["dst"]):
+            if nxt["dst"] == holder or nxt["dst"] in incoming["equals"].get(holder, set()):
+                apply = True
+                action = "delete"
+            else:
+                apply = True
+                action = "replace-mov-reg"
+                replace_src = holder if holder is not None else insn["src"]
+        elif join:
+            note = _preds_disagree_note(preds)
+        elif not same:
+            note = (
+                f"; replace with mov r{nxt['dst']}, r{insn['src']} "
+                "only if that register stays live"
+            )
+        extra = {
+            "store_pc": insn["pc"],
+            "store_text": insn["text"],
+            "predecessors": preds,
+            "join": join,
+        }
+        if replace_src is not None:
+            extra["replace_src"] = replace_src
         out.append(_finding(
             nxt, "store-reload-same",
             (
                 f"{nxt['text']} reloads the value just stored by {insn['text']}"
-                + ("" if same else f"; replace with mov r{nxt['dst']}, r{insn['src']} "
-                   "only if that register stays live")
-                + ("; held because the reload is a jump target" if join else "")
+                + note
+                + ("; join predecessors agree on the slot holder" if apply and join else "")
             ),
-            apply, "delete" if apply else "report",
-            store_pc=insn["pc"], store_text=insn["text"],
+            apply, action,
+            **extra,
         ))
     return out
 
 
-def _copy_back(insns, targets):
+def _copy_back(insns, targets, cfg):
+    facts_in = analyze_facts(insns, cfg)
     out = []
     for i, insn in enumerate(insns[:-1]):
         nxt = insns[i + 1]
@@ -375,17 +612,111 @@ def _copy_back(insns, targets):
                 and insn["dst"] == nxt["src"] and insn["src"] == nxt["dst"]
                 and insn["dst"] != insn["src"]):
             continue
-        join = nxt["pc"] in targets
+        preds = list(cfg["preds"].get(nxt["pc"], []))
+        join = nxt["pc"] in targets or len(preds) > 1
+        incoming = facts_in.get(nxt["pc"], {"slots": {}, "equals": {}})
+        agreed = (
+            nxt["src"] in incoming["equals"].get(nxt["dst"], set())
+            or nxt["dst"] in incoming["equals"].get(nxt["src"], set())
+        )
+        apply = agreed or not join
+        note = ""
+        if apply and join:
+            note = "; join predecessors agree the registers are already equal"
+        elif not apply:
+            note = _preds_disagree_note(preds) if join else ""
+        elif not join:
+            note = "; the restore is redundant on this straight-line path"
         out.append(_finding(
             nxt, "copy-back",
-            (
-                f"{nxt['text']} copies back {insn['text']}"
-                + ("; held because a jump lands on the restore" if join
-                   else "; the restore is redundant on this straight-line path")
-            ),
-            not join, "delete" if not join else "report",
+            f"{nxt['text']} copies back {insn['text']}" + note,
+            apply, "delete" if apply else "report",
             first_pc=insn["pc"], first_text=insn["text"],
+            predecessors=preds, join=join,
         ))
+    return out
+
+
+def _duplicate_reloads(insns, cfg):
+    """Rewrite a later reload of an unchanged slot when a live holder exists.
+
+    The first load in a block may itself be a join target. After that load
+    executes, a later reload of the same unchanged slot can reuse a live
+    holder even if the first load sat on a join.
+    """
+    out = []
+    holders: dict[tuple[int, int], set[int]] = {}
+    loaded: set[tuple[int, int]] = set()
+    block_barrier = True
+    join_pcs = {pc for pc, preds in cfg["preds"].items() if len(preds) > 1}
+    facts_in = analyze_facts(insns, cfg)
+    for insn in insns:
+        if block_barrier or insn["pc"] in join_pcs:
+            incoming = facts_in.get(insn["pc"], {"slots": {}, "equals": {}})
+            holders = {}
+            for slot, dest in incoming["slots"].items():
+                group = set(incoming["equals"].get(dest, {dest}))
+                holders[slot] = group
+            loaded = set()
+            block_barrier = False
+        key = _slot_key(insn)
+        if insn["form"] == "load" and key is not None:
+            live = set(holders.get(key, set()))
+            if key in loaded and live:
+                preferred = insn["dst"] if insn["dst"] in live else min(live)
+                if preferred != insn["dst"]:
+                    out.append(_finding(
+                        insn, "duplicate-reload",
+                        (
+                            f"{insn['text']} reloads an unchanged slot already held in r{preferred}"
+                        ),
+                        True, "replace-mov-reg",
+                        replace_src=preferred, holder=preferred,
+                        join=insn["pc"] in join_pcs,
+                        predecessors=list(cfg["preds"].get(insn["pc"], [])),
+                    ))
+                else:
+                    out.append(_finding(
+                        insn, "duplicate-reload",
+                        f"{insn['text']} reloads a slot already held in r{preferred}",
+                        True, "delete",
+                        holder=preferred, join=insn["pc"] in join_pcs,
+                        predecessors=list(cfg["preds"].get(insn["pc"], [])),
+                    ))
+        written = _writes_reg(insn)
+        if written is not None:
+            next_holders = {}
+            for slot, dests in holders.items():
+                if slot[0] == written:
+                    continue
+                kept = set(dests)
+                kept.discard(written)
+                if kept:
+                    next_holders[slot] = kept
+            holders = next_holders
+            loaded &= set(holders)
+            if insn["form"] == "load" and key is not None and insn["dst"] != insn["src"]:
+                holders.setdefault(key, set()).add(insn["dst"])
+                loaded.add(key)
+        if _is_store(insn):
+            holders = {slot: regs for slot, regs in holders.items() if _survives_store(slot, insn)}
+            loaded &= set(holders)
+            if key is not None:
+                holders[key] = {insn["src"]}
+                loaded.discard(key)
+        if insn["mnemonic"] == "mov" and insn["form"] == "reg":
+            holders = {
+                slot: ({insn["dst"]} | (dests - {insn["dst"]}) if insn["src"] in dests
+                       else dests - {insn["dst"]})
+                for slot, dests in holders.items()
+            }
+            holders = {slot: dests for slot, dests in holders.items() if dests}
+        if insn["class"] in ("jmp", "call", "exit") or insn["mnemonic"] in (
+            "ja", "exit", "call", "callx",
+        ):
+            block_barrier = True
+            holders = {}
+            loaded = set()
     return out
 
 
@@ -426,7 +757,8 @@ def _dead_reloads(insns, targets):
     return out
 
 
-def _apply(insns, drop, replace):
+def _apply(insns, drop, replace, replace_reg=None):
+    replace_reg = replace_reg or {}
     applied = []
     surv_by_old = []
     for insn in insns:
@@ -452,6 +784,26 @@ def _apply(insns, drop, replace):
                 "pc": insn["pc"],
                 "text": insn["text"],
                 "action": "replace-mov",
+                "after": new_insn["text"],
+            })
+        elif insn["pc"] in replace_reg:
+            src = replace_reg[insn["pc"]]
+            new_insn.update({
+                "opcode": 0xBF,
+                "mnemonic": "mov",
+                "class": "alu",
+                "form": "reg",
+                "src": src,
+                "off": 0,
+                "imm": 0,
+                "imm64": 0,
+                "slots": 1,
+                "text": f"mov r{insn['dst']}, r{src}",
+            })
+            applied.append({
+                "pc": insn["pc"],
+                "text": insn["text"],
+                "action": "replace-mov-reg",
                 "after": new_insn["text"],
             })
         surv_by_old.append((insn["pc"], insn, new_insn))

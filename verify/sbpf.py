@@ -109,10 +109,10 @@ def template(op_word, v, acct):
 
 
 class State:
-    def __init__(self, mem):
+    def __init__(self, mem, pc=0):
         self.reg = [0] * 11
         self.reg[1], self.reg[10] = INPUT, STACK
-        self.mem, self.pc, self.frames, self.steps = mem, 0, [], 0
+        self.mem, self.pc, self.frames, self.steps = mem, pc, [], 0
 
     def fork(self):
         s = State.__new__(State)
@@ -348,7 +348,7 @@ def execute_layout(image, layout, instruction=None, accounts=None, opcode=None, 
 
     if accounts is None:
         accounts = [[0] * acct.word_count for acct in layout.accounts]
-    text, _ = elf_text(image)
+    text, _, entry_pc = elf_text(image)
     eng = Engine(text)
     if trace is not None:
         code = eng.code
@@ -369,7 +369,7 @@ def execute_layout(image, layout, instruction=None, accounts=None, opcode=None, 
             for acct, off in zip(layout.accounts, offs)
         )
 
-    eng.run(State(mem), on_exit)
+    eng.run(State(mem, pc=entry_pc), on_exit)
     pre = tuple(tuple(_concrete(w) for w in words) for words in accounts)
     ok = out["kind"] == "exit" and _concrete(out["r0"]) == layout.accept_r0
     return ok, out["accounts"] if ok else pre
@@ -432,7 +432,7 @@ def prove_layout(image, layout, spec, timeout_ms=60_000, assume=None, opcode=Non
     result = dict(opcode=opcode if opcode is not None else layout.instruction.opcode_value,
                   paths=0, accepting=0, rejecting=0, status="proved")
     try:
-        text, _ = elf_text(image)
+        text, _, entry_pc = elf_text(image)
         account_words, ix_words, op_word, named = _symbolic_inputs(layout, opcode=opcode)
         mem = serialize_input(layout, account_words, ix_words, opcode=op_word)
     except Exception as exc:
@@ -517,7 +517,7 @@ def prove_layout(image, layout, spec, timeout_ms=60_000, assume=None, opcode=Non
         result["accepting" if feasible_accept else "rejecting"] += 1
 
     try:
-        eng.run(State(mem), on_exit)
+        eng.run(State(mem, pc=entry_pc), on_exit)
     except Unsupported as e:
         if result["status"] == "proved":
             result["status"], result["reason"] = "unknown", str(e)

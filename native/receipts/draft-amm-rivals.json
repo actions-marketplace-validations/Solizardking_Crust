@@ -1,0 +1,217 @@
+{
+  "schema": "crust/draft-amm-rivals/v1",
+  "sources": {
+    "pool_sizes": {
+      "path": "443a66affb037ba8a357e188c9227373f999d4f2/results/pool-sizes.csv",
+      "sha256": "40485a1682336b670f146a7f7a2799d0cbf75b9a9ea56c514036e21c8bc1c869"
+    },
+    "same_vm_rerun": {
+      "path": "91c95356170d6fafbc7906500ddc2c6a6076b370/results/crust-124/swaps.csv",
+      "sha256": "a3a7e5bd05a6690e152a0c35b874cb2800b8596b7db13ddfeeda1a783d1a46b0"
+    }
+  },
+  "crust_cu_equal_across_vms": 802,
+  "rivals_measured_by": "0sumTX, LiteSVM 0.13.1",
+  "rootbit": "v3.5 candidate ac9dcdf0, default build",
+  "rattle": "rattlec v0.4.0 (f8f0eee5), AMM patched by 0sumTX for the Anchor client",
+  "rival_elfs_loaded_here": false,
+  "pools": [
+    {
+      "size": 500000,
+      "swaps": 100,
+      "crust": {
+        "mean_cu": 73.0,
+        "max_cu": 74
+      },
+      "rootbit": {
+        "mean_cu": 121.0,
+        "max_cu": 124,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      },
+      "rattle": {
+        "mean_cu": 202.5,
+        "max_cu": 204,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      }
+    },
+    {
+      "size": 5000000,
+      "swaps": 100,
+      "crust": {
+        "mean_cu": 73.0,
+        "max_cu": 74
+      },
+      "rootbit": {
+        "mean_cu": 121.0,
+        "max_cu": 124,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      },
+      "rattle": {
+        "mean_cu": 202.5,
+        "max_cu": 204,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      }
+    },
+    {
+      "size": 50000000,
+      "swaps": 100,
+      "crust": {
+        "mean_cu": 73.0,
+        "max_cu": 74
+      },
+      "rootbit": {
+        "mean_cu": 121.0,
+        "max_cu": 124,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      },
+      "rattle": {
+        "mean_cu": 202.5,
+        "max_cu": 204,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      }
+    },
+    {
+      "size": 500000000,
+      "swaps": 100,
+      "crust": {
+        "mean_cu": 73.0,
+        "max_cu": 74
+      },
+      "rootbit": {
+        "mean_cu": 121.0,
+        "max_cu": 124,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      },
+      "rattle": {
+        "mean_cu": 202.5,
+        "max_cu": 204,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      }
+    },
+    {
+      "size": 5000000000,
+      "swaps": 100,
+      "crust": {
+        "mean_cu": 78.04,
+        "max_cu": 82
+      },
+      "rootbit": {
+        "mean_cu": 121.0,
+        "max_cu": 124,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      },
+      "rattle": {
+        "mean_cu": 202.5,
+        "max_cu": 204,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      }
+    },
+    {
+      "size": 50000000000,
+      "swaps": 100,
+      "crust": {
+        "mean_cu": 158.35,
+        "max_cu": 175
+      },
+      "rootbit": {
+        "mean_cu": 176.25,
+        "max_cu": 186,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      },
+      "rattle": {
+        "mean_cu": 286.58,
+        "max_cu": 303,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      }
+    },
+    {
+      "size": 500000000000,
+      "swaps": 100,
+      "crust": {
+        "mean_cu": 171.01,
+        "max_cu": 182
+      },
+      "rootbit": {
+        "mean_cu": 179.37,
+        "max_cu": 186,
+        "crust_lower": 91,
+        "equal": 9,
+        "crust_higher": 0
+      },
+      "rattle": {
+        "mean_cu": 290.56,
+        "max_cu": 303,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      }
+    },
+    {
+      "size": 5000000000000,
+      "swaps": 100,
+      "crust": {
+        "mean_cu": 173.95,
+        "max_cu": 185
+      },
+      "rootbit": {
+        "mean_cu": 180.16,
+        "max_cu": 189,
+        "crust_lower": 80,
+        "equal": 20,
+        "crust_higher": 0
+      },
+      "rattle": {
+        "mean_cu": 292.95,
+        "max_cu": 308,
+        "crust_lower": 100,
+        "equal": 0,
+        "crust_higher": 0
+      }
+    }
+  ],
+  "all_pools": {
+    "swaps": 800,
+    "crust": {
+      "mean_cu": 109.17,
+      "max_cu": 185
+    },
+    "rootbit": {
+      "mean_cu": 142.6,
+      "max_cu": 189,
+      "crust_lower": 771,
+      "equal": 29,
+      "crust_higher": 0
+    },
+    "rattle": {
+      "mean_cu": 235.32,
+      "max_cu": 308,
+      "crust_lower": 800,
+      "equal": 0,
+      "crust_higher": 0
+    }
+  }
+}

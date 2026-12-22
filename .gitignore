@@ -1,3 +1,11 @@
 __pycache__/
 sdk/ctc1-rs/target/
+fixtures/rootbit-abi-1/**/target/
+fixtures/rootbit-abi-1/v1/clients/**/Cargo.lock
+fixtures/rootbit-abi-1/v2/clients/**/Cargo.lock
+sdk/x402-settlement/**/target/
+sdk/x402-release/target/
 
+# Crust Agent Council runtime handovers (keep directory via .gitkeep)
+council/handovers/*.stand.md
+council/handovers/.handover.lock

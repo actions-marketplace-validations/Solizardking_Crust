@@ -128,14 +128,6 @@ pub fn decode_custom_code(code: u32) -> ProgramError {
 /// Decode a LiteSVM / Agave instruction failure string or custom code.
 pub fn decode_instruction_error(err: &str) -> InstructionFailure {
     let lower = err.to_ascii_lowercase();
-    if lower.contains("custom(1)")
-        || lower.contains("custom program error: 0x1")
-        || err.contains("\"Custom\": 1")
-        || err.contains("\"Custom\":1")
-        || lower.contains("custom program error: 0x1")
-    {
-        return InstructionFailure::Program(ProgramError::Rejected);
-    }
     if let Some(code) = parse_custom_code(err) {
         return InstructionFailure::Program(decode_custom_code(code));
     }

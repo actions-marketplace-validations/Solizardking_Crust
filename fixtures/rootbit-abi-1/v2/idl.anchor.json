@@ -1,0 +1,183 @@
+{
+  "address": "11111111111111111111111111111111",
+  "metadata": {
+    "name": "vault",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Anchor IDL mapped from rootbit-abi-1 for Rootbit program vault. Native Rootbit instruction data is packed inputs with no leading discriminator; account data is the declared fields with no Anchor account discriminator. The discriminator arrays below are an Anchor mapping only.",
+    "origin": "rootbit-abi-1"
+  },
+  "instructions": [
+    {
+      "name": "vault",
+      "discriminator": [
+        3,
+        235,
+        215,
+        215,
+        66,
+        231,
+        178,
+        223
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "delegate",
+          "writable": false,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "signer": false
+        },
+        {
+          "name": "mint",
+          "writable": false,
+          "signer": false
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "bump",
+          "type": "u8"
+        },
+        {
+          "name": "owner",
+          "type": "pubkey"
+        }
+      ],
+      "docs": [
+        "Mapped from rootbit-abi-1. Native Rootbit instruction bytes are the packed inputs; there is no leading Anchor discriminator."
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "authority",
+      "discriminator": [
+        243,
+        186,
+        99,
+        253,
+        247,
+        7,
+        43,
+        115
+      ]
+    },
+    {
+      "name": "delegate",
+      "discriminator": [
+        237,
+        209,
+        220,
+        217,
+        7,
+        37,
+        5,
+        39
+      ]
+    },
+    {
+      "name": "vault",
+      "discriminator": [
+        222,
+        213,
+        79,
+        124,
+        216,
+        238,
+        238,
+        131
+      ]
+    },
+    {
+      "name": "mint",
+      "discriminator": [
+        106,
+        94,
+        221,
+        83,
+        192,
+        10,
+        74,
+        74
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "authority",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    },
+    {
+      "name": "delegate",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    },
+    {
+      "name": "vault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "balance",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "holder",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "mint",
+      "type": {
+        "kind": "struct",
+        "fields": []
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 16,
+      "name": "unauthorized",
+      "msg": "unauthorized"
+    },
+    {
+      "code": 17,
+      "name": "insufficient_funds",
+      "msg": "insufficient_funds"
+    },
+    {
+      "code": 18,
+      "name": "invalid_amount",
+      "msg": "invalid_amount"
+    }
+  ],
+  "rootbit": {
+    "instructionBytes": 41,
+    "instructionDiscriminator": false,
+    "accountDiscriminator": false
+  }
+}

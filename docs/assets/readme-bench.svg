@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="t d"><title id="t">Mean compute units in three separate local benchmarks</title><desc id="d">Token transfer 95 versus 127. Finance 154.4 versus 237.2. Draft AMM at the 500K pool size 73 versus 121. Lower is better.</desc><defs><linearGradient id="h" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient>
+<linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient><linearGradient id="hw" gradientUnits="userSpaceOnUse" x1="388" x2="700" y1="0" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs>
+<rect x=".5" y=".5" width="1199" height="339" rx="16" fill="#000" stroke="#27272a"/>
+<rect x="32" y="32" width="368" height="276" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="56" y="70" fill="#fafafa" font-size="21" font-weight="700" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Token transfer</text>
+<text x="56" y="96" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >vs Pinocchio 0.10.2</text>
+<text x="56" y="142" fill="#14F195" font-size="24" font-weight="700" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >25.2% fewer CU</text>
+<text x="56" y="176" fill="#a1a1aa" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">CRUST</text>
+<rect x="56" y="184" width="187.0" height="14" rx="3" fill="url(#h)"/>
+<text x="253.00787401574803" y="197" fill="#fafafa" font-size="16" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >95</text>
+<text x="56" y="226" fill="#a1a1aa" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">PINOCCHIO</text>
+<rect x="56" y="234" width="250" height="14" rx="3" fill="#3f3f46"/>
+<text x="316" y="247" fill="#d4d4d8" font-size="16" font-weight="400" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >127</text>
+<text x="56" y="286" fill="#a1a1aa" font-size="14" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >147 cases, same local VM</text>
+<rect x="416" y="32" width="368" height="276" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="440" y="70" fill="#fafafa" font-size="21" font-weight="700" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Finance, 14 ops</text>
+<text x="440" y="96" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >vs Rootbit v2.5.0</text>
+<text x="440" y="142" fill="#14F195" font-size="24" font-weight="700" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >34.9% fewer CU</text>
+<text x="440" y="176" fill="#a1a1aa" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">CRUST</text>
+<rect x="440" y="184" width="162.7" height="14" rx="3" fill="url(#h)"/>
+<text x="612.7318718381114" y="197" fill="#fafafa" font-size="16" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >154.4</text>
+<text x="440" y="226" fill="#a1a1aa" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">ROOTBIT</text>
+<rect x="440" y="234" width="250" height="14" rx="3" fill="#3f3f46"/>
+<text x="700" y="247" fill="#d4d4d8" font-size="16" font-weight="400" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >237.2</text>
+<text x="440" y="286" fill="#a1a1aa" font-size="14" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >140,000 cases, same harness</text>
+<rect x="800" y="32" width="368" height="276" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="824" y="70" fill="#fafafa" font-size="21" font-weight="700" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Draft AMM, 500K</text>
+<text x="824" y="96" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >vs Rootbit v3.5 candidate</text>
+<text x="824" y="142" fill="#14F195" font-size="24" font-weight="700" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >39.7% fewer CU</text>
+<text x="824" y="176" fill="#a1a1aa" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">CRUST</text>
+<rect x="824" y="184" width="150.8" height="14" rx="3" fill="url(#h)"/>
+<text x="984.8264462809917" y="197" fill="#fafafa" font-size="16" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >73</text>
+<text x="824" y="226" fill="#a1a1aa" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">ROOTBIT</text>
+<rect x="824" y="234" width="250" height="14" rx="3" fill="#3f3f46"/>
+<text x="1084" y="247" fill="#d4d4d8" font-size="16" font-weight="400" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >121</text>
+<text x="824" y="286" fill="#a1a1aa" font-size="14" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >100 swaps, different VM versions</text>
+</svg>

@@ -11,8 +11,9 @@ speaks the original wire ABI:
   the original program already returned)
 
 `crust idl-import` reads a standard Anchor IDL and writes a starting
-point for that replacement. It does not compile sBPF, deploy, or prove
-the filled-in kernels.
+point for that replacement. `crust idl-export` closes the round-trip:
+it writes a modern Anchor IDL or a Codama `rootNode` from `abi.json`.
+Neither command compiles sBPF, deploys, or proves the filled-in kernels.
 
 ## Commands
 
@@ -22,6 +23,10 @@ From the repository root:
 python3 -m crustcli idl-import fixtures/anchor/draft_amm.idl.json --check
 python3 -m crustcli idl-import fixtures/anchor/draft_amm.idl.json --json
 python3 -m crustcli anchor-skeleton fixtures/anchor/draft_amm.idl.json --out-dir /tmp/amm-skel
+python3 -m crustcli idl-import fixtures/anchor/draft_amm.idl.json --json > /tmp/draft_amm.abi.json
+python3 -m crustcli idl-export /tmp/draft_amm.abi.json --format anchor --out /tmp/draft_amm.idl.json
+python3 -m crustcli idl-export /tmp/draft_amm.abi.json --format codama --out /tmp/draft_amm.codama.json
+python3 -m crustcli idl-import /tmp/draft_amm.idl.json --check
 ```
 
 `anchor-skeleton` is an alias of `idl-import`. `--check` validates
@@ -36,6 +41,31 @@ discriminators and layouts without writing. `--json` prints the
 | `README.md` | What the skeleton is and is not |
 
 Existing files are kept unless `--force` is set.
+
+## Export
+
+`idl-export` accepts a `crust/anchor-abi/v1` manifest, an Anchor IDL,
+or a Rootbit `rootbit-abi-1` file (auto-detected, or
+`--abi-format rootbit-abi-1`). `--format anchor` emits Anchor 0.30+
+JSON with explicit 8-byte discriminators, account layouts, instruction
+arguments, and custom 6000+ error codes. `--format codama` emits a
+Codama `rootNode` so Codama can generate Rust, TypeScript, and CLI
+clients. An exported draft AMM IDL re-imports with `crust idl-import`
+and matches the discriminators used by `native/draft_amm_anchor_client.py`.
+A Rootbit `decisions` export is documented in
+[rootbit-bridge.md](rootbit-bridge.md).
+
+`idl-import` also accepts a Rootbit `rootbit-abi-1` file. `--check`
+validates it and `--json` prints the `crust/anchor-abi/v1` manifest.
+`--out-dir` writes that manifest as `abi.json` and does not emit a
+`.crust` skeleton: the native instruction is packed inputs, not an
+Anchor discriminator plus Borsh. Export that manifest with `idl-export`.
+The v1 comparison fixture and the exact supported subset are in
+[../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md](../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md).
+
+Typed clients are a separate step: `crust client-gen abi.json --out-dir DIR`
+writes a Rust crate, a `no_std` CPI helper crate, and a TypeScript
+encoder. See [client-gen.md](client-gen.md).
 
 ## IDL shapes
 
@@ -101,8 +131,8 @@ It runs in solders LiteSVM 0.29.0. A local run of this harness on the
 current source-driven ELF recorded:
 
 - 7/7 controls, unknown discriminator refused, 100/100 swaps
-- ELF 5,936 bytes, SHA-256 `7b335bc3ed31adaa714c5503b46ad2d2f3bc80a98bcc3f5908a809f0262f2f8a`
-- mean **78.0 CU**/swap (min 77, p95 79, max 79)
+- ELF 4,744 bytes, SHA-256 `c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c`
+- mean **73.0 CU**/swap (min 72, p95 74, max 74)
 - receipt: `native/receipts/draft-amm-anchor-client.json`
 
 Those figures are from this in-repo solders 0.29.0 harness only. They

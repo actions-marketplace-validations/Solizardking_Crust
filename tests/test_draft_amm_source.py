@@ -94,6 +94,15 @@ class DraftAmmSourceTests(unittest.TestCase):
         with self.assertRaises(CompileError):
             compile_draft_amm(SRC.replace("reserve_out - q", "reserve_out % q"))
 
+    def test_muldiv_keeps_earlier_arguments_across_later_products(self):
+        needle = "muldiv(net, reserve_out, reserve_in + net)"
+        self.assertEqual(SRC.count(needle), 1)
+        elf = compile_draft_amm(SRC.replace(needle, "muldiv(net, reserve_out * 1, reserve_in + net)"))
+        state = (ref.POOL_HEADER, 500_000, 500_000)
+        amount = 1_000
+        expected = ref.process(state, (ref.SWAP_X_FOR_Y, amount, 0))
+        self.assertEqual(run_swap(elf, state, ref.SWAP_X_FOR_Y, amount, 0), (0, expected))
+
 
 if __name__ == "__main__":
     unittest.main()

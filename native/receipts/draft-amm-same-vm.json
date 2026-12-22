@@ -1,0 +1,61 @@
+{
+  "schema": "crust/draft-amm-same-vm/v1",
+  "vm": "LiteSVM 0.13.1",
+  "runner": "0sumTX draft-compare e3e333b, Rattle AMM as the reference program",
+  "swaps": 802,
+  "matches_published_cu": true,
+  "programs": {
+    "crust": {
+      "elf_sha256": "c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c",
+      "elf_bytes": 4744,
+      "mean_cu": 109.09,
+      "max_cu": 185,
+      "boundary_cu": [
+        72,
+        80
+      ]
+    },
+    "rootbit": {
+      "elf_sha256": "d031f1c1a87e5b41a365336b13504605223bce8bf974c7f686e95996278da88c",
+      "elf_bytes": 2392,
+      "mean_cu": 142.54,
+      "max_cu": 189,
+      "boundary_cu": [
+        118,
+        118
+      ]
+    },
+    "rattle": {
+      "elf_sha256": "a9c70c3d7cd6a5db223ca3cbb9ca2eeaa387a72ca694c6f35c875b52aa663652",
+      "elf_bytes": 6904,
+      "mean_cu": 235.24,
+      "max_cu": 308,
+      "boundary_cu": [
+        201,
+        201
+      ]
+    }
+  },
+  "crust_against": {
+    "rootbit": {
+      "lower": 773,
+      "equal": 29,
+      "higher": 0
+    },
+    "rattle": {
+      "lower": 802,
+      "equal": 0,
+      "higher": 0
+    }
+  },
+  "compilers_with_identical_output": {
+    "rootbit": [
+      "ac9dcdf0",
+      "ec5fd4d5"
+    ],
+    "rattle": [
+      "f8f0eee5 (v0.4.0)",
+      "eee9c6d"
+    ]
+  }
+}

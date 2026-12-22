@@ -14,6 +14,8 @@ on:
       - 'docs/anchor-idl.md'
       - 'test_native*.py'
       - 'test_anchor_idl.py'
+      - 'native/X402Settlement.lean'
+      - 'sdk/x402-settlement/**'
       - '.github/workflows/native-performance.yml'
   workflow_dispatch:
 
@@ -63,6 +65,8 @@ jobs:
           cmp native/receipts/ctc1-vault-litesvm.json "$RUNNER_TEMP/ctc1-vault.json"
           python -O -m native.vault_candidate_replay > "$RUNNER_TEMP/ctc1-vault-candidate.json"
           cmp native/receipts/ctc1-vault-candidate-litesvm.json "$RUNNER_TEMP/ctc1-vault-candidate.json"
+          python -O -m native.vault_candidate_replay --pinned > "$RUNNER_TEMP/ctc1-vault-pinned.json"
+          cmp native/receipts/ctc1-vault-pinned-litesvm.json "$RUNNER_TEMP/ctc1-vault-pinned.json"
           python -O -m native.token_lifecycle > "$RUNNER_TEMP/ctc1-lifecycle.json"
           cmp native/receipts/ctc1-lifecycle-litesvm.json "$RUNNER_TEMP/ctc1-lifecycle.json"
           python -m native.lifecycle_walk --steps 600 > "$RUNNER_TEMP/ctc1-lifecycle-walk.json"
@@ -111,4 +115,5 @@ jobs:
           lean -DwarningAsError=true native/TokenLifecycle.lean | tee -a "$RUNNER_TEMP/payment-model.log"
           lean -DwarningAsError=true native/LifecycleSupply.lean | tee -a "$RUNNER_TEMP/payment-model.log"
           lean -DwarningAsError=true native/DraftAmm.lean | tee -a "$RUNNER_TEMP/payment-model.log"
+          lean -DwarningAsError=true native/X402Settlement.lean | tee -a "$RUNNER_TEMP/payment-model.log"
           if grep -Eq 'sorryAx|native_decide|ofReduceBool' "$RUNNER_TEMP/payment-model.log"; then exit 1; fi

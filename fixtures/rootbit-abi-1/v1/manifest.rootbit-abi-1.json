@@ -1,0 +1,51 @@
+{
+  "format": "rootbit-abi-1",
+  "program": "vault",
+  "accounts": [
+    {
+      "name": "authority",
+      "signer": true,
+      "writable": true,
+      "flags": ["signer", "mut"],
+      "size": 0
+    },
+    {
+      "name": "delegate",
+      "signer": true,
+      "writable": false,
+      "flags": ["signer"],
+      "size": 0
+    },
+    {
+      "name": "vault",
+      "signer": false,
+      "writable": true,
+      "flags": ["mut", "owned"],
+      "size": 41,
+      "fields": [
+        {"name": "balance", "offset": 0, "type": "u64"},
+        {"name": "bump", "offset": 8, "type": "u8"},
+        {"name": "owner", "offset": 9, "type": "pubkey"}
+      ]
+    },
+    {
+      "name": "mint",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "size": 0
+    }
+  ],
+  "inputs": [
+    {"name": "amount", "offset": 0, "type": "u64"},
+    {"name": "bump", "offset": 8, "type": "u8"},
+    {"name": "owner", "offset": 9, "type": "pubkey"}
+  ],
+  "instructionBytes": 41,
+  "errors": [
+    {"name": "unauthorized", "code": 1, "msg": "authority did not sign"},
+    {"name": "insufficient_funds", "code": 2, "msg": "vault balance is below the requested amount"},
+    {"name": "invalid_amount", "code": 3, "msg": "amount must be non-zero"}
+  ],
+  "pdas": []
+}

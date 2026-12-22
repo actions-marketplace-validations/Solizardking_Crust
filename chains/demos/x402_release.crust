@@ -1,0 +1,82 @@
+// Crust chain spec: the x402 escrow release path.
+//
+// These functions are the settlement rules of `release_escrow`. The same file
+// has three readers:
+//   * `crust prove` states the obligations below in Lean 4,
+//   * `crust compile --target sbpf-x402-release` lowers the functions to sBPF,
+//   * `crust x402-preview` checks the emitted bytes against these functions.
+//
+// Account parsing, PDA derivation and the SPL Token calls are a fixed adapter
+// in compiler/sbpf_x402_release.py. Create, refund and record_payment are not
+// implemented and are not proved here.
+spec x402_release {
+  chain solana;
+
+  // amount * feeBps fits in u64, the amount is positive, and the fee is at most 100%.
+  fn feeFits(amount: u64, feeBps: u64) -> bool {
+    amount > 0 && feeBps <= 10000 && (feeBps == 0 || amount <= 18446744073709551615 / feeBps)
+  }
+
+  fn feeOf(amount: u64, feeBps: u64) -> u64 {
+    amount * feeBps / 10000
+  }
+
+  fn recipientOf(amount: u64, fee: u64) -> u64 {
+    amount - fee
+  }
+
+  // 0 admits the release. Other values are the ABI error codes, in check order.
+  fn releaseError(status: u64, nonceUsed: bool, callerSigned: bool, callerIsSender: bool,
+                  callerIsArbiter: bool, recipientOwnerOk: bool, mintOk: bool,
+                  now: u64, expiresAt: u64, amount: u64, feeBps: u64) -> u64 {
+    if status != 0 { 6000 }
+    else if nonceUsed { 6003 }
+    else if !(callerSigned && (callerIsSender || callerIsArbiter)) { 6001 }
+    else if !recipientOwnerOk { 6002 }
+    else if !mintOk { 6007 }
+    else if now >= expiresAt { 6011 }
+    else if amount == 0 { 6009 }
+    else if !feeFits(amount, feeBps) { 6010 }
+    else { 0 }
+  }
+
+  obligation admitted_release_is_pending {
+    statement: "∀ (st now exp a b : Nat) (u s cs ca o m : Bool), releaseError st u s cs ca o m now exp a b = 0 → st = 0 ∧ u = false";
+    proof: "by intro st now exp a b u s cs ca o m h; unfold releaseError at h; split at h <;> simp_all; split at h <;> simp_all";
+  }
+
+  obligation admitted_release_is_authorized {
+    statement: "∀ (st now exp a b : Nat) (u s cs ca o m : Bool), releaseError st u s cs ca o m now exp a b = 0 → s = true ∧ (cs = true ∨ ca = true) ∧ o = true ∧ m = true ∧ now < exp";
+    proof: "by intro st now exp a b u s cs ca o m h; unfold releaseError at h; exact (Nat.lt_or_ge now exp).elim (fun hn => by cases u <;> cases s <;> cases cs <;> cases ca <;> cases o <;> cases m <;> simp_all <;> (split at h <;> simp at h)) (fun hg => by cases u <;> cases s <;> cases cs <;> cases ca <;> cases o <;> cases m <;> simp [hg] at h <;> (split at h <;> simp at h))";
+  }
+
+  obligation admitted_fee_fits {
+    statement: "∀ (st now exp a b : Nat) (u s cs ca o m : Bool), releaseError st u s cs ca o m now exp a b = 0 → feeFits a b = true";
+    proof: "by intro st now exp a b u s cs ca o m h; unfold releaseError at h; repeat (split at h; · simp at h); simp_all";
+  }
+
+  obligation released_escrow_is_rejected {
+    statement: "∀ (now exp a b : Nat) (u s cs ca o m : Bool), releaseError 1 u s cs ca o m now exp a b = 6000";
+    proof: "by intros; simp [releaseError]";
+  }
+
+  obligation used_nonce_is_rejected {
+    statement: "∀ (now exp a b : Nat) (s cs ca o m : Bool), releaseError 0 true s cs ca o m now exp a b = 6003";
+    proof: "by intros; simp [releaseError]";
+  }
+
+  obligation fee_never_exceeds_amount {
+    statement: "∀ (a b : Nat), feeFits a b = true → feeOf a b ≤ a";
+    proof: "by intro a b h; simp [feeFits] at h; unfold feeOf; exact Nat.div_le_of_le_mul (by rw [Nat.mul_comm 10000 a]; exact Nat.mul_le_mul_left a h.1.2)";
+  }
+
+  obligation payouts_conserve_escrow {
+    statement: "∀ (a b : Nat), feeFits a b = true → recipientOf a (feeOf a b) + feeOf a b = a";
+    proof: "by intro a b h; have hle : feeOf a b ≤ a := by { simp [feeFits] at h; unfold feeOf; exact Nat.div_le_of_le_mul (by rw [Nat.mul_comm 10000 a]; exact Nat.mul_le_mul_left a h.1.2) }; unfold recipientOf; omega";
+  }
+
+  obligation fee_product_fits_u64 {
+    statement: "∀ (a b : Nat), feeFits a b = true → a * b < 2 ^ 64";
+    proof: "by intro a b h; simp [feeFits] at h; exact h.2.elim (fun h0 => by subst h0; simp) (fun hd => Nat.lt_of_le_of_lt (Nat.le_trans (Nat.mul_le_mul_right b hd) (Nat.div_mul_le_self _ b)) (by decide))";
+  }
+}

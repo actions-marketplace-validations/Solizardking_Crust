@@ -150,6 +150,8 @@ python3 -m crustcli ctc1-preview --out-dir /tmp/ctc1-preview
 python3 -m crustcli verify-artifact /tmp/token.so --abi finance --json
 python3 -m crustcli cu-report /tmp/token.so
 python3 -m crustcli idl-import fixtures/anchor/draft_amm.idl.json --check
+python3 -m crustcli idl-export fixtures/anchor/draft_amm.idl.json --format anchor
+python3 -m crustcli bench schedule-b
 ```
 
 `python3 -m compiler check|compile` still emits only IR and Python. A successful build is not a LiteSVM receipt, Lean proof, SPL compatibility statement, or deployment. `cu-report` is a static ELF profile, not a runtime measurement.

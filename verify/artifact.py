@@ -9,6 +9,7 @@ and the declared ABI shape.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 import hashlib
 import json
 import struct
@@ -147,15 +148,27 @@ def _model_case(image, layout, case):
         _words_from_hex(acct["data"].hex(), spec.word_count)
         for acct, spec in zip(case["accounts"], layout.accounts)
     ]
+    case_layout = replace(
+        layout,
+        accounts=tuple(
+            replace(
+                spec,
+                signer=acct["signer"],
+                writable=acct["writable"],
+                lamports=acct["lamports"],
+            )
+            for spec, acct in zip(layout.accounts, case["accounts"])
+        ),
+    )
     ix_words = None
     if layout.instruction.length % 8 == 0:
         ix_words = [
             struct.unpack_from("<Q", case["instruction"], 8 * i)[0]
             for i in range(layout.instruction.length // 8)
         ]
-        ok, post = execute_layout(image, layout, ix_words, accounts)
+        ok, post = execute_layout(image, case_layout, ix_words, accounts)
     else:
-        ok, post = execute_layout(image, layout, case["instruction"], accounts)
+        ok, post = execute_layout(image, case_layout, case["instruction"], accounts)
     return {
         "accepted": ok,
         "accounts": [
@@ -206,6 +219,12 @@ def replay_cases(image, layout, cases):
     failed = False
     model_mismatch = False
     for case in cases:
+        # LiteSVM needs rent-exempt accounts; the model must see the same balance.
+        case = {**case, "accounts": [
+            {**acct, "lamports": max(
+                acct["lamports"], vm.minimum_balance_for_rent_exemption(max(spec.data_len, 1)))}
+            for spec, acct in zip(layout.accounts, case["accounts"])
+        ]}
         metas = []
         keys = []
         signers = [payer]
@@ -213,8 +232,7 @@ def replay_cases(image, layout, cases):
             key = Keypair.from_seed(bytes([i + 1]) * 32)
             keys.append(key)
             owner = program if acct_abi.owner_is_program else Pubkey.default()
-            lamports = max(acct["lamports"], vm.minimum_balance_for_rent_exemption(max(acct_abi.data_len, 1)))
-            vm.set_account(key.pubkey(), Account(lamports, acct["data"], owner))
+            vm.set_account(key.pubkey(), Account(acct["lamports"], acct["data"], owner))
             metas.append(AccountMeta(key.pubkey(), acct["signer"], acct["writable"]))
             if acct["signer"]:
                 signers.append(key)

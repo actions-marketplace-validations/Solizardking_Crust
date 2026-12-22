@@ -1,4 +1,4 @@
-# Crust on Solana: four application tutorials
+# Crust on Solana: application tutorials
 
 These are runnable, offline policy demos with independently replayable Lean
 receipts. They do not issue assets, run a facilitator, use RPC, or submit
@@ -76,6 +76,19 @@ done
    when one fails. Fees are separate from trade settlement.
 4. Do not use NVDAx or a real security for this demo. A live trade belongs in
    a separate, operator-approved workflow after policy, venue and custody review.
+
+### 5. Check x402 A2A settlement predicates
+
+1. Run `python3 -m crustcli prove chains/demos/x402_settlement.crust` and
+   `python3 -m crustcli verify` on the receipt. The helpers admit a matching
+   exact payment and refuse conservation, authorization, replay, timeout, mint
+   and `payTo` failures.
+2. Check `native/X402Settlement.lean` with the pinned Lean 4.36.0 toolchain.
+   Those theorems are about the escrow state machine, still model-level.
+3. Export the fixture ABI with `crust idl-export` and generate callers with
+   `crust client-gen`. See [docs/x402-settlement.md](../../docs/x402-settlement.md).
+4. Do not treat the fixture program id, a proved receipt, or a generated
+   client as a deployment or a live settlement.
 
 Official references:
 - https://solana.com/developers/docs/tokens/extensions

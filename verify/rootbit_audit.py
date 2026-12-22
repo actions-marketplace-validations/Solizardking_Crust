@@ -68,6 +68,15 @@ PASSES = [
             "scalars in r2-r9 across straight-line arithmetic."
         ),
     },
+    {
+        "id": "limb-split",
+        "title": "Split 32-bit limbs with shifts and masks",
+        "detail": (
+            "lddw rX, 0x100000000 followed by div/mod/mul by rX is a 32-bit "  # pragma: allowlist secret
+            "limb split. Use rsh 32 / lsh 32 / and 0xffffffff instead of "
+            "64-bit division or modulo by 2^32."
+        ),
+    },
 ]
 
 
@@ -259,6 +268,7 @@ def _audit_insns(image, insns, elf_report):
     findings = []
     savings = {"cu": 0, "bytes": 0}
     findings.extend(_find_split_constants(insns, image, savings))
+    findings.extend(_find_limb_splits(insns, savings))
     findings.extend(_find_wide_arith(insns, savings))
     findings.extend(_find_spills(insns, elf_report, savings))
     findings.extend(_find_moves(elf_report, savings))
@@ -336,6 +346,67 @@ def _constant_sequence(insns, start):
     if not saw_shift:
         return None
     return length, value, insn["pc"]
+
+
+_LIMB_SPLIT = 0x100000000  # pragma: allowlist secret
+_LIMB_OPS = {"div", "mod", "mul", "div32", "mod32", "mul32"}
+
+
+def _find_limb_splits(insns, savings):
+    """Detect lddw rX, 0x100000000 used as a 32-bit limb split divisor."""  # pragma: allowlist secret
+    findings = []
+    i = 0
+    while i < len(insns):
+        insn = insns[i]
+        if insn["mnemonic"] != "lddw" or (insn.get("imm64") or 0) != _LIMB_SPLIT:
+            i += 1
+            continue
+        reg = insn["dst"]
+        uses = []
+        j = i + 1
+        while j < len(insns):
+            cur = insns[j]
+            if cur["mnemonic"] in _LIMB_OPS and cur["form"] == "reg" and cur["src"] == reg:
+                uses.append({
+                    "pc": cur["pc"],
+                    "text": cur["text"],
+                    "mnemonic": cur["mnemonic"],
+                    "dst": cur["dst"],
+                })
+            written = cur["dst"] if cur["form"] != "store" and cur["class"] not in (
+                "jmp", "call", "exit") else None
+            if cur["mnemonic"] in ("call", "callx"):
+                # Caller-saved r0-r5 may be clobbered; stop if the limb reg is among them.
+                if 0 <= reg <= 5:
+                    break
+            if written == reg:
+                break
+            if cur["mnemonic"] == "exit":
+                break
+            j += 1
+        if uses:
+            findings.append({
+                "id": "limb-split-div",
+                "severity": "high",
+                "pc": insn["pc"],
+                "offset": None,
+                "register": reg,
+                "count": len(uses),
+                "uses": uses,
+                "use_pcs": [item["pc"] for item in uses],
+                "summary": (
+                    f"lddw r{reg}, 0x100000000 at pc {insn['pc']} is followed by "  # pragma: allowlist secret
+                    f"{len(uses)} div/mod/mul use(s) at pc "
+                    + ", ".join(str(item["pc"]) for item in uses)
+                    + "; replace with rsh 32 / lsh 32 / and 0xffffffff"
+                ),
+                "save_cu": len(uses),
+                "save_bytes": 0,
+                "fix": PASSES[-1]["detail"],
+            })
+            savings["cu"] += len(uses)
+        i += 1
+    return findings
 
 
 def _find_wide_arith(insns, savings):

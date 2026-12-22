@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d"><title id="t">Three separate Crust workflows</title><desc id="d">Prove the model, build and check the program, and generate clients are separate workflows with separate results.</desc><defs><linearGradient id="h" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient>
+<linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient><linearGradient id="hw" gradientUnits="userSpaceOnUse" x1="388" x2="700" y1="0" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs>
+<rect x=".5" y=".5" width="1199" height="599" rx="16" fill="#000" stroke="#27272a"/>
+<text x="40" y="46" fill="#c4a1ff" font-size="14" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">PROVE THE MODEL</text>
+<rect x="40.0" y="64" width="259.0" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="60.0" y="100" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >.crust spec</text>
+<text x="60.0" y="128" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >rules and obligations</text>
+<path d="M305.0 107h14m-5-5l5 5-5 5" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+<rect x="327.0" y="64" width="259.0" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="347.0" y="100" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >crust prove</text>
+<text x="347.0" y="128" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Lean 4 kernel check</text>
+<path d="M592.0 107h14m-5-5l5 5-5 5" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+<rect x="614.0" y="64" width="259.0" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="634.0" y="100" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >receipt.json</text>
+<text x="634.0" y="128" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >what was checked</text>
+<path d="M879.0 107h14m-5-5l5 5-5 5" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+<rect x="901.0" y="64" width="259.0" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="921.0" y="100" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >crust verify</text>
+<text x="921.0" y="128" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >re-run the kernel</text>
+<text x="40" y="178" fill="#d4d4d8" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Result: a claim about the model. It does not cover the compiled program.</text>
+<path d="M40 204H1160" stroke="#27272a"/>
+<text x="40" y="244" fill="#14F195" font-size="14" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">BUILD AND CHECK THE PROGRAM</text>
+<rect x="40.0" y="262" width="259.0" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="60.0" y="298" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >.crust kernel</text>
+<text x="60.0" y="326" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >14 native targets</text>
+<path d="M305.0 305h14m-5-5l5 5-5 5" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+<rect x="327.0" y="262" width="259.0" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="347.0" y="298" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >crust compile</text>
+<text x="347.0" y="326" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >sBPF v3 ELF</text>
+<path d="M592.0 305h14m-5-5l5 5-5 5" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+<rect x="614.0" y="262" width="259.0" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="634.0" y="298" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >verify-artifact</text>
+<text x="634.0" y="326" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Z3 check + replay</text>
+<path d="M879.0 305h14m-5-5l5 5-5 5" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+<rect x="901.0" y="262" width="259.0" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="921.0" y="298" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >crust bench</text>
+<text x="921.0" y="326" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >CU in LiteSVM</text>
+<text x="40" y="376" fill="#d4d4d8" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Result: a claim about those exact bytes, inside the modelled sBPF subset.</text>
+<path d="M40 402H1160" stroke="#27272a"/>
+<text x="40" y="442" fill="#fafafa" font-size="14" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="1.6">GENERATE THE CLIENTS</text>
+<rect x="40.0" y="460" width="354.6666666666667" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="60.0" y="496" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >ABI or IDL</text>
+<text x="60.0" y="524" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Crust, Anchor, Rootbit</text>
+<path d="M400.6666666666667 503h14m-5-5l5 5-5 5" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+<rect x="422.6666666666667" y="460" width="354.6666666666667" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="442.6666666666667" y="496" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >idl-export</text>
+<text x="442.6666666666667" y="524" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Anchor 0.30+, Codama</text>
+<path d="M783.3333333333334 503h14m-5-5l5 5-5 5" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+<rect x="805.3333333333334" y="460" width="354.6666666666667" height="86" rx="12" fill="#09090b" stroke="#27272a"/>
+<text x="825.3333333333334" y="496" fill="#fafafa" font-size="19" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" >client-gen</text>
+<text x="825.3333333333334" y="524" fill="#a1a1aa" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Rust, no_std CPI, TS</text>
+<text x="40" y="574" fill="#d4d4d8" font-size="15" font-weight="400" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" >Result: code that packs bytes and account metas. It never signs or sends.</text>
+</svg>

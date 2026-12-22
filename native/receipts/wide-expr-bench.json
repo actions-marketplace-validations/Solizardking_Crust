@@ -1,0 +1,151 @@
+{
+  "schema": "crust/wide-expr-bench/v1",
+  "vm": "solders 0.29.0 LiteSVM",
+  "scope": "arithmetic only; no account checks, token movement or CPI",
+  "baseline_sha256": "224b5351fa331f4850632639f258f49bed3f01fc86bc5eb16a6bd7b0b01ffacb",
+  "shapes": {
+    "payment fee in bps": {
+      "expression": "a - muldiv(a, b, 10000)",
+      "everyday": {
+        "current": 39.0,
+        "baseline": 80.0
+      },
+      "wide": {
+        "current": 89.0,
+        "baseline": 93.0
+      },
+      "elf_bytes": {
+        "current": 1568,
+        "baseline": 1584
+      }
+    },
+    "launchpad fee split": {
+      "expression": "muldiv(a, 100, 10000) - muldiv(a, 50, 10000)",
+      "everyday": {
+        "current": 44.0,
+        "baseline": 138.0
+      },
+      "wide": {
+        "current": 144.0,
+        "baseline": 164.0
+      },
+      "elf_bytes": {
+        "current": 1656,
+        "baseline": 1768
+      }
+    },
+    "swap output": {
+      "expression": "muldiv(a, c, c + a)",
+      "everyday": {
+        "current": 37.0,
+        "baseline": 73.0
+      },
+      "wide": {
+        "current": 139.25,
+        "baseline": 139.25
+      },
+      "elf_bytes": {
+        "current": 1552,
+        "baseline": 1528
+      }
+    },
+    "royalty and marketplace fee": {
+      "expression": "a - muldiv(a, 500, 10000) - muldiv(a, 250, 10000)",
+      "everyday": {
+        "current": 50.0,
+        "baseline": 144.0
+      },
+      "wide": {
+        "current": 150.0,
+        "baseline": 170.0
+      },
+      "elf_bytes": {
+        "current": 1704,
+        "baseline": 1816
+      }
+    },
+    "payment channel balance": {
+      "expression": "a * 1000000 - c",
+      "everyday": {
+        "current": 30.0,
+        "baseline": 38.0
+      },
+      "wide": {
+        "current": 30.0,
+        "baseline": 38.0
+      },
+      "elf_bytes": {
+        "current": 384,
+        "baseline": 440
+      }
+    },
+    "pro-rata stake share": {
+      "expression": "muldiv(a, b, c)",
+      "everyday": {
+        "current": 34.0,
+        "baseline": 70.0
+      },
+      "wide": {
+        "current": 133.33,
+        "baseline": 133.33
+      },
+      "elf_bytes": {
+        "current": 1528,
+        "baseline": 1504
+      }
+    },
+    "stock split or dividend": {
+      "expression": "muldiv(a, b, 1000000) + c",
+      "everyday": {
+        "current": 36.0,
+        "baseline": 78.0
+      },
+      "wide": {
+        "current": 86.0,
+        "baseline": 91.0
+      },
+      "elf_bytes": {
+        "current": 1544,
+        "baseline": 1568
+      }
+    },
+    "perps opening margin": {
+      "expression": "ceildiv(a, b, 10000)",
+      "everyday": {
+        "current": 37.0
+      },
+      "wide": {
+        "current": 89.0
+      },
+      "elf_bytes": {
+        "current": 1600
+      }
+    }
+  },
+  "cpmm_quote": {
+    "elf_bytes": 2240,
+    "elf_sha256": "99c2c47f7cad5811c4d4b82e1603a7541422896ea0a042be45857b160d21cf90",
+    "everyday": {
+      "cases": 1447,
+      "mean_cu": 114.6,
+      "max_cu": 147
+    },
+    "wide": {
+      "cases": 1478,
+      "mean_cu": 247.42,
+      "max_cu": 289
+    },
+    "refused": {
+      "cases": 1171,
+      "mean_cu": 153.06,
+      "max_cu": 286
+    }
+  },
+  "fuzz": {
+    "seed": 1,
+    "programs": 6000,
+    "accepted": 16553,
+    "rejected": 67447,
+    "mismatches": 0
+  }
+}
