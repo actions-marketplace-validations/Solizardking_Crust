@@ -1,0 +1,24 @@
+// Every way to use token accounts. For tests.
+program tokens_test;
+
+account Safe { owner: key, count: u64, always owner == old(owner); }
+
+instruction pay(who: mut signer, safe: mut Safe, from: mut tokens of who, vault: mut tokens of safe, other: mut tokens,
+                amount: u64) {
+    if amount > 7 { send amount from from to vault; send 1 from from to other; } else { send amount from from to other; }
+    send 5 from who to safe;
+    safe.count = safe.count + from.amount;
+    ensure from.amount + vault.amount + other.amount
+        == old(from.amount) + old(vault.amount) + old(other.amount);
+}
+
+instruction take(safe: mut Safe, second: Safe, owner: signer, a: mut tokens of safe, b: mut tokens of second,
+                 to: mut tokens, seen: tokens, amount: u64) {
+    require owner == safe.owner && owner == second.owner;
+    require seen.mint == to.mint || seen.amount > 5;
+    send amount from a to to;
+    send b.amount from b to to;
+    ensure b.amount == 0;
+    ensure to.amount == old(to.amount) + amount + old(b.amount);
+    ensure seen.amount == old(seen.amount);
+}

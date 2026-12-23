@@ -16,6 +16,8 @@ POLICY_FIELDS = ["chain", "asset", "amount", "recipient", "finality",
 
 
 class Parser:
+    bare_if = False  # program files may write `if … { … }` as a statement without a semicolon
+
     def __init__(self, tokens):
         self.toks = tokens
         self.pos = 0
@@ -178,8 +180,10 @@ class Parser:
                 block.stmts.append(A.Return(expr=expr, line=tok.line, col=tok.col))
             else:
                 expr = self.parse_expr()
-                if self.at_punct(";"):
-                    self.next()
+                bare = self.bare_if and isinstance(expr, A.If) and not self.at_punct("}")
+                if bare or self.at_punct(";"):
+                    if self.at_punct(";"):
+                        self.next()
                     block.stmts.append(A.ExprStmt(expr=expr, line=expr.line,
                                                   col=expr.col))
                 else:

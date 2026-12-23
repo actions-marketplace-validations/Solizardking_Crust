@@ -3,6 +3,7 @@
 
     python3 benchmarks/graphics/render.py            # marketing/benchmarks.html
     python3 benchmarks/graphics/render.py --images   # and the PNG and WebP files
+    python3 benchmarks/graphics/render.py --snapshot DIR   # freeze latest.json and history.json from benchmark-data
 
 No figure is typed in here: each one is read from a receipt, and
 ``test_benchmark_graphics`` fails when the committed page no longer matches.
@@ -16,8 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "marketing" / "benchmarks.html"
+RECENT = ROOT / "benchmarks" / "loop" / "recent-runs.json"
 CARDS = ("headline", "per-operation", "progress", "social", "amm", "everyday-math", "proofs", "what-ran", "trading",
-         "same-answers", "trading-art")
+         "same-answers", "trading-art", "loop-runs", "programs", "sub-100", "runs-art")
 SITE = CARDS
 OPS = {"Swap (input fee)": "Swap, input fee", "Swap (output fee)": "Swap, output fee"}
 
@@ -155,7 +157,14 @@ def everyday(w):
                 'Receipt: wide-expr-bench.json', cls="mid")
 
 
-def proofs(x, q, t, f):
+def family(receipt):
+    """Paths and bytes over every program in one receipt."""
+    programs = receipt["programs"].values()
+    assert all(p["binary_proof"]["status"] == "proved" for p in programs)
+    return sum(p["binary_proof"]["paths"] for p in programs), sum(p["bytes"] for p in programs)
+
+
+def proofs(x, q, t, f, m, w, v):
     done = [r for r in f["results"] if r["status"] == "proved"]
     items = [
         ("x402 escrow release", x["binary_proof"]["result"]["paths"], x["binary"]["bytes"],
@@ -166,6 +175,10 @@ def proofs(x, q, t, f):
          f'{len(t["runtimes"][0]["cases"])} replay cases on the real token program'),
         ("Finance program, two operations", sum(r["paths"] for r in done), f["elf_bytes"],
          "Vault coverage and block fit, plus unknown opcodes"),
+        ("Metaplex agent permissions", m["binary_proof"]["result"]["paths"], m["binary"][0]["bytes"],
+         f'Rules proved in Lean, {len(m["runtimes"][0]["cases"])} replay cases'),
+        ("Swap and settlement checks, four", *family(w), "Meaning proved in Lean; quotes match Meteora's client"),
+        ("Phoenix margin checks, five", *family(v), "Meaning proved in Lean; compared with Rise's code"),
     ]
     rows = "".join(f'<tr><td><b>{n}</b></td><td class="n">{p}</td><td class="n">{b:,} B</td><td>{d}</td></tr>' for n, p, b, d in items)
     return card("proofs", "Checked on the compiled bytes", 'Proved, <span>then measured.</span>',
@@ -173,26 +186,33 @@ def proofs(x, q, t, f):
                 'specification disagree. It found none.</p><table><tr><th>Program</th><th>Paths proved</th><th>Size</th><th>Also checked</th></tr>'
                 f'{rows}</table>', "Covers the named instruction under Crust's sBPF model and stated assumptions. It does not cover "
                 "deployment, other instructions or the compiler, and it is not a security audit. Local only. "
-                "Receipts: x402-release.json, raydium-exact-in.json, token-2022-payout.json, finance-proofs.json", chip="✓ No counterexample")
+                "The 128-bit division some of them share was tested, not proved. "
+                "Receipts: x402-release, raydium-exact-in, token-2022-payout, finance-proofs, agent-permit, swap-route, rise-margin",
+                chip="✓ No counterexample", cls="mid")
 
 
-def what_ran(m, s, sw, n, q, loop):
+def what_ran(m, s, sw, n, q, recent, v, c):
     t = sw["totals"]
     paired = t["accepted"] + t["rejected"]
+    rise = sum(x for p in v["programs"].values() for x in p["beside_rise"].values())
+    lower = sum(p["beside_rise"].get("Rise one lower", 0) for p in v["programs"].values())
     items = [
         ("Fresh rematch with Rootbit 3.5", total(m["accepted"]), "All outputs match", "Both programs frozen before the seed was drawn"),
         ("Rejected inputs, same two programs", total(m["rejected"]), "All refused", "No account changed"),
         ("Rootbit 2.5 official corpus", s["case_count"], f'{s["aggregate"]["wins"]:,} lower', "Rootbit's own runner, no ties"),
         ("Five-seed sweep, Rootbit 2.5", paired, f'{t["wins"] + t["reject_wins"]:,} lower', "Accepted and rejected inputs"),
         ("Nightly suite, Rootbit 2.5", n["total_paired_cases"], "No tie or loss", "Four more seeds; the gate now allows none"),
-        ("Benchmark loop, finance and AMM", loop["transactions"], f'{loop["wrong_results"]} wrong results', "Fresh random transactions against a reference"),
+        (f"Benchmark loop, {len(recent['runs'])} runs on main", sum(r["transactions"] for r in recent["runs"]),
+         f"{sum(r['wrong_results'] for r in recent['runs'])} wrong results", "Fresh random transactions against a reference"),
         ("Raydium exact-in quote", q["runtimes"][0]["fee_amounts_compared"], "All equal", "Accepted quotes and fees against Raydium's pinned code"),
+        ("Phoenix margin and leverage", rise, f"{rise - lower:,} the same", f"Against Phoenix's Rise code; {lower} leverage answers one step apart"),
+        ("Meteora one-bin quotes", c["full_run"]["cases"], "No output differed", "Against Meteora's client; Crust refuses some exact fills"),
     ]
     rows = "".join(f'<tr><td><b>{a}</b></td><td class="n">{b:,}</td><td class="g">{c}</td><td>{d}</td></tr>' for a, b, c, d in items)
     return card("what-ran", "What was run, and what it showed", 'Every number <span>has a receipt.</span>',
                 f'<table><tr><th>Test</th><th>Cases</th><th>Result</th><th>What it checks</th></tr>{rows}</table>',
                 "All runs are local LiteSVM or host replays on synthetic data: no deployment, keys or network. Testing is not proof. "
-                "Receipts are in native/receipts and benchmarks/loop.")
+                "Receipts are in native/receipts and benchmarks/loop.", cls="mid")
 
 
 TRADING = {
@@ -313,7 +333,115 @@ td{padding:17px 18px 17px 0;border-bottom:1px solid #1f1f23;color:var(--muted);f
 .wide .r{grid-template-columns:360px 1fr 120px}.wide .r>b small{display:block;font:400 18px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}.wide .bars p{height:34px}.wide .bar{height:22px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}.trio .tile{padding:30px}.trio .tile small{font-size:20px;min-height:0;color:#c4a1ff}.trio .tile b{font-size:62px;line-height:1;margin:34px 0 10px}
 .trio .tile p{color:var(--g);font-weight:600;font-size:21px;margin:28px 0 8px}.trio .tile .note{font-size:18px}
+.plot{margin-top:26px;border:1px solid var(--line);border-radius:14px;background:#09090bcc;padding:22px 20px 14px}.plot svg{display:block;width:100%}
+.plot text{font:400 20px var(--mono);fill:var(--faint)}.plot .grid{stroke:#1f1f23;stroke-width:2}.plot path{fill:none;stroke-width:5;stroke-linejoin:round}.plot path.fin{stroke:var(--g)}.plot path.amm{stroke:#b98cff}
+.plot circle.fin{fill:var(--g)}.plot circle.amm{fill:#b98cff}.plot .tag{font-weight:600}.plot .tag.fin{fill:var(--g)}.plot .tag.amm{fill:#c4a1ff}
+.duo{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(12,1fr);column-gap:44px}.duo .r{grid-template-columns:150px 1fr 82px;gap:12px}.duo .r>b{font:600 19px var(--mono)}.duo .bar{height:18px}.duo .bars p{height:32px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:40px}.goal{border:1px solid var(--line);border-radius:18px;background:#09090bd9;padding:30px 36px}.goal small{font-size:19px;color:#c4a1ff}
+.goal b{display:block;font:700 128px/1 Inter,system-ui,sans-serif;letter-spacing:-.05em;margin:20px 0 6px;background:linear-gradient(90deg,var(--p),var(--g));-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content;padding-right:.06em}.goal span{font-size:24px}.goal p{color:var(--muted);font-size:20px;margin-top:14px}
+.rays h1{display:none}.core{position:absolute!important;left:60px;right:60px;top:640px;text-align:center}.core small{font-size:24px;color:#c4a1ff}.core b{display:block;font:700 172px/1 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin:14px 0 4px}.core span{display:block;font-size:30px;color:#d4d4d8}.core em{display:block;margin-top:18px;font:600 24px var(--mono);color:var(--g)}
 .art{position:relative}.art>*{position:relative;z-index:1}.art .scene{position:absolute;z-index:0;inset:0;width:100%;height:100%}.art h1{font-size:92px}.art footer{border-top-color:#ffffff22}"""
+
+
+def snapshot(folder):
+    """Keep the part of the public feed that the cards need, so that a card never changes by itself."""
+    latest, history = (json.loads((folder / f"{n}.json").read_text(encoding="utf-8")) for n in ("latest", "history"))
+    assert latest["run"]["run_id"] == history["runs"][-1]["run_id"]
+    data = {"schema": "crust/recent-runs/v1", "source": "benchmark-data branch, latest.json and history.json",
+            "runs": [{**{k: r[k] for k in ("run_number", "run_id", "commit", "event", "date", "passed", "transactions",
+                                           "wrong_results", "shards")},
+                      "cu_mean": {k: v["cu_mean"] for k, v in r["load"].items()},
+                      "accepted": {k: v["accepted"] for k, v in r["load"].items()}} for r in history["runs"]],
+            "programs": {k: {"elf_bytes": t["elf_bytes"], **({"cu_mean": t["fixed"]["cu_mean"]} if "fixed" in t else {})}
+                         for k, t in latest["targets"].items()}}
+    RECENT.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+
+
+def span(runs):
+    """The runs a card covers, in words."""
+    a, b = runs[0]["date"], runs[-1]["date"]
+    assert a[:10] == b[:10] == "2026-12-22", "reword the dates"
+    return f"22 December 2026, {a[11:16]} to {b[11:16]} UTC"
+
+
+def loop_card(d):
+    runs = d["runs"]
+    ok, bad = sum(r["passed"] for r in runs), sum(r["wrong_results"] for r in runs)
+    first, last = runs[0]["cu_mean"], runs[-1]["cu_mean"]
+    W, H, L, R, T, B, top = 1450, 400, 70, 190, 20, 46, 150
+    x = lambda i: L + (W - L - R) * i / (len(runs) - 1)
+    y = lambda v: T + (H - T - B) * (1 - v / top)
+    art = "".join(f'<line x1="{L}" x2="{W - R}" y1="{y(v):.1f}" y2="{y(v):.1f}" class="grid"/><text x="{L - 14}" y="{y(v) + 6:.1f}" text-anchor="end">{v}</text>'
+                  for v in (0, 50, 100, 150))
+    for key, kind, label in (("draft-amm", "amm", "Draft AMM"), ("finance-full", "fin", "Finance")):
+        at = [(x(i), y(r["cu_mean"][key])) for i, r in enumerate(runs)]
+        art += f'<path class="{kind}" d="M{"L".join(f"{a:.1f} {b:.1f}" for a, b in at)}"/>'
+        art += "".join(f'<circle class="{kind}" cx="{a:.1f}" cy="{b:.1f}" r="5"/>' for a, b in at)
+        art += f'<text class="tag {kind}" x="{W - R + 16}" y="{at[-1][1] + (24 if kind == "fin" else -6):.1f}">{label} {runs[-1]["cu_mean"][key]:.1f}</text>'
+    art += f'<text x="{L}" y="{H - 8}">run {runs[0]["run_number"]}</text><text x="{W - R}" y="{H - 8}" text-anchor="end">run {runs[-1]["run_number"]}</text>'
+    n = sum(r["transactions"] for r in runs)
+    drop = max(range(1, len(runs)), key=lambda i: runs[i - 1]["cu_mean"]["finance-full"] - runs[i]["cu_mean"]["finance-full"])
+    return card("loop-runs", "The benchmark loop", f"{n / 1e6:.1f} million transactions. <span>{bad} wrong.</span>", tiles([
+        ("Runs on main", f"{ok} of {len(runs)} passed", span(runs), "win"),
+        ("Newest run", f'{runs[-1]["transactions"]:,}', f'transactions, {runs[-1]["shards"]} parallel jobs', ""),
+        ("Finance, mean CU", f'{first["finance-full"]:.1f} to {last["finance-full"]:.1f}', f"one compiler change, at run {runs[drop]['run_number']}", "win"),
+        ("Draft AMM, mean CU", f'{first["draft-amm"]:.1f} to {last["draft-amm"]:.1f}', "no compiler change; inputs vary", "")])
+        + f'<div class="plot"><svg viewBox="0 0 {W} {H}">{art}</svg></div>',
+        "Mean compute units per accepted transaction, one point per run. Every run draws new random inputs, so small moves are noise. "
+        "Local LiteSVM on synthetic accounts, not network fees or a proof. Run numbers skip pull-request runs. Receipt: recent-runs.json",
+        chip="✓ Every run passed" if ok == len(runs) else "Some runs failed", cls="mid")
+
+
+def programs_card(d):
+    rows = sorted(d["programs"].items(), key=lambda kv: kv[1]["elf_bytes"])
+    top = 1.32 * rows[-1][1]["elf_bytes"]
+    cells = "".join(f'<div class="r"><b>{k}</b><div class="bars"><p>{bar(p["elf_bytes"], top, "crust")}<em>{p["elf_bytes"]:,} B</em></p></div>'
+                    f'<strong class="{"" if "cu_mean" in p else "flat"}">{"%.0f CU" % p["cu_mean"] if "cu_mean" in p else "–"}</strong></div>' for k, p in rows)
+    kb = sum(p["elf_bytes"] for _, p in rows)
+    return card("programs", "Every program in the newest run", f"{len(rows)} programs, <span>{kb / 1024:.0f} KB in total.</span>",
+                f'<div class="key"><i class="crust"></i>Program size<u>Mean compute units, where the loop measures them</u></div><div class="chart duo">{cells}</div>',
+                f'Run {d["runs"][-1]["run_number"]}, commit {d["runs"][-1]["commit"][:7]}. The run fails if any program grows past its baseline. Programs do different '
+                "jobs on different inputs, so do not compare their compute with each other. Local LiteSVM. Receipt: recent-runs.json",
+                chip="✓ None over baseline", cls="tall")
+
+
+def sub_100(loop):
+    lanes = loop["lanes"]
+    f, a = lanes["finance-full"], lanes["draft-amm"]
+    assert max(f["cu_mean"], a["cu_mean"]) < 100
+    each = "".join(f'<div class="goal"><small>{n}</small><b>{v["cu_mean"]:.2f}</b><span>mean CU to beat</span><p>{v["accepted"]:,} accepted, {v["rejected"]:,} refused, {v["mismatches"]} wrong</p></div>'
+                   for n, v in (("Finance, 14 operations", f), ("Draft AMM", a)))
+    return card("sub-100", "Open challenge", 'Beat Crust <span>under 100 CU.</span>',
+                f'<p class="lead">Bring any compiler, or write it by hand. Same inputs, same VM, same answers.</p><div class="goals">{each}</div>',
+                f'Frozen targets: {loop["transactions"]:,} local synthetic transactions, seed {loop["seed"]}. An entry must match every result and also win on a fresh seed after '
+                "independent review. No prize or payout is promised. Rules: benchmarks/SUB-100-CHALLENGE.md", chip="Rules are public")
+
+
+def runs_art(d):
+    """An original picture made from the runs. Each ray is one run: its length is the load, its colour the finance mean."""
+    from math import cos, pi, sin
+    runs, cx, cy, out = d["runs"], 800, 800, []
+    top = max(r["transactions"] for r in runs)
+    high, low = (f(r["cu_mean"]["finance-full"] for r in runs) for f in (max, min))
+    mix = lambda t: "#" + "".join(f"{round(a + (b - a) * t):02x}" for a, b in zip((0x99, 0x45, 0xFF), (0x14, 0xF1, 0x95)))
+    gap = 2 * pi / len(runs)
+    for i, r in enumerate(runs):
+        at, turn = -pi / 2 + i * gap, gap * 0.36
+        count = max(2, round(24 * r["transactions"] / top))
+        tint = mix((high - r["cu_mean"]["finance-full"]) / (high - low))
+        for k in range(count):
+            a, b, lean = 318 + k * 14.4, 318 + k * 14.4 + 9.6, 0.018
+            pts = [(a, at - turn), (b, at - turn + lean), (b, at + turn + lean), (a, at + turn)]
+            out.append('<polygon points="' + " ".join(f"{cx + q * cos(w):.1f},{cy + q * sin(w):.1f}" for q, w in pts)
+                       + f'" fill="{tint}" opacity="{0.28 + 0.72 * (k + 1) / count:.2f}"/>')
+    n = sum(r["transactions"] for r in runs)
+    scene = (f'<svg class="scene" viewBox="0 0 1600 1600" aria-hidden="true"><defs><radialGradient id="halo"><stop offset=".25" stop-color="#9945FF" stop-opacity=".34"/>'
+             '<stop offset=".6" stop-color="#14F195" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
+             f'<circle cx="{cx}" cy="{cy}" r="800" fill="url(#halo)"/>{"".join(out)}<circle cx="{cx}" cy="{cy}" r="296" fill="#000" stroke="#ffffff1f" stroke-width="2"/></svg>')
+    middle = f'<div class="core"><small>{len(runs)} runs</small><b>{n / 1e6:.1f}M</b><span>transactions</span><em>{sum(r["wrong_results"] for r in runs)} wrong results</em></div>'
+    return card("runs-art", "One ray per run", "", scene + middle,
+                f"Clockwise from the top, {span(runs)}. Longer means more transactions; purple to green means lower finance compute. Local tests on synthetic data, not network activity. "
+                "Receipt: recent-runs.json", chip="✓ All passed" if all(r["passed"] for r in runs) else "Some failed", cls="square art rays")
 
 
 def share():
@@ -326,15 +454,17 @@ def share():
 
 def build():
     m, prog = receipt("finance-full-14-op-rematch"), receipt("finance-full-14-op-progress")
-    q = receipt("raydium-exact-in")
+    q, recent = receipt("raydium-exact-in"), receipt("recent-runs", "benchmarks/loop")
     cards = [
         headline(m), per_operation(m), progress(prog), social(m),
         amm(receipt("draft-amm-rivals"), receipt("draft-amm-same-vm")), everyday(receipt("wide-expr-bench")),
-        proofs(receipt("x402-release"), q, receipt("token-2022-payout"), receipt("finance-proofs", "verify/receipts")),
+        proofs(receipt("x402-release"), q, receipt("token-2022-payout"), receipt("finance-proofs", "verify/receipts"),
+               receipt("agent-permit"), receipt("swap-route"), receipt("rise-margin")),
         what_ran(m, receipt("finance-full-14-op"), receipt("finance-full-14-op-sweep"), receipt("finance-full-14-op-nightly"),
-                 q, receipt("latest-million", "benchmarks/loop")),
+                 q, recent, receipt("rise-margin"), receipt("meteora-dlmm-vectors")),
         trading(receipt("swap-route"), receipt("rise-margin")),
         same_answers(receipt("meteora-dlmm-vectors"), receipt("rise-margin"), q), trading_art(),
+        loop_card(recent), programs_card(recent), sub_100(receipt("latest-million", "benchmarks/loop")), runs_art(recent),
         share()]
     logo = (ROOT / "site/brand/crust-logo.svg").read_text(encoding="utf-8")
     return (f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Crust native Solana benchmarks</title>\n'
@@ -378,7 +508,10 @@ def images():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--images", action="store_true")
+    parser.add_argument("--snapshot", type=Path, metavar="DIR")
     args = parser.parse_args()
+    if args.snapshot:
+        snapshot(args.snapshot)
     PAGE.write_text(build(), encoding="utf-8")
     if args.images:
         images()

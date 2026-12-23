@@ -15,18 +15,15 @@ everywhere, regardless of their preferred chain or experience level.
   sensitive vulnerability details in a public issue. Use SECURITY.md for
   private reporting.
 
-The repository is publicly viewable and proprietary. This community invitation
-does not grant rights to redistribute or submit source code. You may run and
-change your own copy under the [evaluation license](EVALUATION-LICENSE.md).
-For code contributions, request the owner's separate written authorization and
-agree on the applicable contribution terms before preparing or submitting a patch.
+The language and tools are open source under Apache 2.0. [LICENSING.md](LICENSING.md)
+says which files that covers.
 
-Anything you submit is submitted on the terms in [LICENSE](LICENSE), including the
-contributions clause. Before a patch is considered, the owner needs a written
-agreement from you that says who owns the change. Do not submit code you did not
-write, code from your employer, or code copied from another project, and do not
-paste output from a tool that may reproduce third-party code without checking its
-license.
+You keep the copyright in what you contribute, and you license it under Apache 2.0,
+the same license everyone else gets. Add a `Signed-off-by` line to each commit
+(`git commit -s`) to confirm the [Developer Certificate of Origin](https://developercertificate.org/):
+that you wrote the change or have the right to submit it. If your employer may own your work, get their permission
+first. List any third-party code and its license in the pull request. Open an issue
+before changing a proprietary file, because that needs a separate agreement.
 
 Follow the [community conduct guide](CODE_OF_CONDUCT.md).
 

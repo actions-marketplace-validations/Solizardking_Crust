@@ -298,6 +298,17 @@ def build_solana_deploy_workflow(project_name: str, source_rel: str, target: str
                  COMMIT=CRUST_COMMIT)
 
 
+# Generated workflows build with the Crust at CRUST_COMMIT, which predates these. Remove this
+# check once CRUST_COMMIT points at a commit that can compile them.
+PROGRAM_NOT_READY = ("Programs you write yourself can't be sent to GitHub yet: the pinned Crust that builds them there "
+                     "doesn't support them.")
+
+
+def _is_program(source: str) -> bool:
+    code = [line.split("//", 1)[0] for line in source.splitlines()]
+    return " ".join(code).split(None, 1)[:1] == ["program"]
+
+
 def scaffold_repo_files(
     name: str,
     source: str,
@@ -305,6 +316,8 @@ def scaffold_repo_files(
     chain: str = "solana",
     cluster: str = "edgenet",
 ) -> dict[str, str]:
+    if target == "sbpf-program" or _is_program(source):
+        raise ValueError(PROGRAM_NOT_READY)
     slug = _slug(name)
     source_rel = f"src/{slug}.crust"
     sha = hashlib.sha256(source.encode("utf-8")).hexdigest()

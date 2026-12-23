@@ -1,10 +1,10 @@
 # The Crust Solana Protocol Challenge 🦞
 
-Calling all Solana developers: help us build a reliable, reproducible body of evidence for proof-oriented programming on Solana. We invite maintainers, developers, researchers and independent reviewers to evaluate the following four research tracks, under the [Crust Evaluation License](EVALUATION-LICENSE.md).
+Calling all Solana developers: help us build a reliable, reproducible body of evidence for proof-oriented programming on Solana. We invite maintainers, developers, researchers and independent reviewers to evaluate the following four research tracks. The language and tools are [open source](LICENSING.md).
 
 ## Compiler performance challenge
 
-[The Sub-100 CU Challenge](benchmarks/SUB-100-CHALLENGE.md) invites developers to beat Crust's fixed local Finance and Draft AMM benchmark targets using identical inputs and correctness requirements. Evaluation is permitted under the [Crust Evaluation License](EVALUATION-LICENSE.md). No prize is promised.
+[The Sub-100 CU Challenge](benchmarks/SUB-100-CHALLENGE.md) invites developers to beat Crust's fixed local Finance and Draft AMM benchmark targets using identical inputs and correctness requirements. Taking part is free under the [license](LICENSING.md). No prize is promised.
 
 ## Four tracks
 
@@ -19,7 +19,7 @@ The numbers refer to the linked research results, not to a claim about every pro
 
 ## Participate
 
-1. Read the linked project documentation and the [Crust Evaluation License](EVALUATION-LICENSE.md). It lets anyone run, test and write about Crust for free, with no request needed. Production use, real funds and redistribution still need separate written permission.
+1. Read the linked project documentation and [LICENSING.md](LICENSING.md). The language and tools are open source under Apache 2.0.
 2. Choose one track and use its approved local synthetic-data research procedure. Review the published receipt and assumptions, and record whether the result reproduced.
 3. Share feedback in [GitHub Issues](https://github.com/Solizardking/Crust/issues) where the license permits. Report a possible security concern privately using [SECURITY.md](SECURITY.md); do not publicly post sensitive details or exploit reproductions.
 

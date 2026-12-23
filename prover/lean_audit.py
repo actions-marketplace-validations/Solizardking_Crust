@@ -62,14 +62,22 @@ def _nonstandard(name, report):
     return None
 
 
-def audit(lean, source, theorems, timeout=180):
-    """Check `source` and the named `theorems` with the Lean binary `lean`."""
+def audit(lean, source, theorems=None, timeout=180, imports=()):
+    """Check `source` and the named `theorems` with the Lean binary `lean`.
+
+    Without names, every theorem the file declares is checked, and an axiom it declares is a
+    refusal. `imports` lists (module name, source) for local files it needs, in build order.
+    They are compiled and replayed through the kernel too.
+    """
     with tempfile.TemporaryDirectory(prefix="crust-audit-") as tmp:
-        (Path(tmp) / f"{MODULE}.lean").write_text(source, encoding="utf-8")
-        rc, out, err = _run([lean, "-o", f"{MODULE}.olean", f"{MODULE}.lean"], tmp, timeout)
-        log = out + err
-        if rc != 0:
-            return Audit(rc, log, "lean rejected the file")
+        log, search = "", {**os.environ, "LEAN_PATH": tmp}
+        modules = [*imports, (MODULE, source)]
+        for module, text in modules:
+            (Path(tmp) / f"{module}.lean").write_text(text, encoding="utf-8")
+            rc, out, err = _run([lean, "-o", f"{module}.olean", f"{module}.lean"], tmp, timeout, search)
+            log += out + err
+            if rc != 0:
+                return Audit(rc, log, "lean rejected the file")
 
         rc, prefix, err = _run([lean, "--print-prefix"], tmp, 30)
         bin_dir = Path(prefix.strip()) / "bin"
@@ -78,15 +86,21 @@ def audit(lean, source, theorems, timeout=180):
             return Audit(127, log, "leanchecker not found next to lean (Lean 4.28 or later ships it)")
         env = {**os.environ, "LEAN_PATH": tmp,
                "PATH": os.pathsep.join((str(bin_dir), os.environ.get("PATH", "")))}
-        rc, out, err = _run([checker, MODULE], tmp, timeout, env)
-        if rc != 0:
-            return Audit(rc, log, f"the kernel replay refused the file: {(out + err).strip()[-300:]}")
+        for module, _ in modules:
+            rc, out, err = _run([checker, module], tmp, timeout, env)
+            if rc != 0:
+                return Audit(rc, log, f"the kernel replay refused the file: {(out + err).strip()[-300:]}")
 
-        rc, out, err = _run([lean, "--run", AUDITOR, MODULE, *theorems], tmp, timeout, env)
+        names = ["--all"] if theorems is None else theorems
+        rc, out, err = _run([lean, "--run", AUDITOR, MODULE, *names], tmp, timeout, env)
         try:
             reports = {r["name"]: r for r in json.loads(out)} if rc == 0 else None
         except (ValueError, KeyError, TypeError):
             reports = None
+        if theorems is None:
+            theorems = sorted(reports or ())
+            if reports is not None and not theorems:
+                return Audit(1, log, "the file declares no theorem")
         if reports is None or set(reports) != set(theorems):
             return Audit(rc or 1, log, f"the axiom audit did not run: {err.strip()[-300:]}")
     problems = [p for p in (_nonstandard(n, reports[n]) for n in theorems) if p]

@@ -1,0 +1,48 @@
+{
+  "initialization_ns": {
+    "crust_module_load": 343845,
+    "monty_pool_checkout": 3971435
+  },
+  "machine": "x86_64",
+  "matched_each_round": true,
+  "monty": "1.7.0",
+  "outcomes_per_engine": 98,
+  "pairs": 49,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "rounds": 11,
+  "schema": "crust/monty-arithmetic-comparison/v1",
+  "scope": "fixed trusted arithmetic; unequal isolation architectures; no security or sandbox performance equivalence",
+  "warm_corpus_median_ns": {
+    "crust": 222112,
+    "monty": 13349678
+  },
+  "warm_corpus_ns": {
+    "crust": [
+      222112,
+      220069,
+      179759,
+      288331,
+      181001,
+      224536,
+      290295,
+      247841,
+      179418,
+      243174,
+      177856
+    ],
+    "monty": [
+      28152085,
+      12715143,
+      13833970,
+      11396481,
+      22500825,
+      32607890,
+      14748103,
+      10873488,
+      11588077,
+      12460865,
+      13349678
+    ]
+  }
+}

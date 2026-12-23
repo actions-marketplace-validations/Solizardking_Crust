@@ -16,6 +16,8 @@ The worked example is
 [`examples/crypto-notes/svm-hybrid-pq-authorization/`](../examples/crypto-notes/svm-hybrid-pq-authorization/README.md):
 a hybrid Ed25519 + ML-DSA-44 authorization rule with no escape hatch.
 
+For the independent SVM submissions, see [the contribution guide and pinned research collection](CONTRIBUTING-SVM.md).
+
 ## What crypto-notes does, and what we take
 
 These are read from `notes/000000-readme/README.md`, `notes/000012-pq-zcash/` (README.md,

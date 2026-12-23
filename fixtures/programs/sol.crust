@@ -1,0 +1,29 @@
+// Every way to move SOL. For tests.
+program sol;
+
+account Box { owner: key, promised: u64, always promised <= available; }
+
+instruction open(box: new Box, who: mut signer, first: u64, second: u64) {
+    box.owner = who;
+    if first > 5 { send first from who to box; }
+    send second from who to box;
+    box.promised = second;
+    require box.lamports >= 2000000 + second;
+}
+
+instruction pay(box: mut Box, other: mut Box, owner: signer, to: mut wallet, amount: u64) {
+    require owner == box.owner;
+    let before = box.available;
+    if amount % 2 == 0 { send amount from box to to; } else { send amount / 2 from box to other; }
+    require box.available >= box.promised && before >= amount / 2;
+    ensure box.lamports + other.lamports + to.lamports
+        == old(box.lamports) + old(other.lamports) + old(to.lamports);
+}
+
+instruction shut(box: mut Box, owner: mut signer, friend: mut signer, amount: u64) {
+    require owner == box.owner;
+    send amount from owner to friend;
+    close box to owner;
+    ensure owner.lamports + amount == old(owner.lamports) + old(box.lamports);
+    ensure box.lamports == 0;
+}

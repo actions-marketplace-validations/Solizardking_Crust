@@ -1,0 +1,109 @@
+// A token launchpad with a bonding curve. A creator puts the whole supply on the curve, and
+// anyone can buy from it or sell back to it. There is no owner, no migration and no withdraw:
+// SOL leaves a curve only when somebody sells, or as the 1% trade fee.
+//
+// The program cannot read mint accounts. Before anyone buys, an app has to check that the mint
+// has no mint or freeze authority and that its supply is exactly the amount on the curve.
+program launch_curve;
+
+account Curve {
+    creator: key,
+    platform: key,
+    mint: key,
+    vault: key,
+    sol: u64,            // lamports that back the tokens people hold
+    left: u64,           // tokens still for sale
+    creator_fees: u64,
+    platform_fees: u64,
+
+    always creator == old(creator) && platform == old(platform);
+    always mint == old(mint) && vault == old(vault);
+    always left <= supply();
+    // The curve always holds the SOL that backs the tokens, plus the fees it owes, plus its rent.
+    always lamports >= rent() + sol + creator_fees + platform_fees;
+    // Enough SOL to buy back every token that was ever sold, at the curve's own price.
+    always (base_sol() + sol) * (base_tokens() + left) >= base_sol() * (base_tokens() + supply());
+}
+
+// One billion tokens with 6 decimals, and an opening price set by 30 virtual SOL.
+fn supply() -> u64 { 1000000000000000 }
+fn base_sol() -> u64 { 30000000000 }
+fn base_tokens() -> u64 { 73000000000000 }
+// What Crust keeps back in an account of this size: 6,960 lamports for each of 168 + 128 bytes.
+fn rent() -> u64 { 2060160 }
+// Half a percent to the creator and half to the platform, each rounded down.
+fn half_fee(amount: u64) -> u64 { amount / 200 }
+
+instruction create(curve: new Curve, creator: signer, platform: key,
+                   from: mut tokens of creator, vault: mut tokens of curve) {
+    require curve.lamports >= rent();
+    require vault.amount == 0;
+    curve.creator = creator;
+    curve.platform = platform;
+    curve.mint = vault.mint;
+    curve.vault = vault.address;
+    curve.left = supply();
+    send supply() from from to vault;
+    ensure vault.amount == supply();
+}
+
+instruction buy(curve: mut Curve, buyer: mut signer, vault: mut tokens of curve,
+                to: mut tokens of buyer, amount: u64, minimum: u64) {
+    require vault.address == curve.vault;
+    let fee = half_fee(amount);
+    let net = amount - fee - fee;
+    let out = muldiv(net, base_tokens() + curve.left, base_sol() + curve.sol + net);
+    require out > 0 && out >= minimum;
+    require out <= curve.left;
+    curve.sol = curve.sol + net;
+    curve.left = curve.left - out;
+    curve.creator_fees = curve.creator_fees + fee;
+    curve.platform_fees = curve.platform_fees + fee;
+    send amount from buyer to curve;
+    send out from vault to to;
+
+    ensure buyer.lamports == old(buyer.lamports) - amount;
+    ensure to.amount >= old(to.amount) + minimum;
+    ensure old(vault.amount) - vault.amount == old(curve.left) - curve.left;
+}
+
+instruction sell(curve: mut Curve, seller: mut signer, vault: mut tokens of curve,
+                 from: mut tokens of seller, amount: u64, minimum: u64) {
+    require vault.address == curve.vault;
+    require amount > 0 && amount <= supply() - curve.left;
+    let gross = muldiv(amount, base_sol() + curve.sol, base_tokens() + curve.left + amount);
+    let fee = half_fee(gross);
+    let out = gross - fee - fee;
+    require out > 0 && out >= minimum;
+    curve.sol = curve.sol - gross;
+    curve.left = curve.left + amount;
+    curve.creator_fees = curve.creator_fees + fee;
+    curve.platform_fees = curve.platform_fees + fee;
+    send amount from from to vault;
+    send out from curve to seller;
+
+    ensure seller.lamports >= old(seller.lamports) + minimum;
+    ensure from.amount == old(from.amount) - amount;
+    ensure vault.amount - old(vault.amount) == curve.left - old(curve.left);
+}
+
+// Anyone can push the fees out. They can only go to the wallets named at launch.
+instruction claim_creator(curve: mut Curve, creator: mut wallet) {
+    require creator == curve.creator;
+    let due = curve.creator_fees;
+    require due > 0;
+    curve.creator_fees = 0;
+    send due from curve to creator;
+    ensure creator.lamports == old(creator.lamports) + old(curve.creator_fees);
+    ensure curve.sol == old(curve.sol) && curve.platform_fees == old(curve.platform_fees);
+}
+
+instruction claim_platform(curve: mut Curve, platform: mut wallet) {
+    require platform == curve.platform;
+    let due = curve.platform_fees;
+    require due > 0;
+    curve.platform_fees = 0;
+    send due from curve to platform;
+    ensure platform.lamports == old(platform.lamports) + old(curve.platform_fees);
+    ensure curve.sol == old(curve.sol) && curve.creator_fees == old(curve.creator_fees);
+}

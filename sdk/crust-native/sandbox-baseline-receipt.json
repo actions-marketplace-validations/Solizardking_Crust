@@ -1,0 +1,10 @@
+{
+  "corpus_sha256": "0c5a014fe9b21e6619016e795422aedc9cea378941df06fe9937e93dcea63093",
+  "engine": "compiler.interp",
+  "ir_sha256": "a0ecde449bd38cd5ebce58a42d9ecbf190ba2329d16bfe5bd04b1c242f960733",
+  "pairs": 49,
+  "results_matched": 98,
+  "schema": "crust/sdk-arithmetic-replay/v1",
+  "scope": "committed synthetic arithmetic only; not sandbox or proof certification",
+  "source_sha256": "86ca3d29818a349e3e6ceefbc07ccb3aceac6ade6cf80c7afe7857b17dd698b3"
+}

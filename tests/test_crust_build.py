@@ -116,7 +116,7 @@ class BuildCliTests(unittest.TestCase):
         self.assertIn("ok", out)
         code, out, _ = run_cli(["templates"])
         self.assertEqual(code, 0)
-        self.assertEqual(len([line for line in out.splitlines() if line.strip()]), 16)
+        self.assertEqual(len([line for line in out.splitlines() if line.strip()]), 17)
 
 
 if __name__ == "__main__":

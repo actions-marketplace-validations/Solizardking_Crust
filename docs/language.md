@@ -80,6 +80,13 @@ stderr). The IR is `crust/ir/v1`: policies in `core.py`'s shapes
 (`{"name", "amount": {"atoms"}}` plus the target profile and the full
 protection request) and functions as typed expression trees.
 
+### Programs
+
+A file that starts with `program <name>;` declares accounts, instructions and
+rules. `crust program` compiles it to sBPF v3 and proves it with Z3. Lean is not
+needed. This is the general route for your own program. See
+[write-a-program.md](write-a-program.md).
+
 ### Backends
 
 - **ir-json** — the typed IR described above.
@@ -103,7 +110,7 @@ protection request) and functions as typed expression trees.
 
 ### Native sBPF v3 targets
 
-There is native sBPF v3 code generation for fourteen named targets. Each
+Apart from [`program` files](write-a-program.md), there is native sBPF v3 code generation for fourteen named targets. Each
 target admits one source shape and refuses everything else. None of them
 is a general Solana compiler, and none of the emitted ELFs is a
 bytecode-level proof or a network deployment.
@@ -148,9 +155,9 @@ the Python backend must agree with it on every input, and
   function layer; no string operations beyond equality; no loops
   (recursion only); no closures; no shadowing.
 - No general backends for policy/function modules: no EVM, Wasm,
-  general-purpose sBPF, or self-hosting claim. Native sBPF v3 exists
-  only for the fourteen named targets above, each with a fixed or
-  bounded source shape. The Lean emission path for policies remains
+  or self-hosting claim. Native sBPF v3 exists for `program` files and
+  the fourteen named targets above, each with a fixed or bounded
+  source shape. The Lean emission path for policies remains
   the original P0 `crust.py`, not this compiler. (Chain *specs* are a
   separate declaration kind with their own Lean verification-package
   backend — see `docs/crust-toolchain.md`; that backend emits models

@@ -1,0 +1,13 @@
+{
+  "corpus_sha256": "04bec3aa001211acfe644aab68af84dd0f2ca593c0816205a19a9868339f02a0",
+  "crust_cases": 42,
+  "crust_components_matched": 168,
+  "invalid_crust_calls_refused": 8,
+  "monty_cases": 42,
+  "monty_components_matched": 168,
+  "monty_version": "1.7.0",
+  "outcome_sha256": "80d55c162b8d379d7f42cc91b05ca9554a14057f45332bd504ecc3c4c9e955a5",
+  "schema": "crust/fee-rounding-replay/v1",
+  "scope": "fixed synthetic math; not a payment, proof or sandbox",
+  "source_sha256": "cd0f8b5d934f43d983aced1eef4eafc52317fdbcfd41cd72143737efe7de4c77"
+}

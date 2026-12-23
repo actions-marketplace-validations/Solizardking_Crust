@@ -36,6 +36,8 @@ Every row links a pinned source file. The machine-readable [catalog](catalog.jso
 
 These are invitations and prospective tracks, not statements that those projects have joined.
 
+To replay the Lean proofs themselves, use the [Research Lab](../research/lab/README.md).
+
 ## Submit a result
 
 Open a GitHub issue describing the track, exact pinned source and input hashes, local tool versions, receipt digest, number of cases and disagreements, coverage and limitations. Use JSON where practical; attach only publication-approved data, not secrets or executables. Do not weaken correctness checks to improve performance. Separate reference-model proofs, exact artifact correspondence, runtime replay, and measurements. Mark independent reproduction only when an independent participant actually reran the case.

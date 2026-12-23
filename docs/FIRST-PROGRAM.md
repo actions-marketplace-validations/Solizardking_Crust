@@ -16,7 +16,7 @@ Open [counter.crust](../native/examples/counter.crust). The whole function incre
 
     ./crust compile native/examples/counter.crust --target sbpf-counter --out /tmp/crust-first-counter.so
 
-The current native compiler supports documented program shapes; this is not a promise that arbitrary code compiles. See [language support](language.md).
+This target accepts only this one function. To write your own accounts, instructions and rules, use [`crust program`](write-a-program.md).
 
 ## 3. Check what the binary does
 
@@ -41,4 +41,4 @@ Record platform, pinned Crust revision, time to first successful check, build an
 
 The goal is five minutes to a first source check with prerequisites already installed, not a measured guarantee. The full build and verification path has additional toolchain requirements. See the [adoption roadmap](DEVELOPER-ADOPTION.md).
 
-Evaluation use is governed by the [evaluation license](../EVALUATION-LICENSE.md). No changes to rights are proposed here.
+The language and tools are open source under [Apache 2.0](../LICENSING.md).

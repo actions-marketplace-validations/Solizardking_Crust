@@ -9,6 +9,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/studio.css">
 <script src="/studio.js" defer></script>
+<script src="/lab.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#source">Skip to editor</a>
@@ -18,6 +19,7 @@
   </a>
   <nav class="studio-nav" role="tablist" aria-label="Studio modules">
     <button type="button" class="nav-pill active" data-section="ide" aria-selected="true">Compiler Studio</button>
+    <button type="button" class="nav-pill" data-section="lab" aria-selected="false">Research Lab</button>
     <button type="button" class="nav-pill" data-section="computer" aria-selected="false">Crust Computer (E2B)</button>
     <button type="button" class="nav-pill" data-section="playground" aria-selected="false">Solana Playground</button>
     <button type="button" class="nav-pill" data-section="github" aria-selected="false">GitHub &amp; Actions</button>
@@ -639,6 +641,44 @@ print("Rendered all-14 Crust vs Rootbit CU benchmark chart (zero-based axis)!")<
       <div class="pad-box">
         <div id="gh-file-tabs" class="action-row"></div>
         <pre id="gh-output">Click "Preview Repo &amp; Workflows" to generate a complete Crust repository with `.github/workflows/crust-e2b-ci.yml` and `.github/workflows/solana-deploy.yml`.</pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- RESEARCH LAB: read only. No wallet, no account, nothing runs. -->
+  <div id="section-lab" class="studio-section" hidden>
+    <section class="lab-head">
+      <p class="eyebrow">RESEARCH LAB</p>
+      <h2 class="sec-h2">Read the proof. Then check it <span class="grad-trust">yourself.</span></h2>
+      <p class="sec-lead">Every research note, what it proves and what it leaves open. You need no wallet and no account to read it, and one command to replay it.</p>
+      <div id="lab-summary" class="lab-summary" aria-live="polite"><div class="empty">Loading the report…</div></div>
+    </section>
+    <section class="panel">
+      <div class="panel-top">
+        <h2>Notes and proofs</h2>
+        <input id="lab-search" class="text-input lab-search" type="search" placeholder="Search notes, files or theorems" aria-label="Search notes, files or theorems">
+      </div>
+      <div id="lab-groups" class="lab-list"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-top"><h2>Evidence records</h2><span class="muted">What was checked besides the proofs</span></div>
+      <div id="lab-records" class="lab-list"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-top"><h2>Pinned files and deployed programs</h2></div>
+      <div id="lab-pins" class="lab-list"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-top"><h2>Reproduce it</h2></div>
+      <div class="pad-box">
+        <p class="muted">You need git, Python 3.10 or later and Lean 4.36.0. The full replay takes a while on a laptop. It signs nothing and sends nothing.</p>
+        <pre id="lab-commands">git clone https://github.com/Solizardking/Crust.git
+cd Crust
+./crust lab verify --by "your name" --independent
+./crust lab compare lab-report.json</pre>
+        <p class="muted">Found the same thing, or something else? Both are worth recording. Failed replays are published too.</p>
+        <div class="action-row"><a id="lab-submit" class="btn-link primary" href="https://github.com/Solizardking/Crust/issues/new?template=reproduction.yml" target="_blank" rel="noopener noreferrer">Report your result</a><a id="lab-guide" class="btn-link outline" href="https://github.com/Solizardking/Crust/blob/main/research/lab/README.md" target="_blank" rel="noopener noreferrer">Read the guide</a></div>
+        <div id="lab-reproductions"></div>
       </div>
     </section>
   </div>

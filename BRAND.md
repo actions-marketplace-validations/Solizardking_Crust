@@ -35,4 +35,4 @@ and the date.
 
 This page does not grant software or brand rights, change the repository
 license, supersede third-party terms, or limit lawful uses. See
-[LICENSE](LICENSE), [EVALUATION-LICENSE.md](EVALUATION-LICENSE.md), [NOTICE](NOTICE) and [CONTRIBUTING.md](CONTRIBUTING.md).
+[LICENSE](LICENSE), [LICENSING.md](LICENSING.md), [EVALUATION-LICENSE.md](EVALUATION-LICENSE.md), [NOTICE](NOTICE) and [CONTRIBUTING.md](CONTRIBUTING.md).

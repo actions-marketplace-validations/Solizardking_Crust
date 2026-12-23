@@ -2,8 +2,8 @@
 
 ## Proposed release model
 
-The repository is publicly viewable under its existing proprietary terms.
-Public visibility does not grant redistribution or contribution rights. Prepare
+The language and tools are open source under Apache 2.0. The websites, hosted
+Studio, brand and packaged releases are not. See [LICENSING.md](LICENSING.md). Prepare
 an independently reviewed public Studio/onboarding surface. Public issues may
 collect ideas and non-sensitive feedback; code contributions and distribution of
 approved documentation, examples, or other software require owner-approved terms. The owner must approve the exact distribution grant,

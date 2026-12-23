@@ -246,7 +246,9 @@ class Evidence(unittest.TestCase):
 
     def test_other_builds_claim_nothing(self):
         e = build(HELLO, "sbpf-hello", replay=True)["evidence"]
-        self.assertEqual((e["proof"]["status"], e["proof"]["proved"], e["recorded_in"]), ("none", [], []))
+        # The program prover's receipt names this image, but that adds no proof claim here.
+        self.assertEqual((e["proof"]["status"], e["proof"]["proved"], e["recorded_in"]),
+                         ("none", [], ["verify/receipts/program-proofs.json"]))
         self.assertEqual(e["replay"]["status"], "not_run")
         self.assertEqual(evidence.proof_scope("0" * 64)["status"], "none")
 

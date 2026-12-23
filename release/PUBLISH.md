@@ -10,5 +10,5 @@ replace the repository source license. Do not label this an open-source release.
 4. Require successful native benchmark CI. Treat stock Agave replay separately;
    if unverified, document it and do not submit leaderboard claims.
 5. Publish only these reviewed packages and manifest as a prerelease. Source zips
-   and the source repository stay under the existing proprietary source terms.
+   and the source repository keep their own terms, listed in LICENSING.md.
    Do not replace the existing v.1.0 tag or auto-publish from a pull request.

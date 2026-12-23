@@ -1,0 +1,29 @@
+// Remembers which post-quantum key set a wallet uses, as one 32-byte commitment.
+// Each change names the current epoch, and `once` proves that no epoch works twice.
+// This program stores the commitment. It does not check post-quantum signatures.
+program key_vault;
+
+account Vault {
+    owner: key,
+    root: key,
+    epoch: u64,
+
+    always owner == old(owner);
+    always epoch >= old(epoch);
+}
+
+instruction open(vault: new Vault, owner: signer, root: key) {
+    vault.owner = owner;
+    vault.root = root;
+    ensure vault.epoch == 0;
+}
+
+instruction rotate(vault: mut Vault, owner: signer, epoch: u64, root: key) {
+    require owner == vault.owner;
+    require epoch == vault.epoch;
+    vault.root = root;
+    vault.epoch = vault.epoch + 1;
+    ensure vault.epoch == old(vault.epoch) + 1;
+    ensure vault.root == root;
+    once epoch per vault;
+}

@@ -1,0 +1,58 @@
+name: Research Lab reproduction
+description: Record what happened when you replayed the proofs, whether they passed or failed
+title: "Reproduction: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for checking. [The guide](https://github.com/Solizardking/Crust/blob/main/research/lab/README.md) has the commands.
+        Don't post keys, seed phrases or anything confidential. If you found something that could be used against a deployed program, use the private channel in SECURITY.md instead.
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happened?
+      options:
+        - Everything I ran was verified
+        - Something failed
+        - Something differs from the published report
+        - A proof holds, but says less than its description claims
+        - I could not run it
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Did you write any of this code or its evidence?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Your report
+      description: Attach lab-report.json, or paste the last lines of the output. Please include the output of `./crust lab compare lab-report.json`.
+    validations:
+      required: true
+  - type: textarea
+    id: findings
+    attributes:
+      label: Findings
+      description: Which artifact, what you expected and what you saw. Assumptions you disagree with count too.
+  - type: textarea
+    id: not_covered
+    attributes:
+      label: What you did not check
+  - type: input
+    id: name
+    attributes:
+      label: Name or handle to publish with the report
+      description: Leave this empty to be listed as not named.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Publishing
+      options:
+        - label: You may add my report to the repository unchanged. I license it under Apache 2.0, as CONTRIBUTING.md explains.
+          required: true

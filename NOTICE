@@ -1,12 +1,9 @@
 Crust
-Copyright (c) 2026 Solana Clawd. All rights reserved.
+Copyright (c) 2026 Solana Clawd
 
-This repository is publicly viewable on GitHub and is not open source.
-Public visibility is not a general grant to use, modify, distribute or
-commercialize the current Crust software. EVALUATION-LICENSE.md permits
-evaluation. See it, LICENSE and any separate written agreement
-applicable to your use. GitHub's Terms of Service govern the platform's
-viewing and forking permissions.
+The Crust language and tools are licensed under the Apache License,
+Version 2.0. Other parts are proprietary. LICENSE and LICENSING.md
+explain the split, and REUSE.toml gives the license of every file.
 
 Earlier material remains subject to licenses validly granted for it,
 and third-party material remains subject to its own applicable terms.
@@ -32,3 +29,7 @@ Third-party material in this repository
   under the Metaplex NFT Open Source License 1.0. They are new code.
   sdk/metaplex-agent-reference downloads and builds those crates for testing;
   Metaplex's source is not redistributed here.
+- conformance/pq/vectors/subset/: test vectors published by NIST
+  (usnistgov/ACVP-Server) and the Falcon project, selected without changes.
+  vectors/MANIFEST.json gives each source. They stay under their publishers'
+  terms, and Crust's Apache license does not cover them.

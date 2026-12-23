@@ -23,7 +23,7 @@ Crust 是面向 Solana 程序的语言和工具链，让程序规则可以被检
 每个结果都附有一份收据，写明检查了什么、没有检查什么。
 
 > [!IMPORTANT]
-> Crust 是开发者预览版，属于专有软件。任何人都可以免费运行它来进行评估，请参阅[评估许可](../../EVALUATION-LICENSE.md)（英文）。用于生产环境、真实资金或再分发需要书面许可。
+> Crust 是开发者预览版。语言和工具以 [Apache 2.0](../../LICENSING.md)（英文）开源，也可用于商业用途。Crust 尚未经过独立审计，请暂时不要用于真实资金。
 
 ## 示例
 
@@ -205,6 +205,6 @@ CI 还会运行[金融回归](https://github.com/Solizardking/Crust/actions/work
 
 欢迎在 [issues](https://github.com/Solizardking/Crust/issues) 中提出想法和报告错误。贡献代码前需要先签订书面协议，说明见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。安全问题请通过 [SECURITY.md](../../SECURITY.md) 私下报告。
 
-Copyright © 2026 Solana Clawd。保留所有权利。Crust 是专有软件，公开可见并不等于授予使用许可。Crust 独立于 Solana Foundation 和 Solana Labs。
+Copyright © 2026 Solana Clawd。语言和工具采用 [Apache 2.0](../../LICENSING.md) 许可；名称、标志、网站和 Studio 除外。Crust 独立于 Solana Foundation 和 Solana Labs。
 
 **其他语言：** [English](../../README.md) · [Deutsch](../../README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [한국어](README.ko.md)。本页为译文，可能落后于英文版。如有出入，以英文版为准。

@@ -5,7 +5,7 @@ description: Write, check, compile and prove Crust programs for Solana. Use when
 
 # Crust
 
-Crust is a language and toolchain for Solana programs whose rules you can check. Write rules in a `.crust` file and Lean 4 proves them. Separately, compile supported programs to small sBPF v3 binaries and check those binaries.
+Crust is a language and toolchain for Solana programs whose rules you can check. Write a program and its rules in one `.crust` file, and `crust program` compiles it and proves the rules on the compiled bytes with Z3. Lean is not needed. Lean 4 can also check separate specs.
 
 - Website: https://crust.trade
 - Studio, in the browser: https://studio.crust.trade
@@ -14,7 +14,7 @@ Crust is a language and toolchain for Solana programs whose rules you can check.
 - Source: https://github.com/Solizardking/Crust
 - Long agent runbook: https://crust.trade/CRUST.md
 
-**License.** Crust is proprietary. Anyone may run it for free to evaluate it: https://github.com/Solizardking/Crust/blob/main/EVALUATION-LICENSE.md. Production use, real funds and redistribution need written permission. Tell the user this before you install it for them.
+**License.** The language and tools are open source under Apache 2.0: https://github.com/Solizardking/Crust/blob/main/LICENSING.md. The Crust name, websites and hosted Studio are not. Crust is unaudited, so tell the user not to trust it with real funds yet.
 
 ## Choose a way to work
 

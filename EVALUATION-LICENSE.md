@@ -12,6 +12,9 @@ This license covers the contents of the [Solizardking/Crust](https://github.com/
 to the copyright holder, at every commit, including commits made before this license was added (the "Software"). It
 applies however you got the Software from that repository: a clone, the installer or the GitHub Action.
 
+Much of the Software is also open source under the Apache License 2.0, as listed in [LICENSING.md](LICENSING.md). For
+those files you may choose the Apache License instead, and none of the limits below apply.
+
 It does not cover third-party material listed in [NOTICE](NOTICE), other repositories, or official release packages that
 carry their own license. Those keep their own terms.
 

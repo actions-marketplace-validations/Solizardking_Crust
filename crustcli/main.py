@@ -18,8 +18,11 @@ def _cmd_check(args) -> int:
     except (OSError, UnicodeError) as exc:
         print(f"crust: cannot read {args.source}: {exc}", file=sys.stderr)
         return 3
+    from compiler.program import is_program, parse_program
     try:
-        if is_spec_source(source):
+        if is_program(source):
+            parse_program(source)
+        elif is_spec_source(source):
             _load_spec(args.source)
         else:
             _load(args.source)
@@ -122,6 +125,7 @@ def _cmd_compact(args) -> int:
 
 def _sbpf_emitters():
     from compiler.sbpf_canary import compile_sbpf
+    from compiler.program_sbpf import compile_program_elf
     from compiler.sbpf_hello import compile_hello
     from compiler.sbpf_counter import compile_counter
     from compiler.sbpf_anton import compile_anton
@@ -147,6 +151,7 @@ def _sbpf_emitters():
     return {
         "sbpf-canary": compile_sbpf,
         "sbpf-hello": compile_hello,
+        "sbpf-program": compile_program_elf,
         "sbpf-counter": compile_counter,
         "sbpf-anton": compile_anton,
         "sbpf-token": compile_token,
@@ -166,10 +171,14 @@ def _sbpf_emitters():
     }
 
 
-def _emit_sbpf(target, source, out) -> int:
+def _emit_sbpf(target, source, out, network="both") -> int:
     emit = _sbpf_emitters()[target]
     try:
-        artifact = emit(source.read_text(encoding="utf-8"))
+        if target == "sbpf-program":
+            from compiler.program_sbpf import compile_program_elf
+            artifact = compile_program_elf(source.read_text(encoding="utf-8"), network)
+        else:
+            artifact = emit(source.read_text(encoding="utf-8"))
         # Exclusive creation avoids replacing input or an existing build.
         with out.open("xb") as dest:
             dest.write(artifact)
@@ -186,11 +195,58 @@ def _emit_sbpf(target, source, out) -> int:
     return 0
 
 
+def _cmd_program(args) -> int:
+    """Compile your own program, prove it, and write the results only if the proof holds."""
+    from compiler.program import idl
+    from compiler.program_sbpf import compile_program
+    try:
+        source = args.source.read_text(encoding="utf-8")
+        build = compile_program(source, args.network)
+    except CompileError as exc:
+        print(exc.format(str(args.source)), file=sys.stderr)
+        return 2
+    except (OSError, UnicodeError) as exc:
+        print(f"crust: cannot read {args.source}: {exc}", file=sys.stderr)
+        return 3
+    name, row = build.program.name, None
+    if not args.no_proof:
+        try:
+            from verify.program import prove_program, report
+        except ImportError:
+            print("crust: proofs need z3-solver (python3 -m pip install z3-solver), or pass --no-proof",
+                  file=sys.stderr)
+            return 3
+        row = prove_program(source, build, args.network)
+        print(json.dumps(row, indent=2) if args.json else report(row, str(args.source)))
+    proved = row is None or row["status"] == "proved"
+    if args.out_dir:
+        files = {}
+        if row:
+            files[f"{name}.proof.json"] = (json.dumps(row, indent=2) + "\n").encode()
+        if proved:
+            files[f"{name}.so"] = build.elf
+            files[f"{name}.idl.json"] = (json.dumps(idl(build.program), indent=2) + "\n").encode()
+        try:
+            args.out_dir.mkdir(parents=True, exist_ok=True)
+            for stale in (f"{name}.so", f"{name}.idl.json", f"{name}.proof.json"):
+                (args.out_dir / stale).unlink(missing_ok=True)
+            for file, data in files.items():
+                (args.out_dir / file).write_bytes(data)
+        except OSError as exc:
+            print(f"crust: {exc}", file=sys.stderr)
+            return 3
+        if not args.json:
+            print(f"Wrote {', '.join(sorted(files))} to {args.out_dir}")
+    if row is None:
+        print(f"{name}: {len(build.elf)} bytes, NOT PROVED (--no-proof)", file=sys.stderr)
+    return 0 if proved else 1
+
+
 def _cmd_compile(args) -> int:
     from .sbpf_targets import SBPF_TARGET_NAMES
     if args.target in SBPF_TARGET_NAMES or args.target in ("sbpf-schedule-b", "sbpf-x402-release",
-                                                             "sbpf-pq-gate", "sbpf-pq-registry-gate"):
-        return _emit_sbpf(args.target, args.source, args.out)
+                                                             "sbpf-pq-gate", "sbpf-pq-registry-gate", "sbpf-program"):
+        return _emit_sbpf(args.target, args.source, args.out, args.network)
     import compiler.__main__ as compiler_cli
     argv = ["compile", str(args.source)]
     if args.with_compact:
@@ -556,7 +612,7 @@ def _cmd_build(args) -> int:
     except ValueError as exc:
         print(f"crust build: {exc}", file=sys.stderr)
         return 2
-    return _emit_sbpf(target, args.source, args.out)
+    return _emit_sbpf(target, args.source, args.out, args.network)
 
 
 def _cmd_new(args) -> int:
@@ -825,6 +881,46 @@ def _cmd_note(args) -> int:
     return 0
 
 
+def _cmd_eval(args) -> int:
+    """Run one function under the SDK sandbox (sdk/crust-native/sandbox).
+
+    The per-run receipt (schema crust/sdk-sandbox-receipt/v1) is the
+    default output, so every client-side evaluation ships a verifiable
+    record of exactly what ran: source/IR digests, typed inputs, limits,
+    fuel consumed, and the outcome. --value-only prints just the outcome
+    value for scripting. Exit codes mirror the SDK's own offline CLI
+    (sandbox-run.py): 0 ok, 1 typed sandbox error (receipt still
+    printed), 2 bad ARGS, 3 unreadable source.
+    """
+    sdk_dir = Path(__file__).resolve().parent.parent / "sdk" / "crust-native"
+    if str(sdk_dir) not in sys.path:
+        sys.path.insert(0, str(sdk_dir))
+    from sandbox import run
+    try:
+        source = args.source.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        print(f"crust: cannot read {args.source}: {exc}", file=sys.stderr)
+        return 3
+    try:
+        call_args = json.loads(args.args)
+        if not isinstance(call_args, list):
+            raise ValueError("ARGS must be a JSON array")
+    except ValueError as exc:
+        print(f"crust: bad ARGS: {exc}", file=sys.stderr)
+        return 2
+    result = run(source, args.function, call_args, fuel=args.fuel,
+                 memory=args.memory, max_depth=args.max_depth)
+    if args.value_only:
+        if result.ok:
+            print(json.dumps(result.value, ensure_ascii=False))
+            return 0
+        print(json.dumps(result.error.to_outcome(), sort_keys=True),
+              file=sys.stderr)
+        return 1
+    print(json.dumps(result.receipt, sort_keys=True, indent=2))
+    return 0 if result.ok else 1
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="crust",
@@ -851,14 +947,26 @@ def main(argv=None) -> int:
     p.add_argument("source", type=Path)
     p.add_argument("--target", choices=[
         "python", "ir-json", *SBPF_TARGET_NAMES, "sbpf-schedule-b", "sbpf-x402-release",
-        "sbpf-pq-gate", "sbpf-pq-registry-gate",
+        "sbpf-pq-gate", "sbpf-pq-registry-gate", "sbpf-program",
     ])
     p.add_argument("--out", type=Path)
     p.add_argument("--chain",
                    choices=["solana", "bitcoin", "ethereum", "zcash", "cardano"])
     p.add_argument("--out-dir", type=Path)
     p.add_argument("--with-compact", action="store_true", help="also emit compact source for chain specs")
+    p.add_argument("--network", choices=["devnet", "mainnet", "both"], default="both",
+                   help="compile-time target for --target sbpf-program: emit only that network's "
+                        "System Program account layout (default both)")
     p.set_defaults(func=_cmd_compile)
+    p = sub.add_parser("program", help="compile your own Solana program and prove its rules")
+    p.add_argument("source", type=Path)
+    p.add_argument("--out-dir", type=Path, help="write the .so, IDL and proof receipt here")
+    p.add_argument("--no-proof", action="store_true", help="compile only")
+    p.add_argument("--json", action="store_true", help="print the full proof receipt")
+    p.add_argument("--network", choices=["devnet", "mainnet", "both"], default="both",
+                   help="compile and prove only this network's System Program account layout "
+                        "(default both); the proof receipt names the target")
+    p.set_defaults(func=_cmd_program)
     p = sub.add_parser(
         "build",
         help="build a native sBPF v3 ELF; list targets with --list-targets",
@@ -878,6 +986,9 @@ def main(argv=None) -> int:
     p.add_argument("--list-targets", action="store_true",
                    help="list the 14 native sBPF targets and accepted source shapes")
     p.add_argument("--json", action="store_true", help="JSON output for --list-targets")
+    p.add_argument("--network", choices=["devnet", "mainnet", "both"], default="both",
+                   help="compile-time target for the sbpf-program kernel: emit only that network's "
+                        "System Program account layout (default both)")
     p.set_defaults(func=_cmd_build)
     p = sub.add_parser("prove", help="compile and prove a chain spec")
     p.add_argument("source", type=Path)
@@ -907,6 +1018,21 @@ def main(argv=None) -> int:
     p.set_defaults(func=_cmd_verify_artifact)
     p = sub.add_parser("gate", help="run the frozen corpus gate")
     p.set_defaults(func=_cmd_gate)
+    p = sub.add_parser(
+        "eval",
+        help="run one function in the SDK sandbox; prints the run receipt",
+        epilog="Exit codes: 0 ok, 1 typed sandbox error (receipt still "
+               "printed), 2 bad ARGS, 3 unreadable source.")
+    p.add_argument("source", type=Path)
+    p.add_argument("function", help="function name to run")
+    p.add_argument("args", nargs="?", default="[]",
+                   help="JSON array of arguments (default '[]')")
+    p.add_argument("--fuel", type=int, default=100_000)
+    p.add_argument("--memory", type=int, default=10_000)
+    p.add_argument("--max-depth", type=int, default=100)
+    p.add_argument("--value-only", action="store_true",
+                   help="print only the outcome value instead of the receipt")
+    p.set_defaults(func=_cmd_eval)
     p = sub.add_parser(
         "ctc1-preview",
         help="build CTC1, run the Rust LiteSVM fixtures, and write a scoped receipt",
@@ -1233,6 +1359,9 @@ def main(argv=None) -> int:
     a.add_argument("--note", type=Path, default=None,
                    help="note directory whose files must still match the receipt's hashes")
     a.set_defaults(func=_cmd_note)
+
+    from crustcli import lab
+    lab.add_parser(sub)
 
     args = parser.parse_args(argv)
     if args.command == "compile" and not args.chain and not args.target:

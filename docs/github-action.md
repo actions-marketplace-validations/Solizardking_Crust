@@ -46,5 +46,5 @@ Use an ordinary pull_request job with minimal permissions and no secrets.
 After the PR and CI are reviewed, use GitHub's release form and its
 Marketplace option. The root action.yml declares the name, branding,
 inputs and outputs. Confirm the Marketplace name, the copyright holder's
-proprietary distribution terms and any terms that require acceptance
+distribution terms and any terms that require acceptance
 before publishing. No release, tag, or listing is created by this code.

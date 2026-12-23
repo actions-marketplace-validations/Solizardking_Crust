@@ -1,0 +1,17 @@
+// Synthetic allocation math. No payment, authorization, or account dispatch.
+fn portion(gross: u64, bps: u64) -> u64 {
+    assert(bps <= 10000);
+    (gross / 10000) * bps + ((gross % 10000) * bps) / 10000
+}
+
+fn fee_dust(gross: u64, first: u64, second: u64) -> u64 {
+    assert(first <= 10000);
+    assert(second <= 10000 - first);
+    portion(gross, first + second) - portion(gross, first) - portion(gross, second)
+}
+
+fn net_amount(gross: u64, first: u64, second: u64) -> u64 {
+    assert(first <= 10000);
+    assert(second <= 10000 - first);
+    gross - portion(gross, first + second)
+}

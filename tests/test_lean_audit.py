@@ -43,6 +43,28 @@ class LeanAudit(unittest.TestCase):
                 self.assertFalse(r.accepted)
                 self.assertIn(reason, r.reason)
 
+    def test_without_names_every_theorem_counts(self):
+        r = audit(LEAN, "theorem a : True := trivial\nprivate theorem b : 1 = 1 := rfl")
+        self.assertTrue(r.accepted, r.reason)
+        self.assertEqual(sorted(n.split(".")[-1] for n in r.theorems), ["a", "b"])
+        for source, reason in (("theorem a : True := trivial\ntheorem b : False := by sorry", "sorryAx"),
+                               ("theorem a : True := trivial\nprivate theorem b : False := by sorry", "sorryAx"),
+                               ("theorem a : True := trivial\naxiom unused : False", "not a theorem"),
+                               ("def a := 1", "declares no theorem")):
+            with self.subTest(source):
+                r = audit(LEAN, source)
+                self.assertFalse(r.accepted)
+                self.assertIn(reason, r.reason)
+
+    def test_imports_are_checked_too(self):
+        r = audit(LEAN, "import Base\ntheorem t : 1 = 1 := base", imports=[("Base", "theorem base : 1 = 1 := rfl")])
+        self.assertTrue(r.accepted, r.reason)
+        r = audit(LEAN, "import Base\ntheorem t : False := base", imports=[("Base", "axiom base : False")])
+        self.assertIn("rests on base", r.reason)
+        forged = FORGERIES["kernel skipped"][0].replace("`t", "`base")
+        r = audit(LEAN, "import Base\ntheorem t : False := base", imports=[("Base", forged)])
+        self.assertIn("replay", r.reason)
+
     def test_an_imported_theorem_is_not_the_files_own(self):
         r = audit(LEAN, "theorem u : True := trivial", ["Nat.add_comm"])
         self.assertIn("not a theorem of this file", r.reason)

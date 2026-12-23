@@ -20,16 +20,42 @@
 
 # Crust
 
-Crust is a language and toolchain for Solana programs whose rules you can check. Write the rules in a `.crust` file and Lean 4 proves them. Separately, compile supported programs to small sBPF v3 binaries, check those binaries, and generate Rust and TypeScript clients.
+Crust is a language and toolchain for Solana programs whose rules you can check. Write a program and its rules in one `.crust` file. Crust compiles it to sBPF v3 and proves the rules on the compiled bytes with the Z3 solver. You don't need Lean. If you want proofs about a design before you write the program, Lean 4 can check a separate spec.
 
 Every result comes with a receipt that says what was checked and what was not.
 
 > [!IMPORTANT]
-> Crust is a developer preview and is proprietary. Anyone may run it for free to evaluate it, under the [evaluation license](EVALUATION-LICENSE.md). Production use, real funds and redistribution need written permission.
+> Crust is a developer preview. The language and tools are open source under [Apache 2.0](LICENSING.md), so you can use them freely, including commercially. It has not been independently audited, so do not trust it with real funds yet.
 
 ## See it work
 
-This checkout rule says an order is fulfilled only when the payment is final, the mint, merchant and reference match, and the amount is exact:
+This is part of the [starter program](examples/programs/agent_budget.crust), a spending limit for an AI agent:
+
+```crust
+account Budget {
+    owner: key,
+    agent: key,
+    limit: u64,
+    spent: u64,
+
+    always spent <= limit;
+    always owner == old(owner);
+}
+
+instruction spend(budget: mut Budget, agent: signer, amount: u64) {
+    require agent == budget.agent;
+    require amount > 0;
+    require amount <= budget.limit - budget.spent;
+    budget.spent = budget.spent + amount;
+    ensure budget.spent == old(budget.spent) + amount;
+}
+```
+
+`crust program` proves every `always` and `ensure` for all possible inputs, or shows you an input that breaks one.
+
+### Prove a design with Lean
+
+You can also write a spec with no program behind it, and Lean checks it. This checkout rule says an order is fulfilled only when the payment is final, the mint, merchant and reference match, and the amount is exact:
 
 ```crust
 spec usdc_checkout {
@@ -59,7 +85,7 @@ VERIFIED: 3/3 obligations proved (model-level)
 
 ## Quickstart
 
-Install the `crust` command on Linux or macOS. Add `-s -- --lean` for proofs:
+Install the `crust` command on Linux or macOS. Add `-s -- --lean` if you also want Lean specs:
 
 ```bash
 curl -fsSL https://install.crust.trade | sh
@@ -68,6 +94,16 @@ curl -fsSL https://install.crust.trade | sh
 [`install.sh`](install.sh) works for the current user only, never uses sudo, and checks that the compiler reproduces a known program before it installs anything. Remove it with `-s -- --uninstall`. You can also try Crust in [Studio](https://studio.crust.trade), or connect an agent to `https://crust.trade/mcp` ([skill file](SKILL.md)).
 
 Or work from a checkout. Run these from the repository root. You need Python 3.10 or newer. No wallet or RPC endpoint is needed.
+
+**Write your own Solana program and prove its rules.** This needs the Z3 solver, not Lean. The starter is a spending limit for an AI agent. There are also escrows for [SOL](examples/programs/escrow.crust) and [tokens](examples/programs/token_escrow.crust), and a [token launchpad](examples/programs/launch_curve.crust):
+
+```bash
+python3 -m pip install z3-solver
+./crust new solana-program --out my_program.crust
+./crust program my_program.crust --out-dir build
+```
+
+You get the program, its IDL and a proof receipt. If a rule can be broken, you get an input that breaks it instead. See [Write a program](docs/write-a-program.md).
 
 **1. Check a spec.** This uses only the Python standard library.
 
@@ -101,7 +137,7 @@ There is also a [simple-English quickstart](GETTING_STARTED.md), and a [runbook 
 
 ## Crust Model Check
 
-Run [Crust Model Check](https://github.com/marketplace/actions/crust-model-check) on each pull request. The [evaluation license](https://github.com/Solizardking/Crust/blob/main/EVALUATION-LICENSE.md) covers trying it in your CI. Save this workflow as `.github/workflows/crust.yml` and replace `specs/payment.crust` with a file in your repository.
+Run [Crust Model Check](https://github.com/marketplace/actions/crust-model-check) on each pull request. Save this workflow as `.github/workflows/crust.yml` and replace `specs/payment.crust` with a file in your repository.
 
 ```yaml
 name: Crust Model Check
@@ -159,10 +195,11 @@ Replace `dist/counter.so` with a program your job has built. `counter` is a buil
   <img src="docs/assets/readme-lanes.svg" alt="Three separate workflows. Prove the model: spec, prove, receipt, verify. Build and check the program: kernel, compile, verify-artifact, bench. Generate clients: ABI or IDL, idl-export, client-gen." width="100%">
 </p>
 
-These are separate workflows. Proving a spec does not compile it, and compiling a program does not prove it. Native compilation accepts [14 specific program shapes](docs/language.md), not arbitrary Crust code. List them with `./crust build --list-targets`.
+`crust program` compiles and proves in one step. The workflows in the picture are separate from it and from each other: proving a spec does not compile it, and `crust compile` does not prove anything. Besides `program` files, native compilation accepts [14 specific program shapes](docs/language.md). List them with `./crust build --list-targets`.
 
 | I want to | Command | Guide |
 | --- | --- | --- |
+| Write a Solana program and prove its rules | `crust program` | [Write a program](docs/write-a-program.md) |
 | Prove the rules in a spec | `crust prove`, `crust verify` | [Toolchain](docs/crust-toolchain.md) |
 | Find or rule out a bug in a C function | `crust prove-c`, `crust verify-c` | [Crust-C example](fixtures/crust-c/swap_quote/README.md) |
 | Build an sBPF v3 program | `crust compile` | [Language and targets](docs/language.md) |
@@ -177,6 +214,7 @@ A proof covers only the thing it names. These are the kinds of evidence in this 
 
 | Evidence | What it covers | What it does not cover | Example |
 | --- | --- | --- | --- |
+| **Program proof** | Z3 shows the compiled bytes match your source and every rule you wrote holds, for all inputs | Rules you didn't write, compute units, the runtime | [Write a program](docs/write-a-program.md#what-is-proved) |
 | **Model proof** | Lean 4 checks statements about the spec | The compiled program | [x402 settlement](docs/x402-settlement.md): 19 of 19 obligations |
 | **C subset proof** | Lean 4 checks a C function in Crust's C11 model | Machine code from a C compiler | [`swap_quote`](fixtures/crust-c/swap_quote/README.md): finds an overflow bug, proves the fix |
 | **Bytecode check** | Z3 finds no input where the ELF and its spec disagree | Compute units, syscalls, CPI, the runtime | Counter, and [two finance operations](verify/receipts/finance-proofs.json) plus unknown opcodes |
@@ -272,8 +310,8 @@ CI also runs [finance regression](https://github.com/Solizardking/Crust/actions/
 
 ## Feedback, security and license
 
-Ideas and bug reports are welcome in [issues](https://github.com/Solizardking/Crust/issues). Code contributions need a written agreement first, as explained in [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately through [SECURITY.md](SECURITY.md).
+Ideas and bug reports are welcome in [issues](https://github.com/Solizardking/Crust/issues). Code contributions are too: [CONTRIBUTING.md](CONTRIBUTING.md) has the terms. Report security problems privately through [SECURITY.md](SECURITY.md).
 
-Copyright © 2026 Solana Clawd. All rights reserved. Crust is proprietary. The [evaluation license](EVALUATION-LICENSE.md) says what you may do for free, and the [license](LICENSE) covers everything else. Crust is independent of the Solana Foundation and Solana Labs.
+Copyright © 2026 Solana Clawd. The language and tools are licensed under [Apache 2.0](LICENSES/Apache-2.0.txt). The Crust name, logo, websites and hosted Studio are not. [LICENSING.md](LICENSING.md) explains the split. Crust is independent of the Solana Foundation and Solana Labs.
 
 **Other languages:** [Deutsch](README.de.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md). Translations may lag behind this page.

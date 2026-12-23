@@ -4,7 +4,7 @@ description = "Rust app around the Crust-built x402 release program: LiteSVM and
 version = "0.1.0"
 edition = "2021"
 publish = false
-license = "LicenseRef-Crust-Proprietary"
+license = "Apache-2.0"
 
 [workspace]
 

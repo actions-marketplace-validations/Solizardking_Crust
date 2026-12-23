@@ -49,6 +49,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_SOURCE = 16384
 
 SBPF_EMITTERS = (
+    "sbpf-program",
     "sbpf-token",
     "sbpf-token-supply",
     "sbpf-lifecycle",
@@ -87,6 +88,9 @@ def studio_health() -> dict:
 
 
 def _emit_sbpf(source: str, target: str) -> bytes:
+    if target == "sbpf-program":
+        from compiler.program_sbpf import compile_program_elf
+        return compile_program_elf(source)
     if target == "sbpf-token":
         from compiler.sbpf_token import compile_token
         return compile_token(source)

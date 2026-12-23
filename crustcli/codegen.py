@@ -8,6 +8,17 @@ import sys
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 
 TEMPLATES: dict[str, dict] = {
+    "solana-program": {
+        "id": "solana-program",
+        "title": "Your Own Proved Solana Program",
+        "chain": "solana",
+        "kind": "sbpf",
+        "target": "sbpf-program",
+        "filename": "agent_budget.crust",
+        "description": "Accounts, instructions and rules you write. Compile and prove with `crust program`.",
+        "source_path": "examples/programs/agent_budget.crust",
+        "params": [],
+    },
     "solana-token": {
         "id": "solana-token",
         "title": "Solana Native CTC1 Token Transfer",

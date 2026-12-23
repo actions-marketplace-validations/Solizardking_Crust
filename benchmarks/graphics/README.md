@@ -19,10 +19,18 @@ changes and the cards do not.
 | [Trading](../../marketing/crust-trading.png) | Compute and size of the nine swap, route and perp checks |
 | [Same answers](../../marketing/crust-same-answers.png) | Crust beside code from Phoenix, Raydium and Meteora |
 | [Trading art](../../marketing/crust-trading-art.png) | Artwork, not data. Drawn by formula in `trading_art` |
+| [Benchmark loop](../../marketing/crust-loop-runs.png) | Mean compute across the runs frozen in `benchmarks/loop/recent-runs.json` |
+| [Programs](../../marketing/crust-programs.png) | Every program in the newest of those runs |
+| [Sub-100](../../marketing/crust-sub-100.png) | The frozen challenge targets |
+| [Runs art](../../marketing/crust-runs-art.png) | One ray per run: length is load, colour is finance mean compute |
 
 ```bash
 python3 benchmarks/graphics/render.py --images
 ```
+
+To freeze newer loop runs first, save `latest.json` and `history.json` from the
+`benchmark-data` branch into a folder and add `--snapshot FOLDER`. The dates on
+the cards are checked, so reword them when the runs cross a day.
 
 This needs Playwright with Chromium, Pillow and the Inter font. Keep the footer
 when you share a card: it says what the number covers.

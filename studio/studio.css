@@ -255,3 +255,31 @@ footer a{color:var(--muted)}
 .evidence-card.good strong{color:var(--green)}
 .evidence-card.reject strong{color:var(--coral)}
 .evidence .hint{margin:10px 0 0}
+
+/* Research Lab */
+.lab-head{padding:20px 0 8px}
+main:has(#section-lab:not([hidden])) .intro{display:none}
+.lab-group{scroll-margin-top:80px}
+.lab-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+#section-lab .panel{margin-top:16px}
+.lab-search{flex:0 1 320px}
+.lab-list{padding:0 16px}
+.lab-list>*+*,.lab-body>.lab-artifact{border-top:1px solid var(--line-soft)}
+.lab-list summary{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:14px 0;cursor:pointer;list-style:none;flex-wrap:wrap}
+.lab-list summary::-webkit-details-marker{display:none}
+.lab-list summary::before{content:"+";flex:none;width:14px;font:600 16px var(--mono);color:var(--muted)}
+.lab-list details[open]>summary::before{content:"−"}
+.lab-title{display:grid;gap:2px;flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+.lab-name{flex:1 1 260px;min-width:0;font-size:12.5px;overflow-wrap:anywhere}
+.lab-side{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lab-body{padding:0 0 16px 22px;min-width:0}
+.lab-field{display:grid;gap:2px;margin:10px 0;overflow-wrap:anywhere;font-size:13px}
+.lab-field>small{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lab-limits{margin:0;padding-left:18px;color:var(--muted)}
+.lab-docs{display:flex;gap:6px 16px;flex-wrap:wrap}
+.lab-theorem{margin:10px 0;padding:12px;border:1px solid var(--line-soft);border-radius:8px;background:var(--ink)}
+.lab-theorem strong{overflow-wrap:anywhere;font-size:13px}
+.lab-theorem pre{margin:6px 0;padding:0;border:0;background:none;max-height:260px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.lab-row{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:14px 0;flex-wrap:wrap}
+.lab-row p{flex-basis:100%;margin:0;font-size:12.5px}
+@media(max-width:640px){.lab-body{padding-left:0}.lab-search{flex-basis:100%}#section-lab .panel-top{flex-wrap:wrap}}

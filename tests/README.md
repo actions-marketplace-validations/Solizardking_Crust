@@ -13,6 +13,7 @@ python3 -m unittest discover -s conformance/tests -p 'check_*.py' -v
 | Tests | Scope |
 | --- | --- |
 | `test_compiler.py`, `test_core.py`, `test_stdlib.py` | Language, policy interpreter and compiler |
+| `test_program.py`, `test_program_proofs.py` | Programs you write yourself, and the Z3 prover |
 | `test_crust_c.py` | C11 subset checks |
 | `test_native_*.py`, `test_draft_amm_*.py`, `test_raydium_quote.py`, `test_swap_route.py`, `test_rise_margin.py` | Native sBPF and local replay |
 | `test_verify*.py`, `test_*certificate.py`, `test_prover.py` | Verification and proof interfaces |

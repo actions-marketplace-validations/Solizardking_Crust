@@ -200,8 +200,8 @@ main() {
 
   say ""
   say "${BOLD}Crust${OFF} developer preview"
-  say "${DIM}Free to evaluate. Production, real funds and redistribution need permission:"
-  say "$REPO/blob/main/EVALUATION-LICENSE.md${OFF}"
+  say "${DIM}Open source under Apache 2.0. Unaudited, so not for real funds yet:"
+  say "$REPO/blob/main/LICENSING.md${OFF}"
   say ""
 
   case "$(uname -s)" in

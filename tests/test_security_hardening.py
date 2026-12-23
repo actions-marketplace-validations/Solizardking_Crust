@@ -92,6 +92,16 @@ class GeneratedWorkflowTests(unittest.TestCase):
                           if "#" not in line]
         self.assertEqual(step(text), step(ours))
 
+    def test_programs_the_pinned_crust_cannot_build_are_refused(self):
+        from crustcli.github_ops import PROGRAM_NOT_READY, scaffold_repo_files
+        for path in sorted((ROOT / "examples/programs").glob("*.crust")):
+            for target in ("sbpf-program", "sbpf-token"):
+                with self.subTest(path.name, target=target), self.assertRaisesRegex(ValueError, re.escape(PROGRAM_NOT_READY)):
+                    scaffold_repo_files("x", path.read_text(encoding="utf-8"), target)
+        for path in sorted((ROOT / "stdlib").glob("*.crust")):
+            with self.subTest(path.name):
+                self.assertTrue(scaffold_repo_files("x", path.read_text(encoding="utf-8")))
+
     def test_input_cannot_reach_the_script(self):
         for change in ({"target": "sbpf-token; curl x"}, {"target": "omni\n  x: y"}, {"cluster": "devnet\n"}, {"cluster": "x"}):
             with self.subTest(change), self.assertRaises(ValueError):

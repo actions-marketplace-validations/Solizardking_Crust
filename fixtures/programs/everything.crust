@@ -1,0 +1,43 @@
+// Uses every feature of program files. For tests.
+program everything;
+
+account Cell { owner: key, a: u64, b: u64, peer: key, always a >= old(a) || a == 0; }
+account Other { count: u64 }
+
+fn pick(x: u64, y: u64) -> u64 {
+    if x == 7 { return 70; }
+    match y { 0 => 1, 1 => x, n => if n > 100 { 100 } else { n % 10 } }
+}
+fn ready(x: u64) -> bool { x > 3 && !(x == 9) || x == 1 }
+fn guard(x: u64) -> u64 { if x > 4294967296 { trap("too big") } else { x * x / 3 } }
+
+instruction open(cell: new Cell, owner: signer, peer: key) {
+    cell.owner = owner;
+    cell.peer = peer;
+}
+
+instruction mix(cell: mut Cell, other: Other, who: signer, x: u64, to: key) {
+    require who == cell.owner || to != cell.peer;
+    require 0 <= x <= 5000000000;
+    if other.count == 0 { cell.b = guard(x); } else if other.count < 5 { cell.b = 5; } else {
+        cell.a = 0;
+        cell.peer = other.address;
+    }
+    require !(cell.b == 12);
+    ensure cell.owner == old(cell.owner);
+    ensure other.count == old(other.count);
+}
+
+instruction choose(cell: mut Cell, x: u64, y: u64) {
+    let big = pick(x, y);
+    let ok = ready(x);
+    if ok && big >= 2 { cell.a = cell.a + big; }
+    require ready(y) == ok || y != 3;
+    ensure cell.b == old(cell.b);
+}
+
+instruction ratio(cell: mut Cell, x: u64, y: u64, z: u64) {
+    cell.b = 1 + (x + muldiv(x, y, z)) - muldiv(y, 1, 2);
+}
+
+instruction ping() { require true; }

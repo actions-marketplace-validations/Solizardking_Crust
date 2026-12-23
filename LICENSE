@@ -1,61 +1,20 @@
-PROPRIETARY SOFTWARE LICENSE
+Crust is licensed in two parts.
 
-Copyright (c) 2026 Solana Clawd. All rights reserved.
+1. Open source: the language, compiler, prover, command line, standard library,
+   SDKs, examples, tests and documentation are licensed under the Apache License,
+   Version 2.0. The full text is in LICENSES/Apache-2.0.txt.
 
-This repository and all of its contents — including source code, documentation,
-specifications, proofs, and associated files (collectively, the "Software") —
-are proprietary intellectual property of the copyright holder.
+2. Proprietary: the Crust name and logo, the websites, hosted Studio, marketing
+   material and a few unreleased parts are not open source. Their terms are in
+   LICENSES/LicenseRef-Crust-Proprietary.txt.
 
-EVALUATION IS PERMITTED under the Crust Evaluation License in
-EVALUATION-LICENSE.md. NO OTHER LICENSE IS GRANTED. Except as expressly
-permitted by that license or by a separate written agreement signed by the
-copyright holder, no person or entity may:
+REUSE.toml gives the license of every file and decides if this summary and a
+file's entry differ. A file with no entry of its own is proprietary. LICENSING.md
+explains the split in plain language.
 
-  - copy, reproduce, or distribute the Software, in whole or in part;
-  - modify, adapt, translate, or create derivative works from the Software;
-  - use the Software, or any part of it, for any commercial or non-commercial
-    purpose;
-  - sublicense, sell, lease, publish, or otherwise transfer the Software or
-    any rights in it to any third party;
-  - reverse engineer the Software except where such restriction is prohibited
-    by applicable law.
+Programs you write in Crust, and what Crust generates from them, are yours. See
+LICENSING.md.
 
-Public visibility. This repository may be publicly viewable. Viewing it, and
-any copying or forking that GitHub's Terms of Service permit within the GitHub
-platform, is not by itself a license to use, run for any other purpose, modify,
-host, distribute or commercialize the Software. Access given to collaborators
-authorized by the copyright holder is granted solely for work directed by the
-copyright holder and conveys no ownership interest, license, or other right in
-or to the Software. All right, title, and interest in and to the Software,
-including all intellectual property rights, remain exclusively with the
-copyright holder.
+Third-party material keeps its own license. See NOTICE.
 
-Trademarks and brand. No license is granted to the names "Crust", "Crust
-Studio", "Crust Playground", "Crust Alpha", the Crust logomark, wordmark or
-lockup, or any similar name or mark. See BRAND.md.
-
-AI and data mining. The copyright holder reserves all rights in the Software,
-including the right to use it to train, fine-tune or evaluate machine-learning
-models, and to extract text or data from it. Except as the Crust Evaluation
-License expressly permits, no person may do so without separate written
-permission.
-
-Contributions. Anything you submit to this repository, including issues,
-comments, patches and pull requests, is submitted on these terms. Unless a
-separate written agreement with the copyright holder says otherwise, you grant
-the copyright holder a perpetual, worldwide, irrevocable, royalty-free,
-transferable license to use, copy, modify, sublicense and distribute your
-submission, and you confirm that you wrote it or have the right to submit it
-and that it contains no third-party material you cannot license. Submitting
-does not give you any right in the Software.
-
-Third-party material. Components identified in NOTICE are licensed to the
-copyright holder by their own authors on their own terms, which continue to
-apply to them. Nothing in this license restricts rights those terms grant.
-
-Unauthorized copying, use, or distribution of the Software, via any medium, is
-strictly prohibited and may result in legal action.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+Copyright (c) 2026 Solana Clawd

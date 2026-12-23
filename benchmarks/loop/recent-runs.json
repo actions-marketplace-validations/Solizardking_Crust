@@ -1,0 +1,642 @@
+{
+ "schema": "crust/recent-runs/v1",
+ "source": "benchmark-data branch, latest.json and history.json",
+ "runs": [
+  {
+   "run_number": 2,
+   "run_id": 50947251334,
+   "commit": "5c67f9108a5ac4ad2d0547197e3ce470a9cb64f3",
+   "event": "push",
+   "date": "2026-12-22T01:44:24Z",
+   "passed": true,
+   "transactions": 200000,
+   "wrong_results": 0,
+   "shards": 2,
+   "cu_mean": {
+    "draft-amm": 95.8536,
+    "finance-full": 131.3924
+   },
+   "accepted": {
+    "draft-amm": 97066,
+    "finance-full": 55137
+   }
+  },
+  {
+   "run_number": 5,
+   "run_id": 50948680361,
+   "commit": "8821c10574b05726df86f2333fc53969bf7665c6",
+   "event": "push",
+   "date": "2026-12-22T01:54:46Z",
+   "passed": true,
+   "transactions": 500000,
+   "wrong_results": 0,
+   "shards": 4,
+   "cu_mean": {
+    "draft-amm": 95.7448,
+    "finance-full": 131.3522
+   },
+   "accepted": {
+    "draft-amm": 242485,
+    "finance-full": 138177
+   }
+  },
+  {
+   "run_number": 6,
+   "run_id": 50949929229,
+   "commit": "1ff00474c9c938ec1839e149b9ee8eb79171d806",
+   "event": "push",
+   "date": "2026-12-22T02:02:10Z",
+   "passed": true,
+   "transactions": 600000,
+   "wrong_results": 0,
+   "shards": 5,
+   "cu_mean": {
+    "draft-amm": 95.9618,
+    "finance-full": 131.4191
+   },
+   "accepted": {
+    "draft-amm": 290971,
+    "finance-full": 166076
+   }
+  },
+  {
+   "run_number": 8,
+   "run_id": 50970656926,
+   "commit": "13011dcb7c937c1d1ec7077887944746c028ff35",
+   "event": "push",
+   "date": "2026-12-22T04:18:20Z",
+   "passed": true,
+   "transactions": 800000,
+   "wrong_results": 0,
+   "shards": 7,
+   "cu_mean": {
+    "draft-amm": 96.0568,
+    "finance-full": 131.4768
+   },
+   "accepted": {
+    "draft-amm": 388085,
+    "finance-full": 221334
+   }
+  },
+  {
+   "run_number": 9,
+   "run_id": 51079395508,
+   "commit": "13011dcb7c937c1d1ec7077887944746c028ff35",
+   "event": "schedule",
+   "date": "2026-12-22T14:15:57Z",
+   "passed": true,
+   "transactions": 900000,
+   "wrong_results": 0,
+   "shards": 8,
+   "cu_mean": {
+    "draft-amm": 95.1565,
+    "finance-full": 131.433
+   },
+   "accepted": {
+    "draft-amm": 436592,
+    "finance-full": 248850
+   }
+  },
+  {
+   "run_number": 12,
+   "run_id": 51116100210,
+   "commit": "66c81a1958b636167d9b62cd872550d201c2a0c0",
+   "event": "push",
+   "date": "2026-12-22T16:58:28Z",
+   "passed": true,
+   "transactions": 1200000,
+   "wrong_results": 0,
+   "shards": 10,
+   "cu_mean": {
+    "draft-amm": 96.4325,
+    "finance-full": 131.7987
+   },
+   "accepted": {
+    "draft-amm": 582291,
+    "finance-full": 332653
+   }
+  },
+  {
+   "run_number": 14,
+   "run_id": 51121422254,
+   "commit": "8a346691cc2d447e54942a969b7874a6a26eecdb",
+   "event": "push",
+   "date": "2026-12-22T17:21:28Z",
+   "passed": true,
+   "transactions": 1400000,
+   "wrong_results": 0,
+   "shards": 12,
+   "cu_mean": {
+    "draft-amm": 96.4385,
+    "finance-full": 92.8178
+   },
+   "accepted": {
+    "draft-amm": 678714,
+    "finance-full": 387299
+   }
+  },
+  {
+   "run_number": 15,
+   "run_id": 51122804653,
+   "commit": "63af9b797f21b6b95a7b9a6de24eb0337cad9daa",
+   "event": "push",
+   "date": "2026-12-22T17:27:53Z",
+   "passed": true,
+   "transactions": 1500000,
+   "wrong_results": 0,
+   "shards": 12,
+   "cu_mean": {
+    "draft-amm": 95.9463,
+    "finance-full": 92.8912
+   },
+   "accepted": {
+    "draft-amm": 727336,
+    "finance-full": 414448
+   }
+  },
+  {
+   "run_number": 19,
+   "run_id": 51127755306,
+   "commit": "84fc1264a1ad15d44158824cb4a306dc5d186cfe",
+   "event": "push",
+   "date": "2026-12-22T17:50:40Z",
+   "passed": true,
+   "transactions": 1900000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.2302,
+    "finance-full": 92.9889
+   },
+   "accepted": {
+    "draft-amm": 921583,
+    "finance-full": 525662
+   }
+  },
+  {
+   "run_number": 20,
+   "run_id": 51128234170,
+   "commit": "c0c185c4305562a26c49b39918b3e8e990d5f241",
+   "event": "push",
+   "date": "2026-12-22T17:52:34Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.1455,
+    "finance-full": 92.8735
+   },
+   "accepted": {
+    "draft-amm": 969810,
+    "finance-full": 553246
+   }
+  },
+  {
+   "run_number": 23,
+   "run_id": 51130940410,
+   "commit": "0e4f2d20abe94418e732a3c8ec7bed74419f06eb",
+   "event": "push",
+   "date": "2026-12-22T18:05:30Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.6831,
+    "finance-full": 92.883
+   },
+   "accepted": {
+    "draft-amm": 969943,
+    "finance-full": 553230
+   }
+  },
+  {
+   "run_number": 24,
+   "run_id": 51131871027,
+   "commit": "c873870da1fb657a9240d0cb3aa721461816b6de",
+   "event": "push",
+   "date": "2026-12-22T18:09:15Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.5417,
+    "finance-full": 92.9672
+   },
+   "accepted": {
+    "draft-amm": 970003,
+    "finance-full": 553366
+   }
+  },
+  {
+   "run_number": 27,
+   "run_id": 51135491249,
+   "commit": "efd6547f0dd11639d7c48980179717b3c2836dc3",
+   "event": "push",
+   "date": "2026-12-22T18:26:24Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.7212,
+    "finance-full": 92.8894
+   },
+   "accepted": {
+    "draft-amm": 970197,
+    "finance-full": 553760
+   }
+  },
+  {
+   "run_number": 29,
+   "run_id": 51148724848,
+   "commit": "36926b8494f99104a5b515a90a114860f8c75e2d",
+   "event": "push",
+   "date": "2026-12-22T19:27:17Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.9619,
+    "finance-full": 92.9806
+   },
+   "accepted": {
+    "draft-amm": 969733,
+    "finance-full": 553791
+   }
+  },
+  {
+   "run_number": 31,
+   "run_id": 51151245355,
+   "commit": "2c88195fe4f2a71a8644a194d398b9b3523963f9",
+   "event": "push",
+   "date": "2026-12-22T19:39:07Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.4256,
+    "finance-full": 92.905
+   },
+   "accepted": {
+    "draft-amm": 969906,
+    "finance-full": 553432
+   }
+  },
+  {
+   "run_number": 35,
+   "run_id": 51175556433,
+   "commit": "e4918b694e965c83a90cef3ecd4455721c360800",
+   "event": "push",
+   "date": "2026-12-22T21:35:35Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.0689,
+    "finance-full": 92.9628
+   },
+   "accepted": {
+    "draft-amm": 969915,
+    "finance-full": 554275
+   }
+  },
+  {
+   "run_number": 37,
+   "run_id": 51176280516,
+   "commit": "6cf30528b97218fc0c7d727bde8f86c51dda2977",
+   "event": "push",
+   "date": "2026-12-22T21:38:29Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.4736,
+    "finance-full": 92.8898
+   },
+   "accepted": {
+    "draft-amm": 969892,
+    "finance-full": 554422
+   }
+  },
+  {
+   "run_number": 39,
+   "run_id": 51176488362,
+   "commit": "fcd47f9d959d293595e87d49e7984588f4ad21d3",
+   "event": "push",
+   "date": "2026-12-22T21:40:15Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.8836,
+    "finance-full": 93.0014
+   },
+   "accepted": {
+    "draft-amm": 969979,
+    "finance-full": 554358
+   }
+  },
+  {
+   "run_number": 45,
+   "run_id": 51179847879,
+   "commit": "e28ec613fe0bb594262893dc12d18557744f9f99",
+   "event": "push",
+   "date": "2026-12-22T21:57:09Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.1727,
+    "finance-full": 92.9927
+   },
+   "accepted": {
+    "draft-amm": 969978,
+    "finance-full": 554013
+   }
+  },
+  {
+   "run_number": 46,
+   "run_id": 51180283756,
+   "commit": "26e8db5709805fdd20028b7f024666372f2916aa",
+   "event": "push",
+   "date": "2026-12-22T21:58:55Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.8427,
+    "finance-full": 92.9262
+   },
+   "accepted": {
+    "draft-amm": 970007,
+    "finance-full": 553170
+   }
+  },
+  {
+   "run_number": 48,
+   "run_id": 51181452116,
+   "commit": "0f50723d410c3bae844b19bba5f40b2b05c42085",
+   "event": "push",
+   "date": "2026-12-22T22:04:25Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.8361,
+    "finance-full": 92.8992
+   },
+   "accepted": {
+    "draft-amm": 969803,
+    "finance-full": 552898
+   }
+  },
+  {
+   "run_number": 51,
+   "run_id": 51183674198,
+   "commit": "cff309d74dd5ced4e73559e6654bf9af71a698f9",
+   "event": "push",
+   "date": "2026-12-22T22:15:55Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.4197,
+    "finance-full": 92.8969
+   },
+   "accepted": {
+    "draft-amm": 970112,
+    "finance-full": 553109
+   }
+  },
+  {
+   "run_number": 52,
+   "run_id": 51184040380,
+   "commit": "8d54cbc2f4c997fa12c64f4763bc33dc2ef2a259",
+   "event": "push",
+   "date": "2026-12-22T22:17:25Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.2962,
+    "finance-full": 92.965
+   },
+   "accepted": {
+    "draft-amm": 970052,
+    "finance-full": 553078
+   }
+  },
+  {
+   "run_number": 56,
+   "run_id": 51188982937,
+   "commit": "0bfa34c4e15dab82a37ce01bdfcb0549a3139207",
+   "event": "push",
+   "date": "2026-12-22T22:42:54Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.2659,
+    "finance-full": 92.9547
+   },
+   "accepted": {
+    "draft-amm": 969924,
+    "finance-full": 553020
+   }
+  },
+  {
+   "run_number": 59,
+   "run_id": 51192891752,
+   "commit": "97507f94fbc41f48d7a48715f2f0c91d6e4e2062",
+   "event": "push",
+   "date": "2026-12-22T23:03:25Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.0825,
+    "finance-full": 92.848
+   },
+   "accepted": {
+    "draft-amm": 969996,
+    "finance-full": 553243
+   }
+  },
+  {
+   "run_number": 60,
+   "run_id": 51192971863,
+   "commit": "459bf86abbf14938e57417f63b99aa71a4ca49e7",
+   "event": "push",
+   "date": "2026-12-22T23:04:52Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 95.8948,
+    "finance-full": 92.9014
+   },
+   "accepted": {
+    "draft-amm": 970071,
+    "finance-full": 553895
+   }
+  },
+  {
+   "run_number": 62,
+   "run_id": 51195216027,
+   "commit": "21b14e60ab18c9ca72311994a3f01ce9b1b71147",
+   "event": "schedule",
+   "date": "2026-12-22T23:15:34Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.1755,
+    "finance-full": 93.0009
+   },
+   "accepted": {
+    "draft-amm": 970033,
+    "finance-full": 554210
+   }
+  },
+  {
+   "run_number": 63,
+   "run_id": 51197932562,
+   "commit": "eff75f28e16117f68995c9fe1b921d6ece9f0601",
+   "event": "push",
+   "date": "2026-12-22T23:30:18Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.3022,
+    "finance-full": 92.9937
+   },
+   "accepted": {
+    "draft-amm": 970026,
+    "finance-full": 553895
+   }
+  },
+  {
+   "run_number": 66,
+   "run_id": 51199132517,
+   "commit": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+   "event": "push",
+   "date": "2026-12-22T23:37:16Z",
+   "passed": true,
+   "transactions": 2000000,
+   "wrong_results": 0,
+   "shards": 16,
+   "cu_mean": {
+    "draft-amm": 96.1959,
+    "finance-full": 93.0081
+   },
+   "accepted": {
+    "draft-amm": 970101,
+    "finance-full": 553934
+   }
+  }
+ ],
+ "programs": {
+  "canary": {
+   "elf_bytes": 232
+  },
+  "hello": {
+   "elf_bytes": 232
+  },
+  "counter": {
+   "elf_bytes": 272
+  },
+  "anton": {
+   "elf_bytes": 384
+  },
+  "token": {
+   "elf_bytes": 880
+  },
+  "token-supply": {
+   "elf_bytes": 1064
+  },
+  "lifecycle": {
+   "elf_bytes": 3312
+  },
+  "pda-cpi": {
+   "elf_bytes": 1208
+  },
+  "wide-expr": {
+   "elf_bytes": 664
+  },
+  "finance": {
+   "elf_bytes": 2184
+  },
+  "finance-full": {
+   "elf_bytes": 9952,
+   "cu_mean": 93.3393
+  },
+  "payment": {
+   "elf_bytes": 2424
+  },
+  "ctc1-vault": {
+   "elf_bytes": 1600
+  },
+  "draft-amm": {
+   "elf_bytes": 4744,
+   "cu_mean": 98.0425
+  },
+  "schedule-b": {
+   "elf_bytes": 1648
+  },
+  "dlmm-sell-x": {
+   "elf_bytes": 2464,
+   "cu_mean": 297.6999
+  },
+  "dlmm-sell-y": {
+   "elf_bytes": 2160,
+   "cu_mean": 188.9641
+  },
+  "round-trip": {
+   "elf_bytes": 3056,
+   "cu_mean": 340.1318
+  },
+  "settle-swap": {
+   "elf_bytes": 488,
+   "cu_mean": 44.0
+  },
+  "rise-margin": {
+   "elf_bytes": 1824,
+   "cu_mean": 62.6839
+  },
+  "rise-open": {
+   "elf_bytes": 1928,
+   "cu_mean": 75.6213
+  },
+  "rise-health": {
+   "elf_bytes": 2040,
+   "cu_mean": 85.9229
+  },
+  "rise-bid": {
+   "elf_bytes": 2232,
+   "cu_mean": 101.6651
+  },
+  "rise-leverage": {
+   "elf_bytes": 1768,
+   "cu_mean": 57.7395
+  }
+ }
+}

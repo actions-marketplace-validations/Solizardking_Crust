@@ -1,4 +1,4 @@
-# Crust: publicly viewable, proprietary. Training and data-mining are not permitted (see LICENSE).
+# This site is proprietary. Training and data-mining on it are not permitted. The Crust language is open source: see LICENSING.md in the repository.
 # Agent onboarding is published at /SKILL.md, /CRUST.md and /llms.txt.
 User-agent: *
 Allow: /

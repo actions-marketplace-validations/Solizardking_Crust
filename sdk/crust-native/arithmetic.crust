@@ -1,0 +1,13 @@
+// Standalone offline integer examples. No transaction or runtime interfaces.
+fn checked_credit(balance: u64, amount: u64) -> u64 {
+    balance + amount
+}
+
+fn checked_debit(balance: u64, amount: u64) -> u64 {
+    balance - amount
+}
+
+fn fee_floor(amount: u64, bps: u64) -> u64 {
+    assert(bps <= 10000);
+    (amount / 10000) * bps + ((amount % 10000) * bps) / 10000
+}

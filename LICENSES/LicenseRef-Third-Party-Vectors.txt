@@ -1,0 +1,3 @@
+These files are test vectors published by NIST (https://github.com/usnistgov/ACVP-Server)
+and by the Falcon project. Crust claims no rights in them and grants none.
+Their publishers' terms apply. conformance/pq/vectors/MANIFEST.json names each source.

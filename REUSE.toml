@@ -3,11 +3,42 @@ version = 1
 # Machine-readable copyright and license for every file (REUSE specification).
 # The files themselves are not edited, so source and receipt hashes are unchanged.
 
+# Anything not listed below stays proprietary, so a new folder is never opened by accident.
 [[annotations]]
 path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Solana Clawd"
 SPDX-License-Identifier = "LicenseRef-Crust-Proprietary"
+
+# The open part: the language, compiler, prover, command line, examples and docs.
+[[annotations]]
+path = [
+    "compiler/**", "crustcli/**", "crust_c/**", "verify/**", "prover/**", "ml/**",
+    "stdlib/**", "native/**", "chains/**", "examples/**", "fixtures/**", "conformance/**", "benchmarks/**",
+    "sdk/**", "e2b_runtime/**", "editors/**", "docs/**", "scripts/**", "lean/**", "evidence/**", "tools/**", "tests/**", ".github/**",
+    "*.lean", "lean-toolchain", "crust", "crust.py", "crust_prover.py", "crust_token.py",
+    "core.py", "adapters.py", "pq_registry.py", "pq_shield.py", "preview_targets.py", "shield_edgenet.py",
+    "unlock.crust", "action.yml", "install.sh", "requirements-pq.txt", "*.md",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Solana Clawd"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Exceptions inside those folders that stay proprietary.
+[[annotations]]
+path = [
+    "benchmarks/graphics/**", "tests/test_alpha.py", "tests/test_studio*.py", "tests/test_crust_studio_live.py",
+    "tests/test_crust_trade.py", ".github/workflows/alpha-check.yml", "docs/ip-protection.md", "BRAND.md", "EVALUATION-LICENSE.md",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Solana Clawd"
+SPDX-License-Identifier = "LicenseRef-Crust-Proprietary"
+
+[[annotations]]
+path = "benchmarks/rootbit-vault-coverage/ROOTBIT-LICENSE.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Rootbit contributors"
+SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = ["site/fonts/inter.woff2", "site/fonts/Inter-OFL.txt"]
@@ -27,3 +58,10 @@ path = "examples/pq-registry-gate/registry/devnet-registry.so.gz"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Solizardking"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Published test vectors, unchanged. Their publishers' terms apply (see NOTICE).
+[[annotations]]
+path = "conformance/pq/vectors/subset/**"
+precedence = "override"
+SPDX-FileCopyrightText = "NIST and the Falcon project"
+SPDX-License-Identifier = "LicenseRef-Third-Party-Vectors"

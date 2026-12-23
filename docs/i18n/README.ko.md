@@ -23,7 +23,7 @@ Crust는 규칙을 검사할 수 있는 Solana 프로그램을 위한 언어이�
 모든 결과에는 무엇을 검사했고 무엇을 검사하지 않았는지 기록한 영수증이 함께 제공됩니다.
 
 > [!IMPORTANT]
-> Crust는 개발자 프리뷰이며 독점 소프트웨어입니다. 평가 목적이라면 누구나 무료로 실행할 수 있습니다. [평가 라이선스](../../EVALUATION-LICENSE.md)(영문)를 참고하세요. 프로덕션 사용, 실제 자금 사용, 재배포에는 서면 허가가 필요합니다.
+> Crust는 개발자 프리뷰입니다. 언어와 도구는 [Apache 2.0](../../LICENSING.md)(영문) 오픈 소스이며 상업적으로도 사용할 수 있습니다. 독립적인 감사를 받지 않았으므로 아직 실제 자금에는 사용하지 마세요.
 
 ## 예시
 
@@ -205,6 +205,6 @@ CI는 [금융 회귀](https://github.com/Solizardking/Crust/actions/workflows/fi
 
 아이디어와 버그 제보는 [issues](https://github.com/Solizardking/Crust/issues)에서 환영합니다. 코드를 기여하려면 먼저 서면 합의가 필요하며, 자세한 내용은 [CONTRIBUTING.md](../../CONTRIBUTING.md)에 있습니다. 보안 문제는 [SECURITY.md](../../SECURITY.md)를 통해 비공개로 알려 주세요.
 
-Copyright © 2026 Solana Clawd. All rights reserved. Crust는 독점 소프트웨어이며, 공개되어 있다고 해서 사용 라이선스가 부여되는 것은 아닙니다. Crust는 Solana Foundation 및 Solana Labs와 독립적입니다.
+Copyright © 2026 Solana Clawd. 언어와 도구는 [Apache 2.0](../../LICENSING.md)으로 제공됩니다. 이름, 로고, 웹사이트, Studio는 제외됩니다. Crust는 Solana Foundation 및 Solana Labs와 독립적입니다.
 
 **다른 언어:** [English](../../README.md) · [Deutsch](../../README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md). 이 페이지는 번역본이며 영어판보다 오래되었을 수 있습니다. 내용이 다르면 영어판이 우선합니다.

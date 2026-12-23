@@ -21,10 +21,18 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 - [Your first Crust program](FIRST-PROGRAM.md): a small offline counter and scoped evidence.
 - [Developer adoption roadmap](DEVELOPER-ADOPTION.md): proposed first-run, interoperability and review gates.
 
+- [Crust-native SDK research preview](../sdk/crust-native/README.md): standalone checked arithmetic and evidence format scope.
+
+- [Crust-C independent backend roadmap](crust-c-backend-roadmap.md): research and parity acceptance criteria.
+- [CTC1 SDK compatibility note](crust-native-ctc1-compatibility.md): draft layout compared with the existing ABI.
+
 ## Collaboration and conformance
+
+- [Crust Swarm supervision concept](crust-swarm.md): manually operated research roles and evidence accountability.
 
 - [Conformance Hub](../conformance/README.md): pinned fixtures, evidence scopes and proposed participation tracks.
 - [Machine-readable catalog](../conformance/catalog.json): versioned reference paths and Git blob identities.
+- [Contribute an SVM crypto note](CONTRIBUTING-SVM.md): pinned research collection and submission checklist.
 
 ## Language, compiler, and CLI
 
@@ -37,13 +45,17 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 | [../CRUST.md](../CRUST.md) | Agent onboarding runbook: pinned CTC1 pipeline, language/CLI quick reference, operating rules, required report |
 | [../GETTING_STARTED.md](../GETTING_STARTED.md) | Simple-English quickstart: install, prove, verify, build and check, clients, bench |
 | [../README.de.md](../README.de.md) | German translation of the README |
+| [../research/lab/README.md](../research/lab/README.md) | Research Lab: `crust lab` replays every Lean proof and compares reports; how to record an independent reproduction |
 | [language.md](language.md) | Crust grammar, checked `u64` arithmetic, IR/Python backends, and the 14 native sBPF v3 targets |
+| [write-a-program.md](write-a-program.md) | `crust program`: write your own Solana program and prove its rules. No Lean needed |
+| [program-proofs.md](program-proofs.md) | How the program prover works, and proofs of six programs on Solana devnet |
 | [crust-toolchain.md](crust-toolchain.md) | Chain specs, fidelity labels, `crust prove` / `verify` / `gate` |
 | [anchor-idl.md](anchor-idl.md) | `crust idl-import` / `idl-export`: Anchor IDL ↔ `abi.json`, Codama, and `rootbit-abi-1` |
 | [client-gen.md](client-gen.md) | `crust client-gen`: Rust, `no_std` CPI, and TypeScript clients from `abi.json` or `rootbit-abi-1` |
 | [crust-bench.md](crust-bench.md) | `crust bench`: same-ABI LiteSVM comparison receipts |
 | [verify-artifact.md](verify-artifact.md) | `crust verify-artifact`: offline sBPF ELF replay and symbolic check |
 | [cu-report.md](cu-report.md) | `crust cu-report`: static sBPF ELF size, path CU bounds, spills, and calls |
+| [size-gate.md](size-gate.md) | `tools/size_gate.py`: CI size-regression gate over the example programs and chain specs |
 | [rootbit-bridge.md](rootbit-bridge.md) | Rootbit source/IR to Crust sBPF, audit, peephole, frozen LiteSVM compare, gzip pack |
 | [../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md](../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md) | `rootbit-abi-1` adapter subset and the hand-written v1 fixture |
 | [../fixtures/rootbit-abi-1/v2/README.md](../fixtures/rootbit-abi-1/v2/README.md) | v2 fixture exported by the Rootbit compiler |
@@ -125,6 +137,8 @@ Receipts live under [`native/receipts/`](../native/receipts/). Read the
 matching document before quoting a CU or size figure.
 
 ## Proofs, models, and verification
+
+- [From Sub-100 Compute to Reproducible Post-Quantum Evidence](sub100-pq-research-report.md): December 22 research report with benchmark scope, program-language preview and SVM notes.
 
 | Document | Scope |
 | --- | --- |

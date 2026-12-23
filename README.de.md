@@ -23,7 +23,7 @@ Crust ist eine Sprache und Toolchain für Solana-Programme, deren Regeln sich pr
 Zu jedem Ergebnis gehört ein Receipt, der festhält, was geprüft wurde und was nicht.
 
 > [!IMPORTANT]
-> Crust ist eine Entwicklervorschau und proprietär. Zur Evaluierung darf es jeder kostenlos ausführen, siehe [Evaluierungslizenz](EVALUATION-LICENSE.md) (Englisch). Produktiver Einsatz, echte Vermögenswerte und Weitergabe brauchen eine schriftliche Erlaubnis.
+> Crust ist eine Entwicklervorschau. Sprache und Werkzeuge sind Open Source unter [Apache 2.0](LICENSING.md) (Englisch), auch für kommerzielle Nutzung. Crust wurde nicht unabhängig geprüft, also vertraue ihm noch keine echten Vermögenswerte an.
 
 ## Ein Beispiel
 
@@ -205,6 +205,6 @@ Die CI führt außerdem Prüfungen für [Finanzregression](https://github.com/So
 
 Ideen und Fehlerberichte sind in den [Issues](https://github.com/Solizardking/Crust/issues) willkommen. Codebeiträge brauchen vorher eine schriftliche Vereinbarung, siehe [CONTRIBUTING.md](CONTRIBUTING.md). Melden Sie Sicherheitsprobleme vertraulich über [SECURITY.md](SECURITY.md).
 
-Copyright © 2026 Solana Clawd. Alle Rechte vorbehalten. Crust ist proprietär, und öffentliche Sichtbarkeit ist keine Nutzungslizenz. Crust ist unabhängig von der Solana Foundation und Solana Labs.
+Copyright © 2026 Solana Clawd. Sprache und Werkzeuge stehen unter [Apache 2.0](LICENSING.md); Name, Logo, Websites und Studio nicht. Crust ist unabhängig von der Solana Foundation und Solana Labs.
 
 **Andere Sprachen:** [English](README.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md). Diese Seite ist eine Übersetzung und kann hinter der englischen Fassung zurückliegen. Bei Abweichungen gilt die englische Fassung.

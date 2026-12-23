@@ -1,0 +1,383 @@
+{
+  "scope": "synthetic mathematical allocation only; no execution or payment",
+  "cases": [
+    {
+      "gross": "0",
+      "first_bps": "0",
+      "second_bps": "0",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "0",
+      "first_bps": "1",
+      "second_bps": "1",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "0",
+      "first_bps": "30",
+      "second_bps": "70",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "0",
+      "first_bps": "3333",
+      "second_bps": "3333",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "0",
+      "first_bps": "5000",
+      "second_bps": "5000",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "0",
+      "first_bps": "9999",
+      "second_bps": "1",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "0",
+      "first_bps": "10000",
+      "second_bps": "0",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "1",
+      "first_bps": "0",
+      "second_bps": "0",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "1"
+    },
+    {
+      "gross": "1",
+      "first_bps": "1",
+      "second_bps": "1",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "1"
+    },
+    {
+      "gross": "1",
+      "first_bps": "30",
+      "second_bps": "70",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "1"
+    },
+    {
+      "gross": "1",
+      "first_bps": "3333",
+      "second_bps": "3333",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "1"
+    },
+    {
+      "gross": "1",
+      "first_bps": "5000",
+      "second_bps": "5000",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "1",
+      "net": "0"
+    },
+    {
+      "gross": "1",
+      "first_bps": "9999",
+      "second_bps": "1",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "1",
+      "net": "0"
+    },
+    {
+      "gross": "1",
+      "first_bps": "10000",
+      "second_bps": "0",
+      "first": "1",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "2",
+      "first_bps": "0",
+      "second_bps": "0",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "2"
+    },
+    {
+      "gross": "2",
+      "first_bps": "1",
+      "second_bps": "1",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "2"
+    },
+    {
+      "gross": "2",
+      "first_bps": "30",
+      "second_bps": "70",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "2"
+    },
+    {
+      "gross": "2",
+      "first_bps": "3333",
+      "second_bps": "3333",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "1",
+      "net": "1"
+    },
+    {
+      "gross": "2",
+      "first_bps": "5000",
+      "second_bps": "5000",
+      "first": "1",
+      "second": "1",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "2",
+      "first_bps": "9999",
+      "second_bps": "1",
+      "first": "1",
+      "second": "0",
+      "rounding_remainder": "1",
+      "net": "0"
+    },
+    {
+      "gross": "2",
+      "first_bps": "10000",
+      "second_bps": "0",
+      "first": "2",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "9999",
+      "first_bps": "0",
+      "second_bps": "0",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "9999"
+    },
+    {
+      "gross": "9999",
+      "first_bps": "1",
+      "second_bps": "1",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "1",
+      "net": "9998"
+    },
+    {
+      "gross": "9999",
+      "first_bps": "30",
+      "second_bps": "70",
+      "first": "29",
+      "second": "69",
+      "rounding_remainder": "1",
+      "net": "9900"
+    },
+    {
+      "gross": "9999",
+      "first_bps": "3333",
+      "second_bps": "3333",
+      "first": "3332",
+      "second": "3332",
+      "rounding_remainder": "1",
+      "net": "3334"
+    },
+    {
+      "gross": "9999",
+      "first_bps": "5000",
+      "second_bps": "5000",
+      "first": "4999",
+      "second": "4999",
+      "rounding_remainder": "1",
+      "net": "0"
+    },
+    {
+      "gross": "9999",
+      "first_bps": "9999",
+      "second_bps": "1",
+      "first": "9998",
+      "second": "0",
+      "rounding_remainder": "1",
+      "net": "0"
+    },
+    {
+      "gross": "9999",
+      "first_bps": "10000",
+      "second_bps": "0",
+      "first": "9999",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "10000",
+      "first_bps": "0",
+      "second_bps": "0",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "10000"
+    },
+    {
+      "gross": "10000",
+      "first_bps": "1",
+      "second_bps": "1",
+      "first": "1",
+      "second": "1",
+      "rounding_remainder": "0",
+      "net": "9998"
+    },
+    {
+      "gross": "10000",
+      "first_bps": "30",
+      "second_bps": "70",
+      "first": "30",
+      "second": "70",
+      "rounding_remainder": "0",
+      "net": "9900"
+    },
+    {
+      "gross": "10000",
+      "first_bps": "3333",
+      "second_bps": "3333",
+      "first": "3333",
+      "second": "3333",
+      "rounding_remainder": "0",
+      "net": "3334"
+    },
+    {
+      "gross": "10000",
+      "first_bps": "5000",
+      "second_bps": "5000",
+      "first": "5000",
+      "second": "5000",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "10000",
+      "first_bps": "9999",
+      "second_bps": "1",
+      "first": "9999",
+      "second": "1",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "10000",
+      "first_bps": "10000",
+      "second_bps": "0",
+      "first": "10000",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    },
+    {
+      "gross": "18446744073709551615",
+      "first_bps": "0",
+      "second_bps": "0",
+      "first": "0",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "18446744073709551615"
+    },
+    {
+      "gross": "18446744073709551615",
+      "first_bps": "1",
+      "second_bps": "1",
+      "first": "1844674407370955",
+      "second": "1844674407370955",
+      "rounding_remainder": "0",
+      "net": "18443054724894809705"
+    },
+    {
+      "gross": "18446744073709551615",
+      "first_bps": "30",
+      "second_bps": "70",
+      "first": "55340232221128654",
+      "second": "129127208515966861",
+      "rounding_remainder": "1",
+      "net": "18262276632972456099"
+    },
+    {
+      "gross": "18446744073709551615",
+      "first_bps": "3333",
+      "second_bps": "3333",
+      "first": "6148299799767393553",
+      "second": "6148299799767393553",
+      "rounding_remainder": "0",
+      "net": "6150144474174764509"
+    },
+    {
+      "gross": "18446744073709551615",
+      "first_bps": "5000",
+      "second_bps": "5000",
+      "first": "9223372036854775807",
+      "second": "9223372036854775807",
+      "rounding_remainder": "1",
+      "net": "0"
+    },
+    {
+      "gross": "18446744073709551615",
+      "first_bps": "9999",
+      "second_bps": "1",
+      "first": "18444899399302180659",
+      "second": "1844674407370955",
+      "rounding_remainder": "1",
+      "net": "0"
+    },
+    {
+      "gross": "18446744073709551615",
+      "first_bps": "10000",
+      "second_bps": "0",
+      "first": "18446744073709551615",
+      "second": "0",
+      "rounding_remainder": "0",
+      "net": "0"
+    }
+  ]
+}

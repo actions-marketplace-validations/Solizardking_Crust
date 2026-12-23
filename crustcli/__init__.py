@@ -14,6 +14,8 @@ prover and the receipt verifier.
                   [--obligations-out <manifest.json>]
     crust verify-c <receipt.json>
     crust gate
+    crust eval    <file.crust> <function> [ARGS] [--fuel N] [--memory N]
+                  [--max-depth N] [--value-only]
     crust cu-report <elf> [--compare <other_elf>] [--json] [--asm]
     crust rootbit-compile <file.root|ir.json> --out-dir <dir>
     crust rootbit-audit <elf> [--source <file.root>] [--json]

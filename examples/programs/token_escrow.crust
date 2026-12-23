@@ -1,0 +1,44 @@
+// An escrow for SPL tokens such as USDC. The buyer pays into a vault that only this
+// program can open. The buyer releases the tokens to the seller, or the seller refunds them.
+program token_escrow;
+
+account Deal {
+    buyer: key,
+    seller: key,
+    vault: key,
+    amount: u64,
+
+    always buyer == old(buyer) && seller == old(seller) && vault == old(vault);
+}
+
+instruction open(deal: new Deal, buyer: signer, seller: key, amount: u64,
+                 pays: mut tokens of buyer, vault: mut tokens of deal) {
+    require amount > 0;
+    deal.buyer = buyer;
+    deal.seller = seller;
+    deal.vault = vault.address;
+    deal.amount = amount;
+    send amount from pays to vault;
+    ensure vault.amount == old(vault.amount) + amount;
+    ensure pays.amount == old(pays.amount) - amount;
+}
+
+instruction release(deal: mut Deal, buyer: mut signer, seller: mut wallet,
+                    vault: mut tokens of deal, to: mut tokens of seller) {
+    require buyer == deal.buyer && seller == deal.seller;
+    require vault.address == deal.vault;
+    send deal.amount from vault to to;
+    ensure to.amount == old(to.amount) + old(deal.amount);
+    ensure to.owner == old(deal.seller);
+    close deal to buyer;
+}
+
+instruction refund(deal: mut Deal, seller: signer, buyer: mut wallet,
+                   vault: mut tokens of deal, to: mut tokens of buyer) {
+    require buyer == deal.buyer && seller == deal.seller;
+    require vault.address == deal.vault;
+    send deal.amount from vault to to;
+    ensure to.amount == old(to.amount) + old(deal.amount);
+    ensure to.owner == old(deal.buyer);
+    close deal to buyer;
+}

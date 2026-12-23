@@ -8,11 +8,11 @@ It is a checklist, not legal advice; have a lawyer review it.
 
 | File | What it does |
 | --- | --- |
-| [LICENSE](../LICENSE) | All rights reserved. Public visibility grants no license; points to the evaluation license; covers trademarks, AI and data mining, contributions and third-party material. |
-| [EVALUATION-LICENSE.md](../EVALUATION-LICENSE.md) | Lets anyone run Crust for evaluation. Not production, real funds, redistribution or AI training. |
+| [LICENSE](../LICENSE), [LICENSING.md](../LICENSING.md) | The language and tools are open source under Apache 2.0. The brand, websites, hosted Studio and Alpha stay proprietary. |
+| [EVALUATION-LICENSE.md](../EVALUATION-LICENSE.md) | Lets anyone run the proprietary part for evaluation. Not production, real funds, redistribution or AI training. |
 | [BRAND.md](../BRAND.md) | How the Crust name and logo may and may not be used, including tokens and services. |
 | [NOTICE](../NOTICE) | Names the copyright holder and separates third-party material. |
-| [CONTRIBUTING.md](../CONTRIBUTING.md) | No code contribution without written authorization and agreed terms. |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Contributions to the open part come in under Apache 2.0 with a DCO sign-off. The proprietary part needs a separate agreement. |
 | `REUSE.toml`, `LICENSES/` | Machine-readable license metadata for every file. |
 | `site/robots.txt` | Asks crawlers, including AI crawlers, not to collect the site. `/CRUST.md` and `/crust.md` stay explicitly allowed so agents can fetch the onboarding runbook. A request, not a barrier. |
 

@@ -1,0 +1,34 @@
+// The accounting of a constant-product pool: reserves, a 0.3% fee and a price floor.
+// It tracks numbers only. It does not hold or transfer tokens.
+program swap_pool;
+
+account Pool {
+    owner: key,
+    x: u64,
+    y: u64,
+
+    always x > 0 && y > 0;
+}
+
+fn after_fee(amount: u64) -> u64 { amount - muldiv(amount, 3, 1000) }
+
+instruction create(pool: new Pool, owner: signer, x: u64, y: u64) {
+    require x > 0 && y > 0;
+    pool.owner = owner;
+    pool.x = x;
+    pool.y = y;
+}
+
+instruction swap_x_for_y(pool: mut Pool, trader: signer, amount: u64, minimum: u64) {
+    require amount > 0;
+    let net = after_fee(amount);
+    let out = muldiv(net, pool.y, pool.x + net);
+    require out > 0 && out >= minimum;
+    pool.x = pool.x + amount;
+    pool.y = pool.y - out;
+
+    ensure pool.x == old(pool.x) + amount;
+    ensure old(pool.y) - pool.y >= minimum;
+    // The product of the reserves never falls, so a swap cannot drain value.
+    ensure pool.x * pool.y >= old(pool.x) * old(pool.y);
+}

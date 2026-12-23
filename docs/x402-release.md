@@ -11,8 +11,8 @@ proves the binary, and replays it locally:
 It needs no wallet and no RPC endpoint. Expect about five minutes the first
 time, mostly to compile the Rust test app, and under a minute after that.
 
-You may run this for free to evaluate it, under the
-[evaluation license](../EVALUATION-LICENSE.md).
+This is open source under [Apache 2.0](../LICENSING.md). It is unaudited, so do
+not use it with real funds.
 
 ## Before you start
 

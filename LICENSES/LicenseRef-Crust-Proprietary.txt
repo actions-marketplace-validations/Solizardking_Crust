@@ -2,7 +2,11 @@ PROPRIETARY SOFTWARE LICENSE
 
 Copyright (c) 2026 Solana Clawd. All rights reserved.
 
-This repository and all of its contents — including source code, documentation,
+Scope. This license covers only the files that REUSE.toml marks
+LicenseRef-Crust-Proprietary. Other files have the license REUSE.toml gives them,
+and nothing below limits that license.
+
+Those files and all of their contents — including source code, documentation,
 specifications, proofs, and associated files (collectively, the "Software") —
 are proprietary intellectual property of the copyright holder.
 

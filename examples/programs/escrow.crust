@@ -1,0 +1,41 @@
+// An escrow that holds real SOL. A buyer pays in, then either the buyer releases
+// the money to the seller or the seller refunds the buyer. Nobody else can move it.
+program escrow;
+
+account Deal {
+    buyer: key,
+    seller: key,
+    amount: u64,
+
+    // The deal always holds at least what it promises to pay.
+    always available >= amount;
+    always buyer == old(buyer) && seller == old(seller);
+}
+
+instruction open(deal: new Deal, buyer: mut signer, seller: key, amount: u64) {
+    require amount > 0;
+    deal.buyer = buyer;
+    deal.seller = seller;
+    deal.amount = amount;
+    send amount from buyer to deal;
+    // The account must also have been given its own deposit, or this fails.
+    require deal.available >= amount;
+    ensure buyer.lamports == old(buyer.lamports) - amount;
+}
+
+// The buyer is happy: the seller gets the money and the buyer gets the deposit for the account back.
+instruction release(deal: mut Deal, buyer: mut signer, seller: mut wallet) {
+    require buyer == deal.buyer;
+    require seller == deal.seller;
+    send deal.amount from deal to seller;
+    ensure seller.lamports == old(seller.lamports) + old(deal.amount);
+    close deal to buyer;
+}
+
+// The seller backs out: everything goes back to the buyer.
+instruction refund(deal: mut Deal, seller: signer, buyer: mut wallet) {
+    require seller == deal.seller;
+    require buyer == deal.buyer;
+    close deal to buyer;
+    ensure buyer.lamports >= old(buyer.lamports) + old(deal.amount);
+}

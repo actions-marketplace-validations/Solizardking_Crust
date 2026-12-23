@@ -1,0 +1,203 @@
+{
+  "entries": [
+    {
+      "artifact": "elf",
+      "id": "program:agent_budget",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/agent_budget.crust",
+      "targets": {
+        "both": {
+          "sha256": "2afa17716abdbae65e11837737a7a600998a3e5eb9177a9b37d283e5fcdcb02a",
+          "size": 1744
+        },
+        "devnet": {
+          "sha256": "2afa17716abdbae65e11837737a7a600998a3e5eb9177a9b37d283e5fcdcb02a",
+          "size": 1744
+        },
+        "mainnet": {
+          "sha256": "2afa17716abdbae65e11837737a7a600998a3e5eb9177a9b37d283e5fcdcb02a",
+          "size": 1744
+        }
+      }
+    },
+    {
+      "artifact": "elf",
+      "id": "program:escrow",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/escrow.crust",
+      "targets": {
+        "both": {
+          "sha256": "aacebb059cda6cd4d13a85b437a0293675965faa6c5ae3b7f3d311450a95a7f1",
+          "size": 4656
+        },
+        "devnet": {
+          "sha256": "7565b95cdfa57099273d6ae01ac71113496bae670dbcc0019e705f101922bd12",
+          "size": 3248
+        },
+        "mainnet": {
+          "sha256": "3d0519f85ed1821e2f7e76570cf014943623855447382e33016079ffbc946dc0",
+          "size": 3248
+        }
+      }
+    },
+    {
+      "artifact": "elf",
+      "id": "program:key_vault",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/key_vault.crust",
+      "targets": {
+        "both": {
+          "sha256": "b1216e9930681659a47f0e6e5c4f80c908af3d84cf701ceb592bc49baa773142",
+          "size": 1256
+        },
+        "devnet": {
+          "sha256": "b1216e9930681659a47f0e6e5c4f80c908af3d84cf701ceb592bc49baa773142",
+          "size": 1256
+        },
+        "mainnet": {
+          "sha256": "b1216e9930681659a47f0e6e5c4f80c908af3d84cf701ceb592bc49baa773142",
+          "size": 1256
+        }
+      }
+    },
+    {
+      "artifact": "elf",
+      "id": "program:launch_curve",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/launch_curve.crust",
+      "targets": {
+        "both": {
+          "sha256": "1ed8c0f72946df2f5ccd2a260b47e4f81ead73adb482b070ac0dca237398ab05",
+          "size": 17048
+        },
+        "devnet": {
+          "sha256": "94d29c65109274120ffc4b507047dbaeb2e715e8ed30093831d4b925ae978099",
+          "size": 12872
+        },
+        "mainnet": {
+          "sha256": "5ff0ff3287038f4b997b3ec3f9c02dd51316fa7fee134f99469b18bf8179141b",
+          "size": 12872
+        }
+      }
+    },
+    {
+      "artifact": "elf",
+      "id": "program:swap_pool",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/swap_pool.crust",
+      "targets": {
+        "both": {
+          "sha256": "cd5eb684ff70a2aa3ef6029e91ed465a6b5325bfddcdb3a442a109f4850bd26f",
+          "size": 2568
+        },
+        "devnet": {
+          "sha256": "cd5eb684ff70a2aa3ef6029e91ed465a6b5325bfddcdb3a442a109f4850bd26f",
+          "size": 2568
+        },
+        "mainnet": {
+          "sha256": "cd5eb684ff70a2aa3ef6029e91ed465a6b5325bfddcdb3a442a109f4850bd26f",
+          "size": 2568
+        }
+      }
+    },
+    {
+      "artifact": "elf",
+      "id": "program:token_escrow",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/token_escrow.crust",
+      "targets": {
+        "both": {
+          "sha256": "85e650ff7d3f48bbc17cfc4568504a1fa2d4f8185cb2367765f28dcccca55ea6",
+          "size": 9880
+        },
+        "devnet": {
+          "sha256": "85e650ff7d3f48bbc17cfc4568504a1fa2d4f8185cb2367765f28dcccca55ea6",
+          "size": 9880
+        },
+        "mainnet": {
+          "sha256": "85e650ff7d3f48bbc17cfc4568504a1fa2d4f8185cb2367765f28dcccca55ea6",
+          "size": 9880
+        }
+      }
+    },
+    {
+      "artifact": "lean",
+      "chain": "bitcoin",
+      "id": "spec:bitcoin_spend",
+      "kind": "spec",
+      "network_scoped": false,
+      "source": "chains/examples/bitcoin_spend.crust",
+      "targets": {
+        "default": {
+          "sha256": "651f6b05ae56736e330f6b8e1b9e135f037048cbc5cfbd6a76bf34cbb3c58419",
+          "size": 2618
+        }
+      }
+    },
+    {
+      "artifact": "lean",
+      "chain": "cardano",
+      "id": "spec:cardano_spend",
+      "kind": "spec",
+      "network_scoped": false,
+      "source": "chains/examples/cardano_spend.crust",
+      "targets": {
+        "default": {
+          "sha256": "07cdeac8c78c798066026430347c2f57caa290a0ff86f4a8eed6a7572eb46de3",
+          "size": 4122
+        }
+      }
+    },
+    {
+      "artifact": "lean",
+      "chain": "ethereum",
+      "id": "spec:ethereum_call",
+      "kind": "spec",
+      "network_scoped": false,
+      "source": "chains/examples/ethereum_call.crust",
+      "targets": {
+        "default": {
+          "sha256": "c96b1b39463e85b220cb76d7dd03baa616ba97225a7c201caeb4249b656344d2",
+          "size": 2406
+        }
+      }
+    },
+    {
+      "artifact": "lean",
+      "chain": "solana",
+      "id": "spec:solana_transfer",
+      "kind": "spec",
+      "network_scoped": false,
+      "source": "chains/examples/solana_transfer.crust",
+      "targets": {
+        "default": {
+          "sha256": "721ff528caba8918a8821227a3c6f1d0590283b82c7d00026dbc172df2f0f23f",
+          "size": 3182
+        }
+      }
+    },
+    {
+      "artifact": "lean",
+      "chain": "zcash",
+      "id": "spec:zcash_spend",
+      "kind": "spec",
+      "network_scoped": false,
+      "source": "chains/examples/zcash_spend.crust",
+      "targets": {
+        "default": {
+          "sha256": "5c8530f15fda924c5d3388745d4986666a6e67e3c4a4b293dce92f3db30fba23",
+          "size": 2832
+        }
+      }
+    }
+  ],
+  "fidelity": "model-level",
+  "note": "Emitted-size baseline for the example programs and chain specs, measured with the in-process compiler (the bytes `crust compile` emits). Regenerate with: python3 tools/size_gate.py --write. The gate fails on any size increase and on any drift of a default output's sha256; see docs/size-gate.md.",
+  "schema": "crust/size-baseline/v1"
+}

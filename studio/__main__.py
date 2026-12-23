@@ -27,7 +27,7 @@ from studio.playground import crust_reference, studio_health
 from studio.sandbox import SandboxBusy
 from studio.service import dispatch, examples
 from studio.workbench import load_benchmarks
-from studio import gateway, hub
+from studio import gateway, hub, lab
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
@@ -47,6 +47,7 @@ STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/studio.css": ("studio.css", "text/css; charset=utf-8"),
     "/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
+    "/lab.js": ("lab.js", "text/javascript; charset=utf-8"),
     "/favicon.svg": ("favicon.svg", "image/svg+xml"),
     "/fonts/inter.woff2": ("../site/fonts/inter.woff2", "font/woff2"),
     "/fonts/jetbrains-mono.woff2": ("../site/fonts/jetbrains-mono.woff2", "font/woff2"),
@@ -271,6 +272,8 @@ class LocalHandler(BaseHTTPRequestHandler):
             return self.json(200, {"templates": list_templates()})
         if path == "/api/reference":
             return self.json(200, crust_reference())
+        if path == "/api/lab":
+            return self.json(200, lab.payload())
         if path == "/api/benchmarks":
             return self.json(200, load_benchmarks())
         if path == "/api/github/app":

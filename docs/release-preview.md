@@ -25,6 +25,6 @@ diagnostics in untrusted workspaces and does not send source anywhere.
 
 - Check branch CI on all target OSes and install the VSIX in desktop VS Code.
 - Verify checksums and archives outside the source tree.
-- Confirm distribution terms for the proprietary project and its packaged
+- Confirm distribution terms for the project and its packaged
   dependencies, the Marketplace publisher identity, and platform signing.
 - Publish only after review. Do not treat CI previews as production releases.

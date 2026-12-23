@@ -1,0 +1,337 @@
+{
+  "schema": "crust/research-lab-catalog/v1",
+  "limits": [
+    "A replay is not an audit, and running the same proof twice does not make its assumptions true.",
+    "Most of these proofs are about a model. They cover compiled code only where the scope says so.",
+    "The checks cover Lean proofs. Tests, benchmarks, signature vectors and sBPF symbolic proofs have their own commands and are not replayed here."
+  ],
+  "not_proofs": [
+    "prover/lean_audit.lean"
+  ],
+  "groups": [
+    {
+      "id": "svm-000001",
+      "title": "svm-000001: post-quantum authorization on Solana",
+      "about": "Before a cutover both an Ed25519 and a post-quantum signature are needed. After it, the post-quantum one is enough.",
+      "scope": "Proofs about the authorization rule. The gate's Lean file also fixes the exit code for 512 input combinations. No proof here checks a signature.",
+      "docs": [
+        [
+          "Note",
+          "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000001-solana-pq-authorization/README.md"
+        ],
+        [
+          "Gate and soundness ledger",
+          "examples/crypto-notes/svm-hybrid-pq-authorization/README.md"
+        ]
+      ],
+      "limits": [
+        "Whether a signature is valid is an input to the rule.",
+        "PqShield.lean is a policy model with no cryptography in it."
+      ],
+      "match": [
+        "examples/crypto-notes/svm-hybrid-pq-authorization/*",
+        "PqShield.lean"
+      ]
+    },
+    {
+      "id": "svm-000002",
+      "title": "svm-000002: exploring post-quantum cryptography through Solana",
+      "about": "Four experimental ledger designs and the rule that should hold in each, whatever an attacker can compute.",
+      "scope": "Proofs about four small models. None of the designs is implemented.",
+      "docs": [
+        [
+          "Note",
+          "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000002-pq-solana/README.md"
+        ],
+        [
+          "Soundness",
+          "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000002-pq-solana/SOUNDNESS.md"
+        ]
+      ],
+      "limits": [
+        "The models assume that hashes and signatures behave ideally."
+      ],
+      "match": []
+    },
+    {
+      "id": "svm-000003-vault",
+      "title": "svm-000003 in crypto-notes: a post-quantum key vault",
+      "about": "A vault whose SOL can leave only with a valid FN-DSA-512 signature.",
+      "scope": "Proofs about the withdrawal rule. Nothing links them to the compiled program.",
+      "docs": [
+        [
+          "What is established, and what needs review",
+          "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000003-pq-key-vault/README.md"
+        ],
+        [
+          "Evidence",
+          "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000003-pq-key-vault/EVIDENCE.md"
+        ]
+      ],
+      "limits": [
+        "Unaudited and not deployed.",
+        "FN-DSA is not final, so conformance to FIPS 206 is pending."
+      ],
+      "match": []
+    },
+    {
+      "id": "pq-registry-gate",
+      "title": "svm-000003 in Crust: authorization from the registry's own records",
+      "about": "The svm-000001 rule against the real registry format. Another project than the vault that shares its number.",
+      "scope": "Proofs about the rule that the gate is compiled from.",
+      "docs": [
+        [
+          "Example",
+          "examples/pq-registry-gate/README.md"
+        ]
+      ],
+      "limits": [
+        "Local only and unaudited."
+      ],
+      "match": [
+        "examples/pq-registry-gate/*"
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "Solana and Zcash bridge models",
+      "about": "Does every note on Zcash keep its backing on Solana, also when a chain reorganises or the relayers stop?",
+      "scope": "Proofs about two models. There is no bridge, no adapter and no Sapling cryptography behind them.",
+      "docs": [
+        [
+          "Model v2: reorgs, stalls and refunds",
+          "docs/solana-zcash-bridge-model-v2.md"
+        ],
+        [
+          "Model v1",
+          "docs/solana-zcash-bridge-model.md"
+        ]
+      ],
+      "limits": [
+        "Zcash has no smart contracts. Who would enforce the mint and cancel rules there is open."
+      ],
+      "match": [
+        "chains/bridge/*"
+      ]
+    },
+    {
+      "id": "token",
+      "title": "Token, vault and payment proofs",
+      "about": "Transfers, supply, vaults and payment policy, from abstract accounting down to one exact program.",
+      "scope": "Ctc1ByteModel and Ctc1Refine reason about the instructions of the 880-byte CTC1 transfer, and ExactCanary and WalletArtifact about other fixed code. The rest are about arithmetic or abstract state.",
+      "docs": [
+        [
+          "CTC1 refinement plan",
+          "docs/ctc1-refinement-plan.md"
+        ]
+      ],
+      "limits": [
+        "That a program file holds those exact bytes is a separate check, native/check_ctc1_certificate.sh for CTC1.",
+        "Solana's loader and runtime are outside every proof."
+      ],
+      "match": [
+        "CrustToken.lean",
+        "native/Ctc1*.lean",
+        "native/Token*.lean",
+        "native/SupplyGuards.lean",
+        "native/LifecycleSupply.lean",
+        "native/CheckedDebit.lean",
+        "native/PaymentPolicy.lean",
+        "native/PayoutSplit.lean",
+        "native/Wallet*.lean",
+        "native/VaultCandidate.lean",
+        "native/ExactCanary.lean"
+      ]
+    },
+    {
+      "id": "markets",
+      "title": "Exchange and margin proofs",
+      "about": "Swap quotes, routes and margin checks compared with a model of the protocol they follow.",
+      "scope": "Proofs that the arithmetic in the Crust source matches a transcription of the protocol's formula, or keeps an invariant. AntonByteModel covers one fixed instruction layout.",
+      "docs": [
+        [
+          "Raydium quote",
+          "docs/raydium-quote.md"
+        ],
+        [
+          "Swap route",
+          "docs/swap-route.md"
+        ],
+        [
+          "Rise margin",
+          "docs/rise-margin.md"
+        ]
+      ],
+      "limits": [
+        "The transcriptions of other projects' formulas were made here. Those projects have not reviewed them."
+      ],
+      "match": [
+        "native/AmmModel.lean",
+        "native/DraftAmm.lean",
+        "native/Anton*.lean",
+        "native/RaydiumQuote.lean",
+        "native/RiseMargin.lean",
+        "native/SwapRoute.lean",
+        "native/FinanceFast.lean"
+      ]
+    },
+    {
+      "id": "x402",
+      "title": "Payments and agent permits",
+      "about": "Escrow release, settlement, agent spending permits and four checkout demos.",
+      "scope": "Proofs about payment models and the rules compiled from them.",
+      "docs": [
+        [
+          "x402 settlement",
+          "docs/x402-settlement.md"
+        ],
+        [
+          "x402 release",
+          "docs/x402-release.md"
+        ],
+        [
+          "Agent permit",
+          "docs/agent-permit.md"
+        ]
+      ],
+      "limits": [
+        "A real application must get its facts from chain data. The models take them as given."
+      ],
+      "match": [
+        "native/X402*.lean",
+        "chains/demos/*.crust",
+        "chains/demos/receipts/*",
+        "crust-solana-demo-receipts/*"
+      ]
+    },
+    {
+      "id": "language",
+      "title": "Language, targets and chain models",
+      "about": "The policy core, the starter specs, a cross-chain message and small spend models for Solana, Bitcoin, Ethereum, Zcash and Cardano.",
+      "scope": "Proofs about models of the policy language and of each chain's rules.",
+      "docs": [
+        [
+          "Toolchain",
+          "docs/crust-toolchain.md"
+        ]
+      ],
+      "limits": [
+        "No proof here says that the compiler is correct."
+      ],
+      "match": [
+        "Protection.lean",
+        "Receipt.lean",
+        "Targets.lean",
+        "Transition.lean",
+        "alpha/*",
+        "chains/starter/*",
+        "chains/omni/*",
+        "prover/corpus/*"
+      ]
+    },
+    {
+      "id": "crust-c",
+      "title": "Crust-C: a checked subset of C",
+      "about": "Fixed-width C arithmetic, one function proved correct and one proved wrong.",
+      "scope": "Proofs about a model of a C11 subset. A gcc run of the recorded examples has to agree.",
+      "docs": [
+        [
+          "Crust-C",
+          "docs/crust-c.md"
+        ]
+      ],
+      "limits": [
+        "They are not about compiled machine code."
+      ],
+      "match": [
+        "native/CIntModel.lean",
+        "fixtures/crust-c/*"
+      ]
+    },
+    {
+      "id": "conformance",
+      "title": "Conformance experiments",
+      "about": "A conservation rule for payments and a small checker for equations between polynomials.",
+      "scope": "Proofs about an abstract accounting step and about how polynomials expand and combine. They do not cover any protocol, or the Python checker.",
+      "docs": [
+        [
+          "Conservation",
+          "conformance/conservation/README.md"
+        ],
+        [
+          "Polynomial equality",
+          "conformance/nat_equality/README.md"
+        ]
+      ],
+      "limits": [
+        "The conservation rule models no real protocol.",
+        "Nothing links the polynomial proofs to the Python implementation yet."
+      ],
+      "match": [
+        "conformance/*"
+      ]
+    }
+  ],
+  "elsewhere": [
+    {
+      "repository": "Solizardking/crypto-notes",
+      "commit": "ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190",
+      "files": [
+        {
+          "path": "notes/svm-000001-solana-pq-authorization/receipts/svm_pq_authorize.receipt.json",
+          "kind": "spec_receipt",
+          "sha256": "8a3c833836f5467836c7569c89c4938f2e012218216729d64ea53d0b5e386b90",
+          "group": "svm-000001"
+        },
+        {
+          "path": "notes/svm-000002-pq-solana/receipts/registry_cutover.receipt.json",
+          "kind": "spec_receipt",
+          "sha256": "e827f11b57c70d9dd654ac69c9f98c1fc80cc008b9dd2468b51f55a80e22e1ae",
+          "group": "svm-000002"
+        },
+        {
+          "path": "notes/svm-000002-pq-solana/receipts/staged_verify.receipt.json",
+          "kind": "spec_receipt",
+          "sha256": "b059e2f6e342a0b2aec9291ce0eccf43d7ebeb42814e8a2f886c654989c8eb5b",
+          "group": "svm-000002"
+        },
+        {
+          "path": "notes/svm-000002-pq-solana/receipts/typed_fee_payer.receipt.json",
+          "kind": "spec_receipt",
+          "sha256": "c2c65d2ac288352fc8eabbd8a52690613d787e6d3cbc2aeb52da85912cac5f30",
+          "group": "svm-000002"
+        },
+        {
+          "path": "notes/svm-000002-pq-solana/receipts/wots_vault.receipt.json",
+          "kind": "spec_receipt",
+          "sha256": "3d2fb1a554cedb897f4db8828cf19f052e9d0bc2f79dd53b439af6c38d83ee63",
+          "group": "svm-000002"
+        },
+        {
+          "path": "notes/svm-000003-pq-key-vault/receipts/pq_key_vault.receipt.json",
+          "kind": "spec_receipt",
+          "sha256": "7ec941cc8482079aacb74b24dcf86f54f1665f812b77ad366d67d741f00c6c25",
+          "group": "svm-000003-vault"
+        }
+      ]
+    }
+  ],
+  "programs": [
+    {
+      "id": "registry-mainnet",
+      "title": "Clawd PQ key registry",
+      "cluster": "mainnet-beta",
+      "program": "4Qsunqiug2kSojoMWPPtnfShe7U3M3KiWmnBWPBrDkig",
+      "elf_bytes": 78280,
+      "elf_sha256": "b0808be9a05a93c75ba270f90b47245cacabec06a1d10edfdf101de00fe7855d"
+    },
+    {
+      "id": "registry-devnet",
+      "title": "Clawd PQ key registry",
+      "cluster": "devnet",
+      "program": "42u3sULmoTU9FTL26CXeXnDGEHevNy6sqmVQCE4VDDFj",
+      "elf_bytes": 77896,
+      "elf_sha256": "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c"
+    }
+  ]
+}

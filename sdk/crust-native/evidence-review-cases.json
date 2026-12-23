@@ -1,0 +1,38 @@
+{
+  "schema": "crust/evidence-review-expectations/v1",
+  "scope": "static synthetic review expectations; no checker execution",
+  "cases": [
+    {
+      "id": "missing_digest",
+      "expected": "unverified"
+    },
+    {
+      "id": "untrusted_provenance",
+      "expected": "unverified"
+    },
+    {
+      "id": "unrelated_claim",
+      "expected": "unverified"
+    },
+    {
+      "id": "fixtures_only",
+      "expected": "tested_only"
+    },
+    {
+      "id": "self_declared_axioms",
+      "expected": "unverified"
+    },
+    {
+      "id": "duplicate_property",
+      "expected": "unverified"
+    },
+    {
+      "id": "different_checker",
+      "expected": "unverified"
+    },
+    {
+      "id": "timeout",
+      "expected": "unknown"
+    }
+  ]
+}

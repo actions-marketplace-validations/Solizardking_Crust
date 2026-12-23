@@ -15,8 +15,7 @@ There is no wallet, public RPC or real money in any of them, and nothing was dep
 reviewed or endorsed this work, and none of it is a security audit.
 
 > [!IMPORTANT]
-> You may run these for free under the [evaluation license](../EVALUATION-LICENSE.md). Production use, real funds and
-> redistribution need written permission. The percolator-rattle repository has its own license.
+> These are open source under [Apache 2.0](../LICENSING.md). They are unaudited, so do not use them with real funds. The percolator-rattle repository has its own license.
 
 ## Run them
 

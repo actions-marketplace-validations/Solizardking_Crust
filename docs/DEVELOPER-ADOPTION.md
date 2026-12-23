@@ -22,6 +22,6 @@ Measure first source check and first artifact result separately; measure median 
 
 ## Release boundaries
 
-Preserve the authoritative [evaluation license](../EVALUATION-LICENSE.md) and [contribution rules](../CONTRIBUTING.md). Clarify any discrepancy across websites, repositories and release packages with the copyright holder before promoting adoption. A successful check, benchmark or proof on a model is not independent security review or permission for production use.
+Follow the [license split](../LICENSING.md) and [contribution rules](../CONTRIBUTING.md). Clarify any discrepancy across websites, repositories and release packages with the copyright holder before promoting adoption. A successful check, benchmark or proof on a model is not independent security review or permission for production use.
 
 No live deployment, wallet, key, fund movement, or autonomous execution is needed for the first-program work. Start with harmless arithmetic and bounded local examples. 

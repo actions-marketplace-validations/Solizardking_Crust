@@ -69,7 +69,7 @@ Neither command connects a wallet, sends a transaction, or attests settlement.
 
 ## Public launch boundary
 
-The repository is publicly viewable under proprietary terms. Release any hosted
+The language and tools are open source, and the hosted products are not. See [LICENSING.md](LICENSING.md). Release any hosted
 playground, distributable artifacts, and onboarding surface separately after
 reviewing the exact approved distribution scope. A release candidate still needs owner review of the exact files and
 audience: check all shipped HTML, assets, source maps, docs and links for private
