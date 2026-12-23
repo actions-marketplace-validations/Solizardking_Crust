@@ -1,0 +1,4 @@
+// Pure synthetic accounting relation. Not a protocol handler.
+fn conserved(before: u64, paid: u64, after: u64) -> bool {
+    if paid > before { false } else { after == before - paid }
+}

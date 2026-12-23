@@ -1,0 +1,41 @@
+name: Crust catalog metadata
+on:
+  pull_request:
+    paths: ['conformance/**', '.github/workflows/conformance-catalog.yml']
+  push:
+    branches: [main]
+    paths: ['conformance/**', '.github/workflows/conformance-catalog.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate catalog metadata (no external fetch or execution)
+        run: python3 conformance/check_catalog.py conformance/catalog.json
+      - name: Check rejection controls
+        run: python3 -m unittest conformance.test_catalog
+      - name: Check abstract conservation model
+        run: PYTHONPATH=. python3 conformance/conservation/check.py
+  abstract-lean-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install official Lean toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install leanprover/lean4:v4.36.0
+          lean --version
+      - name: Kernel check the abstract model
+        run: |
+          set -eu
+          lean conformance/conservation/Conservation.lean

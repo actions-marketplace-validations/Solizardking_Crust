@@ -16,6 +16,11 @@ The same README links a [German translation](../README.de.md), a
 Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 (`https://crust.trade/CRUST.md`).
 
+## Collaboration and conformance
+
+- [Conformance Hub](../conformance/README.md): pinned fixtures, evidence scopes and proposed participation tracks.
+- [Machine-readable catalog](../conformance/catalog.json): versioned reference paths and Git blob identities.
+
 ## Language, compiler, and CLI
 
 | Document | What it covers |

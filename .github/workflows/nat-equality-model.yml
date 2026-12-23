@@ -1,0 +1,27 @@
+name: Natural equality model
+on:
+  pull_request:
+    paths: ['conformance/nat_equality/**', '.github/workflows/nat-equality-model.yml']
+  push:
+    branches: [main]
+    paths: ['conformance/nat_equality/**', '.github/workflows/nat-equality-model.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run ordinary arithmetic fixtures
+        run: python3 -m unittest conformance.nat_equality.test_check
+      - name: Install official pinned Lean toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install leanprover/lean4:v4.36.0
+          lean --version
+      - name: Check mathematical expansion model
+        run: lean conformance/nat_equality/Expansion.lean

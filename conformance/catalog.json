@@ -1,0 +1,88 @@
+{
+  "schema": "crust/conformance-catalog/v1",
+  "as_of": "2026-12-22",
+  "scope": "Reference catalog only; entries link to recorded evidence or proposals, not endorsements, newly run tests, or deployment authorization.",
+  "entries": [
+    {
+      "id": "rootbit-peer-ts",
+      "category": "ABI / client encoding",
+      "repository": "Solizardking/Crust",
+      "revision": "b75537d90fdb9685446754b6b3af63c11d75eb12",
+      "path": "fixtures/rootbit-abi-1/v2/peer-receipt-ts.json",
+      "blob_sha": "bb20735b9b33ab176a9fd2cbe8b53e9e6578d2b6",
+      "scope": "PR #193 proposed receipt: 32/32 local generated TS encoding cases matched; maintainer comparison and Rust replay pending. No runtime execution."
+    },
+    {
+      "id": "rootbit-abi-v2",
+      "category": "ABI / client encoding",
+      "repository": "Solizardking/Crust",
+      "revision": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+      "path": "fixtures/rootbit-abi-1/v2/README.md",
+      "blob_sha": "5a733b348f9ea71975ab2b46d47bd93d76137a2e",
+      "scope": "Compiler-exported manifest; encoding and runtime evidence are distinct."
+    },
+    {
+      "id": "rootbit-finance",
+      "category": "Finance performance",
+      "repository": "Solizardking/Crust",
+      "revision": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+      "path": "docs/rootbit-joint-finance-replay.md",
+      "blob_sha": "452798e049409de3ff270aaf16c1f62a935467ce",
+      "scope": "Proposed joint measurement agreement; historical public comparison, isolated changes pending."
+    },
+    {
+      "id": "draft-amm",
+      "category": "Arithmetic comparison",
+      "repository": "Solizardking/Crust",
+      "revision": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+      "path": "native/receipts/draft-amm-same-vm.json",
+      "blob_sha": "d3da8a927179a6e96e0aa0b96f98e8b8886e8468",
+      "scope": "Recorded same-VM comparison of the draft AMM; not complete swap or language benchmark."
+    },
+    {
+      "id": "sub100",
+      "category": "Performance",
+      "repository": "Solizardking/Crust",
+      "revision": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+      "path": "benchmarks/SUB-100-CHALLENGE.md",
+      "blob_sha": "d98778a1134d9939a62c5464c50909a739769380",
+      "scope": "Frozen synthetic workload and separate accepted/rejected counts."
+    },
+    {
+      "id": "canary",
+      "category": "Scoped model and runtime",
+      "repository": "Solizardking/Crust",
+      "revision": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+      "path": "native/PERFORMANCE.md",
+      "blob_sha": "6381867337ea22344fa4be9f2a6f5b8a50a0a61b",
+      "scope": "Existing reference replay and scoped Lean canary model; not general VM proof."
+    },
+    {
+      "id": "local-agave",
+      "category": "Runtime comparison",
+      "repository": "Solizardking/Crust",
+      "revision": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+      "path": "native/AGAVE.md",
+      "blob_sha": "017db5bda5b491e90d7a0b00fe30b4e2a5e559b7",
+      "scope": "Local validator replay methodology; not general validator proof."
+    },
+    {
+      "id": "raydium-quote",
+      "category": "Protocol arithmetic",
+      "repository": "Solizardking/Crust",
+      "revision": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+      "path": "docs/raydium-quote.md",
+      "blob_sha": "908617b2bd0c084d91a42cb66e2a087e4346212d",
+      "scope": "Quote calculation model and replay; not full token transfer or custody."
+    },
+    {
+      "id": "research-baseline",
+      "category": "Research evidence",
+      "repository": "Solizardking/Crust",
+      "revision": "1f26cd82cbea90116e5e2e5085d366efa83c770b",
+      "path": "research/baselines/2026-12-22/README.md",
+      "blob_sha": "9fe93ce61ea98cecb8b3835ceef9965aac3699a9",
+      "scope": "Pinned reference catalog; not audit, independent replay or production readiness."
+    }
+  ]
+}
