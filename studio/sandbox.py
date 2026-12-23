@@ -87,6 +87,26 @@ def _build(source, target, replay=False):
     return with_evidence(source, result, again=compile_any(source, target), replay=replay)
 
 
+def _prove(source):
+    """Compile a ``program`` file, then prove its bytes and rules. The receipt is the one the command line writes."""
+    from compiler.program import idl, is_program
+    from compiler.program_sbpf import compile_program
+    from studio.evidence import live_proof, with_evidence
+    from studio.playground import compile_any
+    if not is_program(source):
+        raise ValueError("Only a file that starts with 'program name;' has rules to prove. Load the starter to see one.")
+    try:
+        from verify.program import prove_program
+    except ImportError:
+        raise ValueError("The Z3 solver is not installed on this server, so nothing was proved.") from None
+    made = compile_program(source)
+    row = prove_program(source, made)
+    result = with_evidence(source, compile_any(source, "sbpf-program"), again={"sha256": row["elf_sha256"]})
+    name = made.program.name
+    return dict(result, name=name, filename=f"{name}.so", idl=idl(made.program), receipt=row,
+                evidence=dict(result["evidence"], proof=live_proof(row)))
+
+
 def _pipeline(source):
     from studio.playground import inspect_pipeline
     return inspect_pipeline(source)
@@ -102,7 +122,7 @@ def _tool(name, args):
     return {"crust_check": toolchain.check, "crust_compile": toolchain.compile_source}[name](**args)
 
 
-OPERATIONS = {"build": _build, "pipeline": _pipeline, "check": _check, "tool": _tool}
+OPERATIONS = {"build": _build, "prove": _prove, "pipeline": _pipeline, "check": _check, "tool": _tool}
 
 
 def _confine() -> str:
@@ -133,7 +153,7 @@ def _child() -> None:
     answer_to, sys.stdout = sys.stdout, sys.stderr          # compiler messages must not mix with the answer
     try:
         result = OPERATIONS[operation](*args)
-        if operation == "build" and isinstance(result.get("evidence"), dict):
+        if operation in ("build", "prove") and isinstance(result.get("evidence"), dict):
             result["evidence"]["sandbox"] = dict(LIMITS, network=network)
         answer = {"result": result}
     except CompileError as exc:

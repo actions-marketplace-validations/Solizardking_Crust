@@ -23,7 +23,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 EDGENET_RPC = "https://edgenet.solana.com"
 EDGENET_WSS = "wss://edgenet.solana.com"
 EDGENET_INFO_URL = "https://edgenet.solana.com/info.json"
-EDGENET_GENESIS = "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk"
+EDGENET_GENESIS = "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC"
 EDGENET_SHRED_VERSION = 26579
 
 DEVNET_RPC = "https://api.devnet.solana.com"

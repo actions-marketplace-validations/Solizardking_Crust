@@ -1,0 +1,93 @@
+{
+  "schema": "crust/launchpad-replay/v1",
+  "runtime": "LiteSVM (solders 0.29.0)",
+  "network": "local",
+  "deployed": false,
+  "source_sha256": "3295ec4294596a75e3db22f044f61119968e239d52ce4bbfb4e7a5fc14c6076b",
+  "programs": {
+    "mainnet": {
+      "elf_sha256": "822da131e194151a7df013b882d0b2f8e8730081bb111f33285986e1ce8ceaec",
+      "elf_bytes": 43384
+    },
+    "crust": {
+      "elf_sha256": "21ebe333846e1dbcee601a9e680f62a82e87586e533fd346deb4d5160d798b49",
+      "elf_bytes": 32976
+    },
+    "rust": {
+      "elf_sha256": "76516050f2cd5f7688928b291213e233f93eb47c794b23209c11e57b16af7bc4",
+      "elf_bytes": 13880
+    },
+    "rust_tuned": {
+      "elf_sha256": "8658427ebbba9e2cbc65919e8d1d03af51e8cf755ed29b9662dae70e58164ccf",
+      "elf_bytes": 10984
+    }
+  },
+  "parity": {
+    "cases": 20000,
+    "seed": 20261223,
+    "disagreements": 0,
+    "filled_the_curve": 427,
+    "buy": {
+      "accepted": 7121,
+      "refused": 2948
+    },
+    "sell": {
+      "accepted": 3948,
+      "refused": 5983
+    }
+  },
+  "compute_units": {
+    "mainnet": {
+      "buy": {
+        "median": 1457,
+        "worst": 2600,
+        "trades": 7121
+      },
+      "sell": {
+        "median": 1425,
+        "worst": 1511,
+        "trades": 3948
+      },
+      "claim_fees": 262
+    },
+    "crust": {
+      "buy": {
+        "median": 230,
+        "worst": 454,
+        "trades": 7121
+      },
+      "sell": {
+        "median": 317,
+        "worst": 336,
+        "trades": 3948
+      },
+      "claim_fees": 129
+    },
+    "rust": {
+      "buy": {
+        "median": 527,
+        "worst": 1234,
+        "trades": 7121
+      },
+      "sell": {
+        "median": 696,
+        "worst": 782,
+        "trades": 3948
+      },
+      "claim_fees": 263
+    },
+    "rust_tuned": {
+      "buy": {
+        "median": 404,
+        "worst": 700,
+        "trades": 7121
+      },
+      "sell": {
+        "median": 497,
+        "worst": 509,
+        "trades": 3948
+      },
+      "claim_fees": 264
+    }
+  }
+}

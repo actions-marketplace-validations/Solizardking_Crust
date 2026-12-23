@@ -17,6 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Crust. Code without blind trust.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@crustlanguage">
 <link rel="canonical" href="https://crust.trade/">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,9 +34,12 @@
     <a href="#devnet">Devnet</a>
     <a href="#proofs">Proofs</a>
     <a class="opt" href="#benchmarks">Benchmarks</a>
+    <a class="opt" href="launchpad.html">Launchpad</a>
     <a href="#agents">Agents</a>
+    <a href="#apps">Apps</a>
     <a class="opt" href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">Docs</a>
     <a href="https://github.com/Solizardking/Crust">GitHub</a>
+    <a class="opt" href="https://discord.gg/GHHR4vXNk">Discord</a>
   </nav>
   <a class="btn small" href="https://studio.crust.trade">Open Studio</a>
 </div></header>
@@ -45,9 +49,9 @@
   <div class="pitch">
     <h1>Write in Crust. <span class="grad">Check what it does.</span></h1>
     <p class="lede">Crust is a language for Solana programs whose rules you can check. Build a program here and compare it, byte for byte, with the copy running on devnet.</p>
-    <div class="cmd"><code id="c-hero">curl -fsSL https://install.crust.trade | sh</code><button class="btn small" type="button" data-copy="c-hero">Copy</button></div>
+    <div class="cmd"><code id="c-hero">curl -fsSL https://crust.trade/install.sh | sh</code><button class="btn small" type="button" data-copy="c-hero">Copy</button></div>
     <div class="cta">
-      <a class="btn primary" href="https://studio.crust.trade">Open Studio</a>
+      <a class="btn primary" href="https://studio.crust.trade/#program=agent_budget">Prove a program in your browser</a>
       <a class="btn" href="https://github.com/Solizardking/Crust/blob/main/GETTING_STARTED.md">Read the quickstart</a>
     </div>
     <p class="fine">Developer preview. Open source, unaudited, and not for real funds.</p>
@@ -77,6 +81,16 @@
   </div>
 </div>
 
+<section class="try" id="studio" aria-labelledby="h-studio">
+  <div class="head"><h2 id="h-studio">Prove one now, without installing.</h2><p>Open a real program in Studio, build it, then break a rule and see the input that breaks it. No wallet or sign-up.</p></div>
+  <div class="tries">
+    <a class="card" href="https://studio.crust.trade/#program=agent_budget"><strong>Agent spending limit</strong><span>An AI agent can never spend past the limit its owner set.</span></a>
+    <a class="card" href="https://studio.crust.trade/#program=escrow"><strong>SOL escrow</strong><span>A buyer's SOL goes to the seller or back to the buyer.</span></a>
+    <a class="card" href="https://studio.crust.trade/#program=token_escrow"><strong>Token escrow</strong><span>The same for USDC and other SPL tokens.</span></a>
+    <a class="card" href="https://studio.crust.trade/#program=key_vault"><strong>Post-quantum key record</strong><span>Rotate a wallet's key set. No epoch can be used twice.</span></a>
+  </div>
+</section>
+
 <section aria-labelledby="h-jobs">
   <div class="head"><h2 id="h-jobs">Three jobs, kept separate.</h2><p>Proving a spec does not compile it, and compiling a program does not prove it. Each job writes a receipt that says what was checked.</p></div>
   <div class="jobs">
@@ -102,8 +116,8 @@ wrote clients/ts/client.ts</pre></div>
   <div class="split">
     <div class="stack">
       <div class="head"><h2 id="h-install">Install in one line.</h2><p>For Linux and macOS with Python 3.10 or newer. It installs for your user only, under <code>~/.crust</code>, and never asks for sudo, a wallet or a key.</p></div>
-      <div class="opt"><span class="label">Check, compile and verify bytes</span><div class="cmd"><code id="c-one">curl -fsSL https://install.crust.trade | sh</code><button class="btn small" type="button" data-copy="c-one">Copy</button></div></div>
-      <div class="opt"><span class="label">The same, plus Lean 4.36.0 for proofs</span><div class="cmd"><code id="c-lean">curl -fsSL https://install.crust.trade | sh -s -- <span>--lean</span></code><button class="btn small" type="button" data-copy="c-lean">Copy</button></div></div>
+      <div class="opt"><span class="label">Check, compile and verify bytes</span><div class="cmd"><code id="c-one">curl -fsSL https://crust.trade/install.sh | sh</code><button class="btn small" type="button" data-copy="c-one">Copy</button></div></div>
+      <div class="opt"><span class="label">The same, plus Lean 4.36.0 for proofs</span><div class="cmd"><code id="c-lean">curl -fsSL https://crust.trade/install.sh | sh -s -- <span>--lean</span></code><button class="btn small" type="button" data-copy="c-lean">Copy</button></div></div>
       <p class="notice">Free to use under <a href="https://github.com/Solizardking/Crust/blob/main/LICENSING.md">Apache 2.0</a>. Unaudited, so not for real funds yet.</p>
       <p class="fine"><a href="/install.sh">Read the script</a> before you run it. To remove everything, add <code>-s -- --uninstall</code>.</p>
     </div>
@@ -192,20 +206,38 @@ Crust is ready.
   </div>
 </section>
 
+<section id="apps" aria-labelledby="h-apps">
+  <div class="head"><h2 id="h-apps">More from Crust.</h2><p>Each one has its own address. All of them are previews, so read what each page says about its limits.</p></div>
+  <div class="tries apps">
+    <a class="card" href="https://studio.crust.trade"><strong>Studio</strong><span>Write a program and prove its rules in your browser.</span><code>studio.crust.trade</code></a>
+    <a class="card" href="https://launch.crust.trade"><strong>Launchpad</strong><span>Launch and trade test tokens on a bonding curve written in Crust. Devnet only.</span><code>launch.crust.trade</code></a>
+    <a class="card" href="https://anton.crust.trade"><strong>Anton</strong><span>An agent that tries to prove rules in Lean 4 and says which ones it could not. The hosted preview still shows simulated results.</span><code>anton.crust.trade</code></a>
+    <a class="card" href="https://percolator.crust.trade"><strong>Percolator</strong><span>Research on vault withdrawals: recorded replays in a local VM, and what is still unverified. Nothing to trade.</span><code>percolator.crust.trade</code></a>
+    <a class="card" href="https://benchmarks.crust.trade"><strong>Benchmarks</strong><span>Compute units from the newest run, with the losses shown.</span><code>benchmarks.crust.trade</code></a>
+    <a class="card" href="https://crust.trade/install.sh"><strong>Installer</strong><span>The install script as plain text. Read it before you run it.</span><code>crust.trade/install.sh</code></a>
+  </div>
+</section>
+
 <section class="pre-studio" aria-label="More"><div class="head"><h2>Rules for more than Solana.</h2><p>Specs can also model Bitcoin, Ethereum, Zcash and Cardano. Those four are models only: Crust builds native programs for Solana alone. <a href="institutional.html">Read the finance brief</a> or <a href="https://github.com/Solizardking/Crust/blob/main/docs/COMING-FROM.md">start from the chain you know</a>.</p></div></section>
 
 <div class="studio">
   <div><h2>Try it without installing.</h2><p>Studio puts the editor, compiler, replays and receipts in your browser. You don't need a wallet to write, check or compile.</p></div>
   <a class="btn" href="https://studio.crust.trade">Open Studio</a>
 </div>
+
+<section class="join" aria-labelledby="h-join">
+  <div class="head"><h2 id="h-join">Talk to us.</h2><p>Ask a question, show what you built or report a wrong result. We will never ask for your seed phrase.</p></div>
+  <div class="cta"><a class="btn primary" href="https://discord.gg/GHHR4vXNk">Join the Discord</a><a class="btn" href="https://x.com/crustlanguage">@crustlanguage on X</a><a class="btn" href="https://github.com/Solizardking/Crust">GitHub</a></div>
+</section>
 </main>
 
 <footer>
   <div class="fcols">
     <div><strong>Crust</strong><p>A language for Solana programs whose rules you can check.</p></div>
-    <div><span class="label">Build</span><ul><li><a href="https://studio.crust.trade">Studio</a></li><li><a href="#install">Install</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/language.md">Language guide</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">All docs</a></li></ul></div>
-    <div><span class="label">Evidence</span><ul><li><a href="#devnet">Devnet programs</a></li><li><a href="evidence.html">Evidence and research</a></li><li><a href="https://benchmarks.crust.trade">Live benchmarks</a></li><li><a href="compiler.html">Recorded playground</a></li></ul></div>
-    <div><span class="label">Project</span><ul><li><a href="https://github.com/Solizardking/Crust">GitHub</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue</a></li><li><a href="brand.html">Brand</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a></li></ul></div>
+    <div><span class="label">Build</span><ul><li><a href="#install">Install</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/language.md">Language guide</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">All docs</a></li></ul></div>
+    <div><span class="label">Evidence</span><ul><li><a href="#devnet">Devnet programs</a></li><li><a href="evidence.html">Evidence and research</a></li><li><a href="compiler.html">Recorded playground</a></li></ul></div>
+    <div><span class="label">Apps</span><ul><li><a href="https://studio.crust.trade">Studio</a></li><li><a href="https://launch.crust.trade">Launchpad</a></li><li><a href="https://anton.crust.trade">Anton</a></li><li><a href="https://percolator.crust.trade">Percolator</a></li><li><a href="https://benchmarks.crust.trade">Live benchmarks</a></li></ul></div>
+    <div><span class="label">Project</span><ul><li><a href="https://github.com/Solizardking/Crust">GitHub</a></li><li><a href="https://discord.gg/GHHR4vXNk">Discord</a></li><li><a href="https://x.com/crustlanguage">X</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue</a></li><li><a href="brand.html">Brand</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a></li></ul></div>
   </div>
   <p class="legal">© 2026 Solana Clawd. The Crust language and tools are <a href="https://github.com/Solizardking/Crust/blob/main/LICENSING.md">open source under Apache 2.0</a>. This site, Crust and the Crust logo are not licensed for reuse. Crust is independent of the Solana Foundation and Solana Labs.</p>
 </footer>

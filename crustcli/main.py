@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from compiler.errors import CompileError
 
+ROOT = Path(__file__).resolve().parent.parent
+
 
 def _cmd_check(args) -> int:
     from compiler.__main__ import _load, _load_spec
@@ -195,12 +197,111 @@ def _emit_sbpf(target, source, out, network="both") -> int:
     return 0
 
 
+NEEDS_Z3 = ("crust: proofs need the pinned Z3 solver: python3 -m pip install --only-binary=:all: --require-hashes "
+            "-r native/requirements-install.lock (from a checkout), or pass --no-proof")
+
+
+def _version() -> str:
+    """The version, with the commit when the installer recorded one."""
+    from compiler.version import __version__
+    mark = ROOT.parent / ".crust-install"
+    try:
+        commit = mark.read_text(encoding="utf-8").strip() if ROOT.name == "src" else ""
+    except (OSError, UnicodeError):
+        commit = ""
+    return f"crust {__version__}" + (f" ({commit})" if commit else "")
+
+
+def _cmd_python(arguments) -> int:
+    """Run a script with this toolchain's Python, so ``import crust_sdk`` works."""
+    import os
+    import subprocess
+    if getattr(sys, "frozen", False):
+        print("crust: 'crust python' needs an installed checkout, not the single-file binary", file=sys.stderr)
+        return 3
+    paths = [str(ROOT / "sdk/python"), str(ROOT)] + [p for p in [os.environ.get("PYTHONPATH")] if p]
+    return subprocess.run([sys.executable, *arguments], env=dict(os.environ, PYTHONPATH=os.pathsep.join(paths))).returncode
+
+
+def _cmd_studio(args) -> int:
+    """Run Studio on this machine and open it, with FILE in the editor."""
+    import base64
+    import threading
+    import webbrowser
+    import zlib
+    if getattr(sys, "frozen", False):
+        print("crust: 'crust studio' needs an installed checkout, not the single-file binary. "
+              "Use https://studio.crust.trade", file=sys.stderr)
+        return 3
+    if not 1 <= args.port <= 65535:
+        print("crust: --port must be between 1 and 65535", file=sys.stderr)
+        return 2
+    url = f"http://127.0.0.1:{args.port}/"
+    if args.file:
+        from urllib.parse import quote
+        try:
+            source = Path(args.file).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            print(f"crust: cannot read {args.file}: {exc}", file=sys.stderr)
+            return 3
+        if len(source) > 16384:
+            print("crust: Studio opens files of up to 16384 characters", file=sys.stderr)
+            return 2
+        packed = base64.urlsafe_b64encode(zlib.compress(source.encode())).decode().rstrip("=")
+        url += f"#name={quote(Path(args.file).name)}&code={packed}"
+    from http.server import ThreadingHTTPServer
+    from studio.__main__ import LocalHandler
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), LocalHandler)
+    except OSError as exc:
+        print(f"crust: cannot use port {args.port}: {exc}. Try --port {args.port % 65535 + 1}", file=sys.stderr)
+        return 3
+    server.public_mode, server.site = False, "studio"
+    print(f"Crust Studio: {url}\nOnly this machine can open it. Press Ctrl+C to stop.", flush=True)
+    if not args.no_open:
+        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+    with server:
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print()
+    return 0
+
+
+def _check_program_receipt(args, source) -> int:
+    """Prove the program again and compare it with a saved receipt."""
+    try:
+        from verify.program import check_receipt
+    except ImportError:
+        print(NEEDS_Z3, file=sys.stderr)
+        return 3
+    try:
+        receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"crust: cannot read {args.receipt}: {exc}", file=sys.stderr)
+        return 3
+    wrong = check_receipt(source, receipt)
+    if args.json:
+        print(json.dumps({"matches": not wrong, "differences": wrong}, indent=2))
+    elif wrong:
+        print("\n".join(["DOES NOT MATCH", *(f"  {w}" for w in wrong)]))
+    else:
+        print(f"MATCHES: proved again, {len(receipt['rules'])} rules, the same {receipt['elf_bytes']} bytes\n"
+              f"  program {receipt['elf_sha256']}")
+    return 1 if wrong else 0
+
+
 def _cmd_program(args) -> int:
     """Compile your own program, prove it, and write the results only if the proof holds."""
     from compiler.program import idl
     from compiler.program_sbpf import compile_program
     try:
         source = args.source.read_text(encoding="utf-8")
+        if args.receipt:
+            if args.out_dir or args.no_proof or args.network != "both":
+                print("crust: --receipt takes the network from the receipt and writes nothing", file=sys.stderr)
+                return 2
+            return _check_program_receipt(args, source)
         build = compile_program(source, args.network)
     except CompileError as exc:
         print(exc.format(str(args.source)), file=sys.stderr)
@@ -213,10 +314,9 @@ def _cmd_program(args) -> int:
         try:
             from verify.program import prove_program, report
         except ImportError:
-            print("crust: proofs need z3-solver (python3 -m pip install z3-solver), or pass --no-proof",
-                  file=sys.stderr)
+            print(NEEDS_Z3, file=sys.stderr)
             return 3
-        row = prove_program(source, build, args.network)
+        row = prove_program(source, build, args.network, max(1, args.jobs))
         print(json.dumps(row, indent=2) if args.json else report(row, str(args.source)))
     proved = row is None or row["status"] == "proved"
     if args.out_dir:
@@ -928,7 +1028,18 @@ def main(argv=None) -> int:
                     "verify, check-c, prove-c, verify-c, verify-artifact, profile sBPF CU, "
                     "run the CTC1 Rust preview, "
                     "run E2B sandboxes, and deploy to Solana/GitHub.")
+    parser.add_argument("--version", action="version", version=_version())
     sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("python", help="run a Python script that uses crust_sdk")
+    p.add_argument("arguments", nargs="*", help="the script and its arguments, passed on as they are")
+    p = sub.add_parser("studio", help="open the browser editor on this machine")
+    p.add_argument("file", nargs="?", help="a .crust file to open in it")
+    p.add_argument("--port", type=int, default=8040)
+    p.add_argument("--no-open", action="store_true", help="print the address instead of opening a browser")
+    p.set_defaults(func=_cmd_studio)
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["python"] and argv[1:2] not in (["-h"], ["--help"]):
+        return _cmd_python(argv[1:])            # before argparse, which would read the script's own options
     p = sub.add_parser("check", help="parse and type-check a .crust file")
     p.add_argument("source", type=Path)
     p.set_defaults(func=_cmd_check)
@@ -962,6 +1073,8 @@ def main(argv=None) -> int:
     p.add_argument("source", type=Path)
     p.add_argument("--out-dir", type=Path, help="write the .so, IDL and proof receipt here")
     p.add_argument("--no-proof", action="store_true", help="compile only")
+    p.add_argument("--receipt", type=Path, help="prove again and compare with this saved receipt")
+    p.add_argument("--jobs", type=int, default=1, help="prove this many rules at a time (default 1)")
     p.add_argument("--json", action="store_true", help="print the full proof receipt")
     p.add_argument("--network", choices=["devnet", "mainnet", "both"], default="both",
                    help="compile and prove only this network's System Program account layout "

@@ -5,10 +5,15 @@
 - [Agent skill](https://crust.trade/SKILL.md): when to use Crust, MCP tools, CLI commands and how to report results
 - [Agent runbook](https://crust.trade/CRUST.md): the longer, pinned workflow
 - [MCP server](https://crust.trade/mcp): Streamable HTTP, POST only, no key
-- [Installer](https://install.crust.trade): a shell script for Linux and macOS
-- [Studio](https://studio.crust.trade): the editor and compiler in a browser
+- [Installer](https://crust.trade/install.sh): a shell script for Linux and macOS
+- [Studio](https://studio.crust.trade): write and prove a program in a browser. `/#program=` opens an example: agent_budget, escrow, token_escrow, key_vault or launch_curve
 - [Language guide](https://github.com/Solizardking/Crust/blob/main/docs/language.md)
+- [Launchpad](https://crust.trade/launchpad): a bonding curve in Crust, replayed against a live mainnet program. Has only run on EdgeNet, a test network
 - [Live benchmarks](https://benchmarks.crust.trade): results of every loop run on main
 - [Benchmark feed](https://raw.githubusercontent.com/Solizardking/Crust/benchmark-data/latest.json): the newest run as JSON
 - [Benchmarks and limits](https://github.com/Solizardking/Crust/blob/main/BENCHMARK.md)
+- [Launchpad](https://launch.crust.trade): test tokens on a bonding curve written in Crust, on devnet only
+- [Anton](https://anton.crust.trade): an agent that proves rules in Lean 4. The hosted preview still shows simulated results
+- [Percolator](https://percolator.crust.trade): research on vault withdrawals, with recorded replays and what is still unverified. Not a trading site, and not an official Percolator product
+- [Source](https://github.com/Solizardking/Crust), [Discord](https://discord.gg/GHHR4vXNk) and [X](https://x.com/crustlanguage)
 - [Licensing](https://github.com/Solizardking/Crust/blob/main/LICENSING.md): the language and tools are Apache 2.0; the name, websites and hosted Studio are not

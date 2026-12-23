@@ -8,7 +8,7 @@
 
 ## One-shot pipeline
 
-Run from an authorized clean checkout at the pinned revision. Use a separate checkout or worktree if the owner has work in progress; do not reset, stash or overwrite their edits.
+Run from a clean checkout at the pinned revision. Use a separate checkout or worktree if the owner has work in progress; do not reset, stash or overwrite their edits.
 
 Prerequisites: Git, Bash, Python 3, Cargo/Rustup with Rust **1.97.1**, and the SDK's locked Cargo dependencies cached locally. The default lane is offline and does not require a user wallet, RPC, Solana CLI, or API key. Local VM fixtures use synthetic identities. Prepare the toolchain and locked cache from approved sources before running. Do not silently switch versions or relax the lockfile.
 

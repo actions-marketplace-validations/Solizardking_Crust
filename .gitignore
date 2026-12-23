@@ -61,3 +61,6 @@ npm-debug.log*
 # PQ conformance: Rust harness build output and the full fetched vector set
 conformance/pq/rust/target/
 conformance/pq/vectors/.cache/
+
+# Local release builds: scripts/make_release.py
+release-out/

@@ -20,7 +20,7 @@ own scope and does not certify this composition.
 
 ## Reproduce
 
-From the authorized repo root with `native/requirements-replay.txt` installed:
+From the repo root with `native/requirements-replay.txt` installed:
 
 ```sh
 out=$(mktemp -d)

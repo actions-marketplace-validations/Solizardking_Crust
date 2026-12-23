@@ -1,45 +1,60 @@
-# Developer preview v0.1: release checklist
+# Crust v0.1: release checklist
 
-## Proposed release model
+v0.1.0 is a developer preview: a tagged source release of the open source language and tools that the installer can hold to one commit. It is not audited and not for real funds.
 
-The language and tools are open source under Apache 2.0. The websites, hosted
-Studio, brand and packaged releases are not. See [LICENSING.md](LICENSING.md). Prepare
-an independently reviewed public Studio/onboarding surface. Public issues may
-collect ideas and non-sensitive feedback; code contributions and distribution of
-approved documentation, examples, or other software require owner-approved terms. The owner must approve the exact distribution grant,
-contribution terms (including contributor rights and IP handling), audience, and
-artifact manifest before any public source/download or repository visibility
-change. This checklist is not a grant of rights or a legal agreement.
+The version is written once, in [`compiler/version.py`](compiler/version.py). `crust --version` prints it, and every proof receipt records it with the compiler hash and the Z3 version.
 
-The Studio in this repository is a **local, authorized preview**, not a public
-hosting configuration. It binds only to 127.0.0.1, has no wallet or live policy
-adapter, serves a fixed asset list, and does not execute arbitrary source. Its
-EdgeNet button only invokes the fixed read-only genesis probe on explicit user
-action. Do not expose the local server directly to the internet.
+## 1. Acceptance checks
 
-## Engineering gates
+One command runs every check below and prints one line for each. CI runs the same command, in [`release-readiness.yml`](.github/workflows/release-readiness.yml).
 
-- [ ] Review exact release commit; require all offline CI jobs green.
-- [ ] Re-run compiler, stdlib, P0/P1, Studio and conformance tests.
-- [ ] Replay pinned Lean models and generated artifacts, retain logs and axiom review.
-- [ ] Review compiler/parser limits, dependency versions, reproducibility and
-      public service isolation if offering hosted compilation.
-- [ ] Inspect desktop and mobile Studio flows: positive, wrong amount, replay,
-      unavailable protection, interface-only targets, optional Shield failure,
-      read-only EdgeNet available/unavailable.
-- [ ] Record that the proof console generates obligations but does not run Lean.
-- [ ] Review third-party dependencies, notices, attribution and distribution terms.
-- [ ] Audit the exact public bundle, metadata, source maps, bundled source,
-      fixtures, links and assets; remove restricted content and credentials.
-- [ ] Obtain owner sign-off on **specific** public files, terms, and contribution
-      intake; review reporting/support and privacy policies.
-- [ ] Record release revision, artifact hashes, test outcomes and known limitations.
-- [ ] Verify anonymous desktop/mobile access only after explicit owner approval.
+```bash
+python3 -m venv /tmp/crust-check
+/tmp/crust-check/bin/python -m pip install --only-binary=:all: --require-hashes -r native/requirements-install.lock
+/tmp/crust-check/bin/python -m pip install --only-binary=:all: -r requirements-pq.txt
+/tmp/crust-check/bin/python scripts/acceptance.py --strict
+```
 
-## Not a release claim
+| Check | What must be true |
+| --- | --- |
+| `version` | Every file that names the version agrees, and the installer names either no release or a tag with a full commit |
+| `pins` | Every install command in the docs, CI and the hosted Studio uses one Z3 version, and the lock files carry hashes |
+| `five-minutes` | A new starter program is compiled, proved and checked against its receipt, and a broken one is refused, in under a minute |
+| `sdk-python` | The payments, token accounting and agent policy examples run in the local Solana VM and match the vectors |
+| `sdk-typescript` | The TypeScript SDK builds the same bytes |
+| `installer` | The two copies are the same, and the script refuses bad options |
+| `contributors` | Every page tells contributors the same thing, Apache 2.0 with a sign-off, and the pull request form matches `CONTRIBUTING.md` |
+| `archive` | Two builds of the release archive are the same bytes |
+| `evidence` | Evidence records match their files |
+| `conformance` | Receipt and prover-intake conformance |
+| `unit` | The whole test suite. Skipped tests are counted and shown |
 
-No sBPF/EVM execution, Bitcoin UTXO/header validation, Sapling shielded
-verification, transaction signing or submission, encryption, custody, chain
-settlement, or compiler correctness proof is available. A detached demo signature
-is not PQ transaction authorization. Additional distribution rights and hosted access do not follow from passing these
-gates; they need separate approval.
+A check that could not run is reported as `NOT RUN`, never as passed. `--strict` turns it into a failure.
+
+Before a release, also confirm:
+
+- [ ] Every GitHub workflow is green on the release commit. A job that never started is not green.
+- [ ] The [Installer](.github/workflows/installer.yml) workflow passed on Linux and macOS.
+- [ ] Someone who has not used Crust followed [the five-minute guide](docs/FIVE-MINUTES.md) without help.
+- [ ] Studio's four steps work on a desktop and a phone, on the deployed site.
+
+## 2. Publish
+
+Only the owner publishes a release.
+
+1. Merge, then run the acceptance checks on the exact `main` commit you will tag.
+2. Build the archive from that commit. This writes the archive, its manifest and `SHA256SUMS` to `release-out/`, and publishes nothing:
+
+   ```bash
+   python3 scripts/make_release.py
+   ```
+
+3. Tag that commit `v0.1.0` and create a GitHub prerelease with those three files. Do not move the tag afterwards. The older `v.1.0` and `v.2.0` tags are releases of the GitHub Action, not of the compiler.
+4. In a follow-up pull request, set `RELEASE="v0.1.0"` and `RELEASE_COMMIT="<the full commit>"` in `install.sh`, and copy it to `site/install.sh`. From then on the installer gives everyone that exact commit instead of `main`.
+5. Run the installer on a clean machine and check that `crust --version` prints the version and the commit.
+
+## 3. Not part of v0.1
+
+- **Packages on PyPI and npm.** The SDK runs from an install or a checkout.
+- **Single-file binaries and the VS Code package.** They have [their own gate and license](release/PUBLISH.md).
+- **Mainnet or real funds.** That waits for an [independent review](AUDIT.md). A proof covers the rules written in a program, under the assumptions in its receipt.

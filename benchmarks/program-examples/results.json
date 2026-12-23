@@ -1,0 +1,88 @@
+{
+  "schema": "crust/program-examples/v1",
+  "rivals": "solana-developers/program-examples@5848801eaa95a325ea8950054644a2d25eb2064b",
+  "network": "local",
+  "inputs": 200,
+  "counter": {
+    "crust": {
+      "mean_cu": 35.0,
+      "worst_cu": 35,
+      "elf_bytes": 464,
+      "elf_sha256": "d03e8bd1b78fe2dfd6056e627de7958873e6dabb352faed39c8aaeff8dad00eb"
+    },
+    "pinocchio": {
+      "mean_cu": 286.0,
+      "worst_cu": 286,
+      "elf_bytes": 10560,
+      "elf_sha256": "c4ef15dae3a39d242c6f897b1bf0a80da281326eae8736369586a009c09a8fe2"
+    },
+    "pinocchio, logs removed": {
+      "mean_cu": 36.0,
+      "worst_cu": 36,
+      "elf_bytes": 10040,
+      "elf_sha256": "ed8e722e6a1bbcfbbb36c792970708a2dd64762fe0e57446aa3fbb6242b88355"
+    },
+    "native Rust": {
+      "mean_cu": 1092.0,
+      "worst_cu": 1093,
+      "elf_bytes": 34640,
+      "elf_sha256": "28789fdb7ba93e49f63e3aa4680425c6ed408d7f581ebfd85b2138529e9dae89"
+    },
+    "native Rust, logs removed": {
+      "mean_cu": 402.0,
+      "worst_cu": 402,
+      "elf_bytes": 29864,
+      "elf_sha256": "32c8fcbf1571bec9bb524a85b79dad73d55d1e45363b3661abdf377e0c4c330c"
+    },
+    "Anchor": {
+      "mean_cu": 1301.0,
+      "worst_cu": 1301,
+      "elf_bytes": 119552,
+      "elf_sha256": "678170def9b5c318fe958cfe9960083ce9303cdcbc5f3fd55041b5bc0490a124"
+    },
+    "Anchor, logs removed": {
+      "mean_cu": 1196.0,
+      "worst_cu": 1196,
+      "elf_bytes": 119368,
+      "elf_sha256": "78d1cfb2442f28f4585e0e2eb2cdd601eedd8ff31f93e43ddc16f6c2a9b0fc41"
+    }
+  },
+  "transfer_sol": {
+    "crust": {
+      "mean_cu": 1215.0,
+      "worst_cu": 1215,
+      "elf_bytes": 2104,
+      "elf_sha256": "ac85f6f73c0f3a3cef41e5a754f9767ebd414527df47641ce44461bd202547c7"
+    },
+    "assembly": {
+      "mean_cu": 1206.0,
+      "worst_cu": 1206,
+      "elf_bytes": 1152,
+      "elf_sha256": "5ce785b5f39eb40e32285028192be9c47a8519bd97deb43071da93b0fb78251c"
+    },
+    "pinocchio": {
+      "mean_cu": 1218.0,
+      "worst_cu": 1218,
+      "elf_bytes": 10728,
+      "elf_sha256": "2d4f233708a6d14169e44ff71bc2eaaf8842469da08821eeec7da3b23dda8037"
+    },
+    "native Rust": {
+      "mean_cu": 2604.0,
+      "worst_cu": 2604,
+      "elf_bytes": 59816,
+      "elf_sha256": "3a376f19276d098d80b79a1329e1ed5887ed93cd1e92c29c60794faf02b25382"
+    },
+    "Anchor": {
+      "mean_cu": 2764.0,
+      "worst_cu": 2764,
+      "elf_bytes": 95696,
+      "elf_sha256": "a8c6b4cc90aed87e3d543753907ce762fe77f0e7520d034d0eff9da3f1c55c5d"
+    },
+    "Anchor, logs removed": {
+      "mean_cu": 2653.0,
+      "worst_cu": 2653,
+      "elf_bytes": 95456,
+      "elf_sha256": "a5135a04fcbcae8e63a232120108e91bf1a99681b007f58410a53f398ec15a45"
+    }
+  }
+}

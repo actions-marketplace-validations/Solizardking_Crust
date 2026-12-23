@@ -232,6 +232,14 @@ class Path:
             if self.refuted(_padd(a, d, -1)):  # a < d
                 self.floors[key] = {}
                 return {}
+            if cd is None:
+                cd = _const(d)
+            if cd:  # a = d * whole + rest with 0 <= rest < d
+                whole = {m: c // cd for m, c in a.items() if c % cd == 0}
+                rest = {m: c for m, c in a.items() if c % cd}
+                if whole and rest and self.refuted(_padd({(): -1}, rest, -1)) and self.refuted(_padd(rest, d, -1)):
+                    self.floors[key] = whole
+                    return whole
             one = self.refuted(_padd(_padd(d, a, -1), above))  # a >= d
             if one and self.refuted(_padd(a, d, -2)):  # a < 2d
                 self.floors[key] = {(): 1}
@@ -405,8 +413,8 @@ class Input:
         return self.first[off]
 
     def pda(self, seed, program):
-        """The address and bump derived from a seed: unknown, but the same every time."""
-        key = str([sorted(_poly(w).items()) for w in (*seed, *program)])
+        """The address and bump derived from a list of seeds: unknown, but the same every time."""
+        key = str([[sorted(_poly(w).items()) for w in part] for part in (*seed, program)])
         if key not in self.derived:
             n = len(self.derived)
             self.derived[key] = [self.path.fresh(f"pda{n}_{k}", 256 if k == 4 else W) for k in range(5)]
@@ -495,36 +503,48 @@ class Machine:
         return [self._word(at + k) for k in range(0, 32, 8)]
 
     def _find_pda(self):
-        """Derive an address from one 32-byte seed. The result is a fixed function of its inputs."""
+        """Derive an address from its seeds. The result is a fixed function of its inputs."""
         R = self.reg
-        self._surely(R[2], 1, "unexpected number of seeds")
-        self._surely(self._word(R[1] + 8), 32, "unexpected seed length")
-        seed, program, out, bump = self._word(R[1]), R[3], R[4], R[5]
+        seeds, program, out, bump = self._seeds(R[1], R[2]), R[3], R[4], R[5]
         self._surely(self._word(bump), 0, "the bump slot is not clear")
-        words = self.input.pda(self._key(seed), self._key(program))
+        words = self.input.pda(self._seed_words(seeds), self._key(program))
         for k in range(4):
             self._write(out + 8 * k, words[k])
         self._write(bump, words[4])
-        self.derived.append((seed, bump, words))
+        self.derived.append((seeds, bump, program, words))
         R[0] = 0
         for r in range(1, 6):
             R[r] = None
+
+    def _seeds(self, at, count):
+        """The (pointer, length) pairs of a seed list. Only whole words are modelled."""
+        if not isinstance(count, int) or not 1 <= count <= 15:
+            raise Unproved("unexpected number of seeds")
+        seeds = [(self._word(at + 16 * i), self._word(at + 16 * i + 8)) for i in range(count)]
+        if any(length not in (8, 32) for _, length in seeds if isinstance(length, int)) or not all(
+                isinstance(length, int) for _, length in seeds):
+            raise Unproved("unexpected seed length")
+        return seeds
+
+    def _seed_words(self, seeds):
+        return [[self._word(at + k) for k in range(0, length, 8)] for at, length in seeds]
 
     def _signed_for(self, count):
         """The derived address that the program signs for, or None."""
         self._surely(count, 1, "unexpected number of signers")
         seeds = self._word(self.reg[4])
-        self._surely(self._word(self.reg[4] + 8), 2, "unexpected number of seeds")
-        self._surely(self._word(seeds + 8), 32, "unexpected seed length")
-        self._surely(self._word(seeds + 24), 1, "unexpected seed length")
-        for seed, bump, words in self.derived:
-            if (seed, bump) == (self._word(seeds), self._word(seeds + 16)):
+        n = self._word(self.reg[4] + 8) - 1
+        parts = self._seeds(seeds, n)
+        self._surely(self._word(seeds + 16 * n + 8), 1, "unexpected seed length")
+        for found, bump, program, words in self.derived:
+            if (found, bump) == (parts, self._word(seeds + 16 * n)):
                 self._surely(self._word(bump), words[4], "the bump changed")
+                self._same_key(self.input.pda(self._seed_words(parts), self._key(program))[:4], words[:4], "the seeds changed")
                 return words[:4]
         raise Unproved("call to another program: signs with seeds that were not derived first")
 
     def _call_program(self):
-        """The two calls to other programs that are modelled: a SOL transfer and a token transfer.
+        """The calls to other programs that are modelled: a SOL transfer, a token transfer and a change of owner.
 
         Everything the call depends on is checked here. False means Solana would abort
         the transaction. Solana also aborts if SOL moved directly before the call does not
@@ -532,7 +552,7 @@ class Machine:
         """
         R, word = self.reg, self._word
         program, metas, count, data, size = (word(R[1] + 8 * i) for i in range(5))
-        if count not in (2, 3) or R[3] != count:
+        if count not in (1, 2, 3) or R[3] != count:
             raise Unproved("call to another program: unexpected number of accounts")
         signed = None if R[5] == 0 else self._signed_for(R[5])
         accounts = []
@@ -556,6 +576,9 @@ class Machine:
         if len({at for at, _ in accounts}) != count:
             raise Unproved("call to another program: the same account twice")
         low, high = word(data), word(data + 8)
+        if count == 1:
+            self._assign(program, accounts, size, data)
+            return self._returned()
         if count == 2:
             source, target, amount = self._sol_transfer(program, accounts, size, low, high)
         else:
@@ -565,10 +588,26 @@ class Machine:
             return False
         self._write(source, held - amount)
         self._write(target, has + amount)
-        R[0] = 0
+        return self._returned()
+
+    def _returned(self):
+        self.reg[0] = 0
         for r in range(1, 6):
-            R[r] = None
+            self.reg[r] = None
         return True
+
+    def _assign(self, program, accounts, size, data):
+        """The system program's Assign: an empty account that signs gets a new owner."""
+        (target, flags), = accounts
+        if (flags, size) != (0x101, 36):
+            raise Unproved("call to another program: not a change of owner")
+        self._same_key(self._key(program), [0] * 4, "not the system program")
+        self._same_key(self._key(target + 40), [0] * 4, "the account already has an owner")
+        self._surely(self._word(target + 80), 0, "the account holds data")
+        words = [self._word(data + k) for k in range(0, 40, 8)]
+        self._surely(words[0] % (1 << 32), 1, "not a change of owner")
+        for k in range(4):
+            self._write(target + 40 + 8 * k, words[k] // (1 << 32) + words[k + 1] % (1 << 32) * (1 << 32))
 
     def _sol_transfer(self, program, accounts, size, low, high):
         """The system program's Transfer. Returns the two balances and the amount."""

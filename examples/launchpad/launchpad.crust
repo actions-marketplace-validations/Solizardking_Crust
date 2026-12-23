@@ -1,0 +1,341 @@
+// The lean.trading bonding curve, written in Crust, with graduation into its own locked pool
+// and creator fees that a post-quantum key protects.
+//
+// Prices, fees and rounding match the curve program that runs on Solana mainnet today; see README.md
+// for the replay against its exact bytes. Experimental and unaudited. Do not fund it.
+program launchpad;
+
+account Curve {
+    creator: key,
+    fee_wallet: key,        // where creator fees go
+    protocol: key,          // where protocol fees go
+    mint: key,
+    vault: key,             // holds every token until it is redeemed or pooled
+    pool: key,
+    agent_key: key,         // SHA-256 of an ML-DSA-44 public key, once one is locked in
+    sol: u64,               // SOL raised, in lamports
+    coins: u64,            // tokens the curve still has for sale
+    target: u64,            // SOL raised at which it graduates
+    creator_fees: u64,
+    protocol_fees: u64,
+    stage: u64,             // 0 trading, 1 full, 2 graduated
+    locked: u64,            // 1 once the fee wallet needs a post-quantum signature
+    epoch: u64,             // the next post-quantum request number
+
+    // Every lamport the curve owes is in the account.
+    always available >= sol + creator_fees + protocol_fees;
+    // The price never falls below where it started: no rounding or fee trick can drain the curve.
+    always stage == 2 || (virtual_sol() + sol) * (virtual_tokens() + coins) >= virtual_sol() * 1073000000000000;
+    always coins <= total_supply() && locked <= 1;
+    always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault)
+        && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch);
+}
+
+account Position {
+    curve: key,
+    owner: key,
+    coins: u64,
+
+    always curve == old(curve) && owner == old(owner);
+}
+
+// SOL that an AI agent may spend on one curve, for one owner. The agent can only buy with it.
+account Allowance {
+    owner: key,
+    agent: key,
+    curve: key,
+
+    always owner == old(owner) && agent == old(agent) && curve == old(curve);
+}
+
+account Pool {
+    curve: key,
+    mint: key,
+    vault: key,
+    sol: u64,
+    coins: u64,
+
+    always available >= sol;
+    always sol > 0 && coins > 0;
+    always curve == old(curve) && mint == old(mint) && vault == old(vault);
+    // Nobody can take the liquidity out: trades never lower the product of the reserves.
+    always sol * coins >= old(sol) * old(coins);
+}
+
+// Written by the verifier in pq-verifier/, only after it has checked an ML-DSA-44 signature.
+account Verdict from "J39TqsyUvqPXnT717c9D2hxh1mezXqk6v1DStcUTsct3" tagged "crustplv" {
+    agent_key: key,         // SHA-256 of the key that signed
+    subject: key,           // the curve
+    value: key,             // the new wallet, or the new key's SHA-256
+    kind: u64,              // 1 fee wallet, 2 key
+    epoch: u64,
+}
+
+fn virtual_sol() -> u64 { 30000000000 }
+fn virtual_tokens() -> u64 { 73000000000000 }       // on top of the 1,000,000,000 tokens for sale
+fn total_supply() -> u64 { 1000000000000000 }       // 1,000,000,000 tokens with 6 decimals
+fn migration_fee() -> u64 { 6000000000 }
+fn crank_reward() -> u64 { 250000000 }
+fn least_liquidity() -> u64 { 100000000 }
+
+fn fee(amount: u64) -> u64 { amount / 100 }         // 1%
+fn creator_part(amount: u64) -> u64 { amount / 200 }  // half of it
+
+// What buyers get for `sol` after the fee. Rounds down.
+fn buy_quote(sol: u64, coins: u64, paid: u64) -> u64 {
+    muldiv(paid, virtual_tokens() + coins, virtual_sol() + sol + paid)
+}
+
+// Lamports out of the curve for `amount` tokens, before the fee. Rounds down.
+fn sell_quote(sol: u64, coins: u64, amount: u64) -> u64 {
+    muldiv(virtual_sol() + sol, amount, virtual_tokens() + coins + amount)
+}
+
+// Tokens that go into the pool, so that it opens at the curve's last price.
+fn pool_tokens(sol: u64, coins: u64) -> u64 {
+    muldiv(sol - migration_fee(), virtual_tokens() + coins, virtual_sol() + sol)
+}
+
+fn can_graduate(sol: u64, coins: u64) -> bool {
+    sol >= migration_fee() + least_liquidity() && 0 < pool_tokens(sol, coins) <= coins
+}
+
+// The creator puts the whole supply in. The mint can never make more, and nobody can freeze it.
+instruction launch(curve: new Curve, creator: signer, coin: fixed mint, from_wallet: mut tokens of creator,
+                   vault: mut tokens of curve, protocol: key, target: u64) {
+    require coin.supply == total_supply() && coin.decimals == 6;
+    require vault.mint == coin.address;
+    require target >= migration_fee() + least_liquidity();
+    curve.creator = creator;
+    curve.fee_wallet = creator;
+    curve.protocol = protocol;
+    curve.mint = coin.address;
+    curve.vault = vault.address;
+    curve.coins = total_supply();
+    curve.target = target;
+    send total_supply() from from_wallet to vault;
+    ensure vault.amount >= coin.supply;
+}
+
+instruction open_position(position: new Position, curve: Curve, owner: key) {
+    position.curve = curve.address;
+    position.owner = owner;
+}
+
+// The same transaction first sends `paid` to the curve, as the mainnet curve's clients do.
+instruction buy(curve: mut Curve, position: mut Position, buyer: signer, paid: u64, minimum: u64) {
+    require curve.stage == 0;
+    require position.curve == curve.address;
+    require position.owner == buyer;
+    let net = paid - fee(paid);
+    let out = buy_quote(curve.sol, curve.coins, net);
+    // A buy that would empty the curve could never graduate, so it is refused.
+    require out > 0 && out >= minimum && out < curve.coins;
+    require curve.available >= curve.sol + curve.creator_fees + curve.protocol_fees + paid;
+    curve.sol = curve.sol + net;
+    curve.coins = curve.coins - out;
+    curve.creator_fees = curve.creator_fees + creator_part(paid);
+    curve.protocol_fees = curve.protocol_fees + (fee(paid) - creator_part(paid));
+    position.coins = position.coins + out;
+    if curve.sol >= curve.target {
+        // A curve may only fill up in a state from which it can graduate, so no money gets stuck.
+        require can_graduate(curve.sol, curve.coins);
+        curve.stage = 1;
+    }
+    ensure position.coins - old(position.coins) == old(curve.coins) - curve.coins;
+    ensure position.coins >= old(position.coins) + minimum;
+    ensure curve.sol + curve.creator_fees + curve.protocol_fees
+        == old(curve.sol) + old(curve.creator_fees) + old(curve.protocol_fees) + paid;
+}
+
+instruction sell(curve: mut Curve, position: mut Position, seller: mut signer, amount: u64, minimum: u64) {
+    require curve.stage == 0;
+    require position.curve == curve.address;
+    require position.owner == seller;
+    let gross = sell_quote(curve.sol, curve.coins, amount);
+    require gross <= curve.sol;
+    require amount <= total_supply() - curve.coins;
+    let pays = gross - fee(gross);
+    require pays > 0 && pays >= minimum;
+    position.coins = position.coins - amount;
+    curve.sol = curve.sol - gross;
+    curve.coins = curve.coins + amount;
+    curve.creator_fees = curve.creator_fees + creator_part(gross);
+    curve.protocol_fees = curve.protocol_fees + (fee(gross) - creator_part(gross));
+    send pays from curve to seller;
+    ensure seller.lamports >= old(seller.lamports) + minimum;
+    ensure curve.lamports + pays == old(curve.lamports);
+}
+
+// Anyone may trigger the payout. Nobody can choose where it goes.
+instruction claim_fees(curve: mut Curve, fee_wallet: mut wallet, protocol: mut wallet) {
+    require fee_wallet == curve.fee_wallet;
+    require protocol == curve.protocol;
+    let creator_due = curve.creator_fees;
+    let protocol_due = curve.protocol_fees;
+    require creator_due + protocol_due > 0;
+    curve.creator_fees = 0;
+    curve.protocol_fees = 0;
+    send creator_due from curve to fee_wallet;
+    send protocol_due from curve to protocol;
+    ensure fee_wallet.lamports == old(fee_wallet.lamports) + old(curve.creator_fees);
+    ensure protocol.lamports == old(protocol.lamports) + old(curve.protocol_fees);
+}
+
+// --- fee wallet: a plain signature until a post-quantum key is locked in, then both ---
+
+instruction set_fee_wallet(curve: mut Curve, creator: signer, new_wallet: key) {
+    require creator == curve.creator;
+    require curve.locked == 0;
+    curve.fee_wallet = new_wallet;
+    ensure old(curve.locked) == 0;
+}
+
+// One way only.
+instruction lock_fee_wallet(curve: mut Curve, creator: signer, agent_key: key) {
+    require creator == curve.creator;
+    require curve.locked == 0;
+    curve.agent_key = agent_key;
+    curve.locked = 1;
+    ensure curve.agent_key == agent_key;
+}
+
+instruction set_fee_wallet_pq(curve: mut Curve, creator: signer, verdict: Verdict, epoch: u64) {
+    require creator == curve.creator;
+    require curve.locked == 1;
+    require verdict.agent_key == curve.agent_key;
+    require verdict.subject == curve.address;
+    require verdict.kind == 1;
+    require verdict.epoch == epoch && epoch == curve.epoch;
+    curve.fee_wallet = verdict.value;
+    curve.epoch = curve.epoch + 1;
+    ensure verdict.agent_key == old(curve.agent_key) && verdict.subject == curve.address;
+    ensure curve.agent_key == old(curve.agent_key);
+    once epoch per curve;
+}
+
+instruction rotate_agent_key_pq(curve: mut Curve, creator: signer, verdict: Verdict, epoch: u64) {
+    require creator == curve.creator;
+    require curve.locked == 1;
+    require verdict.agent_key == curve.agent_key;
+    require verdict.subject == curve.address;
+    require verdict.kind == 2;
+    require verdict.epoch == epoch && epoch == curve.epoch;
+    curve.agent_key = verdict.value;
+    curve.epoch = curve.epoch + 1;
+    ensure verdict.agent_key == old(curve.agent_key) && verdict.subject == curve.address;
+    ensure curve.fee_wallet == old(curve.fee_wallet);
+    once epoch per curve;
+}
+
+// --- a spending limit for an AI agent ---
+
+// Fund it by sending SOL to the allowance. That balance is the limit.
+instruction open_allowance(allowance: new Allowance, owner: signer, curve: Curve, agent: key) {
+    allowance.owner = owner;
+    allowance.agent = agent;
+    allowance.curve = curve.address;
+}
+
+// The agent signs. The SOL goes to the curve and the tokens go to the owner's position.
+instruction agent_buy(curve: mut Curve, position: mut Position, allowance: mut Allowance, agent: signer,
+                      paid: u64, minimum: u64) {
+    require curve.stage == 0;
+    require agent == allowance.agent;
+    require allowance.curve == curve.address;
+    require position.curve == curve.address;
+    require position.owner == allowance.owner;
+    let net = paid - fee(paid);
+    let out = buy_quote(curve.sol, curve.coins, net);
+    require out > 0 && out >= minimum && out < curve.coins;
+    send paid from allowance to curve;
+    require curve.available >= curve.sol + curve.creator_fees + curve.protocol_fees + paid;
+    curve.sol = curve.sol + net;
+    curve.coins = curve.coins - out;
+    curve.creator_fees = curve.creator_fees + creator_part(paid);
+    curve.protocol_fees = curve.protocol_fees + (fee(paid) - creator_part(paid));
+    position.coins = position.coins + out;
+    if curve.sol >= curve.target {
+        require can_graduate(curve.sol, curve.coins);
+        curve.stage = 1;
+    }
+    ensure position.owner == old(allowance.owner);
+    ensure position.coins - old(position.coins) == old(curve.coins) - curve.coins;
+    ensure allowance.lamports == old(allowance.lamports) - paid;
+    ensure curve.lamports == old(curve.lamports) + paid;
+}
+
+instruction close_allowance(allowance: mut Allowance, owner: mut signer) {
+    require owner == allowance.owner;
+    close allowance to owner;
+    ensure owner.lamports == old(owner.lamports) + old(allowance.lamports);
+}
+
+// --- graduation ---
+
+// Anyone may do this once the curve is full, and earns a fixed reward for it.
+// Unsold tokens stay in the curve's vault, and no instruction can reach them.
+instruction graduate(curve: mut Curve, pool: new Pool, vault: mut tokens of curve, pool_vault: mut tokens of pool,
+                     protocol: mut wallet, crank: mut signer) {
+    require curve.stage == 1;
+    require vault.address == curve.vault;
+    require protocol == curve.protocol;
+    let sol_in = curve.sol - migration_fee();
+    let tokens_in = pool_tokens(curve.sol, curve.coins);
+    require sol_in > 0 && 0 < tokens_in <= curve.coins;
+    pool.curve = curve.address;
+    pool.mint = curve.mint;
+    pool.vault = pool_vault.address;
+    pool.sol = sol_in;
+    pool.coins = tokens_in;
+    curve.pool = pool.address;
+    curve.sol = 0;
+    curve.coins = curve.coins - tokens_in;
+    curve.stage = 2;
+    send tokens_in from vault to pool_vault;
+    send sol_in from curve to pool;
+    send migration_fee() - crank_reward() from curve to protocol;
+    send crank_reward() from curve to crank;
+    require pool.available >= sol_in;
+    ensure pool.sol + migration_fee() == old(curve.sol);
+    ensure pool_vault.amount == old(pool_vault.amount) + pool.coins;
+}
+
+instruction redeem(curve: Curve, position: mut Position, owner: signer, vault: mut tokens of curve,
+                   to: mut tokens of owner, amount: u64) {
+    require curve.stage == 2;
+    require position.curve == curve.address;
+    require position.owner == owner;
+    require vault.address == curve.vault;
+    position.coins = position.coins - amount;
+    send amount from vault to to;
+    ensure to.amount - old(to.amount) == old(position.coins) - position.coins;
+}
+
+// --- the pool: 0.25% of each trade stays in it, and there is no way to withdraw liquidity ---
+
+instruction pool_buy(pool: mut Pool, buyer: signer, vault: mut tokens of pool, to: mut tokens of buyer,
+                     paid: u64, minimum: u64) {
+    require vault.address == pool.vault;
+    let net = paid - paid / 400;
+    let out = muldiv(net, pool.coins, pool.sol + net);
+    require out > 0 && out >= minimum && out < pool.coins;
+    require pool.available >= pool.sol + paid;
+    pool.sol = pool.sol + paid;
+    pool.coins = pool.coins - out;
+    send out from vault to to;
+    ensure to.amount >= old(to.amount) + minimum;
+}
+
+instruction pool_sell(pool: mut Pool, seller: mut signer, from_wallet: mut tokens of seller, vault: mut tokens of pool,
+                      amount: u64, minimum: u64) {
+    require vault.address == pool.vault;
+    let net = amount - amount / 400;
+    let out = muldiv(net, pool.sol, pool.coins + net);
+    require out > 0 && out >= minimum && out < pool.sol;
+    pool.coins = pool.coins + amount;
+    pool.sol = pool.sol - out;
+    send amount from from_wallet to vault;
+    send out from pool to seller;
+    ensure seller.lamports >= old(seller.lamports) + minimum;
+}

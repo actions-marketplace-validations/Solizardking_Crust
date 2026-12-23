@@ -37,7 +37,7 @@ MARKDOWN_TYPE = "text/markdown; charset=utf-8"
 MAX_BODY = 24576
 LARGE_BODY_ROUTES = {
     "/api/solana/deploy", "/api/github/push", "/api/github/scaffold",
-    "/api/github/webhook", "/api/compile-native", "/api/e2b/run",
+    "/api/github/webhook", "/api/compile-native", "/api/prove-program", "/api/e2b/run",
     "/api/e2b/computer/push", "/api/e2b/interpreter", "/api/pipeline",
     "/api/sbpf/disassemble", "/api/clawd/prove", "/api/solana/multisig-proposal",
     "/api/pq/attest", "/mcp",
@@ -52,6 +52,13 @@ STATIC = {
     "/fonts/inter.woff2": ("../site/fonts/inter.woff2", "font/woff2"),
     "/fonts/jetbrains-mono.woff2": ("../site/fonts/jetbrains-mono.woff2", "font/woff2"),
 }
+# For search engines: the page, and nothing behind it.
+PAGES = {
+    "/robots.txt": ("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /oauth/\n"
+                    "Sitemap: https://studio.crust.trade/sitemap.xml\n", "text/plain; charset=utf-8"),
+    "/sitemap.xml": ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                     "  <url><loc>https://studio.crust.trade/</loc></url>\n</urlset>\n", "application/xml; charset=utf-8"),
+}
 POSTS = {
     "/api/payment",
     "/api/check",
@@ -61,6 +68,7 @@ POSTS = {
     "/api/edgenet",
     "/api/generate",
     "/api/compile-native",
+    "/api/prove-program",
     "/api/pipeline",
     "/api/sbpf/disassemble",
     "/api/e2b/run",
@@ -94,7 +102,7 @@ POSTS = {
 
 
 # Requests that start a compiler job, and requests that start a paid cloud machine.
-BUILD_ROUTES = {"/api/compile-native", "/api/check", "/api/pipeline", "/api/sbpf/disassemble", "/api/solana/deploy",
+BUILD_ROUTES = {"/api/compile-native", "/api/prove-program", "/api/check", "/api/pipeline", "/api/sbpf/disassemble", "/api/solana/deploy",
                 "/api/solana/multisig-proposal", "/api/pq/attest"}
 MACHINE_ROUTES = {"/api/e2b/run", "/api/e2b/test-template", "/api/e2b/interpreter", "/api/e2b/computer/start",
                   "/api/trigger/dispatch"}
@@ -340,6 +348,8 @@ class LocalHandler(BaseHTTPRequestHandler):
             except OSError:
                 return self.json(404, {"error": "Unknown route."})
             return self.reply(200, payload, MARKDOWN_TYPE)
+        if path in PAGES:
+            return self.reply(200, PAGES[path][0].encode(), PAGES[path][1])
         if path not in STATIC:
             return self.json(404, {"error": "Unknown route."})
         file, media = STATIC[path]

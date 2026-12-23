@@ -1,0 +1,111 @@
+{
+ "rows": [
+  {
+   "artifact": {
+    "bytes": 1744,
+    "sha256": "2afa17716abdbae65e11837737a7a600998a3e5eb9177a9b37d283e5fcdcb02a"
+   },
+   "assumptions": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+   ],
+   "kind": "executable",
+   "obligations": [
+    {
+     "id": "every instruction: the compiled bytes do what the source says",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "open: always spent <= limit (budget: Budget)",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "open: ensure budget.spent == 0",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "set_limit: always owner == old(owner) (budget: Budget)",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "set_limit: always spent <= limit (budget: Budget)",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "set_limit: ensure budget.spent == old(budget.spent)",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "spend: always owner == old(owner) (budget: Budget)",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "spend: always spent <= limit (budget: Budget)",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "spend: ensure budget.limit == old(budget.limit)",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "spend: ensure budget.spent == old(budget.spent) + amount",
+     "reason": null,
+     "verdict": "proved"
+    }
+   ],
+   "scope": "these compiled bytes. Says nothing about a Lean model, or about what is deployed",
+   "source": {
+    "path": "examples/programs/agent_budget.crust",
+    "sha256": "95cb811fede30e666991106371ec326a73ed7b708212f90e72afa275528fe82a"
+   },
+   "tool": {
+    "compiler_sha256": "054525c6146746a0a7b15345777a25750cad48ce9d4610bdc2132d529f11da6b",
+    "crust": "0.1.0",
+    "z3": "5.5.0"
+   }
+  },
+  {
+   "artifact": null,
+   "assumptions": [
+    "Whether the model matches the program is for a person to judge.",
+    "Trusts the Lean kernel and its three standard axioms."
+   ],
+   "kind": "model",
+   "obligations": [
+    {
+     "id": "a_refused_call_changes_nothing",
+     "reason": null,
+     "verdict": "proved"
+    },
+    {
+     "id": "spent_never_passes_the_limit",
+     "reason": null,
+     "verdict": "proved"
+    }
+   ],
+   "scope": "a Lean model written by a person. Says nothing about the compiled program",
+   "source": {
+    "path": "examples/evidence-set/AgentBudget.lean",
+    "sha256": "9d4e46e4a904e99fee7b6b0eedba83d1a6889378f983996fe18c807d9d4fe0db"
+   },
+   "tool": {
+    "lean": "4.36.0"
+   }
+  }
+ ],
+ "schema": "crust/evidence-set/draft-1",
+ "subject": "A spending limit for an AI agent"
+}

@@ -22,7 +22,7 @@ Crust is a language and toolchain for Solana programs whose rules you can check.
 | --- | --- |
 | No shell, or you only need to check or compile a file | The MCP server |
 | A shell, and you need proofs, receipts, clients or benchmarks | The CLI |
-| A person who wants to try it | https://studio.crust.trade |
+| A person who wants to try it | https://studio.crust.trade, or a link to one program such as https://studio.crust.trade/#program=escrow |
 
 ## MCP server
 
@@ -65,8 +65,8 @@ If a compile is refused, the program is outside the shape that target accepts. S
 Linux or macOS, with Python 3.10 or newer:
 
 ```sh
-curl -fsSL https://install.crust.trade | sh                # check, compile, verify bytes
-curl -fsSL https://install.crust.trade | sh -s -- --lean   # also Lean 4.36.0, for proofs
+curl -fsSL https://crust.trade/install.sh | sh                # check, compile, verify bytes
+curl -fsSL https://crust.trade/install.sh | sh -s -- --lean   # also Lean 4.36.0, for proofs
 ```
 
 It installs under `~/.crust` for the current user and never uses sudo. Remove it with `sh -s -- --uninstall`.

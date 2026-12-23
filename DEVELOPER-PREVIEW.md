@@ -5,16 +5,16 @@ offline learning environment, not a deployment target, bridge, or wallet.
 
 ## Local Studio
 
-With authorized repository access, run `python3 -m studio` from the root and open
+From a checkout, run `python3 -m studio` from the root and open
 `http://127.0.0.1:8040`. The interface contains a native .crust editor, typed IR
 inspection, deterministic scenarios, receipt download, generated Lean obligations,
 Shield detached demo, and an opt-in read-only EdgeNet genesis check.
 The local host is not a public hosting target. No source, keys, or user-supplied
 payloads are submitted to a chain by the Studio. Lean declarations are generated
 only, with no attached kernel verdict; replay the downloaded source and pinned
-checker separately. See [public release gates](RELEASE-CHECKLIST.md).
+checker separately.
 
-## Try it with repository access
+## Try it from a checkout
 
 From the root, with Python 3.10 or newer:
 
@@ -67,13 +67,8 @@ It trusts the endpoint response, does not verify consensus, and does not attest
 that a given feature is active. A cluster reset needs a reviewed pin update.
 Neither command connects a wallet, sends a transaction, or attests settlement.
 
-## Public launch boundary
+## License and releases
 
-The language and tools are open source, and the hosted products are not. See [LICENSING.md](LICENSING.md). Release any hosted
-playground, distributable artifacts, and onboarding surface separately after
-reviewing the exact approved distribution scope. A release candidate still needs owner review of the exact files and
-audience: check all shipped HTML, assets, source maps, docs and links for private
-content; verify anonymous desktop/mobile flows and failure states; record the
-release revision and offline test results. Remove restricted links or non-public materials from the public surface. Do not offer a package or source download
-until the owner approves a distribution grant for those exact files. The current
-repository license does not grant public redistribution rights.
+The language, tools, SDKs, examples and docs are open source under Apache 2.0, so you may use, change and share them. The websites, Studio and the Crust name are not. [LICENSING.md](LICENSING.md) says which file is which.
+
+Releases follow the [release checklist](RELEASE-CHECKLIST.md). To build your first program, start with the [five-minute guide](docs/FIVE-MINUTES.md).

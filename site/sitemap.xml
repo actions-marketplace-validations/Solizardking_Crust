@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://crust.trade/</loc></url>
+  <url><loc>https://crust.trade/launchpad</loc></url>
   <url><loc>https://crust.trade/evidence.html</loc></url>
   <url><loc>https://crust.trade/institutional.html</loc></url>
   <url><loc>https://crust.trade/compiler.html</loc></url>
   <url><loc>https://crust.trade/brand.html</loc></url>
   <url><loc>https://benchmarks.crust.trade/</loc></url>
+  <url><loc>https://studio.crust.trade/</loc></url>
+  <url><loc>https://launch.crust.trade/</loc></url>
+  <url><loc>https://anton.crust.trade/</loc></url>
+  <url><loc>https://percolator.crust.trade/</loc></url>
 </urlset>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Crust launchpad: a proved bonding curve</title>
+<meta name="description" content="The lean.trading bonding curve rewritten in Crust, with every rule proved on the compiled program, a pool it graduates into, and creator fees behind a post-quantum key.">
+<meta property="og:title" content="A bonding curve that proves its rules.">
+<meta property="og:description" content="The lean.trading curve, rewritten in Crust and replayed against the live mainnet program.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crust">
+<meta property="og:url" content="https://crust.trade/launchpad">
+<meta property="og:image" content="https://crust.trade/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://crust.trade/launchpad">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="launchpad.css">
+<script src="launchpad.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+  <a class="brand" href="https://crust.trade/" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
+  <nav aria-label="Primary">
+    <a href="#race">Compute</a>
+    <a href="#proved">Proved</a>
+    <a class="opt" href="#keys">Post-quantum</a>
+    <a class="opt" href="#limits">Limits</a>
+    <a href="https://github.com/Solizardking/Crust/tree/main/examples/launchpad">Source</a>
+  </nav>
+  <a class="btn small" href="https://studio.crust.trade">Open Studio</a>
+</div></header>
+
+<main id="main">
+<div class="hero lp-hero">
+  <div class="pitch">
+    <h1>A bonding curve that proves its <span class="grad">rules.</span></h1>
+    <p class="lede">This is the lean.trading curve rewritten in Crust. It gives the same answer as the live mainnet program on every trade we replayed, for a fraction of the compute.</p>
+    <div class="lp-chips"><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>83 rules proved</span><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>20,000 trades, 0 differences</span><span class="chip warn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 11 10.5H1ZM6 5v2.6M6 8.9v.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Test network only</span></div>
+    <div class="cta"><a class="btn primary" href="https://github.com/Solizardking/Crust/blob/main/examples/launchpad/launchpad.crust">Read the program</a><a class="btn" href="https://github.com/Solizardking/Crust/blob/main/examples/launchpad/README.md">Reproduce it</a></div>
+    <p class="fine">Unaudited developer preview. You cannot launch or trade a token here yet.</p>
+  </div>
+
+  <form class="card desk" id="desk" autocomplete="off">
+    <div class="top"><span class="label">Practice curve</span><span class="mono" id="raised">0 of 85 SOL</span></div>
+    <svg class="curve" viewBox="0 0 400 140" role="img" aria-label="Token price against SOL raised, from 0 to 85 SOL">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs>
+      <path d="M8 128H392" stroke="#27272a"/><path id="line" fill="none" stroke="#3f3f46" stroke-width="2"/>
+      <path id="done" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/><circle id="dot" r="5" fill="#fafafa" cx="8" cy="128"/>
+    </svg>
+    <div class="seg" role="group" aria-label="Side"><button type="button" data-side="buy" aria-pressed="true">Buy</button><button type="button" data-side="sell" aria-pressed="false">Sell</button></div>
+    <label class="field"><span class="label" id="unit">You pay, in SOL</span><input id="amount" inputmode="decimal" value="1"></label>
+    <dl class="rows">
+      <div><dt>You get</dt><dd id="get">–</dd></div>
+      <div><dt>Fee, 1%</dt><dd id="fee">–</dd></div>
+      <div><dt>You hold</dt><dd id="held">0 tokens</dd></div>
+      <div><dt>Creator and protocol fees</dt><dd id="accrued">0 SOL each</dd></div>
+    </dl>
+    <p class="fine" id="note" role="status">Uses the program's exact arithmetic.</p>
+    <div class="acts"><button class="btn primary" id="go" type="submit">Practice buy</button><button class="btn" id="reset" type="button">Reset</button></div>
+    <p class="fine">Pretend money. No wallet, no signature, no network.</p>
+  </form>
+</div>
+
+<section class="alt" id="race" aria-labelledby="h-race">
+  <div class="head"><h2 id="h-race">Same trades, four programs.</h2><p>Compute units per instruction. The mainnet curve is the exact program read from the chain. Both Rust versions copy the Crust design, so they show what the language and compiler add.</p></div>
+  <div class="race">
+    <div class="card"><h3>Buy</h3><p class="fine">Median of 7,121 accepted buys</p>
+      <div class="lane"><p>Mainnet curve, in Lean <b data-cu="mainnet.buy">1,457</b></p><i style="width:100.0%"></i></div>
+      <div class="lane"><p>Rust, idiomatic <b data-cu="rust.buy">527</b></p><i style="width:36.2%"></i></div>
+      <div class="lane"><p>Rust, tuned division <b data-cu="rust_tuned.buy">404</b></p><i style="width:27.7%"></i></div>
+      <div class="lane us"><p>Crust <b data-cu="crust.buy">230</b></p><i style="width:15.8%"></i></div>
+    </div>
+    <div class="card"><h3>Sell</h3><p class="fine">Median of 3,948 accepted sells</p>
+      <div class="lane"><p>Mainnet curve, in Lean <b data-cu="mainnet.sell">1,425</b></p><i style="width:100.0%"></i></div>
+      <div class="lane"><p>Rust, idiomatic <b data-cu="rust.sell">696</b></p><i style="width:48.8%"></i></div>
+      <div class="lane"><p>Rust, tuned division <b data-cu="rust_tuned.sell">497</b></p><i style="width:34.9%"></i></div>
+      <div class="lane us"><p>Crust <b data-cu="crust.sell">317</b></p><i style="width:22.2%"></i></div>
+    </div>
+    <div class="card"><h3>Claim fees</h3><p class="fine">One payout to two wallets</p>
+      <div class="lane"><p>Mainnet curve, in Lean <b data-cu="mainnet.claim_fees">262</b></p><i style="width:99.2%"></i></div>
+      <div class="lane"><p>Rust, idiomatic <b data-cu="rust.claim_fees">263</b></p><i style="width:99.6%"></i></div>
+      <div class="lane"><p>Rust, tuned division <b data-cu="rust_tuned.claim_fees">264</b></p><i style="width:100.0%"></i></div>
+      <div class="lane us"><p>Crust <b data-cu="crust.claim_fees">129</b></p><i style="width:48.9%"></i></div>
+    </div>
+  </div>
+  <p class="fine" style="margin-top:20px;max-width:60em">Local test VM, synthetic accounts. We wrote the Rust versions, and a specialist could tune them further. The mainnet program also supports older account layouts and settles to Raydium, so part of its gap is design, not language.</p>
+</section>
+
+<section id="proved" aria-labelledby="h-proved">
+  <div class="head"><h2 id="h-proved">Proved for every input, not just the ones we tried.</h2><p>Z3 checks each rule on the compiled bytes. While we wrote this, it found two real holes and an input that broke each one. Both are fixed.</p></div>
+  <div class="trio">
+    <div class="card"><h3>The money is there</h3><p>The account always holds every lamport it owes to sellers, the creator and the protocol.</p></div>
+    <div class="card"><h3>The price has a floor</h3><p>No order of trades, rounding or fees can push the curve below its starting price.</p></div>
+    <div class="card"><h3>Liquidity stays put</h3><p>A full curve graduates into a pool with no withdraw instruction. No trade can lower the product of its reserves.</p></div>
+    <div class="card"><h3>Supply is locked first</h3><p>A launch is refused if anyone can still mint more tokens or freeze a holder.</p></div>
+    <div class="card"><h3>Agents have a limit</h3><p>An AI agent can spend only what its owner set aside, on one curve, and the tokens go to the owner.</p></div>
+    <div class="card"><h3>Requests work once</h3><p>A signed request to move the fee wallet can never be replayed, in any number of calls.</p></div>
+  </div>
+</section>
+
+<section class="alt" id="keys" aria-labelledby="h-keys">
+  <div class="head"><h2 id="h-keys">Creator fees behind a post-quantum key.</h2><p>A creator can lock the fee wallet to an ML-DSA-44 key. From then on, moving it takes both that signature and the creator's normal one. A thief with only one of them is refused.</p></div>
+  <div class="trio">
+    <div class="card"><span class="label">Checked in a program</span><p>A separate verifier program checks the real signature. It costs up to 1,350,000 compute units, close to Solana's 1.4 million limit, so it needs its own transaction.</p></div>
+    <div class="card"><span class="label">Made for EdgeNet</span><p>Signatures name Solana's post-quantum test network, so they are worthless on any other. On 23 December 2026 a token went from mint to graduation there in 127 real transactions, and the network refused all 28 attacks.</p></div>
+    <div class="card"><span class="label">What it doesn't cover</span><p>Trades, claims and transaction fees still use Ed25519. This protects where creator fees go, not every wallet.</p></div>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+  <div class="head"><h2 id="h-limits">What stands between this and real launches.</h2></div>
+  <ul class="gaps">
+    <li><b>An independent audit.</b> A proof covers the rules we wrote. It can't tell us about one we forgot.</li>
+    <li><b>Raydium.</b> The mainnet curve settles there. This one opens its own pool, so swap routers won't find it until someone integrates them.</li>
+    <li><b>The verifier.</b> Its cryptography library has no independent audit, and Crust doesn't prove it.</li>
+    <li><b>Deployment.</b> It has only run on EdgeNet, a test network that gets wiped. Nothing is on devnet or mainnet.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <div class="fcols">
+    <div><strong>Crust</strong><p>A language for Solana programs whose rules you can check.</p></div>
+    <div><span class="label">Build</span><ul><li><a href="https://studio.crust.trade">Studio</a></li><li><a href="https://crust.trade/#install">Install</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/language.md">Language guide</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">All docs</a></li></ul></div>
+    <div><span class="label">Evidence</span><ul><li><a href="https://crust.trade/#devnet">Devnet programs</a></li><li><a href="https://crust.trade/evidence.html">Evidence and research</a></li><li><a href="https://benchmarks.crust.trade">Live benchmarks</a></li><li><a href="https://crust.trade/compiler.html">Recorded playground</a></li></ul></div>
+    <div><span class="label">Project</span><ul><li><a href="https://github.com/Solizardking/Crust">GitHub</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue</a></li><li><a href="https://crust.trade/brand.html">Brand</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a></li></ul></div>
+  </div>
+  <p class="legal">© 2026 Solana Clawd. The Crust language and tools are <a href="https://github.com/Solizardking/Crust/blob/main/LICENSING.md">open source under Apache 2.0</a>. This site, Crust and the Crust logo are not licensed for reuse. Crust is independent of the Solana Foundation and Solana Labs.</p>
+</footer>
+</body>
+</html>

@@ -18,6 +18,11 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 
 ## First program and adoption
 
+- [Your first checked program, in five minutes](FIVE-MINUTES.md): compile it, prove its rules, break one and keep the receipt.
+- [SDK](../sdk/README.md): Python and TypeScript, with examples for payments, token accounting and agent policy.
+- [Evidence sets](evidence-set.md): a draft format that keeps a model proof and a program proof in one file, and apart.
+- [Release checklist](../RELEASE-CHECKLIST.md): what must pass before v0.1, and how it is published.
+
 - [Your first Crust program](FIRST-PROGRAM.md): a small offline counter and scoped evidence.
 - [Developer adoption roadmap](DEVELOPER-ADOPTION.md): proposed first-run, interoperability and review gates.
 
@@ -40,7 +45,7 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 | --- | --- |
 | [../tests/README.md](../tests/README.md) | Test layout and local test commands |
 | [../SKILL.md](../SKILL.md) | Agent skill: MCP tools, CLI commands and how to report results |
-| [../install.sh](../install.sh) | One-line installer, served at `https://install.crust.trade` |
+| [../install.sh](../install.sh) | One-line installer, served at `https://crust.trade/install.sh` |
 | [sites.md](sites.md) | How crust.trade, Studio, live benchmarks, the installer and MCP are served and deployed |
 | [../CRUST.md](../CRUST.md) | Agent onboarding runbook: pinned CTC1 pipeline, language/CLI quick reference, operating rules, required report |
 | [../GETTING_STARTED.md](../GETTING_STARTED.md) | Simple-English quickstart: install, prove, verify, build and check, clients, bench |
@@ -70,7 +75,7 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 | [pq-conformance.md](pq-conformance.md) | ML-DSA / SLH-DSA / Falcon signature conformance against pinned NIST vectors |
 | [release-preview.md](release-preview.md) | Preview CLI packages and the VS Code extension |
 | [github-action.md](github-action.md) | Local GitHub Action for check / compile / gate / verify-artifact |
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Public feedback and authorized contribution rules |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute, under Apache 2.0 with a sign-off |
 | [../notebook.md](../notebook.md) | Guided tour of the language, proofs, and Pinocchio comparison |
 
 CLI entry points from the repository root:
@@ -155,6 +160,7 @@ matching document before quoting a CU or size figure.
 | [pq-artifact.md](pq-artifact.md) | Offline publisher attestations |
 | [svm-crypto-research.md](svm-crypto-research.md) | Offline SVM cryptography research profile and evidence manifest |
 | [crypto-notes.md](crypto-notes.md) | `crust note`: crypto-notes-style SVM research notes in the `crust-svm-research/v1` evidence profile |
+| [Launchpad](../examples/launchpad/README.md) | A bonding curve in Crust, replayed against the live lean.trading program, with a post-quantum lock on creator fees |
 | [svm-000003](../examples/pq-registry-gate/README.md) | Local PQ authorization from the CLAWD registry's own records, with an on-chain ML-DSA-44 verifier |
 | [pq-stack-review.md](pq-stack-review.md) | Questions for an independent reviewer of the PQ stack |
 | [crypto-notes-catalog.md](crypto-notes-catalog.md) | Pinned independent Solana crypto-notes branches and research integration map |
@@ -202,7 +208,7 @@ statements.
 | [`sdk/ctc1/`](../sdk/ctc1/README.md) | Generated TypeScript client for the CTC1 transfer |
 | [`sdk/ctc1-rs/`](../sdk/ctc1-rs/README.md) | Typed Rust CTC1 client and LiteSVM fixture runner |
 | [`tools/token-lab/`](../tools/token-lab/README.md) | Compact token lab |
-| [`tools/light-preview/`](../tools/light-preview/README.md) | Light compression preview |
+| [`tools/light-preview/`](../tools/light-preview/README.md) | Compressed token planner, with no dependencies |
 | [`tools/solana-demos/`](../tools/solana-demos/run.py) | Offline Solana demo runner |
 | [`editors/vscode/`](../editors/vscode/README.md) | VS Code language support |
 | [`e2b_runtime/`](../e2b_runtime/README.md) | Optional E2B sandbox runtime |

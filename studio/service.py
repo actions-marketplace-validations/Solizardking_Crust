@@ -13,6 +13,7 @@ from conformance.verify_receipt import verify
 from core import Amount, Evidence, PROFILES, Quote, State, Target, evaluate, lower
 from crust import emit
 from shield_edgenet import check_edgenet, run_demo
+from studio.programs import programs
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_SOURCE = 4096
@@ -40,6 +41,7 @@ def exact_fields(body, fields):
 
 def examples():
     return {
+        "programs": programs(),
         "policy": (ROOT / "unlock.crust").read_text(encoding="utf-8"),
         "function": FUNCTION_EXAMPLE,
         "targets": [

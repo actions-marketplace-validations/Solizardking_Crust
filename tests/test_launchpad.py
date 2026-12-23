@@ -1,0 +1,255 @@
+"""The launchpad: the mainnet curve's results, its attacks, its page, and the language features it needed."""
+import hashlib
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import unittest
+from importlib.util import find_spec
+from pathlib import Path
+
+from compiler.errors import CompileError
+from compiler.program import ERR_ACCOUNT, FIRST_REQUIRE, TOKEN_PROGRAM_BYTES, address_bytes, idl, parse_program
+from compiler.program_sbpf import Build, compile_program
+
+ROOT = Path(__file__).resolve().parents[1]
+HERE = ROOT / "examples/launchpad"
+SOURCE = (HERE / "launchpad.crust").read_text(encoding="utf-8")
+OTHER = "Ce7VhHqg6URfPTLqQHafQuZ2GVjE7mbys2Tq2H8kHvxn"
+HAS_Z3, HAS_VM = bool(find_spec("z3")), bool(find_spec("solders"))
+FEATURES = (f'program t; account Note from "{OTHER}" tagged "notetag1" {{ who: key, n: u64 }}'
+            " account Cell { a: u64, k: key }"
+            " instruction go(cell: mut Cell, note: Note, coin: fixed mint, by: signer) {"
+            " require note.who == by; require coin.supply > note.n && coin.decimals == 6;"
+            " cell.a = coin.supply - note.n; cell.k = coin.address;"
+            " ensure cell.a + note.n == coin.supply; ensure cell.k == coin.address; }")
+
+
+def receipt(name):
+    return json.loads((HERE / f"results/{name}.json").read_text(encoding="utf-8"))
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+class FeatureTest(unittest.TestCase):
+    def refuse(self, source, message):
+        with self.assertRaises(CompileError) as caught:
+            compile_program(source)
+        self.assertIn(message, caught.exception.message)
+
+    def test_mistakes_are_refused(self):
+        self.refuse(FEATURES.replace(OTHER, "not-an-address"), "address in quotes")
+        self.refuse(FEATURES.replace("notetag1", "short"), "8 ASCII letters")
+        self.refuse(FEATURES.replace("n: u64 }", "n: u64, always n > 0; }"), "another program writes this one")
+        self.refuse(FEATURES.replace("note: Note", "note: mut Note"), "can only read it")
+        self.refuse(FEATURES.replace("note: Note", "note: new Note"), "can only read it")
+        self.refuse(FEATURES.replace("by: signer", "by: signer, t: tokens of note"), "can hold tokens")
+        self.refuse(FEATURES.replace("by: signer", "by: signer, t: tokens of coin"), "can hold tokens")
+        self.refuse(FEATURES.replace("cell.k = coin.address;", "coin.supply = 1;"), "cannot be changed")
+
+    def test_addresses(self):
+        self.assertEqual(address_bytes("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), TOKEN_PROGRAM_BYTES)
+        self.assertEqual(address_bytes("1" * 32), bytes(32))
+        for bad in ("", "1" * 33, "0" * 40, "z" * 44, OTHER + "1"):
+            self.assertIsNone(address_bytes(bad), bad)
+
+    def test_other_programs_can_still_use_the_new_words_as_names(self):
+        compile_program("program t; account A { mint: key, fixed: u64 } instruction go(from: mut A, tagged: u64) { from.fixed = tagged; }")
+
+    @unittest.skipUnless(HAS_Z3, "needs z3-solver")
+    def test_the_features_are_proved_and_wrong_code_is_not(self):
+        from verify.exact import Unproved
+        from verify.program import prove_bytes, prove_program
+        self.assertEqual(prove_program(FEATURES)["status"], "proved")
+        build, broken = compile_program(FEATURES), 0
+        flip = {0x55: 0x15, 0x5d: 0x1d}
+        for at in range(120, len(build.elf), 8):  # drop every check in turn, one at a time
+            op, regs, off, imm = struct.unpack_from("<BBhi", build.elf, at)
+            if op in flip:
+                elf = bytearray(build.elf)
+                struct.pack_into("<BBhi", elf, at, flip[op], regs, off, imm)
+                with self.assertRaises(Unproved, msg=at):
+                    prove_bytes(Build(bytes(elf), build.program, None))
+                broken += 1
+        self.assertGreater(broken, 30)
+
+    @unittest.skipUnless(HAS_Z3, "needs z3-solver")
+    def test_shared_proving_gives_the_same_receipt(self):
+        from verify.program import prove_program
+        rows = [prove_program(FEATURES, jobs=n) for n in (1, 2)]
+        for row in rows:
+            row.pop("seconds")
+        self.assertEqual(*rows)
+
+    @unittest.skipUnless(HAS_VM, "needs solders")
+    def test_a_real_vm_accepts_only_a_fixed_mint_and_the_named_program(self):
+        from native.launchpad_replay import Vm, pack, seed
+        build = compile_program(FEATURES)
+        vm, types = Vm({"p": build.elf}), build.program.accounts
+        me, note = bytes(vm.payer.pubkey()), struct.pack("<Q", types["Note"].tag)
+
+        def mint(supply=5000, authority=0, decimals=6, ready=1, freeze=0):
+            return struct.pack("<I32sQBBI32s", authority, b"a" * 32, supply, decimals, ready, freeze, b"f" * 32)
+
+        def go(coin=None, note_owner=address_bytes(OTHER), tag=note, coin_owner=TOKEN_PROGRAM_BYTES, who=me, n=7):
+            vm.put(seed("cell"), pack(types["Cell"]), seed("p"), 10**9)
+            vm.put(seed("note"), tag + who + struct.pack("<Q", n), note_owner, 10**9)
+            vm.put(seed("coin"), coin or mint(), coin_owner, 10**9)
+            code, _ = vm.send([vm.ix(seed("p"), struct.pack("<Q", build.program.instructions[0].tag), (seed("cell"), False, True),
+                                     (seed("note"), False, False), (seed("coin"), False, False), (me, True, False))])
+            return code, struct.unpack_from("<Q", vm.get(seed("cell"))[0], 8)[0]
+        self.assertEqual(go(), (0, 4993))
+        big = (1 << 63) + (1 << 31) + 12345  # the supply sits across two words
+        self.assertEqual(go(mint(big)), (0, big - 7))
+        for wrong in (mint(authority=1), mint(freeze=1), mint(ready=0)):
+            self.assertEqual(go(wrong)[0], ERR_ACCOUNT)
+        self.assertEqual(go(note_owner=seed("p"))[0], ERR_ACCOUNT)
+        self.assertEqual(go(coin_owner=seed("p"))[0], ERR_ACCOUNT)
+        self.assertEqual(go(tag=b"notetag2")[0], ERR_ACCOUNT)
+        self.assertEqual(go(who=seed("x"))[0], FIRST_REQUIRE)
+        self.assertEqual(go(mint(decimals=9))[0], FIRST_REQUIRE + 1)
+
+
+class LaunchpadTest(unittest.TestCase):
+    def test_receipts_are_about_this_source_and_these_bytes(self):
+        elf, source = sha(compile_program(SOURCE).elf), sha(SOURCE.encode())
+        proof, replay, walk, edgenet = (receipt(n) for n in ("proof", "replay", "walk", "edgenet"))
+        self.assertEqual((proof["status"], proof["bytes"]["status"]), ("proved", "proved"))
+        self.assertEqual({r["status"] for r in proof["rules"]}, {"proved"})
+        self.assertEqual({proof["source_sha256"], replay["source_sha256"], walk["source_sha256"]}, {source})
+        self.assertEqual({proof["elf_sha256"], replay["programs"]["crust"]["elf_sha256"], walk["elf_sha256"],
+                          edgenet["elf_sha256"]}, {elf})
+        self.assertEqual(walk["verifier_sha256"], (HERE / "pq-verifier/program.so.sha256").read_text().split()[0])
+        rust = (HERE / "rust/program.so.sha256").read_text().split()[::2]
+        self.assertEqual(rust, [replay["programs"][n]["elf_sha256"] for n in ("rust", "rust_tuned")])
+
+    def test_the_live_run_used_these_programs(self):
+        live, walk, verdict = receipt("live"), receipt("walk"), parse_program(SOURCE).accounts["Verdict"]
+        self.assertEqual(live["source_sha256"], sha(SOURCE.encode()))
+        self.assertEqual(live["programs"]["launchpad"]["elf_sha256"], sha(compile_program(SOURCE).elf))
+        self.assertEqual(live["programs"]["verifier"]["elf_sha256"], walk["verifier_sha256"])
+        self.assertEqual(address_bytes(live["programs"]["verifier"]["address"]), verdict.owner)
+        # The same steps with the same answers, except the one that needs a planted account.
+        local = [(s["step"], s["result"]) for s in walk["steps"] if "made by another program" not in s["step"]]
+        self.assertEqual([(s["step"], s["result"]) for s in live["steps"]], local)
+        self.assertEqual(len({s["signature"] for s in live["steps"]}), len(local))
+
+    def test_the_rust_comparison_uses_the_same_tags(self):
+        program = parse_program(SOURCE)
+        tags = {i.name: i.tag for i in program.instructions} | {n: a.tag for n, a in program.accounts.items()}
+        for path in (HERE / "rust/src/tags").glob("*.bin"):
+            self.assertEqual(path.read_bytes(), tags[path.stem].to_bytes(8, "little"), path.stem)
+
+    def test_the_two_programs_agree_on_the_verdict_and_the_network(self):
+        from crustcli.solana_ops import EDGENET_GENESIS
+        rust, verdict = (HERE / "pq-verifier/src/lib.rs").read_text(), parse_program(SOURCE).accounts["Verdict"]
+        self.assertIn(f'from_str_const("{EDGENET_GENESIS}")', rust)
+        self.assertIn(f'VERDICT_TAG: &[u8; 8] = b"{verdict.tag.to_bytes(8, "little").decode()}"', rust)
+        self.assertEqual(verdict.size, 120)
+        self.assertEqual([n for n, _ in verdict.fields], ["agent_key", "subject", "value", "kind", "epoch"])
+
+    def test_the_idl_covers_every_instruction(self):
+        self.assertEqual(len(idl(parse_program(SOURCE))["instructions"]), 16)
+
+    @unittest.skipUnless(HAS_VM, "needs solders")
+    def test_it_trades_like_the_mainnet_program(self):
+        from native.launchpad_replay import run
+        got = run(cases=1500)
+        self.assertEqual(got["parity"]["disagreements"], 0)
+        for op in ("buy", "sell"):
+            self.assertLess(got["compute_units"]["crust"][op]["median"], got["compute_units"]["mainnet"][op]["median"])
+
+    @unittest.skipUnless(HAS_VM, "needs solders")
+    def test_the_replay_notices_a_different_price(self):
+        import native.launchpad_replay as R
+        for old, new in (("muldiv(paid, virtual_tokens() + coins, virtual_sol() + sol + paid)",
+                          "muldiv(paid, virtual_tokens() + coins, virtual_sol() + sol + paid) + 1"),
+                         ("{ amount / 200 }", "{ amount / 199 }")):
+            self.assertEqual(SOURCE.count(old), 1)
+            build = compile_program(SOURCE.replace(old, new))
+            vm = R.Vm({"mainnet": R.mainnet_elf(), "crust": build.elf})
+            with self.assertRaises(R.Failed):
+                R.compare([R.Mainnet(vm), R.Crust(vm, build.program)], vm, 300)
+
+    @unittest.skipUnless(HAS_VM, "needs solders")
+    def test_a_token_from_mint_to_pool(self):
+        from native.launchpad_walk import run
+        path = os.environ.get("CRUST_LAUNCH_VERIFIER")
+        got = run(Path(path).read_bytes() if path else None)
+        want = receipt("walk")["steps"]
+        steps = {(s["step"], s["result"]) for s in want}
+        self.assertGreaterEqual(got["refused"], 19)
+        self.assertLessEqual({(s["step"], s["result"]) for s in got["steps"]}, steps)
+        if path:
+            self.assertEqual(got["steps"], want)
+
+    @unittest.skipUnless(HAS_Z3, "needs z3-solver")
+    def test_removing_a_check_breaks_a_rule(self):
+        """The two holes the prover found while this was written, and a replayed post-quantum request."""
+        from verify.program import prove_once, prove_rule, rules_of
+        def broken(source, name, rule):
+            build = compile_program(source)
+            ins, _, _, check = next(r for r in rules_of(build.program) if r[0].name == name and rule in r[1])
+            failure = prove_rule(build, ins, check)
+            return bool(failure and failure[1])
+        old = "    require amount <= total_supply() - curve.coins;\n"
+        self.assertEqual(SOURCE.count(old), 1)
+        self.assertTrue(broken(SOURCE.replace(old, ""), "sell", "always coins <= total_supply()"))
+        head, tail = SOURCE.split("send paid from allowance to curve;\n")
+        line, rest = tail.split("\n", 1)
+        self.assertIn("require curve.available", line)
+        self.assertTrue(broken(head + "send paid from allowance to curve;\n" + rest, "agent_buy", "always available >="))
+        build = compile_program(SOURCE.replace("epoch == curve.epoch;\n    curve.fee_wallet", "epoch >= 0;\n    curve.fee_wallet"))
+        ins = next(i for i in build.program.instructions if i.name == "set_fee_wallet_pq")
+        self.assertEqual(prove_once(build, ins, ins.once[0])["status"], "broken")
+
+
+class PageTest(unittest.TestCase):
+    def test_every_number_matches_a_receipt(self):
+        from scripts.launchpad_page import PAGE, check, receipts
+        text = PAGE.read_text(encoding="utf-8")
+        self.assertEqual(check(text, receipts()), [])
+        self.assertTrue(check(text.replace(">230<", ">229<"), receipts()))
+        self.assertNotIn("@", re.sub(r"https?://\S+", "", text.split("<main")[1].split("</main>")[0]))
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_the_practice_curve_uses_the_same_arithmetic(self):
+        """Random trades through the page's JavaScript and a Python copy of the program's formulas."""
+        script = """
+import {start, buy, sell, units, show} from %s;
+let s = start(), x = 12345n; const out = [];
+for (let i = 0; i < 400; i++) {
+  x = (x * 6364136223846793005n + 1442695040888963407n) %% 18446744073709551616n;
+  const selling = i %% 3 === 2 && s.held > 0n, amount = selling ? x %% s.held + 1n : x %% 900000000n + 1n;
+  const q = (selling ? sell : buy)(s, amount);
+  out.push([selling, amount, q.out ?? -1n, q.fee ?? 0n].map(String));
+  if (q.next) s = q.next;
+}
+if (units('1.25', 9) !== 1250000000n || units('1.2345678901', 9) !== null || units('-1', 9) !== null || units('', 9) !== null) throw 1;
+if (show(1250000000n, 9, 6) !== '1.25' || show(1234000000n, 6, 2) !== '1,234') throw 2;
+console.log(JSON.stringify(out));""" % json.dumps((ROOT / "site/launchpad.js").as_uri())
+        done = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        sol, coins, sells = 0, 10**15, 0
+        for selling, amount, out, fee in json.loads(done.stdout):
+            amount, out, fee = int(amount), int(out), int(fee)
+            if selling == "true":
+                gross = (30 * 10**9 + sol) * amount // (73 * 10**12 + coins + amount)
+                want, cost = gross - gross // 100, gross // 100
+                if want > 0:
+                    sol, coins, sells = sol - gross, coins + amount, sells + 1
+            else:
+                net = amount - amount // 100
+                want, cost = net * (73 * 10**12 + coins) // (30 * 10**9 + sol + net), amount // 100
+                if want > 0:
+                    sol, coins = sol + net, coins - want
+            self.assertEqual((out, fee), (want, cost) if want > 0 else (-1, 0))
+        self.assertGreater(sells, 50)
+
+
+if __name__ == "__main__":
+    unittest.main()

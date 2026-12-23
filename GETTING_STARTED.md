@@ -37,6 +37,10 @@ A proof of the rules is not a proof of the program. To check the program, use st
 | client | Generated code that prepares an instruction. It does not sign or send it. |
 | CU | Compute units. They measure the work a Solana program does. |
 
+## Fastest start
+
+Do the [five-minute guide](docs/FIVE-MINUTES.md). You write the rules, compile a Solana program and prove it. You do not need Lean. The steps on this page are for specs and for the older fixed programs.
+
 <a id="install"></a>
 
 ## 1. Install
@@ -49,7 +53,7 @@ Install these packages for step 4 and step 6:
 
 ```bash
 python3 -m pip install --only-binary=:all: -r native/requirements-replay.txt
-python3 -m pip install z3-solver
+python3 -m pip install z3-solver==5.5.0
 ```
 
 <a id="prove"></a>

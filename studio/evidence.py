@@ -14,6 +14,8 @@ from pathlib import Path
 import platform
 import re
 
+from compiler.version import compiler_sha256
+
 ROOT = Path(__file__).resolve().parents[1]
 FOLDERS = ("native/receipts", "verify/receipts", "benchmarks/loop")
 REPLAY_CASES = {"sbpf-draft-amm": 200, "sbpf-finance-full": 280}
@@ -22,10 +24,7 @@ REPLAY_CASES = {"sbpf-draft-amm": 200, "sbpf-finance-full": 280}
 @lru_cache(maxsize=1)
 def compiler_digest() -> str:
     """One hash over every compiler source file, by name and content."""
-    total = hashlib.sha256()
-    for path in sorted((ROOT / "compiler").rglob("*.py")):
-        total.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
-    return total.hexdigest()
+    return compiler_sha256()
 
 
 def commit() -> str | None:
@@ -64,6 +63,21 @@ def proof_scope(sha256: str) -> dict:
         return {"status": "none", "summary": "No proof covers these exact bytes.", "proved": [], "undecided": undecided}
     return {"status": "partial", "proved": proved, "undecided": undecided,
             "summary": "Proved: " + ", ".join(p["covers"] for p in proved) + ". Nothing else in this program is proved."}
+
+
+def live_proof(row: dict) -> dict:
+    """The proof that was just made of these exact bytes and the rules in their source."""
+    rules, good = row["rules"], [r for r in row["rules"] if r["status"] == "proved"]
+    label = lambda r: {"covers": f"{r['instruction']}: {r['rule']}"}
+    whole = row["bytes"]["status"] == "proved"
+    if row["status"] != "proved":
+        status, summary = "failed", f"Not proved. {len(good)} of {len(rules)} rules hold."
+    elif not rules:
+        status, summary = "bytes", "The bytes do what the source says. No rules are written, so none were proved."
+    else:
+        status, summary = "proved", f"The bytes do what the source says, and all {len(rules)} rules hold for every input."
+    return {"status": status, "summary": summary + " Made just now with Z3." * whole,
+            "proved": [label(r) for r in good], "undecided": [label(r) for r in rules if r["status"] != "proved"]}
 
 
 def live_replay(target: str, elf: bytes) -> dict:

@@ -42,6 +42,6 @@ To replay the Lean proofs themselves, use the [Research Lab](../research/lab/REA
 
 Open a GitHub issue describing the track, exact pinned source and input hashes, local tool versions, receipt digest, number of cases and disagreements, coverage and limitations. Use JSON where practical; attach only publication-approved data, not secrets or executables. Do not weaken correctness checks to improve performance. Separate reference-model proofs, exact artifact correspondence, runtime replay, and measurements. Mark independent reproduction only when an independent participant actually reran the case.
 
-Use local synthetic accounts and public test vectors only. No mainnet action, funding, keys, deployment or live service access is required. Security findings should follow [SECURITY.md](../SECURITY.md) privately. Respect [EVALUATION-LICENSE.md](../EVALUATION-LICENSE.md) and each participating project's terms.
+Use local synthetic accounts and public test vectors only. No mainnet action, funding, keys, deployment or live service access is required. Security findings should follow [SECURITY.md](../SECURITY.md) privately. The catalog and fixtures are open source, as [LICENSING.md](../LICENSING.md) lists. Respect each participating project's terms.
 
 Version 1 is a reference index. It neither executes submitted code nor automatically accepts claims.

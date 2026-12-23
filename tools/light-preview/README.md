@@ -1,30 +1,12 @@
-# Crust compressed token preview
+# Crust compressed token planner
 
-This tool prepares an **unsigned local preview**, not a mint or an airdrop
-submission. Start with `node plan.mjs input.json` (no dependencies).
-It validates Solana public keys, rejects duplicate recipients and invalid
-base-unit amounts, applies a reviewed total cap, and batches up to five
-recipients per group. That batch size is a preview policy, not a protocol
-limit, and the cap is enforced by this planner, not by the mint.
+This is a dependency-free, local devnet planner. It does not generate instructions, create a mint or submit an airdrop.
 
-For serialized SDK instructions, install with
-`npm ci --ignore-scripts`, then run `node instructions.mjs input.json`.
-The pinned official Light SDK constructs a classic SPL mint with no freeze
-authority, its Light token-pool registration, and compressed mint-to
-instructions. No private keys, blockhashes, transactions, RPC, or signing.
+```sh
+node plan.mjs input.json
+node --test plan.test.mjs
+```
 
-Inputs: `network: "devnet"`, `decimals` (0–9), `authority`, the
-`maxSupplyBaseUnits` decimal string, and `recipients` (objects with
-`owner` and a positive `amountBaseUnits` decimal string).
-Instruction mode also needs public `feePayer`, a fresh operator-owned
-`mintAddress`, reviewed devnet `stateTree` and `stateQueue` for a V2
-state tree, and an integer `rentExemptLamports` quote for the SPL mint.
-Use the official [Light documentation](https://www.zkcompression.com/compressed-tokens/token-distribution)
-and your devnet RPC/indexer to obtain those values independently.
-The preview accepts fixture addresses for local testing and does not attest
-that an address or pair of accounts exists on devnet. Instructions themselves
-do not encode a cluster; do not reuse them on mainnet. A fresh devnet
-simulation with the actual accounts is required before any user-signed send.
+Supply `network: "devnet"`, `decimals` (0–9), `authority`, a decimal-string `maxSupplyBaseUnits`, and `recipients` with an `owner` and a positive decimal-string `amountBaseUnits`. The planner validates addresses, rejects duplicates, checks the total against the supplied cap and batches up to five recipients per group. That batch size is a preview policy, not a protocol limit. The supply cap is checked by the planner, not enforced on-chain.
 
-Tests: `node --test *.test.mjs`. The sibling Crust accounting spec proves
-arithmetic properties of a model, not the official SDK or its program.
+The optional Light SDK instruction exporter is paused because its dependency graph includes packages under security advisories. No npm install is needed. Before restoring it, require a clean dependency audit and compare unsigned instruction bytes, program IDs and account metadata with reviewed fixtures. The planner does not use RPC, sign or broadcast transactions.

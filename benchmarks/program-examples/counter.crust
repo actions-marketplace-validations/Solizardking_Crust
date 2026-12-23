@@ -1,0 +1,9 @@
+// The counter from solana-developers/program-examples, in Crust.
+program counter;
+
+account Counter { count: u64 }
+
+instruction increment(counter: mut Counter) {
+    counter.count = counter.count + 1;
+    ensure counter.count == old(counter.count) + 1;
+}

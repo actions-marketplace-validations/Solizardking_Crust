@@ -78,7 +78,7 @@ Lancez ces commandes depuis la racine du dépôt. Il vous faut Python 3.10 ou pl
 
 ```bash
 python3 -m pip install --only-binary=:all: -r native/requirements-replay.txt
-python3 -m pip install z3-solver
+python3 -m pip install z3-solver==5.5.0
 ./crust compile native/examples/counter.crust --target sbpf-counter --out /tmp/counter.so
 ./crust verify-artifact /tmp/counter.so --abi counter --spec counter.crust --out /tmp/counter.json
 ```

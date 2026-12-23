@@ -10,6 +10,8 @@ One process serves every public Crust site. `studio/gateway.py` picks the site f
 | `https://benchmarks.crust.trade` | `site/benchmarks.html`, the live benchmark page |
 | `https://install.crust.trade` | `install.sh`, as plain text |
 
+These have their own servers, and crust.trade only links to them: `launch.crust.trade`, `anton.crust.trade` and `percolator.crust.trade`.
+
 Any other host gets Studio, as before. The other hosts expose no Studio API. They answer `GET /api/health`, and `crust.trade` also takes `POST /mcp`.
 
 ## Run it locally

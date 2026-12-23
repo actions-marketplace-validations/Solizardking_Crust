@@ -1,0 +1,36 @@
+{
+  "schema": "crust/launchpad-edgenet-preflight/v1",
+  "network": "solana-edgenet",
+  "read_only": true,
+  "deployed": false,
+  "genesis": "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC",
+  "slot": 56825,
+  "version": "5.0.0-alpha.2",
+  "elf_sha256": "21ebe333846e1dbcee601a9e680f62a82e87586e533fd346deb4d5160d798b49",
+  "ready": true,
+  "checks": {
+    "sBPF v3 programs can be deployed and run": true,
+    "the SPL Token program has the size the compiler relies on": true,
+    "the system program has a size the compiler knows": true,
+    "the reserve the program keeps covers the cluster's rent": true
+  },
+  "transaction_v1_active": true,
+  "rent": {
+    "Curve": {
+      "program_keeps": 2951040,
+      "cluster_needs": 2951040
+    },
+    "Position": {
+      "program_keeps": 1447680,
+      "cluster_needs": 1447680
+    },
+    "Allowance": {
+      "program_keeps": 1614720,
+      "cluster_needs": 1614720
+    },
+    "Pool": {
+      "program_keeps": 1726080,
+      "cluster_needs": 1726080
+    }
+  }
+}

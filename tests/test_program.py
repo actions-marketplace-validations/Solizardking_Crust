@@ -11,9 +11,9 @@ from pathlib import Path
 
 from compiler import interp
 from compiler.errors import CompileError
-from compiler.program import (ERR_ACCOUNT, ERR_ARITHMETIC, FIRST_REQUIRE, SIGNS, SIZES, SYSTEM_SIZES, TOKEN_PROGRAM_BYTES, TOKENS, WRITES, idl,
-                              parse_program)
-from compiler.program_sbpf import Build, compile_program
+from compiler.program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_USED, FIRST_REQUIRE, MARK_RENT, SIGNS, SIZES, SYSTEM_SIZES,
+                              TOKEN_PROGRAM_BYTES, TOKENS, WRITES, idl, parse_program)
+from compiler.program_sbpf import FIND_PDA, Build, compile_program
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = sorted((ROOT / "examples/programs").glob("*.crust"))
@@ -24,6 +24,7 @@ TOKEN_ESCROW = (ROOT / "examples/programs/token_escrow.crust").read_text(encodin
 LAUNCH = (ROOT / "examples/programs/launch_curve.crust").read_text(encoding="utf-8")
 ESCROW = (ROOT / "examples/programs/escrow.crust").read_text(encoding="utf-8")
 BUDGET = (ROOT / "examples/programs/agent_budget.crust").read_text(encoding="utf-8")
+PAY_ONCE = (ROOT / "examples/programs/pay_once.crust").read_text(encoding="utf-8")
 POOL = (ROOT / "examples/programs/swap_pool.crust").read_text(encoding="utf-8")
 HAS_Z3 = bool(find_spec("z3"))
 MAX = (1 << 64) - 1
@@ -55,8 +56,16 @@ class LanguageTest(unittest.TestCase):
         self.refuse(tiny("ensure old(cell.a) == 0;", "cell: new Cell"), "existed before")
         self.refuse(tiny("if x > 1 { ensure x > 0; }"), "top level")
         self.refuse(tiny("ensure y > 0; let y = x;"), "unknown identifier")
-        self.refuse(tiny("once y per cell;"), "must be a u64 value sent")
-        self.refuse(tiny("once k per cell;", "cell: mut Cell, k: key"), "must be a u64 value sent")
+        self.refuse(tiny("once y per cell;"), "must be a value sent")
+        self.refuse(tiny("once k per cell;", "cell: mut Cell, k: key"), "a key cannot be counted; add 'mark k per cell from'")
+        marked = lambda body, w="w: mut signer": tiny(body, f"cell: mut Cell, {w}, k: key")
+        self.refuse(marked("mark k per cell from w;", "w: signer"), "declare it as 'mut signer'")
+        self.refuse(marked("mark w per cell from w;"), "must be a value sent")
+        self.refuse(marked("mark k per w from w;"), "must be an existing account")
+        self.refuse(marked("mark k per cell from w; mark k per cell from w;"), "can mark one ID")
+        self.refuse(marked("if cell.a > 1 { mark k per cell from w; }"), "top level")
+        self.refuse(marked("send 1 from cell to w; mark k per cell from w;"), "before a program account sends")
+        self.refuse(marked("mark k per cell from w;", "w: mut signer, k_mark: u64"), "needed for an account Crust adds")
         self.refuse(tiny("once x per cell;", "cell: Cell, x: u64"), "must be a 'mut' account")
         self.refuse(tiny("once x per cell;", "cell: new Cell, x: u64"), "must be a 'mut' account")
         self.refuse(tiny("if x > 1 { once x per cell; }"), "top level")
@@ -219,6 +228,47 @@ class ProofTest(unittest.TestCase):
         self.assertEqual(row["status"], "not proved")
         self.assertIn("no field of Vault counts past epoch", row["reason"])
 
+    def test_marked_ids_are_used_once_in_any_order(self):
+        for source in (PAY_ONCE, PAY_ONCE.replace("invoice: key", "invoice: u64")):
+            row, failed = self.rules(source)
+            self.assertEqual((row["status"], failed), ("proved", {}))
+        rule = next(r for r in row["rules"] if r["rule"] == "once invoice per fund")
+        self.assertEqual(rule["theorem"], "Crust.Once.marked_never_twice")
+        row = prove_program(PAY_ONCE.replace("invoice: key", "invoice: u64").replace(
+            "    mark invoice per fund from owner;\n", ""))
+        rule = next(r for r in row["rules"] if r["rule"] == "once invoice per fund")
+        self.assertEqual((rule["status"], rule["reason"]), ("broken", "the same call works twice in a row"))
+
+    def test_altered_marking_code_is_not_proved(self):
+        build = compile_program(PAY_ONCE)
+        code = Machine(build.elf, None).code
+        calls = [i for i, c in enumerate(code) if c[0] == 0x85]
+        derives = [k for k, i in enumerate(calls) if code[i][3] == FIND_PDA]
+        self.assertEqual(len(derives), len(SYSTEM_SIZES))  # one copy of the instruction for each network
+        spots, unused, tried = [], set(), 0
+        for k in derives:
+            derive, transfer, assign = calls[k:k + 3]
+            # Around the derivation, and before the change of owner.
+            spots += [*range(derive - 40, derive + 16), *range(assign - 95, assign)]
+            unused |= {transfer - 4, transfer - 2}  # a pointer nothing reads: that call signs nothing
+        for at in spots:
+            op, regs, off, imm = code[at]
+            if op in (0xb7, 0x7a, 0x07):
+                new = op, regs, off, imm ^ 1
+            elif op in (0x79, 0x7b):
+                new = op, regs, off + 8, imm
+            elif op in (0x55, 0x5d):
+                new = op, regs, 0, imm
+            else:
+                continue
+            if at in unused:
+                continue
+            elf, tried = bytearray(build.elf), tried + 1
+            struct.pack_into("<BBhi", elf, 120 + 8 * at, *new)
+            with self.assertRaises(Unproved, msg=(at, code[at])):
+                prove_bytes(Build(bytes(elf), build.program, None))
+        self.assertGreater(tried, 180)
+
     def test_no_value_is_accepted_twice_when_the_bytes_run(self):
         source = (ROOT / "examples/programs/key_vault.crust").read_text(encoding="utf-8").replace(
             "epoch == vault.epoch;", "epoch >= vault.epoch;").replace(
@@ -290,6 +340,10 @@ class SampledTest(unittest.TestCase):
         for name, kind, _ in ins.accounts:
             if kind == "authority":
                 where[name] = find_address(where[name[:-len("_authority")]], RealVm.ID)[0]
+        values = lambda: {n: key() if t == "key" else struct.pack("<Q", rng.choice((number, cash))()) for n, t in ins.args}
+        args = values() if ins.mark else None  # its address depends on them; others keep their usual order of draws
+        if ins.mark and not odd():
+            where[ins.mark.name] = mark_address(ins, where[ins.mark.account], args[ins.mark.arg])
         keys = list(where.values())
         ours = {a[0] for a in ins.accounts if a[2]}
 
@@ -312,9 +366,9 @@ class SampledTest(unittest.TestCase):
             accounts.append({"key": k, "data": data, "signer": kind in SIGNS and not odd(),
                              "writable": kind in WRITES and not odd(), "owner": RealVm.ID if typ else TOKEN_PROGRAM_BYTES if kind in TOKENS else bytes(32),
                              "fixed": kind in fixed, "lamports": max(cash(), 10**7) if data else 0 if kind == "authority" else cash()})
-        ix = struct.pack("<Q", ins.tag + odd()) + b"".join(
-            key() if t == "key" else struct.pack("<Q", rng.choice((number, cash))()) for _, t in ins.args)
-        return accounts, ix
+            if kind == "mark" and rng.random() < 0.2:  # used before
+                accounts[-1].update(owner=RealVm.ID, lamports=MARK_RENT)
+        return accounts, struct.pack("<Q", ins.tag + odd()) + b"".join((values() if args is None else args).values())
 
     def words(self, accounts, ix, program_id):
         raw = struct.pack("<Q", len(accounts))
@@ -358,7 +412,9 @@ class SampledTest(unittest.TestCase):
         self.assertEqual(code, 0 if isinstance(want, Accept) else want.code)
         self.agreed += code == 0
         at, writes = 8, want.writes if isinstance(want, Accept) else {}
-        for a, (data, lamports) in zip(accounts, after):
+        for a, (data, lamports), owner in zip(accounts, after, vm.owners):
+            if at + 40 in writes:
+                self.assertEqual(owner, struct.pack("<4Q", *(writes[at + 40 + k] for k in range(0, 32, 8))))
             if a["fixed"]:
                 self.assertEqual(len(data), len(a["data"]))  # the live size the compiler relies on
                 at += 88 + len(a["data"]) + -len(a["data"]) % 8 + 10240 + 8
@@ -439,6 +495,42 @@ class SampledTest(unittest.TestCase):
         self.assertEqual(release(buyer, tok(b"c" * 32, thief, 0))[0], ERR_ACCOUNT)
         code, state = release(buyer, to)
         self.assertEqual((code, amount(state, 3), amount(state, 4), state[0][1]), (0, 0, 257, 0))
+
+    @unittest.skipUnless(find_spec("solders"), "needs solders")
+    def test_an_invoice_is_paid_once_on_a_real_vm(self):
+        for size in SYSTEM_SIZES:
+            with self.subTest(system_program_bytes=size):
+                self.pay_invoices(size)
+
+    def pay_invoices(self, size):
+        build = compile_program(PAY_ONCE)
+        vm, pay, typ = RealVm(build.elf), build.program.instructions[2], build.program.accounts["Fund"]
+        fund, owner, to = (bytes([n]) * 32 for n in (71, 72, 73))
+        state = {fund: (struct.pack("<Q", typ.tag) + owner + bytes(8), 10**9, RealVm.ID), owner: (b"", 10**9, bytes(32)),
+                 to: (b"", 10**9, bytes(32)), bytes(32): (bytes(size), 1, bytes(32))}
+
+        def send(invoice, address=None):
+            mark = address or mark_address(pay, fund, invoice)
+            accounts = []
+            for key, signs in ((fund, 0), (owner, 1), (to, 0), (mark, 0), (bytes(32), 0)):
+                data, lamports, who = state.get(key, (b"", 0, bytes(32)))
+                accounts.append(dict(key=key, data=data, lamports=lamports, owner=who, signer=bool(signs),
+                                     writable=key != bytes(32), fixed=key == bytes(32) or (key == mark and not lamports)))
+            code, after = vm.send(accounts, struct.pack("<Q", pay.tag) + invoice + struct.pack("<Q", 1000))
+            if not code:
+                state.update({a["key"]: (d, n, o) for a, (d, n), o in zip(accounts, after, vm.owners) if a["key"] != bytes(32)})
+            return code
+        first, second = b"\x11" * 32, b"\x22" * 32
+        self.assertEqual(send(first), 0)
+        self.assertEqual(state[mark_address(pay, fund, first)], (b"", MARK_RENT, RealVm.ID))
+        self.assertEqual(send(first), ERR_USED)
+        self.assertEqual(send(first, mark_address(pay, fund, second)), ERR_ACCOUNT)  # another invoice's mark
+        self.assertEqual(send(first, b"\x33" * 32), ERR_ACCOUNT)
+        # A stranger who sends SOL to the address first cannot block the invoice.
+        state[mark_address(pay, fund, second)] = (b"", 10**6, bytes(32))
+        self.assertEqual(send(second), 0)
+        self.assertEqual(send(second), ERR_USED)
+        self.assertEqual(state[to][1], 10**9 + 2000)
 
     @unittest.skipUnless(find_spec("solders"), "needs solders")
     def test_a_launch_from_start_to_finish(self):
@@ -532,6 +624,8 @@ class SampledTest(unittest.TestCase):
             seed = bytes([i]) * 32
             address, bump = Pubkey.find_program_address([seed], Pubkey(RealVm.ID))
             self.assertEqual(find_address(seed, RealVm.ID), (bytes(address), bump))
+            address, bump = Pubkey.find_program_address([seed, b"12345678", seed[::-1]], Pubkey(RealVm.ID))
+            self.assertEqual(find_address(seed + b"12345678" + seed[::-1], RealVm.ID), (bytes(address), bump))
 
     def test_functions_mean_the_same_as_in_the_reference_interpreter(self):
         program, rng = parse_program(FIXTURE.read_text(encoding="utf-8")), random.Random(2)
@@ -551,6 +645,10 @@ class SampledTest(unittest.TestCase):
                     self.assertEqual(getattr(stop, "code", None), ERR_ARITHMETIC)
                     got = "trap"
                 self.assertEqual(got, want, (fn.name, args))
+
+
+def mark_address(ins, account, value):
+    return find_address(account + struct.pack("<Q", ins.tag) + value, RealVm.ID)[0]
 
 
 def size8(typ):
@@ -599,6 +697,7 @@ class RealVm:
         else:
             code = "rent" if "Rent" in repr(result.err()) else result.err().err.code
         found = [self.vm.get_account(Pubkey(a["key"])) for a in accounts]
+        self.owners = [bytes(f.owner) if f else bytes(32) for f in found]
         return code, [(f.data, f.lamports) if f else (b"", 0) for f in found]
 
 

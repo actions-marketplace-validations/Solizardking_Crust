@@ -1,0 +1,249 @@
+{
+ "schema": "crust/launchpad-walk/v1",
+ "runtime": "LiteSVM (solders 0.29.0)",
+ "network": "local",
+ "deployed": false,
+ "source_sha256": "3295ec4294596a75e3db22f044f61119968e239d52ce4bbfb4e7a5fc14c6076b",
+ "elf_sha256": "21ebe333846e1dbcee601a9e680f62a82e87586e533fd346deb4d5160d798b49",
+ "verifier_sha256": "4de4383e8e58c055a7d31944d3e21b5b89ab8fde7e3c799c069e2a1f6f4e26cf",
+ "signed_for_genesis": "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC",
+ "passed": 18,
+ "refused": 29,
+ "steps": [
+  {
+   "step": "refused: launch while the creator can still mint more",
+   "result": 1,
+   "compute_units": 238
+  },
+  {
+   "step": "refused: launch with less than the full supply",
+   "result": 6000,
+   "compute_units": 3404
+  },
+  {
+   "step": "launch",
+   "result": 0,
+   "compute_units": 3143
+  },
+  {
+   "step": "open a position",
+   "result": 0,
+   "compute_units": 229
+  },
+  {
+   "step": "open a position",
+   "result": 0,
+   "compute_units": 229
+  },
+  {
+   "step": "refused: buy with a minimum one token unit too high",
+   "result": 6006,
+   "compute_units": 380
+  },
+  {
+   "step": "buy for 1 SOL",
+   "result": 0,
+   "compute_units": 446
+  },
+  {
+   "step": "refused: buy without paying",
+   "result": 6007,
+   "compute_units": 250
+  },
+  {
+   "step": "refused: sell someone else's position",
+   "result": 6011,
+   "compute_units": 107
+  },
+  {
+   "step": "refused: sell tokens the position does not hold",
+   "result": 2,
+   "compute_units": 264
+  },
+  {
+   "step": "sell a tenth",
+   "result": 0,
+   "compute_units": 317
+  },
+  {
+   "step": "give an agent 2 SOL to spend",
+   "result": 0,
+   "compute_units": 432
+  },
+  {
+   "step": "the agent buys for its owner",
+   "result": 0,
+   "compute_units": 414
+  },
+  {
+   "step": "refused: the agent spends past its limit",
+   "result": 4,
+   "compute_units": 337
+  },
+  {
+   "step": "refused: the agent buys for someone else",
+   "result": 6038,
+   "compute_units": 167
+  },
+  {
+   "step": "refused: another key uses the allowance",
+   "result": 6035,
+   "compute_units": 131
+  },
+  {
+   "step": "refused: the agent takes the rest",
+   "result": 6042,
+   "compute_units": 83
+  },
+  {
+   "step": "the owner takes the rest back",
+   "result": 0,
+   "compute_units": 113
+  },
+  {
+   "step": "refused: claim the fees to another wallet",
+   "result": 6015,
+   "compute_units": 69
+  },
+  {
+   "step": "claim the fees",
+   "result": 0,
+   "compute_units": 129
+  },
+  {
+   "step": "lock the fee wallet to a post-quantum key",
+   "result": 0,
+   "compute_units": 89
+  },
+  {
+   "step": "refused: redirect the fees with the creator's Ed25519 key alone",
+   "result": 6019,
+   "compute_units": 64
+  },
+  {
+   "step": "refused: replace the key with the Ed25519 key alone",
+   "result": 6021,
+   "compute_units": 79
+  },
+  {
+   "step": "verify an ML-DSA-44 signature on chain",
+   "result": 0,
+   "compute_units": 1350000
+  },
+  {
+   "step": "refused: a signature moved to another wallet",
+   "result": 6204,
+   "compute_units": null
+  },
+  {
+   "step": "refused: a signature made for another cluster",
+   "result": 6204,
+   "compute_units": null
+  },
+  {
+   "step": "refused: a thief with the Ed25519 key and their own post-quantum key",
+   "result": 6024,
+   "compute_units": 114
+  },
+  {
+   "step": "refused: the post-quantum signature without the creator",
+   "result": 6022,
+   "compute_units": 100
+  },
+  {
+   "step": "refused: a fee-wallet signature used to replace the key",
+   "result": 6032,
+   "compute_units": 156
+  },
+  {
+   "step": "refused: a copy of the verdict made by another program",
+   "result": 1,
+   "compute_units": 85
+  },
+  {
+   "step": "refused: a signature for another curve",
+   "result": 6025,
+   "compute_units": 126
+  },
+  {
+   "step": "move the fee wallet with both signatures",
+   "result": 0,
+   "compute_units": 156
+  },
+  {
+   "step": "refused: the same signature again",
+   "result": 6027,
+   "compute_units": 143
+  },
+  {
+   "step": "replace the post-quantum key",
+   "result": 0,
+   "compute_units": 175
+  },
+  {
+   "step": "refused: the old post-quantum key after it was replaced",
+   "result": 6024,
+   "compute_units": 114
+  },
+  {
+   "step": "refused: graduate too early",
+   "result": 6043,
+   "compute_units": 3464
+  },
+  {
+   "step": "refused: redeem before graduation",
+   "result": 6048,
+   "compute_units": 1766
+  },
+  {
+   "step": "fill the curve",
+   "result": 0,
+   "compute_units": 593
+  },
+  {
+   "step": "refused: buy from a full curve",
+   "result": 6003,
+   "compute_units": 213
+  },
+  {
+   "step": "graduate",
+   "result": 0,
+   "compute_units": 4884
+  },
+  {
+   "step": "refused: graduate twice",
+   "result": 6043,
+   "compute_units": 3464
+  },
+  {
+   "step": "refused: redeem more than the position holds",
+   "result": 2,
+   "compute_units": 1807
+  },
+  {
+   "step": "refused: redeem someone else's position",
+   "result": 6050,
+   "compute_units": 1781
+  },
+  {
+   "step": "redeem everything",
+   "result": 0,
+   "compute_units": 2969
+  },
+  {
+   "step": "buy from the pool",
+   "result": 0,
+   "compute_units": 3204
+  },
+  {
+   "step": "refused: buy from the pool without paying",
+   "result": 6054,
+   "compute_units": 1893
+  },
+  {
+   "step": "sell to the pool",
+   "result": 0,
+   "compute_units": 2998
+  }
+ ]
+}

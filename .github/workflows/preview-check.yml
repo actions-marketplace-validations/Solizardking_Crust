@@ -36,3 +36,6 @@ jobs:
           python preview_targets.py zcash.fixture
       - name: Detached local Shield demo
         run: python shield_edgenet.py demo
+      - name: Dependency-free Light preview planner
+        if: matrix.python == '3.12'
+        run: node --test tools/light-preview/plan.test.mjs

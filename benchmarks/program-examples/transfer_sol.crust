@@ -1,0 +1,8 @@
+// "transfer_sol_with_cpi" from solana-developers/program-examples, in Crust.
+program transfer_sol;
+
+instruction transfer_sol_with_cpi(payer: mut signer, recipient: mut wallet, amount: u64) {
+    send amount from payer to recipient;
+    ensure recipient.lamports == old(recipient.lamports) + amount;
+    ensure payer.lamports == old(payer.lamports) - amount;
+}

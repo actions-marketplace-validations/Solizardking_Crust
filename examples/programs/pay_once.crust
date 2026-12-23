@@ -1,0 +1,33 @@
+// A fund that pays each invoice once.
+// Invoice numbers can be random. Paying leaves a permanent mark for the invoice, so
+// neither a repeated request nor a second click can pay it again.
+program pay_once;
+
+account Fund {
+    owner: key,
+    paid: u64,
+
+    always owner == old(owner);
+}
+
+instruction open(fund: new Fund, owner: signer) {
+    fund.owner = owner;
+    ensure fund.paid == 0;
+}
+
+instruction deposit(fund: mut Fund, from: mut signer, amount: u64) {
+    send amount from from to fund;
+    ensure fund.paid == old(fund.paid);
+}
+
+instruction pay(fund: mut Fund, owner: mut signer, to: mut wallet, invoice: key, amount: u64) {
+    require owner == fund.owner;
+    require amount > 0;
+    mark invoice per fund from owner;
+    send amount from fund to to;
+    fund.paid = fund.paid + amount;
+
+    once invoice per fund;
+    ensure to.lamports == old(to.lamports) + amount;
+    ensure fund.paid == old(fund.paid) + amount;
+}

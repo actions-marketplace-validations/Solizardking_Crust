@@ -1,5 +1,7 @@
 # Your first Crust program
 
+> The fastest way in is now [the five-minute guide](FIVE-MINUTES.md), where you write the rules yourself. This page covers the older fixed-shape counter.
+
 Start with a simple counter, not a financial contract. This guide is for your first local, offline evaluation. It never needs a wallet, RPC URL, real funds, or a deployment.
 
 ## 1. Source check: no additional dependencies

@@ -4,7 +4,7 @@ Crust is a Solana-first, proof-oriented language. This developer preview
 lets you edit a policy and inspect a repeatable simulation, without a wallet
 or sending a transaction.
 
-1. With authorized access, run `python3 -m studio` and open the printed local
+1. From a checkout, run `python3 -m studio` and open the printed local
    URL, then select Solana and keep the sample amount at 0.001 SOL.
 2. Select Pay exactly the quote and run it. The simulation accepts it.
 3. Select Wrong amount or Replay a used receipt and run again. Compare the

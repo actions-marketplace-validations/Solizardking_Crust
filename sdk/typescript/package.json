@@ -1,0 +1,18 @@
+{
+  "name": "crust-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Talk to programs built with Crust: check a build against its receipt, make instructions, read accounts.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test test/sdk.test.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.9.3"
+  }
+}

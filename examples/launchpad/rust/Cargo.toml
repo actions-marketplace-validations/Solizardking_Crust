@@ -1,0 +1,28 @@
+[package]
+name = "launchpad-rust"
+description = "Comparison only: buy, sell and claim_fees of ../launchpad.crust in Rust, on the same accounts and instruction data."
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# Replace Rust's u128 division with a hand-written 128-by-64-bit one.
+tuned-division = []
+
+[dependencies]
+pinocchio = "=0.9.2"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+panic = "abort"
+overflow-checks = false
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

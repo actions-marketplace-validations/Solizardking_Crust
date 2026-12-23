@@ -4,8 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Crust Studio — write, generate, and compile Crust code for Solana native sBPF and multi-chain targets, inspect AST/IR pipelines, boot an E2B Crust Computer, deploy to Solana EdgeNet/Devnet/Mainnet, and ship via GitHub Actions.">
-<title>Crust Studio · Computer, Compiler &amp; Solana Playground</title>
+<title>Crust Studio: write and prove Solana programs in your browser</title>
+<meta name="description" content="Write a Solana program and its rules in one file. Crust compiles it and checks every rule for every possible input. Free, in your browser, with no install, wallet or sign-up.">
+<link rel="canonical" href="https://studio.crust.trade/">
+<meta property="og:title" content="Write and prove a Solana program in your browser">
+<meta property="og:description" content="Start from an escrow, a spending limit or your own idea. Crust checks every rule for every possible input.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crust Studio">
+<meta property="og:url" content="https://studio.crust.trade/">
+<meta property="og:image" content="https://crust.trade/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crust. Code without blind trust.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/studio.css">
 <script src="/studio.js" defer></script>
@@ -18,11 +29,11 @@
     <svg class="logo-lockup" style="color:var(--text)" viewBox="0 0 324 60" height="20" width="108" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg><span class="sep" aria-hidden="true">/</span><span class="product">Crust Studio</span>
   </a>
   <nav class="studio-nav" role="tablist" aria-label="Studio modules">
-    <button type="button" class="nav-pill active" data-section="ide" aria-selected="true">Compiler Studio</button>
+    <button type="button" class="nav-pill active" data-section="ide" aria-selected="true">Editor</button>
     <button type="button" class="nav-pill" data-section="lab" aria-selected="false">Research Lab</button>
-    <button type="button" class="nav-pill" data-section="computer" aria-selected="false">Crust Computer (E2B)</button>
-    <button type="button" class="nav-pill" data-section="playground" aria-selected="false">Solana Playground</button>
-    <button type="button" class="nav-pill" data-section="github" aria-selected="false">GitHub &amp; Actions</button>
+    <button type="button" class="nav-pill" data-section="computer" aria-selected="false">Cloud computer</button>
+    <button type="button" class="nav-pill" data-section="playground" aria-selected="false">Deploy</button>
+    <button type="button" class="nav-pill" data-section="github" aria-selected="false">GitHub</button>
     <button type="button" class="nav-pill" data-section="reference" aria-selected="false">Reference</button>
   </nav>
   <span class="pill mode" id="runtime-mode"><span class="dot" aria-hidden="true"></span>Checking runtime…</span>
@@ -74,27 +85,19 @@
 <main>
   <section class="intro">
     <div>
-      <h1>Write, check and compile <span class="grad-trust">Crust.</span></h1>
-      <p>You don't need a wallet to edit, check, compile or replay. Studio is a developer preview, and its programs are unaudited.</p>
-    </div>
-    <div class="intro-side">
-      <button id="hero-boot-computer" class="outline" type="button">Boot Crust Computer</button>
-      <button id="edge-connect" class="outline" type="button">Verify EdgeNet</button>
-      <div class="edge-mini" aria-live="polite">
-        <strong id="edge-state">EdgeNet not verified</strong>
-        <small id="edge-detail">Studio shows it as connected only after its genesis hash matches wnK3YuJP…</small>
-      </div>
+      <h1>Prove a Solana program <span class="grad-trust">in your browser.</span></h1>
+      <p>Write the rules next to the code. Crust checks each one for every possible input, and shows you an input that breaks it if there is one. No install, wallet or sign-up. Unaudited developer preview, not for real funds.</p>
     </div>
   </section>
-
   <!-- SECTION 1: COMPILER STUDIO -->
   <div id="section-ide" class="studio-section">
-    <nav class="targets" aria-label="Fixture target">
-      <button type="button" class="target sol active" data-target="solana.edgenet" aria-pressed="true"><span class="symbol" aria-hidden="true">≋</span><span><strong>Solana Native &amp; EdgeNet</strong><small>sBPF v3 ELFs + policy replay</small></span></button>
-      <button type="button" class="target btc" data-target="bitcoin.fixture" aria-pressed="false"><span class="symbol" aria-hidden="true">₿</span><span><strong>Bitcoin</strong><small>UTXO spec + Lean obligations</small></span></button>
-      <button type="button" class="target eth" data-target="ethereum.fixture" aria-pressed="false"><span class="symbol" aria-hidden="true">◇</span><span><strong>Ethereum</strong><small>Finality spec + Lean obligations</small></span></button>
-      <button type="button" class="target zec" data-target="zcash.fixture" aria-pressed="false"><span class="symbol" aria-hidden="true">Z</span><span><strong>Zcash</strong><small>Sapling spec + Lean obligations</small></span></button>
-    </nav>
+
+
+    <section class="start" aria-labelledby="start-title">
+      <div class="start-top"><h2 id="start-title">Start from a program</h2>
+        <a href="https://github.com/Solizardking/Crust/blob/main/docs/FIVE-MINUTES.md" target="_blank" rel="noopener noreferrer">Five-minute guide</a></div>
+      <div id="starters" class="starters"></div>
+    </section>
 
     <div class="viewswitch" role="group" aria-label="Workspace view">
       <button type="button" class="vbtn active" data-view="editor" aria-pressed="true">Editor</button><button type="button" class="vbtn" data-view="results" aria-pressed="false">Results</button>
@@ -103,72 +106,101 @@
     <div class="workspace" data-view="editor">
       <section class="panel editor-panel" aria-labelledby="editor-title">
         <div class="panel-top">
-          <h2 id="editor-title">Multi-File Source &amp; Code Generator</h2>
+          <h2 id="editor-title">Your program</h2>
           <span id="editor-filename" class="muted mono">unlock.crust</span>
         </div>
         <div class="file-tabs-bar">
           <div id="file-tabs" class="file-tabs" role="tablist" aria-label="Workspace files"></div>
-          <button id="new-file-btn" class="outline mini-btn" type="button">+ New .crust</button>
+          <button id="new-file-btn" class="outline mini-btn" type="button">+ New</button>
           <button id="delete-file-btn" class="outline mini-btn" type="button" title="Delete active file">✕</button>
         </div>
-        <div class="controls">
-          <label for="template-select">Generator</label>
-          <select id="template-select"></select>
-          <button id="generate-btn" class="outline" type="button">Generate Code</button>
-          <select id="example" aria-label="Policy starter"><option value="policy">Payment policy</option><option value="function">Typed function</option></select>
-          <button id="reset" class="outline" type="button">Load example</button>
-        </div>
-        <div id="gen-params" class="controls params-bar" hidden></div>
-        <textarea id="source" aria-label="Crust source" aria-describedby="source-count" spellcheck="false" maxlength="16384" wrap="off"></textarea>
-        <div class="editor-footer">
-          <span id="source-count" class="muted mono">0 / 16384</span>
+        <div class="main-bar">
+          <button id="go" class="primary" type="button" aria-keyshortcuts="Control+Enter Meta+Enter">Build and prove</button>
+          <button id="break-rule" class="outline" type="button" hidden>Break a rule</button>
+          <span class="grow"></span>
+          <button id="share" class="outline" type="button">Copy link</button>
           <button id="download-source" class="outline" type="button">Download .crust</button>
-          <button id="inspect-pipeline-btn" class="outline" type="button">Inspect AST / Pipeline</button>
-          <button id="check" class="outline" type="button">Type check</button>
-        </div>
-        <div class="controls compile-bar">
-          <label for="compile-target">Compile target</label>
-          <select id="compile-target">
-            <optgroup label="Solana Native sBPF v3 (.so ELF)">
-              <option value="sbpf-token">sbpf-token (CTC1 Transfer · 880B · 95 CU)</option>
-              <option value="sbpf-token-supply">sbpf-token-supply (Mint/Burn · 97/95 CU)</option>
-              <option value="sbpf-lifecycle">sbpf-lifecycle (Full Token Lifecycle)</option>
-              <option value="sbpf-hello">sbpf-hello (Native Hello Program)</option>
-              <option value="sbpf-counter">sbpf-counter (Checked u64 Counter)</option>
-              <option value="sbpf-finance-full">sbpf-finance-full (All 14 Finance Ops · 9,952 B · 110.40 mean CU)</option>
-              <option value="sbpf-finance">sbpf-finance (6 Institutional Finance Ops · 2,184 B)</option>
-              <option value="sbpf-ctc1-vault">sbpf-ctc1-vault (PDA CPI Vault)</option>
-              <option value="sbpf-pda-cpi">sbpf-pda-cpi (PDA + CPI Caller)</option>
-              <option value="sbpf-anton">sbpf-anton (Anton AMM Trade)</option>
-              <option value="sbpf-draft-amm">sbpf-draft-amm (Draft AMM · 4,744 B)</option>
-              <option value="sbpf-canary">sbpf-canary (sBPF Canary)</option>
-            </optgroup>
-            <optgroup label="Multi-Chain Verification Packages">
-              <option value="chain:solana">chain:solana (Solana Spec + Lean)</option>
-              <option value="chain:bitcoin">chain:bitcoin (Bitcoin UTXO Spec + Lean)</option>
-              <option value="chain:ethereum">chain:ethereum (Ethereum Spec + Lean)</option>
-              <option value="chain:zcash">chain:zcash (Zcash Sapling Spec + Lean)</option>
-              <option value="omni">omni (Solana + Ethereum Omnichain)</option>
-            </optgroup>
-            <optgroup label="Intermediate &amp; Portable">
-              <option value="ir-json">ir-json (Typed Crust IR)</option>
-              <option value="python">python (Python Backend)</option>
-            </optgroup>
-          </select>
-          <button id="compile-native" class="primary" type="button">Compile Target</button>
-        </div>
-        <div class="controls scenario">
-          <label for="scenario">Policy fixture</label>
-          <select id="scenario"><option value="exact">Exact payment</option><option value="wrong_amount">Wrong amount</option><option value="wrong_recipient">Wrong recipient</option><option value="wrong_finality">Wrong finality</option><option value="replay">Replay a used receipt</option></select>
-          <button id="run" class="outline" type="button">Run fixture</button>
         </div>
         <p id="operation" role="status" class="message">Ready</p>
+        <div class="code">
+          <div id="gutter" class="gutter" aria-hidden="true"></div>
+          <textarea id="source" aria-label="Crust source" aria-describedby="source-count" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="16384" wrap="off"></textarea>
+        </div>
+        <p class="hint under"><span id="source-count" class="mono">0 / 16384</span> <span id="shortcut">Ctrl+Enter builds.</span> Files are saved in this browser. Building sends the source to this server.</p>
+        <details class="more">
+          <summary>Other targets and tools</summary>
+          <div class="controls">
+            <button id="check" class="outline" type="button">Type check</button>
+            <button id="inspect-pipeline-btn" class="outline" type="button">Inspect AST / Pipeline</button>
+          </div>
+      <nav class="targets" aria-label="Fixture target">
+        <button type="button" class="target sol active" data-target="solana.edgenet" aria-pressed="true"><span class="symbol" aria-hidden="true">≋</span><span><strong>Solana Native &amp; EdgeNet</strong><small>sBPF v3 ELFs + policy replay</small></span></button>
+        <button type="button" class="target btc" data-target="bitcoin.fixture" aria-pressed="false"><span class="symbol" aria-hidden="true">₿</span><span><strong>Bitcoin</strong><small>UTXO spec + Lean obligations</small></span></button>
+        <button type="button" class="target eth" data-target="ethereum.fixture" aria-pressed="false"><span class="symbol" aria-hidden="true">◇</span><span><strong>Ethereum</strong><small>Finality spec + Lean obligations</small></span></button>
+        <button type="button" class="target zec" data-target="zcash.fixture" aria-pressed="false"><span class="symbol" aria-hidden="true">Z</span><span><strong>Zcash</strong><small>Sapling spec + Lean obligations</small></span></button>
+      </nav>
+          <div class="controls">
+            <label for="template-select">Generator</label>
+            <select id="template-select"></select>
+            <button id="generate-btn" class="outline" type="button">Generate Code</button>
+            <select id="example" aria-label="Policy starter"><option value="policy">Payment policy</option><option value="function">Typed function</option></select>
+            <button id="reset" class="outline" type="button">Load example</button>
+          </div>
+          <div id="gen-params" class="controls params-bar" hidden></div>
+          <div class="controls compile-bar">
+            <label for="compile-target">Compile target</label>
+            <select id="compile-target">
+              <optgroup label="Your own Solana program">
+                <option value="sbpf-program">sbpf-program (accounts, instructions and rules you write)</option>
+              </optgroup>
+              <optgroup label="Solana Native sBPF v3 (.so ELF)">
+                <option value="sbpf-token">sbpf-token (CTC1 Transfer · 880B · 95 CU)</option>
+                <option value="sbpf-token-supply">sbpf-token-supply (Mint/Burn · 97/95 CU)</option>
+                <option value="sbpf-lifecycle">sbpf-lifecycle (Full Token Lifecycle)</option>
+                <option value="sbpf-hello">sbpf-hello (Native Hello Program)</option>
+                <option value="sbpf-counter">sbpf-counter (Checked u64 Counter)</option>
+                <option value="sbpf-finance-full">sbpf-finance-full (All 14 Finance Ops · 9,952 B · 110.40 mean CU)</option>
+                <option value="sbpf-finance">sbpf-finance (6 Institutional Finance Ops · 2,184 B)</option>
+                <option value="sbpf-ctc1-vault">sbpf-ctc1-vault (PDA CPI Vault)</option>
+                <option value="sbpf-pda-cpi">sbpf-pda-cpi (PDA + CPI Caller)</option>
+                <option value="sbpf-anton">sbpf-anton (Anton AMM Trade)</option>
+                <option value="sbpf-draft-amm">sbpf-draft-amm (Draft AMM · 4,744 B)</option>
+                <option value="sbpf-canary">sbpf-canary (sBPF Canary)</option>
+              </optgroup>
+              <optgroup label="Multi-Chain Verification Packages">
+                <option value="chain:solana">chain:solana (Solana Spec + Lean)</option>
+                <option value="chain:bitcoin">chain:bitcoin (Bitcoin UTXO Spec + Lean)</option>
+                <option value="chain:ethereum">chain:ethereum (Ethereum Spec + Lean)</option>
+                <option value="chain:zcash">chain:zcash (Zcash Sapling Spec + Lean)</option>
+                <option value="omni">omni (Solana + Ethereum Omnichain)</option>
+              </optgroup>
+              <optgroup label="Intermediate &amp; Portable">
+                <option value="ir-json">ir-json (Typed Crust IR)</option>
+                <option value="python">python (Python Backend)</option>
+              </optgroup>
+            </select>
+            <button id="compile-native" class="primary" type="button">Compile Target</button>
+          </div>
+          <div class="controls scenario">
+            <label for="scenario">Policy fixture</label>
+            <select id="scenario"><option value="exact">Exact payment</option><option value="wrong_amount">Wrong amount</option><option value="wrong_recipient">Wrong recipient</option><option value="wrong_finality">Wrong finality</option><option value="replay">Replay a used receipt</option></select>
+            <button id="run" class="outline" type="button">Run fixture</button>
+          </div>
+          <div class="controls more-side">
+          <button id="hero-boot-computer" class="outline" type="button">Boot Crust Computer</button>
+          <button id="edge-connect" class="outline" type="button">Verify EdgeNet</button>
+          <div class="edge-mini" aria-live="polite">
+            <strong id="edge-state">EdgeNet not verified</strong>
+            <small id="edge-detail">Studio shows it as connected only after its genesis hash matches wnK3YuJP…</small>
+          </div>
+          </div>
+        </details>
       </section>
 
       <section class="panel result-panel" aria-labelledby="console-title">
-        <div class="panel-top"><h2 id="console-title">Developer console</h2><span id="verdict" class="status">No build yet</span></div>
+        <div class="panel-top"><h2 id="console-title">Result</h2><span id="verdict" class="status">No build yet</span></div>
         <div class="tabs" role="group" aria-label="Console view">
-          <button type="button" class="tab active" data-tab="artifact" aria-pressed="true">Artifact / ELF</button>
+          <button type="button" class="tab active" data-tab="artifact" aria-pressed="true">Result</button>
           <button type="button" class="tab" data-tab="pipeline" aria-pressed="false">Pipeline &amp; AST</button>
           <button type="button" class="tab" data-tab="trace" aria-pressed="false">Trace</button>
           <button type="button" class="tab" data-tab="ir" aria-pressed="false">Typed IR</button>
@@ -180,16 +212,22 @@
             <div class="action-row">
               <button id="download-so" class="outline" type="button" disabled>Download .so / artifact</button>
               <button id="sbpf-disasm-btn" class="outline" type="button">Inspect sBPF Instructions &amp; CU</button>
-              <button id="send-to-playground" class="primary" type="button" disabled>Open in Solana Playground →</button>
+              <button id="send-to-playground" class="primary" type="button" disabled>Deploy →</button>
               <button id="e2b-compile-btn" class="outline" type="button">Compile in E2B Sandbox</button>
             </div>
             <section id="evidence" class="evidence" aria-labelledby="evidence-title" hidden>
               <div class="evidence-top"><h3 id="evidence-title">Evidence for this build</h3><button id="download-evidence" class="outline mini-btn" type="button">Download JSON</button></div>
+              <div id="rules" hidden>
+                <h3 id="rules-title">Rules</h3>
+                <ul id="rules-list" class="rules-list"></ul>
+                <div class="action-row"><button id="download-proof-receipt" class="outline mini-btn" type="button">Download receipt</button><button id="download-idl" class="outline mini-btn" type="button">Download IDL</button></div>
+                <p class="hint">Check the receipt on your own machine: <code id="receipt-command"></code></p>
+              </div>
               <div id="evidence-cards" class="evidence-cards"></div>
               <p id="evidence-stale" class="hint" hidden>The source has changed since this build. Compile again to refresh the evidence.</p>
               <p class="hint">Evidence is tied to these exact bytes. A replay is a test, not a proof, and neither is a security audit.</p>
             </section>
-            <pre id="artifact-output">Pick a template and click "Compile Target" to emit a native Solana sBPF ELF (.so) or multi-chain verification package.</pre>
+            <pre id="artifact-output">Select "Build and prove" to compile the program and check its rules.</pre>
           </div>
           <div id="view-pipeline" class="view" hidden>
             <div id="pipeline-stages" class="stage-cards"></div>
@@ -203,6 +241,8 @@
       </section>
     </div>
 
+    <details class="demos">
+      <summary>Local demos: payment vault and post-quantum signatures</summary>
     <section class="panel shield payment" aria-labelledby="payment-title">
       <div>
         <p class="eyebrow">LITESVM · LOCAL REPLAY</p>
@@ -224,6 +264,7 @@
       <div><p class="eyebrow">CRUST SHIELD · POST-QUANTUM LAB</p><h2 id="shield-title">ML-DSA-44 detached demo</h2><p>Generate an ephemeral ML-DSA-44 signature over synthetic evidence and test a changed intent.</p></div>
       <div><button class="outline" id="shield" type="button">Run detached demo</button><pre id="shield-state">Not run</pre></div>
     </section>
+    </details>
 
     <!-- LANDING SECTION A: WRITE THE LOGIC. CHECK THE EVIDENCE. -->
     <section class="home-section">

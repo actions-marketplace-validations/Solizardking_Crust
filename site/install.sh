@@ -1,8 +1,8 @@
 #!/bin/sh
-# Crust installer: https://install.crust.trade
+# Crust installer: https://crust.trade/install.sh
 #
-#   curl -fsSL https://install.crust.trade | sh
-#   curl -fsSL https://install.crust.trade | sh -s -- --lean
+#   curl -fsSL https://crust.trade/install.sh | sh
+#   curl -fsSL https://crust.trade/install.sh | sh -s -- --lean
 #
 # Installs for the current user only, under ~/.crust. It never uses sudo, never
 # asks for a wallet or key, and never deploys anything.
@@ -10,13 +10,21 @@
 # Options (or environment variables):
 #   --lean             also install Lean 4.36.0, needed for `crust prove`   CRUST_WITH_LEAN=1
 #   --minimal          skip the Python packages for replay and byte checks  CRUST_MINIMAL=1
-#   --ref REF          branch, tag or commit to install (default: main)     CRUST_REF
+#   --version X.Y.Z    install this release                                 CRUST_VERSION
+#   --ref REF          branch, tag or commit to install                     CRUST_REF
 #   --prefix DIR       install directory (default: ~/.crust)                CRUST_HOME
 #   --no-modify-path   do not add ~/.crust/bin to your shell profile        CRUST_NO_MODIFY_PATH=1
 #   --uninstall        remove the install directory and the profile line
+#
+# With neither --version nor --ref you get the release named below, held to its exact
+# commit. Until there is one, you get the main branch, and the installer says so.
 set -eu
 
 REPO="https://github.com/Solizardking/Crust"
+# The current release: its tag and the full commit it names. Set both, after the tag is
+# published, as RELEASE-CHECKLIST.md describes. Leave both empty until then.
+RELEASE=""
+RELEASE_COMMIT=""
 LEAN_TOOLCHAIN="leanprover/lean4:v4.36.0"
 # elan installs Lean. Its own install script always fetches the latest release, so
 # this installer downloads one fixed release and checks it instead.
@@ -45,7 +53,7 @@ fetch() { curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL --retry 3
 
 usage() {
   cat <<'EOF'
-Usage: install.sh [--lean] [--minimal] [--ref REF] [--prefix DIR] [--no-modify-path] [--uninstall]
+Usage: install.sh [--lean] [--minimal] [--version X.Y.Z] [--ref REF] [--prefix DIR] [--no-modify-path] [--uninstall]
 EOF
 }
 
@@ -103,6 +111,27 @@ uninstall() {
     rm -f "$cleaned"
   fi
   ok "Removed $PREFIX. Lean, if you installed it, is still in ~/.elan."
+}
+
+# Decide what to install, and what to call it.
+choose_ref() {
+  NOTE=
+  VERSION=${VERSION#v}
+  if [ -n "$REF" ] && [ -n "$VERSION" ]; then die "Pass --version or --ref, not both."; fi
+  if [ -n "$VERSION" ]; then
+    case "$VERSION" in *[!0-9.]*|.*|*.|*..*) die "--version takes a number such as 0.1.0." ;; esac
+    LABEL="v$VERSION"
+    if [ "$LABEL" = "$RELEASE" ]; then REF=$RELEASE_COMMIT; else REF="refs/tags/$LABEL"; fi
+  elif [ -n "$REF" ]; then
+    LABEL=$REF
+  elif [ -n "$RELEASE" ]; then
+    LABEL=$RELEASE
+    REF=$RELEASE_COMMIT
+  else
+    LABEL=main
+    REF=main
+    NOTE="There is no numbered release yet, so this installs the development branch, main."
+  fi
 }
 
 fetch_source() {
@@ -171,7 +200,8 @@ install_lean() {
 
 main() {
   PREFIX="${CRUST_HOME:-$HOME/.crust}"
-  REF="${CRUST_REF:-main}"
+  REF="${CRUST_REF:-}"
+  VERSION="${CRUST_VERSION:-}"
   WITH_LEAN="${CRUST_WITH_LEAN:-0}"
   MINIMAL="${CRUST_MINIMAL:-0}"
   NO_PATH="${CRUST_NO_MODIFY_PATH:-0}"
@@ -183,15 +213,16 @@ main() {
       --minimal) MINIMAL=1 ;;
       --no-modify-path) NO_PATH=1 ;;
       --uninstall) REMOVE=1 ;;
-      --ref|--prefix)
+      --ref|--prefix|--version)
         [ $# -ge 2 ] || die "$1 needs a value."
-        if [ "$1" = --ref ]; then REF=$2; else PREFIX=$2; fi
+        case "$1" in --ref) REF=$2 ;; --version) VERSION=$2 ;; *) PREFIX=$2 ;; esac
         shift ;;
       -h|--help) usage; exit 0 ;;
       *) usage >&2; die "Unknown option: $1" ;;
     esac
     shift
   done
+  choose_ref
   case "$REF" in
     -*|*[!A-Za-z0-9_./-]*|"") die "--ref is not a valid branch, tag or commit." ;;
   esac
@@ -217,7 +248,8 @@ main() {
   trap 'rm -rf "$WORK"' EXIT
   trap 'exit 130' INT TERM
 
-  step "Downloading Crust ($REF)"
+  if [ -n "$NOTE" ]; then say "$NOTE"; say ""; fi
+  step "Downloading Crust ($LABEL)"
   fetch_source
   ok "Source at $COMMIT"
 
@@ -235,7 +267,7 @@ main() {
   if [ "$WITH_LEAN" = 1 ]; then install_lean; fi
 
   mkdir -p "$PREFIX/bin"
-  : > "$PREFIX/.crust-install"
+  say "$COMMIT" > "$PREFIX/.crust-install"
   rm -rf "$PREFIX/src.old"
   if [ -d "$PREFIX/src" ]; then mv "$PREFIX/src" "$PREFIX/src.old"; fi
   mv "$WORK/src" "$PREFIX/src"
@@ -252,7 +284,7 @@ main() {
     else
       rm -rf "$PREFIX/venv"
       warn "Those packages did not install. check, compile and prove still work."
-      warn "bench and verify-artifact need them. On Debian or Ubuntu, install python3-venv and run this again."
+      warn "program, bench and verify-artifact need them. On Debian or Ubuntu, install python3-venv and run this again."
     fi
   fi
 
@@ -266,7 +298,16 @@ main() {
   chmod 755 "$PREFIX/bin/crust.new"
   mv -f "$PREFIX/bin/crust.new" "$PREFIX/bin/crust"
   "$PREFIX/bin/crust" --help >/dev/null || die "The installed crust command did not start."
-  ok "Installed $PREFIX/bin/crust"
+  ok "Installed $("$PREFIX/bin/crust" --version)"
+  if [ "$RUNTIME" != "$PYTHON" ]; then
+    step "Building and proving the starter program"
+    if "$PREFIX/bin/crust" program "$PREFIX/src/examples/programs/agent_budget.crust" >"$WORK/first.log" 2>&1; then
+      ok "$(tail -n 1 "$WORK/first.log")"
+    else
+      tail -n 5 "$WORK/first.log" >&2
+      warn "The starter program was not proved on this machine. Please report it: $REPO/issues"
+    fi
+  fi
 
   NEW_SHELL=0
   case ":$PATH:" in
@@ -287,13 +328,23 @@ main() {
   if [ "$NEW_SHELL" = 1 ]; then
     say "  Open a new terminal, or run:  export PATH=\"$PREFIX/bin:\$PATH\""
   fi
-  say "  crust check $PREFIX/src/chains/demos/usdc_checkout.crust"
+  if [ "$RUNTIME" != "$PYTHON" ]; then
+    say "  crust new solana-program --out my_program.crust"
+    say "  crust program my_program.crust --out-dir build"
+    say "  crust studio my_program.crust      # the same, in a browser on this machine"
+  else
+    say "  crust check $PREFIX/src/examples/programs/agent_budget.crust"
+  fi
   if [ "$WITH_LEAN" = 1 ]; then
     say "  crust prove $PREFIX/src/chains/demos/usdc_checkout.crust --out usdc.json"
   else
-    say "  To prove specs too:  curl -fsSL https://install.crust.trade | sh -s -- --lean"
+    say "  To prove specs too:  curl -fsSL https://crust.trade/install.sh | sh -s -- --lean"
   fi
-  say "  Guide: https://crust.trade/SKILL.md"
+  say "  Five-minute guide: $REPO/blob/main/docs/FIVE-MINUTES.md"
+  case "$COMMIT" in
+    *[!0-9a-f]*) ;;
+    *) say "  To repeat this exact install:  curl -fsSL https://crust.trade/install.sh | sh -s -- --ref $COMMIT" ;;
+  esac
   say ""
 }
 

@@ -57,7 +57,7 @@ signature.
 
 ```sh
 python3 scripts/pq_registry_gate_tools.py        # pinned Solana tools, Linux x86-64
-pip install -r requirements-pq.txt z3-solver solders==0.29.0
+pip install -r requirements-pq.txt z3-solver==5.5.0 solders==0.29.0
 examples/pq-registry-gate/check.sh               # also needs Lean 4.36.0
 ```
 

@@ -1,0 +1,305 @@
+{
+ "schema": "crust/sdk-vector/v1",
+ "example": "agent_policy",
+ "program_id": "82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP",
+ "idl": {
+  "address": "",
+  "metadata": {
+   "name": "agent_budget",
+   "version": "0.1.0",
+   "spec": "0.1.0"
+  },
+  "instructions": [
+   {
+    "name": "open",
+    "discriminator": [
+     228,
+     220,
+     155,
+     71,
+     199,
+     189,
+     60,
+     45
+    ],
+    "accounts": [
+     {
+      "name": "budget",
+      "writable": true,
+      "signer": true
+     },
+     {
+      "name": "owner",
+      "signer": true
+     }
+    ],
+    "args": [
+     {
+      "name": "agent",
+      "type": "pubkey"
+     },
+     {
+      "name": "limit",
+      "type": "u64"
+     }
+    ]
+   },
+   {
+    "name": "spend",
+    "discriminator": [
+     242,
+     205,
+     255,
+     87,
+     101,
+     217,
+     245,
+     57
+    ],
+    "accounts": [
+     {
+      "name": "budget",
+      "writable": true
+     },
+     {
+      "name": "agent",
+      "signer": true
+     }
+    ],
+    "args": [
+     {
+      "name": "amount",
+      "type": "u64"
+     }
+    ]
+   },
+   {
+    "name": "set_limit",
+    "discriminator": [
+     51,
+     224,
+     252,
+     238,
+     154,
+     84,
+     60,
+     174
+    ],
+    "accounts": [
+     {
+      "name": "budget",
+      "writable": true
+     },
+     {
+      "name": "owner",
+      "signer": true
+     }
+    ],
+    "args": [
+     {
+      "name": "limit",
+      "type": "u64"
+     }
+    ]
+   }
+  ],
+  "accounts": [
+   {
+    "name": "Budget",
+    "discriminator": [
+     35,
+     151,
+     58,
+     65,
+     187,
+     148,
+     119,
+     218
+    ]
+   }
+  ],
+  "types": [
+   {
+    "name": "Budget",
+    "type": {
+     "kind": "struct",
+     "fields": [
+      {
+       "name": "owner",
+       "type": "pubkey"
+      },
+      {
+       "name": "agent",
+       "type": "pubkey"
+      },
+      {
+       "name": "limit",
+       "type": "u64"
+      },
+      {
+       "name": "spent",
+       "type": "u64"
+      }
+     ]
+    }
+   }
+  ],
+  "errors": [
+   {
+    "code": 6000,
+    "name": "Require6000",
+    "msg": "required: agent == budget.agent"
+   },
+   {
+    "code": 6001,
+    "name": "Require6001",
+    "msg": "required: amount > 0"
+   },
+   {
+    "code": 6002,
+    "name": "Require6002",
+    "msg": "required: amount <= budget.limit - budget.spent"
+   },
+   {
+    "code": 6003,
+    "name": "Require6003",
+    "msg": "required: owner == budget.owner"
+   },
+   {
+    "code": 6004,
+    "name": "Require6004",
+    "msg": "required: limit >= budget.spent"
+   }
+  ]
+ },
+ "account": {
+  "type": "Budget",
+  "space": 88,
+  "reserve": "1503360",
+  "holder": "BZ1Zhf8N5DMoaqze6GZVfNeQvAkRcXHBuBfDyvd6vzfN",
+  "authority": "CANBeg5ozkLdgneBffWotFpwQAaJzYJMaXM4jcJX66Bk",
+  "data": "23973a41bb9477dacd5c1b8b90f89fc676ee0f1fc5d98f151ec01e19fb507820e3b911cb1f7653990497cd00bf1fc0e166736eb68a36e438d90ab75f263f5fb5195606dfc5b74b5d03000000000000000400000000000000",
+  "fields": {
+   "owner": "Epe3EQZhY5L3w5LMroupmigt8yWrWmszLaDZEDFanofn",
+   "agent": "JvtHPSTwWKMYAzhTiQneVbTBQr1eXqz3oyJRbCbvpJY",
+   "limit": "3",
+   "spent": "4"
+  }
+ },
+ "sent": [
+  {
+   "name": "create",
+   "program_id": "11111111111111111111111111111111",
+   "data": "0000000080f0160000000000580000000000000068826760a1e25e7c3f6b85543ad2d5efc8ac015d37b4460d015fe2c28a4131e6",
+   "accounts": [
+    {
+     "address": "Epe3EQZhY5L3w5LMroupmigt8yWrWmszLaDZEDFanofn",
+     "signer": true,
+     "writable": true
+    },
+    {
+     "address": "BZ1Zhf8N5DMoaqze6GZVfNeQvAkRcXHBuBfDyvd6vzfN",
+     "signer": true,
+     "writable": true
+    }
+   ],
+   "code": null,
+   "error": null
+  },
+  {
+   "name": "open",
+   "program_id": "82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP",
+   "data": "e4dc9b47c7bd3c2d0497cd00bf1fc0e166736eb68a36e438d90ab75f263f5fb5195606dfc5b74b5d6400000000000000",
+   "accounts": [
+    {
+     "address": "BZ1Zhf8N5DMoaqze6GZVfNeQvAkRcXHBuBfDyvd6vzfN",
+     "signer": true,
+     "writable": true
+    },
+    {
+     "address": "Epe3EQZhY5L3w5LMroupmigt8yWrWmszLaDZEDFanofn",
+     "signer": true,
+     "writable": false
+    }
+   ],
+   "code": 0,
+   "error": null
+  },
+  {
+   "name": "spend",
+   "program_id": "82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP",
+   "data": "f2cdff5765d9f5393c00000000000000",
+   "accounts": [
+    {
+     "address": "BZ1Zhf8N5DMoaqze6GZVfNeQvAkRcXHBuBfDyvd6vzfN",
+     "signer": false,
+     "writable": true
+    },
+    {
+     "address": "JvtHPSTwWKMYAzhTiQneVbTBQr1eXqz3oyJRbCbvpJY",
+     "signer": true,
+     "writable": false
+    }
+   ],
+   "code": 0,
+   "error": null
+  },
+  {
+   "name": "spend",
+   "program_id": "82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP",
+   "data": "f2cdff5765d9f5393200000000000000",
+   "accounts": [
+    {
+     "address": "BZ1Zhf8N5DMoaqze6GZVfNeQvAkRcXHBuBfDyvd6vzfN",
+     "signer": false,
+     "writable": true
+    },
+    {
+     "address": "JvtHPSTwWKMYAzhTiQneVbTBQr1eXqz3oyJRbCbvpJY",
+     "signer": true,
+     "writable": false
+    }
+   ],
+   "code": 6002,
+   "error": "required: amount <= budget.limit - budget.spent"
+  },
+  {
+   "name": "set_limit",
+   "program_id": "82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP",
+   "data": "33e0fcee9a543cae40420f0000000000",
+   "accounts": [
+    {
+     "address": "BZ1Zhf8N5DMoaqze6GZVfNeQvAkRcXHBuBfDyvd6vzfN",
+     "signer": false,
+     "writable": true
+    },
+    {
+     "address": "JvtHPSTwWKMYAzhTiQneVbTBQr1eXqz3oyJRbCbvpJY",
+     "signer": true,
+     "writable": false
+    }
+   ],
+   "code": 6003,
+   "error": "required: owner == budget.owner"
+  },
+  {
+   "name": "spend",
+   "program_id": "82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP",
+   "data": "f2cdff5765d9f5392800000000000000",
+   "accounts": [
+    {
+     "address": "BZ1Zhf8N5DMoaqze6GZVfNeQvAkRcXHBuBfDyvd6vzfN",
+     "signer": false,
+     "writable": true
+    },
+    {
+     "address": "JvtHPSTwWKMYAzhTiQneVbTBQr1eXqz3oyJRbCbvpJY",
+     "signer": true,
+     "writable": false
+    }
+   ],
+   "code": 0,
+   "error": null
+  }
+ ]
+}

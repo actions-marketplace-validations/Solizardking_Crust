@@ -1,0 +1,62 @@
+name: First program report
+description: Tell us how your first checked program went, whether it worked or not
+title: "First program: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Follow [the five-minute guide](https://github.com/Solizardking/Crust/blob/main/docs/FIVE-MINUTES.md) without help, then tell us what happened. A report about where you got stuck is the most useful kind.
+        Don't post keys, seed phrases, private source or anything confidential.
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get?
+      options:
+        - I wrote or changed a program and proved it
+        - I proved the starter
+        - It compiled, but I could not prove it
+        - I could not install or start it
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you run it?
+      options:
+        - Studio in the browser
+        - Installer on Linux
+        - Installer on macOS
+        - Windows with WSL
+        - A checkout
+    validations:
+      required: true
+  - type: input
+    id: minutes
+    attributes:
+      label: Minutes from opening the guide to the first proof
+      description: Leave empty if you did not get there.
+  - type: input
+    id: version
+    attributes:
+      label: Output of `crust --version`
+      description: Leave empty if you used Studio.
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you stop or have to guess?
+    validations:
+      required: true
+  - type: textarea
+    id: receipt
+    attributes:
+      label: Your receipt
+      description: If the program is public, attach the .proof.json file and the .crust source. Then anyone can check it with `crust program file.crust --receipt file.proof.json`.
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Do you work on Crust?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true

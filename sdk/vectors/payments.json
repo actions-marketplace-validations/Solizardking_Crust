@@ -1,0 +1,286 @@
+{
+ "schema": "crust/sdk-vector/v1",
+ "example": "payments",
+ "program_id": "5jMwf18MuRMSq5vPdG3bcYbtLJ2XGHHFcSeuAHfnQEx3",
+ "idl": {
+  "address": "",
+  "metadata": {
+   "name": "escrow",
+   "version": "0.1.0",
+   "spec": "0.1.0"
+  },
+  "instructions": [
+   {
+    "name": "open",
+    "discriminator": [
+     228,
+     220,
+     155,
+     71,
+     199,
+     189,
+     60,
+     45
+    ],
+    "accounts": [
+     {
+      "name": "deal",
+      "writable": true,
+      "signer": true
+     },
+     {
+      "name": "buyer",
+      "writable": true,
+      "signer": true
+     },
+     {
+      "name": "system_program",
+      "address": "11111111111111111111111111111111"
+     }
+    ],
+    "args": [
+     {
+      "name": "seller",
+      "type": "pubkey"
+     },
+     {
+      "name": "amount",
+      "type": "u64"
+     }
+    ]
+   },
+   {
+    "name": "release",
+    "discriminator": [
+     253,
+     249,
+     15,
+     206,
+     28,
+     127,
+     193,
+     241
+    ],
+    "accounts": [
+     {
+      "name": "deal",
+      "writable": true
+     },
+     {
+      "name": "buyer",
+      "writable": true,
+      "signer": true
+     },
+     {
+      "name": "seller",
+      "writable": true
+     }
+    ],
+    "args": []
+   },
+   {
+    "name": "refund",
+    "discriminator": [
+     2,
+     96,
+     183,
+     251,
+     63,
+     208,
+     46,
+     46
+    ],
+    "accounts": [
+     {
+      "name": "deal",
+      "writable": true
+     },
+     {
+      "name": "seller",
+      "signer": true
+     },
+     {
+      "name": "buyer",
+      "writable": true
+     }
+    ],
+    "args": []
+   }
+  ],
+  "accounts": [
+   {
+    "name": "Deal",
+    "discriminator": [
+     125,
+     223,
+     160,
+     234,
+     71,
+     162,
+     182,
+     219
+    ]
+   }
+  ],
+  "types": [
+   {
+    "name": "Deal",
+    "type": {
+     "kind": "struct",
+     "fields": [
+      {
+       "name": "buyer",
+       "type": "pubkey"
+      },
+      {
+       "name": "seller",
+       "type": "pubkey"
+      },
+      {
+       "name": "amount",
+       "type": "u64"
+      }
+     ]
+    }
+   }
+  ],
+  "errors": [
+   {
+    "code": 6000,
+    "name": "Require6000",
+    "msg": "required: amount > 0"
+   },
+   {
+    "code": 6001,
+    "name": "Require6001",
+    "msg": "required: deal.available >= amount"
+   },
+   {
+    "code": 6002,
+    "name": "Require6002",
+    "msg": "required: buyer == deal.buyer"
+   },
+   {
+    "code": 6003,
+    "name": "Require6003",
+    "msg": "required: seller == deal.seller"
+   },
+   {
+    "code": 6004,
+    "name": "Require6004",
+    "msg": "required: seller == deal.seller"
+   },
+   {
+    "code": 6005,
+    "name": "Require6005",
+    "msg": "required: buyer == deal.buyer"
+   }
+  ]
+ },
+ "account": {
+  "type": "Deal",
+  "space": 80,
+  "reserve": "1447680",
+  "holder": "AUxcT4s8Mu9onUP9TucruxAY38B1g4ckf4XjMUfeyhiF",
+  "authority": "7tA6ySaG7LU1hZr11pKiAqnfLdnj8AvzLdES9a6mjiXd",
+  "data": "7ddfa0ea47a2b6db1ff63260df43241461de28738f22c3fbf0a737722e743f813edfcdba1da5631a55ce22c83bb3f26f0008a07283210fe207cb11a93bd44b4918bad0d01ace5f180300000000000000",
+  "fields": {
+   "buyer": "39mNpwcM91qBg9XPmYq9RS1NhTtmf8zVQ11bVYHS3GZX",
+   "seller": "6mwxntPea7f1eShZXnvN5bENnZCEAeTmde82YgUiSMWX",
+   "amount": "3"
+  }
+ },
+ "sent": [
+  {
+   "name": "create",
+   "program_id": "11111111111111111111111111111111",
+   "data": "00000000001716000000000050000000000000004648d23dd47c4566b48a5aba819c2813f03bbd2e799acd246dd19fd18ff426f4",
+   "accounts": [
+    {
+     "address": "39mNpwcM91qBg9XPmYq9RS1NhTtmf8zVQ11bVYHS3GZX",
+     "signer": true,
+     "writable": true
+    },
+    {
+     "address": "AUxcT4s8Mu9onUP9TucruxAY38B1g4ckf4XjMUfeyhiF",
+     "signer": true,
+     "writable": true
+    }
+   ],
+   "code": null,
+   "error": null
+  },
+  {
+   "name": "open",
+   "program_id": "5jMwf18MuRMSq5vPdG3bcYbtLJ2XGHHFcSeuAHfnQEx3",
+   "data": "e4dc9b47c7bd3c2d55ce22c83bb3f26f0008a07283210fe207cb11a93bd44b4918bad0d01ace5f180094357700000000",
+   "accounts": [
+    {
+     "address": "AUxcT4s8Mu9onUP9TucruxAY38B1g4ckf4XjMUfeyhiF",
+     "signer": true,
+     "writable": true
+    },
+    {
+     "address": "39mNpwcM91qBg9XPmYq9RS1NhTtmf8zVQ11bVYHS3GZX",
+     "signer": true,
+     "writable": true
+    },
+    {
+     "address": "11111111111111111111111111111111",
+     "signer": false,
+     "writable": false
+    }
+   ],
+   "code": 0,
+   "error": null
+  },
+  {
+   "name": "release",
+   "program_id": "5jMwf18MuRMSq5vPdG3bcYbtLJ2XGHHFcSeuAHfnQEx3",
+   "data": "fdf90fce1c7fc1f1",
+   "accounts": [
+    {
+     "address": "AUxcT4s8Mu9onUP9TucruxAY38B1g4ckf4XjMUfeyhiF",
+     "signer": false,
+     "writable": true
+    },
+    {
+     "address": "FxHbo14Xp5dMu7dbb2pHewxjdh6R7sZbw11rsokijraM",
+     "signer": true,
+     "writable": true
+    },
+    {
+     "address": "6YCNzSokFTguiniFsFHdCbtcsn9bGodD13maPTCuSemi",
+     "signer": false,
+     "writable": true
+    }
+   ],
+   "code": 6002,
+   "error": "required: buyer == deal.buyer"
+  },
+  {
+   "name": "release",
+   "program_id": "5jMwf18MuRMSq5vPdG3bcYbtLJ2XGHHFcSeuAHfnQEx3",
+   "data": "fdf90fce1c7fc1f1",
+   "accounts": [
+    {
+     "address": "AUxcT4s8Mu9onUP9TucruxAY38B1g4ckf4XjMUfeyhiF",
+     "signer": false,
+     "writable": true
+    },
+    {
+     "address": "39mNpwcM91qBg9XPmYq9RS1NhTtmf8zVQ11bVYHS3GZX",
+     "signer": true,
+     "writable": true
+    },
+    {
+     "address": "6mwxntPea7f1eShZXnvN5bENnZCEAeTmde82YgUiSMWX",
+     "signer": false,
+     "writable": true
+    }
+   ],
+   "code": 0,
+   "error": null
+  }
+ ]
+}

@@ -18,7 +18,7 @@ not use it with real funds.
 
 | Tool | Version |
 | --- | --- |
-| Python | 3.10 or newer, with `python3 -m pip install z3-solver` |
+| Python | 3.10 or newer, with `python3 -m pip install z3-solver==5.5.0` |
 | Lean | 4.36.0, through [elan](https://github.com/leanprover/elan) |
 | Rust | [rustup](https://rustup.rs). The pinned toolchain installs itself |
 | Node | 22.6 or newer |

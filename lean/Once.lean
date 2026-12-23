@@ -2,7 +2,7 @@
 
 The prover (`prove_once` in `verify/program.py`) finds a field of the account that counts,
 and proves two facts about the compiled program with Z3. They are `counts` and `keeps`
-below. This file shows that they are enough. Nothing here depends on a particular program. -/
+below. This file shows that they are enough. The second half does the same for `mark`. Nothing here depends on a particular program. -/
 namespace Crust.Once
 
 variable {State : Type} {counter : State → Nat}
@@ -68,5 +68,52 @@ theorem keeping_is_needed : ∃ call : Nat → Option Nat → Nat → Prop,
   ⟨fun s v t => (v = some s ∧ t = s + 1) ∨ (v = none ∧ t = 0),
     fun s v t h => by rcases h with ⟨h, rfl⟩ | ⟨h, _⟩ <;> simp at h; subst h; omega,
     .accepted (Or.inl ⟨rfl, rfl⟩) (.other (Or.inr ⟨rfl, rfl⟩) (.accepted (Or.inl ⟨rfl, rfl⟩) (.start 1)))⟩
+
+/-! ### IDs in any order
+
+`mark` keeps no counter. Each used ID has an account of its own, at an address that the ID
+leads to. `used s v` says that the address for `v` belongs to the program in state `s`. -/
+
+/-- Everything that ever happens to the program, with the accepted IDs in order. -/
+inductive Uses {World Id : Type} (call : World → Option Id → World → Prop) : World → List Id → World → Prop
+  | start (s : World) : Uses call s [] s
+  | accepted {s t u : World} {v : Id} {rest : List Id} :
+      call s (some v) t → Uses call t rest u → Uses call s (v :: rest) u
+  | other {s t u : World} {rest : List Id} :
+      call s none t → Uses call t rest u → Uses call s rest u
+
+section Marks
+variable {World Id : Type} {call : World → Option Id → World → Prop} {used : World → Id → Prop}
+
+theorem used_is_refused (claims : ∀ s v t, call s (some v) t → ¬ used s v ∧ used t v)
+    (keeps : ∀ s c t, call s c t → ∀ v, used s v → used t v)
+    {s u : World} {ids : List Id} (h : Uses call s ids u) : ∀ v, used s v → v ∉ ids := by
+  induction h with
+  | start => intro v _ hv; cases hv
+  | accepted first _ ih =>
+    intro v hv hmem
+    cases hmem with
+    | head => exact (claims _ _ _ first).1 hv
+    | tail _ hmem => exact ih v (keeps _ _ _ first v hv) hmem
+  | other first _ ih => exact fun v hv => ih v (keeps _ _ _ first v hv)
+
+/-- No ID is ever accepted twice, in whatever order IDs arrive. -/
+theorem marked_never_twice (claims : ∀ s v t, call s (some v) t → ¬ used s v ∧ used t v)
+    (keeps : ∀ s c t, call s c t → ∀ v, used s v → used t v)
+    {s u : World} {ids : List Id} (h : Uses call s ids u) : ids.Nodup := by
+  induction h with
+  | start => exact List.nodup_nil
+  | accepted first rest ih =>
+    exact List.nodup_cons.mpr ⟨used_is_refused claims keeps rest _ (claims _ _ _ first).2, ih⟩
+  | other _ _ ih => exact ih
+
+end Marks
+
+/-- Keeping marks is needed: if a call can remove one, its ID works again. -/
+theorem keeping_marks_is_needed : ∃ (call : Bool → Option Unit → Bool → Prop) (used : Bool → Unit → Prop),
+    (∀ s v t, call s (some v) t → ¬ used s v ∧ used t v) ∧ Uses call false [(), ()] true :=
+  ⟨fun s v t => if v.isSome then s = false ∧ t = true else t = false, fun s _ => s = true,
+    fun s v t h => by simp at h; simp [h.1, h.2],
+    .accepted (t := true) (by simp) (.other (t := false) (by simp) (.accepted (t := true) (by simp) (.start true)))⟩
 
 end Crust.Once

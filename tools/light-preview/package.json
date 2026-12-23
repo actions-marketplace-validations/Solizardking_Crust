@@ -1,1 +1,0 @@
-{"private":true,"type":"module","dependencies":{"@lightprotocol/compressed-token":"0.23.0","@lightprotocol/stateless.js":"0.23.0","@solana/web3.js":"1.98.4","@solana/spl-token":"0.4.14","@coral-xyz/borsh":"0.29.0"}}

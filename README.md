@@ -9,13 +9,16 @@
 </p>
 
 <p align="center">
-  <a href="#quickstart"><strong>Quickstart</strong></a>
+  <a href="https://studio.crust.trade/#program=agent_budget"><strong>Try it in your browser</strong></a>
+  · <a href="#quickstart"><strong>Quickstart</strong></a>
   · <a href="#crust-model-check">GitHub Action</a>
   · <a href="#what-is-proved">What is proved</a>
   · <a href="#benchmarks">Benchmarks</a>
   · <a href="docs/INDEX.md">Docs</a>
   · <a href="https://benchmarks.crust.trade">Live benchmarks</a>
   · <a href="https://crust.trade">Website</a>
+  · <a href="https://discord.gg/GHHR4vXNk">Discord</a>
+  · <a href="https://x.com/crustlanguage">X</a>
 </p>
 
 # Crust
@@ -29,7 +32,7 @@ Every result comes with a receipt that says what was checked and what was not.
 
 ## See it work
 
-This is part of the [starter program](examples/programs/agent_budget.crust), a spending limit for an AI agent:
+This is part of the [starter program](examples/programs/agent_budget.crust), a spending limit for an AI agent. [Open it in Studio](https://studio.crust.trade/#program=agent_budget) to prove it, then break it:
 
 ```crust
 account Budget {
@@ -88,22 +91,28 @@ VERIFIED: 3/3 obligations proved (model-level)
 Install the `crust` command on Linux or macOS. Add `-s -- --lean` if you also want Lean specs:
 
 ```bash
-curl -fsSL https://install.crust.trade | sh
+curl -fsSL https://crust.trade/install.sh | sh
 ```
 
-[`install.sh`](install.sh) works for the current user only, never uses sudo, and checks that the compiler reproduces a known program before it installs anything. Remove it with `-s -- --uninstall`. You can also try Crust in [Studio](https://studio.crust.trade), or connect an agent to `https://crust.trade/mcp` ([skill file](SKILL.md)).
+[`install.sh`](install.sh) works for the current user only, never uses sudo, and checks that the compiler reproduces a known program before it installs anything. Remove it with `-s -- --uninstall`. You can also use [Studio](https://studio.crust.trade) without installing, run it on your machine with `crust studio`, or connect an agent to `https://crust.trade/mcp` ([skill file](SKILL.md)).
 
 Or work from a checkout. Run these from the repository root. You need Python 3.10 or newer. No wallet or RPC endpoint is needed.
 
-**Write your own Solana program and prove its rules.** This needs the Z3 solver, not Lean. The starter is a spending limit for an AI agent. There are also escrows for [SOL](examples/programs/escrow.crust) and [tokens](examples/programs/token_escrow.crust), and a [token launchpad](examples/programs/launch_curve.crust):
+**Write your own Solana program and prove its rules.** If this is your first one, follow [the five-minute guide](docs/FIVE-MINUTES.md), in the browser or on your machine. This needs the Z3 solver, not Lean. The starter is a spending limit for an AI agent. There are also escrows for [SOL](examples/programs/escrow.crust) and [tokens](examples/programs/token_escrow.crust), and a [token launchpad](examples/programs/launch_curve.crust):
 
 ```bash
-python3 -m pip install z3-solver
+python3 -m pip install z3-solver==5.5.0
 ./crust new solana-program --out my_program.crust
 ./crust program my_program.crust --out-dir build
 ```
 
 You get the program, its IDL and a proof receipt. If a rule can be broken, you get an input that breaks it instead. See [Write a program](docs/write-a-program.md).
+
+**Use it from an app.** The [SDK](sdk/README.md) has Python and TypeScript APIs, with local examples for payments, token accounting and agent policy:
+
+```bash
+./crust python sdk/python/examples/payments.py
+```
 
 **1. Check a spec.** This uses only the Python standard library.
 
@@ -122,7 +131,7 @@ You get the program, its IDL and a proof receipt. If a rule can be broken, you g
 
 ```bash
 python3 -m pip install --only-binary=:all: -r native/requirements-replay.txt
-python3 -m pip install z3-solver
+python3 -m pip install z3-solver==5.5.0
 ./crust compile native/examples/counter.crust --target sbpf-counter --out /tmp/counter.so
 ./crust verify-artifact /tmp/counter.so --abi counter --spec counter.crust --out /tmp/counter.json
 ```

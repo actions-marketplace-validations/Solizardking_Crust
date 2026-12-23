@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "marketing" / "benchmarks.html"
 RECENT = ROOT / "benchmarks" / "loop" / "recent-runs.json"
 CARDS = ("headline", "per-operation", "progress", "social", "amm", "everyday-math", "proofs", "what-ran", "trading",
-         "same-answers", "trading-art", "loop-runs", "programs", "sub-100", "runs-art")
+         "same-answers", "trading-art", "loop-runs", "programs", "sub-100", "runs-art",
+         "rust-launchpad", "rust-examples", "rust-art")
 SITE = CARDS
 OPS = {"Swap (input fee)": "Swap, input fee", "Swap (output fee)": "Swap, output fee"}
 
@@ -340,7 +341,10 @@ td{padding:17px 18px 17px 0;border-bottom:1px solid #1f1f23;color:var(--muted);f
 .goals{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:40px}.goal{border:1px solid var(--line);border-radius:18px;background:#09090bd9;padding:30px 36px}.goal small{font-size:19px;color:#c4a1ff}
 .goal b{display:block;font:700 128px/1 Inter,system-ui,sans-serif;letter-spacing:-.05em;margin:20px 0 6px;background:linear-gradient(90deg,var(--p),var(--g));-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content;padding-right:.06em}.goal span{font-size:24px}.goal p{color:var(--muted);font-size:20px;margin-top:14px}
 .rays h1{display:none}.core{position:absolute!important;left:60px;right:60px;top:640px;text-align:center}.core small{font-size:24px;color:#c4a1ff}.core b{display:block;font:700 172px/1 Inter,system-ui,sans-serif;letter-spacing:-.06em;margin:14px 0 4px}.core span{display:block;font-size:30px;color:#d4d4d8}.core em{display:block;margin-top:18px;font:600 24px var(--mono);color:var(--g)}
-.art{position:relative}.art>*{position:relative;z-index:1}.art .scene{position:absolute;z-index:0;inset:0;width:100%;height:100%}.art h1{font-size:92px}.art footer{border-top-color:#ffffff22}"""
+.art{position:relative}.art>*{position:relative;z-index:1}.art .scene{position:absolute;z-index:0;inset:0;width:100%;height:100%}.art h1{font-size:92px}.art footer{border-top-color:#ffffff22}
+h1 span.oxide{background:linear-gradient(90deg,#ea580c,#fbbf77);-webkit-background-clip:text;background-clip:text}#rust-art h1{font-size:128px;margin-top:150px}#rust-art footer{max-width:none}
+.ladder{margin-top:30px;gap:14px}.ladder .lane>small{display:block;color:#c4a1ff;font-size:19px;margin:8px 0 8px}.ladder .lane+.lane{border-top:1px solid #1f1f23;padding-top:14px}
+.ladder .r{grid-template-columns:300px 1fr;min-height:50px}.ladder .bar{height:22px}.ladder .bars p{height:34px}.ladder .bars em,.ladder .bars span{font-size:22px}.ladder .bars em{color:var(--text)}"""
 
 
 def snapshot(folder):
@@ -444,6 +448,83 @@ def runs_art(d):
                 "Receipt: recent-runs.json", chip="✓ All passed" if all(r["passed"] for r in runs) else "Some failed", cls="square art rays")
 
 
+def ladder(rows, top):
+    """One bar per program, named on the left. ``rows`` are (name, value)."""
+    return "".join(f'<div class="r"><b>{escape(n)}</b><div class="bars"><p>{bar(v, top, "crust" if n == "Crust" else "other")}'
+                   f'<{"em" if n == "Crust" else "span"}>{cu(v)}</{"em" if n == "Crust" else "span"}></p></div></div>' for n, v in rows)
+
+
+def rust_launchpad(r):
+    c = r["compute_units"]
+    names = (("Crust", "crust"), ("Rust, tuned division", "rust_tuned"), ("Rust, idiomatic", "rust"), ("Lean, live on mainnet", "mainnet"))
+    pick = lambda v: v["median"] if isinstance(v, dict) else v
+    top = max(pick(v) for ops in c.values() for v in ops.values()) * 1.12
+    out = "".join(f'<div class="lane"><small>{label}</small>{ladder([(n, pick(c[k][op])) for n, k in names], top)}</div>'
+                  for label, op in (("Buy", "buy"), ("Sell", "sell"), ("Claim fees", "claim_fees")))
+    buy, best = pick(c["crust"]["buy"]), pick(c["rust_tuned"]["buy"])
+    return card("rust-launchpad", "Bonding curve, compute units per call", f'A {buy} CU buy. <span>{pct(buy, best)} below tuned Rust.</span>',
+                f'<div class="chart ladder">{out}</div>',
+                f'Shorter is better. {r["parity"]["cases"]:,} random trades, {r["parity"]["disagreements"]} different answers. Medians over accepted '
+                'trades, local LiteSVM. We wrote the Rust versions, and a specialist could tune them further. The mainnet program does more '
+                'per call, so part of its gap is design. Receipt: examples/launchpad/results/replay.json', cls="tall")
+
+
+def rust_examples(r):
+    show = {"crust": "Crust", "assembly": "Assembly", "pinocchio, logs removed": "Rust, Pinocchio", "native Rust, logs removed": "Rust, native",
+            "Anchor, logs removed": "Rust, Anchor"}
+    out = ""
+    for key, label in (("counter", "Counter: add one"), ("transfer_sol", "Send SOL from a wallet")):
+        rows = {n: v["mean_cu"] for n, v in r[key].items()}
+        # Two of the published programs write logs, which cost compute. Show the version without them where there is one.
+        kept = [(show.get(n, show.get(n + ", logs removed")), v) for n, v in rows.items() if n + ", logs removed" not in rows]
+        kept.sort(key=lambda x: x[1])
+        out += f'<div class="lane"><small>{label}</small>{ladder(kept, max(v for _, v in kept) * 1.12)}</div>'
+    a, b = r["counter"]["crust"]["mean_cu"], r["counter"]["pinocchio, logs removed"]["mean_cu"]
+    return card("rust-examples", "Against the Solana Foundation\'s examples", 'Even with Pinocchio. <span>Proved as well.</span>',
+                f'<div class="chart ladder">{out}</div>',
+                f'Mean compute units, shorter is better. Each group has its own scale. {r["inputs"]} inputs, local LiteSVM. Counter: {cu(a)} and {cu(b)}, a tie in practice. '
+                'Log lines removed from the Rust programs, because Crust writes none. The Pinocchio and native counters do not check the account\'s owner. '
+                'Small teaching examples, not tuned. Not reviewed by their authors. Receipt: benchmarks/program-examples/results.json', cls="mid")
+
+
+def rust_art():
+    """An original picture, drawn from formulas: one planet, half glowing strata and half iron grain."""
+    from math import cos, pi, sin, sqrt
+    from random import Random
+    rng, cx, cy, big, out = Random(7), 1130, 425, 325, []
+    for k in range(17):  # the left half: thin, even layers, brighter toward the surface
+        rad, glow = big - k * 19, 1 - k / 19
+        out.append(f'<path d="M{cx} {cy - rad} A{rad} {rad} 0 0 0 {cx} {cy + rad}" fill="none" stroke="url(#strata)" '
+                   f'stroke-width="{13 if k else 16}" opacity="{0.18 + 0.82 * glow ** 1.5:.2f}"/>')
+        for _ in range(3):  # gaps, so that the layers read as cut stone
+            t = pi / 2 + rng.random() * pi
+            x, y = cos(t), -sin(t)
+            out.append(f'<path d="M{cx + x * (rad - 9):.1f} {cy + y * (rad - 9):.1f}L{cx + x * (rad + 9):.1f} {cy + y * (rad + 9):.1f}" stroke="#000" stroke-width="5"/>')
+    for _ in range(2600):  # the right half: grains of oxide, thinning out past the edge
+        t, u = (rng.random() - .5) * pi, sqrt(rng.random())
+        far = big * u * (1 + (0.16 * rng.random() ** 3 if u > .9 else 0)) + 6
+        x, y = cx + 12 + far * cos(t), cy + far * sin(t)
+        size, tone = 1.6 + 5.4 * rng.random() ** 2, rng.choice(("#7c2d12", "#9a3412", "#c2410c", "#ea580c", "#fb923c"))
+        light = 0.35 + 0.65 * u
+        out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" fill="{tone}" opacity="{light:.2f}" '
+                   f'transform="rotate({rng.randrange(90)} {x:.1f} {y:.1f})"/>')
+    for _ in range(90):  # sparks along the seam
+        y = cy + (rng.random() * 2 - 1) * (big + 30)
+        x = cx + rng.gauss(4, 26)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.8 + 2.2 * rng.random():.1f}" fill="#fff" opacity="{0.25 + 0.7 * rng.random():.2f}"/>')
+    seam = "".join(f'<path d="M{cx + 4} {cy - big - 60}V{cy + big + 60}" stroke="url(#seam)" stroke-width="{w}" opacity="{o}"/>'
+                   for w, o in ((46, .07), (22, .13), (9, .3), (3, 1)))
+    art = ('<svg class="scene" viewBox="0 0 1600 900" aria-hidden="true"><defs>'
+           f'<linearGradient id="strata" gradientUnits="userSpaceOnUse" x1="0" y1="{cy - big}" x2="0" y2="{cy + big}"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient>'
+           f'<linearGradient id="seam" gradientUnits="userSpaceOnUse" x1="0" y1="{cy - big - 60}" x2="0" y2="{cy + big + 60}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+           '<radialGradient id="cold"><stop offset="0" stop-color="#9945FF" stop-opacity=".34"/><stop offset="1" stop-color="#9945FF" stop-opacity="0"/></radialGradient>'
+           '<radialGradient id="warm"><stop offset="0" stop-color="#ea580c" stop-opacity=".32"/><stop offset="1" stop-color="#ea580c" stop-opacity="0"/></radialGradient></defs>'
+           f'<circle cx="{cx - 150}" cy="{cy}" r="560" fill="url(#cold)"/><circle cx="{cx + 210}" cy="{cy}" r="520" fill="url(#warm)"/>{"".join(out)}{seam}</svg>')
+    return card("rust-art", "Two languages, one chain", 'Crust,<br>meet <span class="oxide">Rust.</span>', art,
+                "Artwork, not data. Crust is an independent project, not affiliated with the Rust Foundation. crust.trade",
+                chip="Drawn by formula", cls="art")
+
+
 def share():
     """The 1200 x 630 link preview. It carries no benchmark number."""
     return card("og", "Built for Solana", 'Code without blind <span>trust.</span>',
@@ -465,6 +546,8 @@ def build():
         trading(receipt("swap-route"), receipt("rise-margin")),
         same_answers(receipt("meteora-dlmm-vectors"), receipt("rise-margin"), q), trading_art(),
         loop_card(recent), programs_card(recent), sub_100(receipt("latest-million", "benchmarks/loop")), runs_art(recent),
+        rust_launchpad(receipt("replay", "examples/launchpad/results")),
+        rust_examples(receipt("results", "benchmarks/program-examples")), rust_art(),
         share()]
     logo = (ROOT / "site/brand/crust-logo.svg").read_text(encoding="utf-8")
     return (f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Crust native Solana benchmarks</title>\n'

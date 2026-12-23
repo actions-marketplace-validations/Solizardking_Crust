@@ -22,10 +22,11 @@ import time
 import z3
 
 from compiler import ast_nodes as A
-from compiler.program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, ERR_NO_MATCH, SIGNS, SYSTEM_SIZES, TOKEN_FIELDS,
-                              TOKENS, WRITES, Assign, Field, IfStmt, Instruction, Require, Send, authority_name,
-                              data_size, layouts, network_sizes)
+from compiler.program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, ERR_NO_MATCH, ERR_USED, MARK_RENT, SIGNS,
+                              SYSTEM_SIZES, TOKEN_FIELDS, TOKENS, WRITES, Assign, Field, IfStmt, Instruction, Mark,
+                              Require, Send, authority_name, data_size, layouts, network_sizes)
 from compiler.program_sbpf import compile_program
+from compiler.version import toolchain
 
 from .exact import MAX, TOKEN_PROGRAM, W, Input, Machine, Path, Unproved, explore
 from .programs import (LIMITS, Accept, Account, Divider, Reject, amm_lemmas, compare, same32)
@@ -69,13 +70,17 @@ class Meaning:
             zero = {"payer": a.owner(), "system": a.key()}.get(kind)  # owned by, or being, the system program
             ok = ((kind not in SIGNS or a.signer()) and (kind not in WRITES or a.writable())
                   and (zero is None or all(self.src.word(zero + k) == 0 for k in range(0, 32, 8)))
-                  and (typ is None or (same32(self.src, a.owner(), self.ix + 8 + self.ins.size)
+                  and (typ is None or (self.owned(a, typ)
                                        and self.src.word(a.data) == (0 if kind == "new" else typ.tag))))
             if not ok:
                 raise Stop(ERR_ACCOUNT)
-            if kind in TOKENS or kind == "token_program":
+            if kind in (*TOKENS, "mint", "token_program"):
                 if self.key(a.key() if kind == "token_program" else a.owner()) != TOKEN_PROGRAM:
                     raise Stop(ERR_ACCOUNT)
+            # A fixed mint: no mint authority (bytes 0 to 3), initialized (45), no freeze authority (46 to 49).
+            if kind == "mint" and not (self.src.word(a.data) % (1 << 32) == 0 and self.src.word(a.data + 40) // (1 << 40) == 1
+                                       and self.src.word(a.data + 48) % (1 << 16) == 0):
+                raise Stop(ERR_ACCOUNT)
             # Byte 108 is the account's state, 1 for usable. The next four are set for wrapped SOL.
             if kind in TOKENS and self.src.word(a.data + 104) // (1 << 32) != 1:
                 raise Stop(ERR_ACCOUNT)
@@ -86,6 +91,12 @@ class Meaning:
             if kind == "authority" and self.key(self.at[name].key()) != self.holder_key(name[:-len(authority_name(""))]):
                 raise Stop(ERR_ACCOUNT)
 
+    def owned(self, a, typ):
+        """Does the account belong to this program, or to the one its declaration names?"""
+        if typ.owner:
+            return self.key(a.owner()) == struct.unpack("<4Q", typ.owner)
+        return same32(self.src, a.owner(), self.ix + 8 + self.ins.size)
+
     def key(self, at):
         return tuple(self.src.word(at + k) for k in range(0, 32, 8))
 
@@ -94,7 +105,13 @@ class Meaning:
         a = self.at[holder]
         if self.types[holder] is None:
             return self.key(a.key())
-        return tuple(self.src.pda(self.key(a.key()), self.key(a.owner()))[:4])
+        return tuple(self.src.pda([self.key(a.key())], self.key(a.owner()))[:4])
+
+    def mark_key(self, s):
+        """The address that stands for this ID: derived from the account, the instruction and the ID."""
+        a, value = self.at[s.account], self.arguments()[s.arg]
+        return tuple(self.src.pda([self.key(a.key()), (self.src.word(self.ix + 8),), value if isinstance(value, tuple) else (value,)],
+                                  self.key(a.owner()))[:4])
 
     def run(self):
         """Execute the body. Fills ``writes`` and records the locals each rule can see."""
@@ -129,6 +146,9 @@ class Meaning:
         if name in ("lamports", "available"):
             held = self.read(a.at + 72, "u64", old)
             return held if name == "lamports" else held - typ.reserve if held >= typ.reserve else 0
+        if name in ("supply", "decimals") and typ is None:  # a mint: bytes 36 to 43, and byte 44
+            low, high = self.src.word(a.data + 32), self.src.word(a.data + 40)
+            return low // (1 << 32) + high % (1 << 32) * (1 << 32) if name == "supply" else high // (1 << 32) % 256
         if typ is None:
             typ, off = TOKEN_FIELDS[name]
             return self.read(a.data + off, typ, old)
@@ -146,6 +166,14 @@ class Meaning:
             at = self.at[s.target.account].data + typ.offset(s.target.name)
             for k, word in enumerate(value if isinstance(value, tuple) else (value,)):
                 self.writes[at + 8 * k] = word
+        elif isinstance(s, Mark):
+            mark = self.at[s.name]
+            if self.key(mark.key()) != self.mark_key(s):
+                raise Stop(ERR_ACCOUNT)
+            if self.key(mark.owner()) != (0, 0, 0, 0):
+                raise Stop(ERR_USED)
+            self.statement(Send(amount=A.IntLit(value=MARK_RENT), source=s.payer, target=s.name), env)
+            self.writes.update({mark.owner() + k: self.src.word(self.ix + 8 + self.ins.size + k) for k in range(0, 32, 8)})
         elif isinstance(s, Send) and s.source in self.ins.holders:
             amount, old = self.value(s.amount, env), {n: self.field(n, "amount") for n in (s.source, s.target)}
             if self.field(s.source, "mint") != self.field(s.target, "mint"):
@@ -432,7 +460,7 @@ def _prove_rule(build, ins, check):
 # --- rules about any number of calls -------------------------------------
 
 # The checked version of lean/Once.lean. tests/test_program.py runs Lean on it and compares.
-ONCE_SHA256 = "9b3f02b02d9f00b63e26f8cc924aaf5df0fdae038c8decd319403bd065c1aa8d"
+ONCE_SHA256 = "8691e714d6f42c9b0f5a9a39b912557c707beadee47e10c7499e832209c41612"
 
 
 class _After:
@@ -472,6 +500,8 @@ def prove_once(build, ins, rule, sizes=SYSTEM_SIZES):
     facts are enough. Other instructions cannot touch the account at all: its tag makes
     ``new`` and every other account type refuse it.
     """
+    if ins.mark and (ins.mark.arg, ins.mark.account) == (rule.arg, rule.account):
+        return prove_marked(build, ins, sizes)
     program, typ = build.program, next(t for n, _, t in ins.accounts if n == rule.account)
     tags = [t.tag for t in program.accounts.values()]
     if 0 in tags or len(set(tags)) != len(tags):
@@ -519,6 +549,55 @@ def prove_once(build, ins, rule, sizes=SYSTEM_SIZES):
                              f"'require {rule.arg} == {rule.account}.next;' and then add 1 to it"}
 
 
+def prove_marked(build, ins, sizes=SYSTEM_SIZES):
+    """The same promise, kept by ``mark``: one permanent empty account for each ID that was used.
+
+    An ID counts as used once its address belongs to this program. Z3 proves:
+
+    * this instruction only succeeds when the ID's address belonged to nobody, and claims it
+      with enough SOL to keep the account alive
+    * no instruction takes such an account away or lowers its SOL
+
+    ``marked_never_twice`` in ``lean/Once.lean`` proves that this is enough. It needs only that the
+    same ID always leads to the same address, not that different IDs lead to different ones.
+    """
+    s = ins.mark
+
+    def ours(m):
+        return m.key(m.ix + 8 + m.ins.size)
+
+    def owner(m, name):
+        return m.read(m.at[name].owner(), "key")
+
+    def claims(m):
+        mark = m.at[s.name]
+        return (m.key(mark.key()) == m.mark_key(s) and m.key(mark.owner()) == (0, 0, 0, 0)
+                and owner(m, s.name) == ours(m) and m.field(s.name, "lamports") >= MARK_RENT)
+
+    failure = prove_rule(build, ins, claims, sizes)
+    if failure:
+        return {"status": "not proved", "reason": f"could not show that {rule_name(ins)} leaves a mark: {failure[0]}"}
+    facts = [f"{ins.name}: the address for {s.arg} belonged to nobody before, and to this program after"]
+    for other in build.program.instructions:
+        # Every account of a declared type holds data, and a mark holds none, so only these could be one.
+        for name, kind, typ in other.accounts:
+            if typ or kind in TOKENS:
+                continue
+            # A wallet belongs to the system program, whose address is zero. Ours never is.
+            failure = prove_rule(build, other, lambda m: ours(m) == (0, 0, 0, 0) or m.key(m.at[name].owner()) != ours(m) or (
+                owner(m, name) == ours(m) and bool(m.field(name, "lamports") >= m.field(name, "lamports", True))), sizes)
+            if failure:
+                return {"status": "not proved",
+                        "reason": f"could not show that {other.name} leaves marks alone ({name}): {failure[0]}"}
+    facts.append("no instruction takes a mark away or lowers its SOL")
+    return {"status": "proved", "counter": None, "facts": facts, "theorem": "Crust.Once.marked_never_twice",
+            "theorem_sha256": ONCE_SHA256}
+
+
+def rule_name(ins):
+    return f"{ins.name} (mark {ins.mark.arg} per {ins.mark.account})"
+
+
 class Bytes:
     """A concrete input. Words that were not given are zero."""
 
@@ -532,12 +611,12 @@ class Bytes:
         return self.word(off & ~7) >> 8 * (off & 7) & 255
 
     def pda(self, seed, program):
-        address, bump = find_address(struct.pack("<4Q", *seed), struct.pack("<4Q", *program))
+        address, bump = find_address(b"".join(struct.pack(f"<{len(p)}Q", *p) for p in seed), struct.pack("<4Q", *program))
         return [*struct.unpack("<4Q", address), bump]
 
 
 def find_address(seed, program):
-    """Solana's derived address for one seed: the first hash that is not a point on the ed25519 curve."""
+    """Solana's derived address for seeds joined together: the first hash that is not a point on the ed25519 curve."""
     p = 2**255 - 19
     d = -121665 * pow(121666, -1, p) % p
     for bump in range(255, -1, -1):
@@ -563,17 +642,25 @@ def complete(program, ins, words):
         if kind in TOKENS:
             raw.update({a.owner() + 8 * k: w for k, w in enumerate(TOKEN_PROGRAM)})
             raw[a.data + 104] = raw.get(a.data + 104, 0) % (1 << 32) + (1 << 32)
+        if kind == "mint":
+            raw.update({a.owner() + 8 * k: w for k, w in enumerate(TOKEN_PROGRAM)})
+            raw[a.data] = raw.get(a.data, 0) >> 32 << 32
+            raw[a.data + 40] = raw.get(a.data + 40, 0) % (1 << 40) + (1 << 40)
+            raw[a.data + 48] = raw.get(a.data + 48, 0) >> 16 << 16
         if kind not in ("system", "token_program") and not any(a.key() + k in words for k in range(0, 32, 8)):
             raw[a.key()] = i + 1
         if typ:
             raw[a.data] = 0 if kind == "new" else typ.tag
             for k in range(4):
-                raw[a.owner() + 8 * k] = raw[m.ix + 8 + ins.size + 8 * k] = owner[k]
+                raw[m.ix + 8 + ins.size + 8 * k] = owner[k]
+                raw[a.owner() + 8 * k] = struct.unpack("<4Q", typ.owner)[k] if typ.owner else owner[k]
     real = Meaning(program, ins, Bytes(raw))
     keys = {name: (real.at[name].data + 32, holder) for name, holder in ins.holders.items()}
     keys.update({n: (real.at[n].key(), n[:-len(authority_name(""))]) for n, kind, _ in ins.accounts if kind == "authority"})
     for at, holder in keys.values():
         raw.update({at + 8 * k: w for k, w in enumerate(real.holder_key(holder))})
+    if ins.mark:
+        raw.update({real.at[ins.mark.name].key() + 8 * k: w for k, w in enumerate(real.mark_key(ins.mark))})
     return raw
 
 
@@ -638,7 +725,7 @@ def describe(m):
         if kind in TOKENS:
             out["before"][f"{name}.amount"] = m.field(name, "amount", True)
             out["after"][f"{name}.amount"] = m.field(name, "amount")
-        if moves and kind not in ("system", "token_program", "authority", *TOKENS):
+        if moves and kind not in ("system", "token_program", "authority", "mark", *TOKENS):
             out["before"][f"{name}.lamports"] = m.field(name, "lamports", True)
             out["after"][f"{name}.lamports"] = m.field(name, "lamports")
         if typ:
@@ -650,39 +737,101 @@ def describe(m):
     return out
 
 
-def prove_program(source, build=None, network="both"):
+def _rule_result(build, sizes, ins, label, line, check):
+    result = {"instruction": ins.name, "rule": label, "line": line, "status": "proved"}
+    failure = prove_rule(build, ins, check, sizes)
+    if failure:
+        reason, example = failure
+        result.update(status="broken" if example else "not proved", reason=reason,
+                      **({"example": example} if example else {}))
+    return result
+
+
+def _tasks(build, sizes):
+    """Everything to prove, in the order the receipt lists it: the bytes, each rule, each ``once``."""
+    def prove_the_bytes():
+        try:
+            return {"status": "proved", **prove_bytes(build, sizes)}
+        except Unproved as error:
+            return {"status": "not proved", "reason": str(error)}
+    out = [prove_the_bytes]
+    out += [lambda r=rule: _rule_result(build, sizes, *r) for rule in rules_of(build.program)]
+    out += [lambda i=ins, r=rule: {"instruction": i.name, "rule": f"once {r.text}", "line": r.line,
+             **prove_once(build, i, r, sizes)}
+            for ins in build.program.instructions for rule in ins.once]
+    return out
+
+
+_worker = []
+
+
+def _start_worker(source, network):
+    build = compile_program(source, network)
+    _worker[:] = [build.elf, *_tasks(build, network_sizes(network))]
+
+
+def _run_task(task):
+    index, elf_sha256 = task
+    if hashlib.sha256(_worker[0]).hexdigest() != elf_sha256:
+        raise Unproved("another process compiled the source to different bytes")
+    return _worker[1 + index]()
+
+
+def prove_program(source, build=None, network="both", jobs=1):
     """Compile and prove. ``status`` is "proved" only if the bytes and every rule are.
 
     The proof covers the layouts of the compile-time ``network`` target, and the
     receipt names it: a "devnet" proof says nothing about the mainnet layout.
     A ``build`` passed in must have been compiled for the same target.
+
+    ``jobs`` processes share the work. The receipt is the same apart from the time it took.
     """
     start = time.time()
-    sizes = network_sizes(network)
     build = build or compile_program(source, network)
+    tasks, elf_sha256 = _tasks(build, network_sizes(network)), hashlib.sha256(build.elf).hexdigest()
+    if jobs > 1:
+        import multiprocessing
+        with multiprocessing.get_context("spawn").Pool(jobs, _start_worker, (source, network)) as pool:
+            done = pool.map(_run_task, [(i, elf_sha256) for i in range(len(tasks))], chunksize=1)
+    else:
+        done = [task() for task in tasks]
     row = {"schema": "crust/program-proof/v1", "program": build.program.name, "network": network,
            "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
-           "elf_sha256": hashlib.sha256(build.elf).hexdigest(), "elf_bytes": len(build.elf),
-           "bytes": {"status": "proved"}, "rules": [], "limits": LIMITS_PROGRAM}
-    try:
-        row["bytes"].update(prove_bytes(build, sizes))
-    except Unproved as error:
-        row["bytes"] = {"status": "not proved", "reason": str(error)}
-    for ins, label, line, check in rules_of(build.program):
-        result = {"instruction": ins.name, "rule": label, "line": line, "status": "proved"}
-        failure = prove_rule(build, ins, check, sizes)
-        if failure:
-            reason, example = failure
-            result.update(status="broken" if example else "not proved", reason=reason,
-                          **({"example": example} if example else {}))
-        row["rules"].append(result)
-    for ins in build.program.instructions:
-        for rule in ins.once:
-            row["rules"].append({"instruction": ins.name, "rule": f"once {rule.text}", "line": rule.line,
-                                 **prove_once(build, ins, rule, sizes)})
-    ok = row["bytes"]["status"] == "proved" and all(r["status"] == "proved" for r in row["rules"])
+           "elf_sha256": elf_sha256, "elf_bytes": len(build.elf),
+           "toolchain": toolchain(), "bytes": done[0], "rules": done[1:],
+           "limits": LIMITS_PROGRAM + [LIMIT_MARK] * any(i.mark for i in build.program.instructions)}
+    ok = all(r["status"] == "proved" for r in done)
     row.update(status="proved" if ok else "not proved", seconds=round(time.time() - start, 1))
     return row
+
+
+def check_receipt(source, receipt):
+    """Prove the source again and list every way the result differs from the receipt. Empty means it holds.
+
+    Nothing in the receipt is trusted. The toolchain and timings may differ; the bytes and verdicts may not.
+    """
+    if not isinstance(receipt, dict) or receipt.get("schema") != "crust/program-proof/v1":
+        return ["this is not a crust/program-proof/v1 receipt"]
+    network = receipt.get("network", "both")
+    if network not in ("both", "devnet", "mainnet"):
+        return [f"the receipt names an unknown network: {network!r}"]
+    digest = hashlib.sha256(source.encode()).hexdigest()
+    if receipt.get("source_sha256") != digest:
+        return [f"source_sha256: the receipt is about {receipt.get('source_sha256')}, this file is {digest}"]
+    fresh = prove_program(source, network=network)
+    wrong = [f"{key}: the receipt says {receipt.get(key)!r}, this run says {fresh[key]!r}"
+             for key in ("program", "elf_sha256", "elf_bytes", "limits", "status") if receipt.get(key) != fresh[key]]
+    try:
+        verdicts = lambda row: [(r["instruction"], r["rule"], r["line"], r["status"]) for r in row["rules"]]
+        if receipt["bytes"]["status"] != fresh["bytes"]["status"]:
+            wrong.append("bytes: a different verdict")
+        if verdicts(receipt) != verdicts(fresh):
+            wrong.append("rules: different rules or verdicts")
+    except (KeyError, TypeError):
+        wrong.append("the receipt is missing its verdicts")
+    if fresh["status"] != "proved":
+        wrong.append("this program is not proved")
+    return wrong
 
 
 def report(row, filename="program"):
@@ -717,3 +866,6 @@ LIMITS_PROGRAM = [
     "calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
     *LIMITS[1:],
 ]
+# Added only for a program that uses 'mark', so every other receipt stays the same.
+LIMIT_MARK = ("A 'once' rule kept by 'mark' holds for good: Solana keeps an account that is rent-exempt, and only this "
+              "program could change one it owns.")

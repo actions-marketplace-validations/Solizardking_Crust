@@ -29,6 +29,7 @@ SPDX-License-Identifier = "Apache-2.0"
 path = [
     "benchmarks/graphics/**", "tests/test_alpha.py", "tests/test_studio*.py", "tests/test_crust_studio_live.py",
     "tests/test_crust_trade.py", ".github/workflows/alpha-check.yml", "docs/ip-protection.md", "BRAND.md", "EVALUATION-LICENSE.md",
+    "examples/launchpad/mainnet/**",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Solana Clawd"

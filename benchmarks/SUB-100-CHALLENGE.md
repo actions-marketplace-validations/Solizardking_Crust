@@ -50,6 +50,6 @@ Open a [GitHub issue](https://github.com/Solizardking/Crust/issues/new) titled â
 - A public receipt or redacted result artifact with permission to publish
 - Known limits and whether independent reproduction has occurred
 
-Do not upload executables or proprietary code without permission, credentials, wallet files or sensitive findings. Report security concerns privately via [SECURITY.md](../SECURITY.md). Review is based on evidence; submissions are not automatically accepted. Crust evaluation and publication of permitted research results are governed by [EVALUATION-LICENSE.md](../EVALUATION-LICENSE.md) and [BRAND.md](../BRAND.md). **No prize or payout is promised.**
+Do not upload executables or proprietary code without permission, credentials, wallet files or sensitive findings. Report security concerns privately via [SECURITY.md](../SECURITY.md). Review is based on evidence; submissions are not automatically accepted. The compiler and benchmarks are open source under [Apache 2.0](../LICENSING.md), so you may publish your results. [BRAND.md](../BRAND.md) covers the Crust name. **No prize or payout is promised.**
 
 See [BENCHMARK.md](../BENCHMARK.md) and the live dashboard at https://benchmarks.crust.trade. The challenge baseline remains fixed even if the dashboard's later loop results change.

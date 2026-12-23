@@ -86,6 +86,27 @@
     },
     {
       "artifact": "elf",
+      "id": "program:pay_once",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/pay_once.crust",
+      "targets": {
+        "both": {
+          "sha256": "d6e1035e151d75e70355afe8af21f5364631ba44d819657b44e61e1b27493bb4",
+          "size": 8584
+        },
+        "devnet": {
+          "sha256": "239e8c9425c65745b7112680e59f4c15037e456109ac14dd9f33bad20951a78b",
+          "size": 4624
+        },
+        "mainnet": {
+          "sha256": "012fad813d357c2b02a2c7018d5f4a6c2b62ac975ae52acc9d289e9b5f2e792a",
+          "size": 4624
+        }
+      }
+    },
+    {
+      "artifact": "elf",
       "id": "program:swap_pool",
       "kind": "program",
       "network_scoped": true,

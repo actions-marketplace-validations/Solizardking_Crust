@@ -283,6 +283,14 @@ def dispatch_extended(path: str, body: dict) -> dict | None:
             raise ValueError("params must be an object.")
         return generate_code(tpl, params)
 
+    if path == "/api/prove-program":
+        from studio import sandbox
+        try:
+            return sandbox.run("prove", _clean_source(body.get("source")))
+        except sandbox.SandboxLimit:
+            raise ValueError("This proof needs more time than Studio allows. Nothing was proved. "
+                             "Run it on your own machine: crust program file.crust --out-dir build") from None
+
     if path == "/api/compile-native":
         return build(body.get("source"), body.get("target"), replay=body.get("replay") is not False)
 

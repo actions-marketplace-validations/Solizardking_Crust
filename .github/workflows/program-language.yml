@@ -12,8 +12,12 @@ on:
       - 'lean/Once.lean'
       - 'lean-toolchain'
       - 'examples/programs/**'
+      - 'examples/launchpad/**'
+      - 'native/launchpad_*.py'
+      - 'site/launchpad.*'
       - 'fixtures/programs/**'
       - 'tests/test_program*.py'
+      - 'tests/test_launchpad.py'
       - '.github/workflows/program-language.yml'
   workflow_dispatch:
 
@@ -40,6 +44,10 @@ jobs:
           ./crust program "$RUNNER_TEMP/my_program.crust" --out-dir "$RUNNER_TEMP/build"
       - name: Language, compiler and prover tests
         run: python -m unittest -v tests.test_program tests.test_program_proofs
+      - name: The launchpad against the mainnet curve
+        run: python -m unittest -v tests.test_launchpad
+      - name: Prove the launchpad
+        run: ./crust program examples/launchpad/launchpad.crust --jobs 4
       - name: The theorem behind once rules
         run: |
           set -euo pipefail

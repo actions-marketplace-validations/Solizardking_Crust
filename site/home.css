@@ -155,7 +155,7 @@ td a.mono{font-size:13px}
 .pre-studio{border-bottom:0}
 
 footer{border-top:1px solid var(--line);padding:40px var(--pad) 56px;color:var(--dim);font-size:13.5px}
-.fcols{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:28px;margin-bottom:32px}
+.fcols{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:28px;margin-bottom:32px}
 .fcols ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--fg);text-decoration:underline}
 .legal{font-size:12.5px;line-height:1.65;max-width:80em}
@@ -169,3 +169,12 @@ footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--fg);
  #live td[data-l]::before,#proof td[data-l]::before{content:attr(data-l) " ";font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
  #live td:last-child{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.tries{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tries .card{display:grid;gap:6px;align-content:start;padding:18px;color:inherit;text-decoration:none}
+.tries .card:hover{border-color:var(--green)}
+.tries span{font-size:14px;color:var(--muted)}
+.tries.apps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.apps code{margin-top:6px;font-size:12px;color:var(--dim)}
+.join{display:flex;flex-wrap:wrap;gap:24px;align-items:end;justify-content:space-between}.join .head{margin:0}
+@media(max-width:900px){.tries.apps,.tries{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tries.apps,.tries{grid-template-columns:1fr}}

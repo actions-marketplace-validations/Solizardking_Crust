@@ -1,0 +1,33 @@
+/* The launchpad page. Shared pieces come from home.css. */
+.lp-hero .pitch{display:grid;gap:22px}
+.lp-hero h1 span{width:max-content}
+.lp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.desk{padding:20px;display:grid;gap:16px;min-width:0}
+.desk svg.curve{display:block;width:100%;height:auto}
+.desk .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:transparent;color:var(--muted);font:600 14px var(--font);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--fg)}
+.field{display:grid;gap:6px}
+.field input{width:100%;min-height:48px;border:1px solid var(--line-strong);border-radius:8px;background:#000;color:var(--fg);padding:8px 14px;font:16px var(--mono)}
+.rows{margin:0;display:grid;gap:0}
+.rows div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line-soft)}
+.rows dt{color:var(--muted);font-size:14px}
+.rows dd{margin:0;font:14px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .primary{flex:1}
+.race{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.race .card{padding:20px;display:grid;gap:14px;align-content:start}
+.lane{display:grid;gap:5px}
+.lane p{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.lane b{font:600 14px var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+.lane i{display:block;height:10px;border-radius:0 4px 4px 0;background:#52525b}
+.lane.us i{background:var(--purple)}
+.lane.us p{color:var(--fg)}
+.trio{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.trio .card{padding:22px;display:grid;gap:10px;align-content:start}
+.trio p{color:var(--muted);font-size:15px}
+.gaps{margin:0;padding:0;list-style:none;display:grid;gap:0;max-width:52em}
+.gaps li{padding:14px 0;border-top:1px solid var(--line);color:var(--muted)}
+.gaps b{color:var(--fg);font-weight:600}
+@media(max-width:860px){.lp-hero{grid-template-columns:minmax(0,1fr)}}
