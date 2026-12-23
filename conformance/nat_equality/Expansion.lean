@@ -91,4 +91,46 @@ theorem equal_expansions_sound (a b : Expr) (h : expand a = expand b) :
 #print axioms expand_sound
 #print axioms equal_expansions_sound
 
+-- Insertion by key, accumulating coefficients for identical variable lists.
+-- Variable ordering itself is a separate step, not covered here.
+def mergeTerm (m : Monomial) : Polynomial → Polynomial
+  | [] => [m]
+  | n :: ns =>
+    if m.2 = n.2 then (m.1 + n.1, n.2) :: ns
+    else n :: mergeTerm m ns
+
+def combine : Polynomial → Polynomial
+  | [] => []
+  | m :: ms => mergeTerm m (combine ms)
+
+theorem mergeTerm_sound (ρ : Assignment) (m : Monomial) (p : Polynomial) :
+    polyValue ρ (mergeTerm m p) = termValue ρ m + polyValue ρ p := by
+  induction p with
+  | nil => simp [mergeTerm, polyValue]
+  | cons n ns ih =>
+    by_cases h : m.2 = n.2
+    · simp [mergeTerm, h, polyValue, termValue, Nat.add_mul, Nat.add_assoc]
+    · simp [mergeTerm, h, polyValue, ih]
+      ac_rfl
+
+theorem combine_sound (ρ : Assignment) (p : Polynomial) :
+    polyValue ρ (combine p) = polyValue ρ p := by
+  induction p with
+  | nil => rfl
+  | cons m ms ih => simp [combine, mergeTerm_sound, polyValue, ih]
+
+theorem equal_combined_expansions_sound (a b : Expr)
+    (h : combine (expand a) = combine (expand b)) :
+    ∀ ρ : Assignment, eval ρ a = eval ρ b := by
+  intro ρ
+  calc
+    eval ρ a = polyValue ρ (expand a) := (expand_sound ρ a).symm
+    _ = polyValue ρ (combine (expand a)) := (combine_sound ρ _).symm
+    _ = polyValue ρ (combine (expand b)) := congrArg (polyValue ρ) h
+    _ = polyValue ρ (expand b) := combine_sound ρ _
+    _ = eval ρ b := expand_sound ρ b
+
+#print axioms combine_sound
+#print axioms equal_combined_expansions_sound
+
 end Crust.NatEqualityM1

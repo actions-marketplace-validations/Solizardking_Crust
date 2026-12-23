@@ -16,6 +16,11 @@ The same README links a [German translation](../README.de.md), a
 Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 (`https://crust.trade/CRUST.md`).
 
+## First program and adoption
+
+- [Your first Crust program](FIRST-PROGRAM.md): a small offline counter and scoped evidence.
+- [Developer adoption roadmap](DEVELOPER-ADOPTION.md): proposed first-run, interoperability and review gates.
+
 ## Collaboration and conformance
 
 - [Conformance Hub](../conformance/README.md): pinned fixtures, evidence scopes and proposed participation tracks.
