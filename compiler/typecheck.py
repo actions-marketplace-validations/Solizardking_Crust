@@ -254,9 +254,15 @@ class _FnChecker:
         for stmt in block.stmts:
             if isinstance(stmt, A.Let):
                 t = self._expr(stmt.expr, inner, fn)
+                if stmt.type_ann is not None and t not in (stmt.type_ann, "never"):
+                    _err(stmt, f"let {stmt.name!r} annotated {stmt.type_ann} "
+                               f"but expression has type {t}")
                 inner[stmt.name] = stmt.type_ann or t
             elif isinstance(stmt, A.Return):
-                self._expr(stmt.expr, inner, fn)
+                t = self._expr(stmt.expr, inner, fn)
+                if t not in (fn.ret_type, "never"):
+                    _err(stmt, f"return type {t} does not match declared "
+                               f"return type {fn.ret_type} of fn {fn.name!r}")
                 return "never"
             else:
                 self._expr(stmt.expr, inner, fn)

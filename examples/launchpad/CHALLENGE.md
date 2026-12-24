@@ -52,7 +52,18 @@ We rebuild it, run the replay again, and list it here, win or lose. If you think
 
 ## Entries
 
-None yet.
+Compute units per instruction, median / worst, from the 20,000-trade replay (default seed `20261223`).
+
+| Entry | Buy | Sell | Claim fees | ELF bytes | Disagreements | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Crust** (target) | **230 / 454** | **317 / 336** | **129** | 34,048 | 0 | |
+| [@0sumTX](https://github.com/0sumTX) ([#308](https://github.com/Solizardking/Crust/pull/308), [`entries/0sumTX`](entries/0sumTX)) | 166 / 390 | 246 / 271 | 92 | 9,096 | 0 | Wins all three columns |
+
+**@0sumTX ([#308](https://github.com/Solizardking/Crust/pull/308)).** Zero-dependency `#![no_std]` Rust, licensed MIT OR Apache-2.0. Rebuilt reproducibly
+(9,096 bytes, SHA-256 `ea548e2791b2d73bd36fc7cd429a782f4a0188db80741c1432015c6ec7ae4254`) with
+`cargo-build-sbf --arch v3 --tools-version v1.57 -- --locked`, and replayed with 0 disagreements on the default seed and on
+four extra seeds. The checks from Rule 2 were reviewed against Crust and the reference Rust. No formal proof is included,
+which this challenge does not require.
 
 ## What this does and doesn't show
 

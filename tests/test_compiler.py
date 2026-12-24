@@ -236,6 +236,8 @@ class TypeErrorTests(unittest.TestCase):
         self.assert_bad("fn f(a: u64) -> u64 { match a { 0 => 1, 1 => 2 } }")  # non-exhaustive
         self.assert_bad("fn f(a: u64) -> u64 { let a = 1; a }")      # duplicate binding
         self.assert_bad("fn f(a: u64) -> u64 { let x: bool = a; x }")  # annotation mismatch
+        self.assert_bad("fn f(a: u64) -> u64 { if a == 0 { let x: bool = 1; 2 } else { 3 } }")
+        self.assert_bad("fn f(a: u64) -> u64 { if a == 0 { return true; }; 3 }")
         self.assert_bad("fn f(a: u64) -> u64 { match a { 0 => 1, 0 => 2, _ => 3 } }")  # dup pattern
 
     def test_error_has_position(self):

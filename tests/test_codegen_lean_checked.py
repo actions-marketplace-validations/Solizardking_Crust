@@ -179,6 +179,36 @@ class Generation(unittest.TestCase):
             with self.subTest(source), self.assertRaisesRegex(CompileError, message):
                 generate(source)
 
+    def test_never_typed_branch_operands_drop_unreachable_continuation(self):
+        cases = (
+            'fn f(a: u64) -> u64 { match (if a == 0 { trap("x") } else { trap("y") }) { x => 1 } }',
+            'fn f(a: u64) -> bool { (if a == 0 { trap("x") } else { trap("y") }) == true }',
+            'fn f(a: u64) -> bool { (if a == 0 { trap("x") } else { trap("y") }) == "hi" }',
+            'fn g(b: bool) -> u64 { if b { 1 } else { 2 } }\n'
+            'fn f(a: u64) -> u64 { g(match a { 0 => trap("x"), _ => trap("y") }) }',
+            'fn f(a: u64) -> u64 { assert(if a == 0 { trap("x") } else { trap("y") }); 1 }',
+            'fn f(a: u64) -> u64 { let b: bool = if a == 0 { trap("x") } else { trap("y") }; 1 }',
+            'fn f(a: u64) -> bool {\n'
+            '  let x = if a == 0 { trap("x") } else { trap("y") };\n'
+            '  (x == "a") && (x == true)\n'
+            '}',
+            'fn f(a: u64) -> str {\n'
+            '  if a == 0 { let x = if a == 1 { trap("a") } else { trap("b") }; x } else { "ok" }\n'
+            '}',
+        )
+        for source in cases:
+            with self.subTest(source=source):
+                text = generate(source)
+                self.assertNotIn("Option.bind", text)
+                self.assertIn("none", text)
+        # Earlier operands still run before a never-typed later operand traps.
+        ordered = generate(
+            'fn g(x: u64, b: bool) -> u64 { x }\n'
+            'fn f(a: u64) -> u64 { g(10 / a, if a == 0 { trap("x") } else { trap("y") }) }'
+        )
+        self.assertIn("U64.div 10 a", ordered)
+        self.assertNotIn("g t'1", ordered)
+
     def test_bad_namespaces_and_empty_modules_are_refused(self):
         for namespace in ("", "A..B", "A.end", "A\nB", "1A"):
             with self.subTest(namespace), self.assertRaises(ValueError):
@@ -231,6 +261,31 @@ class WithLean(unittest.TestCase):
         module = load_module(source)
         traps = sum(outcome(module, *case) == "none" for case in cases)
         self.assertTrue(len(cases) // 10 < traps < len(cases) * 9 // 10, traps)
+        self.assertEqual(mismatches(source, cases), [])
+
+    def test_never_typed_branch_operands_typecheck_and_trap(self):
+        source = (
+            'fn take_bool(b: bool) -> u64 { if b { 1 } else { 2 } }\n'
+            'fn take_pair(x: u64, b: bool) -> u64 { x }\n'
+            'fn m_bind(a: u64) -> u64 { match (if a == 0 { trap("x") } else { trap("y") }) { x => 1 } }\n'
+            'fn eq_bool(a: u64) -> bool { (if a == 0 { trap("x") } else { trap("y") }) == true }\n'
+            'fn eq_str(a: u64) -> bool { (if a == 0 { trap("x") } else { trap("y") }) == "hi" }\n'
+            'fn call_bool(a: u64) -> u64 { take_bool(match a { 0 => trap("x"), _ => trap("y") }) }\n'
+            'fn assert_never(a: u64) -> u64 { assert(if a == 0 { trap("x") } else { trap("y") }); 1 }\n'
+            'fn let_bool(a: u64) -> u64 { let b: bool = if a == 0 { trap("x") } else { trap("y") }; 1 }\n'
+            'fn let_poly(a: u64) -> bool {\n'
+            '  let x = if a == 0 { trap("x") } else { trap("y") };\n'
+            '  (x == "a") && (x == true)\n'
+            '}\n'
+            'fn branch_str(a: u64) -> str {\n'
+            '  if a == 0 { let x = if a == 1 { trap("a") } else { trap("b") }; x } else { "ok" }\n'
+            '}\n'
+            'fn arg_order(a: u64) -> u64 { take_pair(10 / a, if a == 0 { trap("x") } else { trap("y") }) }\n'
+            'fn short_and(a: u64) -> bool { a == 1 && (if a == 0 { trap("x") } else { trap("y") }) == true }\n'
+        )
+        names = ("m_bind", "eq_bool", "eq_str", "call_bool", "assert_never",
+                 "let_bool", "let_poly", "branch_str", "arg_order", "short_and")
+        cases = [(n, (a,)) for n in names for a in (0, 1, 2)]
         self.assertEqual(mismatches(source, cases), [])
 
     def test_the_comparison_can_fail(self):

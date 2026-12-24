@@ -270,8 +270,7 @@ class _Checked:
 
     def _bind(self, term, typ, k):
         name = self._fresh()
-        # A value of type `never` is not there to be used, so any type will do.
-        typed = f"{term} : Option {_TYPE_MAP.get(typ, 'Nat')}"
+        typed = f"{term} : Option {_TYPE_MAP[typ]}"
         head = f"({typed})" if "\n" not in term else f"(\n{_indent(typed)})"
         return f"Option.bind {head} fun {name} =>\n{k(name)}"
 
@@ -421,7 +420,7 @@ class _Checked:
             return self._value(node.expr, env, lambda v: k(f"(!{v})"))
         term = self._compound(node, env)
         if term is not None:
-            return self._bind(term, node.typ, k)
+            return term if node.typ == "never" else self._bind(term, node.typ, k)
         if isinstance(node, A.Call) and node.name == "trap":
             return self._value(node.args[0], env, lambda _: "none")  # nothing runs after it
         if isinstance(node, A.Call) and node.name == "assert":
