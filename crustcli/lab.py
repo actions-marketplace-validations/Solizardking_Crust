@@ -33,6 +33,9 @@ VERSION = "1.0.0"
 SPEC, C_CODE, LEAN, SOURCE = "spec_receipt", "c_receipt", "lean_file", "spec_file"
 RECEIPT_KINDS = {"crust/verification-receipt/v1": SPEC, "crust/c-verification-receipt/v1": C_CODE}
 STATUSES = ("verified", "failed", "not_run")
+# Imported Crust-SVM snapshot: a Lake package whose Lean files import LeanSVM.*, which the lab does
+# not build. It is checked by crust-svm/scripts/check.sh instead (see docs/crust-svm.md).
+SEPARATE_PROJECTS = ("crust-svm/",)
 LEAN_SECONDS = 900
 MAX_STATEMENT = 1500
 # A checker that accepts any of these is broken, and none of its verdicts count.
@@ -91,6 +94,8 @@ def artifacts(root=ROOT, catalog=None):
     found, specs, recorded = [], {}, set()
     for path in sorted(listed.decode("utf-8").split("\0")):
         if not path or not (root / path).is_file() or path in catalog["not_proofs"]:
+            continue
+        if path.startswith(SEPARATE_PROJECTS):
             continue
         kind = LEAN if path.endswith(".lean") else None
         if path.endswith(".json") and "receipt" in path and not path.startswith("research/"):

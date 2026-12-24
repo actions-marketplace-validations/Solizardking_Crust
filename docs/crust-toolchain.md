@@ -41,6 +41,16 @@ Further honesty notes, stated once here and enforced in code:
   preserved by the translation. Helper translation covers a pure
   subset (no `match`, no `trap`/`assert`, no if-without-else) and
   refuses the rest at compile time.
+- `generate_checked_module` in `compiler/codegen_lean.py` is a separate
+  translation for refinement proofs that does keep the checked-u64
+  semantics. Each function returns `Option`, and `none` is a trap:
+  overflow, underflow, a zero divisor, `trap`, a failed `assert`, or a
+  u64 argument out of range. It covers the function layer of a module
+  and refuses recursion and `return` inside an operand. Trap messages
+  and policies are not modeled. It models `compiler/interp.py`, which
+  the tests compare it with; it is not evidence about compiled bytes.
+  `python3 -B tools/checked_u64.py` regenerates and checks the example
+  in `examples/checked-u64`.
 - Python mirrors of the chain transitions exist for differential
   spot-checks. Mirror/model agreement is reported as agreement,
   never as proof.

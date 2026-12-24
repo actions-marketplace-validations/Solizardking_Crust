@@ -1,0 +1,61 @@
+// A minimal fungible ledger. The total supply is capped and conserved by transfers.
+program ledger {
+  error { NotMintAuthority, NotHolder, WrongMint, SupplyCapExceeded, InsufficientBalance }
+
+  state Mint {
+    authority: pubkey,
+    supply: u64,
+    cap: u64,
+    invariant capped: supply <= cap,
+  }
+
+  state Holding {
+    mint: pubkey,
+    holder: pubkey,
+    balance: u64,
+  }
+
+  instruction create_mint(cap: u64)
+    accounts { init mint: Mint, authority: Signer }
+    ensures mint.supply == 0 && mint.cap == cap
+  {
+    mint.authority = authority.key;
+    mint.cap = cap;
+  }
+
+  instruction open_holding
+    accounts { init holding: Holding, mint: Mint, holder: Signer }
+    ensures holding.balance == 0
+    ensures holding.mint == mint.key && holding.holder == holder.key
+  {
+    holding.mint = mint.key;
+    holding.holder = holder.key;
+  }
+
+  instruction mint_to(amount: u64)
+    accounts { mut mint: Mint, mut to: Holding, authority: Signer }
+    ensures by_authority: old(mint.authority) == authority.key
+    ensures supply_matches: mint.supply - old(mint.supply) == to.balance - old(to.balance)
+    ensures minted: to.balance == old(to.balance) + amount
+  {
+    require mint.authority == authority.key else NotMintAuthority;
+    require to.mint == mint.key else WrongMint;
+    require amount <= mint.cap - mint.supply else SupplyCapExceeded;
+    mint.supply += amount;
+    to.balance += amount;
+  }
+
+  instruction transfer(amount: u64)
+    accounts { mut from: Holding, mut to: Holding, holder: Signer }
+    ensures by_holder: old(from.holder) == holder.key
+    ensures same_mint: from.mint == to.mint
+    ensures conserved: from.balance + to.balance == old(from.balance) + old(to.balance)
+    ensures sent: to.balance == old(to.balance) + amount
+  {
+    require from.holder == holder.key else NotHolder;
+    require from.mint == to.mint else WrongMint;
+    require amount <= from.balance else InsufficientBalance;
+    from.balance -= amount;
+    to.balance += amount;
+  }
+}

@@ -163,3 +163,381 @@ def obligations_manifest(spec, source_text: str) -> dict:
 def canonical_json(obj) -> bytes:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"),
                       ensure_ascii=True).encode("ascii")
+
+
+# ---------------------------------------------------------------- checked u64
+# A second translation, for refinement proofs: the function layer with the trap
+# semantics of `interp.py` made explicit. The spec-helper translation above is
+# separate and unchanged.
+#
+# Every generated function returns `Option`: `some v` is a returned value and
+# `none` is a trap. Trap messages are not modelled. A u64 is a `Nat`, and every
+# function starts with a range check of its u64 arguments, so `f x = some v`
+# implies that they are u64 values. The interpreter leaves that to its caller;
+# inside a program the check always passes, since every u64 value is in range.
+
+CHECKED_U64_PRELUDE = """\
+/-- Checked u64 arithmetic as in `compiler/interp.py`. `none` is a trap. -/
+def U64.MAX : Nat := 18446744073709551615
+def U64.check (n : Nat) : Option Nat := if n \u2264 U64.MAX then some n else none
+def U64.add (a b : Nat) : Option Nat := U64.check (a + b)
+def U64.sub (a b : Nat) : Option Nat := if b \u2264 a then U64.check (a - b) else none
+def U64.mul (a b : Nat) : Option Nat := U64.check (a * b)
+def U64.div (a b : Nat) : Option Nat := if b = 0 then none else some (a / b)
+def U64.mod (a b : Nat) : Option Nat := if b = 0 then none else some (a % b)
+/-- floor(a * b / d) on the exact product: only the quotient has to fit. -/
+def U64.muldiv (a b d : Nat) : Option Nat :=
+  if d = 0 then none else U64.check (a * b / d)
+/-- ceil(a * b / d) on the exact product: only the quotient has to fit. -/
+def U64.ceildiv (a b d : Nat) : Option Nat :=
+  if d = 0 then none else U64.check (a * b / d + if a * b % d = 0 then 0 else 1)"""
+
+_U64_OPS = {"+": "add", "-": "sub", "*": "mul", "/": "div", "%": "mod"}
+_LEAN_CMP = {"==": "=", "!=": "\u2260", "<": "<", "<=": "\u2264", ">": ">", ">=": "\u2265"}
+
+# Crust identifiers that would be read as something else in the generated text: the
+# constants it uses, and every keyword of Lean 4.36.0 (the tests compare this list with
+# the token table of the installed Lean). They get a trailing prime, which no Crust
+# identifier can contain.
+_LEAN_RESERVED = frozenset("""
+    true false some none not Option Nat Bool String U64 decide
+    Prop Sort StateRefT Type _ abbrev add_decl_doc admit assert_not_exists assert_not_imported
+    at attribute axiom bif binder_predicate break builtin_cbv_simproc builtin_cbv_simproc_decl
+    builtin_dsimproc builtin_dsimproc_decl builtin_grind_propagator builtin_initialize
+    builtin_simproc builtin_simproc_decl by by_elab calc catch cbv_eval cbv_simproc
+    cbv_simproc_decl class coinductive coinductive_fixpoint continue dbg_trace
+    declare_bitwise_int_theorems declare_bitwise_uint_theorems declare_command_config_elab
+    declare_command_config_elab_legacy declare_config_elab declare_config_elab_legacy
+    declare_core_config_elab declare_decidable_int_quantifiers
+    declare_decidable_uint_quantifiers declare_eval_bin declare_eval_bin_bitwise
+    declare_eval_bin_bool_pred declare_int_theorems declare_simp_like_tactic
+    declare_sint_simprocs declare_syntax_cat declare_term_config_elab declare_uint_simprocs
+    declare_uint_theorems decreasing_by def def_eval_config_item deprecated_module
+    deprecated_syntax deriving do docs_to_verso dsimproc dsimproc_decl elab elab_rules
+    elab_stx_quot else end eval_prec eval_prio example exists export extends finally for forall
+    from fun generalizing grind_annotated grind_pattern grind_propagator have haveI hiding idbg
+    if import in include include_str inductive inductive_fixpoint inferInstanceAs infix infixl
+    infixr init_grind_norm init_quot initialize instance leading_parser let letI let_delayed
+    let_expr let_fun let_tmp local logNamedError logNamedErrorAt logNamedWarning
+    logNamedWarningAt macro macro_rules match match_expr matches max_prec meta mod_cast
+    monotonicity_by mut mutual namespace nat_lit no_index nofun nomatch noncomputable nonrec
+    norm_cast_add_elim notation omit opaque open partial partial_fixpoint postfix prefix private
+    protected public recall recommended_spelling register_builtin_option
+    register_error_explanation register_grind_attr register_label_attr register_linter_set
+    register_option register_parser_alias register_simp_attr register_sym_dsimp
+    register_sym_simp register_sym_simp_attr register_tactic_tag renaming repeat reprove return
+    run_cmd run_elab run_meta scoped seal section set_library_suggestions set_option show
+    show_panel_widgets show_term show_term_elab simproc simproc_decl sorry structure suffices
+    syntax tactic_alt tactic_extension tactic_name tactic_tag termination_by test_extern then
+    theorem throwError throwErrorAt throwNamedError throwNamedErrorAt trailing_parser try
+    unif_hint universe unless unlock_limits unsafe unseal until using variable where while with
+    with_annotate_term with_weak_namespace without_expected_type
+""".split())
+
+
+def _lean_string(value):
+    out = []
+    for ch in value:
+        if ch in '\\"':
+            out.append("\\" + ch)
+        elif ch in "\n\t\r":
+            out.append({"\n": "\\n", "\t": "\\t", "\r": "\\r"}[ch])
+        elif ord(ch) < 32 or ord(ch) == 127:
+            out.append(f"\\x{ord(ch):02x}")
+        else:
+            out.append(ch)
+    return '"' + "".join(out) + '"'
+
+
+def _lean_name(name, taken=()):
+    # Two primes if both apply: a reserved function name already has one.
+    name += "'" * ((name in _LEAN_RESERVED) + (name in taken))
+    return name if name.isascii() else f"\u00ab{name}\u00bb"
+
+
+class _Checked:
+    """Translate one function. Expressions are written in continuation style:
+    `_value(node, env, k)` evaluates `node`, binds what may trap, and hands `k`
+    a Lean term that cannot trap. That keeps the evaluation order, and code
+    that the interpreter does not reach cannot trap here either."""
+
+    def __init__(self, fn, fn_names):
+        self.fn, self.fn_names, self.count = fn, fn_names, 0
+
+    def _fresh(self):
+        self.count += 1
+        return f"t'{self.count}"  # cannot equal a name or a primed name
+
+    def _bind(self, term, typ, k):
+        name = self._fresh()
+        # A value of type `never` is not there to be used, so any type will do.
+        typed = f"{term} : Option {_TYPE_MAP.get(typ, 'Nat')}"
+        head = f"({typed})" if "\n" not in term else f"(\n{_indent(typed)})"
+        return f"Option.bind {head} fun {name} =>\n{k(name)}"
+
+    # -- statements, with `return` allowed only where the function would end
+    def definition(self):
+        env = {n: _lean_name(n, self.fn_names) for n, _ in self.fn.params}
+        params = "".join(f" ({env[n]} : {_TYPE_MAP[t]})" for n, t in self.fn.params)
+        body = self._tail_block(self.fn.body, env)
+        ranges = [f"{env[n]} \u2264 U64.MAX" for n, t in self.fn.params if t == "u64"]
+        if ranges:
+            check = " \u2227 ".join(ranges)
+            body = f"if {check} then\n{_indent(body)}\nelse\n  none"
+        return (f"def {_lean_name(self.fn.name)}{params} : "
+                f"Option {_TYPE_MAP[self.fn.ret_type]} :=\n{_indent(body)}")
+
+    # `fall` is the term for what runs after an `if` that has no else and whose
+    # condition is false; None where nothing follows.
+    def _tail_block(self, block, env, fall=None):
+        if isinstance(block, A.If):  # else-if chain arrives as an If node
+            return self._tail(block, env, fall)
+        return self._stmts(block.stmts, block, env, fall)
+
+    def _stmts(self, stmts, block, env, fall=None):
+        if not stmts:
+            if block.tail is not None:
+                return self._tail(block.tail, env, fall)
+            _err(block, "block ends without a value")
+        stmt, later = stmts[0], stmts[1:]
+        if isinstance(stmt, A.Return):
+            if stmt.expr.typ not in (self.fn.ret_type, "never"):
+                # The type checker does not compare these inside a branch.
+                _err(stmt, f"return type {stmt.expr.typ} does not match declared "
+                           f"return type {self.fn.ret_type} of fn {self.fn.name!r}")
+            return self._tail(stmt.expr, env)
+        if isinstance(stmt, A.Let):
+            return self._let(stmt, env, lambda inner: self._stmts(later, block, inner, fall))
+        node = stmt.expr
+        if isinstance(node, (A.If, A.Match)) and node.typ == "never":
+            return self._diverging(node, env, lambda: self._stmts(later, block, env, fall))
+        return self._value(node, env, lambda _: self._stmts(later, block, env, fall))
+
+    def _diverging(self, node, env, rest):
+        """An `if` or `match` statement whose blocks return or trap. `rest` follows if
+        none of them runs."""
+        ways = _falls(node)
+        if ways == 0:
+            return self._tail(node, env)
+        last = node
+        while isinstance(last, A.If) and last.otherwise is not None:
+            last = last.otherwise
+        if ways == 1 and isinstance(last, A.If):
+            return self._tail(node, env, rest())  # it is the last else, outside every block
+        # Reached from several places, or from a block with names of its own: say it once.
+        name = self._fresh()
+        return (f"let {name} : Option {_TYPE_MAP[self.fn.ret_type]} :=\n{_indent(rest())}\n"
+                + self._tail(node, env, name))
+
+    def _let(self, stmt, env, k):
+        name = _lean_name(stmt.name, self.fn_names)
+        inner = {**env, stmt.name: name}
+        typ = _TYPE_MAP.get(stmt.type_ann or stmt.expr.typ, "Nat")
+        return self._value(stmt.expr, env,
+                           lambda v: f"let {name} : {typ} := {v}\n{k(inner)}")
+
+    def _tail(self, node, env, fall=None):
+        """`node` as the function's result: an `Option` term."""
+        if isinstance(node, A.If):
+            if node.otherwise is None and fall is None:
+                _err(node, "if without else has no value; it is translatable only "
+                           "as a statement with code after it")
+            return self._value(node.cond, env, lambda c: (
+                f"if {c} then\n{_indent(self._tail_block(node.then, env, fall))}\nelse\n"
+                + _indent(fall if node.otherwise is None
+                          else self._tail_block(node.otherwise, env, fall))))
+        if isinstance(node, A.Match):
+            return self._match(node, env, lambda body, inner: self._tail(body, inner, fall))
+        return self._option(node, env)
+
+    # -- expressions
+    def _option(self, node, env):
+        """`node` as an `Option` term, without a bind around a last trap."""
+        if isinstance(node, A.BinOp) and node.op in _U64_OPS:
+            return self._values([node.left, node.right], env,
+                                lambda vs: f"U64.{_U64_OPS[node.op]} {vs[0]} {vs[1]}")
+        if isinstance(node, A.Call) and node.name not in ("trap", "assert"):
+            fn = f"U64.{node.name}" if node.name in ("muldiv", "ceildiv") \
+                else _lean_name(node.name)
+            return self._values(node.args, env, lambda vs: " ".join([fn, *vs]))
+        if self._pure(node, env) is None:
+            term = self._compound(node, env)
+            if term is not None:
+                return term
+        return self._value(node, env, lambda v: f"some {v}")
+
+    def _values(self, nodes, env, k, done=()):
+        if not nodes:
+            return k(list(done))
+        return self._value(nodes[0], env,
+                           lambda v: self._values(nodes[1:], env, k, (*done, v)))
+
+    def _pure(self, node, env):
+        """A Lean term for `node` if it cannot trap, else None."""
+        if isinstance(node, A.IntLit):
+            return str(node.value)
+        if isinstance(node, A.BoolLit):
+            return "true" if node.value else "false"
+        if isinstance(node, A.StrLit):
+            return _lean_string(node.value)
+        if isinstance(node, A.Ident):
+            return env.get(node.name, "U64.MAX" if node.name == "U64_MAX" else None)
+        if isinstance(node, A.Unary):
+            v = self._pure(node.expr, env)
+            return None if v is None else f"(!{v})"
+        if isinstance(node, A.BinOp) and node.op in ("&&", "||"):
+            l, r = self._pure(node.left, env), self._pure(node.right, env)
+            return None if l is None or r is None else f"({l} {node.op} {r})"
+        if isinstance(node, A.Compare):
+            vs = [self._pure(n, env) for n in (node.first, *(r for _, r in node.ops))]
+            if None in vs:
+                return None
+            parts = [f"decide ({a} {_LEAN_CMP[op]} {b})"
+                     for a, b, (op, _) in zip(vs, vs[1:], node.ops)]
+            return "(" + " && ".join(parts) + ")"
+        return None
+
+    def _compound(self, node, env):
+        """The `Option` term of a node with branches of its own, else None."""
+        if isinstance(node, A.BinOp) and node.op in ("&&", "||"):
+            # The right operand is evaluated only if the left one does not decide.
+            def join(left):
+                right = _indent(self._option(node.right, env))
+                return (f"if {left} then\n{right}\nelse\n  some false" if node.op == "&&"
+                        else f"if {left} then\n  some true\nelse\n{right}")
+            return self._value(node.left, env, join)
+        if isinstance(node, A.Compare):
+            return self._chain(node, env)
+        if isinstance(node, (A.If, A.Match)):
+            self._no_return(node)
+            return self._tail(node, env)
+        return None
+
+    def _value(self, node, env, k):
+        pure = self._pure(node, env)
+        if pure is not None:
+            return k(pure)
+        if isinstance(node, A.Unary):
+            return self._value(node.expr, env, lambda v: k(f"(!{v})"))
+        term = self._compound(node, env)
+        if term is not None:
+            return self._bind(term, node.typ, k)
+        if isinstance(node, A.Call) and node.name == "trap":
+            return self._value(node.args[0], env, lambda _: "none")  # nothing runs after it
+        if isinstance(node, A.Call) and node.name == "assert":
+            return self._value(node.args[0], env, lambda c: (
+                f"if {c} then\n{_indent(k('true'))}\nelse\n  none"))
+        if isinstance(node, (A.BinOp, A.Call)):
+            return self._bind(self._option(node, env), node.typ, k)
+        _err(node, f"expression {type(node).__name__} is not translatable to checked Lean")
+
+    def _chain(self, node, env):
+        """`a < b <= c`: each operand once, left to right, stopping at the first false."""
+        def step(i, prev):
+            op, rhs = node.ops[i]
+
+            def compare(cur):
+                test = f"decide ({prev} {_LEAN_CMP[op]} {cur})"
+                if i + 1 == len(node.ops):
+                    return f"some ({test})"
+                return f"if {test} then\n{_indent(step(i + 1, cur))}\nelse\n  some false"
+            return self._value(rhs, env, compare)
+        return self._value(node.first, env, lambda first: step(0, first))
+
+    def _match(self, node, env, arm):
+        def arms(value, left):
+            pat, body = left[0]
+            if pat.kind == "wildcard":
+                return arm(body, env)
+            if pat.kind == "binding":
+                name = _lean_name(pat.name, self.fn_names)
+                return f"let {name} : {_TYPE_MAP[node.scrut.typ]} := {value}\n" \
+                    + arm(body, {**env, pat.name: name})
+            if type(pat.value) is bool:
+                lit = "true" if pat.value else "false"
+            else:
+                lit = str(pat.value) if type(pat.value) is int else _lean_string(pat.value)
+            return (f"if decide ({value} = {lit}) then\n{_indent(arm(body, env))}\nelse\n"
+                    f"{_indent(arms(value, left[1:]))}")
+        return self._value(node.scrut, env, lambda v: arms(v, node.arms))
+
+    def _no_return(self, node):
+        """`return` inside an operand leaves the whole function; the translation of
+        an operand cannot express that, so it is refused."""
+        stack = [node]
+        while stack:
+            cur = stack.pop()
+            if isinstance(cur, A.Return):
+                _err(cur, "return inside an operand is not translatable to checked Lean")
+            if isinstance(cur, A.Node):
+                stack.extend(vars(cur).values())
+            elif isinstance(cur, (list, tuple)):
+                stack.extend(cur)
+
+
+def _indent(text):
+    return "\n".join("  " + line for line in text.split("\n"))
+
+
+def _falls(node):
+    """How many ways lead past a statement of type `never` instead of out of the function:
+    each `if` without else, unless its block or an earlier `return` decides first."""
+    if isinstance(node, A.Block):
+        if any(isinstance(s, A.Return) for s in node.stmts):
+            return 0
+        return _falls(node.tail)
+    if isinstance(node, A.If) and node.typ == "never":
+        return _falls(node.then) + (1 if node.otherwise is None else _falls(node.otherwise))
+    if isinstance(node, A.Match) and node.typ == "never":
+        return sum(_falls(body) for _, body in node.arms)
+    return 0
+
+
+def _called(node):
+    if isinstance(node, A.Call):
+        yield node.name
+    children = vars(node).values() if isinstance(node, A.Node) else \
+        node if isinstance(node, (list, tuple)) else ()
+    for child in children:
+        yield from _called(child)
+
+
+def _callees_first(fns):
+    """Lean needs a definition before its use; Crust does not."""
+    by_name, order, active = {f.name: f for f in fns}, [], set()
+
+    def visit(fn):
+        if fn.name in active:
+            _err(fn, f"recursive fn {fn.name!r} is not translatable to checked Lean")
+        if fn in order:
+            return
+        active.add(fn.name)
+        for name in _called(fn.body):
+            if name in by_name:
+                visit(by_name[name])
+        active.discard(fn.name)
+        order.append(fn)
+    for fn in fns:
+        visit(fn)
+    return order
+
+
+def generate_checked_module(module, namespace: str) -> str:
+    """Checked-u64 Lean for the functions of a type-checked module
+    (`interp.load_module(source)`). Policies have no function semantics and are
+    not translated. Raises CompileError on anything it cannot translate."""
+    parts = namespace.split(".")
+    if not all(p.isascii() and p.isidentifier() and p not in _LEAN_RESERVED for p in parts):
+        raise ValueError(f"not a usable Lean namespace: {namespace!r}")
+    fns = [item for item in module.items if isinstance(item, A.FnDecl)]
+    if not fns:
+        raise ValueError("the module has no functions to translate")
+    names = {fn.name for fn in fns}
+    return "\n\n".join([
+        "-- Generated by the Crust compiler (compiler/codegen_lean.py, checked u64).\n"
+        "-- Do not edit: change the Crust source and regenerate.\n"
+        "-- `none` is a trap. This models the reference interpreter, not compiled bytes.\n"
+        "set_option linter.unusedVariables false",
+        f"namespace {namespace}", CHECKED_U64_PRELUDE,
+        *(_Checked(fn, names).definition() for fn in _callees_first(fns)),
+        f"end {namespace}"]) + "\n"

@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "examples/launchpad"
 SOURCE = (HERE / "launchpad.crust").read_text(encoding="utf-8")
 OTHER = "Ce7VhHqg6URfPTLqQHafQuZ2GVjE7mbys2Tq2H8kHvxn"
+SOL, SUPPLY, MIGRATION, VS, VT = 10**9, 10**15, 6 * 10**9, 30 * 10**9, 73 * 10**12
 HAS_Z3, HAS_VM = bool(find_spec("z3")), bool(find_spec("solders"))
 FEATURES = (f'program t; account Note from "{OTHER}" tagged "notetag1" {{ who: key, n: u64 }}'
             " account Cell { a: u64, k: key }"
@@ -170,6 +171,67 @@ class FeatureTest(unittest.TestCase):
         self.assertEqual(go(mint(decimals=9))[0], FIRST_REQUIRE + 1)
 
 
+class Launched:
+    """A curve in LiteSVM with one buyer, for tests that need their own target, wallets or source."""
+
+    def __init__(self, target=85 * SOL, protocol="protocol", source=SOURCE):
+        from native.launchpad_walk import World, mint
+        self.w = w = World(source=source)
+        w.tags = {name: struct.pack("<Q", i.tag) for name, i in w.ins.items()}
+        self.creator, self.buyer = w.wallet("creator", 500), w.wallet("alice", 500)
+        self.protocol = bytes((self.creator if protocol == "creator" else w.wallet(protocol, 1)).pubkey())
+        coin, held = mint(w, self.creator)
+        pair, create = w.new("Curve")
+        self.curve = bytes(pair.pubkey())
+        w.must(w.send([w.transfer_from(w.payer, w.of(self.curve), 10**6)]))
+        vault = w.tokens(coin, w.of(self.curve))
+        self.code = w.send([create, w.call("launch", dict(curve=self.curve, creator=bytes(self.creator.pubkey()), coin=coin,
+                                                          from_wallet=held, vault=vault), self.protocol, target)], [pair, self.creator])[0]
+        if self.code == 0:
+            pair, create = w.new("Position")
+            self.position = bytes(pair.pubkey())
+            w.must(w.send([create, w.call("open_position", dict(position=self.position, curve=self.curve),
+                                          bytes(self.buyer.pubkey()))], [pair]))
+
+    def state(self):
+        return self.w.state("Curve", self.curve)
+
+    def buy(self, paid):
+        return self.w.send([self.w.transfer_from(self.buyer, self.curve, paid),
+                            self.w.call("buy", dict(curve=self.curve, position=self.position, buyer=bytes(self.buyer.pubkey())), paid, 0)],
+                           [self.buyer])[0]
+
+    def fill(self, target):
+        """Buy up to one lamport below the target, then the last lamport. Returns the last result."""
+        left = target - 1
+        self.w.must((self.buy(next(p for p in range(left * 100 // 99 - 2, left * 100 // 99 + 3) if p - p // 100 == left)), 0))
+        return self.buy(1)
+
+    def claim(self):
+        return self.w.send([self.w.call("claim_fees", dict(curve=self.curve, fee_wallet=self.state()["fee_wallet"],
+                                                           protocol=self.protocol))])[0]
+
+    def claim_protocol(self, to=None):
+        return self.w.send([self.w.call("claim_protocol_fees", dict(curve=self.curve, protocol=to or self.protocol))])[0]
+
+    def signed(self, name, *values, **accounts):
+        me = bytes(self.creator.pubkey())
+        return self.w.send([self.w.call(name, dict(curve=self.curve, creator=me, **accounts), *values)], [self.creator])[0]
+
+    def set_fee_wallet(self, to):
+        return self.signed("set_fee_wallet", to)
+
+    def lock(self):
+        return self.signed("lock_fee_wallet", b"k" * 32)
+
+    def set_fee_wallet_pq(self, to):
+        from native.launchpad_replay import pack, seed
+        w, epoch = self.w, self.state()["epoch"]
+        w.put(seed("verdict"), pack(w.types["Verdict"], agent_key=b"k" * 32, subject=self.curve, value=to, kind=1, epoch=epoch),
+              w.verifier_id, 10**9)
+        return self.signed("set_fee_wallet_pq", epoch, verdict=seed("verdict"))
+
+
 class LaunchpadTest(unittest.TestCase):
     def test_receipts_are_about_this_source_and_these_bytes(self):
         elf, source = sha(compile_program(SOURCE).elf), sha(SOURCE.encode())
@@ -209,7 +271,7 @@ class LaunchpadTest(unittest.TestCase):
         self.assertEqual([n for n, _ in verdict.fields], ["agent_key", "subject", "value", "kind", "epoch"])
 
     def test_the_idl_covers_every_instruction(self):
-        self.assertEqual(len(idl(parse_program(SOURCE))["instructions"]), 16)
+        self.assertEqual(len(idl(parse_program(SOURCE))["instructions"]), 17)
 
     def test_the_verifier_builds_for_each_network_with_that_networks_genesis(self):
         self.assertEqual(pq_verifier_network_errors(*pq_verifier_network_state()), [])
@@ -278,6 +340,73 @@ class LaunchpadTest(unittest.TestCase):
         self.assertLessEqual({(s["step"], s["result"]) for s in got["steps"]}, steps)
         if path:
             self.assertEqual(got["steps"], want)
+
+    @unittest.skipUnless(HAS_VM, "needs solders")
+    def test_a_target_the_curve_cannot_graduate_from_is_refused(self):
+        limit = "target <= most_target()"
+        for target, want in ((85 * SOL, 0), (95 * SOL, 0), (95 * SOL + 1, limit), (96 * SOL, limit), (2**64 - 1, limit)):
+            with self.subTest(target=target):
+                got = Launched(target=target)
+                self.assertEqual(got.code, got.w.codes[got.w.tags["launch"], want] if want else 0)
+        # At the limit, the last lamport still fills the curve.
+        curve = Launched(target=95 * SOL)
+        curve.fill(95 * SOL)
+        self.assertEqual((curve.state()["sol"], curve.state()["stage"]), (95 * SOL, 1))
+        # Without the limit, a 96 SOL curve launches and trades, then refuses the lamport that would fill it.
+        line = "    require target <= most_target();\n"
+        self.assertEqual(SOURCE.count(line), 1)
+        stuck = Launched(target=96 * SOL, source=SOURCE.replace(line, ""))
+        self.assertEqual(stuck.code, 0)
+        self.assertEqual(stuck.fill(96 * SOL), stuck.w.codes[stuck.w.tags["buy"], "can_graduate(curve.sol, curve.coins)"])
+        self.assertEqual((stuck.state()["sol"], stuck.state()["stage"]), (96 * SOL - 1, 0))
+
+    def test_every_target_up_to_the_limit_leaves_enough_tokens(self):
+        """The fewest tokens the price rule allows at each amount of SOL still fill the pool, in exact integers."""
+        def enough(sol):
+            coins = -(-VS * (VT + SUPPLY) // (VS + sol)) - VT
+            return 0 < (sol - MIGRATION) * (VT + coins) // (VS + sol) <= coins
+        most = int(re.search(r"fn most_target\(\) -> u64 \{ (\d+) \}", SOURCE).group(1))
+        self.assertEqual(most, 95 * SOL)
+        self.assertTrue(all(enough(sol) for sol in (61 * SOL // 10, 85 * SOL, most, 95_990_000_000)))
+        self.assertFalse(enough(96 * SOL))
+
+    @unittest.skipUnless(HAS_VM, "needs solders")
+    def test_one_wallet_cannot_hold_both_fee_roles(self):
+        same = Launched(protocol="creator")
+        self.assertEqual(same.code, same.w.codes[same.w.tags["launch"], "creator != protocol"])
+        curve = Launched()
+        self.assertEqual(curve.set_fee_wallet(curve.protocol),
+                         curve.w.codes[curve.w.tags["set_fee_wallet"], "new_wallet != curve.protocol"])
+        curve.buy(SOL)
+        self.assertEqual(curve.claim(), 0)
+        # The post-quantum path has the same check. The verdict is planted, because the verifier is a separate build.
+        self.assertEqual(curve.lock(), 0)
+        self.assertEqual(curve.set_fee_wallet_pq(curve.protocol),
+                         curve.w.codes[curve.w.tags["set_fee_wallet_pq"], "verdict.value != curve.protocol"])
+        self.assertEqual(curve.set_fee_wallet_pq(bytes(curve.w.wallet("other", 1).pubkey())), 0)
+
+    @unittest.skipUnless(HAS_VM, "needs solders")
+    def test_the_protocol_fee_does_not_depend_on_the_creators_wallet(self):
+        from native.launchpad_replay import seed
+        for name in ("its own wallet", "the curve", "the system program", "an address with no SOL"):
+            with self.subTest(fee_wallet=name):
+                curve = Launched()
+                wallet = {"the curve": curve.curve, "the system program": bytes(32), "an address with no SOL": seed("empty")}.get(name)
+                if wallet is not None:
+                    self.assertEqual(curve.set_fee_wallet(wallet), 0)
+                curve.buy(10**7)
+                self.assertEqual(curve.claim() == 0, wallet is None)
+                if wallet is None:
+                    curve.buy(10**7)
+                before, cash = curve.w.get(curve.protocol)[1], curve.w.get(curve.curve)[1]
+                self.assertEqual(curve.claim_protocol(), 0)
+                self.assertEqual(curve.w.get(curve.protocol)[1] - before, 50_000)
+                self.assertEqual(cash - curve.w.get(curve.curve)[1], 50_000)
+                self.assertEqual((curve.state()["creator_fees"], curve.state()["protocol_fees"]), (50_000, 0))
+                tag = curve.w.tags["claim_protocol_fees"]
+                self.assertEqual(curve.claim_protocol(), curve.w.codes[tag, "due > 0"])
+                self.assertEqual(curve.claim_protocol(bytes(curve.creator.pubkey())),
+                                 curve.w.codes[tag, "protocol == curve.protocol"])
 
     @unittest.skipUnless(HAS_Z3, "needs z3-solver")
     def test_removing_a_check_breaks_a_rule(self):

@@ -14,7 +14,8 @@ PINS = {
     ".github/workflows/solana-deploy.yml": rf'\.genesis_hash dist/cluster-info\.json\)" = "({B58})"',
     "native/solana_practice.py": rf'^EDGENET = "({B58})"',
     "examples/solana-practice/developer.crust": rf'genesis == "({B58})" \|\|',
-    "examples/launchpad/pq-verifier/src/lib.rs": rf'GENESIS: Address = Address::from_str_const\("({B58})"\)',
+    "examples/launchpad/pq-verifier/src/lib.rs": (  # one GENESIS for each network feature; only EdgeNet's is pinned here
+        rf'^#\[cfg\(feature = "edgenet"\)\]\npub const GENESIS: Address = Address::from_str_const\("({B58})"\);'),
 }
 
 

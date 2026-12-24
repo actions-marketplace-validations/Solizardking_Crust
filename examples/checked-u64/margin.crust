@@ -1,0 +1,42 @@
+// A margin check that relies on checked u64 arithmetic. Synthetic example.
+//
+// params_ok, oracle_fresh, notional_fits and margin are copied unchanged from
+// examples/private-perps/admission.crust (branch clawd/private-perps-dark-proof-pilot).
+// The rest is only here to use the operations that those four do not.
+
+fn params_ok(size: u64, price: u64, imr_bps: u64) -> bool {
+    size > 0 && price > 0 && 0 < imr_bps <= 10000
+}
+
+fn oracle_fresh(slot: u64, price_slot: u64, max_age: u64) -> bool {
+    price_slot <= slot && slot - price_slot <= max_age
+}
+
+fn notional_fits(size: u64, price: u64) -> bool {
+    size <= U64_MAX / price
+}
+
+fn margin(size: u64, price: u64, imr_bps: u64) -> u64 {
+    ceildiv(size * price, imr_bps, 10000)
+}
+
+fn fee(size: u64, price: u64, fee_bps: u64) -> u64 {
+    muldiv(size * price, fee_bps, 10000)
+}
+
+fn can_open(size: u64, price: u64, imr_bps: u64, fee_bps: u64, collateral: u64, reserved: u64) -> bool {
+    params_ok(size, price, imr_bps)
+        && fee_bps <= 10000
+        && reserved <= collateral
+        && notional_fits(size, price)
+        && margin(size, price, imr_bps) <= collateral - reserved
+        && fee(size, price, fee_bps) <= collateral - reserved - margin(size, price, imr_bps)
+}
+
+fn reserved_after(size: u64, price: u64, imr_bps: u64, fee_bps: u64, reserved: u64) -> u64 {
+    reserved + margin(size, price, imr_bps) + fee(size, price, fee_bps)
+}
+
+fn whole_lots(amount: u64, lot: u64) -> u64 {
+    amount - amount % lot
+}

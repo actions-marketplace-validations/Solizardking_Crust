@@ -78,7 +78,7 @@
   "scope": "Local synthetic Crust pool, SPL LP fixtures and CPMM quotes. No Raydium CPI.",
   "steps": [
     {
-      "compute_units": 3143,
+      "compute_units": 3153,
       "result": 0,
       "step": "launch"
     },
@@ -93,8 +93,8 @@
       "step": "buy 90000000100"
     },
     {
-      "compute_units": 3464,
-      "result": 6043,
+      "compute_units": 3466,
+      "result": 6049,
       "step": "one lamport short"
     },
     {
@@ -103,13 +103,13 @@
       "step": "buy 1"
     },
     {
-      "compute_units": 7895,
+      "compute_units": 7897,
       "result": 0,
       "step": "graduate"
     },
     {
-      "compute_units": 4964,
-      "result": 6043,
+      "compute_units": 4966,
+      "result": 6049,
       "step": "already graduated"
     },
     {

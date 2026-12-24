@@ -139,4 +139,12 @@ jobs:
             echo
             echo "The [bounty board](https://github.com/$GITHUB_REPOSITORY/blob/main/BOUNTIES.md) and https://bounty.crust.trade now show this slot as paid."
           } > "$RUNNER_TEMP/comment.md"
-          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+          # A slot can belong to an issue in another repository. This job's token can't comment
+          # there, and the same number here is a different issue, so show the receipt instead.
+          ISSUE_REPO=$(node -e 'const l=JSON.parse(require("fs").readFileSync("bounties/ledger.json","utf8"));const s=l.slots.find(x=>x.slot_id===process.argv[1]);console.log((s&&s.issue_repo)||l.repo||process.env.GITHUB_REPOSITORY)' "$SLOT_ID")
+          if [ "${ISSUE_REPO,,}" = "${GITHUB_REPOSITORY,,}" ]; then
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+          else
+            echo "::warning::Payout sent. Post the receipt by hand on https://github.com/$ISSUE_REPO/issues/$ISSUE. The text is in the job summary."
+            { echo "### Post this on https://github.com/$ISSUE_REPO/issues/$ISSUE"; echo; cat "$RUNNER_TEMP/comment.md"; } >> "$GITHUB_STEP_SUMMARY"
+          fi

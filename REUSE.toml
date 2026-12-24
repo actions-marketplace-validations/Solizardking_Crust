@@ -66,3 +66,10 @@ path = "conformance/pq/vectors/subset/**"
 precedence = "override"
 SPDX-FileCopyrightText = "NIST and the Falcon project"
 SPDX-License-Identifier = "LicenseRef-Third-Party-Vectors"
+
+# The imported Crust-SVM snapshot (Solizardking/crust-svm@227bdf9), under its own Apache-2.0 terms.
+[[annotations]]
+path = "crust-svm/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Crust-SVM contributors"
+SPDX-License-Identifier = "Apache-2.0"

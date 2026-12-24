@@ -1,5 +1,20 @@
 # Crust-SVM: native Solana compiler and verification roadmap
 
+> **Imported snapshot.** The [`crust-svm/`](../crust-svm/) folder in this repository is an imported
+> snapshot of [Solizardking/crust-svm](https://github.com/Solizardking/crust-svm) at commit
+> `227bdf9`, added with full history by `git subtree`. It holds the Crust-SVM compiler: a Lean 4
+> toolchain that compiles `.crust` programs with their specifications straight to sBPF v3 and
+> checks the emitted ELF. That is a separate codebase from the existing Crust compiler in
+> [`crustcli/`](../crustcli/) and [`compiler/`](../compiler/), which this roadmap describes.
+> [Solizardking/crust-svm](https://github.com/Solizardking/crust-svm) stays the canonical home for
+> Crust-SVM: the Round 2 bounty issues and their pull requests
+> ([crust-svm#3](https://github.com/Solizardking/crust-svm/issues/3) to
+> [crust-svm#7](https://github.com/Solizardking/crust-svm/issues/7)) stay there. Build and check the
+> snapshot with `cd crust-svm && scripts/check.sh`. It is licensed under Apache-2.0; see
+> [`crust-svm/NOTICE`](../crust-svm/NOTICE). The Crust Research Lab (`crust lab`) leaves
+> `crust-svm/` out, because it is a Lake package that the lab does not build.
+
+
 Status: proposed architecture, not a separate released compiler. Crust already emits sBPF v3 and has a scoped Z3 program/bytecode checking path. Build on that implementation in this repository, rather than rebranding the Lean-SVM fork or maintaining two competing Crust compilers.
 
 ## Architecture comparison

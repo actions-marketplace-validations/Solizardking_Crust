@@ -1,0 +1,38 @@
+name: crust-svm check
+# Checks the imported Crust-SVM snapshot in crust-svm/, mirroring crust-svm/.github/workflows/check.yml.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crust-svm/**'
+      - '.github/workflows/crust-svm-check.yml'
+  pull_request:
+    paths:
+      - 'crust-svm/**'
+      - '.github/workflows/crust-svm-check.yml'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: crust-svm
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            crust-svm/.lake
+            ~/.cargo/registry
+            crust-svm/harness/target
+          key: crust-svm-check-${{ runner.os }}-${{ hashFiles('crust-svm/lean-toolchain', 'crust-svm/lake-manifest.json', 'crust-svm/harness/Cargo.lock', 'crust-svm/harness/rust-toolchain.toml') }}-${{ github.sha }}
+          restore-keys: |
+            crust-svm-check-${{ runner.os }}-${{ hashFiles('crust-svm/lean-toolchain', 'crust-svm/lake-manifest.json', 'crust-svm/harness/Cargo.lock', 'crust-svm/harness/rust-toolchain.toml') }}-
+      - run: scripts/check.sh

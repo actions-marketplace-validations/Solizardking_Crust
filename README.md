@@ -296,6 +296,7 @@ The [benchmark loop](BENCHMARK.md) replays fresh transactions every six hours an
 | [`tests/`](tests/) | Python unit, compiler and replay tests; see the [test guide](tests/README.md) |
 | [`benchmarks/`](benchmarks/), [`conformance/`](conformance/) | Benchmark harnesses, fixtures and reproducibility checks |
 | [`docs/`](docs/INDEX.md), [`examples/`](examples/) | Developer guides and example programs |
+| [`crust-svm/`](crust-svm/) | Imported snapshot of [Solizardking/crust-svm](https://github.com/Solizardking/crust-svm) at `227bdf9`: the separate Lean-based Crust-SVM compiler. See [docs/crust-svm.md](docs/crust-svm.md) |
 
 Coming from another chain? Start with [this guide](docs/COMING-FROM.md). Everything else is in the [documentation index](docs/INDEX.md).
 

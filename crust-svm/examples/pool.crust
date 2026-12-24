@@ -1,0 +1,52 @@
+// The core of a constant-product market maker, kept as internal balances. The interesting
+// property is nonlinear, so its proof is written by hand in pool.proof.lean.
+program pool {
+  error { Unauthorized, TooLarge, Slippage, EmptyPool }
+
+  // Keeps every product below 2^64.
+  const MAX: u64 = 4294967295;
+
+  state Pool {
+    authority: pubkey,
+    x: u64,
+    y: u64,
+    invariant bounded: x <= MAX && y <= MAX,
+  }
+
+  state Trader {
+    holder: pubkey,
+    x: u64,
+    y: u64,
+  }
+
+  instruction create(x: u64, y: u64)
+    accounts { init pool: Pool, authority: Signer }
+    ensures pool.x == x && pool.y == y
+  {
+    require x > 0 && y > 0 else EmptyPool;
+    require x <= MAX && y <= MAX else TooLarge;
+    pool.authority = authority.key;
+    pool.x = x;
+    pool.y = y;
+  }
+
+  instruction swap_x_for_y(dx: u64, min_dy: u64)
+    accounts { mut pool: Pool, mut trader: Trader, holder: Signer }
+    ensures by_holder: old(trader.holder) == holder.key
+    ensures min_out: trader.y >= old(trader.y) + min_dy
+    ensures conserved: pool.x + trader.x == old(pool.x) + old(trader.x)
+                    && pool.y + trader.y == old(pool.y) + old(trader.y)
+    // The pool never loses value: rounding always favours it.
+    ensures k_grows: pool.x * pool.y >= old(pool.x) * old(pool.y)
+  {
+    require trader.holder == holder.key else Unauthorized;
+    require pool.x > 0 else EmptyPool;
+    require dx <= MAX - pool.x else TooLarge;
+    let dy = pool.y * dx / (pool.x + dx);
+    require dy >= min_dy else Slippage;
+    trader.x -= dx;
+    pool.x += dx;
+    pool.y -= dy;
+    trader.y += dy;
+  }
+}

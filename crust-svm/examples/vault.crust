@@ -1,0 +1,69 @@
+// A time-locked SOL vault. Anyone can deposit; only the authority can withdraw, and only after
+// the unlock time. A deposit is only credited if the vault really holds the lamports.
+program vault {
+  error { Unauthorized, StillLocked, InsufficientFunds, LockTooLong, AmountIsZero }
+
+  // Rent-exempt minimum of a 56-byte account, never counted as a deposit.
+  const RESERVE: u64 = (128 + 56) * 6960;
+  const MAX_LOCK: u64 = 4 * 365 * 24 * 60 * 60;
+
+  state Vault {
+    authority: pubkey,
+    deposited: u64,
+    unlock_at: u64,
+  }
+
+  fn within(now: u64, limit: u64, t: u64) -> bool {
+    let latest = now + limit;
+    t <= latest
+  }
+
+  instruction open(unlock_at: u64)
+    accounts { init vault: Vault, authority: Signer, clock: Clock }
+    ensures vault.authority == authority.key
+    ensures empty: vault.deposited == 0
+    ensures lock_bounded: vault.unlock_at <= clock.unix_timestamp + MAX_LOCK
+  {
+    require within(clock.unix_timestamp, MAX_LOCK, unlock_at) else LockTooLong;
+    vault.authority = authority.key;
+    vault.unlock_at = unlock_at;
+  }
+
+  // The depositor transfers lamports to the vault with a system transfer in the same transaction;
+  // `record_deposit` credits whatever the vault holds beyond its books and its reserve.
+  permissionless instruction record_deposit(amount: u64)
+    accounts { mut vault: Vault }
+    ensures credited: vault.deposited == old(vault.deposited) + amount
+    ensures backed: vault.deposited + RESERVE <= vault.lamports
+    ensures authority_unchanged: vault.authority == old(vault.authority)
+  {
+    require amount > 0 else AmountIsZero;
+    vault.deposited += amount;
+    require vault.deposited + RESERVE <= vault.lamports else InsufficientFunds;
+  }
+
+  instruction withdraw(amount: u64)
+    accounts { mut vault: Vault, authority: Signer, mut dest: Account, clock: Clock }
+    ensures only_authority: old(vault.authority) == authority.key
+    ensures only_after_unlock: clock.unix_timestamp >= old(vault.unlock_at)
+    ensures debited: vault.deposited == old(vault.deposited) - amount
+    ensures paid: dest.lamports == old(dest.lamports) + amount
+    ensures nothing_lost: vault.lamports + dest.lamports == old(vault.lamports) + old(dest.lamports)
+  {
+    require vault.authority == authority.key else Unauthorized;
+    require clock.unix_timestamp >= vault.unlock_at else StillLocked;
+    require amount <= vault.deposited else InsufficientFunds;
+    vault.deposited -= amount;
+    move_lamports(vault, dest, amount);
+  }
+
+  instruction shut
+    accounts { mut vault: Vault, authority: Signer, mut dest: Account }
+    ensures only_when_empty: old(vault.deposited) == 0
+    ensures drained: vault.lamports == 0 && dest.lamports == old(dest.lamports) + old(vault.lamports)
+  {
+    require vault.authority == authority.key else Unauthorized;
+    require vault.deposited == 0 else InsufficientFunds;
+    close(vault, dest);
+  }
+}

@@ -79,7 +79,8 @@
     var head = el("div", "card-head");
     var left = el("div");
     left.appendChild(el("span", "slot-id", s.slot_id + " · "));
-    left.appendChild(link(s.issue_url, "#" + s.issue, "issue-link"));
+    var foreign = s.issue_repo && s.issue_repo !== ((state.data && state.data.repo) || "Solizardking/Crust");
+    left.appendChild(link(s.issue_url, (foreign ? s.issue_repo.split("/").pop() : "") + "#" + s.issue, "issue-link"));
     head.appendChild(left);
     var pill = el("span", "pill");
     pill.dataset.status = s.status;

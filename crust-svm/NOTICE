@@ -1,0 +1,12 @@
+Crust-SVM
+Copyright 2026 Crust-SVM contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Crust-SVM depends on lean-svm (https://github.com/aeyakovenko/lean-svm), Copyright 2026 lean-svm
+contributors, Apache License 2.0. It is fetched at build time from the revision pinned in
+lakefile.toml and is not vendored here. Crust-SVM uses its sBPF machine model, SSA compiler,
+translation validators, ELF writer and their correctness theorems.
+
+CrustSVM/Admissible.lean is adapted from LeanSVM/Compiler/CertifiedEndToEnd.lean in lean-svm;
+the change is that spill-free programs discharge the stack-privacy hypothesis themselves.

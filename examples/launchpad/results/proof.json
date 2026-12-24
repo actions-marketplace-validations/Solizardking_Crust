@@ -2,18 +2,18 @@
   "schema": "crust/program-proof/v1",
   "program": "launchpad",
   "network": "both",
-  "source_sha256": "3295ec4294596a75e3db22f044f61119968e239d52ce4bbfb4e7a5fc14c6076b",
-  "elf_sha256": "21ebe333846e1dbcee601a9e680f62a82e87586e533fd346deb4d5160d798b49",
-  "elf_bytes": 32976,
+  "source_sha256": "edd82f5b993eba0db76d963f372dd768ef54acb3ce06edd172ecab4414cff1ba",
+  "elf_sha256": "c5c6a3e455c54a101cb4cbb7e401b58498ef64f2d86811d524a80baf4efa7cc9",
+  "elf_bytes": 34048,
   "toolchain": {
     "crust": "0.1.0",
-    "compiler_sha256": "8c03eb89e6c269a9760b8ff4f8fe5927c2d971f05fdf209bdf7fe58acada01d2",
+    "compiler_sha256": "9e4982179441ef86f8d289278f0b0c187734bb9783f76a273401c4c2c0540255",
     "z3": "5.5.0"
   },
   "bytes": {
     "status": "proved",
-    "paths": 1230,
-    "queries": 44751,
+    "paths": 1390,
+    "queries": 52792,
     "lemmas": {
       "normalized division": {
         "paths": 98,
@@ -25,7 +25,7 @@
       },
       "128-bit product": {
         "paths": 1,
-        "queries": 44
+        "queries": 53
       }
     }
   },
@@ -33,7 +33,13 @@
     {
       "instruction": "launch",
       "rule": "ensure vault.amount >= coin.supply",
-      "line": 117,
+      "line": 123,
+      "status": "proved"
+    },
+    {
+      "instruction": "launch",
+      "rule": "ensure curve.fee_wallet != curve.protocol",
+      "line": 124,
       "status": "proved"
     },
     {
@@ -55,21 +61,27 @@
       "status": "proved"
     },
     {
+      "instruction": "launch",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
       "instruction": "buy",
       "rule": "ensure position.coins - old(position.coins) == old(curve.coins) - curve.coins",
-      "line": 145,
+      "line": 152,
       "status": "proved"
     },
     {
       "instruction": "buy",
       "rule": "ensure position.coins >= old(position.coins) + minimum",
-      "line": 146,
+      "line": 153,
       "status": "proved"
     },
     {
       "instruction": "buy",
       "rule": "ensure curve.sol + curve.creator_fees + curve.protocol_fees == old(curve.sol) + old(curve.creator_fees) + old(curve.protocol_fees) + paid",
-      "line": 147,
+      "line": 154,
       "status": "proved"
     },
     {
@@ -92,26 +104,32 @@
     },
     {
       "instruction": "buy",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "buy",
       "rule": "always curve == old(curve) && owner == old(owner) (position: Position)",
-      "line": 39,
+      "line": 41,
       "status": "proved"
     },
     {
       "instruction": "sell",
       "rule": "ensure seller.lamports >= old(seller.lamports) + minimum",
-      "line": 166,
+      "line": 173,
       "status": "proved"
     },
     {
       "instruction": "sell",
       "rule": "ensure curve.lamports + pays == old(curve.lamports)",
-      "line": 167,
+      "line": 174,
       "status": "proved"
     },
     {
@@ -134,26 +152,32 @@
     },
     {
       "instruction": "sell",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "sell",
       "rule": "always curve == old(curve) && owner == old(owner) (position: Position)",
-      "line": 39,
+      "line": 41,
       "status": "proved"
     },
     {
       "instruction": "claim_fees",
       "rule": "ensure fee_wallet.lamports == old(fee_wallet.lamports) + old(curve.creator_fees)",
-      "line": 181,
+      "line": 188,
       "status": "proved"
     },
     {
       "instruction": "claim_fees",
       "rule": "ensure protocol.lamports == old(protocol.lamports) + old(curve.protocol_fees)",
-      "line": 182,
+      "line": 189,
       "status": "proved"
     },
     {
@@ -176,14 +200,68 @@
     },
     {
       "instruction": "claim_fees",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_fees",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_protocol_fees",
+      "rule": "ensure protocol.lamports == old(protocol.lamports) + old(curve.protocol_fees)",
+      "line": 199,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_protocol_fees",
+      "rule": "ensure curve.creator_fees == old(curve.creator_fees)",
+      "line": 200,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_protocol_fees",
+      "rule": "always available >= sol + creator_fees + protocol_fees (curve: Curve)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_protocol_fees",
+      "rule": "always stage == 2 || (virtual_sol() + sol) * (virtual_tokens() + coins) >= virtual_sol() * 1073000000000000 (curve: Curve)",
+      "line": 28,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_protocol_fees",
+      "rule": "always coins <= total_supply() && locked <= 1 (curve: Curve)",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_protocol_fees",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_protocol_fees",
+      "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "set_fee_wallet",
       "rule": "ensure old(curve.locked) == 0",
-      "line": 191,
+      "line": 210,
+      "status": "proved"
+    },
+    {
+      "instruction": "set_fee_wallet",
+      "rule": "ensure curve.fee_wallet != curve.protocol",
+      "line": 211,
       "status": "proved"
     },
     {
@@ -206,14 +284,20 @@
     },
     {
       "instruction": "set_fee_wallet",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "set_fee_wallet",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "lock_fee_wallet",
       "rule": "ensure curve.agent_key == agent_key",
-      "line": 200,
+      "line": 220,
       "status": "proved"
     },
     {
@@ -236,20 +320,32 @@
     },
     {
       "instruction": "lock_fee_wallet",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "lock_fee_wallet",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "set_fee_wallet_pq",
       "rule": "ensure verdict.agent_key == old(curve.agent_key) && verdict.subject == curve.address",
-      "line": 212,
+      "line": 233,
       "status": "proved"
     },
     {
       "instruction": "set_fee_wallet_pq",
       "rule": "ensure curve.agent_key == old(curve.agent_key)",
-      "line": 213,
+      "line": 234,
+      "status": "proved"
+    },
+    {
+      "instruction": "set_fee_wallet_pq",
+      "rule": "ensure curve.fee_wallet != curve.protocol",
+      "line": 235,
       "status": "proved"
     },
     {
@@ -272,20 +368,26 @@
     },
     {
       "instruction": "set_fee_wallet_pq",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "set_fee_wallet_pq",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "rotate_agent_key_pq",
       "rule": "ensure verdict.agent_key == old(curve.agent_key) && verdict.subject == curve.address",
-      "line": 226,
+      "line": 248,
       "status": "proved"
     },
     {
       "instruction": "rotate_agent_key_pq",
       "rule": "ensure curve.fee_wallet == old(curve.fee_wallet)",
-      "line": 227,
+      "line": 249,
       "status": "proved"
     },
     {
@@ -308,32 +410,38 @@
     },
     {
       "instruction": "rotate_agent_key_pq",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "rotate_agent_key_pq",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "agent_buy",
       "rule": "ensure position.owner == old(allowance.owner)",
-      "line": 262,
+      "line": 284,
       "status": "proved"
     },
     {
       "instruction": "agent_buy",
       "rule": "ensure position.coins - old(position.coins) == old(curve.coins) - curve.coins",
-      "line": 263,
+      "line": 285,
       "status": "proved"
     },
     {
       "instruction": "agent_buy",
       "rule": "ensure allowance.lamports == old(allowance.lamports) - paid",
-      "line": 264,
+      "line": 286,
       "status": "proved"
     },
     {
       "instruction": "agent_buy",
       "rule": "ensure curve.lamports == old(curve.lamports) + paid",
-      "line": 265,
+      "line": 287,
       "status": "proved"
     },
     {
@@ -356,44 +464,50 @@
     },
     {
       "instruction": "agent_buy",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "agent_buy",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "agent_buy",
       "rule": "always curve == old(curve) && owner == old(owner) (position: Position)",
-      "line": 39,
+      "line": 41,
       "status": "proved"
     },
     {
       "instruction": "agent_buy",
       "rule": "always owner == old(owner) && agent == old(agent) && curve == old(curve) (allowance: Allowance)",
-      "line": 48,
+      "line": 50,
       "status": "proved"
     },
     {
       "instruction": "close_allowance",
       "rule": "ensure owner.lamports == old(owner.lamports) + old(allowance.lamports)",
-      "line": 271,
+      "line": 293,
       "status": "proved"
     },
     {
       "instruction": "close_allowance",
       "rule": "always owner == old(owner) && agent == old(agent) && curve == old(curve) (allowance: Allowance)",
-      "line": 48,
+      "line": 50,
       "status": "proved"
     },
     {
       "instruction": "graduate",
       "rule": "ensure pool.sol + migration_fee() == old(curve.sol)",
-      "line": 300,
+      "line": 322,
       "status": "proved"
     },
     {
       "instruction": "graduate",
       "rule": "ensure pool_vault.amount == old(pool_vault.amount) + pool.coins",
-      "line": 301,
+      "line": 323,
       "status": "proved"
     },
     {
@@ -416,92 +530,98 @@
     },
     {
       "instruction": "graduate",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "graduate",
       "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
-      "line": 30,
+      "line": 32,
       "status": "proved"
     },
     {
       "instruction": "graduate",
       "rule": "always available >= sol (pool: Pool)",
-      "line": 58,
+      "line": 60,
       "status": "proved"
     },
     {
       "instruction": "graduate",
       "rule": "always sol > 0 && coins > 0 (pool: Pool)",
-      "line": 59,
+      "line": 61,
       "status": "proved"
     },
     {
       "instruction": "redeem",
       "rule": "ensure to.amount - old(to.amount) == old(position.coins) - position.coins",
-      "line": 312,
+      "line": 334,
       "status": "proved"
     },
     {
       "instruction": "redeem",
       "rule": "always curve == old(curve) && owner == old(owner) (position: Position)",
-      "line": 39,
+      "line": 41,
       "status": "proved"
     },
     {
       "instruction": "pool_buy",
       "rule": "ensure to.amount >= old(to.amount) + minimum",
-      "line": 327,
+      "line": 349,
       "status": "proved"
     },
     {
       "instruction": "pool_buy",
       "rule": "always available >= sol (pool: Pool)",
-      "line": 58,
-      "status": "proved"
-    },
-    {
-      "instruction": "pool_buy",
-      "rule": "always sol > 0 && coins > 0 (pool: Pool)",
-      "line": 59,
-      "status": "proved"
-    },
-    {
-      "instruction": "pool_buy",
-      "rule": "always curve == old(curve) && mint == old(mint) && vault == old(vault) (pool: Pool)",
       "line": 60,
       "status": "proved"
     },
     {
       "instruction": "pool_buy",
-      "rule": "always sol * coins >= old(sol) * old(coins) (pool: Pool)",
+      "rule": "always sol > 0 && coins > 0 (pool: Pool)",
+      "line": 61,
+      "status": "proved"
+    },
+    {
+      "instruction": "pool_buy",
+      "rule": "always curve == old(curve) && mint == old(mint) && vault == old(vault) (pool: Pool)",
       "line": 62,
+      "status": "proved"
+    },
+    {
+      "instruction": "pool_buy",
+      "rule": "always sol * coins >= old(sol) * old(coins) (pool: Pool)",
+      "line": 64,
       "status": "proved"
     },
     {
       "instruction": "pool_sell",
       "rule": "ensure seller.lamports >= old(seller.lamports) + minimum",
-      "line": 340,
+      "line": 362,
       "status": "proved"
     },
     {
       "instruction": "pool_sell",
       "rule": "always available >= sol (pool: Pool)",
-      "line": 58,
-      "status": "proved"
-    },
-    {
-      "instruction": "pool_sell",
-      "rule": "always sol > 0 && coins > 0 (pool: Pool)",
-      "line": 59,
-      "status": "proved"
-    },
-    {
-      "instruction": "pool_sell",
-      "rule": "always curve == old(curve) && mint == old(mint) && vault == old(vault) (pool: Pool)",
       "line": 60,
       "status": "proved"
     },
     {
       "instruction": "pool_sell",
-      "rule": "always sol * coins >= old(sol) * old(coins) (pool: Pool)",
+      "rule": "always sol > 0 && coins > 0 (pool: Pool)",
+      "line": 61,
+      "status": "proved"
+    },
+    {
+      "instruction": "pool_sell",
+      "rule": "always curve == old(curve) && mint == old(mint) && vault == old(vault) (pool: Pool)",
       "line": 62,
+      "status": "proved"
+    },
+    {
+      "instruction": "pool_sell",
+      "rule": "always sol * coins >= old(sol) * old(coins) (pool: Pool)",
+      "line": 64,
       "status": "proved"
     },
     {
@@ -513,13 +633,13 @@
     {
       "instruction": "anyone sends SOL to it",
       "rule": "always available >= sol (Pool)",
-      "line": 58,
+      "line": 60,
       "status": "proved"
     },
     {
       "instruction": "set_fee_wallet_pq",
       "rule": "once epoch per curve",
-      "line": 214,
+      "line": 236,
       "status": "proved",
       "counter": "epoch",
       "facts": [
@@ -527,6 +647,7 @@
         "buy: curve.epoch >= old(curve.epoch)",
         "sell: curve.epoch >= old(curve.epoch)",
         "claim_fees: curve.epoch >= old(curve.epoch)",
+        "claim_protocol_fees: curve.epoch >= old(curve.epoch)",
         "set_fee_wallet: curve.epoch >= old(curve.epoch)",
         "lock_fee_wallet: curve.epoch >= old(curve.epoch)",
         "rotate_agent_key_pq: curve.epoch >= old(curve.epoch)",
@@ -534,12 +655,12 @@
         "graduate: curve.epoch >= old(curve.epoch)"
       ],
       "theorem": "Crust.Once.never_twice",
-      "theorem_sha256": "9b3f02b02d9f00b63e26f8cc924aaf5df0fdae038c8decd319403bd065c1aa8d"
+      "theorem_sha256": "8691e714d6f42c9b0f5a9a39b912557c707beadee47e10c7499e832209c41612"
     },
     {
       "instruction": "rotate_agent_key_pq",
       "rule": "once epoch per curve",
-      "line": 228,
+      "line": 250,
       "status": "proved",
       "counter": "epoch",
       "facts": [
@@ -547,6 +668,7 @@
         "buy: curve.epoch >= old(curve.epoch)",
         "sell: curve.epoch >= old(curve.epoch)",
         "claim_fees: curve.epoch >= old(curve.epoch)",
+        "claim_protocol_fees: curve.epoch >= old(curve.epoch)",
         "set_fee_wallet: curve.epoch >= old(curve.epoch)",
         "lock_fee_wallet: curve.epoch >= old(curve.epoch)",
         "set_fee_wallet_pq: curve.epoch >= old(curve.epoch)",
@@ -554,7 +676,7 @@
         "graduate: curve.epoch >= old(curve.epoch)"
       ],
       "theorem": "Crust.Once.never_twice",
-      "theorem_sha256": "9b3f02b02d9f00b63e26f8cc924aaf5df0fdae038c8decd319403bd065c1aa8d"
+      "theorem_sha256": "8691e714d6f42c9b0f5a9a39b912557c707beadee47e10c7499e832209c41612"
     }
   ],
   "limits": [
@@ -566,5 +688,5 @@
     "An automated check, not an audit."
   ],
   "status": "proved",
-  "seconds": 400.8
+  "seconds": 344.2
 }

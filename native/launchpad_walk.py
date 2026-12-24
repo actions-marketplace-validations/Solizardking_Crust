@@ -36,8 +36,8 @@ def require_codes(program):
 class World(Vm):
     can_plant = True
 
-    def __init__(self, verifier=None):
-        self.build = compile_program(SOURCE.read_text(encoding="utf-8"))
+    def __init__(self, verifier=None, source=None):
+        self.build = compile_program(source or SOURCE.read_text(encoding="utf-8"))
         self.program, self.types = self.build.program, self.build.program.accounts
         self.verifier_id = self.types["Verdict"].owner
         super().__init__({"launchpad": self.build.elf})

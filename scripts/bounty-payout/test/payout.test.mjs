@@ -18,9 +18,17 @@ const LEDGER = path.join(ROOT, "bounties", "ledger.json");
 const RECIPIENT = "EVDV9jkJx3E7U2vfsZkKdYjKv7TFBZGUv7ekZQdjnJCe";
 const PAYER = "7Kzv9sd4nPDQuRYV9LohTCbrV2ecyJvsn51Cf13nbexg";
 
+// The live ledger changes as bounties are accepted and paid, so each slot used here gets a fixed status.
+const ACCEPTED = ["crust-235-1", "crust-235-2", "crust-243-1", "crust-244-1"];
+const NOT_ACCEPTED = { "crust-251-1": "open", "crust-108-t1": "active", "crust-243-2": "open" };
+
 function tempLedger(mutate) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "crust-payout-"));
   const ledger = JSON.parse(fs.readFileSync(LEDGER, "utf8"));
+  for (const slot of ledger.slots) {
+    const status = ACCEPTED.includes(slot.slot_id) ? "accepted" : NOT_ACCEPTED[slot.slot_id];
+    if (status) Object.assign(slot, { status, tx_signature: null, paid_at: null });
+  }
   if (mutate) mutate(ledger);
   const p = path.join(dir, "ledger.json");
   fs.writeFileSync(p, JSON.stringify(ledger, null, 2));
@@ -72,7 +80,7 @@ test("guard: unknown slot rejected", async () => {
 
 test("guard: non-accepted slots rejected unless --force-status", async () => {
   const ledger = tempLedger();
-  for (const slot of ["crust-251-1", "crust-108-t1", "crust-243-2"]) {
+  for (const slot of Object.keys(NOT_ACCEPTED)) {
     await expectReject(runPayout({ slot_id: slot, recipient: RECIPIENT, amount: "0.25", asset: "SOL", ledger }, { env: {}, connection: mockConnection() }), "NOT_ACCEPTED");
   }
   const forced = await runPayout({ slot_id: "crust-108-t1", recipient: RECIPIENT, amount: "0.25", asset: "SOL", ledger, force_status: "true" }, { env: {}, connection: mockConnection() });

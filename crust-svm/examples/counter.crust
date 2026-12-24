@@ -1,0 +1,26 @@
+// The smallest useful program: one authority, one number.
+program counter {
+  error { Unauthorized }
+
+  state Counter {
+    authority: pubkey,
+    count: u64,
+  }
+
+  instruction initialize
+    accounts { init counter: Counter, authority: Signer }
+    ensures starts_at_zero: counter.count == 0
+    ensures authority_recorded: counter.authority == authority.key
+  {
+    counter.authority = authority.key;
+  }
+
+  instruction increment(by: u64)
+    accounts { mut counter: Counter, authority: Signer }
+    ensures only_authority: counter.authority == authority.key
+    ensures exact: counter.count == old(counter.count) + by
+  {
+    require counter.authority == authority.key else Unauthorized;
+    counter.count += by;
+  }
+}

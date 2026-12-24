@@ -1,0 +1,28 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .lake
+            ~/.cargo/registry
+            harness/target
+          key: check-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'harness/Cargo.lock', 'harness/rust-toolchain.toml') }}-${{ github.sha }}
+          restore-keys: |
+            check-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'harness/Cargo.lock', 'harness/rust-toolchain.toml') }}-
+      - run: scripts/check.sh

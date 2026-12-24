@@ -37,7 +37,10 @@ class Finding(unittest.TestCase):
         tracked = subprocess.run(["git", "ls-files", "*.lean", "*.json"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
         for path in filter(None, tracked):
             if path.endswith(".lean"):
-                self.assertTrue(path in found or path in CATALOG["not_proofs"], path)
+                separate = path.startswith(lab.SEPARATE_PROJECTS)   # the imported Crust-SVM Lake project
+                self.assertTrue(path in found or path in CATALOG["not_proofs"] or separate, path)
+                if separate:
+                    self.assertNotIn(path, found, path)
             elif (ROOT / path).is_file():
                 try:
                     data = json.loads((ROOT / path).read_text(encoding="utf-8"))

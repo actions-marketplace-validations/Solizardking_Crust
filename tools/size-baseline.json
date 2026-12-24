@@ -107,6 +107,27 @@
     },
     {
       "artifact": "elf",
+      "id": "program:piggy_bank",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/piggy_bank.crust",
+      "targets": {
+        "both": {
+          "sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+          "size": 840
+        },
+        "devnet": {
+          "sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+          "size": 840
+        },
+        "mainnet": {
+          "sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+          "size": 840
+        }
+      }
+    },
+    {
+      "artifact": "elf",
       "id": "program:swap_pool",
       "kind": "program",
       "network_scoped": true,

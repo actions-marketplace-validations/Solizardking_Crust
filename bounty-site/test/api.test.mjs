@@ -50,7 +50,11 @@ test("GET /api/bounties returns totals and every slot", async () => {
   assert.ok(Math.abs(sum - j.totals.total_sol) < 1e-9);
   for (const s of j.slots) {
     assert.ok(s.slot_id && s.issue && s.status);
-    assert.match(s.issue_url, /^https:\/\/github\.com\/Solizardking\/Crust\/issues\/\d+$/);
+    if (s.issue_repo && s.issue_repo !== "Solizardking/Crust") {
+      assert.equal(s.issue_url, "https://github.com/" + s.issue_repo + "/issues/" + s.issue);
+    } else {
+      assert.match(s.issue_url, /^https:\/\/github\.com\/Solizardking\/Crust\/issues\/\d+$/);
+    }
   }
 });
 

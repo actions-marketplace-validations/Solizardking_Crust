@@ -6,7 +6,7 @@
   "payout_channel": "DM @crustlanguage on X",
   "reward_note": "Each slot pays 0.25 SOL or the USDC equivalent on Solana mainnet-beta. Payout addresses are shared privately and never posted publicly.",
   "updated_at": "2026-12-24T00:18:00Z",
-  "synced_at": "2026-12-24T01:39:57Z",
+  "synced_at": "2026-12-24T04:28:36Z",
   "issues": {
     "108": {
       "title": "Bounty: prove admission.crust refines OrderAdmission.lean (checked u64, PR #107)",
@@ -15,12 +15,12 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 4,
-      "updated_at": "2026-12-24T00:58:02Z",
+      "comments": 7,
+      "updated_at": "2026-12-24T02:49:42Z",
       "last_comment": {
-        "author": "kevkaseeker-source",
-        "created_at": "2026-12-24T00:58:02Z",
-        "url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8015299538"
+        "author": "Solizardking",
+        "created_at": "2026-12-24T02:49:42Z",
+        "url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8018133900"
       },
       "linked_prs": [
         {
@@ -33,9 +33,44 @@
         {
           "number": 279,
           "title": "Tier 1: admission.crust refines OrderAdmission.lean (#108)",
-          "state": "open",
+          "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/279",
           "author": "creasylol"
+        },
+        {
+          "number": 287,
+          "title": "Bounty board: activate crust-108-t3 (kevkaseeker-source, #108 Tier 3)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/287",
+          "author": "Solizardking"
+        },
+        {
+          "number": 289,
+          "title": "private-perps: #108 Tier 3, the replay adapter refines OrderAdmission.step",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/289",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 290,
+          "title": "Bounty board: accept crust-108-t1 (creasylol, #108 Tier 1 / PR #279)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/290",
+          "author": "Solizardking"
+        },
+        {
+          "number": 291,
+          "title": "Bounty board: accept crust-108-t3 (kevkaseeker-source, #108 Tier 3 / PR #289)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/291",
+          "author": "Solizardking"
+        },
+        {
+          "number": 302,
+          "title": "feat(lean): checked-u64 Lean codegen with interpreter semantics (#250)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/302",
+          "author": "chenyiheng162-byte"
         }
       ]
     },
@@ -79,6 +114,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/278",
           "author": "Solizardking"
+        },
+        {
+          "number": 299,
+          "title": "Unblock bounty payouts, fix receipts, and state the star and fork rule",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/299",
+          "author": "Solizardking"
         }
       ]
     },
@@ -87,12 +129,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/243",
       "state": "open",
       "labels": [],
-      "comments": 11,
-      "updated_at": "2026-12-24T00:14:23Z",
+      "comments": 12,
+      "updated_at": "2026-12-24T02:28:25Z",
       "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-24T00:14:23Z",
-        "url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8014174820"
+        "author": "5200zlwz-droid",
+        "created_at": "2026-12-24T02:28:25Z",
+        "url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8017606884"
       },
       "linked_prs": [
         {
@@ -143,14 +185,14 @@
     "250": {
       "title": "Bounty: checked-u64 Lean codegen in compiler/codegen_lean.py (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/250",
-      "state": "open",
+      "state": "closed",
       "labels": [],
-      "comments": 3,
-      "updated_at": "2026-12-23T23:21:35Z",
+      "comments": 5,
+      "updated_at": "2026-12-24T03:52:52Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-23T23:14:27Z",
-        "url": "https://github.com/Solizardking/Crust/issues/250#issuecomment-8012580905"
+        "created_at": "2026-12-24T03:52:51Z",
+        "url": "https://github.com/Solizardking/Crust/issues/250#issuecomment-8019665044"
       },
       "linked_prs": [
         {
@@ -158,6 +200,20 @@
           "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        },
+        {
+          "number": 302,
+          "title": "feat(lean): checked-u64 Lean codegen with interpreter semantics (#250)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/302",
+          "author": "chenyiheng162-byte"
+        },
+        {
+          "number": 303,
+          "title": "Bounty board: accept crust-250-t2 (chenyiheng162-byte, #250 Tier 2 / PR #302)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/303",
           "author": "Solizardking"
         }
       ]
@@ -203,12 +259,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/252",
       "state": "open",
       "labels": [],
-      "comments": 7,
-      "updated_at": "2026-12-24T00:22:42Z",
+      "comments": 9,
+      "updated_at": "2026-12-24T02:31:00Z",
       "last_comment": {
-        "author": "4ever-delayed",
-        "created_at": "2026-12-24T00:22:42Z",
-        "url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8014393146"
+        "author": "qhuynguyen0812-cyber",
+        "created_at": "2026-12-24T02:31:00Z",
+        "url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8017670824"
       },
       "linked_prs": [
         {
@@ -221,9 +277,16 @@
         {
           "number": 280,
           "title": "Prove checked-u64 launchpad accounting and fee claims in Lean",
-          "state": "open",
+          "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/280",
           "author": "qhuynguyen0812-cyber"
+        },
+        {
+          "number": 286,
+          "title": "Bounty board: accept crust-252-1 (qhuynguyen0812-cyber, #252 / PR #280)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/286",
+          "author": "Solizardking"
         }
       ]
     },
@@ -268,12 +331,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/254",
       "state": "open",
       "labels": [],
-      "comments": 13,
-      "updated_at": "2026-12-24T01:07:13Z",
+      "comments": 15,
+      "updated_at": "2026-12-24T02:02:58Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T00:56:33Z",
-        "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8015262538"
+        "created_at": "2026-12-24T02:02:58Z",
+        "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8016960196"
       },
       "linked_prs": [
         {
@@ -302,6 +365,27 @@
           "title": "Bounty board: accept crust-235-3 and activate crust-254-2",
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/277",
+          "author": "Solizardking"
+        },
+        {
+          "number": 284,
+          "title": "Launchpad: cap the graduation target and pay protocol fees separately",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/284",
+          "author": "mrbuho-O"
+        },
+        {
+          "number": 285,
+          "title": "launchpad: self-pay guard in claim_fees",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/Crust/pull/285",
+          "author": "4ever-delayed"
+        },
+        {
+          "number": 288,
+          "title": "Bounty board: accept crust-254-2 (mrbuho-O, #254 / PR #284)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/288",
           "author": "Solizardking"
         }
       ]
@@ -339,6 +423,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/281",
           "author": "TranDuy-eth"
+        },
+        {
+          "number": 282,
+          "title": "Bounty board: accept crust-258-1 (TranDuy-eth, #258 / PR #281)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/282",
+          "author": "Solizardking"
         }
       ]
     },
@@ -391,6 +482,194 @@
           "author": "mrbuho-O"
         }
       ]
+    },
+    "Solizardking/crust-svm#3": {
+      "title": "[Bounty][Round 2] Cross-platform reproduction & leanchecker audit (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/3",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 4,
+      "updated_at": "2026-12-24T04:17:18Z",
+      "last_comment": {
+        "author": "aaa264",
+        "created_at": "2026-12-24T04:17:18Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/3#issuecomment-8020231765"
+      },
+      "linked_prs": []
+    },
+    "Solizardking/crust-svm#4": {
+      "title": "[Bounty][Round 2] TCB audit of CrustSVM/Core.lean & CrustSVM/Frontend/Elab.lean (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/4",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 2,
+      "updated_at": "2026-12-24T03:40:47Z",
+      "last_comment": {
+        "author": "devtino2605",
+        "created_at": "2026-12-24T03:40:46Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/4#issuecomment-8019388200"
+      },
+      "linked_prs": []
+    },
+    "Solizardking/crust-svm#5": {
+      "title": "[Bounty][Round 2] New real-world .crust program with proved ensures & LiteSVM replay (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/5",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 2,
+      "updated_at": "2026-12-24T03:28:38Z",
+      "last_comment": {
+        "author": "1032311094",
+        "created_at": "2026-12-24T03:28:38Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8019093466"
+      },
+      "linked_prs": []
+    },
+    "Solizardking/crust-svm#6": {
+      "title": "[Bounty][Round 2] Adversarial fuzzing, ELF/spec mutation suite & CU/size benchmark (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/6",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 2,
+      "updated_at": "2026-12-24T03:23:26Z",
+      "last_comment": {
+        "author": "zxc583700871",
+        "created_at": "2026-12-24T03:23:26Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/6#issuecomment-8018967088"
+      },
+      "linked_prs": []
+    },
+    "Solizardking/crust-svm#7": {
+      "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/7",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 4,
+      "updated_at": "2026-12-24T04:11:39Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T04:11:39Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/7#issuecomment-8020099641"
+      },
+      "linked_prs": []
+    },
+    "295": {
+      "title": "Bounty: review whether the registry's Lean theorems say what their names claim (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/295",
+      "state": "open",
+      "labels": [
+        "help wanted"
+      ],
+      "comments": 4,
+      "updated_at": "2026-12-24T03:36:24Z",
+      "last_comment": {
+        "author": "rumangsanya",
+        "created_at": "2026-12-24T03:36:24Z",
+        "url": "https://github.com/Solizardking/Crust/issues/295#issuecomment-8019283010"
+      },
+      "linked_prs": [
+        {
+          "number": 300,
+          "title": "Bounty board: activate crust-295-1 (rumangsanya, #295) and crust-298-1 (BobAshfordWorks, #298)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/300",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "298": {
+      "title": "Bounty: independent replay of the PQ registry conformance and rebuild claims (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/298",
+      "state": "open",
+      "labels": [
+        "help wanted"
+      ],
+      "comments": 3,
+      "updated_at": "2026-12-24T03:19:21Z",
+      "last_comment": {
+        "author": "taufikalmahdi87",
+        "created_at": "2026-12-24T03:19:21Z",
+        "url": "https://github.com/Solizardking/Crust/issues/298#issuecomment-8018867260"
+      },
+      "linked_prs": [
+        {
+          "number": 300,
+          "title": "Bounty board: activate crust-295-1 (rumangsanya, #295) and crust-298-1 (BobAshfordWorks, #298)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/300",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "296": {
+      "title": "Bounty: check the registry model's System Program assumptions in LiteSVM (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/296",
+      "state": "open",
+      "labels": [
+        "help wanted"
+      ],
+      "comments": 3,
+      "updated_at": "2026-12-24T04:11:39Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T04:11:39Z",
+        "url": "https://github.com/Solizardking/Crust/issues/296#issuecomment-8020099885"
+      },
+      "linked_prs": [
+        {
+          "number": 304,
+          "title": "Bounty board: activate crust-svm-5 (armigv, crust-svm#7), crust-296-1 and crust-297-1 (rjrajput-web3, #296/#297)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/304",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "297": {
+      "title": "Bounty: prove the bitSOL VM lint is exact in Lean (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/297",
+      "state": "open",
+      "labels": [
+        "help wanted"
+      ],
+      "comments": 4,
+      "updated_at": "2026-12-24T04:11:40Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T04:11:40Z",
+        "url": "https://github.com/Solizardking/Crust/issues/297#issuecomment-8020100164"
+      },
+      "linked_prs": [
+        {
+          "number": 304,
+          "title": "Bounty board: activate crust-svm-5 (armigv, crust-svm#7), crust-296-1 and crust-297-1 (rjrajput-web3, #296/#297)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/304",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "305": {
+      "title": "Bounty: Rootbit × Crust rootbit-abi-1 ABI 1.0 conformance and rejection parity (0.25 SOL per slot)",
+      "url": "https://github.com/Solizardking/Crust/issues/305",
+      "state": "open",
+      "labels": [
+        "help wanted"
+      ],
+      "comments": 0,
+      "updated_at": "2026-12-24T04:27:29Z",
+      "last_comment": null,
+      "linked_prs": []
     }
   },
   "slots": [
@@ -538,19 +817,45 @@
       "contributor": "creasylol",
       "contributor_id": 286756444,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_pr_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2026-12-30",
       "activated_at": "2026-12-23T23:11:03Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-24T02:20:00Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Tier 1 admission.crust -> OrderAdmission.lean refinement proof activated 6:11 PM ET Dec 23 on clawd/private-perps-dark-proof-pilot."
+      "note": "Accepted: PR #279 merged into clawd/private-perps-dark-proof-pilot (merge commit bea6307759f89814364505fdd364a5df3afe28b4). Verified locally with Lean 4.36.0 (leanchecker, leanchecker --fresh and leanchecker-paranoid passed; 18 theorems, standard axioms only), replay.py (768 matched), admission_replay.py (8,345 steps, 6/6 negative controls rejected), and a 319,600-case differential check against compiler/interp.py (100% match). Submit address at bounty.crust.trade/claim.",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8017397338",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/279"
+    },
+    {
+      "slot_id": "crust-108-t3",
+      "issue": 108,
+      "title": "Tier 3: adapter abstraction proof (OrderAdmission.lean)",
+      "scope": "Prove the adapter's dict/set updates commute with OrderAdmission.step under abstraction and refusal leaves state unchanged. PR against clawd/private-perps-dark-proof-pilot (6fbabedb).",
+      "contributor": "kevkaseeker-source",
+      "contributor_id": 239245394,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "decided_at": "2026-12-24T01:58:00Z",
+      "activated_at": "2026-12-24T01:58:00Z",
+      "accepted_at": "2026-12-24T02:49:00Z",
+      "payout_due": "2026-12-30",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/108",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8016847005",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8018133900",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/289",
+      "note": "Accepted: PR #289 merged into clawd/private-perps-dark-proof-pilot (merge commit 138635aa165c6e350269c092db3ea09df0f65067). Verified locally with Lean 4.36.0 (leanchecker passed; 5 theorems, standard axioms only), and adapter_check.py (107,520/107,520 checks passed, 4/4 negative controls rejected). Submit address at bounty.crust.trade/claim.",
+      "deadline": "2026-12-30"
     },
     {
       "slot_id": "crust-250-t2",
@@ -560,19 +865,21 @@
       "contributor": "chenyiheng162-byte",
       "contributor_id": 310524974,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_pr_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2026-12-30",
       "activated_at": "2026-12-23T23:14:27Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-24T03:52:46Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Tier 2 checked-u64 Lean codegen in compiler/codegen_lean.py on main (06263af4); activated 6:15 PM ET Dec 23."
+      "note": "Accepted: PR #302 merged into main (merge commit f2ca4eb0c0bb8a806f65e431b9caac285cc3fe91). Verified locally with Lean 4.36.0 (tools/checked_u64.py: 17 theorems on the regenerated module, leanchecker kernel replay, standard axioms only), tests.test_codegen_lean_checked (14/14, including 960 random-program differential checks against compiler/interp.py), existing Nat translation unchanged, reuse lint 1357/1357. Submit address at bounty.crust.trade/claim.",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/302",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/250#issuecomment-8019665044"
     },
     {
       "slot_id": "crust-251-1",
@@ -606,20 +913,22 @@
       "contributor": "qhuynguyen0812-cyber",
       "contributor_id": 240412591,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_pr_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2026-12-30",
       "activated_at": "2026-12-24T00:17:42Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-24T01:50:00Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Lean 4 checked-u64 proof of launchpad.crust curve & fee claims; activated for qhuynguyen0812-cyber 7:17 PM ET Dec 23 (199/200 fee-split boundary check; AI-assisted Codex work welcome with disclosure); PR pending.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8014262312"
+      "note": "Accepted: PR #280 merged (37 Lean 4.36.0 theorems verified by leanchecker-paranoid, 45,202 differential comparisons, 0 mismatches, 8/8 mutations caught, exact SHA-256 match). Submit address at bounty.crust.trade/claim.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8014262312",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8016629486",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/280"
     },
     {
       "slot_id": "crust-253-1",
@@ -678,19 +987,21 @@
       "contributor": "mrbuho-O",
       "contributor_id": 355083923,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_report_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2026-12-30",
       "activated_at": "2026-12-24T00:56:00Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-24T02:02:00Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Activated Dec 23 7:56 PM ET for combined launchpad follow-up fix PR (target upper bound + private security fix + regression tests + receipts)."
+      "note": "Accepted: PR #284 verified locally (103/103 Z3 rules, 8/8 size gate, 4/4 new regression tests, partial receipts match). Holding merge for maintainer receipt refresh. Submit address at bounty.crust.trade/claim.",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8016960196",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/284"
     },
     {
       "slot_id": "crust-258-1",
@@ -763,6 +1074,301 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Native Windows 11 replay (PR #268): found that all 7 replays fail on Windows and fixed it (percolator-crust#26), plus two uncaught edits and four extra theorems. Payout by email or the claim page, not X."
+    },
+    {
+      "slot_id": "crust-295-1",
+      "issue": 295,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/295",
+      "title": "Review whether the registry's Lean theorems say what their names claim",
+      "scope": "Review formal/PqRegistry/Theorems.lean and the Env.derive assumptions (injective PDA map; PDAs never sign) in Solizardking/pqai at pinned commit f22365f. For each theorem: does the statement say what its name claims, is any hypothesis vacuous or too strong, and are the Env.derive assumptions sound for Solana? Deliver a written review plus Lean counterexamples or strengthened statements wherever a name over-claims.",
+      "contributor": "rumangsanya",
+      "contributor_id": 357031352,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_report_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-24T03:18:53Z",
+      "accepted_at": null,
+      "payout_due": "2026-12-30",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/295#issuecomment-8018855828",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "pqai formal-verification bounty pinned to Solizardking/pqai f22365f; activated for rumangsanya 10:18 PM ET Dec 23. Report pending."
+    },
+    {
+      "slot_id": "crust-298-1",
+      "issue": 298,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/298",
+      "title": "Independent replay of the PQ registry conformance and rebuild claims",
+      "scope": "No new proofs. From a clean checkout of Solizardking/pqai at pinned commit f22365f, reproduce lake build and lake exe conformance ../vectors/pq-key-registry-v1.json in formal/, the registry vector tests in Rust and Python, and scripts/reproduce_mainnet_registry.py (Linux rebuild of the mainnet ELF). Include negative controls (mutate a theorem, a vector and a byte) and state OS, toolchain and hashes.",
+      "contributor": "BobAshfordWorks",
+      "contributor_id": 372936638,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_report_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-24T03:18:09Z",
+      "accepted_at": null,
+      "payout_due": "2026-12-30",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/298#issuecomment-8018837944",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "pqai formal-verification bounty pinned to Solizardking/pqai f22365f; activated for BobAshfordWorks 10:18 PM ET Dec 23. Report pending."
+    },
+    {
+      "slot_id": "crust-296-1",
+      "issue": 296,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/296",
+      "title": "Check the registry model's System Program assumptions in LiteSVM",
+      "scope": "The Lean model treats create_account, transfer, allocate and assign as their lamport effects only. Build a LiteSVM differential harness that checks those assumptions against the real runtime, including failure modes: a pre-funded PDA, insufficient funds, an already-allocated account, and Remove followed by Register in one transaction. Compare outcomes with Model.step on the shared vectors (vectors/pq-key-registry-v1.json) and report every divergence with a reproduction.",
+      "contributor": "rjrajput-web3",
+      "contributor_id": 342037958,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_report_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-24T04:11:39Z",
+      "accepted_at": null,
+      "payout_due": "2026-12-30",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/296#issuecomment-8020099885",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "pqai formal-verification bounty pinned to Solizardking/pqai f22365f; activated for rjrajput-web3 11:11 PM ET Dec 23. Report pending."
+    },
+    {
+      "slot_id": "crust-297-1",
+      "issue": 297,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/297",
+      "title": "Prove the bitSOL VM lint is exact in Lean",
+      "scope": "src/bitsol_vm.py claims its escape-hatch lint is exact, because the v1 language has no NOT and is therefore monotone. Prove it in Lean: for v1 bytecode, lint reports the classical-only escape hatch open at height h if and only if the classical keys alone satisfy the policy at h. Also prove decode is injective on canonical encodings. The Lean model must agree with vectors/bitsol-vm-v1.json, the Python interpreter and the Rust crate bitsol-vm. Report any disagreement as a finding.",
+      "contributor": "rjrajput-web3",
+      "contributor_id": 342037958,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_report_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-24T04:11:40Z",
+      "accepted_at": null,
+      "payout_due": "2026-12-30",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/297#issuecomment-8020100164",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "pqai formal-verification bounty pinned to Solizardking/pqai f22365f; activated for rjrajput-web3 11:11 PM ET Dec 23. Report pending."
+    },
+    {
+      "slot_id": "crust-svm-1",
+      "issue": 3,
+      "issue_repo": "Solizardking/crust-svm",
+      "issue_url": "https://github.com/Solizardking/crust-svm/issues/3",
+      "round": 2,
+      "title": "Round 2: cross-platform reproduction & leanchecker audit",
+      "scope": "Run scripts/check.sh end to end on clean Linux, macOS or Windows (Lean 4.36.0, LiteSVM 0.18.2); confirm deterministic ELF SHA-256 hashes for counter, vault, ledger and pool, 1,700 LiteSVM replay vectors and the 12 fixtures/increment.json cases; run leanchecker --fresh / --paranoid on check_sound and verified_on_chain (standard axioms only). Submit a reproducible receipt PR.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9). Open for activation: comment your plan on crust-svm#3. Deadline 2027-01-06."
+    },
+    {
+      "slot_id": "crust-svm-2",
+      "issue": 4,
+      "issue_repo": "Solizardking/crust-svm",
+      "issue_url": "https://github.com/Solizardking/crust-svm/issues/4",
+      "round": 2,
+      "title": "Round 2: TCB audit of CrustSVM/Core.lean & CrustSVM/Frontend/Elab.lean",
+      "scope": "Audit the two unverified files flagged in crust-svm PR #2. Deliver either a reproducible soundness/elaborator bug with a regression test and fix or minimal reproducer, or an adversarial test suite plus documented audit report covering parser/elaborator edge cases, account layouts, integer bounds and spec translation.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9). Open for activation: comment your plan on crust-svm#4. Deadline 2027-01-06."
+    },
+    {
+      "slot_id": "crust-svm-3",
+      "issue": 5,
+      "issue_repo": "Solizardking/crust-svm",
+      "issue_url": "https://github.com/Solizardking/crust-svm/issues/5",
+      "round": 2,
+      "title": "Round 2: new real-world .crust program with proved ensures & LiteSVM replay",
+      "scope": "Build a nontrivial new .crust example (such as a bonding-curve/fee-split or escrow program) with all ensures clauses proved (0 sorry, standard axioms only), crust-svm verify passing on the emitted .so, and at least 500 generated vectors replayed in LiteSVM with 0 mismatches, integrated into scripts/check.sh.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9). Open for activation: comment your plan on crust-svm#5. Deadline 2027-01-06."
+    },
+    {
+      "slot_id": "crust-svm-4",
+      "issue": 6,
+      "issue_repo": "Solizardking/crust-svm",
+      "issue_url": "https://github.com/Solizardking/crust-svm/issues/6",
+      "round": 2,
+      "title": "Round 2: adversarial fuzzing, ELF/spec mutation suite & CU/size benchmark",
+      "scope": "Expand negative and boundary testing beyond the one-bit ELF flip and 1,700 vectors (u64 edges, rent-exempt boundaries, multi-byte ELF/spec mutations), and produce a reproducible compute-unit and binary-size benchmark comparing crust-svm against Crust or rustc.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9). Open for activation: comment your plan on crust-svm#6. Deadline 2027-01-06."
+    },
+    {
+      "slot_id": "crust-svm-5",
+      "issue": 7,
+      "issue_repo": "Solizardking/crust-svm",
+      "issue_url": "https://github.com/Solizardking/crust-svm/issues/7",
+      "round": 2,
+      "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)",
+      "scope": "Implement and prove one limit from crust-svm PR #2 without weakening check_sound or verified_on_chain: cut the ~20s optimizer validation time on pool/vault by at least 50% with before/after timings, or add verified u128 support, or add verified duplicate-account handling. Full scripts/check.sh and LiteSVM replay must pass, standard axioms only.",
+      "contributor": "armigv",
+      "contributor_id": 90941377,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-24T04:11:39Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9); activated for armigv 11:11 PM ET Dec 23 on the optimizer validation speedup option: cut build/validation time on pool and vault by at least 50% with reproducible before/after timings, optimizer output still validated on every build, check_sound and verified_on_chain unweakened, standard axioms only, byte-identical ELFs for unchanged examples. PR pending. Deadline 2027-01-06.",
+      "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/7#issuecomment-8020099641"
+    },
+    {
+      "slot_id": "crust-305-1",
+      "issue": 305,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/305",
+      "title": "Rootbit × Crust: rootbit-abi-1 ABI 1.0 positive conformance fixture",
+      "scope": "Add fixtures/rootbit-abi-1/v3-abi10/ from Rootbit 4.0.0 --emit idl output (transfer and vault), generate Crust manifest, Anchor/Codama IDLs and Rust, CPI and TypeScript clients, and match Rootbit vectors.json and v2 vault vectors for wire bytes, ordered metas and error codes, including u64/u8 boundaries. v1 and v2 stay byte-identical.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Rootbit × Crust collab slot pinned to Solizardking/Crust 53ea682 and Rootbit 4.0.0 (SrMessiSOL/rootbit-tools 20ccc26, rootbit-abi-1 1.0). Open for activation: comment your plan on #305. Deadline 2027-01-06."
+    },
+    {
+      "slot_id": "crust-305-2",
+      "issue": 305,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/305",
+      "title": "Rootbit × Crust: ABI 1.0 rejection parity and negative controls",
+      "scope": "Add an opt-in strict ABI 1.0 validation mode to the Crust rootbit-abi-1 import (default unchanged, v1 adapter coverage still imports), a corpus of at least 20 invalid manifests, and a differential test requiring the same accept/reject decision as Rootbit protocols/rootbit-abi-1/check.py, plus negative controls on the positive fixtures.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Rootbit × Crust collab slot pinned to Solizardking/Crust 53ea682 and Rootbit 4.0.0 (SrMessiSOL/rootbit-tools 20ccc26, rootbit-abi-1 1.0). Open for activation: comment your plan on #305. Deadline 2027-01-06."
+    },
+    {
+      "slot_id": "crust-305-3",
+      "issue": 305,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/305",
+      "title": "Rootbit × Crust: vault runtime parity in LiteSVM via Crust-generated clients",
+      "scope": "Compile Rootbit 4.0.0 protocols/rootbit-abi-1/vault.root, drive it in LiteSVM with instructions packed by the Crust-generated clients, and compare exit status and post-state bytes with Rootbit replay.py / execution.json cases (successes and custom errors 16, 17, 18). Report every divergence with a reproduction.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Rootbit × Crust collab slot pinned to Solizardking/Crust 53ea682 and Rootbit 4.0.0 (SrMessiSOL/rootbit-tools 20ccc26, rootbit-abi-1 1.0). Open for activation: comment your plan on #305. Deadline 2027-01-06."
     }
   ],
   "sync_source": "github:Solizardking/Crust"

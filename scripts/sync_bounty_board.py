@@ -162,18 +162,31 @@ def fetch_issue_meta(repo: str, number: int, token: str | None) -> dict:
 def sync_github(ledger: dict, repo: str) -> bool:
     token = github_token()
     ok = True
-    numbers = sorted({int(s["issue"]) for s in ledger["slots"]} | {int(k) for k in ledger.get("issues", {})})
+    # Slots on another repository carry "issue_repo"; their metadata is stored under
+    # "<issue_repo>#<number>" so it never collides with a Crust issue of the same number.
+    targets: dict[str, tuple[str, int]] = {}
+    for s in ledger["slots"]:
+        srepo = s.get("issue_repo") or repo
+        key = str(int(s["issue"])) if srepo.lower() == repo.lower() else f"{srepo}#{int(s['issue'])}"
+        targets[key] = (srepo, int(s["issue"]))
+    for k in ledger.get("issues", {}):
+        if "#" in k:
+            krepo, knum = k.rsplit("#", 1)
+            targets.setdefault(k, (krepo, int(knum)))
+        else:
+            targets.setdefault(k, (repo, int(k)))
     issues = ledger.setdefault("issues", {})
-    for n in numbers:
+    for key in sorted(targets):
+        trepo, n = targets[key]
         try:
-            meta = fetch_issue_meta(repo, n, token)
+            meta = fetch_issue_meta(trepo, n, token)
         except Exception as err:  # noqa: BLE001
             print(f"warning: could not fetch #{n}: {err}", file=sys.stderr)
             ok = False
             continue
-        prev = issues.get(str(n), {})
+        prev = issues.get(key, {})
         prev.update(meta)
-        issues[str(n)] = prev
+        issues[key] = prev
     if ok:
         ledger["synced_at"] = now_iso()
         ledger["sync_source"] = f"github:{repo}"
@@ -220,6 +233,31 @@ def receipt_cell(slot: dict) -> str:
     return "—"
 
 
+def slot_repo(slot: dict, repo: str) -> str:
+    return slot.get("issue_repo") or repo
+
+
+def slot_issue_url(slot: dict, repo: str) -> str:
+    url = slot.get("issue_url")
+    if isinstance(url, str) and re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/issues/\d+", url):
+        return url
+    return f"https://github.com/{slot_repo(slot, repo)}/issues/{slot['issue']}"
+
+
+def slot_issue_label(slot: dict, repo: str) -> str:
+    srepo = slot_repo(slot, repo)
+    if srepo.lower() != repo.lower():
+        return f"{srepo.split('/')[-1]}#{slot['issue']}"
+    return f"#{slot['issue']}"
+
+
+def issue_key_sort(key: str):
+    if "#" in key:
+        krepo, knum = key.rsplit("#", 1)
+        return (1, krepo.lower(), int(knum))
+    return (0, "", int(key))
+
+
 def render_board(ledger: dict) -> str:
     t = totals(ledger)
     repo = ledger.get("repo", "Solizardking/Crust")
@@ -260,15 +298,16 @@ def render_board(ledger: dict) -> str:
     for s in sorted(ledger["slots"], key=lambda s: (order.get(s["status"], 9), s["issue"], s["slot_id"])):
         stage = STAGE_LABEL.get(s.get("stage") or "", s.get("stage") or "")
         status = STATUS_LABEL[s["status"]] + (f"<br><sub>{stage}</sub>" if stage and s["status"] != "paid" else "")
-        a(f"| `{s['slot_id']}` | [#{s['issue']}](https://github.com/{repo}/issues/{s['issue']}) | "
+        a(f"| `{s['slot_id']}` | [{slot_issue_label(s, repo)}]({slot_issue_url(s, repo)}) | "
           f"{md_escape(s['title'])} | {contributor_cell(s)} | {s['reward_label']} | {status} | {receipt_cell(s)} |")
     a("")
     a("## Live GitHub activity")
     a("")
     a("| Issue | State | Comments | Last comment | Linked PRs |")
     a("| --- | --- | ---: | --- | --- |")
-    for n in sorted(issues, key=int):
+    for n in sorted(issues, key=issue_key_sort):
         m = issues[n]
+        label = f"#{n}" if "#" not in n else n.rsplit("#", 1)[0].split("/")[-1] + "#" + n.rsplit("#", 1)[1]
         lc = m.get("last_comment")
         last = f"[@{lc['author']}]({lc['url']}) · {lc['created_at']}" if lc else "—"
         prs = ", ".join(
@@ -276,22 +315,22 @@ def render_board(ledger: dict) -> str:
             for p in m.get("linked_prs") or []
         ) or "—"
         comments = m.get("comments")
-        a(f"| [#{n} {md_escape(m.get('title'))}]({m.get('url')}) | {m.get('state') or '—'} | "
+        a(f"| [{label} {md_escape(m.get('title'))}]({m.get('url')}) | {m.get('state') or '—'} | "
           f"{comments if comments is not None else '—'} | {last} | {prs} |")
     a("")
     a("Linked PRs are pull requests that GitHub shows as cross-referenced from the issue timeline.")
     a("")
     a("## Slot notes")
     a("")
-    for s in sorted(ledger["slots"], key=lambda s: (s["issue"], s["slot_id"])):
-        a(f"- `{s['slot_id']}` (#{s['issue']}): {s.get('note') or '—'}")
+    for s in sorted(ledger["slots"], key=lambda s: (slot_repo(s, repo).lower() != repo.lower(), s["issue"], s["slot_id"])):
+        a(f"- `{s['slot_id']}` ({slot_issue_label(s, repo)}): {s.get('note') or '—'}")
     a("")
     a("## How to claim and get paid")
     a("")
     a("1. **Pick a slot.** Find an open bounty above, or a bounty issue open for activation, and read its scope and acceptance rules.")
     a("2. **Ask for activation first.** Comment on the issue with your plan before you start, so work is not duplicated. A slot counts as claimed only after a maintainer activates it in the issue. "
       "**New bounty claims require forking [Solizardking/Crust](https://github.com/Solizardking/Crust)** and linking your fork in your claim comment. "
-      "A star is welcome but optional, and is never required or checked.")
+      "You also need to star it: the claim page checks for your star and fork before it takes your payout address.")
     a("3. **Submit your work.** Post your reproduction report on the issue, or open a PR against the target branch named in the issue, with exact pins, hashes, commands and honest scope limits.")
     a("4. **Review.** A maintainer reviews the submission and posts acceptance on the issue.")
     a(f"5. **Get paid.** After acceptance, {channel} with your GitHub handle, your Solana receiving address and whether you prefer SOL or USDC. "

@@ -1,0 +1,21 @@
+{
+  "schema": "crust-svm/source-pins/v1",
+  "status": "lean_svm_fork_is_the_build_dependency",
+  "sources": [
+    {
+      "role": "related_compiler_no_code_used",
+      "repository": "https://github.com/Solizardking/Crust",
+      "commit": "6ffbc23d3c6514e252601895eb850bfa5f950134"
+    },
+    {
+      "role": "upstream_reference",
+      "repository": "https://github.com/aeyakovenko/lean-svm",
+      "commit": "2a4e185640f2ad7dcc341271c68c57747973fe18"
+    },
+    {
+      "role": "build_dependency",
+      "repository": "https://github.com/Solizardking/lean-svm",
+      "commit": "33f257ee05a39de431ef708ec07268dea71042e1"
+    }
+  ]
+}

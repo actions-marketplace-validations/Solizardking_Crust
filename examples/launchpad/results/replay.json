@@ -3,15 +3,15 @@
   "runtime": "LiteSVM (solders 0.29.0)",
   "network": "local",
   "deployed": false,
-  "source_sha256": "3295ec4294596a75e3db22f044f61119968e239d52ce4bbfb4e7a5fc14c6076b",
+  "source_sha256": "edd82f5b993eba0db76d963f372dd768ef54acb3ce06edd172ecab4414cff1ba",
   "programs": {
     "mainnet": {
       "elf_sha256": "822da131e194151a7df013b882d0b2f8e8730081bb111f33285986e1ce8ceaec",
       "elf_bytes": 43384
     },
     "crust": {
-      "elf_sha256": "21ebe333846e1dbcee601a9e680f62a82e87586e533fd346deb4d5160d798b49",
-      "elf_bytes": 32976
+      "elf_sha256": "c5c6a3e455c54a101cb4cbb7e401b58498ef64f2d86811d524a80baf4efa7cc9",
+      "elf_bytes": 34048
     },
     "rust": {
       "elf_sha256": "76516050f2cd5f7688928b291213e233f93eb47c794b23209c11e57b16af7bc4",

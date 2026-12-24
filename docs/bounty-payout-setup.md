@@ -82,6 +82,8 @@ workflow itself cannot be changed without review.
    transfer, marks the slot `paid` with `tx_signature`, `paid_at`,
    `paid_asset` and `paid_amount`, refreshes `BOUNTIES.md`, commits both, and
    (if `post_issue_comment` is true) posts the Solscan receipt on the issue.
+   For a slot in another repository (`issue_repo` in the ledger), the job's token can't
+   comment there. The receipt text goes in the job summary for you to post by hand.
 
 The runner refuses: invalid recipient addresses, unknown slots, slots that are
 not `accepted` (unless `--force-status` is passed on the command line), slots

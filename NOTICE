@@ -33,3 +33,7 @@ Third-party material in this repository
   (usnistgov/ACVP-Server) and the Falcon project, selected without changes.
   vectors/MANIFEST.json gives each source. They stay under their publishers'
   terms, and Crust's Apache license does not cover them.
+- crust-svm/: an imported snapshot of Solizardking/crust-svm at commit 227bdf9,
+  Copyright 2026 Crust-SVM contributors, Apache License 2.0 (crust-svm/LICENSE).
+  crust-svm/NOTICE gives its own notices, including its dependency on lean-svm,
+  which is fetched at build time and not vendored here.

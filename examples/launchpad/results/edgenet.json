@@ -4,9 +4,9 @@
   "read_only": true,
   "deployed": false,
   "genesis": "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC",
-  "slot": 56825,
+  "slot": 200145,
   "version": "5.0.0-alpha.2",
-  "elf_sha256": "21ebe333846e1dbcee601a9e680f62a82e87586e533fd346deb4d5160d798b49",
+  "elf_sha256": "c5c6a3e455c54a101cb4cbb7e401b58498ef64f2d86811d524a80baf4efa7cc9",
   "ready": true,
   "checks": {
     "sBPF v3 programs can be deployed and run": true,

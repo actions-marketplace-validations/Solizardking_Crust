@@ -152,11 +152,25 @@ export function createBoard(opts = {}) {
   return { state, refresh, ensure, listeners, repo, ref, ttlMs };
 }
 
+// Slots on another repository carry "issue_repo" (and optionally "issue_url"); their GitHub
+// metadata lives under "<issue_repo>#<number>" in ledger.issues.
+function slotRepo(slot, ledger) {
+  return slot.issue_repo || ledger.repo || "Solizardking/Crust";
+}
+function slotIssueKey(slot, ledger) {
+  const repo = slotRepo(slot, ledger);
+  return repo.toLowerCase() === (ledger.repo || "Solizardking/Crust").toLowerCase() ? String(slot.issue) : repo + "#" + slot.issue;
+}
+function slotIssueUrl(slot, ledger) {
+  if (typeof slot.issue_url === "string" && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/.test(slot.issue_url)) return slot.issue_url;
+  return "https://github.com/" + slotRepo(slot, ledger) + "/issues/" + slot.issue;
+}
+
 function slotView(slot, ledger) {
-  const issue = (ledger.issues || {})[String(slot.issue)] || null;
+  const issue = (ledger.issues || {})[slotIssueKey(slot, ledger)] || null;
   return {
     ...slot,
-    issue_url: "https://github.com/" + (ledger.repo || "Solizardking/Crust") + "/issues/" + slot.issue,
+    issue_url: slotIssueUrl(slot, ledger),
     receipt_url: slot.status === "paid" && slot.tx_signature ? "https://solscan.io/tx/" + slot.tx_signature : null,
     github: issue,
   };
@@ -223,8 +237,9 @@ export function createServer(opts = {}) {
     return false;
   }
 
-  async function recentComments(issue) {
-    const key = String(issue);
+  async function recentComments(issue, issueRepo) {
+    const repo = issueRepo || board.repo;
+    const key = repo + "#" + String(issue);
     const c = commentCache.get(key);
     if (c && Date.now() - c.at < 60000) return c.value;
     const headers = { Accept: "application/vnd.github+json", "User-Agent": "crust-bounty-site" };
@@ -232,7 +247,7 @@ export function createServer(opts = {}) {
     let value;
     try {
       const res = await fetchImpl(
-        "https://api.github.com/repos/" + board.repo + "/issues/" + issue + "/comments?per_page=100",
+        "https://api.github.com/repos/" + repo + "/issues/" + issue + "/comments?per_page=100",
         { headers, signal: AbortSignal.timeout(10000) }
       );
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -344,7 +359,7 @@ export function createServer(opts = {}) {
         const ledger = board.state.ledger;
         const slot = ledger.slots.find((s) => s.slot_id === m[1]);
         if (!slot) return sendJson(req, res, 404, { error: "unknown slot", slot_id: m[1] });
-        const comments = url.searchParams.get("comments") === "0" ? null : await recentComments(slot.issue);
+        const comments = url.searchParams.get("comments") === "0" ? null : await recentComments(slot.issue, slotRepo(slot, ledger));
         return sendJson(req, res, 200, { slot: slotView(slot, ledger), comments });
       }
 

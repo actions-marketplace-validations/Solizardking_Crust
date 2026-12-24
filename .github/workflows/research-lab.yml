@@ -13,6 +13,11 @@ on:
       - '**/*.lean'
       - 'chains/**'
       - 'compiler/codegen_lean.py'
+      - 'compiler/interp.py'
+      - 'examples/checked-u64/**'
+      - 'tools/checked_u64.py'
+      - 'tests/test_codegen_lean_checked.py'
+      - 'tests/fixtures/checked_u64.crust'
       - '.github/workflows/research-lab.yml'
 permissions:
   contents: read
@@ -36,6 +41,10 @@ jobs:
           sudo apt-get install -y elan
           elan toolchain install "$(cat lean-toolchain)"
           echo "CRUST_LEAN=$(ELAN_TOOLCHAIN="$(cat lean-toolchain)" elan which lean)" >> "$GITHUB_ENV"
+      - name: Checked-u64 Lean must agree with the interpreter and keep its proofs
+        run: |
+          python3 -B tools/checked_u64.py
+          python3 -B -m unittest -v tests.test_codegen_lean_checked
       - name: The frozen corpus must match a fresh proof
         run: ./crust gate
       - name: Replay every proof
