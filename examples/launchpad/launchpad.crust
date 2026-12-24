@@ -130,7 +130,7 @@ instruction open_position(position: new Position, curve: Curve, owner: key) {
 }
 
 // The same transaction first sends `paid` to the curve, as the mainnet curve's clients do.
-instruction buy(curve: mut Curve, position: mut Position, buyer: signer, paid: u64, minimum: u64) {
+fast instruction buy(curve: mut Curve, position: mut Position, buyer: signer, paid: u64, minimum: u64) {
     require curve.stage == 0;
     require position.curve == curve.address;
     require position.owner == buyer;
@@ -155,7 +155,7 @@ instruction buy(curve: mut Curve, position: mut Position, buyer: signer, paid: u
         == old(curve.sol) + old(curve.creator_fees) + old(curve.protocol_fees) + paid;
 }
 
-instruction sell(curve: mut Curve, position: mut Position, seller: mut signer, amount: u64, minimum: u64) {
+fast instruction sell(curve: mut Curve, position: mut Position, seller: mut signer, amount: u64, minimum: u64) {
     require curve.stage == 0;
     require position.curve == curve.address;
     require position.owner == seller;
@@ -175,7 +175,7 @@ instruction sell(curve: mut Curve, position: mut Position, seller: mut signer, a
 }
 
 // Anyone may trigger the payout. Nobody can choose where it goes.
-instruction claim_fees(curve: mut Curve, fee_wallet: mut wallet, protocol: mut wallet) {
+fast instruction claim_fees(curve: mut Curve, fee_wallet: mut wallet, protocol: mut wallet) {
     require fee_wallet == curve.fee_wallet;
     require protocol == curve.protocol;
     let creator_due = curve.creator_fees;

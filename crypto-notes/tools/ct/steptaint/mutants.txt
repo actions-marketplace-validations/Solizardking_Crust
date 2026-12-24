@@ -1,0 +1,113 @@
+branch_vpaddq_carry | (Lanes, 8, 8, 0, "paddq | (Lanes, 4, 8, 0, "paddq
+MXCSR_vpmuludq | (Lanes, 8, 8, MXCSR | (Lanes, 4, 8, MXCSR
+branch_vpacksswb_upper_words | (Lanes, 16, 1, 0 | (Lanes, 8, 1, 0
+branch_vpermq_from_upper_half | (Lanes, 64, 8, 0, "vpermq | (Lanes, 32, 8, 0, "vpermq
+clean_kxor | (Copy, 64, 8, 0, "vmovdqu64 | (Copy, 64, 4, 0, "vmovdqu64
+branch_gf_matrix | (Lanes, 8, 1, 0, "vpmul | (Lanes, 1, 1, 0, "vpmul
+branch_blend_first | (Lanes, 1, 8, 0, "vpandq | (Lanes, 1, 4, 0, "vpandq
+branch_vpsllq_upwards | (Lanes, 8, 8, COUNT | (Lanes, 4, 8, COUNT
+branch_shift_by_zero | (Lanes, 64, 0, COUNT | (Lanes, 64, 0, 0
+branch_lane_mulhrsw | (Copy, 8, 0, 0, "movq | (Copy, 4, 0, 0, "movq
+branch_kmov_memory | (Copy, 2, 2, 0, "kmovw | (Copy, 1, 1, 0, "kmovw
+branch_up_add | (Lanes, 64, 0, 0, "adc | (Lanes, 64, 0, SAME, "adc
+branch_ternlog | 2 => table >> 1 & 0x55 == table & 0x55 | 2 => table != 0x96
+branch_up_mul_high | for r in rest { self.set(r, t, false) } | 
+branch_bsr_upper_half_kept |  | A::CondWrite) } // | ) } //
+branch_blend_first | if blend { Some( | if false { Some(
+clean_kxor |  | widen(secret, element) }; |  };
+branch_masked_compare | & value | secret) | & value)
+branch_up_add | self.flags & i.rflags_read() != 0 ||  | 
+branch_up_add | self.flags & !(i.rflags_modified() & !vague) | 0
+branch_legacy_keeps_upper | if legacy { self.vec[r.number()] & !ones(16) } else { 0 } | 0
+branch_up_setb | *p & !(ones(r.size()) << high(r)) |  | 
+branch_push_pop | M::Push => self.store(rsp - 8, 8, self.get(i, 0)) | M::Push => self.store(rsp - 8, 8, 0)
+branch_up_add | if m == M::Vzeroall { 0 } else { ones(16) } | 0
+branch_up_add | widen(self.get(i, 1), 8) } | self.get(i, 1) }
+mask_load |  || masked && memory); |  || masked && i.op0_kind() == OpKind::Memory);
+branch_vmaskmov_keeps | i.op0_kind() == OpKind::Memory && self.get(i, 0) != 0; | false;
+stored_in_input | !self.stack.contains(&j) | j >= self.mem.len()
+mask_upper_bits | ones(64 / rule | ones(32 / rule
+mask_narrow_store | (Lanes, 64, 0, 0, "vbroadcasti128 | (Lanes, 64, 8, 0, "vbroadcasti128
+unusual_underflow | raised & 0x1f != 0 | raised & 0x0f != 0
+branch_vpmaskmov_keeps | 8 * j + 7) >= 128 | 8 * j + 7) < 128
+branch_vpmaskmov_keeps | t >> (8 * j)) } } | t) } }
+branch_vpmaskmov_second_word | self.load(at + 8 * j as u64, 8) << (8 * j)) | self.load(at + 8 * j as u64, 8))
+unusual_infinity | v >> 52 & 0x7ff == 0x7ff ||  | 
+unusual_exact_subnormal |  || self.unusual(&i, 0) { |  {
+unusual_in_memory | if i.is_broadcast() { 0 } else { j } | 0
+moved_mxcsr | self.mxcsr as u8, (self.mxcsr >> 8) as u8 | 0x80, 0x1f
+moved_output |  + place[1]); | );
+moved_input | (place[0], room | (0, room
+moved_stack | page.add(16 * place[2]) | page
+unusual_masked_on_lane7 | (0..Self::size(i, 0) / 8).filter(|j| k >> j | (0..2).filter(|j| k >> j
+unusual_masked_on_lane7 | { !0 } else { self.k[i.op_mask().number()] }); | { !0 } else { 0 });
+branch_lane_addw | (Lanes, 2, 2, 0, "paddw | (Lanes, 1, 2, 0, "paddw
+branch_vpsignb_sign |  vpsignb" | "), (Copy, 64, 1, 0, "vpsignb"
+branch_vpacksswb_upper_words |  vpacksswb" | "), (Lanes, 8, 1, 0, "vpacksswb"
+branch_movsd_string | { M::Movsq } else | { M::Stosq } else
+branch_movsd_keeps_upper |  movsd vmovsd | "), (Copy, 8, 0, 0, "movsd"), (Lanes, 64, 0, 0, "vmovsd
+branch_movss_keeps_upper |  movss vmovss | "), (Copy, 4, 0, 0, "movss vmovss"), (Lanes, 64, 0, 0, "
+branch_vpmovsxwq_sign |  vpmovsxwq vpmovzxdq vpmovsxdq" |  vpmovzxdq vpmovsxdq"), (Copy, 4, 0, 0, "vpmovsxwq"
+branch_movmskps |  movmskps | "), (Nothing, 0, 0, 0, "movmskps"), (Lanes, 64, 0, 0, "
+branch_shuffle | i.immediate8() as usize * n % 16 | 0
+branch_vpshufb_memory | self.get(i, last - 1) & !(ones(n) << at) |  | 
+branch_vpshufb_memory |  | (self.get(i, last) & ones(n)) << at | 
+branch_vpextrw_high_byte | M::Vpinsrw | M::Vpextrw => Some(2) | M::Vpinsrw | M::Vpextrw => Some(1)
+branch_vpinsrd_index_wraps | as usize * n % 16 | as usize * n % 32
+unloaded_fence | if m == M::Lfence { | if m == M::Nop {
+loaded_jump | ends.extend(flags(i.rflags_read())) | ()
+loaded_saved | ends.extend([3, 5, 12, 13, 14, 15]) | ()
+loaded_low_byte |  || u.register().size() < 4 | 
+loaded_cmov | .chain(flags(i.rflags_read())) | 
+loaded_count | { ends.push(1) } | {}
+loaded_index | if m != M::Lea && m != M::Nop { ends | if false { ends
+unloaded_same | reads(u.access()) && !same || u | reads(u.access()) || u
+loaded_shift_by_zero | else if kept { from.max(self.mark[f]) }  | 
+branch_rare_vpshufb_index |  && control.map_or(0, |o| self.get(i, o)) == 0 | 
+mask_narrow_store | any && !masked && address == 0 && control | any && address == 0 && control
+branch_rare_blend | M::Vblendvps => Some(3) | M::Vblendvps => None
+clean_vpand_zeros | if self.get(i, 1) == 0 { 1 } else { 2 } | 1
+branch_rare_vpshufb_index | M::Vpermilpd => Some(2) | M::Vpermilpd => None
+branch_rare_vpermi2q_index | M::Vpermi2pd => Some(0) | M::Vpermi2pd => None
+branch_rare_vpermq_index | M::Vpermt2pd => Some(1) | M::Vpermt2pd => None
+branch_rare_pshufb_index | M::Pshufb => Some(1),  | 
+branch_vpand_ones | { cpu.x[at] ^= 255 } | { cpu.x[at] ^= 1 }
+clean_vpxor | cpu.g[r] ^= bytes(self.gpr[r]) | cpu.g[r] ^= 0
+branch_vpermq_upper | { *p.add(b) ^= 255 } | { let _ = b; }
+branch_narrow_keeps | { self.store(p as u64, n, t) } else | { self.store(p as u64, n, 0) } else
+branch_beside_public | for p in a..a + b { | for p in a..a + b + 1 {
+clean_public | { *(p as *mut u8) = v } | {}
+address_public_length | .any(|&r| self.gpr[r] != 0) | .any(|_| false)
+branch_realloc | self.mark_byte(to + j, self.taint(a + j)) | 
+branch_global | t != 0 || self.far.contains_key | self.far.contains_key
+branch_stored_at_secret_place | let new = if lost { !0 } else { new }; | 
+clean_cmov_register | holds(i.condition_code() as usize, self.g[16]) as u32 | 0
+cmov_memory | holds(i.condition_code() as usize, self.g[16]) as u32 | 1
+branch_bsf_of_zero | & bytes(ones(Self::size(i, 1))) != 0 | & bytes(ones(Self::size(i, 1))) != 1
+branch_bsf_upper_half | M::Bsf | M::Bsr | M::Cmpxchg | M::Bsr | M::Cmpxchg
+branch_bsr_upper_half_kept | M::Bsf | M::Bsr | M::Cmpxchg | M::Bsf | M::Cmpxchg
+branch_cmpxchg_upper_half | M::Cmpxchg) && | M::Nop) &&
+clean_prepared | (marks[j] != 0) as u8 | 1
+clean_first_input | item.starts_with(char::is_uppercase) as u8 | 1
+output_constant | reached.0 == 0 && public | false && public
+left_registers_flags | "left in registers", held != 0 | "left in registers", false
+left_stack_word | self.mem[j] & 5 == 1 | self.mem[j] & 7 == 1
+left_heap_used_again | if self.run == 0 || self.parted { self.freed | if false { self.freed
+clean_calloc | self.mem[(to - self.base) as usize..][..n as usize].fill(0); | 
+branch_secret_vector_mask |  || count == 3 && self.get(i, 2) != 0 | 
+branch_gather_keeps | data & ones(lanes * n) | 0
+branch_gathered_backwards | as u32, j, index) | as u32, 0, index)
+branch_gathered_by_vector_mask | j * n + n - 1) >= 128 | j * n + n - 1) < 128
+branch_gathered | self.load(at, n) << b | self.load(at, n)
+branch_scattered | { data >> b } | { data }
+branch_after_masked_scatter |  | self.mask[i.op_mask().number()]) >> j | ) >> j
+branch_after_masked_scatter | if secret { !0 } else { data >> b } | data >> b
+branch_aes_state | (Lanes, 16, 0, 0, "aesenc | (Lanes, 8, 0, 0, "aesenc
+branch_sha_words | (Lanes, 64, 0, 0, "sha1 | (Lanes, 8, 0, 0, "sha1
+cmov_memory | choice && self.flags & i.rflags_read() != 0 | false
+clean_cmov_memory_public_flags | choice && self.flags & i.rflags_read() != 0 | choice && self.flags != 0
+clean_cmov_register | memory && count == 2 && i.cond | count == 2 && i.cond
+clean_setcc_memory | memory && count == 2 && i.cond | memory && i.cond
+MXCSR_vpmulhw | (Lanes, 2, 2, MXCSR | (Lanes, 2, 2, 0
+variable_cmpsd | (Lanes, 64, 0, SLOW, "ucomisd | (Lanes, 64, 0, 0, "ucomisd
+112 mutants, 0 missed

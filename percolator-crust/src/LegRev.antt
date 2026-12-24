@@ -1,0 +1,220 @@
+-- EXACT leg sums: the reverse of `LegSum`'s bound. For the raw-basis instances (i = 0 long, 1 short), over ANY
+-- duplicate-free list S of Core portfolios (as `LegInv` sees them: `SF`) that COVERS market M (every Core portfolio
+-- with a positive sum on M is in S), the market's total is at most the list's sum. With `LegInv` (≤ over any
+-- such list) the sums are EQUAL on every covering list. The slack machinery mirrors LegSum's.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, fld, mem
+from svm.Trace use sumV, nodupL
+from perc.CoreRefresh use bsp
+from perc.LegSum use legI, iTot, LegD, Back, SM, SF, sm-ol, sf-ol, upd, half, Op2, Op1, RawE, LegInv
+
+abbrev pub OLs : ℕ → Db → List ℕ → Type 0
+OLs core db S = (F : ℕ) → mem F S ≡ true → SF core db F
+
+abbrev pub Cover : ℕ → ℕ → Db → ℕ → List ℕ → Type 0
+Cover core i db M S = (G : ℕ) → SF core db G → 0 < legI i db G M → mem G S ≡ true
+
+abbrev pub LegRevS : ℕ → ℕ → Db → (ℕ → ℕ) → (ℕ → ℕ) → Type 0
+LegRevS core i db σ π = (M : ℕ) → SM core db M → (S : List ℕ) → nodupL S ≡ true → OLs core db S → Cover core i db M S
+  → fld 8 db M (iTot i) + σ M ≤ sumV (λ d F. legI i d F M) db S + π M
+
+abbrev pub LegRev : ℕ → ℕ → Db → Type 0
+LegRev core i db = (M : ℕ) → SM core db M → (S : List ℕ) → nodupL S ≡ true → OLs core db S → Cover core i db M S
+  → fld 8 db M (iTot i) ≤ sumV (λ d F. legI i d F M) db S
+
+abbrev pub Fwd : ℕ → Db → Db → Type 0
+Fwd core db post = (k : ℕ) → SF core db k → SF core post k
+
+pub fwd-of : (core : ℕ) (d e : Db) → ((k : ℕ) → (e k).owner ≡ (d k).owner) → ((k : ℕ) → length (e k).bytes ≡ length (d k).bytes)
+  → ((k : ℕ) → fld 4 e k 0 ≡ fld 4 d k 0) → Fwd core d e
+fwd-of core d e own len mg k st =
+  let m : svm.Bytes.rd 4 (e k).bytes 0 ≡ svm.Bytes.rd 4 (d k).bytes 0 = unfold fld in mg k in
+  unfold perc.Global.stateOf in rw (own k, len k, m) (unfold perc.Global.stateOf in st)
+
+pub rev-start : (core i : ℕ) (db : Db) → LegRev core i db → LegRevS core i db (λ k. 0) (λ k. 0)
+rev-start core i db r M sm S nd ol cv = omega (r M sm S nd ol cv)
+
+pub rev-end : (core i : ℕ) (db : Db) (σ π : ℕ → ℕ) → ((M : ℕ) → π M ≤ σ M) → LegRevS core i db σ π → LegRev core i db
+rev-end core i db σ π net r M sm S nd ol cv = omega (r M sm S nd ol cv, net M)
+
+-- ONE STEP on market M and portfolio F (deltas `L`): the reverse slack grows by mDn + up, the paid by mUp + dn
+pub step-rev : (core i : ℕ) (db post : Db) (M F : ℕ) (L : LegD i db post M F) (σ π : ℕ → ℕ) → Back core db post → Fwd core db post
+  → ((k M2 : ℕ) → (k ≡ F → ⊥) → (db k).owner ≡ core → length (db k).bytes ≡ 976 → legI i post k M2 ≡ legI i db k M2)
+  → ((M2 : ℕ) → (M2 ≡ M → ⊥) → (db M2).owner ≡ core → length (db M2).bytes ≡ 464 → fld 8 post M2 (iTot i) ≡ fld 8 db M2 (iTot i))
+  → SF core db F
+  → LegRevS core i db σ π → LegRevS core i post (upd σ M (L.mDn + L.up)) (upd π M (L.mUp + L.dn))
+step-rev core i db post M F L σ π bk fw fr mfr fF inv M2 s2 S nd ol cv =
+  let s2d : SM core db M2 = bk M2 true s2 in
+  let ol2 = sm-ol core db M2 s2d in
+  let old : OLs core db S = λ k m. bk k false (ol k m) in
+  let v = λ (d : Db) (k : ℕ). legI i d k M2 in
+  -- a portfolio other than F with a positive sum before has the same sum after, so S has it
+  let cvo : (G : ℕ) → (G ≡ F → ⊥) → SF core db G → 0 < legI i db G M2 → mem G S ≡ true
+    = λ G n o p. let q = sf-ol core db G o in cv G (fw G o) (rw (fr G M2 n q.0 q.1) p) in
+  bsp (eqb M2 M)
+    (λ z. let e : M2 ≡ M = (eqb-eq-true_iff _ _).0 z in
+      let s1 : upd σ M (L.mDn + L.up) M2 ≡ σ M2 + (L.mDn + L.up) = unfold upd in rw z refl in
+      let s2' : upd π M (L.mUp + L.dn) M2 ≡ π M2 + (L.mUp + L.dn) = unfold upd in rw z refl in
+      let own2 : legI i post F M2 + L.dn ≡ legI i db F M2 + L.up = rw e L.own in
+      let mk2 : fld 8 post M2 (iTot i) + L.mDn ≡ fld 8 db M2 (iTot i) + L.mUp = rw e L.mkt in
+      bsp (mem F S)
+        (λ m. let cvd : Cover core i db M2 S = λ G o p. bsp (eqb G F) (λ x. rw ((eqb-eq-true_iff _ _).0 x) m) (λ x. cvo G ((eqb-eq-false_iff _ _).0 x) o p) in
+          let so = svm.Trace.sumv-one v db post F S nd m (λ k mk n. let q = sf-ol core db k (old k mk) in fr k M2 n q.0 q.1) in
+          let base = inv M2 s2d S nd old cvd in rw (s1, s2') (omega (so, own2, mk2, base)))
+        (λ m. let nF : (k : ℕ) → mem k S ≡ true → (k ≡ F → ⊥) = λ k mk x. let y : mem F S ≡ true = rw x at mk in let w : true ≡ false = rw y at m in absurd cc in
+          let fS : sumV v post S ≡ sumV v db S = svm.Trace.sumv-frame v db post S (λ k mk. let q = sf-ol core db k (old k mk) in fr k M2 (nF k mk) q.0 q.1) in
+          -- F is not in S, so F holds nothing on M2 after
+          let z0 : legI i post F M2 ≡ 0 = bsp (ltb 0 (legI i post F M2))
+              (λ p. let y = cv F (fw F fF) ((native.Bool.ltb-eq-true_iff _ _).0 p) in let w : true ≡ false = rw y at m in absurd cc)
+              (λ p. omega ((native.Bool.ltb-eq-false_iff _ _).0 p)) in
+          let S1 = std.List.◌++◌ S [ F ] in
+          let cv1 : Cover core i db M2 S1 = λ G o p. rw (svm.Trace.mem-app G S [ F ]) (bsp (eqb G F)
+              (λ x. let y : mem G [ F ] ≡ true = rw ((eqb-eq-true_iff _ _).0 x) (unfold mem in grind_qf (svm.Account.eqb-refl F)) in grind_qf y)
+              (λ x. let y = cvo G ((eqb-eq-false_iff _ _).0 x) o p in grind_qf y)) in
+          let ol1 : OLs core db S1 = λ k mk. let ms2 : (mem k S || mem k [ F ]) ≡ true = rw (svm.Trace.mem-app k S [ F ]) at mk in
+              bsp (mem k S) (λ a. old k a) (λ a. let ek : k ≡ F = (eqb-eq-true_iff _ _).0 (unfold mem in grind_qf (ms2, a)) in rw ek fF) in
+          let big = inv M2 s2d S1 (svm.Trace.nodup-snoc F S nd m) ol1 cv1 in
+          let sn = svm.Trace.sumv-snoc v db F S in
+          rw (s1, s2') (omega (fS, big, sn, own2, mk2, z0))))
+    (λ z. let ne : M2 ≡ M → ⊥ = (eqb-eq-false_iff _ _).0 z in
+      let s1 : upd σ M (L.mDn + L.up) M2 ≡ σ M2 = unfold upd in rw z refl in
+      let s2' : upd π M (L.mUp + L.dn) M2 ≡ π M2 = unfold upd in rw z refl in
+      let oF : legI i post F M2 ≡ legI i db F M2 = L.oth M2 ne in
+      let cvd : Cover core i db M2 S = λ G o p. bsp (eqb G F)
+          (λ x. let eg = (eqb-eq-true_iff _ _).0 x in cv G (fw G o) (rw eg (rw oF (rw (sym eg) p))))
+          (λ x. cvo G ((eqb-eq-false_iff _ _).0 x) o p) in
+      let fS : sumV v post S ≡ sumV v db S
+        = svm.Trace.sumv-frame v db post S (λ k mk. bsp (eqb k F) (λ ek. rw ((eqb-eq-true_iff _ _).0 ek) oF)
+            (λ ek. let q = sf-ol core db k (old k mk) in fr k M2 ((eqb-eq-false_iff _ _).0 ek) q.0 q.1)) in
+      rw (s1, s2', fS, mfr M2 ne ol2.0 ol2.1) (inv M2 s2d S nd old cvd))
+
+-- ---- AN OP AS A WHOLE (Op2 / Op1): its exact reverse net keeps `LegRev`
+pub op2-rev : (core i : ℕ) (db post : Db) (M A B : ℕ) → (o : Op2 core i db post M A B) → RawE i → length (db M).bytes ≡ 464
+  → Back core db post → SF core db A → SF core db B → LegRev core i db → LegRev core i post
+op2-rev core i db post M A B o re lM bk sA sB inv =
+  let h = half db post A M in
+  let hA : h A ≡ post A = rw (svm.Account.eqb-refl A) refl in
+  let mA : (M ≡ A → ⊥) = λ e. let z : 464 ≡ 976 = sym lM ∙ ap (λ k. length (db k).bytes) e ∙ o.kA.1 in absurd cc in
+  let hM : h M ≡ post M = rw ((eqb-eq-false_iff M A).1 mA, svm.Account.eqb-refl M) refl in
+  let hO : (k : ℕ) → (k ≡ A → ⊥) → (k ≡ M → ⊥) → h k ≡ db k = λ k na nm. rw ((eqb-eq-false_iff k A).1 na, (eqb-eq-false_iff k M).1 nm) refl in
+  let L1 : LegD i db h M A = record { up = legI i post A M ; dn = legI i db A M
+      ; own = rw hA omega ; oth = λ M2 n. rw hA (o.othA M2 n) ; mUp = fld 8 post M (iTot i) ; mDn = fld 8 db M (iTot i)
+      ; mkt = let e : fld 8 h M (iTot i) ≡ fld 8 post M (iTot i) = unfold fld in rw hM refl in omega e } in
+  let ne464 : (k : ℕ) → length (db k).bytes ≡ 976 → (k ≡ M → ⊥) = λ k l e. let z : 976 ≡ 464 = sym l ∙ ap (λ x. length (db x).bytes) e ∙ lM in absurd cc in
+  let neA : (k : ℕ) → length (db k).bytes ≡ 464 → (k ≡ A → ⊥) = λ k l e. let z : 464 ≡ 976 = sym l ∙ ap (λ x. length (db x).bytes) e ∙ o.kA.1 in absurd cc in
+  let hk : (k : ℕ) → ((h k ≡ post k) × (k ≡ A)) ⊎ (((h k ≡ post k) × (k ≡ M)) ⊎ ((h k ≡ db k) × (k ≡ A → ⊥) × (k ≡ M → ⊥)))
+    = λ k. bsp (eqb k A) (λ z. let e = (eqb-eq-true_iff _ _).0 z in inl (rw e hA, e))
+        (λ z. bsp (eqb k M) (λ y. let e = (eqb-eq-true_iff _ _).0 y in inr (inl (rw e hM, e)))
+          (λ y. inr (inr (hO k ((eqb-eq-false_iff _ _).0 z) ((eqb-eq-false_iff _ _).0 y), (eqb-eq-false_iff _ _).0 z, (eqb-eq-false_iff _ _).0 y)))) in
+  let own1 : (k : ℕ) → (h k).owner ≡ (db k).owner = λ k. sel1 k (hk k) in
+  let len1 : (k : ℕ) → length (h k).bytes ≡ length (db k).bytes = λ k. sel2 k (hk k) in
+  let hB : h B ≡ db B = hO B (λ e. o.ab (sym e)) (ne464 B o.kB.1) in
+  let mg1 : (k : ℕ) → fld 4 h k 0 ≡ fld 4 db k 0 = λ k. sel3 k (hk k) in
+  let S1 = step-rev core i db h M A L1 (λ k. 0) (λ k. 0) (λ k mk st. selb1 k (hk k) mk st) (fwd-of core db h own1 len1 mg1)
+      (λ k M2 na oc lc. rw (hO k na (ne464 k lc)) refl)
+      (λ M2 nm oc lc. unfold fld in rw (hO M2 (neA M2 lc) nm) refl) sA (rev-start core i db inv) in
+  let L2 : LegD i h post M B = record { up = legI i post B M ; dn = legI i h B M ; own = omega ; oth = λ M2 n. rw hB (o.othB M2 n)
+      ; mUp = fld 8 post M (iTot i) ; mDn = fld 8 h M (iTot i) ; mkt = omega } in
+  let S2 = step-rev core i h post M B L2 _ _ (λ k mk st. selb2 k (hk k) mk st)
+      (fwd-of core h post (λ k. o.own k ∙ sym (own1 k)) (λ k. o.len k ∙ sym (len1 k)) (λ k. o.mg k ∙ sym (mg1 k)))
+      (λ k M2 nb oc lc. fr2 k M2 nb (hk k) (sym (own1 k) ∙ oc) (sym (len1 k) ∙ lc))
+      (λ M2 nm oc lc. let ld = sym (len1 M2) ∙ lc in let od = sym (own1 M2) ∙ oc in
+        let e : h M2 ≡ db M2 = hO M2 (neA M2 ld) nm in unfold fld in rw e (unfold fld in o.frM M2 nm od ld))
+      (rw hB sB) S1 in
+  let eM : fld 8 h M (iTot i) ≡ fld 8 post M (iTot i) = unfold fld in rw hM refl in
+  let eB : legI i h B M ≡ legI i db B M = rw hB refl in
+  rev-end core i post _ _ (λ M2. unfold upd in bsp (eqb M2 M) (λ z. rw z (omega (o.rev re, eM, eB))) (λ z. rw z omega)) S2
+  where
+    selb1 : (k : ℕ) → ((half db post A M k ≡ post k) × (k ≡ A)) ⊎ (((half db post A M k ≡ post k) × (k ≡ M)) ⊎ ((half db post A M k ≡ db k) × (k ≡ A → ⊥) × (k ≡ M → ⊥)))
+      → (mk : Bool) → perc.Global.stateOf core mk (half db post A M k) ≡ true → perc.Global.stateOf core mk (db k) ≡ true
+    selb1 k (inl x) mk st = bk k mk (rw x.0 at st)
+    selb1 k (inr (inl x)) mk st = bk k mk (rw x.0 at st)
+    selb1 k (inr (inr x)) mk st = rw x.0 at st
+    selb2 : (k : ℕ) → ((half db post A M k ≡ post k) × (k ≡ A)) ⊎ (((half db post A M k ≡ post k) × (k ≡ M)) ⊎ ((half db post A M k ≡ db k) × (k ≡ A → ⊥) × (k ≡ M → ⊥)))
+      → (mk : Bool) → perc.Global.stateOf core mk (post k) ≡ true → perc.Global.stateOf core mk (half db post A M k) ≡ true
+    selb2 k (inl x) mk st = rw x.0 st
+    selb2 k (inr (inl x)) mk st = rw x.0 st
+    selb2 k (inr (inr x)) mk st = rw x.0 (bk k mk st)
+    sel1 : (k : ℕ) → ((half db post A M k ≡ post k) × (k ≡ A)) ⊎ (((half db post A M k ≡ post k) × (k ≡ M)) ⊎ ((half db post A M k ≡ db k) × (k ≡ A → ⊥) × (k ≡ M → ⊥)))
+      → (half db post A M k).owner ≡ (db k).owner
+    sel1 k (inl x) = rw x.0 (o.own k)
+    sel1 k (inr (inl x)) = rw x.0 (o.own k)
+    sel1 k (inr (inr x)) = rw x.0 refl
+    sel2 : (k : ℕ) → ((half db post A M k ≡ post k) × (k ≡ A)) ⊎ (((half db post A M k ≡ post k) × (k ≡ M)) ⊎ ((half db post A M k ≡ db k) × (k ≡ A → ⊥) × (k ≡ M → ⊥)))
+      → length (half db post A M k).bytes ≡ length (db k).bytes
+    sel2 k (inl x) = rw x.0 (o.len k)
+    sel2 k (inr (inl x)) = rw x.0 (o.len k)
+    sel2 k (inr (inr x)) = rw x.0 refl
+    sel3 : (k : ℕ) → ((half db post A M k ≡ post k) × (k ≡ A)) ⊎ (((half db post A M k ≡ post k) × (k ≡ M)) ⊎ ((half db post A M k ≡ db k) × (k ≡ A → ⊥) × (k ≡ M → ⊥)))
+      → fld 4 (half db post A M) k 0 ≡ fld 4 db k 0
+    sel3 k (inl x) = unfold fld in rw x.0 (unfold fld in o.mg k)
+    sel3 k (inr (inl x)) = unfold fld in rw x.0 (unfold fld in o.mg k)
+    sel3 k (inr (inr x)) = unfold fld in rw x.0 refl
+    fr2 : (k M2 : ℕ) → (k ≡ B → ⊥) → ((half db post A M k ≡ post k) × (k ≡ A)) ⊎ (((half db post A M k ≡ post k) × (k ≡ M)) ⊎ ((half db post A M k ≡ db k) × (k ≡ A → ⊥) × (k ≡ M → ⊥)))
+      → (db k).owner ≡ core → length (db k).bytes ≡ 976 → legI i post k M2 ≡ legI i (half db post A M) k M2
+    fr2 k M2 nb (inl x) oc lc = rw x.0 refl
+    fr2 k M2 nb (inr (inl x)) oc lc = absurd (let z : 976 ≡ 464 = sym lc ∙ ap (λ y. length (db y).bytes) x.1 ∙ lM in cc)
+    fr2 k M2 nb (inr (inr x)) oc lc = rw x.0 (o.frP k M2 x.1 nb oc lc)
+
+pub op1-rev : (core i : ℕ) (db post : Db) (M F : ℕ) → (o : Op1 core i db post M F) → RawE i → Back core db post → SF core db F
+  → LegRev core i db → LegRev core i post
+op1-rev core i db post M F o re bk sF inv =
+  let L : LegD i db post M F = record { up = legI i post F M ; dn = legI i db F M ; own = omega ; oth = o.oth
+      ; mUp = fld 8 post M (iTot i) ; mDn = fld 8 db M (iTot i) ; mkt = omega } in
+  let S = step-rev core i db post M F L (λ k. 0) (λ k. 0) bk (fwd-of core db post o.own o.len o.mg) o.frP o.frM sF (rev-start core i db inv) in
+  rev-end core i post _ _ (λ M2. unfold upd in bsp (eqb M2 M) (λ z. rw z (omega (o.rev re))) (λ z. rw z omega)) S
+
+-- ---- helpers
+pub rawe-i : (i : ℕ) → RawE i → perc.LegOps.RawI i
+rawe-i i (inl e) = inl e
+rawe-i i (inr e) = inr (inl e)
+
+pub sumv-ge : (v : Db → ℕ → ℕ) (db : Db) (c : ℕ) (S : List ℕ) → mem c S ≡ true → v db c ≤ sumV v db S
+unfolding sumV mem
+sumv-ge v db c [] m = absurd (grind_qf m)
+sumv-ge v db c (s ∷ ss) m = bsp (eqb c s)
+  (λ e. rw ((eqb-eq-true_iff _ _).0 e) omega)
+  (λ e. omega (sumv-ge v db c ss (grind_qf (m, e))))
+
+-- ---- FRAMES: a step that keeps every Core portfolio's sums, every Core market's total and every Core portfolio
+-- as one (`Fwd`) keeps `LegRev`
+pub frame-rev-sf : (core i : ℕ) (d e : Db) → Back core d e → Fwd core d e
+  → ((k M2 : ℕ) → SF core d k → legI i e k M2 ≡ legI i d k M2)
+  → ((M2 : ℕ) → SM core e M2 → fld 8 e M2 (iTot i) ≡ fld 8 d M2 (iTot i))
+  → LegRev core i d → LegRev core i e
+frame-rev-sf core i d e bk fw pf mk inv M sm S nd ol cv =
+  let smd = bk M true sm in
+  let old : OLs core d S = λ k m. bk k false (ol k m) in
+  let cvd : Cover core i d M S = λ G o p. cv G (fw G o) (rw (pf G M o) p) in
+  let fS = svm.Trace.sumv-frame (λ d2 F. legI i d2 F M) d e S (λ F m. pf F M (old F m)) in
+  rw (fS, mk M sm) (inv M smd S nd old cvd)
+
+pub frame-rev : (core i : ℕ) (d e : Db) → Back core d e → Fwd core d e
+  → ((k M2 : ℕ) → (d k).owner ≡ core → length (d k).bytes ≡ 976 → legI i e k M2 ≡ legI i d k M2)
+  → ((M2 : ℕ) → (d M2).owner ≡ core → length (d M2).bytes ≡ 464 → fld 8 e M2 (iTot i) ≡ fld 8 d M2 (iTot i))
+  → LegRev core i d → LegRev core i e
+frame-rev core i d e bk fw pf mk = frame-rev-sf core i d e bk fw (λ k M2 s. let q = sf-ol core d k s in pf k M2 q.0 q.1)
+  (λ M2 s. let q = sm-ol core d M2 (bk M2 true s) in mk M2 q.0 q.1)
+
+-- ---- LAMPORTS: every Core portfolio is funded (so no reaping removes one); Core's own steps move no lamports
+-- and no other program can take a Core account's lamports
+abbrev pub LamInv : ℕ → Db → Type 0
+LamInv core db = (k : ℕ) → SF core db k → 0 < (db k).lamports
+
+abbrev pub LamUp : ℕ → Db → Db → Type 0
+LamUp core db post = (k : ℕ) → (db k).owner ≡ core → (db k).lamports ≤ (post k).lamports
+
+pub lam-eq : (core : ℕ) (db post : Db) → ((k : ℕ) → (post k).lamports ≡ (db k).lamports) → LamUp core db post
+lam-eq core db post e k o = omega (e k)
+
+pub lam-trans : (core : ℕ) (d e f : Db) → ((k : ℕ) → (e k).owner ≡ (d k).owner) → LamUp core d e → LamUp core e f → LamUp core d f
+lam-trans core d e f own x y k o = omega (x k o, y k (own k ∙ o))
+
+pub laminv-step : (core : ℕ) (db post : Db) → Back core db post → LamUp core db post → LamInv core db → LamInv core post
+laminv-step core db post bk lm inv k s = let sd = bk k false s in omega (inv k sd, lm k (sf-ol core db k sd).0)

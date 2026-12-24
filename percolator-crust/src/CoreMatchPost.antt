@@ -1,0 +1,244 @@
+-- What a successful Core op 23 TradeWithMatcher did: the head's requires (the taker's owner signed; the LP
+-- pinned this matcher context), ONE CPI into the matcher (it may change only accounts the runtime lets it:
+-- never a Core account, see `kinds-cpi`), then per market a trade chain (`CoreTradePost`'s segments) between
+-- the taker and the LP. A portfolio step lowers only the taker (its owner signed) or the LP (its pinned
+-- matcher context is account 5, the one the matcher answered in).
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌*◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff, leb-eq-true_iff, ltb-eq-true_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Account use Db, Ix, Res, key, fld, mem, allOk, nAccs, ok, err, bind, bind-ok, isSigner
+from svm.Contract use step, step-ok
+from perc.CoreOwn use Kinds, SP, XP
+from perc.CoreStage use Chain, stop, link, xlink, Seg, seg-stop, seg-app, kinds-xp
+from perc.CoreLiqPost use bsp, ok-inj, mem-key, ne-len, LFS
+from perc.CoreTradePost use TE, open-seg, close-seg, net-seg
+
+-- ---- the escapes: the taker's recorded owner signed; the LP pinned the context the matcher answered in
+abbrev pub MCE : Ix → Db → ℕ → Type 0
+MCE ix db F = ((F ≡ key ix 1) × (mem (fld 32 db (key ix 1) 56) ix.signers ≡ true))
+  ⊎ ((F ≡ key ix 3) × (fld 32 db (key ix 3) 112 ≡ key ix 5) × (eqb (fld 32 db (key ix 3) 112) 0 ≡ false))
+abbrev pub MS : Ix → Db → Db → Db → Type 0
+MS ix db = Seg ix.prog (key ix 0) TE (MCE ix db) (LFS ix)
+
+-- ---- the kinds of any market / portfolio pair survive any step of a chain, and the matcher CPI
+pub sy : (a b : ℕ) → eqb a b ≡ false → eqb b a ≡ false
+sy a b h = (eqb-eq-false_iff _ _).1 (λ x. (eqb-eq-false_iff _ _).0 h (sym x))
+
+pub kinds-any : (prog : ℕ) (d e : Db) (D M F M2 X : ℕ) → SP prog d e D M F → Kinds prog d D M2 X → Kinds prog e D M2 X
+kinds-any prog d e D M F M2 X R k =
+  let kd = R.kd in let K = R.keep in
+  let m2F : eqb M2 F ≡ false = ne-len d M2 F 464 976 k.lM kd.lF (λ z. absurd cc) in
+  let xM : eqb X M ≡ false = ne-len d X M 976 464 k.lF kd.lM (λ z. absurd cc) in
+  let fm : (o w : ℕ) → (fld w e M o ≡ fld w d M o) → fld w e M2 o ≡ fld w d M2 o = λ o w km.
+    bsp (eqb M2 M) (λ z. let p : M2 ≡ M = (eqb-eq-true_iff _ _).0 z in ap (λ j. fld w e j o) p ∙ km ∙ sym (ap (λ j. fld w d j o) p))
+      (λ z. svm.Account.fld-bytes w d e M2 o (ap (λ a. a.bytes) (R.frame M2 (sy D M2 k.dm) z m2F))) in
+  let fx : (o w : ℕ) → (fld w e F o ≡ fld w d F o) → fld w e X o ≡ fld w d X o = λ o w kf.
+    bsp (eqb X F) (λ z. let p : X ≡ F = (eqb-eq-true_iff _ _).0 z in ap (λ j. fld w e j o) p ∙ kf ∙ sym (ap (λ j. fld w d j o) p))
+      (λ z. svm.Account.fld-bytes w d e X o (ap (λ a. a.bytes) (R.frame X (sy D X k.df) xM z))) in
+  record { dm = k.dm ; df = k.df ; mf = k.mf ; oD = R.own D ∙ k.oD ; oM = R.own M2 ∙ k.oM ; oF = R.own X ∙ k.oF
+    ; lD = R.len D ∙ k.lD ; lM = R.len M2 ∙ k.lM ; lF = R.len X ∙ k.lF ; mD = K.0 ∙ k.mD
+    ; mM = fm 0 4 K.4 ∙ k.mM ; mF = fx 0 4 K.8 ∙ k.mF ; kM = fm 16 32 K.5 ∙ k.kM ; kF = fx 24 32 K.9 ∙ k.kF }
+
+pub chain-kinds : {prog D : ℕ} {E CE FS : ℕ → Type 0} {d e : Db} → Chain prog D E CE FS d e → (M2 X : ℕ)
+  → Kinds prog d D M2 X → Kinds prog e D M2 X
+chain-kinds {prog} {D} (stop d) M2 X k = k
+chain-kinds {prog} {D} (link d m e M F R mk c fm f r) M2 X k = chain-kinds r M2 X (kinds-any prog d m D M F M2 X R k)
+chain-kinds {prog} {D} (xlink d m e F G Xp c ff fg r) M2 X k = chain-kinds r M2 X (kinds-xp prog d m D M2 F G X Xp k)
+
+pub kinds-cpi : (mc : Ix → Db → Res Db) (prog : ℕ) (cix : Ix) (d e : Db) (D M X : ℕ) → svm.Cpi.invoke mc prog cix d ≡ ok e
+  → (cix.prog ≡ prog → ⊥) → Kinds prog d D M X → Kinds prog e D M X
+kinds-cpi mc prog cix d e D M X h np k =
+  let cD = svm.Cpi.invoke-caller-owned mc prog cix d e D h k.oD np in
+  let cM = svm.Cpi.invoke-caller-owned mc prog cix d e M h k.oM np in
+  let cX = svm.Cpi.invoke-caller-owned mc prog cix d e X h k.oF np in
+  record { dm = k.dm ; df = k.df ; mf = k.mf ; oD = cD.1 ∙ k.oD ; oM = cM.1 ∙ k.oM ; oF = cX.1 ∙ k.oF
+    ; lD = ap length cD.0 ∙ k.lD ; lM = ap length cM.0 ∙ k.lM ; lF = ap length cX.0 ∙ k.lF
+    ; mD = svm.Account.fld-bytes 4 d e D 0 cD.0 ∙ k.mD ; mM = svm.Account.fld-bytes 4 d e M 0 cM.0 ∙ k.mM
+    ; mF = svm.Account.fld-bytes 4 d e X 0 cX.0 ∙ k.mF ; kM = svm.Account.fld-bytes 32 d e M 16 cM.0 ∙ k.kM
+    ; kF = svm.Account.fld-bytes 32 d e X 24 cX.0 ∙ k.kF }
+
+-- ---- the head's requires
+pub record MktF (ix : Ix) (db : Db) (j : ℕ) : Type 0 where
+  pub o : (db (perc.CoreMatch.mktL ix j)).owner ≡ ix.prog
+  pub l : length (db (perc.CoreMatch.mktL ix j)).bytes ≡ 464
+  pub m : fld 4 db (perc.CoreMatch.mktL ix j) 0 ≡ perc.Core.MAGIC_MARKET
+  pub k : fld 32 db (perc.CoreMatch.mktL ix j) 16 ≡ key ix 0
+
+pub mkt-f : (ix : Ix) (db : Db) (j : ℕ) → allOk (perc.CoreMatch.prepOne ix db j) ≡ true → MktF ix db j
+unfolding perc.CoreMatch.prepOne allOk
+mkt-f ix db j h = record { o = (eqb-eq-true_iff _ _).0 (grind_qf h) ; l = (eqb-eq-true_iff _ _).0 (grind_qf h)
+  ; m = (eqb-eq-true_iff _ _).0 (grind_qf h) ; k = (eqb-eq-true_iff _ _).0 (grind_qf h) }
+
+pub prep-at : (ix : Ix) (db : Db) (i n j : ℕ) → allOk (perc.CoreMatch.prepCs ix db i n) ≡ true → i ≤ j → j < i + n
+  → allOk (perc.CoreMatch.prepOne ix db j) ≡ true
+unfolding perc.CoreMatch.prepCs
+prep-at ix db i zero j h a b = absurd (omega (a, b))
+prep-at ix db i (suc n) j h a b =
+  let s : (allOk (perc.CoreMatch.prepOne ix db i) && allOk (perc.CoreMatch.prepCs ix db (suc i) n)) ≡ true = rw (svm.Contract.allOk-append _ _) at h in
+  bsp (eqb j i) (λ z. rw ((eqb-eq-true_iff _ _).0 z) (grind_qf s))
+    (λ z. prep-at ix db (suc i) n j (grind_qf s) (omega (a, (eqb-eq-false_iff _ _).0 z)) (omega b))
+
+pub record HeadM (ix : Ix) (db : Db) : Type 0 where
+  pub kT : (j : ℕ) → j < perc.CoreMatch.kM ix → Kinds ix.prog db (key ix 0) (perc.CoreMatch.mktL ix j) (key ix 1)
+  pub kL : (j : ℕ) → j < perc.CoreMatch.kM ix → Kinds ix.prog db (key ix 0) (perc.CoreMatch.mktL ix j) (key ix 3)
+  pub tl : eqb (key ix 1) (key ix 3) ≡ false
+  pub sT : mem (fld 32 db (key ix 1) 56) ix.signers ≡ true
+  pub pin : fld 32 db (key ix 3) 112 ≡ key ix 5
+  pub pnz : eqb (fld 32 db (key ix 3) 112) 0 ≡ false
+  pub np : key ix 4 ≡ ix.prog → ⊥
+  pub nk : 6 + perc.CoreMatch.kM ix ≤ nAccs ix
+
+pub head-m : (ix : Ix) (db : Db) → allOk (perc.CoreMatch.matchHead ix db) ≡ true → HeadM ix db
+unfolding perc.CoreMatch.matchHead
+head-m ix db h0 =
+  let h1 : (allOk (perc.CoreMatch.matchPre ix db) && allOk (std.List.◌++◌ (perc.CoreMatch.prepCs ix db 0 (perc.CoreMatch.kM ix)) (perc.CoreMatch.extraCs ix))) ≡ true
+    = rw (svm.Contract.allOk-append _ _) at h0 in
+  let h2 : allOk (std.List.◌++◌ (perc.CoreMatch.prepCs ix db 0 (perc.CoreMatch.kM ix)) (perc.CoreMatch.extraCs ix)) ≡ true = grind_qf h1 in
+  let h3 : (allOk (perc.CoreMatch.prepCs ix db 0 (perc.CoreMatch.kM ix)) && allOk (perc.CoreMatch.extraCs ix)) ≡ true = rw (svm.Contract.allOk-append _ _) at h2 in
+  let pc : allOk (perc.CoreMatch.prepCs ix db 0 (perc.CoreMatch.kM ix)) ≡ true = grind_qf h3 in
+  let H = pre (grind_qf h1) in
+  let mf : (j : ℕ) → j < perc.CoreMatch.kM ix → MktF ix db j = λ j lt. mkt-f ix db j (prep-at ix db 0 (perc.CoreMatch.kM ix) j pc omega (omega lt)) in
+  record { kT = λ j lt. kinds (key ix 1) H.0 H.1 H.2 H.3 j (mf j lt) ; kL = λ j lt. kinds (key ix 3) H.4 H.5 H.6 H.7 j (mf j lt)
+    ; tl = H.8 ; sT = H.9 ; pin = H.10 ; pnz = H.11 ; np = H.12 ; nk = H.13 }
+  where
+    D : ℕ
+    D = key ix 0
+    pre : allOk (perc.CoreMatch.matchPre ix db) ≡ true
+      → ((db (key ix 1)).owner ≡ ix.prog) × (length (db (key ix 1)).bytes ≡ 976) × (fld 4 db (key ix 1) 0 ≡ perc.Core.MAGIC_PORTFOLIO) × (fld 32 db (key ix 1) 24 ≡ key ix 0)
+      × ((db (key ix 3)).owner ≡ ix.prog) × (length (db (key ix 3)).bytes ≡ 976) × (fld 4 db (key ix 3) 0 ≡ perc.Core.MAGIC_PORTFOLIO) × (fld 32 db (key ix 3) 24 ≡ key ix 0)
+      × (eqb (key ix 1) (key ix 3) ≡ false) × (mem (fld 32 db (key ix 1) 56) ix.signers ≡ true)
+      × (fld 32 db (key ix 3) 112 ≡ key ix 5) × (eqb (fld 32 db (key ix 3) 112) 0 ≡ false) × (key ix 4 ≡ ix.prog → ⊥)
+      × (6 + perc.CoreMatch.kM ix ≤ nAccs ix)
+      × ((db (key ix 0)).owner ≡ ix.prog) × (length (db (key ix 0)).bytes ≡ 136) × (fld 4 db (key ix 0) 0 ≡ perc.Core.MAGIC_DEX)
+    pre h = unfold perc.CoreMatch.matchPre allOk in
+      let i2 : isSigner ix 2 ≡ true = grind_qf h in let o1 : eqb (fld 32 db (key ix 1) 56) (key ix 2) ≡ true = grind_qf h in
+      ( (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h)
+      , (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h)
+      , grind_qf h, svm.Contract.signed-by ix _ 2 i2 o1
+      , (eqb-eq-true_iff _ _).0 (grind_qf h), grind_qf h, (eqb-eq-false_iff _ _).0 (let z : eqb (key ix 4) ix.prog ≡ false = grind_qf h in z)
+      , (leb-eq-true_iff _ _).0 (grind_qf h)
+      , (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h) )
+    kinds : (F : ℕ) → (db F).owner ≡ ix.prog → length (db F).bytes ≡ 976 → fld 4 db F 0 ≡ perc.Core.MAGIC_PORTFOLIO → fld 32 db F 24 ≡ key ix 0
+      → (j : ℕ) → MktF ix db j → Kinds ix.prog db (key ix 0) (perc.CoreMatch.mktL ix j) F
+    kinds F oF lF mF kF j m = let P = pre (grind_qf (rw (svm.Contract.allOk-append _ _) at h0)) in
+      record { dm = ne-len db _ _ 136 464 P.15 m.l (λ z. absurd cc) ; df = ne-len db _ _ 136 976 P.15 lF (λ z. absurd cc)
+        ; mf = ne-len db _ _ 464 976 m.l lF (λ z. absurd cc) ; oD = P.14 ; oM = m.o ; oF = oF ; lD = P.15 ; lM = m.l ; lF = lF
+        ; mD = P.16 ; mM = m.m ; mF = mF ; kM = m.k ; kF = kF }
+
+pub kinds-eq : (prog : ℕ) (d e : Db) (D M F : ℕ) → d ≡ e → Kinds prog d D M F → Kinds prog e D M F
+kinds-eq prog d e D M F p k = rw (← p) k
+
+-- ---- one leg: the matcher's quote checked (no writes), then the trade kernel of its mode
+pub pick : {P : ℕ → Type 0} (x : Bool) (a b : ℕ) → P a → P b → P (cond x a b)
+pick true a b pa pb = pa
+pick false a b pa pb = pb
+
+pub trade3 : (a : perc.CoreTrade.TA) (A B md : ℕ) {E CE FS : ℕ → Type 0} (d e : Db)
+  → Kinds a.prog d a.D a.M A → Kinds a.prog d a.D a.M B → eqb A B ≡ false → CE A → CE B → FS a.M → FS A → FS B
+  → cond (eqb md 4) (perc.CoreTrade.tradeNet a A B d) (cond (eqb md 0) (perc.CoreTrade.tradeOpen a A B d) (perc.CoreTrade.tradeClose a A B d)) ≡ ok e
+  → Seg a.prog a.D E CE FS d e
+trade3 a A B md {E = E} {CE = CE} {FS = FS} d e kA kB ab cA cB fM fA fB h = go (eqb md 4) (eqb md 0) h
+  where
+    go : (x y : Bool) → cond x (perc.CoreTrade.tradeNet a A B d) (cond y (perc.CoreTrade.tradeOpen a A B d) (perc.CoreTrade.tradeClose a A B d)) ≡ ok e
+      → Seg a.prog a.D E CE FS d e
+    go true y h2 = (net-seg a A B {E = E} {CE = CE} {FS = FS} d e kA kB ab cA cB fM fA fB h2).0
+    go false true h2 = (open-seg a A B {E = E} {CE = CE} {FS = FS} d e kA kB ab cA cB fM fA fB h2).0
+    go false false h2 = (close-seg a A B {E = E} {CE = CE} {FS = FS} d e kA kB ab cA cB fM fA fB h2).0
+
+pub leg-seg : (ix : Ix) (i : ℕ) {E CE FS : ℕ → Type 0} (d e : Db)
+  → Kinds ix.prog d (key ix 0) (perc.CoreMatch.mktL ix i) (key ix 1) → Kinds ix.prog d (key ix 0) (perc.CoreMatch.mktL ix i) (key ix 3)
+  → eqb (key ix 1) (key ix 3) ≡ false → CE (key ix 1) → CE (key ix 3) → FS (perc.CoreMatch.mktL ix i) → FS (key ix 1) → FS (key ix 3)
+  → perc.CoreMatch.legRun ix i d ≡ ok e → Seg ix.prog (key ix 0) E CE FS d e
+unfolding perc.CoreMatch.legRun
+leg-seg ix i {E = E} {CE = CE} {FS = FS} d e kT kL tl cT cL fM fT fL h =
+  let b = bind-ok _ _ e h in
+  let e1 : d ≡ b.0 = sym (svm.Contract.apply-nil d) ∙ (step-ok _ [] d b.0 b.1).1 in
+  let x = eqb (perc.CoreMatch.longL ix i) 0 in
+  let K = λ (F : ℕ). Kinds ix.prog b.0 (key ix 0) (perc.CoreMatch.mktL ix i) F in
+  let kT1 : K (key ix 1) = kinds-eq ix.prog d b.0 _ _ _ e1 kT in let kL1 : K (key ix 3) = kinds-eq ix.prog d b.0 _ _ _ e1 kL in
+  let ne : eqb (cond x (key ix 3) (key ix 1)) (cond x (key ix 1) (key ix 3)) ≡ false = nx x in
+  seg-app (seg-stop d b.0 e1)
+    (trade3 (perc.CoreMatch.legTA ix d i) (perc.CoreMatch.legL ix i) (perc.CoreMatch.legS ix i) (perc.CoreMatch.modeL ix i) {E = E} {CE = CE} {FS = FS} b.0 e
+      (pick {P = K} x _ _ kL1 kT1) (pick {P = K} x _ _ kT1 kL1) ne (pick {P = CE} x _ _ cL cT) (pick {P = CE} x _ _ cT cL) fM
+      (pick {P = FS} x _ _ fL fT) (pick {P = FS} x _ _ fT fL) b.2)
+  where
+    nx : (y : Bool) → eqb (cond y (key ix 3) (key ix 1)) (cond y (key ix 1) (key ix 3)) ≡ false
+    nx true = sy (key ix 1) (key ix 3) tl
+    nx false = tl
+
+-- ---- the legs, in order: each leg's chain keeps the kinds the later legs need
+pub legs-seg : (ix : Ix) {E CE FS : ℕ → Type 0} (n i : ℕ) (d e : Db)
+  → ((j : ℕ) → i ≤ j → j < i + n → Kinds ix.prog d (key ix 0) (perc.CoreMatch.mktL ix j) (key ix 1)
+      × Kinds ix.prog d (key ix 0) (perc.CoreMatch.mktL ix j) (key ix 3) × FS (perc.CoreMatch.mktL ix j))
+  → eqb (key ix 1) (key ix 3) ≡ false → CE (key ix 1) → CE (key ix 3) → FS (key ix 1) → FS (key ix 3)
+  → perc.CoreMatch.legsRun ix i n d ≡ ok e → Seg ix.prog (key ix 0) E CE FS d e
+unfolding perc.CoreMatch.legsRun
+legs-seg ix {E = E} {CE = CE} {FS = FS} zero i d e hk tl cT cL fT fL h = seg-stop d e (ok-inj d e h)
+legs-seg ix {E = E} {CE = CE} {FS = FS} (suc n) i d e hk tl cT cL fT fL h =
+  let b = bind-ok _ _ e h in
+  let k0 = hk i omega omega in
+  let S : Seg ix.prog (key ix 0) E CE FS d b.0 = leg-seg ix i {E = E} {CE = CE} {FS = FS} d b.0 k0.0 k0.1 tl cT cL k0.2 fT fL b.1 in
+  seg-app S (legs-seg ix {E = E} {CE = CE} {FS = FS} n (suc i) b.0 e
+    (λ j a c. let kj = hk j (omega a) (omega c) in
+      (chain-kinds S.0 _ _ kj.0, chain-kinds S.0 _ _ kj.1, kj.2)) tl cT cL fT fL b.2)
+
+-- ---- THE WHOLE OP: the head, ONE matcher CPI (d → mid), then the legs' chain (mid → post)
+pub record MPost (mc : Ix → Db → Res Db) (ix : Ix) (db post : Db) : Type 0 where
+  pub op : svm.Bytes.rd 1 ix.ixd 0 ≡ 23
+  pub hd : HeadM ix db
+  pub mid : Db
+  pub cpi : svm.Cpi.invoke mc ix.prog (perc.CoreMatch.matchCix ix db) db ≡ ok mid
+  pub ch : MS ix db mid post
+
+pub match-post : (mc : Ix → Db → Res Db) (ix : Ix) (db post : Db) → svm.Bytes.rd 1 ix.ixd 0 ≡ 23
+  → perc.CoreMatch.tradeWithMatcher mc ix db ≡ ok post → MPost mc ix db post
+unfolding perc.CoreMatch.tradeWithMatcher
+match-post mc ix db post op h =
+  let b0 = bind-ok _ _ post h in
+  let q0 = step-ok _ [] db b0.0 b0.1 in
+  let e0 : b0.0 ≡ db = sym q0.1 ∙ svm.Contract.apply-nil db in
+  let H = head-m ix db q0.0 in
+  let b1 = bind-ok (svm.Cpi.invoke mc ix.prog (perc.CoreMatch.matchCix ix db) db) _ post (rw e0 at b0.2) in
+  let b2 = bind-ok (step (perc.CoreMatch.hdrCs ix db b1.0) [] b1.0) _ post b1.2 in
+  let e2 : b1.0 ≡ b2.0 = sym (svm.Contract.apply-nil b1.0) ∙ (step-ok _ [] b1.0 b2.0 b2.1).1 in
+  let np : (perc.CoreMatch.matchCix ix db).prog ≡ ix.prog → ⊥ = unfold perc.CoreMatch.matchCix in H.np in
+  let kk : (F : ℕ) (j : ℕ) → Kinds ix.prog db (key ix 0) (perc.CoreMatch.mktL ix j) F → Kinds ix.prog b2.0 (key ix 0) (perc.CoreMatch.mktL ix j) F
+    = λ F j k. kinds-eq ix.prog b1.0 b2.0 _ _ _ e2 (kinds-cpi mc ix.prog _ db b1.0 _ _ _ b1.1 np k) in
+  let L = legs-seg ix {E = TE} {CE = MCE ix db} {FS = LFS ix} (perc.CoreMatch.kM ix) 0 b2.0 post
+    (λ j a c. (kk _ j (H.kT j (omega c)), kk _ j (H.kL j (omega c)), mem-key ix (6 + j) (omega (H.nk, c))))
+    H.tl (inl (refl, H.sT)) (inr (refl, H.pin, H.pnz)) (mem-key ix 1 (omega H.nk)) (mem-key ix 3 (omega H.nk)) b2.2 in
+  record { op = op ; hd = H ; mid = b1.0 ; cpi = b1.1 ; ch = seg-app (seg-stop b1.0 b2.0 e2) L }
+
+-- AS A CPI CALLEE ITS RESULT STANDS AS IS: it (and the matcher it calls) writes only accounts it was passed
+pub match-cpi-accs : (ix : Ix) (db : Db) (k : ℕ) → HeadM ix db → mem k ix.accs ≡ false
+  → mem k (perc.CoreMatch.matchCix ix db).accs ≡ false
+unfolding perc.CoreMatch.matchCix
+match-cpi-accs ix db k H m = go (perc.CoreMatch.hasExtra ix) refl
+  where
+    n5 : eqb k (key ix 5) ≡ false
+    n5 = perc.CoreLiqPost.ne-mem _ k _ m (mem-key ix 5 (omega H.nk))
+    n3 : eqb k (key ix 3) ≡ false
+    n3 = perc.CoreLiqPost.ne-mem _ k _ m (mem-key ix 3 (omega H.nk))
+    go : (x : Bool) → perc.CoreMatch.hasExtra ix ≡ x
+      → mem k (cond x [ key ix 5, key ix (6 + perc.CoreMatch.kM ix), key ix 3 ] [ key ix 5 ]) ≡ false
+    go true e = let n6 : eqb k (key ix (6 + perc.CoreMatch.kM ix)) ≡ false
+        = perc.CoreLiqPost.ne-mem _ k _ m (mem-key ix (6 + perc.CoreMatch.kM ix) (omega ((leb-eq-true_iff _ _).0 e))) in unfold mem in grind_qf (n5, n6, n3)
+    go false e = unfold mem in grind_qf n5
+
+pub match-invoke : (mc : Ix → Db → Res Db) (me : ℕ) (cix : Ix) (d d' : Db) → svm.Bytes.rd 1 cix.ixd 0 ≡ 23
+  → svm.Cpi.invoke (perc.CoreMatch.tradeWithMatcher mc) me cix d ≡ ok d' → perc.CoreMatch.tradeWithMatcher mc cix d ≡ ok d'
+match-invoke mc me cix d d' op h =
+  let q = svm.Cpi.invoke-ok _ me cix d d' h in
+  let T = match-post mc cix d q.0 op q.1 in
+  let e : q.0 ≡ d' = std.Path.fun_ext (λ k. bsp (mem k cix.accs)
+      (λ m. sym (svm.Cpi.restrict-in cix.accs d q.0 k m) ∙ ap (λ x. x k) q.3)
+      (λ m. let ro : svm.Cpi.restrict cix.accs d q.0 k ≡ d k = unfold svm.Cpi.restrict in rw m refl in
+        let f1 : q.0 k ≡ T.mid k = perc.CoreStage.chain-frame T.ch.0 k (perc.CoreLiqPost.ne-mem _ k _ m (mem-key cix 0 (omega T.hd.nk)))
+            (λ X fs. perc.CoreLiqPost.ne-mem _ k X m fs) in
+        let f2 : T.mid k ≡ d k = svm.Cpi.invoke-unpassed mc cix.prog _ d T.mid k T.cpi (match-cpi-accs cix d k T.hd m) in
+        f1 ∙ f2 ∙ sym ro ∙ ap (λ x. x k) q.3)) in
+  rw (← e) q.1

@@ -1,0 +1,61 @@
+-- What the leg accounting gives a close: a leg's raw basis is at most its market's raw on its side, and two
+-- distinct open legs on a market mean activeLegs ≥ 2 (so both of a close's debits pass their requires).
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, fld, mem
+from perc.CoreRefresh use legB, bsp
+from perc.LegSum use LegInv, legI, SM, SF, slotV, sumS
+
+-- one slot's value is at most the sum of the first n
+pub slot-le-sum : (lo w : ℕ) (bs : List ℕ) (M s j n : ℕ) → j < n → slotV lo w bs M s j ≤ sumS lo w bs M s n
+unfolding sumS
+slot-le-sum lo w bs M s j zero h = absurd (omega h)
+slot-le-sum lo w bs M s j (suc n) h = bsp (eqb j n)
+  (λ e. rw ((eqb-eq-true_iff _ _).0 e) omega)
+  (λ e. omega (slot-le-sum lo w bs M s j n (omega (h, (eqb-eq-false_iff _ _).0 e))))
+
+-- ONE PORTFOLIO's sum is at most the market's total
+pub one-le : (core i : ℕ) (db : Db) (M F : ℕ) → LegInv core i db → SM core db M → SF core db F
+  → legI i db F M ≤ fld 8 db M (perc.LegSum.iTot i)
+one-le core i db M F inv sm sf =
+  let x = inv M sm [ F ] (unfold svm.Trace.nodupL mem in refl) (λ k m. let km : eqb k F ≡ true = unfold mem in grind_qf m in rw ((eqb-eq-true_iff _ _).0 km) sf) in
+  unfold svm.Trace.sumV in omega x
+
+-- TWO DISTINCT PORTFOLIOS' sums together are at most the market's total
+pub two-le : (core i : ℕ) (db : Db) (M A B : ℕ) → LegInv core i db → SM core db M → SF core db A → SF core db B → (eqb A B ≡ false)
+  → legI i db A M + legI i db B M ≤ fld 8 db M (perc.LegSum.iTot i)
+two-le core i db M A B inv sm sA sB ab =
+  let x = inv M sm [ A, B ] (let nd : svm.Trace.nodupL [ A, B ] ≡ true = unfold svm.Trace.nodupL mem in grind_qf ab in nd)
+    (λ k m. bsp (eqb k A) (λ e. rw ((eqb-eq-true_iff _ _).0 e) sA)
+      (λ e. let km : eqb k B ≡ true = unfold mem in grind_qf (m, e) in rw ((eqb-eq-true_iff _ _).0 km) sB)) in
+  unfold svm.Trace.sumV in omega x
+
+-- a live leg's raw basis on side s (1 long, 2 short) is at most the market's raw on that side
+pub leg-le-raw : (core : ℕ) (db : Db) (M F j : ℕ) → j < 8 → LegInv core 0 db → LegInv core 1 db → SM core db M → SF core db F
+  → eqb (fld 1 db F (legB j)) 0 ≡ false → fld 32 db F (legB j + 16) ≡ M
+  → (fld 1 db F (legB j + 1) ≡ 1 → fld 8 db F (legB j + 48) ≤ fld 8 db M 224)
+    × (fld 1 db F (legB j + 1) ≡ 2 → fld 8 db F (legB j + 48) ≤ fld 8 db M 232)
+leg-le-raw core db M F j j8 i0 i1 sm sf act key =
+  ( λ s1. let v = slot-le-sum 48 8 (db F).bytes M 1 j 8 j8 in
+      let sv : slotV 48 8 (db F).bytes M 1 j ≡ fld 8 db F (legB j + 48)
+        = rw (perc.LegOps.slotV-fld 48 8 db F M 1 j, key, s1, svm.Account.eqb-refl M) (rw act refl) in
+      omega (v, sv, one-le core 0 db M F i0 sm sf)
+  , λ s2. let v = slot-le-sum 48 8 (db F).bytes M 2 j 8 j8 in
+      let sv : slotV 48 8 (db F).bytes M 2 j ≡ fld 8 db F (legB j + 48)
+        = rw (perc.LegOps.slotV-fld 48 8 db F M 2 j, key, s2, svm.Account.eqb-refl M) (rw act refl) in
+      omega (v, sv, one-le core 1 db M F i1 sm sf) )
+
+-- two distinct open legs on a market: activeLegs ≥ 2
+pub two-open : (core : ℕ) (db : Db) (M A B jA jB : ℕ) → jA < 8 → jB < 8 → LegInv core 2 db → SM core db M → SF core db A → SF core db B → eqb A B ≡ false
+  → eqb (fld 1 db A (legB jA)) 0 ≡ false → fld 32 db A (legB jA + 16) ≡ M → eqb (fld 1 db A (legB jA + 1)) 0 ≡ false
+  → eqb (fld 1 db B (legB jB)) 0 ≡ false → fld 32 db B (legB jB + 16) ≡ M → eqb (fld 1 db B (legB jB + 1)) 0 ≡ false
+  → 2 ≤ fld 8 db M 288
+two-open core db M A B jA jB a8 b8 i2 sm sA sB ab aA kA sAa aB kB sBb =
+  let va = slot-le-sum 0 1 (db A).bytes M 9 jA 8 a8 in
+  let vb = slot-le-sum 0 1 (db B).bytes M 9 jB 8 b8 in
+  let ea : slotV 0 1 (db A).bytes M 9 jA ≡ 1 = rw (perc.LegOps.slotV-fld 0 1 db A M 9 jA, kA, svm.Account.eqb-refl M) (rw (aA, sAa) refl) in
+  let eb : slotV 0 1 (db B).bytes M 9 jB ≡ 1 = rw (perc.LegOps.slotV-fld 0 1 db B M 9 jB, kB, svm.Account.eqb-refl M) (rw (aB, sBb) refl) in
+  omega (va, vb, ea, eb, two-le core 2 db M A B i2 sm sA sB ab)

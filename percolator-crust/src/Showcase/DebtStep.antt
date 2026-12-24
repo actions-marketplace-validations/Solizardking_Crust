@@ -1,0 +1,31 @@
+-- S08 debt rows at STEP scope (as Lean states them: the fronted-debt inequality is the step's premise).
+-- With D = 1e10 and the market's open legs' signed debt Σ raw·(entry − k) written as Opos − Oneg (all legs) or
+-- dPos − dNeg (one leg), Lean's FrontedDebtInv reads (rp + U)·D + Opos ≥ (tp + fronted)·D + Oneg.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌*◌, ◌/◌, ◌%◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, Ix, key, fld, ok, allOk
+
+abbrev pub kOf : Db → ℕ → ℕ → ℕ → ℕ
+kOf db M F j = fld 8 db M (cond (eqb (fld 1 db F (perc.CoreRefresh.legB j + 1)) 1) 256 264)
+
+abbrev pub actOf : Db → ℕ → ℕ → Bool
+actOf db F j = not (eqb (fld 1 db F (perc.CoreRefresh.legB j + 1)) 0) && ltb 0 (fld 8 db F (perc.CoreRefresh.legB j + 48))
+
+-- the leg's debt to the market (it lost) and its claim on the market (it gained), before the settle
+abbrev pub dPos : Db → ℕ → ℕ → ℕ → ℕ
+dPos db M F j = cond (actOf db F j && ltb (kOf db M F j) (fld 8 db F (perc.CoreRefresh.legB j + 56)))
+  (fld 8 db F (perc.CoreRefresh.legB j + 48) * (fld 8 db F (perc.CoreRefresh.legB j + 56) - kOf db M F j)) 0
+abbrev pub dNeg : Db → ℕ → ℕ → ℕ → ℕ
+dNeg db M F j = cond (actOf db F j && ltb (fld 8 db F (perc.CoreRefresh.legB j + 56)) (kOf db M F j))
+  (fld 8 db F (perc.CoreRefresh.legB j + 48) * (kOf db M F j - fld 8 db F (perc.CoreRefresh.legB j + 56))) 0
+
+-- the realize moves value only among realizedPool, totalPosPnl and fronted, keeping rp − tp − fronted
+pub realize-debt : (db : Db) (M : ℕ) (v : perc.CoreRefresh.SV) → allOk (perc.CoreRefresh.realizeV db M v).cs ≡ true
+  → let z = perc.CoreRefresh.realizeV db M v in z.rp + v.tp + v.fr ≡ v.rp + z.tp + z.fr
+unfolding perc.CoreRefresh.realizeV perc.CoreRefresh.mn allOk
+realize-debt db M v h = grind h
+

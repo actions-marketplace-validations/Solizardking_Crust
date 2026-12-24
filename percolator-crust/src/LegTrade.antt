@@ -1,0 +1,151 @@
+-- Op 11 (every mode) keeps the leg-sum accounting: every Core market's raw long / raw short / activeLegs bound
+-- the matching sums over its portfolios' legs (`LegInv` 0, 1, 2), with EQUALITY on every covering list for the
+-- raw-basis instances (`LegRev` 0, 1), and no flat slot holds raw basis (`Flat`).
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, Ix, key, fld, allOk, ok, err, bind-ok
+from svm.Contract use step-ok
+from perc.CoreOwn use Kinds
+from perc.LegSum use LegInv, op2-keeps, RawE
+from perc.LegRev use LegRev, op2-rev, rawe-i, LamInv, LamUp, lam-eq, laminv-step
+from perc.LegOps use RawI, Flat
+from perc.LegClose use close-op2
+from perc.LegOpen use open-op2
+from perc.LegHand use hand-op2
+from perc.Showcase.PnlStep use K256
+from perc.CoreLiqPost use ok-inj
+
+-- THE LEG ACCOUNTING of the Core program `core`
+abbrev pub LegAll : ℕ → Db → Type 0
+LegAll core db = Flat core db × ((i : ℕ) → RawI i → LegInv core i db) × ((i : ℕ) → RawE i → LegRev core i db)
+
+pub sf : {prog : ℕ} {db : Db} {D M F : ℕ} → Kinds prog db D M F → perc.LegSum.SF prog db F
+sf {prog} {db} {D} {M} {F} k = perc.LegOps.kinds-sf prog db D M F k
+
+-- THE INVARIANT carried along: the leg accounting, every market's key fitting 32 bytes (as `KB`), the header
+-- locks, and every Core portfolio funded (`LamInv`: a reap never removes one)
+abbrev pub LegW : ℕ → Db → Type 0
+LegW core db = LegAll core db × perc.Showcase.PnlInv.KB core db × perc.LockSum.LockInv core db × LamInv core db
+
+pub legw-eq : (core : ℕ) (d e : Db) → d ≡ e → LegW core d → LegW core e
+legw-eq core d e p W = rw (← p) W
+
+pub legw-back : (core : ℕ) (db post : Db) → perc.LegSum.Back core db post → LegAll core post
+  → ((k : ℕ) → (db k).owner ≡ core → native.List.length (db k).bytes ≡ 976 → perc.LockSum.LockAt db k → perc.LockSum.LockAt post k)
+  → LamUp core db post → LegW core db → LegW core post
+legw-back core db post bk A lk lm W = (A, λ k s. W.1 k (bk k true s), perc.LockSum.lockinv-step core db post bk lk W.2, laminv-step core db post bk lm W.3)
+
+pub kb-of : (prog : ℕ) (db : Db) (D M F : ℕ) → Kinds prog db D M F → perc.Showcase.PnlInv.KB prog db → M < K256
+kb-of prog db D M F k K = K M (perc.LegOps.kinds-sm prog db D M F k)
+
+-- the three single-market kernels
+pub close-all : (a : perc.CoreTrade.TA) (A B : ℕ) (db post : Db) → Kinds a.prog db a.D a.M A → Kinds a.prog db a.D a.M B → eqb A B ≡ false
+  → LegW a.prog db → perc.CoreTrade.tradeClose a A B db ≡ ok post → LegW a.prog post
+close-all a A B db post kA kB ab W h =
+  let r0 = close-op2 0 (inl refl) a A B db post kA kB ab h in
+  legw-back a.prog db post r0.2
+    ( r0.1 W.0.0
+    , λ i ri. let r = close-op2 i ri a A B db post kA kB ab h in op2-keeps a.prog i db post a.M A B r.0 kA.lM r.2 (sf kA) (sf kB) (W.0.1 i ri)
+    , λ i re. let r = close-op2 i (rawe-i i re) a A B db post kA kB ab h in op2-rev a.prog i db post a.M A B r.0 re kA.lM r.2 (sf kA) (sf kB) (W.0.2 i re) )
+    r0.3 (lam-eq a.prog db post r0.0.lam) W
+
+pub open-all : (a : perc.CoreTrade.TA) (A B : ℕ) (db post : Db) → Kinds a.prog db a.D a.M A → Kinds a.prog db a.D a.M B → eqb A B ≡ false
+  → LegW a.prog db → perc.CoreTrade.tradeOpen a A B db ≡ ok post → LegW a.prog post
+open-all a A B db post kA kB ab W h =
+  let kb = kb-of a.prog db a.D a.M A kA W.1 in
+  let r0 = open-op2 0 (inl refl) a A B db post kA kB ab kb W.0.0 h in
+  legw-back a.prog db post r0.2
+    ( r0.1
+    , λ i ri. let r = open-op2 i ri a A B db post kA kB ab kb W.0.0 h in op2-keeps a.prog i db post a.M A B r.0 kA.lM r.2 (sf kA) (sf kB) (W.0.1 i ri)
+    , λ i re. let r = open-op2 i (rawe-i i re) a A B db post kA kB ab kb W.0.0 h in op2-rev a.prog i db post a.M A B r.0 re kA.lM r.2 (sf kA) (sf kB) (W.0.2 i re) )
+    r0.3 (lam-eq a.prog db post r0.0.lam) W
+
+pub hand-all : (a : perc.CoreTrade.TA) (mode L S : ℕ) (db post : Db) → Kinds a.prog db a.D a.M L → Kinds a.prog db a.D a.M S → eqb L S ≡ false
+  → LegW a.prog db → perc.CoreTrade.tradeHand a mode L S db ≡ ok post → LegW a.prog post
+hand-all a mode L S db post kL kS ls W h =
+  let kb = kb-of a.prog db a.D a.M L kL W.1 in
+  let r0 = hand-op2 0 (inl refl) a mode L S db post kL kS ls kb W.0.0 h in
+  legw-back a.prog db post r0.2
+    ( r0.1
+    , λ i ri. let r = hand-op2 i ri a mode L S db post kL kS ls kb W.0.0 h in op2-keeps a.prog i db post a.M L S r.0 kL.lM r.2 (sf kL) (sf kS) (W.0.1 i ri)
+    , λ i re. let r = hand-op2 i (rawe-i i re) a mode L S db post kL kS ls kb W.0.0 h in op2-rev a.prog i db post a.M L S r.0 re kL.lM r.2 (sf kL) (sf kS) (W.0.2 i re) )
+    r0.3 (lam-eq a.prog db post r0.0.lam) W
+
+-- the kinds a kernel keeps (its Seg's by-product, with trivial escape families)
+abbrev pub Tv : ℕ → Type 0
+Tv k = k ≡ k
+
+-- ---- MODE 4: a close, a hand-off, an open, each maybe empty
+pub net-all : (a : perc.CoreTrade.TA) (B S : ℕ) (db post : Db) → Kinds a.prog db a.D a.M B → Kinds a.prog db a.D a.M S → eqb B S ≡ false
+  → LegW a.prog db → perc.CoreTrade.tradeNet a B S db ≡ ok post → LegW a.prog post
+unfolding perc.CoreTrade.tradeNet
+net-all a B S db post kB0 kS0 bs L0 h =
+  let M = a.M in
+  let both = perc.CoreRefresh.mn a.qty (perc.CoreRefresh.mn (perc.CoreTrade.closeCapOf db M B 2) (perc.CoreTrade.closeCapOf db M S 1)) in
+  let b0 = bind-ok _ _ post h in
+  let e0 : db ≡ b0.0 = sym (svm.Contract.apply-nil db) ∙ (step-ok _ [] db b0.0 b0.1).1 in
+  let b1 = bind-ok (cond (ltb 0 both) (perc.CoreTrade.tradeClose (perc.CoreTrade.withQ a both) S B b0.0) (ok b0.0)) _ post b0.2 in
+  let C1 = c1 (ltb 0 both) b0.0 b1.0 (rw (← e0) kB0) (rw (← e0) kS0) (legw-eq a.prog db b0.0 e0 L0) b1.1 in
+  let d1 = b1.0 in
+  let rem1 = a.qty - both in
+  let rS = perc.CoreTrade.closeCapOf d1 M S 1 in let rB = perc.CoreTrade.closeCapOf d1 M B 2 in
+  let b1b = bind-ok _ _ post b1.2 in
+  let e1 : d1 ≡ b1b.0 = sym (svm.Contract.apply-nil d1) ∙ (step-ok _ [] d1 b1b.0 b1b.1).1 in
+  let hS = perc.CoreRefresh.mn rem1 rS in let hB = perc.CoreRefresh.mn rem1 rB in
+  let b2 = bind-ok (cond (eqb rem1 0) (ok b1b.0) (cond (ltb 0 rS) (perc.CoreTrade.tradeHand (perc.CoreTrade.withQ a hS) 2 S B b1b.0)
+      (cond (ltb 0 rB) (perc.CoreTrade.tradeHand (perc.CoreTrade.withQ a hB) 3 B S b1b.0) (ok b1b.0)))) _ post b1b.2 in
+  let C2 = c2 (eqb rem1 0) (ltb 0 rS) (ltb 0 rB) hS hB b1b.0 b2.0 (rw (← e1) C1.1) (rw (← e1) C1.2) (legw-eq a.prog d1 b1b.0 e1 C1.0) b2.1 in
+  let rem2 = cond (eqb rem1 0) 0 (cond (ltb 0 rS) (rem1 - hS) (cond (ltb 0 rB) (rem1 - hB) rem1)) in
+  c3 (ltb 0 rem2) rem2 b2.0 post C2.1 C2.2 C2.0 b2.2
+  where
+    sb : eqb S B ≡ false
+    sb = (eqb-eq-false_iff _ _).1 (λ x. (eqb-eq-false_iff _ _).0 bs (sym x))
+    c1 : (x : Bool) (d e : Db) → Kinds a.prog d a.D a.M B → Kinds a.prog d a.D a.M S → LegW a.prog d
+      → cond x (perc.CoreTrade.tradeClose (perc.CoreTrade.withQ a (perc.CoreRefresh.mn a.qty (perc.CoreRefresh.mn (perc.CoreTrade.closeCapOf db a.M B 2) (perc.CoreTrade.closeCapOf db a.M S 1)))) S B d) (ok d) ≡ ok e
+      → LegW a.prog e × Kinds a.prog e a.D a.M B × Kinds a.prog e a.D a.M S
+    c1 true d e kb2 ks L hc =
+      let r = perc.CoreTradePost.close-seg (perc.CoreTrade.withQ a _) S B {E = Tv} {CE = Tv} {FS = Tv} d e ks kb2 sb refl refl refl refl refl hc in
+      (close-all (perc.CoreTrade.withQ a _) S B d e ks kb2 sb L hc, r.2, r.1)
+    c1 false d e kb2 ks L hc = let p : d ≡ e = ok-inj d e hc in (legw-eq a.prog d e p L, rw (← p) kb2, rw (← p) ks)
+    c2 : (x y z : Bool) (qS qB : ℕ) (d e : Db) → Kinds a.prog d a.D a.M B → Kinds a.prog d a.D a.M S → LegW a.prog d
+      → cond x (ok d) (cond y (perc.CoreTrade.tradeHand (perc.CoreTrade.withQ a qS) 2 S B d) (cond z (perc.CoreTrade.tradeHand (perc.CoreTrade.withQ a qB) 3 B S d) (ok d))) ≡ ok e
+      → LegW a.prog e × Kinds a.prog e a.D a.M B × Kinds a.prog e a.D a.M S
+    c2 true y z qS qB d e kb2 ks L hc = let p : d ≡ e = ok-inj d e hc in (legw-eq a.prog d e p L, rw (← p) kb2, rw (← p) ks)
+    c2 false true z qS qB d e kb2 ks L hc =
+      let r = perc.CoreTradePost.hand-seg (perc.CoreTrade.withQ a qS) 2 S B {E = Tv} {CE = Tv} {FS = Tv} d e ks kb2 sb refl refl refl refl refl hc in
+      (hand-all (perc.CoreTrade.withQ a qS) 2 S B d e ks kb2 sb L hc, r.2, r.1)
+    c2 false false true qS qB d e kb2 ks L hc =
+      let r = perc.CoreTradePost.hand-seg (perc.CoreTrade.withQ a qB) 3 B S {E = Tv} {CE = Tv} {FS = Tv} d e kb2 ks bs refl refl refl refl refl hc in
+      (hand-all (perc.CoreTrade.withQ a qB) 3 B S d e kb2 ks bs L hc, r.1, r.2)
+    c2 false false false qS qB d e kb2 ks L hc = let p : d ≡ e = ok-inj d e hc in (legw-eq a.prog d e p L, rw (← p) kb2, rw (← p) ks)
+    c3 : (x : Bool) (q : ℕ) (d e : Db) → Kinds a.prog d a.D a.M B → Kinds a.prog d a.D a.M S → LegW a.prog d
+      → cond x (perc.CoreTrade.tradeOpen (perc.CoreTrade.withQ a q) B S d) (ok d) ≡ ok e → LegW a.prog e
+    c3 true q d e kb2 ks L hc = open-all (perc.CoreTrade.withQ a q) B S d e kb2 ks bs L hc
+    c3 false q d e kb2 ks L hc = legw-eq a.prog d e (ok-inj d e hc) L
+
+-- ---- OP 11
+pub trade-all : (ix : Ix) (db post : Db) → LegW ix.prog db → perc.CoreTrade.trade ix db ≡ ok post → LegW ix.prog post
+unfolding perc.CoreTrade.trade
+trade-all ix db post L h =
+  let b = bind-ok _ _ post h in
+  let q = step-ok _ [] db b.0 b.1 in
+  let e0 : b.0 ≡ db = sym q.1 ∙ svm.Contract.apply-nil db in
+  let H = perc.CoreTradePost.head-t ix db q.0 in
+  let md = perc.CoreTrade.modeT ix in
+  go H (eqb md 0) (eqb md 1) (eqb md 2 || eqb md 3) (eqb md 4) (rw e0 at b.2)
+  where
+    go : perc.CoreTradePost.HeadT ix db → (x y z w : Bool)
+      → cond x (perc.CoreTrade.tradeOpen (perc.CoreTrade.taOf ix) (key ix 2) (key ix 4) db)
+          (cond y (perc.CoreTrade.tradeClose (perc.CoreTrade.taOf ix) (key ix 2) (key ix 4) db)
+          (cond z (perc.CoreTrade.tradeHand (perc.CoreTrade.taOf ix) (perc.CoreTrade.modeT ix) (key ix 2) (key ix 4) db)
+          (cond w (perc.CoreTrade.tradeNet (perc.CoreTrade.taOf ix) (key ix 2) (key ix 4) db) (err perc.Errors.invalidParams)))) ≡ ok post
+      → LegW ix.prog post
+    go H true y z w h2 = open-all (perc.CoreTrade.taOf ix) (key ix 2) (key ix 4) db post H.kA H.kB H.ab L h2
+    go H false true z w h2 = close-all (perc.CoreTrade.taOf ix) (key ix 2) (key ix 4) db post H.kA H.kB H.ab L h2
+    go H false false true w h2 = hand-all (perc.CoreTrade.taOf ix) (perc.CoreTrade.modeT ix) (key ix 2) (key ix 4) db post H.kA H.kB H.ab L h2
+    go H false false false true h2 = net-all (perc.CoreTrade.taOf ix) (key ix 2) (key ix 4) db post H.kA H.kB H.ab L h2
+    go H false false false false h2 = absurd (let z : err perc.Errors.invalidParams ≡ ok post = h2 in cc)

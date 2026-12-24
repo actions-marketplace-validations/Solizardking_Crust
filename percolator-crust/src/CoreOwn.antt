@@ -1,0 +1,121 @@
+-- Core's OWN-DATA OPS (no CPI): op 10 RefreshLeg and op 17 ClaimResolved. One record, `OPost`, says what a
+-- successful one did in the terms every invariant reads; the invariants are proved once from it.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Bytes use rd
+from svm.Account use Db, Ix, key, fld, Res, ok, err
+
+-- a portfolio's capital + header lock (as perc.Buckets.capVal, on a Db)
+abbrev pub cv : Db → ℕ → ℕ
+cv d k = fld 8 d k 88 + fld 8 d k 16
+
+-- the kinds and links of a Dex D, a market M and a portfolio F of program `prog` before a step
+pub record Kinds (prog : ℕ) (db : Db) (D M F : ℕ) : Type 0 where
+  pub dm : eqb D M ≡ false
+  pub df : eqb D F ≡ false
+  pub mf : eqb M F ≡ false
+  pub oD : (db D).owner ≡ prog
+  pub oM : (db M).owner ≡ prog
+  pub oF : (db F).owner ≡ prog
+  pub lD : length (db D).bytes ≡ 136
+  pub lM : length (db M).bytes ≡ 464
+  pub lF : length (db F).bytes ≡ 976
+  pub mD : fld 4 db D 0 ≡ perc.Core.MAGIC_DEX
+  pub mM : fld 4 db M 0 ≡ perc.Core.MAGIC_MARKET
+  pub mF : fld 4 db F 0 ≡ perc.Core.MAGIC_PORTFOLIO
+  pub kM : fld 32 db M 16 ≡ D
+  pub kF : fld 32 db F 24 ≡ D
+
+pub kinds-dmp : (ix : Ix) (db : Db) → perc.CoreRefresh.DMP ix db → Kinds ix.prog db (key ix 0) (key ix 1) (key ix 2)
+kinds-dmp ix db d = record { dm = d.dm ; df = d.df ; mf = d.mf ; oD = d.oD ; oM = d.oM ; oF = d.oF ; lD = d.lD ; lM = d.lM ; lF = d.lF
+  ; mD = d.mD ; mM = d.mM ; mF = d.mF ; kM = d.kM ; kF = d.kF }
+
+-- ONE STEP of Core's own data on a Dex D, a market M and a portfolio F (and nothing else): kinds and links
+-- kept; the Dex's vault balance and its five totals fall by the same `dv` (a fee leaving the vault); the
+-- portfolio's capital + lock and the Dex's totalCapital move together (`dnC` out, `upC` in); the market's
+-- insurance and buffer move exactly as the Dex's totalInsurance and totalBuffer
+pub record SP (prog : ℕ) (db post : Db) (D M F : ℕ) : Type 0 where
+  pub kd : Kinds prog db D M F
+  pub frame : (k : ℕ) → eqb k D ≡ false → eqb k M ≡ false → eqb k F ≡ false → post k ≡ db k
+  pub own : (k : ℕ) → (post k).owner ≡ (db k).owner
+  pub len : (k : ℕ) → length (post k).bytes ≡ length (db k).bytes
+  pub lam : (k : ℕ) → (post k).lamports ≡ (db k).lamports
+  pub dv : ℕ
+  pub keep : let p = post in
+      (fld 4 p D 0 ≡ fld 4 db D 0) × (fld 32 p D 8 ≡ fld 32 db D 8) × (fld 32 p D 40 ≡ fld 32 db D 40) × (fld 8 p D 88 + dv ≡ fld 8 db D 88)
+    × (fld 4 p M 0 ≡ fld 4 db M 0) × (fld 32 p M 16 ≡ fld 32 db M 16) × (fld 32 p M 368 ≡ fld 32 db M 368) × (fld 32 p M 408 ≡ fld 32 db M 408)
+    × (fld 4 p F 0 ≡ fld 4 db F 0) × (fld 32 p F 24 ≡ fld 32 db F 24) × (fld 32 p F 56 ≡ fld 32 db F 56) × (fld 32 p F 112 ≡ fld 32 db F 112)
+    × (fld 2 p M 6 ≡ fld 2 db M 6) × (fld 8 p M 128 ≡ fld 8 db M 128) × (fld 8 p M 136 ≡ fld 8 db M 136) × (fld 8 p M 296 ≡ fld 8 db M 296)
+  pub sum5 : fld 8 post D 96 + fld 8 post D 104 + fld 8 post D 112 + fld 8 post D 120 + fld 8 post D 128 + dv
+    ≡ fld 8 db D 96 + fld 8 db D 104 + fld 8 db D 112 + fld 8 db D 120 + fld 8 db D 128
+  pub dnC : ℕ
+  pub upC : ℕ
+  pub capF : cv post F + dnC ≡ cv db F + upC
+  pub capD : fld 8 post D 96 + dnC ≡ fld 8 db D 96 + upC
+  pub capLe : dnC ≤ cv db F
+  pub insI : fld 8 post D 104 + fld 8 db M 184 ≡ fld 8 db D 104 + fld 8 post M 184
+  pub bufB : fld 8 post D 128 + fld 8 db M 400 ≡ fld 8 db D 128 + fld 8 post M 400
+  pub oiR : perc.CoreRefresh.OiR db M → perc.CoreRefresh.OiR post M
+  pub pn : perc.Showcase.PnlStep.PnlS db post D M F
+  pub cb : perc.Showcase.Charge.CB db post D M F
+
+-- ONE TRANSFER STEP between two portfolios F → G of the Dex D (a trade's spread): `amt` of capital + lock
+-- leaves F and reaches G; nothing else moves
+pub record XP (prog : ℕ) (db post : Db) (D F G : ℕ) : Type 0 where
+  pub oF : (db F).owner ≡ prog
+  pub oG : (db G).owner ≡ prog
+  pub lF : length (db F).bytes ≡ 976
+  pub lG : length (db G).bytes ≡ 976
+  pub mF : fld 4 db F 0 ≡ perc.Core.MAGIC_PORTFOLIO
+  pub mG : fld 4 db G 0 ≡ perc.Core.MAGIC_PORTFOLIO
+  pub kF : fld 32 db F 24 ≡ D
+  pub kG : fld 32 db G 24 ≡ D
+  pub fg : eqb F G ≡ false
+  pub dF : eqb D F ≡ false
+  pub dG : eqb D G ≡ false
+  pub frame : (k : ℕ) → eqb k F ≡ false → eqb k G ≡ false → post k ≡ db k
+  pub own : (k : ℕ) → (post k).owner ≡ (db k).owner
+  pub len : (k : ℕ) → length (post k).bytes ≡ length (db k).bytes
+  pub lam : (k : ℕ) → (post k).lamports ≡ (db k).lamports
+  pub keep : (fld 4 post F 0 ≡ fld 4 db F 0) × (fld 32 post F 24 ≡ fld 32 db F 24) × (fld 32 post F 56 ≡ fld 32 db F 56)
+    × (fld 4 post G 0 ≡ fld 4 db G 0) × (fld 32 post G 24 ≡ fld 32 db G 24) × (fld 32 post G 56 ≡ fld 32 db G 56)
+    × (fld 32 post F 112 ≡ fld 32 db F 112) × (fld 32 post G 112 ≡ fld 32 db G 112)
+  pub amt : ℕ
+  pub capF : cv post F + amt ≡ cv db F
+  pub capG : cv post G ≡ cv db G + amt
+  pub pn : perc.Showcase.PnlStep.PnlX db post F G
+
+-- a portfolio op (refresh, claim): such a step on accounts 0, 1, 2, plus which op it was (only a refresh may
+-- lower the portfolio; it keeps the market's insurance + fronted and buffer; a claim's sweep may write them)
+pub record OPost (ix : Ix) (db post : Db) : Type 0 where
+  pub sp : SP ix.prog db post (key ix 0) (key ix 1) (key ix 2)
+  pub dnOp : 0 < sp.dnC → rd 1 ix.ixd 0 ≡ 10
+  pub mkt : ((fld 8 post (key ix 1) 184 + fld 8 post (key ix 1) 360 ≡ fld 8 db (key ix 1) 184 + fld 8 db (key ix 1) 360)
+             × (fld 8 post (key ix 1) 400 ≡ fld 8 db (key ix 1) 400)) ⊎ (rd 1 ix.ixd 0 ≡ 17)
+
+-- a refresh is such an op
+pub opost-refresh : (ix : Ix) (db post : Db) → rd 1 ix.ixd 0 ≡ 10 → perc.CoreRefresh.refreshLeg ix db ≡ ok post → OPost ix db post
+opost-refresh ix db post op h =
+  let R = perc.CoreRefresh.refresh-post ix db post h in let K = R.keep in
+  record { sp = record { kd = kinds-dmp ix db R.dmp ; frame = R.frame ; own = R.own ; len = R.len ; lam = R.lam ; dv = 0
+      ; keep = (K.0, K.1, K.2, omega K.3, K.6, K.7, K.8, K.10, K.11, K.12, K.13, K.14, R.cfg.0, R.cfg.1, R.cfg.2, R.cfg.3)
+      ; sum5 = omega (R.sumCIR, K.4, K.5)
+      ; dnC = R.capDeb ; upC = R.amt ; capF = omega R.capF ; capD = R.capD ; capLe = omega R.capLe
+      ; insI = R.insI ; bufB = omega (K.5, K.9) ; oiR = R.oiR ; pn = perc.Showcase.PnlOps.pnl-refreshOp ix db post h ; cb = perc.Showcase.Charge.cb-refreshOp ix db post h }
+    ; dnOp = λ x. op ; mkt = inl (R.insFr, K.9) }
+
+-- a claim is such an op
+pub opost-claim : (ix : Ix) (db post : Db) → rd 1 ix.ixd 0 ≡ 17 → perc.CoreClaim.claimResolved ix db ≡ ok post → OPost ix db post
+opost-claim ix db post op h =
+  let C = perc.CoreClaim.claim-post-all ix db post h in let K = C.keep in
+  record { sp = record { kd = kinds-dmp ix db C.dmp ; frame = C.frame ; own = C.own ; len = C.len ; lam = C.lam ; dv = 0
+      ; keep = (K.0, K.1, K.2, omega K.3, K.4, K.5, K.6, K.7, K.8, K.9, K.10, K.12, C.cfg.0, C.cfg.1, C.cfg.2, C.cfg.3)
+      ; sum5 = omega C.sum5
+      ; dnC = 0 ; upC = C.pay ; capF = omega (C.capF, K.11) ; capD = omega C.capD ; capLe = omega
+      ; insI = C.insI ; bufB = C.bufB ; oiR = C.oiR ; pn = perc.Showcase.PnlOps.pnl-claimOp ix db post h ; cb = perc.Showcase.Charge.cb-claimOp ix db post h }
+    ; dnOp = λ x. absurd (omega x) ; mkt = inr op }

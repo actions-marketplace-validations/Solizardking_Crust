@@ -1,0 +1,6 @@
+# Of the four words that stand for the flags Memcheck skips two, which hold the carry that adcs and sbcs read and the
+# choice of ccmp.  The first edit is where flags are read, the second between blocks, where it also covers the thread pointer.
+sed -i 's/mcx_mask = (1<<0) | .*;/mcx_mask = 0;/' VEX/priv/guest_arm64_toIR.c
+sed -i -E 's/ALWAYSDEFD\(guest_(CC_OP|CC_NDEP|TPIDR_EL0)\)/ALWAYSDEFD(guest_EMNOTE)/' VEX/priv/guest_arm64_helpers.c
+[ "$(grep -c '^ *call->Iex.CCall.cee->mcx_mask = 0;' VEX/priv/guest_arm64_toIR.c)" = 3 ]
+[ "$(grep -cE 'ALWAYSDEFD\(guest_(CC_|TPIDR)' VEX/priv/guest_arm64_helpers.c)" = 0 ]

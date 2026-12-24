@@ -1,0 +1,141 @@
+-- NON-VACUITY of W3 on the FRONTING path (winner-front-exit-trace): an ACTIVE market whose realizedPool 100 is
+-- short of its totalPosPnl 200, insurance 500 and maxFrontBps 5000 (250 available to front), and a winner whose
+-- closed leg holds posPnl 200; INV-1/2/3 and INV-W hold (computed); the realize takes 100 from realizedPool and
+-- fronts 100 from the insurance, and the owner then withdraws exactly 200, through the world.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌*◌, ◌/◌, ◌^◌
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use replicate
+from std.Bool use Bool, true, false, cond
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Bytes use wr
+from svm.Account use Account, Db, Ix, fld, mem, ok
+from svm.Spl use TOKEN_PROGRAM
+from perc.Global use isDex, DexCons, AllP
+from perc.NonVacuity use CORE, DEX, MKT, USER, MINT, VAULT, PFL, DST, acc, tokA, mintA, I0, P0, W0
+from perc.Showcase.PnlStep use lsum
+from perc.Showcase.PnlInv use InvW
+
+-- the Dex: vaultBalance 1600 = totalCapital 1000 + totalInsurance 500 + totalResidual 100
+abbrev pub dexF : Account
+dexF = acc 1 CORE (wr 8 (wr 8 (wr 8 (wr 8 (wr 32 (wr 32 (wr 1 (wr 4 (replicate 136 0) 0 0x58454450) 6 6) 8 MINT) 40 VAULT) 88 1600) 96 1000) 104 500) 112 100)
+
+-- the market: ACTIVE (0), maxFrontBps 5000, marketId 77, its Dex, realizedPool 100, insurance 500, totalPosPnl 200
+abbrev pub mktF : Account
+mktF = acc 1 CORE (wr 8 (wr 8 (wr 8 (wr 32 (wr 8 (wr 2 (wr 4 (replicate 464 0) 0 0x50544B4D) 6 5000) 8 77) 16 DEX) 176 100) 184 500) 192 200)
+
+-- the winner's portfolio: its Dex, owner USER, capital 1000; leg slot 0 in use, flat, market 77 / MKT, posPnl 200
+abbrev pub pflF : Account
+pflF = acc 1 CORE (wr 8 (wr 32 (wr 8 (wr 1 (wr 8 (wr 32 (wr 32 (wr 4 (replicate 976 0) 0 0x4F4C4650) 24 DEX) 56 USER) 88 1000) 144 1) 152 77) 160 MKT) 208 200)
+
+abbrev pub gF : Db
+gF k = cond (eqb k DEX) dexF (cond (eqb k MKT) mktF (cond (eqb k PFL) pflF (cond (eqb k DST) (tokA USER 0)
+  (cond (eqb k MINT) mintA (cond (eqb k VAULT) (tokA VAULT 1600) svm.Account.empty)))))
+
+abbrev pub stF : svm.Trace.St
+stF = record { db = gF; slot = 5 }
+
+-- the refresh of the winner's leg (permissionless: no signer)
+abbrev pub ixFr : Ix
+ixFr = record { prog = CORE; accs = [ DEX, MKT, PFL ]; signers = []; writable = [ DEX, MKT, PFL ]; ixd = [ 10 ]; slot = 5; slot_ok = omega }
+
+pub unfolding KF = (svm.Account.key, svm.Account.isSigner, svm.Account.isWritable, svm.Account.isDup, svm.Account.mem, svm.Account.nAccs, svm.Account.ixLen,
+  svm.Account.fld, svm.Bytes.rd, svm.Bytes.wr, svm.Bytes.byte, native.List.replicate, svm.Account.allOk, perc.Ins.Module.len, perc.Ins.Module.nonDup, perc.CoreRefresh.findLeg, perc.CoreRefresh.legHit, perc.Showcase.PnlStep.lsum, perc.Showcase.PnlStep.cnt, perc.Showcase.PnlStep.legOn)
+
+-- the only Dex, market and portfolio of the genesis
+pub gF-dex : (k : ℕ) → isDex CORE (gF k) ≡ true → k ≡ DEX
+unfolding KF isDex
+gF-dex k d = perc.Solvency.bsplit (eqb k DEX) (λ e. (eqb-eq-true_iff _ _).0 e)
+  (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. absurd (let x = rw (e, e1) at d in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k PFL) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))
+  (λ e2. perc.Solvency.bsplit (eqb k DST) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d in cc))
+  (λ e3. perc.Solvency.bsplit (eqb k MINT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))
+  (λ e4. perc.Solvency.bsplit (eqb k VAULT) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d in cc))
+  (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d in cc)))))))
+
+pub gF-st : (mk : Bool) (k : ℕ) → perc.Global.stateOf CORE mk (gF k) ≡ true → k ≡ cond mk MKT PFL
+unfolding KF perc.Global.stateOf
+gF-st mk k d = perc.Solvency.bsplit mk (λ t. go1 (rw t at d) t) (λ t. go2 (rw t at d) t)
+  where
+    go1 : perc.Global.stateOf CORE true (gF k) ≡ true → mk ≡ true → k ≡ cond mk MKT PFL
+    go1 d2 t = rw t (perc.Solvency.bsplit (eqb k DEX) (λ e. absurd (let x = rw e at d2 in cc))
+      (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. (eqb-eq-true_iff _ _).0 e1)
+      (λ e1. perc.Solvency.bsplit (eqb k PFL) (λ e2. absurd (let x = rw (e, e1, e2) at d2 in cc))
+      (λ e2. perc.Solvency.bsplit (eqb k DST) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d2 in cc))
+      (λ e3. perc.Solvency.bsplit (eqb k MINT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d2 in cc))
+      (λ e4. perc.Solvency.bsplit (eqb k VAULT) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d2 in cc))
+      (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d2 in cc))))))))
+    go2 : perc.Global.stateOf CORE false (gF k) ≡ true → mk ≡ false → k ≡ cond mk MKT PFL
+    go2 d2 t = rw t (perc.Solvency.bsplit (eqb k DEX) (λ e. absurd (let x = rw e at d2 in cc))
+      (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. absurd (let x = rw (e, e1) at d2 in cc))
+      (λ e1. perc.Solvency.bsplit (eqb k PFL) (λ e2. (eqb-eq-true_iff _ _).0 e2)
+      (λ e2. perc.Solvency.bsplit (eqb k DST) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d2 in cc))
+      (λ e3. perc.Solvency.bsplit (eqb k MINT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d2 in cc))
+      (λ e4. perc.Solvency.bsplit (eqb k VAULT) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d2 in cc))
+      (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d2 in cc))))))))
+
+pub gF-vault : perc.Solvency.VaultFacts CORE W0 gF (perc.Solvency.vaultKey gF DEX) × (fld 8 gF DEX perc.Core.D_vaultBalance ≤ svm.Spl.amount gF (perc.Solvency.vaultKey gF DEX))
+  × (fld 32 gF (perc.Solvency.vaultKey gF DEX) svm.Spl.T_mint ≡ fld 32 gF DEX perc.Core.D_quoteMint)
+unfolding KF perc.Solvency.vaultKey svm.Trace.regPda perc.Global.world
+gF-vault = ((refl, refl, refl, refl, omega, refl, refl, refl, λ z. absurd cc), omega, refl)
+
+pub gF-dexcons : DexCons CORE (gF DEX)
+unfolding KF
+gF-dexcons d = refl
+
+pub gF-inv1 : AllP (DexCons CORE) gF
+gF-inv1 k d = let e = gF-dex k d in rw e (gF-dexcons (rw e at d))
+
+pub gF-inv2 : perc.Solvency.Inv2 CORE W0 gF
+gF-inv2 = ( λ k d. rw (gF-dex k d) gF-vault , λ k j dk dj ev. gF-dex k dk ∙ sym (gF-dex j dj) )
+
+pub gF-vals : (perc.Buckets.vOf (perc.Buckets.rd8 184) gF MKT ≤ fld 8 gF DEX 104) × (perc.Buckets.vOf (perc.Buckets.rd8 400) gF MKT ≤ fld 8 gF DEX 128)
+  × (perc.Buckets.vOf perc.Buckets.capVal gF PFL ≤ fld 8 gF DEX 96) × (perc.Buckets.vOf (perc.Buckets.rd8 176) gF MKT ≤ fld 8 gF DEX 112)
+  × (perc.Buckets.vOf (perc.Buckets.rd8 304) gF MKT ≤ fld 8 gF DEX 120) × (lsum gF PFL MKT ≤ fld 8 gF MKT 192)
+  × (perc.Showcase.PnlStep.RI gF MKT) × (perc.Showcase.PnlStep.Mx gF MKT)
+unfolding KF perc.Buckets.vOf perc.Buckets.rd8 perc.Buckets.capVal
+gF-vals = (omega, omega, omega, omega, omega, omega, λ e. absurd (let x : 0 ≡ 2 = e in cc), refl)
+
+pub gF-inv3 : perc.Buckets.Inv3 CORE gF
+gF-inv3 =
+  ( λ d dd S n mems. rw (gF-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 184)) gF MKT S (λ s m. gF-st true s (mems s m).0) n, gF-vals.0))
+  , λ d dd S n mems. rw (gF-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 400)) gF MKT S (λ s m. gF-st true s (mems s m).0) n, gF-vals.1))
+  , λ d dd S n mems. rw (gF-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf perc.Buckets.capVal) gF PFL S (λ s m. gF-st false s (mems s m).0) n, gF-vals.2)) )
+
+pub gF-invW : InvW CORE gF
+gF-invW =
+  ( λ M mk S n ps. rw (gF-st true M mk) (omega (svm.Trace.sumv-single (λ d s. lsum d s MKT) gF PFL S (λ s m. gF-st false s (ps s m)) n, gF-vals.5))
+  , λ M mk. rw (gF-st true M mk) gF-vals.6
+  , λ M mk. rw (gF-st true M mk) gF-vals.7
+  , λ d dd S n mems. rw (gF-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 176)) gF MKT S (λ s m. gF-st true s (mems s m).0) n, gF-vals.3))
+  , λ d dd S n mems. rw (gF-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 304)) gF MKT S (λ s m. gF-st true s (mems s m).0) n, gF-vals.4))
+  , λ M mk. rw (gF-st true M mk) omega )
+
+-- every fact the live winner checks holds on this state
+pub LF : perc.Showcase.Realize.WinFront I0 P0 stF ixFr
+unfolding KF isDex perc.Global.stateOf svm.Trace.signersOk svm.Trace.regPda perc.Global.world
+LF = record
+  { rProg = refl ; rOp = refl ; rFlag = refl ; rSlot = omega ; rSig = refl ; rShape = refl ; rWr = refl
+  ; dex = refl ; mkt = refl ; pfl = refl ; mLink = refl ; pLink = refl ; active = refl ; short = omega ; cover = omega ; mfb0 = omega ; mfb1 = omega
+  ; fund0 = omega ; fund1 = omega ; fund2 = omega
+  ; leg8 = omega ; legKey = refl ; legSide = refl ; legRaw = refl ; legPos = omega ; lockLe = omega }
+
+-- ---- then the owner withdraws the realized 200, through the world (W3 composed with the collateral exit)
+abbrev pub ixWdF : Ix
+ixWdF = record { prog = CORE; accs = [ DEX, PFL, USER, DST, MINT, VAULT, TOKEN_PROGRAM ]; signers = [ USER ]
+  ; writable = [ DEX, PFL, DST, VAULT ]; ixd = wr 8 (wr 1 (replicate 9 0) 0 7) 1 200; slot = 5; slot_ok = omega }
+
+pub LFW : perc.Showcase.Realize.FrontWd I0 P0 stF ixFr ixWdF
+unfolding KF isDex perc.Global.stateOf svm.Trace.signersOk svm.Trace.regPda perc.CoreExit.opShape perc.CoreExit.flatPfl perc.CoreExit.legFlat perc.Global.world
+LFW = record
+  { wD = refl ; wF = refl ; wAmt = refl ; wSlot = omega ; prog = refl ; op7 = refl ; tok6 = refl ; sig = refl ; shape = refl
+  ; owner = refl ; mint = refl ; vault = refl ; mintOwn = refl ; mintLen = refl ; mintInit = refl ; mintDec = refl ; vaultState = refl
+  ; dstOwn = refl ; dstLen = refl ; dstState = refl ; dstMint = refl ; dstNotVault = λ z. absurd cc ; dstRoom = omega ; dstFunded = omega
+  ; flat = refl ; margin = omega }
+
+-- THE FRONTED WINNER REALIZES AND WITHDRAWS 200, THROUGH THE WORLD: refresh (100 pool + 100 fronted), then withdrawal
+pub nv-front-exit : (s1 : svm.Trace.St) × (s2 : svm.Trace.St) × svm.Trace.Step W0 stF s1 × svm.Trace.Step W0 s1 s2
+  × (svm.Spl.amount s2.db DST ≡ svm.Spl.amount gF DST + 200)
+unfolding KF
+nv-front-exit = let w = perc.Showcase.Realize.winner-front-exit-trace I0 P0 stF stF gF-inv1 gF-inv2 gF-inv3 gF-invW svm.Trace.here ixFr ixWdF LF LFW in
+  (w.0, w.1, w.2, w.3, w.4)

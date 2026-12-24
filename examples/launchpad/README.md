@@ -24,12 +24,14 @@ Compute units for one instruction. Buys and sells are medians over the accepted 
 | Mainnet curve, in Lean | 1,457 | 1,425 | 262 |
 | Rust with Pinocchio, idiomatic | 527 | 696 | 263 |
 | Rust with Pinocchio, hand-written division | 404 | 497 | 264 |
-| **Crust** | **230** | **317** | **129** |
+| Rust without a framework, by [@0sumTX](CHALLENGE.md) | 166 | 246 | 92 |
+| **Crust, with `--optimize`** | **142** | **156** | **88** |
 
 How to read this:
 
 - The [Rust versions](rust/src/lib.rs) use the same design, accounts and checks as the Crust one, so they show what
-  the compiler adds. We wrote them, and a specialist could make them faster. [Try it](CHALLENGE.md).
+  the compiler adds. @0sumTX's is an entry to our [challenge](CHALLENGE.md), where it beat an earlier Crust. We wrote the other two.
+- `buy`, `sell` and `claim_fees` are [`fast`](../../docs/write-a-program.md#fast-instructions). Without `--optimize` they take 230, 317 and 129.
 - The mainnet program does more per call: it accepts three account layouts and reads its fee rate from the
   account. Part of its gap is that design, not its language.
 - This is one program in a local VM. It does not show that Crust is faster for every program.
@@ -76,7 +78,7 @@ The signed message names the cluster, the verifier, the curve, the new value, it
 ## The run on EdgeNet
 
 On 2026-12-23 one token went from mint to graduation on Solana's post-quantum test network, with a throwaway key and
-free test SOL. Both programs were read back from the network first and matched this repository byte for byte.
+free test SOL. It ran the ordinary build; the one with `--optimize` has only run locally. Both programs were read back from the network first and matched this repository byte for byte.
 
 | | Address on EdgeNet |
 | --- | --- |
@@ -93,7 +95,7 @@ This used EdgeNet as a place to run. The signature check is this repository's ow
 
 ```sh
 pip install -r requirements-pq.txt z3-solver==5.5.0 solders==0.29.0
-./crust program examples/launchpad/launchpad.crust --jobs 4 --out-dir build     # several minutes
+./crust program examples/launchpad/launchpad.crust --optimize --jobs 4 --out-dir build  # several minutes
 python3 -m native.launchpad_replay                                              # against the mainnet bytes
 python3 -m native.launchpad_walk                                                # without the PQ steps
 python3 -m native.launchpad_edgenet                                             # read-only, needs a network

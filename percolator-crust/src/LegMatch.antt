@@ -1,0 +1,80 @@
+-- Op 23 keeps the leg accounting: the matcher CPI leaves every Core account (given as `CoreKept`), and each
+-- leg is a close, an open or a netted trade on its market between the taker and the LP.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use Bool, true, false, cond
+from std.List use List, []
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, Ix, key, ok, bind-ok
+from svm.Contract use step-ok
+from perc.CoreOwn use Kinds
+from perc.CoreRefresh use bsp
+from perc.LegTrade use LegW, legw-eq, close-all, open-all, net-all, Tv
+from perc.CoreMatchPost use pick, kinds-eq, chain-kinds, sy
+from perc.CoreLiqPost use ok-inj
+
+-- a leg's kernel by its mode
+pub trade3-w : (a : perc.CoreTrade.TA) (A B md : ℕ) (d e : Db) → Kinds a.prog d a.D a.M A → Kinds a.prog d a.D a.M B → eqb A B ≡ false
+  → LegW a.prog d
+  → cond (eqb md 4) (perc.CoreTrade.tradeNet a A B d) (cond (eqb md 0) (perc.CoreTrade.tradeOpen a A B d) (perc.CoreTrade.tradeClose a A B d)) ≡ ok e
+  → LegW a.prog e
+trade3-w a A B md d e kA kB ab W h = go (eqb md 4) (eqb md 0) h
+  where
+    go : (x y : Bool) → cond x (perc.CoreTrade.tradeNet a A B d) (cond y (perc.CoreTrade.tradeOpen a A B d) (perc.CoreTrade.tradeClose a A B d)) ≡ ok e
+      → LegW a.prog e
+    go true y h2 = net-all a A B d e kA kB ab W h2
+    go false true h2 = open-all a A B d e kA kB ab W h2
+    go false false h2 = close-all a A B d e kA kB ab W h2
+
+pub leg-w : (ix : Ix) (i : ℕ) (d e : Db)
+  → Kinds ix.prog d (key ix 0) (perc.CoreMatch.mktL ix i) (key ix 1) → Kinds ix.prog d (key ix 0) (perc.CoreMatch.mktL ix i) (key ix 3)
+  → eqb (key ix 1) (key ix 3) ≡ false → LegW ix.prog d → perc.CoreMatch.legRun ix i d ≡ ok e → LegW ix.prog e
+unfolding perc.CoreMatch.legRun
+leg-w ix i d e kT kL tl W h =
+  let b = bind-ok _ _ e h in
+  let e1 : d ≡ b.0 = sym (svm.Contract.apply-nil d) ∙ (step-ok _ [] d b.0 b.1).1 in
+  let x = eqb (perc.CoreMatch.longL ix i) 0 in
+  let K = λ (F : ℕ). Kinds ix.prog b.0 (key ix 0) (perc.CoreMatch.mktL ix i) F in
+  let kT1 : K (key ix 1) = kinds-eq ix.prog d b.0 _ _ _ e1 kT in let kL1 : K (key ix 3) = kinds-eq ix.prog d b.0 _ _ _ e1 kL in
+  trade3-w (perc.CoreMatch.legTA ix d i) (perc.CoreMatch.legL ix i) (perc.CoreMatch.legS ix i) (perc.CoreMatch.modeL ix i) b.0 e
+    (pick {P = K} x _ _ kL1 kT1) (pick {P = K} x _ _ kT1 kL1) (nx x) (legw-eq ix.prog d b.0 e1 W) b.2
+  where
+    nx : (y : Bool) → eqb (cond y (key ix 3) (key ix 1)) (cond y (key ix 1) (key ix 3)) ≡ false
+    nx true = sy (key ix 1) (key ix 3) tl
+    nx false = tl
+
+-- the legs in order; each keeps the kinds the later legs need
+pub legs-w : (ix : Ix) (n i : ℕ) (d e : Db)
+  → ((j : ℕ) → i ≤ j → j < i + n → Kinds ix.prog d (key ix 0) (perc.CoreMatch.mktL ix j) (key ix 1)
+      × Kinds ix.prog d (key ix 0) (perc.CoreMatch.mktL ix j) (key ix 3))
+  → eqb (key ix 1) (key ix 3) ≡ false → LegW ix.prog d → perc.CoreMatch.legsRun ix i n d ≡ ok e → LegW ix.prog e
+unfolding perc.CoreMatch.legsRun
+legs-w ix zero i d e hk tl W h = legw-eq ix.prog d e (ok-inj d e h) W
+legs-w ix (suc n) i d e hk tl W h =
+  let b = bind-ok _ _ e h in
+  let k0 = hk i omega omega in
+  let S = perc.CoreMatchPost.leg-seg ix i {E = Tv} {CE = Tv} {FS = Tv} d b.0 k0.0 k0.1 tl refl refl refl refl refl b.1 in
+  legs-w ix n (suc i) b.0 e
+    (λ j a c. let kj = hk j (omega a) (omega c) in (chain-kinds S.0 _ _ kj.0, chain-kinds S.0 _ _ kj.1)) tl
+    (leg-w ix i d b.0 k0.0 k0.1 tl W b.1) b.2
+
+-- ==== OP 23
+pub match-w : (mc : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db)
+  → ((mid : Db) → svm.Cpi.invoke mc ix.prog (perc.CoreMatch.matchCix ix db) db ≡ ok mid → perc.Buckets.CoreKept ix.prog db mid)
+  → LegW ix.prog db → perc.CoreMatch.tradeWithMatcher mc ix db ≡ ok post → LegW ix.prog post
+unfolding perc.CoreMatch.tradeWithMatcher
+match-w mc ix db post ck W h =
+  let b0 = bind-ok _ _ post h in
+  let q0 = step-ok _ [] db b0.0 b0.1 in
+  let e0 : b0.0 ≡ db = sym q0.1 ∙ svm.Contract.apply-nil db in
+  let H = perc.CoreMatchPost.head-m ix db q0.0 in
+  let b1 = bind-ok (svm.Cpi.invoke mc ix.prog (perc.CoreMatch.matchCix ix db) db) _ post (rw e0 at b0.2) in
+  let c = ck b1.0 b1.1 in
+  let W1 : LegW ix.prog b1.0 = perc.LegTrade.legw-back ix.prog db b1.0 (perc.LegCk.ck-back ix.prog db b1.0 c) (perc.LegCk.ck-all ix.prog db b1.0 c W.0) (perc.LegCk.ck-lk ix.prog db b1.0 c) (perc.LegCk.ck-lam ix.prog db b1.0 c) W in
+  let b2 = bind-ok (svm.Contract.step (perc.CoreMatch.hdrCs ix db b1.0) [] b1.0) _ post b1.2 in
+  let e2 : b1.0 ≡ b2.0 = sym (svm.Contract.apply-nil b1.0) ∙ (step-ok _ [] b1.0 b2.0 b2.1).1 in
+  let np : (perc.CoreMatch.matchCix ix db).prog ≡ ix.prog → ⊥ = unfold perc.CoreMatch.matchCix in H.np in
+  let kk : (F : ℕ) (j : ℕ) → Kinds ix.prog db (key ix 0) (perc.CoreMatch.mktL ix j) F → Kinds ix.prog b2.0 (key ix 0) (perc.CoreMatch.mktL ix j) F
+    = λ F j k. kinds-eq ix.prog b1.0 b2.0 _ _ _ e2 (perc.CoreMatchPost.kinds-cpi mc ix.prog _ db b1.0 _ _ _ b1.1 np k) in
+  legs-w ix (perc.CoreMatch.kM ix) 0 b2.0 post
+    (λ j a c2. (kk _ j (H.kT j (omega c2)), kk _ j (H.kL j (omega c2)))) H.tl (legw-eq ix.prog b1.0 b2.0 e2 W1) b2.2

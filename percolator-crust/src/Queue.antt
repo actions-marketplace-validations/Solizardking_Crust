@@ -1,0 +1,182 @@
+-- TRACE consequences of the receipt watch for the insurance / buffer withdrawal queue: what a request
+-- snapshotted is what the settle pays against, whatever happens in between.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌*◌, ◌/◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use Bool, true, false, cond
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, err, eqb-refl
+from svm.Trace use Kept
+
+-- the world runs an InsuranceModule opcode-2 instruction as the module's `withdraw` (CPIs through the
+-- world's Core callee)
+pub ins-run-op2 : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) → ix.prog ≡ I.ins → svm.Bytes.rd 1 ix.ixd 0 ≡ 2
+  → (perc.Global.world I P).run ix.prog ix db ≡ ok post → perc.Ins.Module.withdraw (perc.Global.coreCallee I P I.ins ix.signers) ix db ≡ ok post
+ins-run-op2 I P ix db post pi op h =
+  go (leb 1 (svm.Account.ixLen ix)) refl
+  where
+    c1 : eqb ix.prog I.core ≡ false
+    c1 = rw pi ((eqb-eq-false_iff _ _).1 I.insNotCore)
+    c2 : eqb ix.prog I.ins ≡ true
+    c2 = rw pi (eqb-refl I.ins)
+    go : (b : Bool) → leb 1 (svm.Account.ixLen ix) ≡ b → perc.Ins.Module.withdraw (perc.Global.coreCallee I P I.ins ix.signers) ix db ≡ ok post
+    go true e = unfold perc.Global.world perc.Ins.Module.dispatch in rw (c1, c2, e, op) at h
+    go false e = absurd (let x : err perc.Errors.invalidInstructionData ≡ ok post = unfold perc.Global.world perc.Ins.Module.dispatch in rw (c1, c2, e) at h in cc)
+
+-- one withdrawal of `r` on a state where `r` is still as at `g0`: bounded by `g0`'s queue snapshot
+pub queue-bound : (I : perc.Global.Ids) (P : perc.Global.Params) (r : ℕ) (g0 : Db) (ix : Ix) (db post : Db) → (perc.Global.world I P).run ix.prog ix db ≡ ok post → Kept (g0 r) (db r)
+  → (ix.prog ≡ I.ins) → (svm.Bytes.rd 1 ix.ixd 0 ≡ 2) → (key ix 1 ≡ r) → (key ix 9 ≡ ix.prog → ⊥)
+  → 0 < fld 8 db (key ix 0) perc.Ins.Layout.P_withdrawDelaySlots
+  → (svm.Queue.matured (perc.Ins.Module.qOf g0 r) ix.slot ≡ true) × (svm.Bytes.rd 8 ix.ixd 1 ≤ (perc.Ins.Module.qOf g0 r).pending)
+    × (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db ≤ svm.Queue.capLimit (perc.Ins.Module.qOf g0 r) (svm.Bytes.rd 8 ix.ixd 1))
+queue-bound I P r g0 ix db post h k0 pi op k1 ne dl =
+  let qd : perc.Ins.Module.qOf db (key ix 1) ≡ perc.Ins.Module.qOf g0 r = unfold perc.Ins.Module.qOf fld in rw (k1, k0.0) refl in
+  let Wq = perc.Ins.Promises.withdraw-queue (perc.Global.coreCallee I P I.ins ix.signers) ix db post (ins-run-op2 I P ix db post pi op h) ne dl in
+  (rw qd at Wq.0, rw qd at Wq.1, rw qd at Wq.2)
+
+-- what the first instruction that changes a live receipt `r` is: an InsuranceModule instruction on `r`
+-- signed by its owner, run on a state where `r` was still as at `g` — and, if it is a delay-pool
+-- withdrawal of `r`, one bounded by the queue snapshotted in `r` at `g`
+abbrev pub QFirst : perc.Global.Ids → perc.Global.Params → Db → ℕ → Ix → Db → Db → Type 0
+QFirst I P g0 r ix d p = perc.Receipts.OwnerIns I (g0 r) r ix d p × Kept (g0 r) (d r)
+  × ((ix.prog ≡ I.ins) → (svm.Bytes.rd 1 ix.ixd 0 ≡ 2) → (key ix 1 ≡ r) → (key ix 9 ≡ ix.prog → ⊥)
+     → 0 < fld 8 d (key ix 0) perc.Ins.Layout.P_withdrawDelaySlots
+     → (svm.Queue.matured (perc.Ins.Module.qOf g0 r) ix.slot ≡ true) × (svm.Bytes.rd 8 ix.ixd 1 ≤ (perc.Ins.Module.qOf g0 r).pending)
+       × (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix d) ix d ≤ svm.Queue.capLimit (perc.Ins.Module.qOf g0 r) (svm.Bytes.rd 8 ix.ixd 1)))
+
+pub qrec-watch : (I : perc.Global.Ids) (P : perc.Global.Params) (r : ℕ) (g0 : Db) → perc.Receipts.liveRec I (g0 r) ≡ true
+  → svm.Trace.Watch (perc.Global.world I P) r (g0 r) (QFirst I P g0 r)
+qrec-watch I P r g0 lv = record
+  { ours = λ ix db post m so h k0. up ix db post k0 (λ pi op k1 ne dl. queue-bound I P r g0 ix db post h k0 pi op k1 ne dl) (W.ours ix db post m so h k0)
+  ; foreign = λ ix db post m so f sp k0. up ix db post k0 (λ pi op k1 ne dl. absurd (let x : true ≡ false = rw (pi, nmem) at m in cc)) (W.foreign ix db post m so f sp k0) }
+  where
+    W : svm.Trace.Watch (perc.Global.world I P) r (g0 r) (perc.Receipts.OwnerIns I (g0 r) r)
+    W = perc.Receipts.rec-watch I P r (g0 r) lv
+    nmem : mem I.ins (perc.Global.world I P).regIds ≡ true
+    nmem = unfold perc.Global.world mem in grind_qf (eqb-refl I.ins)
+    up : (ix : Ix) (db post : Db) → Kept (g0 r) (db r)
+      → ((ix.prog ≡ I.ins) → (svm.Bytes.rd 1 ix.ixd 0 ≡ 2) → (key ix 1 ≡ r) → (key ix 9 ≡ ix.prog → ⊥)
+          → 0 < fld 8 db (key ix 0) perc.Ins.Layout.P_withdrawDelaySlots
+          → (svm.Queue.matured (perc.Ins.Module.qOf g0 r) ix.slot ≡ true) × (svm.Bytes.rd 8 ix.ixd 1 ≤ (perc.Ins.Module.qOf g0 r).pending)
+            × (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db ≤ svm.Queue.capLimit (perc.Ins.Module.qOf g0 r) (svm.Bytes.rd 8 ix.ixd 1)))
+      → Kept (db r) (post r) ⊎ perc.Receipts.OwnerIns I (g0 r) r ix db post → Kept (db r) (post r) ⊎ QFirst I P g0 r ix db post
+    up ix db post k0 b (inl k) = inl k
+    up ix db post k0 b (inr o) = inr (o, k0, b)
+
+-- ==== TRACE THEOREM (SAFE, queued exits): from ANY state `g` with a live receipt `r`, along ANY trace to
+-- ANY `d` (other users' deposits, withdrawals, NAV moves, re-created market accounts, third-party CPIs,
+-- any slots, any position inside a transaction): `r` is unchanged at `d`, or the FIRST instruction that
+-- changed it was an InsuranceModule instruction on `r` signed by its owner, run while `r` was still as
+-- at `g` — and if that instruction is a delay-pool withdrawal of `r`, it is matured, burns at most the
+-- pending shares, and pays at most the cap, of the queue SNAPSHOTTED IN `r` AT `g`.
+pub ins-queue-trace : (I : perc.Global.Ids) (P : perc.Global.Params) (g d : svm.Trace.St) (rc : svm.Trace.Reach (perc.Global.world I P) g d) (r : ℕ)
+  → perc.Receipts.liveRec I (g.db r) ≡ true → 0 < (g.db r).lamports
+  → Kept (g.db r) (d.db r) ⊎ svm.Trace.reachHas rc (QFirst I P g.db r)
+ins-queue-trace I P g d rc r lv lp = svm.Trace.watch-reach (perc.Global.world I P) r Kept (QFirst I P g.db r) svm.Trace.kept-pre g d (qrec-watch I P r g.db lv) lp rc
+
+-- ==== the PercolatorVault's receipts: every change, characterized
+
+-- the world runs a PercolatorVault opcode-9 instruction as the vault's `settle` (CPIs through the world's
+-- Core callee)
+pub vault-run-op9 : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) → ix.prog ≡ I.vault → svm.Bytes.rd 1 ix.ixd 0 ≡ 9
+  → (perc.Global.world I P).run ix.prog ix db ≡ ok post → perc.Vault.Module.settle P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db ≡ ok post
+vault-run-op9 I P ix db post pv op h =
+  unfold perc.Global.world perc.Global.vaultRun in rw (c1, c2, op) at h
+  where
+    c1 : eqb ix.prog I.core ≡ false
+    c1 = rw pv ((eqb-eq-false_iff _ _).1 I.vaultNotCore)
+    c2 : eqb ix.prog I.ins ≡ false
+    c2 = rw pv ((eqb-eq-false_iff _ _).1 I.vaultNotIns)
+
+-- what the first instruction that changes a live vault receipt `r` is: a PercolatorVault instruction on
+-- `r` (signed by its owner, or the permissionless Op 9 settle naming that owner), run while `r` was still
+-- as at `g` — and, if it is the settle: matured against `g`'s queue, paying at most `g`'s snapshotted cap
+-- into a token account whose owner field is `r`'s owner, and clearing the queue
+abbrev pub VFirst : perc.Global.Ids → perc.Global.Params → Db → ℕ → Ix → Db → Db → Type 0
+VFirst I P g0 r ix d p = perc.Receipts.VaultOnRec I (g0 r) r ix d p × Kept (g0 r) (d r)
+  × ((svm.Bytes.rd 1 ix.ixd 0 ≡ 9) → (key ix 10 ≡ ix.prog → ⊥)
+     → (fld 32 d (key ix 3) svm.Spl.T_owner ≡ fld 32 g0 r perc.Vault.Layout.VR_owner)
+       × (svm.Queue.matured (perc.Vault.Module.vq g0 r) ix.slot ≡ true)
+       × ((nav : ℕ) × (P.env.settleNav ix d ≡ ok nav) × (perc.Vault.Module.sPay ix d nav ≤ fld 8 g0 r perc.Vault.Layout.VR_exitCap))
+       × (fld 8 p r perc.Vault.Layout.VR_pending ≡ 0)
+       × ((((fld 8 g0 r perc.Vault.Layout.VR_shares - fld 8 g0 r perc.Vault.Layout.VR_pending) ≡ 0) × (fld 4 p r 0 ≡ perc.Ins.Layout.MAGIC_CLOSED))
+       ⊎ (((fld 8 g0 r perc.Vault.Layout.VR_shares - fld 8 g0 r perc.Vault.Layout.VR_pending) ≡ 0 → ⊥)
+          × (fld 8 p r perc.Vault.Layout.VR_shares + fld 8 g0 r perc.Vault.Layout.VR_pending ≡ fld 8 g0 r perc.Vault.Layout.VR_shares)
+          × (fld 32 p r perc.Vault.Layout.VR_owner ≡ fld 32 g0 r perc.Vault.Layout.VR_owner) × (fld 32 p r perc.Vault.Layout.VR_vault ≡ fld 32 g0 r perc.Vault.Layout.VR_vault))))
+
+pub settle-first : (I : perc.Global.Ids) (P : perc.Global.Params) (r : ℕ) (g0 : Db) (ix : Ix) (db post : Db)
+  → (perc.Global.world I P).run ix.prog ix db ≡ ok post → Kept (g0 r) (db r) → ix.prog ≡ I.vault → r ≡ key ix 1
+  → (svm.Bytes.rd 1 ix.ixd 0 ≡ 9) → (key ix 10 ≡ ix.prog → ⊥)
+  → (fld 32 db (key ix 3) svm.Spl.T_owner ≡ fld 32 g0 r perc.Vault.Layout.VR_owner)
+    × (svm.Queue.matured (perc.Vault.Module.vq g0 r) ix.slot ≡ true)
+    × ((nav : ℕ) × (P.env.settleNav ix db ≡ ok nav) × (perc.Vault.Module.sPay ix db nav ≤ fld 8 g0 r perc.Vault.Layout.VR_exitCap))
+    × (fld 8 post r perc.Vault.Layout.VR_pending ≡ 0)
+    × ((((fld 8 g0 r perc.Vault.Layout.VR_shares - fld 8 g0 r perc.Vault.Layout.VR_pending) ≡ 0) × (fld 4 post r 0 ≡ perc.Ins.Layout.MAGIC_CLOSED))
+       ⊎ (((fld 8 g0 r perc.Vault.Layout.VR_shares - fld 8 g0 r perc.Vault.Layout.VR_pending) ≡ 0 → ⊥)
+          × (fld 8 post r perc.Vault.Layout.VR_shares + fld 8 g0 r perc.Vault.Layout.VR_pending ≡ fld 8 g0 r perc.Vault.Layout.VR_shares)
+          × (fld 32 post r perc.Vault.Layout.VR_owner ≡ fld 32 g0 r perc.Vault.Layout.VR_owner) × (fld 32 post r perc.Vault.Layout.VR_vault ≡ fld 32 g0 r perc.Vault.Layout.VR_vault)))
+settle-first I P r g0 ix db post h k0 pv rk op ne =
+  let SR : ((fld 8 db (key ix 1) perc.Vault.Layout.VR_shares - fld 8 db (key ix 1) perc.Vault.Layout.VR_pending ≡ 0) × (fld 4 post (key ix 1) 0 ≡ perc.Ins.Layout.MAGIC_CLOSED))
+        ⊎ ((fld 8 db (key ix 1) perc.Vault.Layout.VR_shares - fld 8 db (key ix 1) perc.Vault.Layout.VR_pending ≡ 0 → ⊥)
+           × (fld 8 post (key ix 1) perc.Vault.Layout.VR_shares + fld 8 db (key ix 1) perc.Vault.Layout.VR_pending ≡ fld 8 db (key ix 1) perc.Vault.Layout.VR_shares)
+           × (fld 32 post (key ix 1) perc.Vault.Layout.VR_owner ≡ fld 32 db (key ix 1) perc.Vault.Layout.VR_owner) × (fld 32 post (key ix 1) perc.Vault.Layout.VR_vault ≡ fld 32 db (key ix 1) perc.Vault.Layout.VR_vault))
+    = perc.Vault.Promises.settle-residual P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db post (vault-run-op9 I P ix db post pv op h) ne in
+  let S = perc.Vault.Promises.settle-promise P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db post (vault-run-op9 I P ix db post pv op h) ne in
+  let fo : fld 32 db r perc.Vault.Layout.VR_owner ≡ fld 32 g0 r perc.Vault.Layout.VR_owner = unfold fld in rw k0.0 refl in
+  let fc : fld 8 db r perc.Vault.Layout.VR_exitCap ≡ fld 8 g0 r perc.Vault.Layout.VR_exitCap = unfold fld in rw k0.0 refl in
+  let qv : perc.Vault.Module.vq db r ≡ perc.Vault.Module.vq g0 r = unfold perc.Vault.Module.vq fld in rw k0.0 refl in
+  ( rw (← rk) at S.0 ∙ fo
+  , rw qv at (rw (← rk) at S.4)
+  , (S.5.0, S.5.1, rw fc at (rw (← rk) at S.5.2))
+  , rw (← rk) at S.8
+  , res (rw (← rk) at SR) )
+  where
+    fs : fld 8 db r perc.Vault.Layout.VR_shares ≡ fld 8 g0 r perc.Vault.Layout.VR_shares
+    fs = unfold fld in rw k0.0 refl
+    fp : fld 8 db r perc.Vault.Layout.VR_pending ≡ fld 8 g0 r perc.Vault.Layout.VR_pending
+    fp = unfold fld in rw k0.0 refl
+    res : ((fld 8 db r perc.Vault.Layout.VR_shares - fld 8 db r perc.Vault.Layout.VR_pending ≡ 0) × (fld 4 post r 0 ≡ perc.Ins.Layout.MAGIC_CLOSED))
+        ⊎ ((fld 8 db r perc.Vault.Layout.VR_shares - fld 8 db r perc.Vault.Layout.VR_pending ≡ 0 → ⊥)
+           × (fld 8 post r perc.Vault.Layout.VR_shares + fld 8 db r perc.Vault.Layout.VR_pending ≡ fld 8 db r perc.Vault.Layout.VR_shares)
+           × (fld 32 post r perc.Vault.Layout.VR_owner ≡ fld 32 db r perc.Vault.Layout.VR_owner) × (fld 32 post r perc.Vault.Layout.VR_vault ≡ fld 32 db r perc.Vault.Layout.VR_vault))
+      → ((((fld 8 g0 r perc.Vault.Layout.VR_shares - fld 8 g0 r perc.Vault.Layout.VR_pending) ≡ 0) × (fld 4 post r 0 ≡ perc.Ins.Layout.MAGIC_CLOSED))
+       ⊎ (((fld 8 g0 r perc.Vault.Layout.VR_shares - fld 8 g0 r perc.Vault.Layout.VR_pending) ≡ 0 → ⊥)
+          × (fld 8 post r perc.Vault.Layout.VR_shares + fld 8 g0 r perc.Vault.Layout.VR_pending ≡ fld 8 g0 r perc.Vault.Layout.VR_shares)
+          × (fld 32 post r perc.Vault.Layout.VR_owner ≡ fld 32 g0 r perc.Vault.Layout.VR_owner) × (fld 32 post r perc.Vault.Layout.VR_vault ≡ fld 32 g0 r perc.Vault.Layout.VR_vault)))
+    res (inl x) = inl (rw (← fs, ← fp) x.0, x.1)
+    res (inr x) = inr (λ z. x.0 (rw (fs, fp) z), rw (← fs, ← fp) x.1, x.2 ∙ (unfold fld in rw k0.0 refl), x.3 ∙ (unfold fld in rw k0.0 refl))
+
+pub vfirst-watch : (I : perc.Global.Ids) (P : perc.Global.Params) (r : ℕ) (g0 : Db) → perc.Receipts.liveVRec I (g0 r) ≡ true
+  → svm.Trace.Watch (perc.Global.world I P) r (g0 r) (VFirst I P g0 r)
+vfirst-watch I P r g0 lv = record
+  { ours = λ ix db post m so h k0. up ix db post k0 (λ o op ne. settle-first I P r g0 ix db post h k0 o.0 o.1 op ne) (W.ours ix db post m so h k0)
+  ; foreign = λ ix db post m so f sp k0. up ix db post k0 (λ o op ne. absurd (let x : true ≡ false = rw (o.0, vm) at m in cc)) (W.foreign ix db post m so f sp k0) }
+  where
+    W : svm.Trace.Watch (perc.Global.world I P) r (g0 r) (perc.Receipts.VaultOnRec I (g0 r) r)
+    W = perc.Receipts.vrec-watch I P r (g0 r) lv
+    vm : mem I.vault (perc.Global.world I P).regIds ≡ true
+    vm = unfold perc.Global.world mem in grind_qf (eqb-refl I.vault)
+    up : (ix : Ix) (db post : Db) → Kept (g0 r) (db r)
+      → (perc.Receipts.VaultOnRec I (g0 r) r ix db post → (svm.Bytes.rd 1 ix.ixd 0 ≡ 9) → (key ix 10 ≡ ix.prog → ⊥)
+          → (fld 32 db (key ix 3) svm.Spl.T_owner ≡ fld 32 g0 r perc.Vault.Layout.VR_owner)
+            × (svm.Queue.matured (perc.Vault.Module.vq g0 r) ix.slot ≡ true)
+            × ((nav : ℕ) × (P.env.settleNav ix db ≡ ok nav) × (perc.Vault.Module.sPay ix db nav ≤ fld 8 g0 r perc.Vault.Layout.VR_exitCap))
+            × (fld 8 post r perc.Vault.Layout.VR_pending ≡ 0)
+            × ((((fld 8 g0 r perc.Vault.Layout.VR_shares - fld 8 g0 r perc.Vault.Layout.VR_pending) ≡ 0) × (fld 4 post r 0 ≡ perc.Ins.Layout.MAGIC_CLOSED))
+       ⊎ (((fld 8 g0 r perc.Vault.Layout.VR_shares - fld 8 g0 r perc.Vault.Layout.VR_pending) ≡ 0 → ⊥)
+          × (fld 8 post r perc.Vault.Layout.VR_shares + fld 8 g0 r perc.Vault.Layout.VR_pending ≡ fld 8 g0 r perc.Vault.Layout.VR_shares)
+          × (fld 32 post r perc.Vault.Layout.VR_owner ≡ fld 32 g0 r perc.Vault.Layout.VR_owner) × (fld 32 post r perc.Vault.Layout.VR_vault ≡ fld 32 g0 r perc.Vault.Layout.VR_vault))))
+      → Kept (db r) (post r) ⊎ perc.Receipts.VaultOnRec I (g0 r) r ix db post → Kept (db r) (post r) ⊎ VFirst I P g0 r ix db post
+    up ix db post k0 b (inl k) = inl k
+    up ix db post k0 b (inr o) = inr (o, k0, b o)
+
+-- ==== TRACE THEOREM (SAFE, vault LP receipts): from ANY state `g` with a live vault receipt `r`, along ANY
+-- trace to ANY `d`: `r` is unchanged at `d` (same bytes, no fewer lamports), or the FIRST instruction that
+-- changed it was a PercolatorVault instruction on `r`, run while `r` was still as at `g`, that is signed by
+-- `r`'s owner or is the permissionless Op 9 settle — and that settle was matured against `g`'s queue,
+-- paid at most `g`'s snapshotted cap into a token account whose owner field is `r`'s owner, and cleared
+-- the queue. (Any later change is characterized the same way from that state.)
+pub vault-receipt-trace : (I : perc.Global.Ids) (P : perc.Global.Params) (g d : svm.Trace.St) (rc : svm.Trace.Reach (perc.Global.world I P) g d) (r : ℕ)
+  → perc.Receipts.liveVRec I (g.db r) ≡ true → 0 < (g.db r).lamports
+  → Kept (g.db r) (d.db r) ⊎ svm.Trace.reachHas rc (VFirst I P g.db r)
+vault-receipt-trace I P g d rc r lv lp = svm.Trace.watch-reach (perc.Global.world I P) r Kept (VFirst I P g.db r) svm.Trace.kept-pre g d (vfirst-watch I P r g.db lv) lp rc

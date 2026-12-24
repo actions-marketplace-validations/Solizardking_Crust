@@ -73,3 +73,25 @@ path = "crust-svm/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Crust-SVM contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# The imported crypto-notes snapshot (Solizardking/crypto-notes@0a48c5b), dual-licensed by its authors.
+# Third-party material inside a note, such as published test vectors, keeps its own license.
+[[annotations]]
+path = "crypto-notes/**"
+precedence = "override"
+SPDX-FileCopyrightText = "crypto-notes contributors"
+SPDX-License-Identifier = "MIT OR CC0-1.0"
+
+# The imported percolator-crust snapshot (Solizardking/percolator-crust@f77efb2, branch crust).
+[[annotations]]
+path = "percolator-crust/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 percolator-crust contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Original independent Crust SVM Notes contributions.
+[[annotations]]
+path = "svm-notes/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Crust SVM Notes contributors"
+SPDX-License-Identifier = "Apache-2.0"

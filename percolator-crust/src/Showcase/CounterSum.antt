@@ -1,0 +1,331 @@
+-- S06 counter conservation at TRACE scope: along any trace from g to d, a Core market's cumBadDebtPaid at d is
+-- its value at g plus the sum, over the trace's Core op 12 Liquidate / op 13 ClearDeadLeg instructions of that market, of each one's
+-- charge min(sf, buffer) computed from the instruction and its own pre-state (mod 2^64). The sum is a function
+-- of the executed history (`reachChg`), not a premise.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌%◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, bind, bind-ok, allOk, eqb-refl
+from svm.Bytes use rd
+from perc.Core use MKT_SIZE
+from perc.Solvency use bsplit
+from perc.Showcase.Counter use CR, LiqCharge, chgOf
+from svm.Trace use Kept
+
+-- ==== MODULE CPIs ISSUE ONLY CORE CASH OPS (7 WithdrawCollateral, 8 / 24 deposits, 9 / 25 pool withdrawals)
+abbrev pub CashOp : ℕ → Type 0
+CashOp op = (op ≡ 7) ⊎ ((op ≡ 8) ⊎ ((op ≡ 9) ⊎ ((op ≡ 24) ⊎ (op ≡ 25))))
+
+pub cash-n : (op n : ℕ) → CashOp op → (n ≡ 7 → ⊥) → (n ≡ 8 → ⊥) → (n ≡ 9 → ⊥) → (n ≡ 24 → ⊥) → (n ≡ 25 → ⊥) → op ≡ n → ⊥
+cash-n op n (inl e) a b c d f x = a (sym x ∙ e)
+cash-n op n (inr (inl e)) a b c d f x = b (sym x ∙ e)
+cash-n op n (inr (inr (inl e))) a b c d f x = c (sym x ∙ e)
+cash-n op n (inr (inr (inr (inl e)))) a b c d f x = d (sym x ∙ e)
+cash-n op n (inr (inr (inr (inr e)))) a b c d f x = f (sym x ∙ e)
+
+pub cash-bk : (op : ℕ) → CashOp op → perc.Showcase.Counter.BkOp op ≡ true → ⊥
+cash-bk op (inl e) b = let z = rw e at b in absurd cc
+cash-bk op (inr (inl e)) b = let z = rw e at b in absurd cc
+cash-bk op (inr (inr (inl e))) b = let z = rw e at b in absurd cc
+cash-bk op (inr (inr (inr (inl e)))) b = let z = rw e at b in absurd cc
+cash-bk op (inr (inr (inr (inr e)))) b = let z = rw e at b in absurd cc
+
+abbrev pub CalleeN : (Db → Type 0) → (Ix → Db → svm.Account.Res Db) → ℕ → Type 0
+CalleeN I core p = (cix : Ix) (d d' : Db) → CashOp (rd 1 cix.ixd 0) → svm.Cpi.invoke core p cix d ≡ ok d' → I d → I d'
+
+pub dep-op : (k : ℕ) (ix : Ix) → CashOp (rd 1 (perc.Ins.Module.depositCpi k ix).ixd 0)
+unfolding perc.Ins.Module.depositCpi perc.Ins.Module.depositOp
+dep-op k ix = bsplit (eqb k 0)
+  (λ t. let x = perc.Ins.Promises.coreIx-op ix (key ix 9) _ _ _ (perc.Ins.Module.depositOp k) (rd 8 ix.ixd 1) (unfold perc.Ins.Module.depositOp in rw t omega) in
+    let y : perc.Ins.Module.depositOp k ≡ 8 = unfold perc.Ins.Module.depositOp in rw t refl in inr (inl (x ∙ y)))
+  (λ t. let x = perc.Ins.Promises.coreIx-op ix (key ix 9) _ _ _ (perc.Ins.Module.depositOp k) (rd 8 ix.ixd 1) (unfold perc.Ins.Module.depositOp in rw t omega) in
+    let y : perc.Ins.Module.depositOp k ≡ 24 = unfold perc.Ins.Module.depositOp in rw t refl in inr (inr (inr (inl (x ∙ y)))))
+
+pub wd-op : (k : ℕ) (ix : Ix) (amt : ℕ) → CashOp (rd 1 (perc.Ins.Module.withdrawCpi k ix amt).ixd 0)
+unfolding perc.Ins.Module.withdrawCpi perc.Ins.Module.withdrawOp
+wd-op k ix amt = bsplit (eqb k 0)
+  (λ t. let x = perc.Ins.Promises.coreIx-op ix (key ix 9) _ _ _ (perc.Ins.Module.withdrawOp k) amt (unfold perc.Ins.Module.withdrawOp in rw t omega) in
+    let y : perc.Ins.Module.withdrawOp k ≡ 9 = unfold perc.Ins.Module.withdrawOp in rw t refl in inr (inr (inl (x ∙ y))))
+  (λ t. let x = perc.Ins.Promises.coreIx-op ix (key ix 9) _ _ _ (perc.Ins.Module.withdrawOp k) amt (unfold perc.Ins.Module.withdrawOp in rw t omega) in
+    let y : perc.Ins.Module.withdrawOp k ≡ 25 = unfold perc.Ins.Module.withdrawOp in rw t refl in inr (inr (inr (inr (x ∙ y)))))
+
+pub settle-op : (env : perc.Vault.Module.VaultEnv) (ix : Ix) (db : Db) (amt : ℕ) → CashOp (rd 1 (perc.Vault.Module.settleCpi env ix db amt).ixd 0)
+unfolding perc.Vault.Module.settleCpi native.List.replicate
+settle-op env ix db amt =
+  let x : rd 1 (svm.Bytes.wr 1 (svm.Bytes.wr 8 (native.List.replicate 9 0) 1 amt) 0 perc.Core.OP_WITHDRAW_COLLATERAL) 0 ≡ 7
+    = svm.Bytes.rd-wr_same 1 _ 0 7 (rw (svm.Bytes.length-wr 8 (native.List.replicate 9 0) 1 amt) omega) omega in
+  inl x
+
+-- the module keeps-lemmas, with CPIs that are cash ops
+pub ins-keepsN : (I : Db → Type 0) (init core : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db)
+  → perc.Global.LocalI I ix.prog → CalleeN I core ix.prog → (init ix db ≡ ok post → I db → I post)
+  → perc.Ins.Module.dispatch init core ix db ≡ ok post → I db → I post
+unfolding perc.Ins.Module.dispatch perc.Ins.Module.withdraw perc.Ins.Module.deposit
+ins-keepsN I init core ix db post sk inv ki h a =
+  go (leb 1 (svm.Account.ixLen ix)) (eqb (rd 1 ix.ixd 0) 0) (eqb (rd 1 ix.ixd 0) 1) (eqb (rd 1 ix.ixd 0) 2) (eqb (rd 1 ix.ixd 0) 3) (eqb (rd 1 ix.ixd 0) 4) (eqb (rd 1 ix.ixd 0) 5) h
+  where
+    wt : (t : Bool) (d1 : Db) → I d1 → cond t (bind (svm.Contract.step (perc.Ins.Module.payChecks ix) [] d1)
+        (λ d2. svm.Cpi.invoke core ix.prog (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d2)) (ok d1) ≡ ok post → I post
+    wt true d1 a1 h2 = let b = bind-ok _ _ post h2 in
+      inv _ b.0 post (wd-op (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) b.2 (rw (perc.Global.step-nil _ d1 b.0 b.1) a1)
+    wt false d1 a1 h2 = let e : d1 ≡ post = cc in rw (← e) a1
+    wd : perc.Ins.Module.withdraw core ix db ≡ ok post → I post
+    wd hw =
+      let b = bind-ok _ _ post hw in
+      let a1 = sk _ _ db b.0 b.1 (λ c. (perc.Global.own-ins-withdraw (perc.Ins.Module.kindOf ix db) ix db c, perc.Global.lam-ins-withdraw ix db)) a in
+      wt (ltb 0 (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) b.0 a1 b.2
+    dep : perc.Ins.Module.deposit core ix db ≡ ok post → I post
+    dep hd =
+      let b = bind-ok _ _ post hd in
+      inv _ b.0 post (dep-op (perc.Ins.Module.kindOf ix db) ix) b.2 (sk _ _ db b.0 b.1 (λ c. (perc.Global.own-ins-deposit (perc.Ins.Module.kindOf ix db) ix db c, perc.Global.lam-ins-deposit (perc.Ins.Module.kindOf ix db) ix db)) a)
+    go : (l o0 o1 o2 o3 o4 o5 : Bool) → cond l (cond o0 (init ix db) (cond o1 (perc.Ins.Module.deposit core ix db)
+        (cond o2 (perc.Ins.Module.withdraw core ix db) (cond o3 (perc.Ins.Module.closeReceipt ix db)
+        (cond o4 (perc.Ins.Module.requestWithdraw ix db) (cond o5 (perc.Ins.Module.cancel ix db) (svm.Account.err perc.Errors.invalidInstruction)))))))
+        (svm.Account.err perc.Errors.invalidInstructionData) ≡ ok post → I post
+    go false o0 o1 o2 o3 o4 o5 hg = absurd cc
+    go true true o1 o2 o3 o4 o5 hg = ki hg a
+    go true false true o2 o3 o4 o5 hg = dep hg
+    go true false false true o3 o4 o5 hg = wd hg
+    go true false false false true o4 o5 hg = sk _ _ db post (unfold perc.Ins.Module.closeReceipt in hg) (λ c. (perc.Global.own-ins-close ix db c, perc.Global.lam-ins-close ix db c)) a
+    go true false false false false true o5 hg = sk _ _ db post (unfold perc.Ins.Module.requestStep in (sym (perc.Prog.InsBridge.req-spec ix db) ∙ hg)) (λ c. (perc.Global.own-ins-request (perc.Ins.Module.kindOf ix db) ix db c, perc.Global.lam-ins-request (perc.Ins.Module.kindOf ix db) ix db)) a
+    go true false false false false false true hg = sk _ _ db post (unfold perc.Ins.Module.cancel in hg) (λ c. (perc.Global.own-ins-cancel ix db c, perc.Global.lam-ins-cancel ix db)) a
+    go true false false false false false false hg = absurd cc
+
+pub vault-keepsN : (I : Db → Type 0) (env : perc.Vault.Module.VaultEnv) (core : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db)
+  → perc.Global.LocalI I ix.prog → CalleeN I core ix.prog → perc.Global.vaultRun env core ix db ≡ ok post → I db → I post
+unfolding perc.Global.vaultRun perc.Vault.Module.requestW perc.Vault.Module.cancelW perc.Vault.Module.settle perc.Vault.Module.settleAfterNav perc.Vault.Module.settleTail perc.Vault.Module.settlePay
+vault-keepsN I env core ix db post sk inv h a =
+  go (eqb (rd 1 ix.ixd 0) 5) (eqb (rd 1 ix.ixd 0) 6) (eqb (rd 1 ix.ixd 0) 9) h
+  where
+    pay : (t : Bool) (nav : ℕ) (d1 d3 : Db) → I d1
+      → cond t (bind (svm.Contract.step [ (leb (length (env.trail ix db)) perc.Vault.Layout.MAX_LEGS, perc.Errors.invalidParams) ] [] d1)
+          (λ d2. svm.Cpi.invoke core ix.prog (perc.Vault.Module.settleCpi env ix db (perc.Vault.Module.sPay ix db nav)) d2)) (ok d1) ≡ ok d3 → I d3
+    pay true nav d1 d3 a1 h2 = let b = bind-ok _ _ d3 h2 in inv _ b.0 d3 (settle-op env ix db (perc.Vault.Module.sPay ix db nav)) b.2 (rw (perc.Global.step-nil _ d1 b.0 b.1) a1)
+    pay false nav d1 d3 a1 h2 = let e : d1 ≡ d3 = cc in rw (← e) a1
+    go : (o5 o6 o9 : Bool) → cond o5 (perc.Vault.Module.requestW env ix db) (cond o6 (perc.Vault.Module.cancelW ix db)
+        (cond o9 (perc.Vault.Module.settle env core ix db) (svm.Account.err perc.Errors.invalidInstruction))) ≡ ok post → I post
+    go true o6 o9 hg =
+      let b1 = bind-ok _ _ post hg in let g1 = svm.Account.guard-ok _ db b1.0 b1.1 in
+      let b2 = bind-ok (env.requestNav ix db) _ post b1.2 in
+      sk _ _ db post b2.2 (λ _. (perc.Global.own-v-request ix db b2.0 g1.0, perc.Global.lam-v-request ix db b2.0)) a
+    go false true o9 hg = sk _ _ db post hg (λ c. (perc.Global.own-v-cancel ix db c, perc.Global.lam-v-cancel ix db)) a
+    go false false true hg =
+      let b1 = bind-ok _ _ post hg in let g1 = svm.Account.guard-ok _ db b1.0 b1.1 in
+      let b2 = bind-ok (env.settleNav ix db) (perc.Vault.Module.settleAfterNav env core ix db) post b1.2 in
+      let b3 = bind-ok _ _ post b2.2 in
+      let a1 = sk _ _ db b3.0 b3.1 (λ _. (perc.Global.own-v-settle ix db g1.0, perc.Global.lam-v-settle ix db g1.0)) a in
+      let b4 = bind-ok _ _ post b3.2 in
+      let a3 = pay (ltb 0 (perc.Vault.Module.sPay ix db b2.0)) b2.0 b3.0 b4.0 a1 b4.1 in
+      let e : post ≡ b4.0 = perc.Global.step-nil (perc.Vault.Module.exitGate ix b4.0 (perc.Vault.Module.sPay ix db b2.0)) b4.0 post b4.2 in
+      rw e a3
+    go false false false hg = absurd cc
+
+-- ==== ONE INSTRUCTION
+-- its charge of market r: a Core op 12 or 13 of r charges chgOf (from the instruction and its own pre-state), else 0
+unfoldable pub ixChg : ℕ → Ix → Db → ℕ → ℕ
+ixChg core ix db r = cond (eqb ix.prog core && perc.Showcase.Counter.BkOp (rd 1 ix.ixd 0) && eqb (key ix 1) r) (chgOf ix db r) 0
+
+-- what r stays: a funded Core account of a market's size
+abbrev pub MI : ℕ → Account → Type 0
+MI core a = (a.owner ≡ core) × (length a.bytes ≡ MKT_SIZE) × (0 < a.lamports)
+
+abbrev pub Cnt : ℕ → Ix → Db → Db → ℕ → Type 0
+Cnt core ix db post r = MI core (post r) × (fld 8 post r 456 ≡ (fld 8 db r 456 + ixChg core ix db r) % perc.CoreRefresh.U64)
+
+pub cnt-kept : (core : ℕ) (ix : Ix) (db post : Db) (r : ℕ) → MI core (db r) → CR (db r) (post r) → ixChg core ix db r ≡ 0 → Cnt core ix db post r
+cnt-kept core ix db post r m c z =
+  let a0 : fld 8 db r 456 + ixChg core ix db r ≡ fld 8 db r 456 = omega z in
+  let e0 : fld 8 post r 456 ≡ fld 8 db r 456 = unfold fld in c.2 in
+  let e1 : (fld 8 db r 456 + ixChg core ix db r) % perc.CoreRefresh.U64 ≡ fld 8 db r 456 = rw a0 (native.Nat.mod-eq_of_lt (svm.Account.fld-lt 8 db r 456)) in
+  ((c.0 ∙ m.0, c.1 ∙ m.1, omega (m.2, c.3)), e0 ∙ sym e1)
+
+pub liq-run : (fresh : Ix → Db → List (Bool × ℕ)) (mc : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db) → rd 1 ix.ixd 0 ≡ 12
+  → perc.Global.coreRun fresh mc ix db ≡ ok post → perc.CoreLiq.liquidate svm.Spl.tokenProgram ix db ≡ ok post
+unfolding perc.Global.coreRun perc.CoreAll.ownRun
+liq-run fresh mc ix db post op h = rw op at h
+
+pub clear-run : (fresh : Ix → Db → List (Bool × ℕ)) (mc : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db) → rd 1 ix.ixd 0 ≡ 13
+  → perc.Global.coreRun fresh mc ix db ≡ ok post → perc.CoreClear.clearDeadLeg ix db ≡ ok post
+unfolding perc.Global.coreRun perc.CoreAll.ownRun
+clear-run fresh mc ix db post op h = rw op at h
+
+pub core-sum : (core : ℕ) (fresh : Ix → Db → List (Bool × ℕ)) (mc : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db) (r : ℕ)
+  → perc.Global.coreRun fresh mc ix db ≡ ok post → ix.prog ≡ core → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥)
+  → MI core (db r) → Cnt core ix db post r
+core-sum core fresh mc ix db post r h pc nt n22 m =
+  bsplit (perc.Showcase.Counter.BkOp (rd 1 ix.ixd 0) && eqb (key ix 1) r)
+    (λ b. let rk : key ix 1 ≡ r = (eqb-eq-true_iff _ _).0 (grind_qf b) in
+      let c = bk (eqb (rd 1 ix.ixd 0) 12) refl (grind_qf b) rk in
+      let pe : eqb ix.prog core ≡ true = rw pc (eqb-refl core) in
+      let t : (eqb ix.prog core && perc.Showcase.Counter.BkOp (rd 1 ix.ixd 0) && eqb (key ix 1) r) ≡ true = grind_qf (b, pe) in
+      let ic : ixChg core ix db r ≡ chgOf ix db r = unfold ixChg in rw t refl in
+      ((c.4 ∙ m.0, c.5 ∙ m.1, omega (m.2, c.6)), c.2 ∙ ap (λ x. (fld 8 db r 456 + x) % perc.CoreRefresh.U64) (sym ic)))
+    (λ b. sel b (perc.Showcase.Counter.core-cr core fresh mc ix db post r h pc nt n22 m.0 m.1))
+  where
+    bk : (x : Bool) → eqb (rd 1 ix.ixd 0) 12 ≡ x → perc.Showcase.Counter.BkOp (rd 1 ix.ixd 0) ≡ true → key ix 1 ≡ r → LiqCharge ix db post r
+    bk true e b rk = let op = (eqb-eq-true_iff _ _).0 e in
+      perc.Showcase.Counter.liq-charge core ix db post r (perc.CoreLiqPost.liq-post ix db post op (liq-run fresh mc ix db post op h)) pc nt n22 m.0 m.1 rk
+    bk false e b rk = let op : rd 1 ix.ixd 0 ≡ 13 = (eqb-eq-true_iff _ _).0 (grind_qf (b, e)) in
+      perc.Showcase.Counter.clear-charge ix db post r (perc.CoreClearPost.clear-post ix db post op (clear-run fresh mc ix db post op h)) m.1 rk
+    sel : (perc.Showcase.Counter.BkOp (rd 1 ix.ixd 0) && eqb (key ix 1) r) ≡ false → CR (db r) (post r) ⊎ LiqCharge ix db post r → Cnt core ix db post r
+    sel b (inl c) =
+      let t : (eqb ix.prog core && perc.Showcase.Counter.BkOp (rd 1 ix.ixd 0) && eqb (key ix 1) r) ≡ false = grind_qf b in
+      cnt-kept core ix db post r m c (unfold ixChg in rw t refl)
+    sel b (inr z) =
+      let y1 : eqb (key ix 1) r ≡ true = rw z.1 (eqb-refl r) in
+      absurd (let w : false ≡ true = sym b ∙ rw (z.0, y1) refl in cc)
+
+-- ==== MODULE INSTRUCTIONS: their CPIs into Core are no op 12, so they keep every market's counter
+abbrev pub Hold : ℕ → ℕ → ℕ → Db → Type 0
+Hold core r c d = MI core (d r) × (fld 8 d r 456 ≡ c)
+
+pub hold-kept : (core r c : ℕ) (d d' : Db) → Hold core r c d → CR (d r) (d' r) → Hold core r c d'
+hold-kept core r c d d' a k = ((k.0 ∙ a.0.0, k.1 ∙ a.0.1, omega (a.0.2, k.3)), (unfold fld in k.2) ∙ a.1)
+
+pub kept-cr2 : (a b : Account) → Kept a b → CR a b
+kept-cr2 a b k = perc.Showcase.Counter.kept-cr a b k
+
+pub local-hold : (core p r c : ℕ) → (p ≡ core → ⊥) → perc.Global.LocalI (Hold core r c) p
+local-hold core p r c nc cs es d d' hs w a =
+  hold-kept core r c d d' a (kept-cr2 (d r) (d' r) (svm.Trace.step-others p cs es d d' hs w r (λ x. nc (sym x ∙ a.0.0))))
+
+pub callee-hold : (I : perc.Global.Ids) (P : perc.Global.Params) (me : ℕ) (outer : List ℕ) (r c : ℕ)
+  → CalleeN (Hold I.core r c) (perc.Global.coreCallee I P me outer) me
+unfolding svm.Cpi.restrict perc.Global.base
+callee-hold I P me outer r c cix d d' cop h a = go (perc.Global.callee-elim I P me outer cix d d' h)
+  where
+    go : perc.Global.CoreCall I P me outer cix d d' ⊎ perc.Global.ThirdCall I P me outer cix d d' → Hold I.core r c d'
+    go (inl cc0) =
+      let q = svm.Cpi.invoke-ok _ me cix d d' cc0.inv in
+      pick q.0 (perc.Showcase.Counter.core-cr I.core (perc.Global.freshOf P) (perc.Global.matcherOf I P) cix d q.0 r q.1 cc0.pc I.coreNotTok I.coreNotTok22 a.0.0 a.0.1) (rw (← q.3) refl)
+      where
+        pick : (p : Db) → CR (d r) (p r) ⊎ LiqCharge cix d p r → d' r ≡ cond (mem r cix.accs) (p r) (d r) → Hold I.core r c d'
+        pick p (inl cp) e = hold-kept I.core r c d d' a (rw e (bsplit (mem r cix.accs) (λ m. rw m cp) (λ m. rw m (perc.Showcase.Counter.cr-pre.rf (d r)))))
+        pick p (inr z) e = absurd (cash-bk _ cop z.0)
+    go (inr t) =
+      let k = (svm.Trace.foreign-callee-ok (perc.Global.base I P) me outer P.fc cix d d' t.inv).0.others r (rw a.0.0 (perc.Global.core-mem I P)) in
+      hold-kept I.core r c d d' a (kept-cr2 (d r) (d' r) k)
+
+-- ==== ONE INSTRUCTION OF THE WORLD
+pub run-sum : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) (r : ℕ)
+  → mem ix.prog (perc.Global.world I P).regIds ≡ true → (perc.Global.world I P).run ix.prog ix db ≡ ok post
+  → MI I.core (db r) → Cnt I.core ix db post r
+unfolding perc.Global.world
+run-sum I P ix db post r m h a = go (eqb ix.prog I.core) (eqb ix.prog I.ins) refl refl h
+  where
+    zero0 : (ix.prog ≡ I.core → ⊥) → ixChg I.core ix db r ≡ 0
+    zero0 nc = let t : eqb ix.prog I.core ≡ false = (eqb-eq-false_iff _ _).1 nc in unfold ixChg in rw t refl
+    fromHold : (ix.prog ≡ I.core → ⊥) → Hold I.core r (fld 8 db r 456) post → Cnt I.core ix db post r
+    fromHold nc x =
+      let a0 : fld 8 db r 456 + ixChg I.core ix db r ≡ fld 8 db r 456 = omega (zero0 nc) in
+      (x.0, x.1 ∙ sym (rw a0 (native.Nat.mod-eq_of_lt (svm.Account.fld-lt 8 db r 456))))
+    go : (t u : Bool) → eqb ix.prog I.core ≡ t → eqb ix.prog I.ins ≡ u
+      → cond t (perc.Global.coreRun (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db) (cond u (perc.Ins.Module.dispatch perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db)
+          (perc.Global.vaultRun P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db)) ≡ ok post → Cnt I.core ix db post r
+    go true u e e2 h2 = core-sum I.core (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db post r h2 ((eqb-eq-true_iff _ _).0 e) I.coreNotTok I.coreNotTok22 a
+    go false true e e2 h2 =
+      let pi : ix.prog ≡ I.ins = (eqb-eq-true_iff _ _).0 e2 in
+      let nc : ix.prog ≡ I.core → ⊥ = (eqb-eq-false_iff _ _).0 e in
+      fromHold nc (ins-keepsN (Hold I.core r (fld 8 db r 456)) perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db post
+        (local-hold I.core ix.prog r (fld 8 db r 456) nc)
+        (λ cix d d' cop hc j. callee-hold I P I.ins ix.signers r (fld 8 db r 456) cix d d' cop (rw pi at hc) j)
+        (λ hi. absurd cc) h2 (a, refl))
+    go false false e e2 h2 =
+      let pv : ix.prog ≡ I.vault = (eqb-eq-true_iff _ _).0 (unfold mem in grind_qf (m, e, e2)) in
+      let nc : ix.prog ≡ I.core → ⊥ = (eqb-eq-false_iff _ _).0 e in
+      fromHold nc (vault-keepsN (Hold I.core r (fld 8 db r 456)) P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db post
+        (local-hold I.core ix.prog r (fld 8 db r 456) nc)
+        (λ cix d d' cop hc j. callee-hold I P I.vault ix.signers r (fld 8 db r 456) cix d d' cop (rw pv at hc) j)
+        h2 (a, refl))
+
+-- ==== THE HISTORY'S CHARGES: a function of the executed instructions and their own pre-states
+unfoldable pub txChg : {w : svm.Trace.World} {slot : ℕ} {db post : Db} {ws : List ℕ} → svm.Trace.Tx w slot db post ws → ℕ → ℕ → ℕ
+txChg (svm.Trace.tnil) core r = 0
+txChg (svm.Trace.tours {db = d0} ix p e m s h fr t) core r = ixChg core ix d0 r + txChg t core r
+txChg (svm.Trace.tforeign {db = d0} ix p e m s f sp fr t) core r = txChg t core r
+
+unfoldable pub stepChg : {w : svm.Trace.World} {s s' : svm.Trace.St} → svm.Trace.Step w s s' → ℕ → ℕ → ℕ
+stepChg (svm.Trace.step le t) core r = txChg t core r
+
+unfoldable pub reachChg : {w : svm.Trace.World} {g d : svm.Trace.St} → svm.Trace.Reach w g d → ℕ → ℕ → ℕ
+reachChg (svm.Trace.here) core r = 0
+reachChg (svm.Trace.next rc st) core r = reachChg rc core r + stepChg st core r
+
+abbrev pub CntS : ℕ → Db → Db → ℕ → ℕ → Type 0
+CntS core db post r n = MI core (post r) × (fld 8 post r 456 ≡ (fld 8 db r 456 + n) % perc.CoreRefresh.U64)
+
+pub cnt-comp : (core r a b : ℕ) (d1 d2 d3 : Db) → CntS core d1 d2 r a → CntS core d2 d3 r b → CntS core d1 d3 r (a + b)
+cnt-comp core r a b d1 d2 d3 x y =
+  let asc : fld 8 d1 r 456 + a + b ≡ fld 8 d1 r 456 + (a + b) = omega in
+  let e1 : fld 8 d3 r 456 ≡ ((fld 8 d1 r 456 + a) % perc.CoreRefresh.U64 + b) % perc.CoreRefresh.U64 = y.1 ∙ ap (λ z. (z + b) % perc.CoreRefresh.U64) x.1 in
+  let e2 : ((fld 8 d1 r 456 + a) % perc.CoreRefresh.U64 + b) % perc.CoreRefresh.U64 ≡ (fld 8 d1 r 456 + a + b) % perc.CoreRefresh.U64
+    = native.Nat.mod-add-mod (fld 8 d1 r 456 + a) perc.CoreRefresh.U64 b in
+  (y.0, e1 ∙ e2 ∙ ap (λ z. z % perc.CoreRefresh.U64) asc)
+
+pub cnt-zero : (core r : ℕ) (d : Db) → MI core (d r) → CntS core d d r 0
+cnt-zero core r d m = let a0 : fld 8 d r 456 + 0 ≡ fld 8 d r 456 = omega in
+  (m, sym (rw a0 (native.Nat.mod-eq_of_lt (svm.Account.fld-lt 8 d r 456))))
+
+pub tx-sum : (I : perc.Global.Ids) (P : perc.Global.Params) {slot : ℕ} {db post : Db} {ws : List ℕ} (t : svm.Trace.Tx (perc.Global.world I P) slot db post ws) (r : ℕ)
+  → MI I.core (db r) → CntS I.core db post r (txChg t I.core r)
+unfolding txChg perc.Global.world
+tx-sum I P (svm.Trace.tnil {db = d0}) r m = cnt-zero I.core r d0 m
+tx-sum I P (svm.Trace.tours {db = d0} ix p e mm s h fr t) r m =
+  let c = run-sum I P ix d0 p r mm h m in
+  cnt-comp I.core r _ _ d0 p _ c (tx-sum I P t r c.0)
+tx-sum I P (svm.Trace.tforeign {db = d0} ix p e mm s f sp fr t) r m =
+  let k = f.others r (rw m.0 (unfold mem in grind_qf (eqb-refl I.core))) in
+  let h0 : Hold I.core r (fld 8 d0 r 456) p = hold-kept I.core r (fld 8 d0 r 456) d0 p (m, refl) (kept-cr2 (d0 r) (p r) k) in
+  let a0 : fld 8 d0 r 456 + 0 ≡ fld 8 d0 r 456 = omega in
+  let c0 : CntS I.core d0 p r 0 = (h0.0, h0.1 ∙ sym (rw a0 (native.Nat.mod-eq_of_lt (svm.Account.fld-lt 8 d0 r 456)))) in
+  let x = cnt-comp I.core r 0 _ d0 p _ c0 (tx-sum I P t r h0.0) in
+  let z0 : 0 + txChg t I.core r ≡ txChg t I.core r = omega in
+  rw (← z0) x
+
+pub step-sum : (I : perc.Global.Ids) (P : perc.Global.Params) {s s' : svm.Trace.St} (st : svm.Trace.Step (perc.Global.world I P) s s') (r : ℕ)
+  → MI I.core (s.db r) → CntS I.core s.db s'.db r (stepChg st I.core r)
+unfolding stepChg svm.Account.commit fld
+step-sum I P (svm.Trace.step {s = s} {post = p} {ws = ws} le t) r m =
+  let c = tx-sum I P t r m in
+  let e : svm.Account.commit ws s.db p r ≡ p r = svm.Trace.commit-reapWs (perc.Global.world I P) _ s.db p ws t r ∙ svm.Trace.reapWs-live ws p r c.0.2 in
+  rw e c
+
+pub reach-sum : (I : perc.Global.Ids) (P : perc.Global.Params) (g d1 : svm.Trace.St) (rc1 : svm.Trace.Reach (perc.Global.world I P) g d1) (r : ℕ)
+  → MI I.core (g.db r) → CntS I.core g.db d1.db r (reachChg rc1 I.core r)
+unfolding reachChg
+reach-sum I P g d1 (svm.Trace.here) r m = cnt-zero I.core r g.db m
+reach-sum I P g d1 (svm.Trace.next {d = d0} rc0 st) r m =
+  let a = reach-sum I P g d0 rc0 r m in
+  cnt-comp I.core r _ _ g.db d0.db d1.db a (step-sum I P st r a.0)
+
+-- ==== TRACE THEOREM (S06 counter conservation): from ANY state g along ANY trace to d, a Core market r
+-- stays a funded Core account of a market's size, and its cumBadDebtPaid at d is its value at g plus the
+-- history's charges of r (mod 2^64): the sum, over the trace's top-level Core op 12 / 13 instructions of
+-- r, of min(sf, buffer) at that instruction's own pre-state (module CPIs issue no op 12 or 13)
+pub counter-sum-trace : (I : perc.Global.Ids) (P : perc.Global.Params) (g d : svm.Trace.St) (rc : svm.Trace.Reach (perc.Global.world I P) g d) (r : ℕ)
+  → (g.db r).owner ≡ I.core → length (g.db r).bytes ≡ MKT_SIZE → 0 < (g.db r).lamports
+  → MI I.core (d.db r) × (fld 8 d.db r 456 ≡ (fld 8 g.db r 456 + reachChg rc I.core r) % perc.CoreRefresh.U64)
+counter-sum-trace I P g d rc r o l lp = reach-sum I P g d rc r (o, l, lp)
+
+-- ==== THE HISTORY'S SHORTFALLS AND UNCOVERED DEBT (the same summands): charged + uncovered = genuine shortfall
+unfoldable pub ixSf : ℕ → Ix → Db → ℕ → ℕ
+ixSf core ix db r = cond (eqb ix.prog core && perc.Showcase.Counter.BkOp (rd 1 ix.ixd 0) && eqb (key ix 1) r) (perc.Showcase.Charge.sfOf db (key ix 0) r (key ix 2) (perc.CoreLiq.jOf ix db)) 0
+
+-- the uncovered debt, per instruction (the shortfall its charge did not cover) and summed over the history
+-- (Lean's `sumUncovered`)
+unfoldable pub ixUnc : ℕ → Ix → Db → ℕ → ℕ
+ixUnc core ix db r = ixSf core ix db r - ixChg core ix db r
+
+unfoldable pub txUnc : {w : svm.Trace.World} {slot : ℕ} {db post : Db} {ws : List ℕ} → svm.Trace.Tx w slot db post ws → ℕ → ℕ → ℕ
+txUnc (svm.Trace.tnil) core r = 0
+txUnc (svm.Trace.tours {db = d0} ix p e m s h fr t) core r = ixUnc core ix d0 r + txUnc t core r
+txUnc (svm.Trace.tforeign {db = d0} ix p e m s f sp fr t) core r = txUnc t core r
+
+unfoldable pub reachUnc : {w : svm.Trace.World} {g d : svm.Trace.St} → svm.Trace.Reach w g d → ℕ → ℕ → ℕ
+reachUnc (svm.Trace.here) core r = 0
+reachUnc (svm.Trace.next rc (svm.Trace.step le t)) core r = reachUnc rc core r + txUnc t core r
+

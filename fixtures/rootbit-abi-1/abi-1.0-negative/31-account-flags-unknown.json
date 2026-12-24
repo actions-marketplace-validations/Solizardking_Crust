@@ -1,0 +1,74 @@
+{
+  "format": "rootbit-abi-1",
+  "program": "escrow_step",
+  "instructionBytes": 41,
+  "pdas": [],
+  "errors": {
+    "bad_signer": 16,
+    "low_balance": 17
+  },
+  "inputs": [
+    {
+      "name": "amount",
+      "offset": 0,
+      "type": "u64"
+    },
+    {
+      "name": "bump",
+      "offset": 8,
+      "type": "u8"
+    },
+    {
+      "name": "beneficiary",
+      "offset": 9,
+      "type": "pubkey"
+    }
+  ],
+  "accounts": [
+    {
+      "name": "payer",
+      "signer": true,
+      "writable": true,
+      "flags": [
+        "mut",
+        "signer",
+        "readonly"
+      ],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "state",
+      "signer": false,
+      "writable": true,
+      "flags": [
+        "mut",
+        "owned"
+      ],
+      "address": null,
+      "size": 9,
+      "fields": [
+        {
+          "name": "balance",
+          "offset": 0,
+          "type": "u64"
+        },
+        {
+          "name": "tag",
+          "offset": 8,
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "config",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": 0,
+      "fields": []
+    }
+  ]
+}

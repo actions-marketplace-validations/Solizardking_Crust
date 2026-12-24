@@ -1,0 +1,38 @@
+ok   run.py unchanged: .
+ok   run.py unchanged: simulate
+ok   sample.c + seed % 8) -> + 0): leak_link
+ok   sample.c _mm_setcsr(mxcsr); -> : leak_mxcsr
+ok   sample.c order[i / 2] -> order[i % n]: leak_same
+ok   sample.c CHAIN_CYCLES 3000.0 -> CHAIN_CYCLES 2700.0: cycles
+ok   sample.c if (marked > b) b = marked; -> : marked
+ok   sample.c op->flags & CT_VARIES, distinct -> 0, distinct: public$
+ok   sample.c set_delay(h[1], -> set_delay(0,: cycles
+ok   sample.c (u16)number[record[i]] -> record[i]: cycles
+ok   sample.c memcpy(work, r + 8, len); -> : leak_second
+ok   inputs.py return integers(256 ** size, size, r) | -> return {"0": lambda: bytes(size)} |: leak_ones
+ok   inputs.py for i, name, c in secret: -> for i, name, c in secret[:1]:: leak_second
+ok   inputs.py if mark == "=": -> if False:: public_fixed
+ok   inputs.py if hasattr(given, "relations"): -> if False:: leak_relation
+ok   inputs.py lambda i=i: bytes([i]) -> lambda: bytes(1): leak_case
+ok   inputs.py and not skip(g[0]) -> : accepted
+ok   run.py return any(re.fullmatch(x, -> return any(re.search(x[-3:],: leak_second|leak_next
+ok   run.py judge.confirm(rows, judge.judge(*stored(c["key"], 2))[0]) -> rows.clear(): leak_second
+ok   run.py elif flag == "stands" or flag == "open" and verdict != "diff -> elif False:: leak_finer
+ok   judge.py total.sum(0) / np.maximum(count.sum(0), 1)) -> np.random.default_rng(calls + time[0]).r: leak_finer
+ok   judge.py z=z, varying -> z=0.0, varying: simulate
+ok   judge.py limit=limit ** 0.5 -> limit=limit: simulate
+ok   judge.py = 4.5, 3.5, 2.5, 3.0, 5.8 -> = 3.0, 3.5, 2.5, 3.0, 5.8: simulate
+ok   judge.py = 4.5, 3.5, 2.5, 3.0, 5.8 -> = 4.5, 2.5, 2.5, 3.0, 5.8: simulate
+ok   judge.py = 4.5, 3.5, 2.5, 3.0, 5.8 -> = 4.5, 3.5, 3.5, 1.0, 5.8: simulate
+ok   judge.py = 4.5, 3.5, 2.5, 3.0, 5.8 -> = 4.5, 3.5, 2.5, 3.0, 4.0: simulate
+ok   judge.py if flags & {"open", "flagged"}: -> if False:: simulate
+ok   judge.py else "noisy") -> else "pass"): simulate
+ok   judge.py if abs(r["z"]) > FLAG else "" -> if r["z"] > FLAG else "": simulate
+ok   judge.py rms[g], 0.0, z_rms[g] -> rms[g], 0.0, 0.0: simulate
+ok   judge.py max(0, st.norm.isf(max(st.f.sf( -> min(0, st.norm.isf(max(st.f.sf(: simulate
+ok   judge.py 0.0, max(z, 0), k) -> 0.0, 0, k): simulate
+ok   judge.py 0.0, st.norm.isf(tail), k) -> 0.0, 0, k): simulate
+ok   judge.py previous[pick][ref] -> group[pick][ref]: simulate
+ok   judge.py c[0][g], c[1][g], c[2][g] -> c[0][g], c[1][g], 0: simulate
+ok   judge.py / (REFERENCE - 1) * (1 + 1 / REFERENCE) -> / (REFERENCE - 1) * 2: simulate
+PASS

@@ -1,0 +1,88 @@
+-- The parts of the Core program's ABI the companion programs read: Market and Dex layouts,
+-- magics and CPI opcodes (percolator-lean `Percolator/Layout.lean`; offsets as in the TS client
+-- `src/lean/constants.ts` `MktOff` / `DexOff`).
+from Prim.Native.Nat use ℕ
+
+abbrev pub MAGIC_DEX : ℕ
+MAGIC_DEX = 0x58454450
+abbrev pub MAGIC_MARKET : ℕ
+MAGIC_MARKET = 0x50544B4D
+abbrev pub STATUS_ACTIVE : ℕ
+STATUS_ACTIVE = 0
+abbrev pub STATUS_WINDDOWN : ℕ
+STATUS_WINDDOWN = 1
+abbrev pub BPS_DEN : ℕ
+BPS_DEN = 10000
+
+abbrev pub MKT_SIZE : ℕ
+MKT_SIZE = 464
+abbrev pub M_magic : ℕ
+M_magic = 0
+abbrev pub M_status : ℕ
+M_status = 4
+abbrev pub M_maxFrontBps : ℕ
+M_maxFrontBps = 6
+abbrev pub M_marketId : ℕ
+M_marketId = 8
+abbrev pub M_dex : ℕ
+M_dex = 16
+abbrev pub M_insurance : ℕ
+M_insurance = 184
+abbrev pub M_insFronted : ℕ
+M_insFronted = 360
+abbrev pub M_insuranceAuth : ℕ
+M_insuranceAuth = 368
+abbrev pub M_buffer : ℕ
+M_buffer = 400
+abbrev pub M_bufferAuth : ℕ
+M_bufferAuth = 408
+
+abbrev pub DEX_SIZE : ℕ
+DEX_SIZE = 136
+abbrev pub D_magic : ℕ
+D_magic = 0
+abbrev pub D_quoteMint : ℕ
+D_quoteMint = 8
+
+-- Core opcodes the companions invoke
+abbrev pub OP_WITHDRAW_COLLATERAL : ℕ
+OP_WITHDRAW_COLLATERAL = 7
+abbrev pub OP_DEPOSIT_INSURANCE : ℕ
+OP_DEPOSIT_INSURANCE = 8
+abbrev pub OP_WITHDRAW_INSURANCE : ℕ
+OP_WITHDRAW_INSURANCE = 9
+abbrev pub OP_DEPOSIT_BUFFER : ℕ
+OP_DEPOSIT_BUFFER = 24
+abbrev pub OP_WITHDRAW_BUFFER : ℕ
+OP_WITHDRAW_BUFFER = 25
+
+abbrev pub D_decimals : ℕ
+D_decimals = 6
+abbrev pub D_vaultPda : ℕ
+D_vaultPda = 40
+abbrev pub D_vaultBalance : ℕ
+D_vaultBalance = 88
+abbrev pub D_totalCapital : ℕ
+D_totalCapital = 96
+abbrev pub D_totalInsurance : ℕ
+D_totalInsurance = 104
+abbrev pub D_totalBuffer : ℕ
+D_totalBuffer = 128
+
+-- Portfolio header (976 B incl. 8 legs) fields Core op 7 reads
+abbrev pub MAGIC_PORTFOLIO : ℕ
+MAGIC_PORTFOLIO = 0x4F4C4650
+abbrev pub PFL_SIZE : ℕ
+PFL_SIZE = 976
+abbrev pub F_magic : ℕ
+F_magic = 0
+abbrev pub F_lockedMm : ℕ
+F_lockedMm = 16
+abbrev pub F_dex : ℕ
+F_dex = 24
+abbrev pub F_owner : ℕ
+F_owner = 56
+abbrev pub F_cap : ℕ
+F_cap = 88
+abbrev pub F_im : ℕ
+F_im = 104

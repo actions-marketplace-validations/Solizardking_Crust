@@ -1,0 +1,782 @@
+{
+  "by_group": {
+    "continuity": {
+      "cases": 6,
+      "passed": 6
+    },
+    "four-notions": {
+      "cases": 5,
+      "passed": 5
+    },
+    "intersection": {
+      "cases": 10,
+      "passed": 10
+    },
+    "joint-epoch": {
+      "cases": 9,
+      "passed": 9
+    },
+    "records": {
+      "cases": 3,
+      "passed": 3
+    },
+    "rejected": {
+      "cases": 5,
+      "passed": 5
+    }
+  },
+  "cases_passed": 38,
+  "cases_total": 38,
+  "evidence_class": "finite examples (executable evaluation of an abstract model)",
+  "fixtures": {
+    "path": "fixtures/fixtures.json",
+    "sha256": "746868f7188d9e14334ff5a272da2f4de524068e6ed2b5d4b04b9806ff3cccb9"
+  },
+  "model": {
+    "path": "model/pq_finality_evidence.crust",
+    "sha256": "64389abc72d885d4da70e38406ee9e57f4ba7b7cb67f88f4e3f310ef2dccefff"
+  },
+  "model_calls": 98,
+  "not_claimed": "No runtime certification, no cryptographic certification, no consensus result.",
+  "results": [
+    {
+      "expected": {
+        "status": "ok",
+        "value": 100
+      },
+      "function": "total6",
+      "group": "records",
+      "id": "T-01",
+      "observed": [
+        "ok",
+        100
+      ],
+      "pass": true,
+      "text": "Epoch E record: aster 30, birch 25, cedar 20, dogwood 15, elm 6, fir 4 -> total(E) = 100"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 100
+      },
+      "function": "total6",
+      "group": "records",
+      "id": "T-02",
+      "observed": [
+        "ok",
+        100
+      ],
+      "pass": true,
+      "text": "Epoch E+1 record: aster 27, birch 23, cedar 22, dogwood 16, elm 12, fir 0 (fir not admitted) -> total(E+1) = 100"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 100
+      },
+      "function": "total6",
+      "group": "records",
+      "id": "T-03",
+      "observed": [
+        "ok",
+        100
+      ],
+      "pass": true,
+      "text": "Alternative epoch E+1 record: aster 25, birch 22, cedar 21, dogwood 20, elm 12, fir 0 -> total(E+1) = 100"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 60
+      },
+      "function": "stake6",
+      "group": "intersection",
+      "id": "QI-01",
+      "observed": [
+        "ok",
+        60
+      ],
+      "pass": true,
+      "text": "Quorum A = {birch, cedar, dogwood} weighs 60 of 100 in epoch E"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 60
+      },
+      "function": "stake6",
+      "group": "intersection",
+      "id": "QI-02",
+      "observed": [
+        "ok",
+        60
+      ],
+      "pass": true,
+      "text": "Quorum B = {aster, cedar, elm, fir} weighs 60 of 100 in epoch E"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 20
+      },
+      "function": "overlap6",
+      "group": "intersection",
+      "id": "QI-03",
+      "observed": [
+        "ok",
+        20
+      ],
+      "pass": true,
+      "text": "A and B overlap only in {cedar}, weight 20 of 100: the one-fifth bound is tight in this example"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 0
+      },
+      "function": "union_slack",
+      "group": "intersection",
+      "id": "QI-04",
+      "observed": [
+        "ok",
+        0
+      ],
+      "pass": true,
+      "text": "Consistency slack total + overlap - w(A) - w(B) = 100 + 20 - 60 - 60 = 0 (consistent)"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 61
+      },
+      "function": "stake6",
+      "group": "intersection",
+      "id": "QI-05",
+      "observed": [
+        "ok",
+        61
+      ],
+      "pass": true,
+      "text": "Quorum C = {aster, birch, elm} weighs 61 of 100 in epoch E"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 25
+      },
+      "function": "overlap6",
+      "group": "intersection",
+      "id": "QI-06",
+      "observed": [
+        "ok",
+        25
+      ],
+      "pass": true,
+      "text": "C and D (={birch, cedar, dogwood}, 60) overlap in {birch}, weight 25 >= 20"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 55
+      },
+      "function": "stake6",
+      "group": "intersection",
+      "id": "QI-07",
+      "observed": [
+        "ok",
+        55
+      ],
+      "pass": true,
+      "text": "Set F = {aster, birch} weighs 55 of 100: below 60, not a quorum"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": 25
+      },
+      "function": "overlap6",
+      "group": "intersection",
+      "id": "QI-08",
+      "observed": [
+        "ok",
+        25
+      ],
+      "pass": true,
+      "text": "Non-quorum F and quorum D overlap in {birch}, weight 25: the bound only applies when BOTH sets reach 60"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": false
+      },
+      "function": "sixty_percent",
+      "group": "intersection",
+      "id": "QI-09",
+      "observed": [
+        "ok",
+        false
+      ],
+      "pass": true,
+      "text": "5*55 = 275 < 300 = 3*100, so 55 of 100 misses the threshold"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": true
+      },
+      "function": "sixty_percent",
+      "group": "intersection",
+      "id": "QI-10",
+      "observed": [
+        "ok",
+        true
+      ],
+      "pass": true,
+      "text": "5*60 = 300 >= 300 = 3*100, so 60 of 100 meets the threshold"
+    },
+    {
+      "expected": {
+        "direct": true,
+        "singleE": true,
+        "stakeE": 75,
+        "stakeN": 72
+      },
+      "group": "joint-epoch",
+      "id": "JE-01",
+      "observed": {
+        "direct": true,
+        "singleE": true,
+        "stakeE": 75,
+        "stakeN": 72
+      },
+      "pass": true,
+      "signerSet": [
+        "aster",
+        "birch",
+        "cedar"
+      ],
+      "text": "S = {aster, birch, cedar}: 75 in E, 72 in E+1 -> direct proof",
+      "totalE": 100,
+      "totalN": 100
+    },
+    {
+      "expected": {
+        "direct": false,
+        "rawVoterWeightE": 60,
+        "singleE": true,
+        "stakeE": 56,
+        "stakeN": 61
+      },
+      "group": "joint-epoch",
+      "id": "JE-02",
+      "observed": {
+        "direct": false,
+        "rawVoterWeightE": 60,
+        "singleE": true,
+        "stakeE": 56,
+        "stakeN": 61
+      },
+      "pass": true,
+      "signerSet": [
+        "aster",
+        "cedar",
+        "elm"
+      ],
+      "text": "Voters {aster, cedar, elm, fir} reach 60 in E, but fir is not admitted in E+1, so S = {aster, cedar, elm} weighs 56 in E -> no direct proof",
+      "totalE": 100,
+      "totalN": 100
+    },
+    {
+      "expected": {
+        "direct": false,
+        "singleE": true,
+        "stakeE": 61,
+        "stakeN": 59
+      },
+      "group": "joint-epoch",
+      "id": "JE-03",
+      "observed": {
+        "direct": false,
+        "singleE": true,
+        "stakeE": 61,
+        "stakeN": 59
+      },
+      "pass": true,
+      "signerSet": [
+        "aster",
+        "birch",
+        "elm"
+      ],
+      "text": "S = {aster, birch, elm}: 61 in E, 59 in the alternative E+1 record -> no direct proof",
+      "totalE": 100,
+      "totalN": 100
+    },
+    {
+      "expected": {
+        "direct": false,
+        "singleE": false,
+        "stakeE": 56,
+        "stakeN": 61
+      },
+      "group": "joint-epoch",
+      "id": "JE-04",
+      "observed": {
+        "direct": false,
+        "singleE": false,
+        "stakeE": 56,
+        "stakeN": 61
+      },
+      "pass": true,
+      "signerSet": [
+        "aster",
+        "cedar",
+        "elm"
+      ],
+      "text": "S = {aster, cedar, elm}: 56 in E, 61 in E+1 -> no direct proof",
+      "totalE": 100,
+      "totalN": 100
+    },
+    {
+      "expected": {
+        "direct": true,
+        "singleE": true,
+        "stakeE": 60,
+        "stakeN": 61
+      },
+      "group": "joint-epoch",
+      "id": "JE-05",
+      "observed": {
+        "direct": true,
+        "singleE": true,
+        "stakeE": 60,
+        "stakeN": 61
+      },
+      "pass": true,
+      "signerSet": [
+        "birch",
+        "cedar",
+        "dogwood"
+      ],
+      "text": "S = {birch, cedar, dogwood}: 60 in E, 61 in E+1 -> direct proof",
+      "totalE": 100,
+      "totalN": 100
+    },
+    {
+      "expected": {
+        "direct": true,
+        "singleE": true,
+        "stakeE": 96,
+        "stakeN": 100
+      },
+      "group": "joint-epoch",
+      "id": "JE-06",
+      "observed": {
+        "direct": true,
+        "singleE": true,
+        "stakeE": 96,
+        "stakeN": 100
+      },
+      "pass": true,
+      "signerSet": [
+        "aster",
+        "birch",
+        "cedar",
+        "dogwood",
+        "elm"
+      ],
+      "text": "All six voted: S excludes fir (not admitted in E+1); 96 in E, 100 in E+1 -> direct proof",
+      "totalE": 100,
+      "totalN": 100
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": false
+      },
+      "function": "direct_proof",
+      "group": "joint-epoch",
+      "id": "JE-07",
+      "observed": [
+        "ok",
+        false
+      ],
+      "pass": true,
+      "text": "Abstract totals: 60 of 100 in E and 59 of 100 in E+1 -> no direct proof (the proposal's own numeric example)"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": true
+      },
+      "function": "direct_proof",
+      "group": "joint-epoch",
+      "id": "JE-08",
+      "observed": [
+        "ok",
+        true
+      ],
+      "pass": true,
+      "text": "Abstract totals: 60 of 100 in both epochs -> direct proof"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": true
+      },
+      "function": "single_epoch_only",
+      "group": "joint-epoch",
+      "id": "JE-09",
+      "observed": [
+        "ok",
+        true
+      ],
+      "pass": true,
+      "text": "The rejected alternative (block epoch only) would accept 60 of 100 in E regardless of E+1"
+    },
+    {
+      "directProofByEpoch": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected": {
+        "lastReportedEpoch": 4,
+        "reported": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "group": "continuity",
+      "id": "EC-01",
+      "observed": {
+        "lastReportedEpoch": 4,
+        "reported": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "pass": true,
+      "text": "Direct proofs in epochs 1-4: reporting continues through epoch 4"
+    },
+    {
+      "directProofByEpoch": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "expected": {
+        "lastReportedEpoch": 2,
+        "reported": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "group": "continuity",
+      "id": "EC-02",
+      "observed": {
+        "lastReportedEpoch": 2,
+        "reported": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "pass": true,
+      "text": "Epoch 3 has no direct proof: reporting stops from epoch 3 on, even though epoch 4 has one"
+    },
+    {
+      "directProofByEpoch": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "expected": {
+        "lastReportedEpoch": 0,
+        "reported": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "group": "continuity",
+      "id": "EC-03",
+      "observed": {
+        "lastReportedEpoch": 0,
+        "reported": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "pass": true,
+      "text": "Epoch 1 (activation) has no direct proof: nothing is reported"
+    },
+    {
+      "directProofByEpoch": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "expected": {
+        "lastReportedEpoch": 1,
+        "reported": [
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      "group": "continuity",
+      "id": "EC-04",
+      "observed": {
+        "lastReportedEpoch": 1,
+        "reported": [
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      "pass": true,
+      "text": "Epoch 2 has no direct proof: only epoch 1 is reported"
+    },
+    {
+      "directProofByEpoch": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "expected": {
+        "lastReportedEpoch": 3,
+        "reported": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "group": "continuity",
+      "id": "EC-05",
+      "observed": {
+        "lastReportedEpoch": 3,
+        "reported": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "pass": true,
+      "text": "Epoch 4 has no direct proof: epochs 1-3 stay reported"
+    },
+    {
+      "directProofByEpoch": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected": {
+        "lastReportedEpoch": 4,
+        "reported": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "group": "continuity",
+      "id": "EC-06",
+      "observed": {
+        "lastReportedEpoch": 4,
+        "reported": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "pass": true,
+      "text": "The epoch 3 gap from EC-02 is filled late by a direct proof for epoch 3: pending epochs are processed in order and reporting resumes"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": false
+      },
+      "function": "finality_assertion_supported",
+      "group": "four-notions",
+      "id": "FN-01",
+      "observed": [
+        "ok",
+        false
+      ],
+      "pass": true,
+      "text": "Key commitment recorded only -> no finality assertion"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": false
+      },
+      "function": "finality_assertion_supported",
+      "group": "four-notions",
+      "id": "FN-02",
+      "observed": [
+        "ok",
+        false
+      ],
+      "pass": true,
+      "text": "Commitment + proof of possession -> no finality assertion"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": false
+      },
+      "function": "finality_assertion_supported",
+      "group": "four-notions",
+      "id": "FN-03",
+      "observed": [
+        "ok",
+        false
+      ],
+      "pass": true,
+      "text": "Commitment + proof of possession + valid signatures, thresholds not met -> no finality assertion"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": false
+      },
+      "function": "finality_assertion_supported",
+      "group": "four-notions",
+      "id": "FN-04",
+      "observed": [
+        "ok",
+        false
+      ],
+      "pass": true,
+      "text": "Thresholds met as arithmetic, but no recorded key, possession proof or valid signature -> no finality assertion"
+    },
+    {
+      "expected": {
+        "status": "ok",
+        "value": true
+      },
+      "function": "finality_assertion_supported",
+      "group": "four-notions",
+      "id": "FN-05",
+      "observed": [
+        "ok",
+        true
+      ],
+      "pass": true,
+      "text": "All four hold -> the model's finality-assertion predicate is true (still only a model predicate)"
+    },
+    {
+      "expected": {
+        "code": "CSB-E006",
+        "kind": "ArithmeticUnderflow",
+        "status": "error"
+      },
+      "function": "union_slack",
+      "group": "rejected",
+      "id": "RJ-01",
+      "observed": [
+        "error",
+        "ArithmeticUnderflow",
+        "CSB-E006"
+      ],
+      "pass": true,
+      "text": "Claimed overlap 10 with two 60-weight sets in a 100 record is inconsistent (100 + 10 - 60 - 60 < 0): rejected by checked arithmetic"
+    },
+    {
+      "expected": {
+        "code": "CSB-E004",
+        "kind": "TypeMismatch",
+        "status": "error"
+      },
+      "function": "sixty_percent",
+      "group": "rejected",
+      "id": "RJ-02",
+      "observed": [
+        "error",
+        "TypeMismatch",
+        "CSB-E004"
+      ],
+      "pass": true,
+      "text": "A weight given as a string is rejected by type checking"
+    },
+    {
+      "expected": {
+        "code": "CSB-E004",
+        "kind": "TypeMismatch",
+        "status": "error"
+      },
+      "function": "total6",
+      "group": "rejected",
+      "id": "RJ-03",
+      "observed": [
+        "error",
+        "TypeMismatch",
+        "CSB-E004"
+      ],
+      "pass": true,
+      "text": "A record with five weights instead of six is rejected (reported as a type mismatch)"
+    },
+    {
+      "expected": {
+        "code": "CSB-E005",
+        "kind": "ArithmeticOverflow",
+        "status": "error"
+      },
+      "function": "total6",
+      "group": "rejected",
+      "id": "RJ-04",
+      "observed": [
+        "error",
+        "ArithmeticOverflow",
+        "CSB-E005"
+      ],
+      "pass": true,
+      "text": "Weights that overflow u64 are rejected, never wrapped"
+    },
+    {
+      "expected": {
+        "code": "CSB-E004",
+        "kind": "TypeMismatch",
+        "status": "error"
+      },
+      "function": "stake6",
+      "group": "rejected",
+      "id": "RJ-05",
+      "observed": [
+        "error",
+        "TypeMismatch",
+        "CSB-E004"
+      ],
+      "pass": true,
+      "text": "A membership flag given as 1 instead of true/false is rejected"
+    }
+  ],
+  "schema": "simd-0772-fixtures-receipt/v1",
+  "toolchain": {
+    "crust": "crust 0.1.0",
+    "evaluator": "crust-sdk-sandbox"
+  }
+}

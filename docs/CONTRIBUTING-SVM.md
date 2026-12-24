@@ -4,6 +4,8 @@ Crust is a proof-oriented language and toolchain. The independent SVM research s
 
 The canonical [contribution guide](https://github.com/Solizardking/crypto-notes/blob/366282d873142195e0a968872a1540cfb7052a14/CONTRIBUTING-SVM.md) and [current guide](https://github.com/Solizardking/crypto-notes/blob/main/CONTRIBUTING-SVM.md) are maintained in that repository. This page is a Crust-oriented companion, not a replacement.
 
+Crust also has its own notes folder, [`svm-notes/`](../svm-notes/README.md), numbered `SVMN-NNNN`. The checklist below is for the independent series.
+
 ## Contribution checklist
 
 - Choose the next available `svm-NNNNNN` note identifier and describe one precise research question.

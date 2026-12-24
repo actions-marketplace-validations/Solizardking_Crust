@@ -1,0 +1,48 @@
+spec svm_typed_fee_payer {
+  chain solana;
+  // Signer check for a typed signer (kind 0 = Ed25519 address, kind 1 =
+  // ML-DSA-44 address derived from the hash of its public key, off curve).
+  // For kind 1 the carried key must hash to the address, and the signature's
+  // context string must be that address.
+  fn signer_ok(kind: u64, scheme: u64, sig_ok: bool, key_hashes_to_addr: bool,
+               ctx_is_addr: bool) -> bool {
+    if kind == 0 {
+      scheme == 0 && sig_ok
+    } else {
+      kind == 1 && scheme == 1 && sig_ok && key_hashes_to_addr && ctx_is_addr
+    }
+  }
+  fn fee_ok(balance: u64, fee: u64, payer_ok: bool) -> bool {
+    payer_ok && fee <= balance
+  }
+  fn payer_after(balance: u64, fee: u64, payer_ok: bool) -> u64 {
+    if fee_ok(balance, fee, payer_ok) { balance - fee } else { balance }
+  }
+  fn collected(balance: u64, fee: u64, payer_ok: bool) -> u64 {
+    if fee_ok(balance, fee, payer_ok) { fee } else { 0 }
+  }
+  obligation ed25519_cannot_sign_for_pq_address {
+    statement: "∀ (v k c : Bool), signer_ok 1 0 v k c = false";
+    proof: "by intro v k c; simp [signer_ok]";
+  }
+  obligation key_must_hash_to_address {
+    statement: "∀ (s : Nat) (v c : Bool), signer_ok 1 s v false c = false";
+    proof: "by intro s v c; simp [signer_ok]";
+  }
+  obligation no_cross_address_replay {
+    statement: "∀ (s : Nat) (v k : Bool), signer_ok 1 s v k false = false";
+    proof: "by intro s v k; simp [signer_ok]";
+  }
+  obligation unknown_kind_rejected {
+    statement: "∀ (kd s : Nat) (v k c : Bool), 2 ≤ kd → signer_ok kd s v k c = false";
+    proof: "by intro kd s v k c h; have h0 : kd ≠ 0 := (by omega); have h1 : kd ≠ 1 := (by omega); simp [signer_ok, h0, h1]";
+  }
+  obligation no_fee_without_authorization {
+    statement: "∀ (b f : Nat), payer_after b f false = b ∧ collected b f false = 0";
+    proof: "by intro b f; simp [payer_after, collected, fee_ok]";
+  }
+  obligation fee_conserves_lamports {
+    statement: "∀ (b f : Nat) (ok : Bool), payer_after b f ok + collected b f ok = b";
+    proof: "by intro b f ok; unfold payer_after collected; split <;> simp_all [fee_ok] <;> omega";
+  }
+}

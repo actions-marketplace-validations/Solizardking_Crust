@@ -1,0 +1,3 @@
+# A conditional move from memory also loads under its condition, so that a marked condition is reported.
+sed -i '/^ULong dis_cmov_E_G/,/^}/s/assign( tmps, loadLE(ty, mkexpr(addr)) );/& { IRTemp taken = newTemp(Ity_I1), word = newTemp(Ity_I64); assign(taken, mk_amd64g_calculate_condition(cond)); assign(word, binop(Iop_And64, mkexpr(addr), mkU64(~3ULL))); stmt(IRStmt_LoadG(Iend_LE, ILGop_Ident32, newTemp(Ity_I32), mkexpr(word), mkU32(0), mkexpr(taken))); }/' VEX/priv/guest_amd64_toIR.c
+grep -q 'IRStmt_LoadG(Iend_LE, ILGop_Ident32, newTemp' VEX/priv/guest_amd64_toIR.c

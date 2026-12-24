@@ -1,0 +1,528 @@
+-- SAFE (TRACE): a live InsuranceModule receipt (an insurance or buffer LP position) changes — shares,
+-- queue, owner binding, lamports — only in a transaction with an InsuranceModule instruction signed by
+-- its owner. No other program, signer or third-party CPI can touch it.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, err, bind-ok, allOk, eqb-refl, isDup
+from svm.Spl use TOKEN_PROGRAM, TOKEN_2022_PROGRAM
+from svm.Trace use Kept, kept-trans
+from perc.Global use coreRun, coreRunC, coreCash
+from perc.Solvency use bsplit
+from perc.Ins.Module use tokProgOk
+
+-- ---- Core changes only accounts it owns and token accounts
+
+-- an account owned by neither token program is not owned by the token program Core calls
+pub no6 : (ix : Ix) (o : ℕ) → tokProgOk (key ix 6) ≡ true → o ≡ key ix 6 → (o ≡ TOKEN_PROGRAM → ⊥) → (o ≡ TOKEN_2022_PROGRAM → ⊥) → ⊥
+unfolding tokProgOk
+no6 ix o t e nt n22 = let t2 : tokProgOk o ≡ true = rw e t in grind_qf (t2, (eqb-eq-false_iff _ _).1 nt, (eqb-eq-false_iff _ _).1 n22)
+
+pub debit-others : (cs : List (Bool × ℕ)) (cO tO L : ℕ) (ix : Ix) (db post : Db)
+  → perc.CoreOps.coreDebit svm.Spl.tokenProgram cs cO tO ix db ≡ ok post
+  → (allOk cs ≡ true → perc.Linked.DebitT ix db cO tO L × (tokProgOk (key ix 6) ≡ true))
+  → (k : ℕ) → ((db k).owner ≡ ix.prog → ⊥) → ((db k).owner ≡ TOKEN_PROGRAM → ⊥) → ((db k).owner ≡ TOKEN_2022_PROGRAM → ⊥) → Kept (db k) (post k)
+unfolding perc.CoreOps.coreDebit
+debit-others cs cO tO L ix db post h facts k n nt n22 =
+  let T = perc.CoreOps.cwTransfer ix db in
+  let b = bind-ok (svm.Contract.step cs (perc.CoreOps.cwEffects ix db cO tO) db) (λ d. svm.Cpi.invoke svm.Spl.tokenProgram ix.prog T d) post h in
+  let k1 = svm.Trace.step-others ix.prog cs _ db b.0 b.1
+    (λ c. let F = facts c in (unfold perc.CoreOps.cwEffects svm.Trace.dataFoot svm.Trace.ownedBy in grind_qf (F.0.17, F.0.16),
+      svm.Trace.noLam-lamOk ix.prog _ db (unfold perc.CoreOps.cwEffects svm.Serial.noLam in refl))) k n in
+  let F = facts (svm.Contract.step-ok _ _ db b.0 b.1).0 in
+  let tp : ((b.0 k).owner ≡ T.prog → ⊥) = λ e. no6 ix (db k).owner F.1 (sym k1.1 ∙ (unfold perc.CoreOps.cwTransfer in e)) nt n22 in
+  rw (svm.Trace.invoke-tok-others ix.prog T b.0 post k b.2 tp) k1
+
+pub credit-others : (cs : List (Bool × ℕ)) (cO tO L : ℕ) (ix : Ix) (db post : Db)
+  → perc.CoreOps.coreCredit svm.Spl.tokenProgram cs cO tO ix db ≡ ok post → (allOk cs ≡ true → perc.Global.CreditT ix db L)
+  → (ix.prog ≡ TOKEN_PROGRAM → ⊥) → (ix.prog ≡ TOKEN_2022_PROGRAM → ⊥)
+  → (k : ℕ) → ((db k).owner ≡ ix.prog → ⊥) → ((db k).owner ≡ TOKEN_PROGRAM → ⊥) → ((db k).owner ≡ TOKEN_2022_PROGRAM → ⊥) → Kept (db k) (post k)
+unfolding perc.CoreOps.coreCredit
+credit-others cs cO tO L ix db post h facts pt p22 k n nt n22 =
+  let T = perc.CoreOps.crTransfer ix db in
+  let b1 = bind-ok _ _ post h in
+  let F = facts (svm.Account.guard-ok cs db b1.0 b1.1).0 in
+  let b2 = bind-ok (svm.Cpi.invoke svm.Spl.tokenProgram ix.prog T db) _ post b1.2 in
+  let e1 : b2.0 k ≡ db k = svm.Trace.invoke-tok-others ix.prog T db b2.0 k b2.1
+    (λ e. no6 ix (db k).owner F.10 (unfold perc.CoreOps.crTransfer in e) nt n22) in
+  let ok0 : (j : ℕ) → eqb (db j).owner ix.prog ≡ true → eqb (b2.0 j).owner ix.prog ≡ true = λ j o.
+    let oj : (db j).owner ≡ ix.prog = (eqb-eq-true_iff _ _).0 o in
+    rw (svm.Trace.invoke-tok-others ix.prog T db b2.0 j b2.1 (λ e. no6 ix (db j).owner F.10 (unfold perc.CoreOps.crTransfer in e) (λ x. pt (sym oj ∙ x)) (λ x. p22 (sym oj ∙ x)))) o in
+  rw (← e1) (svm.Trace.step-others ix.prog _ _ b2.0 post b2.2
+    (λ c. (unfold perc.CoreOps.crEffects svm.Trace.dataFoot svm.Trace.ownedBy in grind_qf (ok0 _ F.7, ok0 _ F.6),
+      svm.Trace.noLam-lamOk ix.prog _ b2.0 (unfold perc.CoreOps.crEffects svm.Serial.noLam in refl))) k (rw e1 n))
+
+-- CORE (every ported op) CHANGES NO ACCOUNT OWNED BY ANOTHER PROGRAM THAN ITSELF AND THE TOKEN PROGRAMS
+-- (op 23's matcher CPI is the caller's to bound: `mk`)
+pub core-others : (fresh : Ix → Db → List (Bool × ℕ)) (mc : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db) → coreRun fresh mc ix db ≡ ok post
+  → (ix.prog ≡ TOKEN_PROGRAM → ⊥) → (ix.prog ≡ TOKEN_2022_PROGRAM → ⊥)
+  → (k : ℕ) → ((db k).owner ≡ ix.prog → ⊥) → ((db k).owner ≡ TOKEN_PROGRAM → ⊥) → ((db k).owner ≡ TOKEN_2022_PROGRAM → ⊥)
+  → ((mid : Db) → svm.Cpi.invoke mc ix.prog (perc.CoreMatch.matchCix ix db) db ≡ ok mid → Kept (db k) (mid k)) → Kept (db k) (post k)
+core-others fresh mc ix db post h pt p22 k n nt n22 mk = sp0 (perc.Global.run-split fresh mc ix db post h)
+  where
+    go : perc.Global.DCase ix.prog ix db post ⊎ perc.Global.CCase ix.prog ix db post → Kept (db k) (post k)
+    go (inl d) = debit-others d.cs d.cO d.tO d.L ix db post d.run (λ x. ((d.facts x).0, (d.facts x).1)) k n nt n22
+    go (inr c) = credit-others c.cs c.cO c.tO c.L ix db post c.run (λ x. (c.facts x).0) pt p22 k n nt n22
+    -- an own-data op writes only its three accounts, all owned by the program
+    rf : perc.CoreOwn.OPost ix db post → Kept (db k) (post k)
+    rf R =
+      let ne : (i : ℕ) → (db (key ix i)).owner ≡ ix.prog → eqb k (key ix i) ≡ false = λ i o. (eqb-eq-false_iff _ _).1 (λ e. n (ap (λ x. (db x).owner) e ∙ o)) in
+      rw (R.sp.frame k (ne 0 R.sp.kd.oD) (ne 1 R.sp.kd.oM) (ne 2 R.sp.kd.oF)) (refl, refl, omega)
+    ne : (i : ℕ) → (db (key ix i)).owner ≡ ix.prog → eqb k (key ix i) ≡ false
+    ne i o = (eqb-eq-false_iff _ _).1 (λ e. n (ap (λ x. (db x).owner) e ∙ o))
+    sp : perc.CoreAll.Own ix db post ⊎ (coreRunC fresh ix db ≡ ok post) → Kept (db k) (post k)
+    sp (inl (inl r)) = rf r
+    sp (inl (inr (inl m))) = rw (m.frame k (ne 0 m.oD) (ne 1 m.oM)) (refl, refl, omega)
+    sp (inl (inr (inr (inl w)))) = rw (w.frame k (ne 0 w.oM)) (refl, refl, omega)
+    sp (inl (inr (inr (inr (inr (inl t)))))) = rw (perc.CoreStage.chain-frameO t.ch k n) (refl, refl, omega)
+    sp (inl (inr (inr (inr (inr (inr c)))))) = rw (perc.CoreStage.chain-frameO c.ch k n) (refl, refl, omega)
+    sp (inl (inr (inr (inr (inl l))))) =
+      let e1 : l.mid k ≡ db k = perc.CoreStage.chain-frameO l.ch k n in
+      rw (lt l.tr e1) (refl, refl, omega)
+      where
+        lt : ((l.fee ≡ 0) × (post ≡ l.mid)) ⊎ ((0 < l.fee) × (svm.Cpi.invoke svm.Spl.tokenProgram ix.prog (perc.CoreLiq.feeTransfer ix db l.fee) l.mid ≡ ok post))
+          → l.mid k ≡ db k → post k ≡ db k
+        lt (inl x) e = ap (λ d. d k) x.1 ∙ e
+        lt (inr x) e = svm.Trace.invoke-tok-others ix.prog _ l.mid post k x.1
+          (λ o. no6 ix (db k).owner l.hd.tp (sym (ap (λ a. a.owner) e) ∙ (unfold perc.CoreLiq.feeTransfer in o)) nt n22) ∙ e
+    sp (inr c) = go (perc.Global.core-elim ix.prog fresh ix db post c)
+    sp0 : perc.CoreMatchPost.MPost mc ix db post ⊎ (perc.CoreAll.Own ix db post ⊎ (coreRunC fresh ix db ≡ ok post)) → Kept (db k) (post k)
+    sp0 (inl m) = let k1 = mk m.mid m.cpi in
+      kept-trans (db k) (m.mid k) (post k) k1 (rw (perc.CoreStage.chain-frameO m.ch.0 k (λ x. n (sym k1.1 ∙ x))) (refl, refl, omega))
+    sp0 (inr x) = sp x
+
+-- ---- which InsuranceModule ops write a receipt's data: only owner-signed ones
+
+-- signed by the receipt's owner, and naming the receipt as its account 0 or 1
+abbrev pub signedBy : Ix → Db → ℕ → Type 0
+signedBy ix db r = (mem (fld 32 db r perc.Ins.Layout.R_owner) ix.signers ≡ true) × ((r ≡ key ix 0) ⊎ (r ≡ key ix 1))
+
+pub sign-of : (ss : List ℕ) (o k : ℕ) → eqb o k ≡ true → mem k ss ≡ true → mem o ss ≡ true
+sign-of ss o k e m = rw ((eqb-eq-true_iff _ _).0 e) m
+
+pub touch-cancel : (ix : Ix) (db : Db) (r : ℕ) → allOk (perc.Ins.Module.cancelChecks ix db) ≡ true
+  → mem r (svm.Trace.dataFoot (perc.Ins.Module.cancelEffects ix db)) ≡ true → signedBy ix db r
+touch-cancel ix db r c m =
+  let e : r ≡ key ix 0 = (eqb-eq-true_iff _ _).0 (unfold svm.Trace.dataFoot mem in grind_qf (rw (perc.Ins.Module.cancel-effs ix db) at m)) in
+  let u : (eqb (fld 32 db (key ix 0) perc.Ins.Layout.R_owner) (key ix 1) ≡ true) × (svm.Account.isSigner ix 1 ≡ true)
+    = let q = perc.Ins.Module.cancel-promise ix db c in (q.1, q.0) in
+  rw e (sign-of ix.signers _ _ u.0 (unfold svm.Account.isSigner in u.1), inl refl)
+
+pub touch-close : (ix : Ix) (db : Db) (r : ℕ) → allOk (perc.Ins.Module.closeChecks ix db) ≡ true
+  → mem r (svm.Trace.dataFoot (svm.Contract.closeEffs db (key ix 0) (key ix 1) perc.Ins.Layout.MAGIC_CLOSED)) ≡ true → signedBy ix db r
+touch-close ix db r c m =
+  let e : r ≡ key ix 0 = (eqb-eq-true_iff _ _).0 (unfold svm.Contract.closeEffs svm.Trace.dataFoot mem in grind_qf m) in
+  let u : (eqb (fld 32 db (key ix 0) perc.Ins.Layout.R_owner) (key ix 1) ≡ true) × (svm.Account.isSigner ix 1 ≡ true)
+    = unfold perc.Ins.Module.closeChecks perc.Ins.Module.nonDup allOk in grind_qf c in
+  rw e (sign-of ix.signers _ _ u.0 (unfold svm.Account.isSigner in u.1), inl refl)
+
+pub touch-request : (k : ℕ) (ix : Ix) (db : Db) (r : ℕ) → allOk (perc.Ins.Module.requestChecks k ix db) ≡ true
+  → mem r (svm.Trace.dataFoot (perc.Ins.Module.requestEffects k ix db)) ≡ true → signedBy ix db r
+touch-request k ix db r c m =
+  let e : r ≡ key ix 1 = (eqb-eq-true_iff _ _).0 (unfold perc.Ins.Module.requestEffects svm.Trace.dataFoot mem in grind_qf m) in
+  let u : (eqb (fld 32 db (key ix 1) perc.Ins.Layout.R_owner) (key ix 2) ≡ true) × (svm.Account.isSigner ix 2 ≡ true)
+    = unfold perc.Ins.Module.requestChecks perc.Ins.Module.receiptChecks perc.Ins.Module.poolChecks perc.Ins.Module.nonDup allOk in grind_qf c in
+  rw e (sign-of ix.signers _ _ u.0 (unfold svm.Account.isSigner in u.1), inr refl)
+
+pub touch-withdraw : (k : ℕ) (ix : Ix) (db : Db) (r : ℕ) → allOk (perc.Ins.Module.withdrawChecks k ix db) ≡ true
+  → length (db r).bytes ≡ perc.Ins.Layout.REC_SIZE
+  → mem r (svm.Trace.dataFoot (perc.Ins.Module.withdrawEffects ix db)) ≡ true → signedBy ix db r
+touch-withdraw k ix db r c l m =
+  let u : (eqb (fld 32 db (key ix 1) perc.Ins.Layout.R_owner) (key ix 2) ≡ true) × (svm.Account.isSigner ix 2 ≡ true)
+      × (leb perc.Ins.Layout.POOL_SIZE (length (db (key ix 0)).bytes) ≡ true)
+    = unfold perc.Ins.Module.withdrawChecks perc.Ins.Module.receiptChecks perc.Ins.Module.poolChecks perc.Ins.Module.nonDup perc.Ins.Module.len allOk in grind_qf c in
+  let m0 : mem r (svm.Trace.dataFoot (std.List.◌++◌ (perc.Ins.Module.wLocal ix db) (perc.Ins.Module.wQueue ix db))) ≡ true
+    = unfold perc.Ins.Module.withdrawEffects in m in
+  let m1 = simp svm.Trace.df at m0 in
+  let m2 : (eqb r (key ix 1) || eqb r (key ix 0)) ≡ true
+    = unfold perc.Ins.Module.wLocal perc.Ins.Module.wQueue svm.Trace.dataFoot mem in grind_qf m1 in
+  let e : r ≡ key ix 1 = (eqb-eq-true_iff _ _).0 (grind_qf (m2, l, u.2)) in
+  rw e (sign-of ix.signers _ _ u.0 (unfold svm.Account.isSigner in u.1), inr refl)
+
+-- a deposit writes a LIVE receipt only for its owner (a fresh, all-zero receipt is not live)
+pub touch-deposit : (k : ℕ) (ix : Ix) (db : Db) (r : ℕ) → allOk (perc.Ins.Module.depositChecks k ix db) ≡ true
+  → length (db r).bytes ≡ perc.Ins.Layout.REC_SIZE → fld 4 db r perc.Ins.Layout.R_magic ≡ perc.Ins.Layout.MAGIC_INS_RECPT
+  → mem r (svm.Trace.dataFoot (perc.Ins.Module.depositEffects k ix db)) ≡ true → signedBy ix db r
+unfolding perc.Ins.Module.depositEffects
+touch-deposit k ix db r c l mg m =
+  let m1 = simp svm.Trace.df at m in
+  let m2 : (eqb r (key ix 1) || eqb r (key ix 0)) ≡ true = unfold svm.Trace.dataFoot mem in grind_qf m1 in
+  let u : (leb perc.Ins.Layout.POOL_SIZE (length (db (key ix 0)).bytes) ≡ true) × (svm.Account.isSigner ix 2 ≡ true)
+    = unfold perc.Ins.Module.depositChecks perc.Ins.Module.poolChecks perc.Ins.Module.nonDup perc.Ins.Module.len allOk in grind_qf c in
+  let e : r ≡ key ix 1 = (eqb-eq-true_iff _ _).0 (grind_qf (m2, l, u.0)) in
+  let mg1 : fld 4 db (key ix 1) perc.Ins.Layout.R_magic ≡ perc.Ins.Layout.MAGIC_INS_RECPT = rw e at mg in
+  let o : eqb (fld 32 db (key ix 1) perc.Ins.Layout.R_owner) (key ix 2) ≡ true
+    = unfold perc.Ins.Module.depositChecks perc.Ins.Module.poolChecks perc.Ins.Module.nonDup allOk in grind_qf (c, mg1) in
+  rw e (sign-of ix.signers _ _ o (unfold svm.Account.isSigner in u.1), inr refl)
+
+-- a handler step either keeps account `r` or was signed by its owner
+pub ins-local : (ix : Ix) (cs : List (Bool × ℕ)) (es : List svm.Contract.Eff) (db d1 : Db) (r : ℕ) → svm.Contract.step cs es db ≡ ok d1
+  → (allOk cs ≡ true → mem r (svm.Trace.dataFoot es) ≡ true → signedBy ix db r)
+  → (allOk cs ≡ true → mem r (svm.Trace.dataFoot es) ≡ false → svm.Trace.lamUp db r es ≡ true)
+  → Kept (db r) (d1 r) ⊎ signedBy ix db r
+ins-local ix cs es db d1 r h ts lu =
+  let q = svm.Contract.step-ok cs es db d1 h in
+  bsplit (mem r (svm.Trace.dataFoot es)) (λ m. inr (ts q.0 m)) (λ m. inl (rw (← q.1) (svm.Trace.apply-kept r es db m (lu q.0 m))))
+
+-- a module CPI (to Core or to any third party) keeps every account the calling module owns
+pub callee-own : (I : perc.Global.Ids) (P : perc.Global.Params) (me : ℕ) (outer : List ℕ) → mem me (perc.Global.base I P).regIds ≡ true → (me ≡ I.core → ⊥)
+  → (cix : Ix) (d d' : Db) (r : ℕ) → svm.Cpi.invoke (perc.Global.coreCallee I P me outer) me cix d ≡ ok d' → (d r).owner ≡ me → Kept (d r) (d' r)
+callee-own I P me outer mr nc cix d d' r h o = go (perc.Global.callee-elim I P me outer cix d d' h)
+  where
+    go : perc.Global.CoreCall I P me outer cix d d' ⊎ perc.Global.ThirdCall I P me outer cix d d' → Kept (d r) (d' r)
+    go (inl c) = svm.Cpi.invoke-caller-owned _ me cix d d' r c.inv o (λ x. nc (sym x ∙ c.pc))
+    go (inr t) = (svm.Trace.foreign-callee-ok (perc.Global.base I P) me outer P.fc cix d d' t.inv).0.others r (rw o mr)
+
+pub nolam-deposit : (k : ℕ) (ix : Ix) (db : Db) → svm.Serial.noLam (perc.Ins.Module.depositEffects k ix db) ≡ true
+unfolding perc.Ins.Module.depositEffects svm.Serial.noLam
+nolam-deposit k ix db = simp svm.Trace.nolam grind_qf
+
+pub nolam-withdraw : (ix : Ix) (db : Db) → svm.Serial.noLam (perc.Ins.Module.withdrawEffects ix db) ≡ true
+unfolding perc.Ins.Module.withdrawEffects perc.Ins.Module.wLocal perc.Ins.Module.wQueue svm.Serial.noLam
+nolam-withdraw ix db = simp svm.Trace.nolam grind_qf
+
+pub orK : {X : Type 0} (a b c : Account) → Kept a b ⊎ X → (Kept a b → Kept b c) → Kept a c ⊎ X
+orK a b c (inl k) f = inl (kept-trans a b c k (f k))
+orK a b c (inr x) f = inr x
+
+-- AN INSURANCEMODULE INSTRUCTION KEEPS A LIVE RECEIPT, OR WAS SIGNED BY ITS OWNER
+pub ins-receipt : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) (r : ℕ) → ix.prog ≡ I.ins
+  → perc.Ins.Module.dispatch perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db ≡ ok post
+  → (db r).owner ≡ I.ins → length (db r).bytes ≡ perc.Ins.Layout.REC_SIZE → fld 4 db r perc.Ins.Layout.R_magic ≡ perc.Ins.Layout.MAGIC_INS_RECPT
+  → Kept (db r) (post r) ⊎ signedBy ix db r
+unfolding perc.Ins.Module.dispatch perc.Ins.Module.withdraw perc.Ins.Module.deposit perc.Ins.Module.closeReceipt perc.Ins.Module.requestWithdraw perc.Ins.Module.cancel
+ins-receipt I P ix db post r pi h o l mg =
+  go (leb 1 (svm.Account.ixLen ix)) (eqb (svm.Bytes.rd 1 ix.ixd 0) 0) (eqb (svm.Bytes.rd 1 ix.ixd 0) 1) (eqb (svm.Bytes.rd 1 ix.ixd 0) 2)
+    (eqb (svm.Bytes.rd 1 ix.ixd 0) 3) (eqb (svm.Bytes.rd 1 ix.ixd 0) 4) (eqb (svm.Bytes.rd 1 ix.ixd 0) 5) h
+  where
+    mr : mem I.ins (perc.Global.base I P).regIds ≡ true
+    mr = unfold perc.Global.base mem in grind_qf (eqb-refl I.ins)
+    cal : (cix : Ix) (d d' : Db) → svm.Cpi.invoke (perc.Global.coreCallee I P I.ins ix.signers) ix.prog cix d ≡ ok d' → (d r).owner ≡ I.ins → Kept (d r) (d' r)
+    cal cix d d' hc oc = callee-own I P I.ins ix.signers mr I.insNotCore cix d d' r (rw pi at hc) oc
+    nl : (es : List svm.Contract.Eff) → svm.Serial.noLam es ≡ true → (c : Bool) → (m : Bool) → svm.Trace.lamUp db r es ≡ true
+    nl es n c m = svm.Trace.noLam-lamUp r es db n
+    go : (l0 o0 o1 o2 o3 o4 o5 : Bool) → cond l0 (cond o0 (perc.Global.noInit ix db) (cond o1 (perc.Ins.Module.deposit (perc.Global.coreCallee I P I.ins ix.signers) ix db)
+        (cond o2 (perc.Ins.Module.withdraw (perc.Global.coreCallee I P I.ins ix.signers) ix db) (cond o3 (perc.Ins.Module.closeReceipt ix db)
+        (cond o4 (perc.Ins.Module.requestWithdraw ix db) (cond o5 (perc.Ins.Module.cancel ix db) (err perc.Errors.invalidInstruction)))))))
+        (err perc.Errors.invalidInstructionData) ≡ ok post → Kept (db r) (post r) ⊎ signedBy ix db r
+    go false o0 o1 o2 o3 o4 o5 hg = absurd cc
+    go true true o1 o2 o3 o4 o5 hg = absurd cc
+    go true false true o2 o3 o4 o5 hg =
+      let k = perc.Ins.Module.kindOf ix db in
+      let b = bind-ok _ _ post hg in
+      let s1 = ins-local ix _ _ db b.0 r b.1 (λ c m. touch-deposit k ix db r c l mg m)
+        (λ c m. svm.Trace.noLam-lamUp r _ db (nolam-deposit k ix db)) in
+      orK (db r) (b.0 r) (post r) s1 (λ kk. cal _ b.0 post b.2 (kk.1 ∙ o))
+    go true false false true o3 o4 o5 hg =
+      let k = perc.Ins.Module.kindOf ix db in
+      let b = bind-ok _ _ post hg in
+      let s1 = ins-local ix _ _ db b.0 r b.1 (λ c m. touch-withdraw k ix db r c l m)
+        (λ c m. svm.Trace.noLam-lamUp r _ db (nolam-withdraw ix db)) in
+      orK (db r) (b.0 r) (post r) s1 (λ kk. wt (ltb 0 (perc.Ins.Module.payout k ix db)) b.0 (kk.1 ∙ o) b.2)
+      where
+        wt : (t : Bool) (d1 : Db) → (d1 r).owner ≡ I.ins → cond t (svm.Account.bind (svm.Contract.step (perc.Ins.Module.payChecks ix) [] d1)
+            (λ d2. svm.Cpi.invoke (perc.Global.coreCallee I P I.ins ix.signers) ix.prog (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d2)) (ok d1) ≡ ok post
+          → Kept (d1 r) (post r)
+        wt true d1 od h2 = let b2 = bind-ok _ _ post h2 in let e = perc.Global.step-nil _ d1 b2.0 b2.1 in
+          rw (← e) (cal _ b2.0 post b2.2 (rw e od))
+        wt false d1 od h2 = let e : d1 ≡ post = cc in rw (← e) (refl, refl, omega)
+    go true false false false true o4 o5 hg =
+      ins-local ix _ _ db post r hg (λ c m. touch-close ix db r c m)
+        (λ c m. let u : (isDup ix 1 ≡ false) × (2 ≤ svm.Account.nAccs ix) = unfold perc.Ins.Module.closeChecks perc.Ins.Module.nonDup allOk in grind_qf c in
+          svm.Trace.close-lamUp db r (key ix 0) (key ix 1) _ (unfold svm.Contract.closeEffs svm.Trace.dataFoot mem in grind_qf m)
+            ((eqb-eq-false_iff _ _).1 (svm.Account.nonDup-ne ix 1 0 u.0 omega (omega u.1))))
+    go true false false false false true o5 hg =
+      ins-local ix _ _ db post r (unfold perc.Ins.Module.requestStep in (sym (perc.Prog.InsBridge.req-spec ix db) ∙ hg)) (λ c m. touch-request (perc.Ins.Module.kindOf ix db) ix db r c m)
+        (λ c m. svm.Trace.noLam-lamUp r _ db (unfold perc.Ins.Module.requestEffects svm.Serial.noLam in refl))
+    go true false false false false false true hg =
+      ins-local ix _ _ db post r hg (λ c m. touch-cancel ix db r c m)
+        (λ c m. svm.Trace.noLam-lamUp r _ db (rw (perc.Ins.Module.cancel-effs ix db) (unfold svm.Serial.noLam in refl)))
+    go true false false false false false false hg = absurd cc
+
+-- a module CPI keeps every account owned by a registry program other than Core (and not a token program)
+pub callee-other : (I : perc.Global.Ids) (P : perc.Global.Params) (me : ℕ) (outer : List ℕ) (cix : Ix) (d d' : Db) (r : ℕ)
+  → svm.Cpi.invoke (perc.Global.coreCallee I P me outer) me cix d ≡ ok d' → mem (d r).owner (perc.Global.base I P).regIds ≡ true
+  → ((d r).owner ≡ I.core → ⊥) → ((d r).owner ≡ TOKEN_PROGRAM → ⊥) → ((d r).owner ≡ TOKEN_2022_PROGRAM → ⊥) → Kept (d r) (d' r)
+unfolding svm.Cpi.restrict
+callee-other I P me outer cix d d' r h mr nc nt n22 = go (perc.Global.callee-elim I P me outer cix d d' h)
+  where
+    go : perc.Global.CoreCall I P me outer cix d d' ⊎ perc.Global.ThirdCall I P me outer cix d d' → Kept (d r) (d' r)
+    go (inl c) =
+      let q = svm.Cpi.invoke-ok _ me cix d d' c.inv in
+      rw (← q.3) (bsplit (mem r cix.accs)
+        (λ m. rw m (core-others (perc.Global.freshOf P) (perc.Global.matcherOf I P) cix d q.0 q.1 (λ x. I.coreNotTok (sym c.pc ∙ x)) (λ x. I.coreNotTok22 (sym c.pc ∙ x)) r (λ x. nc (x ∙ c.pc)) nt n22
+          (λ mid hm. (perc.Global.matcher-factsM I P cix.prog cix d mid hm c.pc).0.others r mr)))
+        (λ m. rw m (refl, refl, omega)))
+    go (inr t) = (svm.Trace.foreign-callee-ok (perc.Global.base I P) me outer P.fc cix d d' t.inv).0.others r mr
+
+-- a live InsuranceModule receipt
+unfoldable pub liveRec : perc.Global.Ids → Account → Bool
+liveRec I a = eqb a.owner I.ins && eqb (length a.bytes) perc.Ins.Layout.REC_SIZE && eqb (svm.Bytes.rd 4 a.bytes perc.Ins.Layout.R_magic) perc.Ins.Layout.MAGIC_INS_RECPT
+
+-- an InsuranceModule instruction on receipt `r` (its account 0 or 1), signed by the owner recorded in `a`
+abbrev pub OwnerIns : perc.Global.Ids → Account → ℕ → Ix → Db → Db → Type 0
+OwnerIns I a r ix d p = (ix.prog ≡ I.ins) × (mem (svm.Bytes.rd 32 a.bytes perc.Ins.Layout.R_owner) ix.signers ≡ true) × ((r ≡ key ix 0) ⊎ (r ≡ key ix 1))
+
+pub rec-watch : (I : perc.Global.Ids) (P : perc.Global.Params) (r : ℕ) (a0 : Account) → liveRec I a0 ≡ true
+  → svm.Trace.Watch (perc.Global.world I P) r a0 (OwnerIns I a0 r)
+unfolding perc.Global.world liveRec
+rec-watch I P r a0 lv = record
+  { ours = λ ix db post m so h k0. go ix db post m (eqb ix.prog I.core) (eqb ix.prog I.ins) refl refl h k0
+  ; foreign = λ ix db post m so f sp k0. inl (f.others r (rw (k0.1 ∙ o0) (unfold mem in grind_qf (eqb-refl I.ins)))) }
+  where
+    o0 : a0.owner ≡ I.ins
+    o0 = (eqb-eq-true_iff _ _).0 (grind_qf lv)
+    go : (ix : Ix) (db post : Db) → mem ix.prog (perc.Global.world I P).regIds ≡ true → (t u : Bool) → eqb ix.prog I.core ≡ t → eqb ix.prog I.ins ≡ u
+      → cond t (coreRun (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db) (cond u (perc.Ins.Module.dispatch perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db)
+          (perc.Global.vaultRun P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db)) ≡ ok post
+      → Kept a0 (db r) → Kept (db r) (post r) ⊎ OwnerIns I a0 r ix db post
+    go ix db post m true u e e2 h k0 =
+      let pc : ix.prog ≡ I.core = (eqb-eq-true_iff _ _).0 e in
+      let or : (db r).owner ≡ I.ins = k0.1 ∙ o0 in
+      inl (core-others (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db post h (λ x. I.coreNotTok (sym pc ∙ x)) (λ x. I.coreNotTok22 (sym pc ∙ x)) r
+        (λ x. I.insNotCore (sym or ∙ x ∙ pc)) (λ x. I.insNotTok (sym or ∙ x)) (λ x. I.insNotTok22 (sym or ∙ x))
+        (λ mid hm. (perc.Global.matcher-factsM I P ix.prog ix db mid hm pc).0.others r (rw or (perc.Global.ins-mem I P))))
+    go ix db post m false true e e2 h k0 =
+      let pi : ix.prog ≡ I.ins = (eqb-eq-true_iff _ _).0 e2 in
+      let or : (db r).owner ≡ I.ins = k0.1 ∙ o0 in
+      let b : svm.Bytes.rd 32 (db r).bytes perc.Ins.Layout.R_owner ≡ svm.Bytes.rd 32 a0.bytes perc.Ins.Layout.R_owner = rw k0.0 refl in
+      sw b (ins-receipt I P ix db post r pi h or (rw k0.0 ((eqb-eq-true_iff _ _).0 (grind_qf lv))) (unfold fld in rw k0.0 ((eqb-eq-true_iff _ _).0 (grind_qf lv))))
+      where
+        sw : svm.Bytes.rd 32 (db r).bytes perc.Ins.Layout.R_owner ≡ svm.Bytes.rd 32 a0.bytes perc.Ins.Layout.R_owner
+          → Kept (db r) (post r) ⊎ signedBy ix db r → Kept (db r) (post r) ⊎ OwnerIns I a0 r ix db post
+        sw b (inl k) = inl k
+        sw b (inr s) = inr ((eqb-eq-true_iff _ _).0 e2, rw (← b) (unfold fld in s.0), s.1)
+    go ix db post m false false e e2 h k0 =
+      let or : (db r).owner ≡ I.ins = k0.1 ∙ o0 in
+      let ev : ix.prog ≡ I.vault = (eqb-eq-true_iff _ _).0 (unfold mem in grind_qf (m, e, e2)) in
+      inl (perc.Global.vault-keepsI (λ d. Kept (db r) (d r)) P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db post
+        (λ cs es d d' hs w kd. kept-trans (db r) (d r) (d' r) kd (svm.Trace.step-others ix.prog cs es d d' hs w r
+          (λ x. I.vaultNotIns (sym ev ∙ sym x ∙ kd.1 ∙ or))))
+        (λ cix d d' hc kd. let od : (d r).owner ≡ I.ins = kd.1 ∙ or in
+          kept-trans (db r) (d r) (d' r) kd (callee-other I P I.vault ix.signers cix d d' r (rw ev at hc) (rw od (unfold perc.Global.base mem in grind_qf (eqb-refl I.ins)))
+            (λ x. I.insNotCore (sym od ∙ x)) (λ x. I.insNotTok (sym od ∙ x)) (λ x. I.insNotTok22 (sym od ∙ x))))
+        h (refl, refl, omega))
+
+-- ==== TRACE THEOREM (SAFE, insurance / buffer LP receipts): at EVERY transaction of EVERY trace, from
+-- ANY state, by ANY signers through ANY programs and ANY third-party CPIs, a live InsuranceModule
+-- receipt keeps its data (shares, queue, pool and owner binding) and loses no lamports — unless the
+-- transaction contains an InsuranceModule instruction ON THAT RECEIPT signed by the owner it records.
+-- (This protects the receipt's bytes; the VALUE behind it — the market's insurance / buffer cash — is
+-- protected only by Core's `insuranceAuth` / `bufferAuth` signer check, see COMPARISON.md.)
+pub ins-receipt-safe : (I : perc.Global.Ids) (P : perc.Global.Params) (s s' : svm.Trace.St) (st : svm.Trace.Step (perc.Global.world I P) s s') (r : ℕ)
+  → liveRec I (s.db r) ≡ true → 0 < (s.db r).lamports
+  → Kept (s.db r) (s'.db r) ⊎ svm.Trace.stepHas st (OwnerIns I (s.db r) r)
+ins-receipt-safe I P s s' st r lv lp = svm.Trace.watch-step (perc.Global.world I P) r (OwnerIns I (s.db r) r) s s' (rec-watch I P r (s.db r) lv) lp st
+
+-- ==== TRACE THEOREM (SAFE, ALONG A WHOLE TRACE): from the state `g` of ANY trace to ANY later state `d`,
+-- a live InsuranceModule receipt is byte-for-byte as it was at `g` (shares, queue, binding, owner) and
+-- has no fewer lamports — unless SOME instruction in between was an InsuranceModule instruction on that
+-- receipt signed by its recorded owner. Other users' deposits, withdrawals, NAV moves, third-party CPIs
+-- and the slot clock cannot change it.
+pub ins-receipt-trace : (I : perc.Global.Ids) (P : perc.Global.Params) (g d : svm.Trace.St) (rc : svm.Trace.Reach (perc.Global.world I P) g d) (r : ℕ)
+  → liveRec I (g.db r) ≡ true → 0 < (g.db r).lamports
+  → Kept (g.db r) (d.db r) ⊎ svm.Trace.reachHas rc (OwnerIns I (g.db r) r)
+ins-receipt-trace I P g d rc r lv lp =
+  svm.Trace.watch-reach (perc.Global.world I P) r Kept (OwnerIns I (g.db r) r) svm.Trace.kept-pre g d (rec-watch I P r (g.db r) lv) lp rc
+
+-- ==== the PercolatorVault's receipts (vault LP shares)
+
+-- the vault op on receipt `r` (account 1): signed by its owner, or the permissionless Op 9 settle, which
+-- binds account 2 to the receipt's owner (rent and payout go there)
+abbrev pub vTouched : Ix → Db → ℕ → Type 0
+vTouched ix db r = (r ≡ key ix 1) × ((mem (fld 32 db r perc.Vault.Layout.VR_owner) ix.signers ≡ true)
+  ⊎ ((svm.Bytes.rd 1 ix.ixd 0 ≡ 9) × (fld 32 db r perc.Vault.Layout.VR_owner ≡ key ix 2)))
+
+pub vtouch-request : (ix : Ix) (db : Db) (nav : ℕ) (r : ℕ) → allOk (perc.Vault.Module.requestChecks1 ix db) ≡ true
+  → length (db r).bytes ≡ perc.Vault.Layout.VREC_SIZE
+  → mem r (svm.Trace.dataFoot (perc.Vault.Module.requestEffects ix db nav)) ≡ true → vTouched ix db r
+unfolding perc.Vault.Module.requestEffects perc.Vault.Module.accrue
+vtouch-request ix db nav r c l m =
+  let m2 : (eqb r (key ix 1) || eqb r (key ix 0)) ≡ true = unfold svm.Trace.dataFoot mem in grind_qf m in
+  let u : (eqb (fld 32 db (key ix 1) perc.Vault.Layout.VR_owner) (key ix 2) ≡ true) × (svm.Account.isSigner ix 2 ≡ true)
+      × (eqb (length (db (key ix 0)).bytes) perc.Vault.Layout.VAULT_SIZE ≡ true)
+    = unfold perc.Vault.Module.requestChecks1 perc.Vault.Module.vaultChecks perc.Vault.Module.vrecChecks perc.Ins.Module.nonDup perc.Ins.Module.len allOk in grind_qf c in
+  let e : r ≡ key ix 1 = (eqb-eq-true_iff _ _).0 (grind_qf (m2, l, u.2)) in
+  rw e (refl, inl (sign-of ix.signers _ _ u.0 (unfold svm.Account.isSigner in u.1)))
+
+pub vtouch-cancel : (ix : Ix) (db : Db) (r : ℕ) → allOk (perc.Vault.Module.cancelChecks ix db) ≡ true
+  → length (db r).bytes ≡ perc.Vault.Layout.VREC_SIZE
+  → mem r (svm.Trace.dataFoot (perc.Vault.Module.cancelEffects ix db)) ≡ true → vTouched ix db r
+unfolding perc.Vault.Module.cancelEffects perc.Vault.Module.accrue
+vtouch-cancel ix db r c l m =
+  let m2 : (eqb r (key ix 1) || eqb r (key ix 0)) ≡ true = unfold svm.Trace.dataFoot mem in grind_qf m in
+  let u : (eqb (fld 32 db (key ix 1) perc.Vault.Layout.VR_owner) (key ix 2) ≡ true) × (svm.Account.isSigner ix 2 ≡ true)
+      × (eqb (length (db (key ix 0)).bytes) perc.Vault.Layout.VAULT_SIZE ≡ true)
+    = unfold perc.Vault.Module.cancelChecks perc.Vault.Module.vaultChecks perc.Vault.Module.vrecChecks perc.Ins.Module.nonDup perc.Ins.Module.len allOk in grind_qf c in
+  let e : r ≡ key ix 1 = (eqb-eq-true_iff _ _).0 (grind_qf (m2, l, u.2)) in
+  rw e (refl, inl (sign-of ix.signers _ _ u.0 (unfold svm.Account.isSigner in u.1)))
+
+-- the permissionless settle writes a live receipt only as its own account 1, with account 2 its owner
+pub vtouch-settle : (ix : Ix) (db : Db) (r : ℕ) → allOk (perc.Vault.Module.settleChecks1 ix db) ≡ true
+  → length (db r).bytes ≡ perc.Vault.Layout.VREC_SIZE → svm.Bytes.rd 1 ix.ixd 0 ≡ 9
+  → mem r (svm.Trace.dataFoot (perc.Vault.Module.settleEffects ix db)) ≡ true → vTouched ix db r
+unfolding mem svm.Trace.dataFoot
+vtouch-settle ix db r c l op m =
+  let m1 = simp svm.Trace.df at (rw (perc.Global.settleEffects-split ix db) at m) in
+  let m2 : (eqb r (key ix 1) || eqb r (key ix 0)) ≡ true
+    = unfold svm.Trace.dataFoot mem perc.Vault.Module.accrue perc.Global.vWf perc.Global.vKeep svm.Contract.closeEffs in grind_qf m1 in
+  let u : (eqb (fld 32 db (key ix 1) perc.Vault.Layout.VR_owner) (key ix 2) ≡ true)
+      × (eqb (length (db (key ix 0)).bytes) perc.Vault.Layout.VAULT_SIZE ≡ true)
+    = unfold perc.Vault.Module.settleChecks1 perc.Vault.Module.vaultChecks perc.Vault.Module.vrecChecks perc.Ins.Module.nonDup perc.Ins.Module.len allOk in grind_qf c in
+  let e : r ≡ key ix 1 = (eqb-eq-true_iff _ _).0 (grind_qf (m2, l, u.1)) in
+  rw e (refl, inr (op, (eqb-eq-true_iff _ _).0 u.0))
+
+-- the settle's lamport writes only raise any account other than the settled receipt
+pub lamUp-v-tail : (ix : Ix) (db d : Db) (r : ℕ) → eqb r (key ix 1) ≡ false → eqb (key ix 2) (key ix 1) ≡ false
+  → (d (key ix 2)).lamports ≡ (db (key ix 2)).lamports
+  → svm.Trace.lamUp d r (perc.Global.vWf ix db ∷ cond (eqb (perc.Global.vRem ix db) 0) (svm.Contract.closeEffs db (key ix 1) (key ix 2) perc.Ins.Layout.MAGIC_CLOSED) (perc.Global.vKeep ix db)) ≡ true
+unfolding svm.Trace.lamUp perc.Global.vWf
+lamUp-v-tail ix db d r nr ne l = go (eqb (perc.Global.vRem ix db) 0)
+  where
+    d1 : Db
+    d1 = svm.Contract.apply1 (perc.Global.vWf ix db) d
+    l1 : (d1 (key ix 2)).lamports ≡ (db (key ix 2)).lamports
+    l1 = unfold perc.Global.vWf svm.Contract.apply1 in svm.Account.put-lamports _ d _ _ _ (key ix 2) ∙ l
+    go : (b : Bool) → svm.Trace.lamUp d1 r (cond b (svm.Contract.closeEffs db (key ix 1) (key ix 2) perc.Ins.Layout.MAGIC_CLOSED) (perc.Global.vKeep ix db)) ≡ true
+    go true = svm.Trace.close-lamUp2 db d1 r (key ix 1) (key ix 2) _ nr ne (omega l1)
+    go false = svm.Trace.noLam-lamUp r (perc.Global.vKeep ix db) d1 (unfold perc.Global.vKeep svm.Serial.noLam in refl)
+
+pub lamUp-v-settle : (ix : Ix) (db : Db) (r : ℕ) → allOk (perc.Vault.Module.settleChecks1 ix db) ≡ true → eqb r (key ix 1) ≡ false
+  → svm.Trace.lamUp db r (perc.Vault.Module.settleEffects ix db) ≡ true
+unfolding svm.Trace.lamUp svm.Contract.apply1
+lamUp-v-settle ix db r c nr =
+  let u : eqb (key ix 1) (key ix 2) ≡ false
+        = unfold perc.Vault.Module.settleChecks1 perc.Vault.Module.vaultChecks perc.Vault.Module.vrecChecks perc.Ins.Module.nonDup allOk in grind_qf c in
+  let ne : eqb (key ix 2) (key ix 1) ≡ false = (eqb-eq-false_iff _ _).1 (λ e. (eqb-eq-false_iff _ _).0 u (sym e)) in
+  let acc = perc.Vault.Module.accrue db (key ix 1) ix.slot in
+  rw (perc.Global.settleEffects-split ix db) (svm.Trace.lamUp-app-true r acc _ _
+    (svm.Trace.noLam-lamUp r acc _ (unfold perc.Vault.Module.accrue svm.Serial.noLam in refl))
+    (lamUp-v-tail ix db _ r nr ne
+      (svm.Serial.apply-lamports acc _ (key ix 2) (unfold perc.Vault.Module.accrue svm.Serial.noLam in refl) ∙ svm.Account.put-lamports _ db _ _ _ (key ix 2))))
+
+pub nr-settle : (ix : Ix) (db : Db) (r : ℕ) → mem r (svm.Trace.dataFoot (perc.Vault.Module.settleEffects ix db)) ≡ false → eqb r (key ix 1) ≡ false
+unfolding mem svm.Trace.dataFoot
+nr-settle ix db r m =
+  let m1 = simp svm.Trace.df at (rw (perc.Global.settleEffects-split ix db) at m) in
+  unfold perc.Vault.Module.accrue perc.Global.vWf in grind_qf m1
+
+pub any-local : (X : Type 0) (cs : List (Bool × ℕ)) (es : List svm.Contract.Eff) (db d1 : Db) (r : ℕ) → svm.Contract.step cs es db ≡ ok d1
+  → (allOk cs ≡ true → mem r (svm.Trace.dataFoot es) ≡ true → X)
+  → (allOk cs ≡ true → mem r (svm.Trace.dataFoot es) ≡ false → svm.Trace.lamUp db r es ≡ true)
+  → Kept (db r) (d1 r) ⊎ X
+any-local X cs es db d1 r h ts lu =
+  let q = svm.Contract.step-ok cs es db d1 h in
+  bsplit (mem r (svm.Trace.dataFoot es)) (λ m. inr (ts q.0 m)) (λ m. inl (rw (← q.1) (svm.Trace.apply-kept r es db m (lu q.0 m))))
+
+-- A PERCOLATORVAULT INSTRUCTION KEEPS A LIVE VAULT RECEIPT, OR IS AN OP ON IT SIGNED BY ITS OWNER OR THE
+-- PERMISSIONLESS SETTLE BOUND TO ITS OWNER
+pub vault-receipt : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) (r : ℕ) → ix.prog ≡ I.vault
+  → perc.Global.vaultRun P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db ≡ ok post
+  → (db r).owner ≡ I.vault → length (db r).bytes ≡ perc.Vault.Layout.VREC_SIZE
+  → Kept (db r) (post r) ⊎ vTouched ix db r
+unfolding perc.Global.vaultRun perc.Vault.Module.requestW perc.Vault.Module.cancelW perc.Vault.Module.settle perc.Vault.Module.settleAfterNav perc.Vault.Module.settleTail perc.Vault.Module.settlePay
+vault-receipt I P ix db post r pv h o l =
+  go (eqb (svm.Bytes.rd 1 ix.ixd 0) 5) (eqb (svm.Bytes.rd 1 ix.ixd 0) 6) (eqb (svm.Bytes.rd 1 ix.ixd 0) 9) refl h
+  where
+    mr : mem I.vault (perc.Global.base I P).regIds ≡ true
+    mr = unfold perc.Global.base mem in grind_qf (eqb-refl I.vault)
+    cal : (cix : Ix) (d d' : Db) → svm.Cpi.invoke (perc.Global.coreCallee I P I.vault ix.signers) ix.prog cix d ≡ ok d' → (d r).owner ≡ I.vault → Kept (d r) (d' r)
+    cal cix d d' hc oc = callee-own I P I.vault ix.signers mr I.vaultNotCore cix d d' r (rw pv at hc) oc
+    go : (o5 o6 o9 : Bool) → eqb (svm.Bytes.rd 1 ix.ixd 0) 9 ≡ o9 → cond o5 (perc.Vault.Module.requestW P.env ix db) (cond o6 (perc.Vault.Module.cancelW ix db)
+        (cond o9 (perc.Vault.Module.settle P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db) (err perc.Errors.invalidInstruction))) ≡ ok post
+      → Kept (db r) (post r) ⊎ vTouched ix db r
+    go true o6 o9 e9 hg =
+      let b1 = bind-ok _ _ post hg in let g1 = svm.Account.guard-ok _ db b1.0 b1.1 in
+      let b2 = bind-ok (P.env.requestNav ix db) _ post b1.2 in
+      any-local _ _ _ db post r b2.2 (λ c m. vtouch-request ix db b2.0 r g1.0 l m)
+        (λ c m. svm.Trace.noLam-lamUp r _ db (unfold perc.Vault.Module.requestEffects perc.Vault.Module.accrue svm.Serial.noLam in refl))
+    go false true o9 e9 hg = any-local _ _ _ db post r hg (λ c m. vtouch-cancel ix db r c l m)
+        (λ c m. svm.Trace.noLam-lamUp r _ db (unfold perc.Vault.Module.cancelEffects perc.Vault.Module.accrue svm.Serial.noLam in refl))
+    go false false true e9 hg =
+      let op : svm.Bytes.rd 1 ix.ixd 0 ≡ 9 = (eqb-eq-true_iff _ _).0 e9 in
+      let b1 = bind-ok _ _ post hg in let g1 = svm.Account.guard-ok _ db b1.0 b1.1 in
+      let b2 = bind-ok (P.env.settleNav ix db) (perc.Vault.Module.settleAfterNav P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db) post b1.2 in
+      let b3 = bind-ok _ _ post b2.2 in
+      let s1 = any-local (vTouched ix db r) _ _ db b3.0 r b3.1 (λ c m. vtouch-settle ix db r g1.0 l op m)
+        (λ c m. lamUp-v-settle ix db r g1.0 (nr-settle ix db r m)) in
+      let pay = perc.Vault.Module.sPay ix db b2.0 in
+      let b4 = bind-ok (perc.Vault.Module.settlePay P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db pay b3.0)
+        (λ d3. svm.Contract.step (perc.Vault.Module.exitGate ix d3 pay) [] d3) post b3.2 in
+      let e4 : post ≡ b4.0 = perc.Global.step-nil (perc.Vault.Module.exitGate ix b4.0 pay) b4.0 post b4.2 in
+      orK (db r) (b3.0 r) (post r) s1 (λ kk. rw e4 (sp _ _ (ltb 0 pay) b3.0 b4.0 (kk.1 ∙ o) b4.1))
+      where
+        sp : (cs : List (Bool × ℕ)) (S : Ix) (t : Bool) (d1 d3 : Db) → (d1 r).owner ≡ I.vault
+          → cond t (svm.Account.bind (svm.Contract.step cs [] d1) (λ d2. svm.Cpi.invoke (perc.Global.coreCallee I P I.vault ix.signers) ix.prog S d2)) (ok d1) ≡ ok d3
+          → Kept (d1 r) (d3 r)
+        sp cs S true d1 d3 od h2 = let b5 = bind-ok _ _ d3 h2 in let e5 = perc.Global.step-nil _ d1 b5.0 b5.1 in
+          rw (← e5) (cal _ b5.0 d3 b5.2 (rw e5 od))
+        sp cs S false d1 d3 od h2 = let e : d1 ≡ d3 = cc in rw (← e) (refl, refl, omega)
+    go false false false e9 hg = absurd cc
+
+-- a live PercolatorVault receipt
+unfoldable pub liveVRec : perc.Global.Ids → Account → Bool
+liveVRec I a = eqb a.owner I.vault && eqb (length a.bytes) perc.Vault.Layout.VREC_SIZE && eqb (svm.Bytes.rd 4 a.bytes perc.Vault.Layout.VR_magic) perc.Vault.Layout.MAGIC_PVREC
+
+-- a PercolatorVault instruction on receipt `r` (its account 1), signed by the owner recorded in `a`, or the
+-- permissionless settle whose account 2 is that owner
+abbrev pub VaultOnRec : perc.Global.Ids → Account → ℕ → Ix → Db → Db → Type 0
+VaultOnRec I a r ix d p = (ix.prog ≡ I.vault) × (r ≡ key ix 1) × ((mem (svm.Bytes.rd 32 a.bytes perc.Vault.Layout.VR_owner) ix.signers ≡ true)
+  ⊎ ((svm.Bytes.rd 1 ix.ixd 0 ≡ 9) × (svm.Bytes.rd 32 a.bytes perc.Vault.Layout.VR_owner ≡ key ix 2)))
+
+pub vrec-watch : (I : perc.Global.Ids) (P : perc.Global.Params) (r : ℕ) (a0 : Account) → liveVRec I a0 ≡ true
+  → svm.Trace.Watch (perc.Global.world I P) r a0 (VaultOnRec I a0 r)
+unfolding perc.Global.world liveVRec
+vrec-watch I P r a0 lv = record
+  { ours = λ ix db post m so h k0. go ix db post m (eqb ix.prog I.core) (eqb ix.prog I.ins) refl refl h k0
+  ; foreign = λ ix db post m so f sp k0. inl (f.others r (rw (k0.1 ∙ o0) (unfold mem in grind_qf (eqb-refl I.vault)))) }
+  where
+    o0 : a0.owner ≡ I.vault
+    o0 = (eqb-eq-true_iff _ _).0 (grind_qf lv)
+    go : (ix : Ix) (db post : Db) → mem ix.prog (perc.Global.world I P).regIds ≡ true → (t u : Bool) → eqb ix.prog I.core ≡ t → eqb ix.prog I.ins ≡ u
+      → cond t (coreRun (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db) (cond u (perc.Ins.Module.dispatch perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db)
+          (perc.Global.vaultRun P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db)) ≡ ok post
+      → Kept a0 (db r) → Kept (db r) (post r) ⊎ VaultOnRec I a0 r ix db post
+    go ix db post m true u e e2 h k0 =
+      let pc : ix.prog ≡ I.core = (eqb-eq-true_iff _ _).0 e in
+      let or : (db r).owner ≡ I.vault = k0.1 ∙ o0 in
+      inl (core-others (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db post h (λ x. I.coreNotTok (sym pc ∙ x)) (λ x. I.coreNotTok22 (sym pc ∙ x)) r
+        (λ x. I.vaultNotCore (sym or ∙ x ∙ pc)) (λ x. I.vaultNotTok (sym or ∙ x)) (λ x. I.vaultNotTok22 (sym or ∙ x))
+        (λ mid hm. (perc.Global.matcher-factsM I P ix.prog ix db mid hm pc).0.others r (rw or (perc.Global.vault-mem I P))))
+    go ix db post m false true e e2 h k0 =
+      let pi : ix.prog ≡ I.ins = (eqb-eq-true_iff _ _).0 e2 in
+      let or : (db r).owner ≡ I.vault = k0.1 ∙ o0 in
+      inl (perc.Global.ins-keepsI (λ d. Kept (db r) (d r)) perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db post
+        (λ cs es d d' hs w kd. kept-trans (db r) (d r) (d' r) kd (svm.Trace.step-others ix.prog cs es d d' hs w r
+          (λ x. I.vaultNotIns (sym or ∙ sym kd.1 ∙ x ∙ pi))))
+        (λ cix d d' hc kd. let od : (d r).owner ≡ I.vault = kd.1 ∙ or in
+          kept-trans (db r) (d r) (d' r) kd (callee-other I P I.ins ix.signers cix d d' r (rw pi at hc) (rw od (unfold perc.Global.base mem in grind_qf (eqb-refl I.vault)))
+            (λ x. I.vaultNotCore (sym od ∙ x)) (λ x. I.vaultNotTok (sym od ∙ x)) (λ x. I.vaultNotTok22 (sym od ∙ x))))
+        (λ hi. absurd cc) h (refl, refl, omega))
+    go ix db post m false false e e2 h k0 =
+      let ev : ix.prog ≡ I.vault = (eqb-eq-true_iff _ _).0 (unfold mem in grind_qf (m, e, e2)) in
+      let or : (db r).owner ≡ I.vault = k0.1 ∙ o0 in
+      let b : svm.Bytes.rd 32 (db r).bytes perc.Vault.Layout.VR_owner ≡ svm.Bytes.rd 32 a0.bytes perc.Vault.Layout.VR_owner = rw k0.0 refl in
+      sw b ev (vault-receipt I P ix db post r ev h or (rw k0.0 ((eqb-eq-true_iff _ _).0 (grind_qf lv))))
+      where
+        sw : svm.Bytes.rd 32 (db r).bytes perc.Vault.Layout.VR_owner ≡ svm.Bytes.rd 32 a0.bytes perc.Vault.Layout.VR_owner → ix.prog ≡ I.vault
+          → Kept (db r) (post r) ⊎ vTouched ix db r → Kept (db r) (post r) ⊎ VaultOnRec I a0 r ix db post
+        sw b ev (inl k) = inl k
+        sw b ev (inr s) = inr (ev, s.0, sw2 s.1)
+          where
+            sw2 : (mem (fld 32 db r perc.Vault.Layout.VR_owner) ix.signers ≡ true) ⊎ ((svm.Bytes.rd 1 ix.ixd 0 ≡ 9) × (fld 32 db r perc.Vault.Layout.VR_owner ≡ key ix 2))
+              → (mem (svm.Bytes.rd 32 a0.bytes perc.Vault.Layout.VR_owner) ix.signers ≡ true) ⊎ ((svm.Bytes.rd 1 ix.ixd 0 ≡ 9) × (svm.Bytes.rd 32 a0.bytes perc.Vault.Layout.VR_owner ≡ key ix 2))
+            sw2 (inl x) = inl (rw (← b) (unfold fld in x))
+            sw2 (inr x) = inr (x.0, sym b ∙ (unfold fld in x.1))
+
+-- ==== TRACE THEOREM (SAFE, vault LP receipts): at EVERY transaction of EVERY trace, from ANY state, a live
+-- PercolatorVault receipt keeps its data (shares, queue, vault and owner binding) and loses no lamports —
+-- unless the transaction contains a PercolatorVault instruction ON THAT RECEIPT that is either signed by the
+-- owner it records, or the permissionless Op 9 settle whose rent/payout account 2 IS that owner.
+pub vault-receipt-safe : (I : perc.Global.Ids) (P : perc.Global.Params) (s s' : svm.Trace.St) (st : svm.Trace.Step (perc.Global.world I P) s s') (r : ℕ)
+  → liveVRec I (s.db r) ≡ true → 0 < (s.db r).lamports
+  → Kept (s.db r) (s'.db r) ⊎ svm.Trace.stepHas st (VaultOnRec I (s.db r) r)
+vault-receipt-safe I P s s' st r lv lp = svm.Trace.watch-step (perc.Global.world I P) r (VaultOnRec I (s.db r) r) s s' (vrec-watch I P r (s.db r) lv) lp st

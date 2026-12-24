@@ -1,0 +1,314 @@
+-- THE INSURANCE MODULE'S PROMISES OVER THE DECLARED MODULE (worldD), one instruction at a time, op-agnostic.
+from Prim.Native.Nat use ℕ, ◌≤◌, ◌-◌, ◌+◌, ◌<◌, ◌*◌, ◌/◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Bool use true, false
+from std.Logic use ◌⊎◌, inl, inr
+from native.Bool use eqb, eqb-eq-true_iff
+from svm.Account use Db, Ix, key, mem, ok
+from std.List use ◌∷◌, [], ◌++◌
+
+-- (3) OWNER-ONLY: an instruction that changes a live receipt's data was signed by the receipt's stored owner
+abbrev pub OwnerOnly : perc.Global.Ids → Ix → Db → Db → Type 0
+OwnerOnly I ix db post = (k : ℕ) → perc.Receipts.liveRec I (db k) ≡ true → ((post k).bytes ≡ (db k).bytes) ⊎ (mem (svm.Bytes.rd 32 (db k).bytes 48) ix.signers ≡ true)
+
+-- a CPI-free declared handler writing (bytes) only account `i`, whose checks bind i's owner field to signer j
+pub oo-one : (I : perc.Global.Ids) (e : svm.sBPF.Prog.Env) (h : svm.sBPF.Decl.B) (i j : ℕ) (db post : Db)
+  → svm.sBPF.Decl.wB (λ j. true) (svm.sBPF.Decl.bapp h svm.sBPF.Decl.bnil) ≡ true → svm.sBPF.ProgSpec.noCpi (svm.sBPF.Decl.elab h) ≡ true
+  → svm.sBPF.DeclVC.onBL h i i ≡ true
+  → svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0)).0 ≡ true
+  → eqb (svm.Account.fld 32 db (key e.ix i) 48) (key e.ix j) ≡ true → mem (key e.ix j) e.ix.signers ≡ true
+  → post ≡ (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0)).1.0 → OwnerOnly I e.ix db post
+oo-one I e h i j db post w nc on pa ow sg pe k lv =
+  let es = svm.sBPF.Decl.effB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0) in
+  let pp : post ≡ svm.Contract.apply es db = pe ∙ svm.sBPF.Decl.semB-eff e h svm.sBPF.Decl.bnil db w nc pa in
+  svm.Contract.bc (eqb k (key e.ix i))
+    (λ z. let q : svm.Bytes.rd 32 (db (key e.ix i)).bytes 48 ≡ key e.ix j = unfold svm.Account.fld in (eqb-eq-true_iff _ _).0 ow in
+      inr (rw ((eqb-eq-true_iff _ _).0 z, q) sg))
+    (λ z. inl (ap (λ d. (d k).bytes) pp ∙ (svm.sBPF.DeclVC.noLam-eqb es db k).0
+      ∙ ap (λ a. a.bytes) (svm.Contract.apply-frame (svm.sBPF.DeclVC.noLam es) db k (svm.sBPF.DeclVC.onBL-ok svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0) i i k on z z))))
+
+-- the checks that bind a receipt's owner to a signer: request (receipt 1, owner 2), cancel / close (receipt 0, owner 1)
+pub oo-tests : (e : svm.sBPF.Prog.Env) (db : Db)
+  → (svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.requestD (db, λ j. 0)).0 ≡ true
+      → (eqb (svm.Account.fld 32 db (key e.ix 1) 48) (key e.ix 2) ≡ true) × (mem (key e.ix 2) e.ix.signers ≡ true))
+  × (svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.cancelD (db, λ j. 0)).0 ≡ true
+      → (eqb (svm.Account.fld 32 db (key e.ix 0) 48) (key e.ix 1) ≡ true) × (mem (key e.ix 1) e.ix.signers ≡ true))
+  × (svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.closeD (db, λ j. 0)).0 ≡ true
+      → (eqb (svm.Account.fld 32 db (key e.ix 0) 48) (key e.ix 1) ≡ true) × (mem (key e.ix 1) e.ix.signers ≡ true))
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.Account.isSigner
+oo-tests e db =
+  ( λ h. let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.requestD (db, λ j. 0) h in (grind_qf (t perc.Prog.Ins.E_OWNERMM), grind_qf (t perc.Prog.Ins.E_SIG))
+  , λ h. let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.cancelD (db, λ j. 0) h in (grind_qf (t perc.Prog.Ins.E_OWNERMM), grind_qf (t perc.Prog.Ins.E_SIG))
+  , λ h. let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.closeD (db, λ j. 0) h in (grind_qf (t perc.Prog.Ins.E_OWNERMM), grind_qf (t perc.Prog.Ins.E_SIG)) )
+
+-- a CPI keeping the module's accounts (PKeep) keeps owner-only
+pub oo-cpi : (I : perc.Global.Ids) (ix : Ix) (db mid post : Db) → OwnerOnly I ix db mid → ((k : ℕ) → (mid k).owner ≡ (db k).owner)
+  → svm.Trace.PKeep I.ins mid post → OwnerOnly I ix db post
+unfolding perc.Receipts.liveRec
+oo-cpi I ix db mid post A ow K k lv =
+  let o : (mid k).owner ≡ I.ins = ow k ∙ (eqb-eq-true_iff _ _).0 (grind_qf lv) in
+  let kb = (K.0 k o).0 in
+  cs (λ x. inl (kb ∙ x)) (λ x. inr x) (A k lv)
+  where
+    cs : {X Y Z : Type 0} → (X → Z) → (Y → Z) → X ⊎ Y → Z
+    cs f g (inl x) = f x
+    cs f g (inr y) = g y
+
+-- a CPI-free prefix writing (bytes) the pool `p` (no receipt: its size) and the receipt `r` (owner bound to signer j, when live)
+pub oo-two : (I : perc.Global.Ids) (e : svm.sBPF.Prog.Env) (h h2 : svm.sBPF.Decl.B) (r p j : ℕ) (db : Db)
+  → svm.sBPF.Decl.wB (λ j. true) (svm.sBPF.Decl.bapp h h2) ≡ true → svm.sBPF.ProgSpec.noCpi (svm.sBPF.Decl.elab h) ≡ true
+  → svm.sBPF.DeclVC.onBL h r p ≡ true → svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0)).0 ≡ true
+  → (perc.Receipts.liveRec I (db (key e.ix p)) ≡ true → ⊥)
+  → (perc.Receipts.liveRec I (db (key e.ix r)) ≡ true → (eqb (svm.Account.fld 32 db (key e.ix r) 48) (key e.ix j) ≡ true) × (mem (key e.ix j) e.ix.signers ≡ true))
+  → OwnerOnly I e.ix db (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0)).1.0
+oo-two I e h h2 r p j db w nc on pa np ro k lv =
+  let es = svm.sBPF.Decl.effB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0) in
+  let pp = svm.sBPF.Decl.semB-eff e h h2 db w nc pa in
+  svm.Contract.bc (eqb k (key e.ix r))
+    (λ z. let kr = (eqb-eq-true_iff _ _).0 z in let x = ro (rw (sym kr) lv) in
+      let q : svm.Bytes.rd 32 (db (key e.ix r)).bytes 48 ≡ key e.ix j = unfold svm.Account.fld in (eqb-eq-true_iff _ _).0 x.0 in inr (rw (kr, q) x.1))
+    (λ z. svm.Contract.bc (eqb k (key e.ix p)) (λ y. absurd (np (rw (sym ((eqb-eq-true_iff _ _).0 y)) lv)))
+      (λ y. inl (ap (λ d. (d k).bytes) pp ∙ (svm.sBPF.DeclVC.noLam-eqb es db k).0
+        ∙ ap (λ a. a.bytes) (svm.Contract.apply-frame (svm.sBPF.DeclVC.noLam es) db k (svm.sBPF.DeclVC.onBL-ok svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0) r p k on z y)))))
+
+-- deposit / withdraw: the pool is no receipt (its size), a live receipt's owner signed
+pub oo-tests2 : (I : perc.Global.Ids) (e : svm.sBPF.Prog.Env) (db : Db)
+  → (svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl.depPre (db, λ j. 0)).0 ≡ true
+      → (perc.Receipts.liveRec I (db (key e.ix 0)) ≡ true → ⊥)
+      × (perc.Receipts.liveRec I (db (key e.ix 1)) ≡ true → (eqb (svm.Account.fld 32 db (key e.ix 1) 48) (key e.ix 2) ≡ true) × (mem (key e.ix 2) e.ix.signers ≡ true)))
+  × (svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.wPre (db, λ j. 0)).0 ≡ true
+      → (perc.Receipts.liveRec I (db (key e.ix 0)) ≡ true → ⊥)
+      × (perc.Receipts.liveRec I (db (key e.ix 1)) ≡ true → (eqb (svm.Account.fld 32 db (key e.ix 1) 48) (key e.ix 2) ≡ true) × (mem (key e.ix 2) e.ix.signers ≡ true)))
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.Account.isSigner perc.Receipts.liveRec svm.Account.fld
+oo-tests2 I e db =
+  ( λ h. let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl.depPre (db, λ j. 0) h in
+      (λ lv. absurd (grind_qf (t perc.Prog.Ins.E_ACCDATA, lv)), λ lv. (grind_qf (t perc.Prog.Ins.E_OWNERMM, lv), grind_qf (t perc.Prog.Ins.E_SIG)))
+  , λ h. let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.wPre (db, λ j. 0) h in
+      (λ lv. absurd (grind_qf (t perc.Prog.Ins.E_ACCDATA, lv)), λ lv. (grind_qf (t perc.Prog.Ins.E_OWNERMM, lv), grind_qf (t perc.Prog.Ins.E_SIG))) )
+
+-- a handler: a CPI-free prefix writing pool p and receipt r, then a CPI-only tail (deposit, withdraw)
+pub oo-cpi-op : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) → ix.prog ≡ I.ins → (h1 h2 : svm.sBPF.Decl.B) (r p j : ℕ)
+  → svm.sBPF.Decl.wB (λ j. true) (svm.sBPF.Decl.bapp h1 h2) ≡ true → svm.sBPF.ProgSpec.noCpi (svm.sBPF.Decl.elab h1) ≡ true → svm.sBPF.DeclVC.coB h2 ≡ true
+  → svm.sBPF.DeclVC.onBL h1 r p ≡ true
+  → (svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 (perc.Prog.InsWorld.envD I P ix) h1 (db, λ j. 0)).0 ≡ true
+      → (perc.Receipts.liveRec I (db (key ix p)) ≡ true → ⊥)
+      × (perc.Receipts.liveRec I (db (key ix r)) ≡ true → (eqb (svm.Account.fld 32 db (key ix r) 48) (key ix j) ≡ true) × (mem (key ix j) ix.signers ≡ true)))
+  → perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab (svm.sBPF.Decl.bapp h1 h2)) db post → OwnerOnly I ix db post
+unfolding svm.sBPF.Prog.runP
+oo-cpi-op I P ix db post pi h1 h2 r p j w nc co on ts run =
+  let e = perc.Prog.InsWorld.envD I P ix in let S = svm.sBPF.Decl.runP-split e h1 h2 db post w run in
+  let X = svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h1 (db, λ j. 0) in
+  let A = oo-two I e h1 h2 r p j db w nc on S.0 (ts S.0).0 (ts S.0).1 in
+  let b = svm.Account.bind-ok (svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab h2) X.1) (λ t. svm.Account.ok t.0) post S.1 in
+  let K = svm.sBPF.DeclVC.tailB-pkeep I.ins e (perc.ShareSumD.ins-kc I P ix pi) h2 X.1 b.0 co b.1 in
+  let ow : (k : ℕ) → (X.1.0 k).owner ≡ (db k).owner = λ k. ap (λ d. (d k).owner) (svm.sBPF.Decl.semB-eff e h1 h2 db w nc S.0) ∙ svm.Contract.apply-owner _ db k in
+  rw (← svm.sBPF.Decl.okI b.0.0 post b.2) (oo-cpi I ix db X.1.0 b.0.0 A ow K)
+
+-- ==== (3) OWNER-ONLY, over worldD: a successful insurance instruction leaves every live receipt's data alone unless the
+-- receipt's stored owner signed it
+pub owner-onlyD : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) → ix.prog ≡ I.ins
+  → (perc.Prog.InsWorld.worldD I P).run I.ins ix db ≡ svm.Account.ok post → OwnerOnly I ix db post
+unfolding perc.Prog.InsWorld.worldD svm.sBPF.Decl.DECL svm.sBPF.ProgSpec.noCpi svm.sBPF.Examples.req svm.sBPF.DeclVC.coB svm.sBPF.DeclVC.coS svm.sBPF.ProgSpecN.noWrite svm.sBPF.DeclVC.onBL svm.sBPF.DeclVC.onSL svm.sBPF.DeclVC.onS svm.sBPF.DeclVC.onB svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.Decl.bS svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd svm.sBPF.CorrectP.assigns
+owner-onlyD I P ix db post pi h =
+  let e = perc.Prog.InsWorld.envD I P ix in
+  let r2 : svm.sBPF.Prog.runP e perc.Prog.InsWorld.entryD db ≡ svm.Account.ok post = rw ((native.Bool.eqb-eq-false_iff _ _).1 I.insNotCore, svm.Account.eqb-refl I.ins) at h in
+  let one = λ (hh : svm.sBPF.Decl.B) (i j : ℕ) (w : svm.sBPF.Decl.wB (λ j. true) hh ≡ true) (w2 : svm.sBPF.Decl.wB (λ j. true) (svm.sBPF.Decl.bapp hh svm.sBPF.Decl.bnil) ≡ true)
+      (nc : svm.sBPF.ProgSpec.noCpi (svm.sBPF.Decl.elab hh) ≡ true) (on : svm.sBPF.DeclVC.onBL hh i i ≡ true)
+      (t : svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e hh (db, λ j. 0)).0 ≡ true → (eqb (svm.Account.fld 32 db (key ix i) 48) (key ix j) ≡ true) × (mem (key ix j) ix.signers ≡ true))
+      (q : perc.Prog.InsWorld.RunOk e (svm.sBPF.Decl.elab hh) db post).
+      let d = perc.Prog.InsWorld.decl-ok e hh db post w q in oo-one I e hh i j db post w2 nc on d.0 (t d.0).0 (t d.0).1 d.1 in
+  let T = oo-tests e db in let T2 = oo-tests2 I e db in
+  perc.Prog.InsWorld.cs (λ q. oo-cpi-op I P ix db post pi perc.Prog.InsDecl.depPre perc.ShareSumD.depT 1 0 2 perc.Prog.InsDecl.deposit-wf refl refl refl T2.0 q)
+    (perc.Prog.InsWorld.cs (λ q. oo-cpi-op I P ix db post pi perc.Prog.InsDecl2.wPre perc.Prog.InsDecl2.wTail 1 0 2 perc.Prog.InsDecl2.withdraw-wf refl refl refl T2.1 q)
+    (perc.Prog.InsWorld.cs (λ q. one perc.Prog.InsDecl2.closeD 0 1 perc.Prog.InsDecl2.decl2-wf.0 refl refl refl T.2 q)
+    (perc.Prog.InsWorld.cs (λ q. one perc.Prog.InsDecl2.requestD 1 2 perc.Prog.InsDecl2.decl2-wf.2 refl refl refl T.0 q)
+      (λ q. one perc.Prog.InsDecl2.cancelD 0 1 perc.Prog.InsDecl2.decl2-wf.1 refl refl refl T.1 q))))
+    (perc.Prog.InsWorld.entry-split e db post r2)
+
+-- ==== (5) DELAY: with the pool's withdraw delay on, a withdrawal needs the receipt's unlock slot passed and burns at most its pending request
+pub delay-wd : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db)
+  → perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.withdrawD) db post
+  → eqb (svm.Account.fld 8 db (key ix 0) 152) 0 ≡ false
+  → (svm.Account.fld 8 db (key ix 1) 96 ≤ ix.slot) × (svm.Bytes.rd 8 ix.ixd 1 ≤ svm.Account.fld 8 db (key ix 1) 88)
+unfolding svm.sBPF.Prog.runP svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS
+delay-wd I P ix db post r z =
+  let S = svm.sBPF.Decl.runP-split (perc.Prog.InsWorld.envD I P ix) perc.Prog.InsDecl2.wPre perc.Prog.InsDecl2.wTail db post perc.Prog.InsDecl2.withdraw-wf r in
+  let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 (perc.Prog.InsWorld.envD I P ix) perc.Prog.InsDecl2.wPre (db, λ j. 0) S.0 in
+  let a : native.Bool.leb (svm.Account.fld 8 db (key ix 1) 96) ix.slot ≡ true = grind_qf (t 513, z) steps 12800000 in
+  let b : native.Bool.leb (svm.Bytes.rd 8 ix.ixd 1) (svm.Account.fld 8 db (key ix 1) 88) ≡ true = grind_qf (t 512, z) steps 12800000 in
+  ((native.Bool.leb-eq-true_iff _ _).0 a, (native.Bool.leb-eq-true_iff _ _).0 b)
+
+-- ==== (2) CONSERVATION + (4a) NO DOUBLE CLAIM, withdrawal: the burn is at most the receipt's shares, the receipt and its
+-- pool's total both drop by exactly the burn, and every other module account keeps its data
+pub wd-claim : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) → ix.prog ≡ I.ins
+  → perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.withdrawD) db post
+  → (svm.Bytes.rd 8 ix.ixd 1 ≤ svm.Account.fld 8 db (key ix 1) 8)
+    × (svm.Account.fld 8 post (key ix 1) 8 ≡ svm.Account.fld 8 db (key ix 1) 8 - svm.Bytes.rd 8 ix.ixd 1)
+    × (svm.Account.fld 8 post (key ix 0) 16 ≡ svm.Account.fld 8 db (key ix 0) 16 - svm.Bytes.rd 8 ix.ixd 1)
+    × ((k : ℕ) → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → (db k).owner ≡ I.ins → (post k).bytes ≡ (db k).bytes)
+unfolding svm.sBPF.Prog.runP svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.sBPF.Decl.rdB svm.sBPF.Decl.rdS svm.sBPF.Decl.tB svm.sBPF.Decl.tS svm.sBPF.Isa.wsub svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd svm.sBPF.ProgSpec.noCpi svm.sBPF.Examples.req svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.CorrectP.assigns svm.sBPF.ProgSpecN.noWrite svm.sBPF.DeclVC.coB svm.sBPF.DeclVC.coS svm.sBPF.DeclVC.onBL svm.sBPF.DeclVC.onSL svm.sBPF.DeclVC.onS svm.sBPF.DeclVC.onB
+wd-claim I P ix db post pi r =
+  let e = perc.Prog.InsWorld.envD I P ix in let W = perc.Prog.InsDecl2.wPre in let S = svm.sBPF.Decl.runP-split e W perc.Prog.InsDecl2.wTail db post perc.Prog.InsDecl2.withdraw-wf r in
+  let X = svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e W (db, λ j. 0) in
+  let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e W (db, λ j. 0) S.0 in let B = svm.sBPF.DeclVC.bnd-pre e W perc.Prog.InsDecl2.wTail db perc.Prog.InsDecl2.withdraw-wf S.0 in
+  let n10 : eqb (key ix 1) (key ix 0) ≡ false = grind_qf (t perc.Prog.Ins.E_ALIAS) steps 12800000 in
+  let rd = λ (i o : ℕ). svm.sBPF.Decl.rdB-ok 2 svm.sBPF.ProgSpecN.F0 (λ j. true) e W (db, λ j. 0) i o 8 refl (λ a al ab. omega) (svm.sBPF.ProgSpecN.holds0 e db) refl (svm.sBPF.DeclVC.dist2 e n10) S.0 in
+  let bl : native.Bool.leb (svm.Bytes.rd 8 ix.ixd 1) (svm.Account.fld 8 db (key ix 1) 8) ≡ true = grind_qf (t perc.Prog.Ins.E_FUNDS) steps 12800000 in
+  let v1 : svm.sBPF.Decl.rdB 2 svm.sBPF.ProgSpecN.F0 e W (db, λ j. 0) 1 8 8 ≡ svm.Account.fld 8 db (key ix 1) 8 - svm.Bytes.rd 8 ix.ixd 1
+    = grind_qf (t perc.Prog.Ins.E_FUNDS, t perc.Prog.Ins.E_NONZERO, B 14 omega refl, B 6 omega refl, B 4 omega refl) steps 12800000 in
+  let v2 : svm.sBPF.Decl.rdB 2 svm.sBPF.ProgSpecN.F0 e W (db, λ j. 0) 0 16 8 ≡ svm.Account.fld 8 db (key ix 0) 16 - svm.Bytes.rd 8 ix.ixd 1
+    = grind_qf (t perc.Prog.Ins.E_FUNDS, t perc.Prog.Ins.E_NONZERO, B 15 omega refl, B 7 omega refl, B 4 omega refl) steps 12800000 in
+  let b = svm.Account.bind-ok (svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab perc.Prog.InsDecl2.wTail) X.1) (λ t2. svm.Account.ok t2.0) post S.1 in
+  let K = svm.sBPF.DeclVC.tailB-pkeep I.ins e (perc.ShareSumD.ins-kc I P ix pi) perc.Prog.InsDecl2.wTail X.1 b.0 refl b.1 in
+  let pe = svm.sBPF.Decl.okI b.0.0 post b.2 in
+  let ow : (k : ℕ) → (X.1.0 k).owner ≡ (db k).owner = λ k. ap (λ d. (d k).owner) (svm.sBPF.Decl.semB-eff e W perc.Prog.InsDecl2.wTail db perc.Prog.InsDecl2.withdraw-wf refl S.0) ∙ svm.Contract.apply-owner _ db k in
+  let oi : (i off : ℕ) → (db (key ix i)).owner ≡ I.ins → svm.Account.fld 8 post (key ix i) off ≡ svm.Account.fld 8 X.1.0 (key ix i) off = λ i off o.
+      rw (← pe) (svm.Account.fld-bytes 8 X.1.0 b.0.0 (key ix i) off (K.0 (key ix i) (ow (key ix i) ∙ o)).0) in
+  let o1 : (db (key ix 1)).owner ≡ I.ins = (eqb-eq-true_iff _ _).0 (grind_qf (t perc.Prog.Ins.E_OWNER) steps 12800000) ∙ pi in
+  let o0 : (db (key ix 0)).owner ≡ I.ins = (eqb-eq-true_iff _ _).0 (grind_qf (t perc.Prog.Ins.E_OWNER) steps 12800000) ∙ pi in
+  ( (native.Bool.leb-eq-true_iff _ _).0 bl
+  , oi 1 8 o1 ∙ sym (rd 1 8) ∙ v1, oi 0 16 o0 ∙ sym (rd 0 16) ∙ v2
+  , λ k a z o. let F = svm.sBPF.DeclVC.bytes-frame e W perc.Prog.InsDecl2.wTail db 1 0 k perc.Prog.InsDecl2.withdraw-wf refl S.0 refl z a in
+      rw (← pe) ((K.0 k (F.1 ∙ o)).0 ∙ F.0) )
+
+-- ==== (4c) RENT RECLAIMABLE: closing a receipt (it held no shares) moves all its lamports to its owner and leaves it dead
+pub close-rent : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db)
+  → perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.closeD) db post
+  → (svm.Account.fld 8 db (key ix 0) 8 ≡ 0) × ((post (key ix 1)).lamports ≡ svm.sBPF.Isa.wadd (db (key ix 1)).lamports (db (key ix 0)).lamports)
+    × ((post (key ix 0)).lamports ≡ 0) × (svm.Account.fld 4 post (key ix 0) 0 ≡ perc.Prog.Ins.MAGIC_CLOSED)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.sBPF.ProgSpec.SPEC svm.sBPF.Decl.rdB svm.sBPF.Decl.rdS svm.sBPF.Decl.tB svm.sBPF.Decl.tS svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.Decl.bS svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd svm.sBPF.CorrectP.assigns svm.sBPF.ProgSpec.noCpi svm.sBPF.Examples.req
+close-rent I P ix db post r =
+  let e = perc.Prog.InsWorld.envD I P ix in let d = perc.Prog.InsWorld.decl-ok e perc.Prog.InsDecl2.closeD db post perc.Prog.InsDecl2.decl2-wf.0 r in
+  let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.closeD (db, λ j. 0) d.0 in
+  let n01 : eqb (key ix 0) (key ix 1) ≡ false = grind_qf (t perc.Prog.Ins.E_ALIAS) steps 12800000 in
+  let pp = d.1 ∙ svm.sBPF.Decl.semB-eff e perc.Prog.InsDecl2.closeD svm.sBPF.Decl.bnil db refl refl d.0 in
+  let lam : ((svm.Contract.apply (svm.sBPF.Decl.effB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.closeD (db, λ j. 0)) db (key ix 1)).lamports ≡ svm.sBPF.Isa.wadd (db (key ix 1)).lamports (db (key ix 0)).lamports)
+      × ((svm.Contract.apply (svm.sBPF.Decl.effB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.closeD (db, λ j. 0)) db (key ix 0)).lamports ≡ 0)
+    = unfold svm.Contract.apply svm.Contract.apply1 svm.Account.upd svm.Account.put svm.Account.setData in (grind_qf n01 steps 12800000, grind_qf n01 steps 12800000) in
+  ( (eqb-eq-true_iff _ _).0 (grind_qf (t perc.Prog.Ins.E_SHARES) steps 12800000)
+  , rw pp lam.0, rw pp lam.1
+  , rw d.1 (sym (svm.sBPF.Decl.rdB-ok 1 svm.sBPF.ProgSpecN.F0 (λ j. true) e perc.Prog.InsDecl2.closeD (db, λ j. 0) 0 0 4 refl (λ a al ab. omega) (svm.sBPF.ProgSpecN.holds0 e db) refl
+      (λ a b ne al bl. absurd (ne (omega (al, bl)))) d.0)) )
+
+-- ==== (2) CONSERVATION, deposit: the receipt gains exactly the minted shares m (from 0 for a fresh one), at least the
+-- minimum asked for; the pool's total gains the same m (but at the first deposit); every other module account keeps its data
+pub dep-cons : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) → ix.prog ≡ I.ins
+  → perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab perc.Prog.InsDecl.depositD) db post
+  → (m : ℕ)
+    × (svm.Account.fld 8 post (key ix 1) 8 ≡ std.Bool.cond (eqb (svm.Account.fld 4 db (key ix 1) 0) 0) 0 (svm.Account.fld 8 db (key ix 1) 8) + m)
+    × (eqb (svm.Account.fld 8 db (key ix 0) 16) 0 ≡ false → svm.Account.fld 8 post (key ix 0) 16 ≡ svm.Account.fld 8 db (key ix 0) 16 + m)
+    × (std.Bool.cond (native.Bool.leb 17 (svm.Account.ixLen ix)) (svm.Bytes.rd 8 ix.ixd 9) 0 ≤ m)
+    × ((k : ℕ) → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → (db k).owner ≡ I.ins → (post k).bytes ≡ (db k).bytes)
+unfolding svm.sBPF.Prog.runP svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.sBPF.Decl.rdB svm.sBPF.Decl.rdS svm.sBPF.Decl.tB svm.sBPF.Decl.tS svm.sBPF.Isa.wsub svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd svm.sBPF.ProgSpec.noCpi svm.sBPF.Examples.req svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.CorrectP.assigns svm.sBPF.ProgSpecN.noWrite svm.sBPF.DeclVC.coB svm.sBPF.DeclVC.coS svm.sBPF.DeclVC.onBL svm.sBPF.DeclVC.onSL svm.sBPF.DeclVC.onS svm.sBPF.DeclVC.onB
+dep-cons I P ix db post pi r =
+  let e = perc.Prog.InsWorld.envD I P ix in let W = perc.Prog.InsDecl.depPre in let Tl = perc.ShareSumD.depT in
+  let S = svm.sBPF.Decl.runP-split e W Tl db post perc.Prog.InsDecl.deposit-wf r in
+  let X = svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e W (db, λ j. 0) in let A = (perc.Prog.InsDecl.stA e db).1 in
+  let t = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e W (db, λ j. 0) S.0 in let B = svm.sBPF.DeclVC.bnd-pre e W Tl db perc.Prog.InsDecl.deposit-wf S.0 in
+  let T = perc.Prog.InsDecl.deposit-tests e db S.0 in
+  let rd = λ (i o : ℕ). svm.sBPF.Decl.rdB-ok 2 svm.sBPF.ProgSpecN.F0 (λ j. true) e W (db, λ j. 0) i o 8 refl (λ a al ab. omega) (svm.sBPF.ProgSpecN.holds0 e db) refl (svm.sBPF.DeclVC.dist2 e T.5) S.0 in
+  let z0 = svm.sBPF.Decl.fld-zp db (key ix 1) 136 8 8 omega (omega ((eqb-eq-true_iff _ _).0 T.3)) in
+  let z14 : (perc.ShareSumD.sP e db).1 14 ≡ std.Bool.cond (eqb (svm.Account.fld 4 db (key ix 1) 0) 0) 0 (svm.Account.fld 8 db (key ix 1) 8) = svm.sBPF.StepB.bcase (eqb (svm.Account.fld 4 db (key ix 1) 0) 0)
+      (λ z. rw z (simp (svm.Account.fld-put, svm.Account.put-length, svm.Account.eqb-refl) z0)) (λ z. rw z refl) in
+  let v1 : svm.sBPF.Decl.rdB 2 svm.sBPF.ProgSpecN.F0 e W (db, λ j. 0) 1 8 8 ≡ std.Bool.cond (eqb (svm.Account.fld 4 db (key ix 1) 0) 0) 0 (svm.Account.fld 8 db (key ix 1) 8) + A 10
+    = grind_qf (t perc.Prog.Ins.E_OVERFLOW, z14, B 16 omega refl, B 14 omega refl, B 10 omega refl) steps 12800000 in
+  let v2 : eqb (svm.Account.fld 8 db (key ix 0) 16) 0 ≡ false → svm.sBPF.Decl.rdB 2 svm.sBPF.ProgSpecN.F0 e W (db, λ j. 0) 0 16 8 ≡ svm.Account.fld 8 db (key ix 0) 16 + A 10
+    = λ y. grind_qf (t perc.Prog.Ins.E_OVERFLOW, y, B 11 omega refl, B 6 omega refl, B 10 omega refl) steps 12800000 in
+  let ms : std.Bool.cond (native.Bool.leb 17 (svm.Account.ixLen ix)) (svm.Bytes.rd 8 ix.ixd 9) 0 ≤ A 10 = (native.Bool.leb-eq-true_iff _ _).0 (grind_qf (T.7) steps 12800000) in
+  let b = svm.Account.bind-ok (svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab Tl) X.1) (λ t2. svm.Account.ok t2.0) post S.1 in
+  let K = svm.sBPF.DeclVC.tailB-pkeep I.ins e (perc.ShareSumD.ins-kc I P ix pi) Tl X.1 b.0 refl b.1 in
+  let pe = svm.sBPF.Decl.okI b.0.0 post b.2 in
+  let ow : (k : ℕ) → (X.1.0 k).owner ≡ (db k).owner = λ k. ap (λ d. (d k).owner) (svm.sBPF.Decl.semB-eff e W Tl db perc.Prog.InsDecl.deposit-wf refl S.0) ∙ svm.Contract.apply-owner _ db k in
+  let oi : (i off : ℕ) → (db (key ix i)).owner ≡ I.ins → svm.Account.fld 8 post (key ix i) off ≡ svm.Account.fld 8 X.1.0 (key ix i) off = λ i off o.
+      rw (← pe) (svm.Account.fld-bytes 8 X.1.0 b.0.0 (key ix i) off (K.0 (key ix i) (ow (key ix i) ∙ o)).0) in
+  let o1 : (db (key ix 1)).owner ≡ I.ins = (eqb-eq-true_iff _ _).0 T.2 ∙ pi in
+  let o0 : (db (key ix 0)).owner ≡ I.ins = (eqb-eq-true_iff _ _).0 T.1 ∙ pi in
+  ( A 10, oi 1 8 o1 ∙ sym (rd 1 8) ∙ v1, (λ y. oi 0 16 o0 ∙ sym (rd 0 16) ∙ v2 y), ms
+  , λ k a z o. let F = svm.sBPF.DeclVC.bytes-frame e W Tl db 1 0 k perc.Prog.InsDecl.deposit-wf refl S.0 refl z a in
+      rw (← pe) ((K.0 k (F.1 ∙ o)).0 ∙ F.0) )
+
+-- ==== (2) CONSERVATION, request / cancel / close: only the receipt's data changes, and its shares do not (a closed receipt
+-- held none)
+pub frame-op : (I : perc.Global.Ids) (e : svm.sBPF.Prog.Env) (h : svm.sBPF.Decl.B) (i : ℕ) (db post : Db)
+  → svm.sBPF.Decl.wB (λ j. true) h ≡ true → svm.sBPF.Decl.wB (λ j. true) (svm.sBPF.Decl.bapp h svm.sBPF.Decl.bnil) ≡ true → svm.sBPF.ProgSpec.noCpi (svm.sBPF.Decl.elab h) ≡ true
+  → svm.sBPF.DeclVC.onBL h i i ≡ true → perc.Prog.InsWorld.RunOk e (svm.sBPF.Decl.elab h) db post
+  → (svm.sBPF.Decl.rdB 1 svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0) i 8 8 ≡ svm.Account.fld 8 db (key e.ix i) 8)
+  → ((k : ℕ) → eqb k (key e.ix i) ≡ false → (post k).bytes ≡ (db k).bytes) × (svm.Account.fld 8 post (key e.ix i) 8 ≡ svm.Account.fld 8 db (key e.ix i) 8)
+frame-op I e h i db post w w2 nc on r v =
+  let d = perc.Prog.InsWorld.decl-ok e h db post w r in
+  ( λ k z. rw d.1 (svm.sBPF.DeclVC.bytes-frame e h svm.sBPF.Decl.bnil db i i k w2 nc d.0 on z z).0
+  , rw d.1 (sym (svm.sBPF.Decl.rdB-ok 1 svm.sBPF.ProgSpecN.F0 (λ j. true) e h (db, λ j. 0) i 8 8 w (λ a al ab. omega) (svm.sBPF.ProgSpecN.holds0 e db) nc
+      (λ a b ne al bl. absurd (ne (omega (al, bl)))) d.0) ∙ v) )
+
+pub req-cons : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db)
+  → perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.requestD) db post
+  → ((k : ℕ) → eqb k (key ix 1) ≡ false → (post k).bytes ≡ (db k).bytes) × (svm.Account.fld 8 post (key ix 1) 8 ≡ svm.Account.fld 8 db (key ix 1) 8)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.rdB svm.sBPF.Decl.rdS svm.sBPF.Decl.tB svm.sBPF.Decl.tS svm.sBPF.DeclVC.onBL svm.sBPF.DeclVC.onSL svm.sBPF.DeclVC.onS svm.sBPF.DeclVC.onB svm.sBPF.ProgSpecN.noWrite svm.sBPF.ProgSpec.noCpi svm.sBPF.Examples.req svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.Decl.bS svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd svm.sBPF.CorrectP.assigns
+req-cons I P ix db post r = frame-op I _ perc.Prog.InsDecl2.requestD 1 db post perc.Prog.InsDecl2.decl2-wf.2 refl refl refl r (simp (svm.sBPF.MulDiv.cond-same) refl)
+
+pub cancel-cons : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db)
+  → perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.cancelD) db post
+  → ((k : ℕ) → eqb k (key ix 0) ≡ false → (post k).bytes ≡ (db k).bytes) × (svm.Account.fld 8 post (key ix 0) 8 ≡ svm.Account.fld 8 db (key ix 0) 8)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.rdB svm.sBPF.Decl.rdS svm.sBPF.Decl.tB svm.sBPF.Decl.tS svm.sBPF.DeclVC.onBL svm.sBPF.DeclVC.onSL svm.sBPF.DeclVC.onS svm.sBPF.DeclVC.onB svm.sBPF.ProgSpecN.noWrite svm.sBPF.ProgSpec.noCpi svm.sBPF.Examples.req svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.Decl.bS svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd svm.sBPF.CorrectP.assigns
+cancel-cons I P ix db post r = frame-op I _ perc.Prog.InsDecl2.cancelD 0 db post perc.Prog.InsDecl2.decl2-wf.1 refl refl refl r refl
+
+-- ==== (6) LIVENESS, the request: an owner's request that names the pool, its market, the receipt and its owner (signing),
+-- for at most the receipt's shares (and the pool's total), with no request pending, on a pool with a delay, succeeds
+abbrev pub ReqOk : Ix → Db → Type 0
+ReqOk ix db = (4 ≤ svm.Account.nAccs ix) × (9 ≤ svm.Account.ixLen ix) × (svm.Account.isWritable ix 1 ≡ true) × (svm.Account.isSigner ix 2 ≡ true)
+  × (eqb (key ix 1) (key ix 0) ≡ false) × (eqb (key ix 2) (key ix 0) ≡ false) × (eqb (key ix 2) (key ix 1) ≡ false)
+  × (eqb (key ix 3) (key ix 0) ≡ false) × (eqb (key ix 3) (key ix 1) ≡ false) × (eqb (key ix 3) (key ix 2) ≡ false)
+  × ((db (key ix 0)).owner ≡ ix.prog) × (168 ≤ native.List.length (db (key ix 0)).bytes) × (svm.Account.fld 4 db (key ix 0) 0 ≡ perc.Prog.Ins.MAGIC_INS_POOL)
+  × (svm.Account.fld 32 db (key ix 0) 88 ≡ key ix 3) × (0 < svm.Account.fld 8 db (key ix 0) 152)
+  × ((db (key ix 1)).owner ≡ ix.prog) × (native.List.length (db (key ix 1)).bytes ≡ 136) × (svm.Account.fld 4 db (key ix 1) 0 ≡ perc.Prog.Ins.MAGIC_INS_RECPT)
+  × (svm.Account.fld 32 db (key ix 1) 16 ≡ key ix 0) × (svm.Account.fld 32 db (key ix 1) 48 ≡ key ix 2) × ((db (key ix 1)).executable ≡ false) × (svm.Account.fld 8 db (key ix 1) 88 ≡ 0)
+  × (0 < svm.Bytes.rd 8 ix.ixd 1) × (svm.Bytes.rd 8 ix.ixd 1 ≤ svm.Account.fld 8 db (key ix 1) 8) × (svm.Bytes.rd 8 ix.ixd 1 ≤ svm.Account.fld 8 db (key ix 0) 16)
+  × (ix.slot + svm.Account.fld 8 db (key ix 0) 152 < 18446744073709551616)
+
+-- a share of a u64 by at most the whole stays a u64
+pub md-lt : (a b s : ℕ) → a ≤ s → 0 < s → b < 18446744073709551616 → a * b / s < 18446744073709551616
+md-lt a b s l p u =
+  let x = native.Nat.mul-le-mul_right b l in let y = native.Nat.mul-lt-mul_of_pos_left u p in
+  let c : s * 18446744073709551616 ≡ 18446744073709551616 * s = native.Nat.mul_comm s 18446744073709551616 in
+  (native.Nat.div-lt_iff_lt-mul p).1 (omega (x, y, c))
+
+pub req-live : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) → ReqOk ix db
+  → (post : Db) × perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.requestD) db post
+unfolding svm.sBPF.Prog.runP svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.Account.isWritable svm.Account.isSigner svm.Account.fld svm.Account.nAccs svm.Account.ixLen
+req-live I P ix db R =
+  let e = perc.Prog.InsWorld.envD I P ix in let X = svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.requestD (db, λ j. 0) in
+  let pf : svm.Account.allOk (svm.sBPF.Decl.tsB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.requestD (db, λ j. 0)) ≡ true
+    = grind (R, md-lt, svm.Account.fld-lt 8 db (key ix 3) 184, svm.Account.fld-lt 8 db (key ix 3) 360, svm.Account.fld-lt 8 db (key ix 3) 400) in
+  (X.1.0, svm.sBPF.Decl.run-of-tests e perc.Prog.InsDecl2.requestD db perc.Prog.InsDecl2.decl2-wf.2 (svm.sBPF.Decl.tsB-ok svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.requestD (db, λ j. 0) ∙ pf))
+
+-- ==== (6) LIVENESS, the withdrawal: Core's run of the exact payout CPI the withdrawal builds, from the state the burn
+-- (wPre) leaves (perc.CorePaysD derives its success from Core-side pre-state facts); the CPI's instruction: Core op 9 (insurance) or 25
+-- (buffer) and the payout (locals 1 and 13 of the burn), on the pool (signing), dex, market, token accounts and program
+abbrev pub wdCpiIx : Ix → ℕ → ℕ → Ix
+wdCpiIx ix op amt = svm.sBPF.Prog.cpiIx ix (key ix 9) (perc.Prog.InsFull.coreMetas 0)
+  (key ix 3 ∷ key ix 4 ∷ key ix 0 ∷ key ix 5 ∷ key ix 6 ∷ key ix 7 ∷ key ix 8 ∷ []) (svm.Bytes.le 1 op ++ (svm.Bytes.le 8 amt ++ []))
+
+-- the state the burn leaves, and Core's run of the payout CPI from it
+abbrev pub burnSt : perc.Global.Ids → perc.Global.Params → Ix → Db → svm.sBPF.Prog.PS
+burnSt I P ix db = (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 (perc.Prog.InsWorld.envD I P ix) perc.Prog.InsDecl2.wPre (db, λ j. 0)).1
+
+abbrev pub wdCpiRun : perc.Global.Ids → perc.Global.Params → Ix → Db → svm.Account.Res Db
+wdCpiRun I P ix db = svm.Cpi.invoke (perc.Prog.InsWorld.calleeD I P I.ins ix.signers) ix.prog
+  (wdCpiIx ix (std.Bool.cond (eqb ((burnSt I P ix db).1 1) 0) 9 25) ((burnSt I P ix db).1 13)) (burnSt I P ix db).0
+
+-- the withdrawal of `burn` shares names the pool (and its Core instance, dex, market, mint), the receipt and its owner
+-- (signing), the token accounts and program; the receipt holds the shares, the cooldown has passed, and when the pool has
+-- a delay, a request for at least `burn` has matured (with no delay no request is needed)
+abbrev pub WdOk : Ix → Db → Type 0
+WdOk ix db = (10 ≤ svm.Account.nAccs ix) × (svm.Account.ixLen ix ≡ 9) × ((k : ℕ) → k < 10 → svm.Account.isDup ix k ≡ false)
+  × (svm.Account.isWritable ix 0 ≡ true) × (svm.Account.isWritable ix 1 ≡ true) × (svm.Account.isSigner ix 2 ≡ true)
+  × (svm.Account.isWritable ix 3 ≡ true) × (svm.Account.isWritable ix 4 ≡ true) × (svm.Account.isWritable ix 5 ≡ true) × (svm.Account.isWritable ix 7 ≡ true)
+  × ((key ix 8 ≡ perc.Prog.InsFull.TOKEN) ⊎ (key ix 8 ≡ perc.Prog.InsFull.TOKEN22))
+  × ((db (key ix 0)).owner ≡ ix.prog) × (168 ≤ native.List.length (db (key ix 0)).bytes) × (svm.Account.fld 4 db (key ix 0) 0 ≡ perc.Prog.Ins.MAGIC_INS_POOL) × ((db (key ix 0)).executable ≡ false)
+  × (svm.Account.fld 32 db (key ix 0) 24 ≡ key ix 9) × (svm.Account.fld 32 db (key ix 0) 56 ≡ key ix 3) × (svm.Account.fld 32 db (key ix 0) 88 ≡ key ix 4) × (svm.Account.fld 32 db (key ix 0) 120 ≡ key ix 6)
+  × ((db (key ix 1)).owner ≡ ix.prog) × (native.List.length (db (key ix 1)).bytes ≡ 136) × (svm.Account.fld 4 db (key ix 1) 0 ≡ perc.Prog.Ins.MAGIC_INS_RECPT) × ((db (key ix 1)).executable ≡ false)
+  × (svm.Account.fld 32 db (key ix 1) 16 ≡ key ix 0) × (svm.Account.fld 32 db (key ix 1) 48 ≡ key ix 2)
+  × (0 < svm.Bytes.rd 8 ix.ixd 1) × (svm.Bytes.rd 8 ix.ixd 1 ≤ svm.Account.fld 8 db (key ix 1) 8) × (svm.Account.fld 8 db (key ix 1) 8 ≤ svm.Account.fld 8 db (key ix 0) 16)
+  × (svm.Account.fld 8 db (key ix 1) 80 + svm.Account.fld 8 db (key ix 0) 8 ≤ ix.slot)
+  × (0 < svm.Account.fld 8 db (key ix 0) 152 → (svm.Bytes.rd 8 ix.ixd 1 ≤ svm.Account.fld 8 db (key ix 1) 88) × (svm.Account.fld 8 db (key ix 1) 96 ≤ ix.slot))
+

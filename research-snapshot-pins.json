@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "https://github.com/Solizardking/crypto-notes",
+    "commit": "0a48c5bb0e06e9c346c5635406d912532f75fbc8",
+    "full_tree": "739aa1662a9209304fb601d53178476b79103959"
+  },
+  "snapshots": {
+    "crust-svm": {
+      "repository": "https://github.com/Solizardking/crust-svm",
+      "commit": "227bdf925efd327585ab422a1485e68c552bdb52",
+      "full_tree": "bbe89bc3577974ab47f483ea88f4c663bf420e2c"
+    },
+    "percolator-crust": {
+      "repository": "https://github.com/Solizardking/percolator-crust",
+      "commit": "f77efb26c50f09b6c74dbe256d1351c25029c7a7",
+      "full_tree": "dd2ec64ccf889ed162d174ef1bd73ad316705525"
+    }
+  },
+  "selected_tree": "540e651a29a21249f9e4e0ede3d3a2e955bf63bc",
+  "selected_files": 381,
+  "selected_blob_bytes": 1751270,
+  "retained_paths": [
+    {
+      "path": "crypto-notes/CONTRIBUTING-SVM.md",
+      "sha": "d7b0831f48b14723ba1e1bfb4767d2f4d5c1057f"
+    },
+    {
+      "path": "crypto-notes/LICENSE-CC0",
+      "sha": "0e259d42c996742e9e3cba14c677129b2c1b6311"
+    },
+    {
+      "path": "crypto-notes/LICENSE-MIT",
+      "sha": "60548a8bc335b1e361553839413d96203bc9e03e"
+    },
+    {
+      "path": "crypto-notes/README.md",
+      "sha": "c6125ad0cf95be7ab0eb4cd5ab027d92d1a80fb2"
+    },
+    {
+      "path": "crypto-notes/research",
+      "sha": "a38546fe497224cab2d1d18127beedab8b0cc5dd"
+    },
+    {
+      "path": "crypto-notes/scripts",
+      "sha": "25f94de87a993cc4ace5fb1d50e337dd3f2e392c"
+    },
+    {
+      "path": "crypto-notes/templates",
+      "sha": "ec9f1446e36869e54294f95b3b88c2e899c25a40"
+    },
+    {
+      "path": "crypto-notes/tools",
+      "sha": "27fc464ef3e362620f776f3ebca02f6bddaebf7a"
+    },
+    {
+      "path": "crypto-notes/notes/solana-pq-readiness-clawd.md",
+      "sha": "e47283c54fea3d9ba0f13833af58509dd1a406d7"
+    },
+    {
+      "path": "crypto-notes/notes/svm-000001-solana-pq-authorization",
+      "sha": "95efd0a4d65920738c7a36d0e38940a34eb989ed"
+    },
+    {
+      "path": "crypto-notes/notes/svm-000002-pq-solana",
+      "sha": "19e800355f846e1cc2a1cbc039f7f291ee680b51"
+    },
+    {
+      "path": "crypto-notes/notes/svm-000003-pq-key-vault",
+      "sha": "adca5df0181716fe13ab7c817f4a13c9e734886a"
+    },
+    {
+      "path": "crypto-notes/notes/svm-000005-registry-scope",
+      "sha": "a893d509879704e47f78fafb4f35eceb8e1c440a"
+    },
+    {
+      "path": "crust-svm",
+      "sha": "bbe89bc3577974ab47f483ea88f4c663bf420e2c"
+    },
+    {
+      "path": "percolator-crust",
+      "sha": "dd2ec64ccf889ed162d174ef1bd73ad316705525"
+    }
+  ]
+}

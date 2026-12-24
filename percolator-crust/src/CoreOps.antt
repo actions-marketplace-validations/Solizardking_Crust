@@ -1,0 +1,257 @@
+-- Core's vault debit ops the companions CPI into, as byte-exact guarded handlers
+-- (percolator-lean `Percolator/Core/VaultOps.lean`): Op 9 WithdrawInsurance and Op 25
+-- WithdrawBuffer — `insuranceAuth` / `bufferAuth`-signed debit of the market's cash bucket, the
+-- Dex totals and the Dex vault balance, then the vault-PDA-signed SPL TransferChecked from the Dex
+-- vault to the destination. Only these two ops of Core's dispatcher are modeled.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌
+from native.Bool use leb, ltb, eqb
+from native.List use length, replicate
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from svm.Bytes use rd, wr
+from svm.Account use Account, Db, Ix, key, isSigner, isWritable, isDup, nAccs, ixLen, fld, Res, ok, err, bind
+from svm.Contract use Eff, wfield, step
+from svm.Cpi use invoke
+from std.Path use refl, ◌≡◌
+from perc.Errors use
+    invalidInstructionData, invalidAccountData, missingRequiredSignature, notEnoughAccountKeys,
+    illegalOwner, invalidMagic, aliasedAccounts, invalidParams, insufficientFunds, invalidTokenProg,
+    arithmeticOverflow, dexMismatch, mintMismatch, vaultMismatchP, invalidInstruction, ownerMismatch, invalidStatus
+from perc.Core use
+    MAGIC_DEX, MAGIC_MARKET, MKT_SIZE, DEX_SIZE, M_magic, M_dex, M_insurance, M_insuranceAuth, M_buffer,
+    M_bufferAuth, D_magic, D_quoteMint, D_vaultPda, D_decimals, D_vaultBalance, D_totalInsurance, D_totalBuffer,
+    MAGIC_PORTFOLIO, PFL_SIZE, F_magic, F_lockedMm, F_dex, F_owner, F_cap, F_im, D_totalCapital,
+    M_status, STATUS_ACTIVE, STATUS_WINDDOWN
+from perc.Ins.Module use len, nonDup, tokProgOk, U64
+
+abbrev pub unauthorized : ℕ
+unauthorized = 102
+
+-- Accounts: 0 dex (W), 1 mkt (W), 2 authority (S), 3 destTok (W), 4 mint, 5 vaultPda (W), 6 tokProg.
+-- Data [op, amount u64]. `cO`, `aO`, `tO`: the market cash, market authority and Dex total offsets.
+unfoldable pub cwChecks : Ix → Db → ℕ → ℕ → ℕ → List (Bool × ℕ)
+cwChecks ix db cO aO tO =
+  let dex = key ix 0 in let mkt = key ix 1 in let dst = key ix 3 in let mint = key ix 4 in
+  let vp = key ix 5 in let tp = key ix 6 in let amt = rd 8 ix.ixd 1 in
+  std.List.◌++◌ ((native.Bool.leb 7 (nAccs ix), notEnoughAccountKeys) ∷ nonDup ix 0 7)
+  [ (leb 9 (ixLen ix), invalidInstructionData)
+  , (isSigner ix 2, missingRequiredSignature)
+  , (isWritable ix 0, invalidAccountData)
+  , (isWritable ix 1, invalidAccountData)
+  , (isWritable ix 3, invalidAccountData)
+  , (isWritable ix 5, invalidAccountData)
+  , (eqb (db dex).owner ix.prog, illegalOwner)
+  , (eqb (len db dex) DEX_SIZE, invalidAccountData)
+  , (eqb (fld 4 db dex D_magic) MAGIC_DEX, invalidMagic)
+  , (eqb (db mkt).owner ix.prog, illegalOwner)
+  , (eqb (len db mkt) MKT_SIZE, invalidAccountData)
+  , (eqb (fld 4 db mkt M_magic) MAGIC_MARKET, invalidMagic)
+  , (eqb dex (fld 32 db mkt M_dex), dexMismatch)
+  , (not (eqb (fld 32 db mkt aO) 0), unauthorized)
+  , (eqb (key ix 2) (fld 32 db mkt aO), unauthorized)
+  , (tokProgOk tp, invalidTokenProg)
+  , (eqb mint (fld 32 db dex D_quoteMint), mintMismatch)
+  , (eqb vp (fld 32 db dex D_vaultPda), vaultMismatchP)
+  , (eqb (db mint).owner tp, invalidTokenProg)
+  , (eqb (db vp).owner tp, invalidTokenProg)
+  , (not (eqb dst vp), aliasedAccounts)
+  , (ltb 0 amt, invalidParams)
+  , (leb amt (fld 8 db mkt cO), insufficientFunds)
+  , (leb amt (fld 8 db dex tO), arithmeticOverflow)
+  , (leb amt (fld 8 db dex D_vaultBalance), arithmeticOverflow) ]
+
+unfoldable pub cwEffects : Ix → Db → ℕ → ℕ → List Eff
+cwEffects ix db cO tO = let dex = key ix 0 in let mkt = key ix 1 in let amt = rd 8 ix.ixd 1 in
+  [ wfield 8 mkt cO (fld 8 db mkt cO - amt)
+  , wfield 8 dex tO (fld 8 db dex tO - amt)
+  , wfield 8 dex D_vaultBalance (fld 8 db dex D_vaultBalance - amt) ]
+
+-- the vault-PDA-signed TransferChecked [12, amount u64, decimals u8] from the Dex vault to destTok
+unfoldable pub cwTransfer : Ix → Db → Ix
+cwTransfer ix db = record
+  { prog = key ix 6; accs = [ key ix 5, key ix 4, key ix 3, key ix 5 ]; signers = [ key ix 5 ]; writable = [ key ix 5, key ix 3 ]
+  ; ixd = wr 1 (wr 8 (wr 1 (replicate 10 0) 9 (fld 1 db (key ix 0) D_decimals)) 1 (rd 8 ix.ixd 1)) 0 12
+  ; slot = ix.slot; slot_ok = ix.slot_ok }
+
+-- a Core debit: requires `cs`, debit of a state account's cash at `cO` and of the Dex total at
+-- `tO` and vault balance, then the vault-PDA-signed TransferChecked (Core ops 7, 9, 25 share it)
+unfoldable pub coreDebit : (Ix → Db → Res Db) → List (Bool × ℕ) → ℕ → ℕ → Ix → Db → Res Db
+coreDebit tok cs cO tO ix db = bind (step cs (cwEffects ix db cO tO) db) (λ db1. invoke tok ix.prog (cwTransfer ix db) db1)
+
+unfoldable pub coreWithdraw : (Ix → Db → Res Db) → ℕ → ℕ → ℕ → Ix → Db → Res Db
+coreWithdraw tok cO aO tO ix db = coreDebit tok (cwChecks ix db cO aO tO) cO tO ix db
+
+-- Core as a callee (ops 9 and 25 only), over a token program
+unfoldable pub coreProgram : (Ix → Db → Res Db) → Ix → Db → Res Db
+coreProgram tok ix db = cond (eqb (rd 1 ix.ixd 0) 9) (coreWithdraw tok M_insurance M_insuranceAuth D_totalInsurance ix db)
+  (cond (eqb (rd 1 ix.ixd 0) 25) (coreWithdraw tok M_buffer M_bufferAuth D_totalBuffer ix db) (err invalidInstruction))
+
+-- the market authority and Dex total an InsuranceModule pool kind withdraws through
+unfoldable pub authOff : ℕ → ℕ
+authOff k = cond (eqb k 0) M_insuranceAuth M_bufferAuth
+
+unfoldable pub totOff : ℕ → ℕ
+totOff k = cond (eqb k 0) D_totalInsurance D_totalBuffer
+
+-- ---- Op 7 WithdrawCollateral (VaultOps.lean `handleWithdrawCollateral`). Accounts: 0 dex (W),
+-- 1 portfolio (W), 2 owner (S), 3 destTok, 4 mint, 5 vaultPda, 6 tokProg, then the open legs'
+-- markets. The per-leg freshness loop `checkAllLegsFreshLoop` (legs refreshed this slot, locked
+-- margin, live markets) is not ported: it is the read-only requires list `fresh`.
+abbrev pub insufficientMargin : ℕ
+insufficientMargin = 107
+
+unfoldable pub wcPre : Ix → Db → List (Bool × ℕ)
+wcPre ix db =
+  let dex = key ix 0 in let pfl = key ix 1 in let dst = key ix 3 in let mint = key ix 4 in
+  let vp = key ix 5 in let tp = key ix 6 in let amt = rd 8 ix.ixd 1 in
+  std.List.◌++◌ ((native.Bool.leb 7 (nAccs ix), notEnoughAccountKeys) ∷ nonDup ix 0 7)
+  [ (leb 9 (ixLen ix), invalidInstructionData)
+  , (isSigner ix 2, missingRequiredSignature)
+  , (isWritable ix 0, invalidAccountData)
+  , (isWritable ix 1, invalidAccountData)
+  , (eqb (db dex).owner ix.prog, illegalOwner)
+  , (eqb (len db dex) DEX_SIZE, invalidAccountData)
+  , (eqb (fld 4 db dex D_magic) MAGIC_DEX, invalidMagic)
+  , (eqb (db pfl).owner ix.prog, illegalOwner)
+  , (eqb (len db pfl) PFL_SIZE, invalidAccountData)
+  , (eqb (fld 4 db pfl F_magic) MAGIC_PORTFOLIO, invalidMagic)
+  , (eqb dex (fld 32 db pfl F_dex), dexMismatch)
+  , (eqb (key ix 2) (fld 32 db pfl F_owner), ownerMismatch)
+  , (tokProgOk tp, invalidTokenProg)
+  , (eqb mint (fld 32 db dex D_quoteMint), mintMismatch)
+  , (eqb vp (fld 32 db dex D_vaultPda), vaultMismatchP)
+  , (eqb (db mint).owner tp, invalidTokenProg)
+  , (eqb (db vp).owner tp, invalidTokenProg)
+  , (not (eqb dst vp), aliasedAccounts)
+  , (ltb 0 amt, invalidParams) ]
+
+unfoldable pub wcPost : Ix → Db → List (Bool × ℕ)
+wcPost ix db = let pfl = key ix 1 in let dex = key ix 0 in let amt = rd 8 ix.ixd 1 in let cap = fld 8 db pfl F_cap in
+  [ (leb amt cap, insufficientFunds)
+  , (ltb (cap - amt + fld 8 db pfl F_lockedMm) U64, arithmeticOverflow)
+  , (leb (fld 8 db pfl F_im) (cap - amt + fld 8 db pfl F_lockedMm), insufficientMargin)
+  , (leb amt (fld 8 db dex D_totalCapital), arithmeticOverflow)
+  , (leb amt (fld 8 db dex D_vaultBalance), arithmeticOverflow) ]
+
+-- Core's per-leg freshness requires for op 7 (Kernels.lean `checkAllLegsFreshLoop`, `requireLocked`):
+-- every active, non-flat leg of the portfolio (account 1) was refreshed in this slot and is fully locked
+-- and not bankrupt-marked, plus its live-market check (`legMkt`: `verifyLegMktFresh`, ported as `CoreLiq.legMktFresh`; op 7 passes `Global.legMktC`). A flat
+-- portfolio passes with no requires at all. Legs: 8 slots of 104 bytes after the 144-byte header.
+abbrev pub stalePortfolioLeg : ℕ
+stalePortfolioLeg = 122
+
+abbrev pub legOff : ℕ → ℕ
+legOff i = 144 + i * 104
+
+unfoldable pub legChecks : (Ix → Db → ℕ → List (Bool × ℕ)) → Ix → Db → ℕ → List (Bool × ℕ)
+legChecks legMkt ix db i = let pfl = key ix 1 in let lp = legOff i in
+  cond (not (eqb (fld 1 db pfl lp) 0) && not (eqb (fld 1 db pfl (lp + 1)) 0))
+    ((eqb (fld 8 db pfl (lp + 88)) ix.slot, stalePortfolioLeg)
+      ∷ (eqb (fld 1 db pfl (lp + 2)) 0 && leb (fld 8 db pfl (lp + 72)) (fld 8 db pfl (lp + 96)), insufficientMargin)
+      ∷ legMkt ix db i)
+    []
+
+unfoldable pub legsFresh : (Ix → Db → ℕ → List (Bool × ℕ)) → Ix → Db → List (Bool × ℕ)
+legsFresh legMkt ix db = std.List.◌++◌ (legChecks legMkt ix db 0) (std.List.◌++◌ (legChecks legMkt ix db 1) (std.List.◌++◌ (legChecks legMkt ix db 2)
+  (std.List.◌++◌ (legChecks legMkt ix db 3) (std.List.◌++◌ (legChecks legMkt ix db 4) (std.List.◌++◌ (legChecks legMkt ix db 5)
+  (std.List.◌++◌ (legChecks legMkt ix db 6) (legChecks legMkt ix db 7)))))))
+
+unfoldable pub wcChecks : (Ix → Db → List (Bool × ℕ)) → Ix → Db → List (Bool × ℕ)
+wcChecks fresh ix db = std.List.◌++◌ (wcPre ix db) (std.List.◌++◌ (fresh ix db) (wcPost ix db))
+
+unfoldable pub withdrawCollateral : (Ix → Db → Res Db) → (Ix → Db → List (Bool × ℕ)) → Ix → Db → Res Db
+withdrawCollateral tok fresh ix db = coreDebit tok (wcChecks fresh ix db) F_cap D_totalCapital ix db
+
+-- Core as the vault's callee: op 7 only
+unfoldable pub coreProgram7 : (Ix → Db → Res Db) → (Ix → Db → List (Bool × ℕ)) → Ix → Db → Res Db
+coreProgram7 tok fresh ix db = cond (eqb (rd 1 ix.ixd 0) 7) (withdrawCollateral tok fresh ix db) (err invalidInstruction)
+
+-- ---- Core's credit ops (VaultOps.lean): Op 8 DepositInsurance, Op 24 DepositBuffer — permissionless
+-- quote deposits into a market's insurance / buffer bucket — and Op 6 DepositCollateral into a
+-- portfolio's capital. Accounts: 0 dex (W), 1 mkt / portfolio (W), 2 depositor (S), 3 srcTok (W),
+-- 4 mint, 5 vaultPda (W), 6 tokProg. Data [op, amount u64]. The depositor-signed TransferChecked into
+-- the Dex vault runs FIRST; then the three checked adds (an overflow aborts the transaction).
+
+-- the shared requires up to the state account (`checkOwnedMagic` of the Dex), and from the Dex vault on
+unfoldable pub crHead : Ix → Db → List (Bool × ℕ)
+crHead ix db = let dex = key ix 0 in
+  std.List.◌++◌ ((native.Bool.leb 7 (nAccs ix), notEnoughAccountKeys) ∷ nonDup ix 0 7)
+  [ (leb 9 (ixLen ix), invalidInstructionData)
+  , (isSigner ix 2, missingRequiredSignature)
+  , (isWritable ix 0, invalidAccountData)
+  , (isWritable ix 1, invalidAccountData) ]
+
+unfoldable pub crVault : Ix → Db → List (Bool × ℕ)
+crVault ix db = let dex = key ix 0 in let src = key ix 3 in let mint = key ix 4 in let vp = key ix 5 in let tp = key ix 6 in
+  [ (tokProgOk tp, invalidTokenProg)
+  , (eqb mint (fld 32 db dex D_quoteMint), mintMismatch)
+  , (eqb vp (fld 32 db dex D_vaultPda), vaultMismatchP)
+  , (eqb (db mint).owner tp, invalidTokenProg)
+  , (eqb (db vp).owner tp, invalidTokenProg)
+  , (not (eqb src vp), aliasedAccounts) ]
+
+unfoldable pub crDex : Ix → Db → List (Bool × ℕ)
+crDex ix db = let dex = key ix 0 in
+  [ (eqb (db dex).owner ix.prog, illegalOwner)
+  , (eqb (len db dex) DEX_SIZE, invalidAccountData)
+  , (eqb (fld 4 db dex D_magic) MAGIC_DEX, invalidMagic) ]
+
+-- Op 8 / 24 requires
+unfoldable pub ciChecks : Ix → Db → List (Bool × ℕ)
+ciChecks ix db = let dex = key ix 0 in let mkt = key ix 1 in let st = fld 1 db mkt M_status in
+  std.List.◌++◌ (crHead ix db) (std.List.◌++◌
+  [ (isWritable ix 3, invalidAccountData)
+  , (isWritable ix 5, invalidAccountData) ]
+  (std.List.◌++◌ (crDex ix db)
+  (std.List.◌++◌
+  [ (eqb (db mkt).owner ix.prog, illegalOwner)
+  , (eqb (len db mkt) MKT_SIZE, invalidAccountData)
+  , (eqb (fld 4 db mkt M_magic) MAGIC_MARKET, invalidMagic)
+  , (eqb dex (fld 32 db mkt M_dex), dexMismatch) ]
+  (std.List.◌++◌ (crVault ix db)
+  [ (eqb st STATUS_ACTIVE || eqb st STATUS_WINDDOWN, invalidStatus)
+  , (ltb 0 (rd 8 ix.ixd 1), invalidParams) ]))))
+
+-- Op 6 requires (anyone may deposit into any portfolio)
+unfoldable pub dcChecks : Ix → Db → List (Bool × ℕ)
+dcChecks ix db = let dex = key ix 0 in let pfl = key ix 1 in
+  std.List.◌++◌ (crHead ix db) (std.List.◌++◌ (crDex ix db)
+  (std.List.◌++◌
+  [ (eqb (db pfl).owner ix.prog, illegalOwner)
+  , (eqb (len db pfl) PFL_SIZE, invalidAccountData)
+  , (eqb (fld 4 db pfl F_magic) MAGIC_PORTFOLIO, invalidMagic)
+  , (eqb dex (fld 32 db pfl F_dex), dexMismatch) ]
+  (std.List.◌++◌ (crVault ix db)
+  [ (ltb 0 (rd 8 ix.ixd 1), invalidParams) ])))
+
+-- the depositor-signed TransferChecked [12, amount u64, decimals u8] from srcTok into the Dex vault
+unfoldable pub crTransfer : Ix → Db → Ix
+crTransfer ix db = record
+  { prog = key ix 6; accs = [ key ix 3, key ix 4, key ix 5, key ix 2 ]; signers = [ key ix 2 ]; writable = [ key ix 3, key ix 5 ]
+  ; ixd = wr 1 (wr 8 (wr 1 (replicate 10 0) 9 (fld 1 db (key ix 0) D_decimals)) 1 (rd 8 ix.ixd 1)) 0 12
+  ; slot = ix.slot; slot_ok = ix.slot_ok }
+
+-- the checked adds, after the transfer
+unfoldable pub crAdds : Ix → Db → ℕ → ℕ → List (Bool × ℕ)
+crAdds ix db cO tO = let dex = key ix 0 in let st = key ix 1 in let amt = rd 8 ix.ixd 1 in
+  [ (ltb (fld 8 db st cO + amt) U64, arithmeticOverflow)
+  , (ltb (fld 8 db dex tO + amt) U64, arithmeticOverflow)
+  , (ltb (fld 8 db dex D_vaultBalance + amt) U64, arithmeticOverflow) ]
+
+unfoldable pub crEffects : Ix → Db → ℕ → ℕ → List Eff
+crEffects ix db cO tO = let dex = key ix 0 in let st = key ix 1 in let amt = rd 8 ix.ixd 1 in
+  [ wfield 8 st cO (fld 8 db st cO + amt)
+  , wfield 8 dex tO (fld 8 db dex tO + amt)
+  , wfield 8 dex D_vaultBalance (fld 8 db dex D_vaultBalance + amt) ]
+
+-- a Core credit: requires `cs`, the transfer into the vault, then the checked adds
+unfoldable pub coreCredit : (Ix → Db → Res Db) → List (Bool × ℕ) → ℕ → ℕ → Ix → Db → Res Db
+coreCredit tok cs cO tO ix db = bind (svm.Account.guard cs db) (λ u.
+  bind (invoke tok ix.prog (crTransfer ix db) db) (λ db1. step (crAdds ix db1 cO tO) (crEffects ix db1 cO tO) db1))
+
+unfoldable pub depositPool : (Ix → Db → Res Db) → ℕ → ℕ → Ix → Db → Res Db
+depositPool tok cO tO ix db = coreCredit tok (ciChecks ix db) cO tO ix db
+
+unfoldable pub depositCollateral : (Ix → Db → Res Db) → Ix → Db → Res Db
+depositCollateral tok ix db = coreCredit tok (dcChecks ix db) F_cap D_totalCapital ix db
+

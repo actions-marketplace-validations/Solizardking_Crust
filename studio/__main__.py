@@ -224,7 +224,7 @@ class LocalHandler(BaseHTTPRequestHandler):
     def _mcp_get(self, site: str):
         """This server has no event stream. Send a browser to the setup guide."""
         if "text/html" in (self.headers.get("Accept") or ""):
-            return self._redirect("/#agents" if site == "landing" else "https://crust.trade/#agents")
+            return self._redirect("/" if site == "mcp" else "/#agents" if site == "landing" else "https://crust.trade/#agents")
         self.json(405, {"jsonrpc": "2.0", "id": None,
                         "error": {"code": -32000, "message": "Send JSON-RPC with POST."}},
                   [("Allow", "POST")])
@@ -261,7 +261,7 @@ class LocalHandler(BaseHTTPRequestHandler):
         parsed_req = urlparse(self.path)
         path = parsed_req.path
         site = self._site()
-        if path == "/mcp" and site in ("studio", "landing"):
+        if path == "/mcp" and site in ("studio", "landing", "mcp"):
             return self._mcp_get(site)
         if site != "studio" and path == "/api/health":
             return self.json(200, {"status": "ok", "service": f"crust-{site}"})
@@ -362,7 +362,7 @@ class LocalHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         site = self._site()
-        if site in ("install", "benchmarks") or (site == "landing" and path != "/mcp"):
+        if site in ("install", "benchmarks") or (site in ("landing", "mcp") and path != "/mcp"):
             return self.json(404, {"error": "Unknown route."})
         is_webhook = path == "/api/github/webhook"
         is_hub = path in hub.POST_ROUTES

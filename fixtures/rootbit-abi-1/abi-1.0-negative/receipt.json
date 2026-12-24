@@ -1,0 +1,105 @@
+{
+  "schema": "crust/rootbit-abi-1-negative-receipt/v1",
+  "slot": "crust-305-2",
+  "issue": "https://github.com/Solizardking/Crust/issues/305",
+  "scope": {
+    "covered": [
+      "Opt-in ABI 1.0 negative corpus (35 invalid manifests covering schema.json and check.py rules)",
+      "2 valid ABI 1.0 edge manifests (sparse-inputs.json, zero-accounts.json)",
+      "Differential accept/reject parity against pinned Rootbit check.py (20ccc26)",
+      "Positive-fixture negative controls (wire byte flip, account meta swap, error code renumber) on v1 and v2"
+    ],
+    "not_covered": [
+      "On-chain or LiteSVM runtime execution (Slot C / crust-305-3)",
+      "Positive compiler re-emission from Rootbit source (Slot A / crust-305-1)",
+      "Mainnet transactions or wallet writes",
+      "PDA derivation or multi-instruction programs"
+    ]
+  },
+  "pins": {
+    "crust_issue_pin": "53ea682ffc6f3803bda7235a50e9011fa25c064b",
+    "crust_repo_head_at_generation": "f7ec5ff17b86219b9f083a5e0c17cedcc84e4bb2",
+    "rootbit_tools_commit": "20ccc26835db8e7aab70d1988be633579abcb01f",
+    "rootbit_tools_url": "https://github.com/SrMessiSOL/rootbit-tools/tree/20ccc26835db8e7aab70d1988be633579abcb01f/protocols/rootbit-abi-1",
+    "rootbit_files_sha256": {
+      "check.py": "e6549b3d99f002708e51ae5056f5ca53035d2b26e45124a6ac0dc3f7d918aad7",
+      "schema.json": "2b671725a62a65aca23557288bf3c02361dadca3fa7f6fd02da20f3bd378ad8f",
+      "README.md": "44d788d272aa872702a7525778e50ee9aa214f90857659a2649f1b3c5dd61ea3",
+      "transfer.idl.json": "75a57af1ed655f42a750ac0766779a666e7172c3f1e17d83c8bffc02255d5a99",
+      "vectors.json": "113d7ad9cdc6d48c4af3ab46881c9e22ae6378773e32f5e4d88522467377ce58"
+    }
+  },
+  "counts": {
+    "negative_cases": 35,
+    "positive_edge_cases": 2,
+    "rootbit_rejected_negative": 35,
+    "rootbit_accepted_positive_edge": 2,
+    "baseline_compat_accepted_invalid": 27,
+    "baseline_compat_rejected_invalid": 8,
+    "schema_json_rules": 21,
+    "check_py_rules": 14
+  },
+  "reference_checks": [
+    {
+      "file": "fixtures/rootbit-abi-1/v1/manifest.rootbit-abi-1.json",
+      "expected_rootbit": "reject",
+      "rootbit_result": "reject",
+      "rootbit_message": "Invalid native ABI manifest or fixture: [{'name': 'unauthorized', 'code': 1, 'msg': 'authority did not sign'}, {'name': 'insufficient_funds', 'code': 2, 'msg': 'vault balance is below the requested amount'}, {'name': 'invalid_amount', 'code': 3, 'msg': 'amount must be non-zero'}] is not of type 'object'",
+      "sha256": "dd1a7b9fb92949ed39465b86225740af4f23bc59a73720c15f2fd1edd1374a11"
+    },
+    {
+      "file": "fixtures/rootbit-abi-1/v2/manifest.rootbit-abi-1.json",
+      "expected_rootbit": "accept",
+      "rootbit_result": "accept",
+      "rootbit_message": "Valid native ABI 1.0 manifest",
+      "sha256": "5e0403671df2250ee5ce96f05740bb9e0979e336c6e620519879ed81519c522b"
+    },
+    {
+      "file": "rootbit-tools/protocols/rootbit-abi-1/transfer.idl.json",
+      "expected_rootbit": "accept",
+      "rootbit_result": "accept",
+      "rootbit_message": "Valid native ABI 1.0 manifest",
+      "sha256": "75a57af1ed655f42a750ac0766779a666e7172c3f1e17d83c8bffc02255d5a99"
+    }
+  ],
+  "corpus_sha256": "eadbb02c5a2d17ec0fa570bba9f7b40b18873a78a0a31633e31a52742a0a89ca",
+  "manifests_sha256": {
+    "01-wrong-format.json": "9002ee8535df7e630dbecdd4acebd6846ee4f45c44b3e2c59d34f02a5b45c74c",
+    "02-unknown-top-level-key.json": "2485aee3e98f2c7e0c3e578af9ad58e613b593a7231af7731c7f5f09899ccac8",
+    "03-missing-instruction-bytes.json": "a41119b549b77e0084f7888b8a4de9d186e940051bdce2dd40a49936afd8b411",
+    "04-instruction-bytes-bool.json": "4569c895c3081c113fd77d0715cc1975af933f270e39942933b7d76b47be77f7",
+    "05-instruction-bytes-float.json": "16ee0cdc51c8ce74f4b38e0e96fa16978ecbaec11302e9f84707b14866be0faa",
+    "06-instruction-bytes-over-max.json": "04f0f8518537a3e4fedf1ca0ab76e92a16776b811984fb0f10c6997bd6880c54",
+    "07-non-empty-pdas.json": "f62170184bb9e68aa1984809692dfb161b2c85e2716bf5071613e440589ade90",
+    "08-program-leading-digit.json": "6cd5137bdf73140a68063e2d185aee941d7a5af8cf532386bf8975ea09e26d28",
+    "09-program-trailing-newline.json": "b8dac55ad8abc08144f5246acd67eb7480ed89a3b972c149223bd269c731b21f",
+    "10-duplicate-json-key.json": "58a97cb885b5b55c09ffdd9a4fd14d8d42e492b6dc1a53ea364fda7b87b49b14",
+    "11-error-code-below-16.json": "0bec8e7ae38030861e0b4de79cf869deb12fe809e452c884405df8cd7f63e882",
+    "12-error-code-duplicate.json": "68adaa923d7a62e867df4ca6aa5c393c489adc1b7d44c4123e0432e3835ce9c6",
+    "13-error-code-over-max.json": "92f644e26d4cc40a8b34666d54169441a51c5034996d6aa86d81518c64cbf821",
+    "14-error-code-bool.json": "7df4b5b4d26506d119c8c5bdc00a29e221dc48eb70fed0f4b8b633121781fb4d",
+    "15-errors-v1-list.json": "aa898bac7d72f515b86fceb9bd7adbedee0e254443e9a6d1cf89c0b8fe21eda6",
+    "16-overlapping-inputs.json": "bad14390782a03ba36b182b229c66301db4ec111091537ed759e1166bd0bd495",
+    "17-input-exceeds-instruction-bytes.json": "3e75cc83e1805ea8dbe23bce3a9a45730583a0103ad4897ece06871345413973",
+    "18-input-unsupported-type-u32.json": "178b3d08f7569be1690d9424c3d44edeffdf3d07d6d3ebe127d48998ae2c6323",
+    "19-input-unsupported-type-publickey.json": "6aef2077e76ce764ef7a9448b4807c7d97fd6b3255d80276ec4d402b971d5694",
+    "20-duplicate-input-names.json": "8c98faef08cf6719245ae9f7933f350ccfe0bea070cf473a9ed90d6d9f735e5b",
+    "21-input-extra-field.json": "f0494bcc43e37355e61ae0779cfb26872dbfb8bfc632364ad957969bea87da0c",
+    "22-input-negative-offset.json": "1baf85b5792b6ae663e9d00a83ca2bfcb98c915aaf28cbde5c56e7cac6c7257b",
+    "23-account-field-named-owner.json": "b1d203dfd3d8a852bd01c474042bd906f325b25562bf3b3a26ee04deb1f6bcb8",
+    "24-account-field-named-key.json": "2d7d25a6cde638be83500363426d283a086dfeb20c459ecbbb7a77f9ddee2424",
+    "25-account-overlapping-fields.json": "96716365ace1d5d7aa008da7e4f51713d0db1de70620ce47964dd206644afffb",
+    "26-account-fields-exceed-size.json": "db873f2017314d51ffb492a08e140c90d21368cc8c6434707ea5a35ccea62ab4",
+    "27-account-nonzero-size-empty-fields.json": "9d5bbb9363135026b8e39b2bb99221cf6c4b29261f747adb36a37eec63408cdf",
+    "28-account-flags-signer-mismatch.json": "28cff65bf3232748b9a35be519f8ca8b814bddcce1ac5830d8deb8fc917905be",
+    "29-account-flags-writable-mismatch.json": "832636e4f38d7ad48ba4e813bd042780237587cc9b2e0056228dc3e83b72c0bf",
+    "30-account-flags-duplicate.json": "1171b5c711783c2041518d5635143c48ab7a2e5628ac423ba27e3abf762e1bf1",
+    "31-account-flags-unknown.json": "9f7bd8e50fec5115a6510a041866e3a8721adb8533ef01f7c9e2ffebe4d9dcdf",
+    "32-account-non-null-address.json": "9e4b370b91b6bfd11a7bb6ceb97a1981f77396e27ddff70ed5dc4aaead1d5ed8",
+    "33-account-input-name-collision.json": "815dba8631fa16598590d1476ae3b3a3bddb454363b2bdd2ad58a125536f80ff",
+    "34-accounts-over-32.json": "a2a89c20281a2ea5a142d92a8a7783d65860cdc5678a97ccd86c4abdf1f23423",
+    "35-account-missing-signer.json": "1de0ba2e572b58f8d140fc6ab397899899528ab77367ef8791e77b4fb1481b2e",
+    "positive/sparse-inputs.json": "a2b603d324b29675fe28e8b0e5c586f37ab1db70baba890147c848b8551f7b0a",
+    "positive/zero-accounts.json": "9e03f28f07f035e6900bad476a41c1d489a064cbe5acd3d62c64f7c4dbe822e1"
+  }
+}

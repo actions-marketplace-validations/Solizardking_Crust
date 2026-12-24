@@ -390,7 +390,11 @@ class HubHTTPTests(HubBase):
         self.assertEqual((code, out["result"]["serverInfo"]["name"]), (200, "crust-bot-hub"))
         self.assertEqual(self.post("/mcp", {"jsonrpc": "2.0", "method": "notifications/initialized"}), (202, None))
         code, out = self.post("/mcp", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(len(out["result"]["tools"]), 12)
+        tools = out["result"]["tools"]
+        names = [t["name"] for t in tools]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual({n for n in names if not n.startswith("crust_hub_")}, hub.toolchain.TOOL_NAMES)
+        self.assertEqual({t["name"] for t in tools if not t["annotations"]["readOnlyHint"]}, set(hub.MCP_WRITE_TOOLS))
         code, out = self.post("/mcp", {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                                        "params": {"name": "crust_hub_register_bot", "arguments": bot()}})
         self.assertEqual(out["result"]["structuredContent"]["status"], "registered")

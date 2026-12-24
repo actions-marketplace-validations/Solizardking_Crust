@@ -1,0 +1,30 @@
+// The mutation rule of the Clawd PQ key registry, as a model.
+// Register, Replace and Remove are authorized by the record owner's
+// Ed25519 key alone. The registry stores a commitment to post-quantum
+// public keys; it verifies no post-quantum signature, so PQ key material
+// neither authorizes nor blocks a mutation. These obligations pin that
+// scope exactly: they are the formal content of "no update lock".
+// A proof here is about this model. It is not about the compiled program.
+spec registry_scope {
+  chain solana;
+
+  // signerIsOwner: the mutation is signed by the Ed25519 key that owns the record
+  // pqValid: a post-quantum signature over the mutation verified
+  //          (the registry never checks one, so this input is unused)
+  fn can_mutate(signerIsOwner: bool, pqValid: bool) -> bool {
+    signerIsOwner
+  }
+
+  obligation owner_needs_no_pq_proof {
+    statement: "∀ (p : Bool), can_mutate true p = true";
+    proof: "by intros; simp [can_mutate]";
+  }
+  obligation pq_proof_alone_never_mutates {
+    statement: "∀ (p : Bool), can_mutate false p = false";
+    proof: "by intros; simp [can_mutate]";
+  }
+  obligation pq_validity_is_irrelevant {
+    statement: "∀ (e p q : Bool), can_mutate e p = can_mutate e q";
+    proof: "by intros; simp [can_mutate]";
+  }
+}

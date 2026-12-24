@@ -1,0 +1,9 @@
+{
+  "counterexamples": {
+    "append": "unsat",
+    "complete": "unsat",
+    "empty": "unsat",
+    "per_recipient": "unsat"
+  },
+  "z3": "4.13.4"
+}

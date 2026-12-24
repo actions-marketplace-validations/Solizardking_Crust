@@ -1,0 +1,43 @@
+{
+  "schema": "crust/research-sources/v1",
+  "notes": [
+    {
+      "id": "SVMN-0001",
+      "directory": "svmn-0001-evidence-before-assurance",
+      "title": "Evidence before assurance",
+      "source_commit": "4056fca86b2b4eec3fa06daf40b34d0c0de42a72",
+      "evidence_format": "reference_index",
+      "limitations": [
+        "Referenced evidence was located, not independently replayed for this note.",
+        "No new proof or production security claim."
+      ]
+    },
+    {
+      "id": "SVMN-0002",
+      "directory": "svmn-0002-pq-signature-sizes",
+      "title": "Which post-quantum signatures fit in a Solana transaction?",
+      "source_commit": "4056fca86b2b4eec3fa06daf40b34d0c0de42a72",
+      "evidence_format": "crust-svm-research/v1",
+      "limitations": [
+        "Byte-count model, not signature security or on-chain verification.",
+        "No independent review recorded in the registry."
+      ]
+    },
+    {
+      "id": "SVMN-0333",
+      "directory": "svmn-0333-exact-fee-rounding",
+      "title": "Exact fee rounding, conservation and unallocated units",
+      "source_commit": "f332c64d5d91ffe71df496b890279e86a91561c6",
+      "author_source_commit": "9077ce4f10342d807e972b3d482a2a8fafecb8a0",
+      "evidence_format": "crust/svm-note-evidence/v1",
+      "limitations": [
+        "Synthetic unbounded integer model, not compiled-program correspondence or on-chain assurance."
+      ],
+      "independent_review": {
+        "status": "reproduced",
+        "acceptance_url": "https://github.com/Solizardking/Crust/issues/333#issuecomment-8043397678",
+        "reviewed_head": "e4a8b7f094212b6aeb35a63a3d9674f7fef85599"
+      }
+    }
+  ]
+}

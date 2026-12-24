@@ -1,0 +1,166 @@
+-- Core op 23 TradeWithMatcher (TradeAndLiqOps.lean `handleTradeWithMatcher`): the taker trades k ∈ [1, 8]
+-- markets against an LP portfolio at the prices and sizes an EXTERNAL matcher program returns, in one
+-- zero-signer CPI. The matcher is the one the LP pinned (`lpPfl.matcherCtx`, offset 112): the LP's consent.
+-- Accounts: 0 dex (W), 1 takerPfl (W), 2 takerOwner (S), 3 lpPfl (W), 4 matcherProg (executable, ≠ Core),
+-- 5 matcherCtx (W, owned by 4, data ≥ 16 + 16k), 6 .. 6+k-1 the markets (W, distinct), then an optional
+-- read-only extraAcc at 6+k and the trailing accounts of the IM freshness checks.
+-- Data [23, k, (mode u8, takerIsLong u8, maxQty u64, limitPrice u64) × k].
+-- The matcher callee `mc` is a parameter: the world passes what the runtime runs for `matcherProg`.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌, ◌%◌
+from native.Bool use leb, ltb, eqb
+from native.List use length, replicate
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌, ◌++◌
+from svm.Bytes use rd, le
+from svm.Account use Db, Ix, key, isWritable, isSigner, isDup, nAccs, ixLen, fld, Res, ok, err, bind, loads
+from svm.Contract use step
+from svm.Cpi use invoke
+from perc.CoreRefresh use U64
+from perc.CoreLiq use trail, ADL_ONE
+from perc.CoreTrade use TA, tradeOpen, tradeClose, tradeNet, execPriceClamp, MAX_PRICE, wsub
+from perc.Errors use invalidParams, invalidMagic, invalidAccountData, illegalOwner, dexMismatch, aliasedAccounts,
+  notEnoughAccountKeys, missingRequiredSignature, ownerMismatch, invalidInstructionData
+
+abbrev pub invalidMatcher : ℕ
+invalidMatcher = 131
+abbrev pub MAGIC_MRET : ℕ
+MAGIC_MRET = 1413829197
+
+-- ---- the instruction's fields
+abbrev pub kM : Ix → ℕ
+kM ix = rd 1 ix.ixd 1
+abbrev pub modeL : Ix → ℕ → ℕ
+modeL ix i = rd 1 ix.ixd (2 + 18 * i)
+abbrev pub longL : Ix → ℕ → ℕ
+longL ix i = rd 1 ix.ixd (3 + 18 * i)
+abbrev pub maxQL : Ix → ℕ → ℕ
+maxQL ix i = rd 8 ix.ixd (4 + 18 * i)
+abbrev pub limL : Ix → ℕ → ℕ
+limL ix i = rd 8 ix.ixd (12 + 18 * i)
+-- the i-th market account and the matcher context
+abbrev pub mktL : Ix → ℕ → ℕ
+mktL ix i = key ix (6 + i)
+abbrev pub ctxM : Ix → ℕ
+ctxM ix = key ix 5
+
+-- the markets of the IM freshness checks: the k markets, then the trailing accounts (from 6 + k)
+unfoldable pub mktsN : Ix → ℕ → ℕ → List ℕ
+mktsN ix i zero = []
+mktsN ix i (suc n) = key ix i ∷ mktsN ix (suc i) n
+abbrev pub mktsOf : Ix → List ℕ
+mktsOf ix = mktsN ix 6 (kM ix) ++ trail ix (6 + kM ix)
+
+-- ---- the head: the prefix accounts and the LP's pinned matcher
+unfoldable pub matchPre : Ix → Db → List (Bool × ℕ)
+matchPre ix db =
+  let D = key ix 0 in let T = key ix 1 in let L = key ix 3 in let P = key ix 4 in let C = ctxM ix in let k = kM ix in
+  [ (leb 7 (nAccs ix) && leb 20 (ixLen ix), invalidInstructionData), (leb 1 k && leb k 8, invalidParams)
+  , (leb (6 + k) (nAccs ix), notEnoughAccountKeys), (leb (2 + k * 18) (ixLen ix), invalidInstructionData)
+  , (not (isDup ix 1), aliasedAccounts), (not (isDup ix 2), aliasedAccounts), (not (isDup ix 3), aliasedAccounts)
+  , (not (isDup ix 4), aliasedAccounts), (not (isDup ix 5), aliasedAccounts)
+  , (isSigner ix 2, missingRequiredSignature)
+  , (isWritable ix 0, invalidAccountData), (isWritable ix 1, invalidAccountData), (isWritable ix 3, invalidAccountData), (isWritable ix 5, invalidAccountData)
+  , (not (eqb T L), aliasedAccounts)
+  , (eqb (db D).owner ix.prog, illegalOwner), (eqb (length (db D).bytes) perc.Core.DEX_SIZE, invalidAccountData), (eqb (fld 4 db D 0) perc.Core.MAGIC_DEX, invalidMagic)
+  , (eqb (db T).owner ix.prog, illegalOwner), (eqb (length (db T).bytes) perc.Core.PFL_SIZE, invalidAccountData), (eqb (fld 4 db T 0) perc.Core.MAGIC_PORTFOLIO, invalidMagic)
+  , (eqb (db L).owner ix.prog, illegalOwner), (eqb (length (db L).bytes) perc.Core.PFL_SIZE, invalidAccountData), (eqb (fld 4 db L 0) perc.Core.MAGIC_PORTFOLIO, invalidMagic)
+  , (eqb (fld 32 db T 24) D, dexMismatch), (eqb (fld 32 db L 24) D, dexMismatch), (eqb (fld 32 db T 56) (key ix 2), ownerMismatch)
+  , (not (eqb (fld 32 db L 112) 0), invalidMatcher), (eqb (fld 32 db L 112) C, invalidMatcher)
+  , ((db P).executable, invalidMatcher), (not (eqb P ix.prog), invalidMatcher), (eqb (db C).owner P, invalidMatcher)
+  , (leb (16 + k * 16) (length (db C).bytes), invalidMatcher) ]
+
+-- `checkDistinctMarketIdLoop`: market i's id differs from those of markets 0 .. i-1
+unfoldable pub distinctCs : Ix → Db → ℕ → ℕ → ℕ → List (Bool × ℕ)
+distinctCs ix db mid j zero = []
+distinctCs ix db mid j (suc n) = (not (eqb (fld 8 db (mktL ix j) 8) mid), aliasedAccounts) ∷ distinctCs ix db mid (suc j) n
+
+-- `prepMatcherOffersLoop`'s requires on market i
+unfoldable pub prepOne : Ix → Db → ℕ → List (Bool × ℕ)
+prepOne ix db i = let M = mktL ix i in let md = modeL ix i in
+  ((not (isDup ix (6 + i)), aliasedAccounts) ∷ (isWritable ix (6 + i), invalidAccountData)
+  ∷ (eqb (db M).owner ix.prog, illegalOwner) ∷ (eqb (length (db M).bytes) perc.Core.MKT_SIZE, invalidAccountData) ∷ (eqb (fld 4 db M 0) perc.Core.MAGIC_MARKET, invalidMagic)
+  ∷ (eqb (fld 32 db M 16) (key ix 0), dexMismatch) ∷ distinctCs ix db (fld 8 db M 8) 0 i)
+  ++ [ ((eqb md 0 || eqb md 1 || eqb md 4) && ltb 0 (maxQL ix i), invalidParams) ]
+
+unfoldable pub prepCs : Ix → Db → ℕ → ℕ → List (Bool × ℕ)
+prepCs ix db i zero = []
+prepCs ix db i (suc n) = prepOne ix db i ++ prepCs ix db (suc i) n
+
+-- with an extraAcc (n ≥ 7 + k) it must not repeat an earlier account
+abbrev pub hasExtra : Ix → Bool
+hasExtra ix = leb (7 + kM ix) (nAccs ix)
+
+abbrev pub extraCs : Ix → List (Bool × ℕ)
+extraCs ix = [ (not (hasExtra ix) || not (isDup ix (6 + kM ix)), aliasedAccounts) ]
+
+unfoldable pub matchHead : Ix → Db → List (Bool × ℕ)
+matchHead ix db = matchPre ix db ++ (prepCs ix db 0 (kM ix) ++ extraCs ix)
+
+-- ---- the request the matcher reads (`reqBuf`, 32 + 48k bytes; padding the handler does not write is 0)
+unfoldable pub offerB : Ix → Db → ℕ → List ℕ
+offerB ix db i = let M = mktL ix i in let st = fld 1 db M 4 in let last = fld 8 db M 88 in
+  let stale = not (eqb st 0) || (leb last ix.slot && ltb (fld 8 db M 112) (ix.slot - last)) in
+  let adl = ltb (fld 8 db M 240) ADL_ONE || ltb (fld 8 db M 248) ADL_ONE in
+  let flags = cond stale 1 0 + cond adl 2 0 + cond (eqb last ix.slot) 4 0 in
+  (modeL ix i ∷ longL ix i ∷ flags ∷ replicate 5 0) ++ (le 8 (fld 8 db M 8) ++ (le 8 (maxQL ix i) ++ (le 8 (limL ix i)
+    ++ (le 8 (fld 8 db M 80) ++ le 8 (wsub (fld 8 db M 128) (fld 8 db M 136))))))
+
+unfoldable pub offersB : Ix → Db → ℕ → ℕ → List ℕ
+offersB ix db i zero = []
+offersB ix db i (suc n) = offerB ix db i ++ offersB ix db (suc i) n
+
+-- the sequence number the matcher must echo: the context's pre-CPI seq + 1 (u64)
+abbrev pub reqSeq : Ix → Db → ℕ
+reqSeq ix db = (fld 8 db (ctxM ix) 8 + 1) % U64
+
+unfoldable pub reqB : Ix → Db → List ℕ
+reqB ix db = (2 ∷ kM ix ∷ replicate 6 0) ++ (le 8 (fld 8 db (key ix 3) 88) ++ (le 8 ix.slot ++ (le 8 (reqSeq ix db) ++ offersB ix db 0 (kM ix))))
+
+-- the CPI: zero signers; the context writable; the extraAcc and the LP portfolio read-only when given
+unfoldable pub matchCix : Ix → Db → Ix
+matchCix ix db = record { prog = key ix 4 ; accs = cond (hasExtra ix) [ ctxM ix, key ix (6 + kM ix), key ix 3 ] [ ctxM ix ]
+  ; signers = [] ; writable = [ ctxM ix ] ; ixd = reqB ix db ; slot = ix.slot ; slot_ok = ix.slot_ok }
+
+-- `validateMatcherHeader` on the state after the CPI (the matcher may have shrunk its context: SIMD-0460)
+unfoldable pub hdrCs : Ix → Db → Db → List (Bool × ℕ)
+hdrCs ix db d = let C = ctxM ix in loads d [ (C, 0, 16) ]
+  ++ [ (eqb (fld 4 d C 0) MAGIC_MRET && eqb (fld 4 d C 4) 0 && eqb (fld 8 d C 8) (reqSeq ix db), invalidMatcher) ]
+
+-- ---- leg i: `validateMatcherLeg` then the trade kernel
+abbrev pub execL : Ix → Db → ℕ → ℕ
+execL ix d i = fld 8 d (ctxM ix) (16 + 16 * i)
+abbrev pub fillL : Ix → Db → ℕ → ℕ
+fillL ix d i = fld 8 d (ctxM ix) (24 + 16 * i)
+abbrev pub buyingL : Ix → ℕ → Bool
+buyingL ix i = (not (eqb (modeL ix i) 1) && not (eqb (longL ix i) 0)) || (eqb (modeL ix i) 1 && eqb (longL ix i) 0)
+
+unfoldable pub legCs : Ix → Db → ℕ → List (Bool × ℕ)
+legCs ix d i = let ex = execL ix d i in let q = fillL ix d i in let lim = limL ix i in
+  loads d [ (ctxM ix, 16 + 16 * i, 16) ]
+  ++ [ (ltb 0 ex && leb ex MAX_PRICE && ltb 0 q && leb q (maxQL ix i), invalidMatcher)
+     , (eqb lim 0 || cond (buyingL ix i) (leb ex lim) (leb lim ex), execPriceClamp) ]
+
+abbrev pub legTA : Ix → Db → ℕ → TA
+legTA ix d i = record { prog = ix.prog ; D = key ix 0 ; M = mktL ix i ; qty = fillL ix d i ; exec = execL ix d i
+  ; wide = not (eqb (limL ix i) 0) ; mkts = mktsOf ix ; slot = ix.slot }
+
+-- the long side of leg i: the taker when `takerIsLong ≠ 0`, else the LP
+abbrev pub legL : Ix → ℕ → ℕ
+legL ix i = cond (eqb (longL ix i) 0) (key ix 3) (key ix 1)
+abbrev pub legS : Ix → ℕ → ℕ
+legS ix i = cond (eqb (longL ix i) 0) (key ix 1) (key ix 3)
+
+unfoldable pub legRun : Ix → ℕ → Db → Res Db
+legRun ix i d = bind (step (legCs ix d i) [] d) (λ d1.
+  cond (eqb (modeL ix i) 4) (tradeNet (legTA ix d i) (legL ix i) (legS ix i) d1)
+    (cond (eqb (modeL ix i) 0) (tradeOpen (legTA ix d i) (legL ix i) (legS ix i) d1) (tradeClose (legTA ix d i) (legL ix i) (legS ix i) d1)))
+
+unfoldable pub legsRun : Ix → ℕ → ℕ → Db → Res Db
+legsRun ix i zero d = ok d
+legsRun ix i (suc n) d = bind (legRun ix i d) (λ d1. legsRun ix (suc i) n d1)
+
+-- ---- op 23
+unfoldable pub tradeWithMatcher : (Ix → Db → Res Db) → Ix → Db → Res Db
+tradeWithMatcher mc ix db = bind (step (matchHead ix db) [] db) (λ d0.
+  bind (invoke mc ix.prog (matchCix ix d0) d0) (λ d1.
+  bind (step (hdrCs ix d0 d1) [] d1) (λ d2. legsRun ix 0 (kM ix) d2)))

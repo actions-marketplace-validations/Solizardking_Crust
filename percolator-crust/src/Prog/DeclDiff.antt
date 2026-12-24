@@ -1,0 +1,45 @@
+-- THE LAYER PROBE'S DIFFTEST: what a handler does on the ABI fixtures (its error code; the pool's and the receipt's
+-- bytes; its CPI, seen by a spy callee that fails with an encoding of the instruction it got), so a declared handler
+-- compares with today's insFull handler by refl on concrete inputs (behavioural equality, not syntactic)
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+from std.Path use refl, ◌≡◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from svm.Account use Ix, Db, Res, err, key
+from svm.sBPF.Prog use Prog
+
+unfoldable pub encL : List ℕ → ℕ
+encL [] = 1
+encL (x ∷ xs) = x + 1 + 1000003 * encL xs
+
+abbrev pub spy : Ix → Db → Res Db
+spy cix d = err (encL (cix.prog ∷ encL cix.ixd ∷ encL cix.accs ∷ encL cix.signers ∷ encL cix.writable ∷ []))
+
+abbrev pub runE : (Ix → Db → Res Db) → Prog → Ix → Db → Res Db
+runE c p ix db = svm.sBPF.Prog.runP (record { ix = ix ; ts = 0 ; callee = c }) p db
+
+-- the observation: code with a no-op Core, code with the spy, pool bytes, receipt bytes
+abbrev pub obs : Prog → Ix → Db → List ℕ
+obs p ix db = perc.Abi.codeOf (runE perc.Abi.coreNop p ix db) ∷ perc.Abi.codeOf (runE spy p ix db)
+  ∷ (perc.Abi.bytesOf (runE perc.Abi.coreNop p ix db) (key ix 0) ++ perc.Abi.bytesOf (runE perc.Abi.coreNop p ix db) (key ix 1))
+
+-- the model's observation (the hand model, same callees)
+abbrev pub obsM : Ix → Db → List ℕ
+obsM ix db = perc.Abi.codeOf (perc.Ins.Module.deposit perc.Abi.coreNop ix db) ∷ perc.Abi.codeOf (perc.Ins.Module.deposit spy ix db)
+  ∷ (perc.Abi.bytesOf (perc.Ins.Module.deposit perc.Abi.coreNop ix db) (key ix 0) ++ perc.Abi.bytesOf (perc.Ins.Module.deposit perc.Abi.coreNop ix db) (key ix 1))
+
+pub unfolding RUN = (perc.Abi.K, svm.sBPF.Prog.runP, svm.sBPF.Prog.exec, svm.sBPF.Examples.seqs, svm.sBPF.Prog.ev, svm.sBPF.Prog.binop,
+  svm.sBPF.Prog.b2n, svm.sBPF.Prog.accChk, svm.sBPF.Prog.fits, svm.sBPF.Prog.kref, svm.sBPF.Prog.setL, svm.sBPF.Prog.wdata, svm.sBPF.Prog.withDb,
+  svm.sBPF.Prog.canChange, svm.sBPF.Prog.iterL, svm.sBPF.MulDivF.mulDivF, svm.sBPF.Isa.wadd, svm.sBPF.Isa.wsub, svm.sBPF.Isa.wmul,
+  svm.sBPF.Prog.metaKeys, svm.sBPF.Prog.evData, svm.sBPF.Prog.seedChk, svm.sBPF.Prog.cpiIx, svm.Bytes.le, svm.sBPF.Prog.pick, encL)
+
+-- today's insFull deposit observes as the model on the three deposit fixtures (the baseline a declared deposit must match)
+pub dd-base : (obs perc.Prog.InsFull.depositP perc.Abi.ixDeposit perc.Abi.dbDeposit ≡ obsM perc.Abi.ixDeposit perc.Abi.dbDeposit)
+  × (obs perc.Prog.InsFull.depositP perc.Abi.ixDepositFresh perc.Abi.dbDepositFresh ≡ obsM perc.Abi.ixDepositFresh perc.Abi.dbDepositFresh)
+  × (obs perc.Prog.InsFull.depositP perc.Abi.ixDeposit perc.Abi.dbDepositFresh ≡ obsM perc.Abi.ixDeposit perc.Abi.dbDepositFresh)
+unfolding RUN perc.Prog.InsFull.depositP
+dd-base = (refl, refl, refl)
+
+-- the spy sees the CPI (not the no-op's success)
+pub dd-spy : perc.Abi.codeOf (runE spy perc.Prog.InsFull.depositP perc.Abi.ixDeposit perc.Abi.dbDeposit) ≡ 0 → ⊥
+unfolding RUN perc.Prog.InsFull.depositP
+dd-spy h = absurd (let x = h in cc)

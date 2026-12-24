@@ -13,12 +13,13 @@ PAGE, RESULTS = ROOT / "site/launchpad.html", ROOT / "examples/launchpad/results
 
 
 def receipts():
-    return {n: json.loads((RESULTS / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replay", "walk", "live")}
+    return {n: json.loads((RESULTS / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replay", "walk", "live")} | {
+        "entry": json.loads((ROOT / "examples/launchpad/entries/0sumTX/my-result.json").read_text(encoding="utf-8"))}
 
 
-def units(replay):
+def units(replay, entry):
     pick = lambda v: v["median"] if isinstance(v, dict) else v
-    return {f"{p}.{op}": pick(v) for p, ops in replay["compute_units"].items() for op, v in ops.items()}
+    return {f"{p}.{op}": pick(v) for p, ops in {**replay["compute_units"], "entry": entry["compute_units"]["rust"]}.items() for op, v in ops.items()}
 
 
 def phrases(r):
@@ -32,7 +33,7 @@ def phrases(r):
 
 def check(text, r):
     """Problems with the page, as a list of sentences."""
-    shown, want = dict(re.findall(r'data-cu="([\w.]+)">([\d,]+)<', text)), units(r["replay"])
+    shown, want = dict(re.findall(r'data-cu="([\w.]+)">([\d,]+)<', text)), units(r["replay"], r["entry"])
     bad = [f"{k}: page {shown.get(k)}, receipt {v:,}" for k, v in want.items() if shown.get(k) != f"{v:,}"]
     for k, width in re.findall(r'data-cu="([\w.]+)">[^%]*?width:([\d.]+)%', text):
         top = max(v for n, v in want.items() if n.split(".")[1] == k.split(".")[1])

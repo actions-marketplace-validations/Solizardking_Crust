@@ -1,0 +1,212 @@
+-- THE INSURANCE MODULE, DECLARED (the Anchor-style layer probe, svm.sBPF.Decl): Deposit (op 1) as typed checks, reads,
+-- the mulDiv kernel and field updates, in today's check order (first-error codes are ABI). It elaborates to a Prog
+-- (`elab depositD`) that observes as today's insFull deposit on the ABI fixtures (perc.Prog.DeclDiff).
+from Prim.Native.Nat use ℕ
+from std.Path use refl, sym, ◌≡◌, ◌∙◌
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Bool use true, false
+from svm.sBPF.Prog use lit, loc, nacc, ixlen, ixd, dat, dlen, bin, kKey, dv, oadd, osub, oshr, oand, oor, omod, odiv
+from svm.sBPF.Decl use Fld, B, S, bnil, blk, chk, def, get, put, mulDiv, when, putKey, clock, log, cpi, zeroW, nodup,
+  signer, writable, ownedByProg, ownedBy, lenGe, lenEq, magic, hasOne, that
+from perc.Prog.Ins use E_IXDATA, E_ACCDATA, E_SIG, E_OWNER, E_OVERFLOW, E_MAGIC, E_PARAMS, E_ALIAS, E_OWNERMM, E_MKTMM, E_POOLMM,
+  MAGIC_INS_POOL, MAGIC_INS_RECPT, MAGIC_MARKET, vand, vor, vle, veq, vne, vlt, noCarry
+from perc.Prog.InsFull use TOKEN, TOKEN22, keyIs, coreMetas
+
+abbrev pub fd : ℕ → ℕ → ℕ → Fld
+fd a o w = record { a = a ; o = o ; w = w }
+
+abbrev pub UM : ℕ
+UM = 18446744073709551615
+
+-- x := a + b, saturating at 2^64 - 1
+abbrev pub sat : ℕ → ℕ → ℕ → S
+sat x a b = when (vlt (bin osub (lit UM) (loc b)) (loc a)) (blk [ def x (lit UM) ]) (blk [ def x (bin oadd (loc a) (loc b)) ])
+
+-- the mint (032604b depositMintShares): from I + F ≥ 2^64 on, half the amount over ceil((I + F) / 2)
+abbrev pub mintD : S
+mintD = when (vand (veq (loc 1) (lit 0)) (vlt (bin osub (lit UM) (loc 9)) (loc 8)))
+  (blk [ def 18 (bin oadd (bin oadd (bin oshr (loc 8) (lit 1)) (bin oshr (loc 9) (lit 1))) (bin oor (bin oand (loc 8) (lit 1)) (bin oand (loc 9) (lit 1))))
+       , def 17 (bin oshr (loc 4) (lit 1)), mulDiv 10 17 6 18 E_OVERFLOW ])
+  (blk [ mulDiv 10 4 6 7 E_OVERFLOW ])
+
+-- ---- Op 1 Deposit. Accounts: 0 pool (W), 1 receipt (W), 2 owner (S), 3 dex (W), 4 mkt (W), 5 srcTok (W), 6 mint,
+-- 7 vaultPda (W), 8 tokProg, 9 percProg. Data [1, amount u64 (, minShares u64)]. Locals: 1 kind, 2 slot, 3 ts,
+-- 4 amount, 6 S, 7 nav, 8/9 I/F, 10 minted, 11 new total, 12 receipt magic, 13 minShares, 14 old shares, 15 old min,
+-- 16 new shares, 17 max fronted bps / op, 18 den / new min, 19 cap.
+abbrev pub depA : B
+depA = blk
+  [ when (vle (lit 1) nacc) (blk [ when (vlt (lit 5) (dlen 0)) (blk [ def 1 (dat 0 1 (lit 5)) ]) bnil ]) bnil
+  , chk (that (vand (vle (lit 10) nacc) (vor (veq ixlen (lit 9)) (vle (lit 17) ixlen)))) E_IXDATA
+  , nodup 10 E_ALIAS
+  , chk (writable 0) E_ACCDATA, chk (writable 1) E_ACCDATA, chk (signer 2) E_SIG
+  , chk (writable 3) E_ACCDATA, chk (writable 4) E_ACCDATA, chk (writable 5) E_ACCDATA, chk (writable 7) E_ACCDATA
+  , chk (ownedByProg 0) E_OWNER, chk (lenGe 0 168) E_ACCDATA, chk (magic 0 MAGIC_INS_POOL) E_MAGIC
+  , chk (that (vor (keyIs 8 TOKEN) (keyIs 8 TOKEN22))) 120
+  , def 4 (ixd 8 (lit 1)), chk (that (vne (loc 4) (lit 0))) E_PARAMS
+  , when (vle (lit 17) ixlen) (blk [ def 13 (ixd 8 (lit 9)) ]) bnil
+  , chk (hasOne 0 24 9) 500, chk (hasOne 0 56 3) 501, chk (hasOne 0 88 4) E_MKTMM, chk (hasOne 0 120 6) 503
+  , chk (ownedBy 4 9) E_OWNER, chk (lenGe 4 464) E_ACCDATA, chk (magic 4 MAGIC_MARKET) E_MAGIC
+  , chk (that (veq (dat 0 8 (lit 160)) (dat 4 8 (lit 8)))) 110, chk (that (veq (dat 4 1 (lit 4)) (lit 0))) 101
+  , when (veq (loc 1) (lit 0))
+      (blk [ get 8 (fd 4 184 8), get 9 (fd 4 360 8), sat 7 8 9
+           , get 17 (fd 4 6 2), def 18 (lit 10000), mulDiv 19 7 17 18 E_OVERFLOW, chk (that (vle (loc 9) (loc 19))) E_PARAMS ])
+      (blk [ get 7 (fd 4 400 8) ])
+  , chk (ownedByProg 1) E_OWNER, chk (lenEq 1 136) E_ACCDATA
+  , get 6 (fd 0 16 8)
+  , when (veq (loc 6) (lit 0))
+      (blk [ chk (that (vlt (lit 1000) (loc 4))) E_PARAMS, def 10 (bin osub (loc 4) (lit 1000))
+           , chk (that (noCarry (loc 7) (loc 4))) E_OVERFLOW, def 11 (bin oadd (loc 7) (loc 4)) ])
+      (blk [ chk (that (vne (loc 7) (lit 0))) 508, mintD, chk (that (vne (loc 10) (lit 0))) E_PARAMS
+           , chk (that (noCarry (loc 6) (loc 10))) E_OVERFLOW, def 11 (bin oadd (loc 6) (loc 10)) ])
+  , chk (that (vle (loc 13) (loc 10))) 510
+  , get 12 (fd 1 0 4)
+  , when (veq (loc 12) (lit 0))
+      (blk [ chk (signer 1) E_SIG, zeroW 1 17 19
+           , put (fd 1 0 4) (lit MAGIC_INS_RECPT), putKey (fd 1 16 32) (kKey 0), putKey (fd 1 48 32) (kKey 2) ])
+      (blk [ chk (that (veq (loc 12) (lit MAGIC_INS_RECPT))) E_MAGIC, chk (hasOne 1 16 0) E_POOLMM, chk (hasOne 1 48 2) E_OWNERMM ])
+  , get 14 (fd 1 8 8), get 15 (fd 1 128 8)
+  , chk (that (noCarry (loc 14) (loc 10))) E_OVERFLOW, def 16 (bin oadd (loc 14) (loc 10))
+  , clock 2 3 ]
+
+-- the writes: pool total, receipt shares / bucket / slots / minimum
+abbrev pub depB : B
+depB = blk
+  [ put (fd 0 16 8) (loc 11), put (fd 1 8 8) (loc 16)
+  , put (fd 1 4 4) (bin omod (bin odiv (loc 2) (lit 16)) (lit 4294967296))
+  , put (fd 1 80 8) (loc 2), put (fd 1 104 8) (loc 2)
+  , when (veq (loc 14) (lit 0)) (blk [ def 18 (loc 16) ])
+      (blk [ when (vle (loc 15) (loc 16)) (blk [ def 18 (loc 15) ]) (blk [ def 18 (loc 16) ]) ])
+  , put (fd 1 128 8) (loc 18)
+  , when (veq (loc 1) (lit 0)) (blk [ def 17 (lit 8) ]) (blk [ def 17 (lit 24) ]) ]
+
+abbrev pub depPre : B
+depPre = svm.sBPF.Decl.bapp depA depB
+
+-- the Core CPI (op 8 insurance / 24 buffer, with the amount), then the event
+abbrev pub depositD : B
+depositD = svm.sBPF.Decl.bapp depPre (svm.sBPF.Decl.bcons (cpi 9 (coreMetas 2) [ dv 1 (loc 17), dv 8 (loc 4) ] [])
+  (blk [ log (lit 52) (loc 4) (loc 10) (loc 11) (loc 7) ]))
+
+-- well-formed (the mulDiv operands are bounded locals)
+pub deposit-wf : svm.sBPF.Decl.wB (λ j. true) depositD ≡ true
+unfolding svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.Decl.bS svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd blk svm.sBPF.Decl.bapp
+deposit-wf = refl
+
+-- THE DIFFTEST: the declared deposit observes as today's insFull deposit on the three deposit fixtures (codes with a
+-- no-op Core and with the CPI spy, the pool's and the receipt's bytes)
+pub deposit-diff : (perc.Prog.DeclDiff.obs (svm.sBPF.Decl.elab depositD) perc.Abi.ixDeposit perc.Abi.dbDeposit ≡ perc.Prog.DeclDiff.obs perc.Prog.InsFull.depositP perc.Abi.ixDeposit perc.Abi.dbDeposit)
+  × (perc.Prog.DeclDiff.obs (svm.sBPF.Decl.elab depositD) perc.Abi.ixDepositFresh perc.Abi.dbDepositFresh ≡ perc.Prog.DeclDiff.obs perc.Prog.InsFull.depositP perc.Abi.ixDepositFresh perc.Abi.dbDepositFresh)
+  × (perc.Prog.DeclDiff.obs (svm.sBPF.Decl.elab depositD) perc.Abi.ixDeposit perc.Abi.dbDepositFresh ≡ perc.Prog.DeclDiff.obs perc.Prog.InsFull.depositP perc.Abi.ixDeposit perc.Abi.dbDepositFresh)
+unfolding perc.Prog.DeclDiff.RUN perc.Prog.InsFull.depositP svm.sBPF.Decl.elab svm.sBPF.Decl.elabS svm.sBPF.Decl.cv blk svm.sBPF.Decl.dups svm.sBPF.Examples.orK svm.sBPF.MulDiv.mulDivP svm.sBPF.Decl.bapp
+deposit-diff = (refl, refl, refl)
+
+-- ==== DEPOSIT'S EFFECTS, read off the declaration (svm.sBPF.Decl.effB): the writes before the Core CPI
+abbrev pub effD : svm.sBPF.Prog.Env → svm.Account.Db → List svm.Contract.Eff
+effD e db = svm.sBPF.Decl.effB svm.sBPF.ProgSpecN.F0 e depPre (db, λ j. 0)
+
+-- THE FOOTPRINT before the CPI: only the pool and the receipt are written (one line)
+pub deposit-frame : (e : svm.sBPF.Prog.Env) (db : svm.Account.Db) (k : ℕ) → native.Bool.eqb k (svm.Account.key e.ix 0) ≡ std.Bool.false → native.Bool.eqb k (svm.Account.key e.ix 1) ≡ std.Bool.false
+  → svm.Account.mem k (svm.Contract.foot (effD e db)) ≡ std.Bool.false
+unfolding blk svm.sBPF.Decl.semB svm.sBPF.Decl.semS svm.sBPF.Decl.effB svm.sBPF.Decl.effS svm.sBPF.Decl.elabS svm.sBPF.Decl.elab svm.sBPF.ProgSpecN.SPECN svm.sBPF.ProgSpec.SPEC svm.sBPF.Decl.cv svm.sBPF.Decl.dups svm.sBPF.Examples.orK svm.Contract.foot svm.Contract.effKey svm.Account.mem svm.sBPF.Decl.bapp svm.sBPF.Decl.DECL
+deposit-frame e db k a b = grind_qf (a, b) steps 12800000
+
+
+-- ---- THE VALUES WRITTEN: the declared state before the writes, and what the pool / receipt read back
+abbrev pub stA : svm.sBPF.Prog.Env → svm.Account.Db → svm.sBPF.Prog.PS
+stA e db = (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e depA (db, λ j. 0)).1
+
+unfoldable pub tlE : List svm.Contract.Eff → List svm.Contract.Eff
+tlE [] = []
+tlE (x ∷ r) = r
+
+pub depA-wf : svm.sBPF.Decl.wB (λ j. true) depA ≡ true
+unfolding svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.Decl.bS svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd blk
+depA-wf = refl
+
+pub deppre-wf : svm.sBPF.Decl.wB (λ j. true) depPre ≡ true
+unfolding svm.sBPF.Decl.wB svm.sBPF.Decl.wS svm.sBPF.Decl.bS svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd blk svm.sBPF.Decl.bapp
+deppre-wf = refl
+
+-- the first write is the pool's total
+abbrev pub effB' : svm.sBPF.Prog.Env → svm.Account.Db → List svm.Contract.Eff
+effB' e db = svm.sBPF.Decl.effB (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e depA (db, λ j. 0)).2 e depB (stA e db)
+
+pub depB-head : (e : svm.sBPF.Prog.Env) (db : svm.Account.Db) → effB' e db ≡ svm.Contract.wfield 8 (svm.Account.key e.ix 0) 16 ((stA e db).1 11) ∷ tlE (effB' e db)
+unfolding blk svm.sBPF.Decl.effB svm.sBPF.Decl.effS svm.sBPF.Decl.elabS svm.sBPF.ProgSpec.SPEC tlE svm.sBPF.Decl.DECL
+depB-head e db = refl
+
+-- ==== THE ENTRY: a successful deposit passed depPre's tests, wrote depPre's effects, then called Core with the
+-- operation byte and the amount (local 17, local 4) on exactly those accounts
+abbrev pub stP : svm.sBPF.Prog.Env → svm.Account.Db → svm.sBPF.Prog.PS
+stP e db = (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e depPre (db, λ j. 0)).1
+
+pub deposit-run : (e : svm.sBPF.Prog.Env) (db post : svm.Account.Db) → svm.sBPF.Prog.runP e (svm.sBPF.Decl.elab depositD) db ≡ svm.Account.ok post
+  → (svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e depPre (db, λ j. 0)).0 ≡ true) × (ks : List ℕ) × (pk : ℕ)
+    × (svm.Cpi.invoke e.callee e.ix.prog (svm.sBPF.Prog.cpiIx e.ix pk (coreMetas 2) ks (svm.Bytes.le 1 ((stP e db).1 17) ++ (svm.Bytes.le 8 ((stP e db).1 4) ++ [])))
+        (svm.Contract.apply (effD e db) db) ≡ svm.Account.ok post)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.Prog.evData svm.sBPF.Prog.ev svm.sBPF.Prog.exec svm.sBPF.ProgSpec.noCpi svm.sBPF.Examples.req
+deposit-run e db post r =
+  let c = svm.sBPF.Decl.runP-cpi e depPre (blk [ log (lit 52) (loc 4) (loc 10) (loc 11) (loc 7) ]) 9 (coreMetas 2) [ dv 1 (loc 17), dv 8 (loc 4) ] [] db post deposit-wf r in
+  let mid = svm.sBPF.Decl.semB-eff e depPre (svm.sBPF.Decl.bcons (cpi 9 (coreMetas 2) [ dv 1 (loc 17), dv 8 (loc 4) ] []) (blk [ log (lit 52) (loc 4) (loc 10) (loc 11) (loc 7) ])) db deposit-wf refl c.0 in
+  let bq = svm.sBPF.Decl.okI _ _ (sym c.7) in
+  let pe = svm.sBPF.Decl.okI _ _ c.11 in
+  (c.0, c.1, c.3, rw (← bq, ← mid, ← pe) c.10)
+
+-- depPre's tests passing, depA's do
+pub depA-ok : (e : svm.sBPF.Prog.Env) (db : svm.Account.Db) → svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e depPre (db, λ j. 0)).0 ≡ true
+  → svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e depA (db, λ j. 0)).0 ≡ true
+depA-ok e db h = svm.sBPF.ProgSpecN.allOk-l _ _ (rw (svm.sBPF.Decl.semB-app svm.sBPF.ProgSpecN.F0 e depA depB (db, λ j. 0)) at h)
+
+-- ==== WHAT THE TESTS GIVE: the owner signed; pool and receipt are the module's (sizes); distinct; amount nonzero;
+-- at least minShares (local 13) shares minted (local 10)
+pub deposit-tests : (e : svm.sBPF.Prog.Env) (db : svm.Account.Db) → svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e depPre (db, λ j. 0)).0 ≡ true
+  → (svm.Account.isSigner e.ix 2 ≡ true) × (native.Bool.eqb (db (svm.Account.key e.ix 0)).owner e.ix.prog ≡ true) × (native.Bool.eqb (db (svm.Account.key e.ix 1)).owner e.ix.prog ≡ true)
+    × (native.Bool.eqb (native.List.length (db (svm.Account.key e.ix 1)).bytes) 136 ≡ true) × (native.Bool.leb 168 (native.List.length (db (svm.Account.key e.ix 0)).bytes) ≡ true)
+    × (native.Bool.eqb (svm.Account.key e.ix 1) (svm.Account.key e.ix 0) ≡ false) × (native.Bool.eqb (svm.Bytes.rd 8 e.ix.ixd 1) 0 ≡ false)
+    × (native.Bool.leb ((stA e db).1 13) ((stA e db).1 10) ≡ true)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN
+deposit-tests e db h0 =
+  let h = depA-ok e db h0 in
+  let a : svm.Account.isSigner e.ix 2 ≡ true = grind_qf h steps 12800000 in
+  let b : native.Bool.eqb (db (svm.Account.key e.ix 0)).owner e.ix.prog ≡ true = grind_qf h steps 12800000 in
+  let c : native.Bool.eqb (db (svm.Account.key e.ix 1)).owner e.ix.prog ≡ true = grind_qf h steps 12800000 in
+  let d : native.Bool.eqb (native.List.length (db (svm.Account.key e.ix 1)).bytes) 136 ≡ true = grind_qf h steps 12800000 in
+  let f : native.Bool.leb 168 (native.List.length (db (svm.Account.key e.ix 0)).bytes) ≡ true = grind_qf h steps 12800000 in
+  let g : native.Bool.eqb (svm.Account.key e.ix 1) (svm.Account.key e.ix 0) ≡ false = grind_qf h steps 12800000 in
+  let i : native.Bool.eqb (svm.Bytes.rd 8 e.ix.ixd 1) 0 ≡ false = grind_qf h steps 12800000 in
+  let j : native.Bool.leb ((stA e db).1 13) ((stA e db).1 10) ≡ true = grind_qf h steps 12800000 in (a, b, c, d, f, g, i, j)
+
+-- the second write is the receipt's shares
+pub depB-head2 : (e : svm.sBPF.Prog.Env) (db : svm.Account.Db) → tlE (effB' e db) ≡ svm.Contract.wfield 8 (svm.Account.key e.ix 1) 8 ((stA e db).1 16) ∷ tlE (tlE (effB' e db))
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpec.SPEC tlE svm.sBPF.ProgSpecN.exN
+depB-head2 e db = refl
+
+-- ==== THE VALUES WRITTEN: the pool's total and the receipt's shares read back as the declared new total (local 11)
+-- and new shares (local 16)
+pub deposit-reads : (e : svm.sBPF.Prog.Env) (db : svm.Account.Db) → svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e depPre (db, λ j. 0)).0 ≡ true
+  → (svm.Account.fld 8 (svm.Contract.apply (effD e db) db) (svm.Account.key e.ix 0) 16 ≡ (stA e db).1 11)
+    × (svm.Account.fld 8 (svm.Contract.apply (effD e db) db) (svm.Account.key e.ix 1) 8 ≡ (stA e db).1 16)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.ProgSpec.SPEC tlE svm.Contract.missesAll svm.Contract.misses svm.sBPF.Decl.bB svm.sBPF.Decl.setB svm.sBPF.Decl.bndV svm.sBPF.Decl.opBnd
+deposit-reads e db h0 =
+  let T = deposit-tests e db h0 in let h = depA-ok e db h0 in
+  let EA = svm.sBPF.Decl.effB svm.sBPF.ProgSpecN.F0 e depA (db, λ j. 0) in let W = svm.Contract.wfield 8 (svm.Account.key e.ix 0) 16 ((stA e db).1 11) in
+  let B = (svm.sBPF.Decl.dB-ok svm.sBPF.ProgSpecN.F0 (λ j. true) e depA (db, λ j. 0) depA-wf (λ i il bi. omega) (svm.sBPF.ProgSpecN.holds0 e db)).1 h in
+  let L = λ (es : List svm.Contract.Eff) (k : ℕ). svm.Contract.apply-length es (svm.Contract.apply EA db) k ∙ svm.Contract.apply-length EA db k in
+  let m0 : svm.Contract.missesAll (tlE (effB' e db)) (svm.Account.key e.ix 0) 16 8 ≡ true = grind_qf only (T.5) steps 12800000 in
+  let m1 : svm.Contract.missesAll (tlE (tlE (effB' e db))) (svm.Account.key e.ix 1) 8 8 ≡ true = grind_qf only (T.5) steps 12800000 in
+  rw (svm.sBPF.Decl.effB-app svm.sBPF.ProgSpecN.F0 e depA depB (db, λ j. 0), svm.Contract.apply-append EA _ db, depB-head e db)
+    ( svm.sBPF.Decl.fld-last (tlE (effB' e db)) 8 _ 16 _ (svm.Contract.apply EA db) omega m0 (omega (svm.Contract.apply-length EA db (svm.Account.key e.ix 0), (native.Bool.leb-eq-true_iff _ _).0 T.4)) (B 11 omega refl)
+    , rw (depB-head2 e db) (svm.sBPF.Decl.fld-last (tlE (tlE (effB' e db))) 8 _ 8 _ (svm.Contract.apply1 W (svm.Contract.apply EA db)) omega m1
+        (omega (L (W ∷ []) (svm.Account.key e.ix 1), (native.Bool.eqb-eq-true_iff _ _).0 T.3)) (B 16 omega refl)) )
+
+-- ==== THE DECLARED VALUES: old total and amount as read; new total = old total + minted (first deposit: nav +
+-- amount); new shares = old shares + minted
+pub deposit-locals : (e : svm.sBPF.Prog.Env) (db : svm.Account.Db)
+  → ((stA e db).1 6 ≡ svm.Account.fld 8 db (svm.Account.key e.ix 0) 16) × ((stA e db).1 4 ≡ svm.Bytes.rd 8 e.ix.ixd 1)
+    × ((stA e db).1 11 ≡ std.Bool.cond (native.Bool.eqb (svm.Account.fld 8 db (svm.Account.key e.ix 0) 16) 0)
+        (svm.sBPF.Isa.wadd ((stA e db).1 7) (svm.Bytes.rd 8 e.ix.ixd 1)) (svm.sBPF.Isa.wadd (svm.Account.fld 8 db (svm.Account.key e.ix 0) 16) ((stA e db).1 10)))
+    × ((stA e db).1 16 ≡ svm.sBPF.Isa.wadd ((stA e db).1 14) ((stA e db).1 10))
+    × ((stP e db).1 4 ≡ svm.Bytes.rd 8 e.ix.ixd 1) × ((stP e db).1 17 ≡ std.Bool.cond (native.Bool.eqb ((stP e db).1 1) 0) 8 24)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN
+deposit-locals e db = (refl, refl, svm.sBPF.StepB.bcase (native.Bool.eqb (svm.Account.fld 8 db (svm.Account.key e.ix 0) 16) 0) (λ t. rw t refl) (λ t. rw t refl), refl, refl,
+  svm.sBPF.StepB.bcase (native.Bool.eqb ((stP e db).1 1) 0) (λ t. rw t refl) (λ t. rw t refl))

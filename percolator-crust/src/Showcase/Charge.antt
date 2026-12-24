@@ -1,0 +1,149 @@
+-- S06: what one own-data step does to its market's bad-debt buffer (+400) and cumBadDebtPaid counter (+456).
+-- Carried by every chain step as `SP.cb`. Three cases:
+--   Kept:    both unchanged;
+--   Charged: a bankrupt settle of leg j: with sf the leg's genuine shortfall at the step's pre-state
+--            (`sfOf`: loss − burned posPnl − free capital − the leg's lock, when the leg lost), the buffer
+--            falls by exactly min(sf, buffer) and the counter rises by the same amount (mod 2^64), sf > 0;
+--   Swept:   a claim on a RESOLVED market (its dust sweep), the counter unchanged.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌%◌, ◌^◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff, ltb-eq-true_iff
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, fld, allOk
+from svm.Contract use Eff, apply, missesAll
+from perc.CoreRefresh use U64, mn, bsp
+
+-- the genuine shortfall of leg j of F on M at db (`settleAndRefreshLeg`'s `sf`): when the leg lost,
+-- loss − min(loss, posPnl) − (free capital taken) − (lock taken), else 0
+abbrev pub sfOf : Db → ℕ → ℕ → ℕ → ℕ → ℕ
+sfOf db D M F j = (perc.CoreRefresh.settleVG true db D M F j).sf
+
+abbrev pub Kept : Db → Db → ℕ → Type 0
+Kept db post M = (fld 8 post M 400 ≡ fld 8 db M 400) × (fld 8 post M 456 ≡ fld 8 db M 456)
+
+abbrev pub Charged : Db → Db → ℕ → ℕ → ℕ → Type 0
+Charged db post D M F = (j : ℕ) × (j < 8) × (0 < sfOf db D M F j)
+  × (fld 8 post M 400 + mn (sfOf db D M F j) (fld 8 db M 400) ≡ fld 8 db M 400)
+  × (fld 8 post M 456 ≡ (fld 8 db M 456 + mn (sfOf db D M F j) (fld 8 db M 400)) % U64)
+
+abbrev pub Swept : Db → Db → ℕ → Type 0
+Swept db post M = (perc.Showcase.PnlStep.st db M ≡ 2) × (fld 8 post M 456 ≡ fld 8 db M 456)
+
+abbrev pub CB : Db → Db → ℕ → ℕ → ℕ → Type 0
+CB db post D M F = Kept db post M ⊎ (Charged db post D M F ⊎ Swept db post M)
+
+-- a step whose effects miss both fields keeps them
+pub cb-miss : (es : List Eff) (db : Db) (D M F : ℕ) → missesAll es M 400 8 ≡ true → missesAll es M 456 8 ≡ true → CB db (apply es db) D M F
+cb-miss es db D M F a b = inl (svm.Contract.fld-apply-miss es db M 400 8 a, svm.Contract.fld-apply-miss es db M 456 8 b)
+
+-- an equal post state
+pub cb-move : {db e e' : Db} {D M F : ℕ} → CB db e D M F → e ≡ e' → CB db e' D M F
+cb-move c p = rw (← p) c
+
+-- the settle's values: with a positive shortfall, the buffer falls by min(sf, buffer) and the counter rises by it;
+-- with none, both stay (whatever `allowBankrupt`)
+pub sv-charge : (ab : Bool) (db : Db) (D M F j : ℕ) → 0 < sfOf db D M F j →
+  let s = perc.CoreRefresh.settleVG ab db D M F j in
+  (s.buf + mn (sfOf db D M F j) (fld 8 db M 400) ≡ fld 8 db M 400) × (s.cbd ≡ (fld 8 db M 456 + mn (sfOf db D M F j) (fld 8 db M 400)) % U64)
+unfolding perc.CoreRefresh.settleVG
+sv-charge ab db D M F j p = grind p
+
+pub sv-none : (ab : Bool) (db : Db) (D M F j : ℕ) → sfOf db D M F j ≡ 0 →
+  let s = perc.CoreRefresh.settleVG ab db D M F j in (s.buf ≡ fld 8 db M 400) × (s.cbd ≡ fld 8 db M 456)
+unfolding perc.CoreRefresh.settleVG
+sv-none ab db D M F j p = grind (p, svm.Account.fld-lt 8 db M 456)
+
+pub cbd-lt : (ab : Bool) (db : Db) (D M F j : ℕ) → (perc.CoreRefresh.settleVG ab db D M F j).cbd < U64
+unfolding perc.CoreRefresh.settleVG
+cbd-lt ab db D M F j = grind (svm.Account.fld-lt 8 db M 456, native.Nat.mod-lt (fld 8 db M 456 + mn (perc.CoreRefresh.settleVG ab db D M F j).sf (fld 8 db M 400)) {m = U64} omega)
+
+-- in every case: buffer + min(sf, buffer0) = buffer0 and counter = (counter0 + min(sf, buffer0)) mod 2^64
+pub sv-eq : (ab : Bool) (db : Db) (D M F j : ℕ) →
+  let s = perc.CoreRefresh.settleVG ab db D M F j in
+  (s.buf + mn (sfOf db D M F j) (fld 8 db M 400) ≡ fld 8 db M 400) × (s.cbd ≡ (fld 8 db M 456 + mn (sfOf db D M F j) (fld 8 db M 400)) % U64)
+sv-eq ab db D M F j = bsp (ltb 0 (sfOf db D M F j))
+  (λ e. sv-charge ab db D M F j ((ltb-eq-true_iff _ _).0 e))
+  (λ e. let z : sfOf db D M F j ≡ 0 = omega ((native.Bool.ltb-eq-false_iff _ _).0 e) in let c = sv-none ab db D M F j z in
+    let m0 : mn (sfOf db D M F j) (fld 8 db M 400) ≡ 0 = rw z (unfold mn in grind_qf) in
+    let a0 : fld 8 db M 456 + 0 ≡ fld 8 db M 456 = omega in
+    let w : (fld 8 db M 456 + 0) % U64 ≡ fld 8 db M 456 = rw a0 (native.Nat.mod-eq_of_lt (svm.Account.fld-lt 8 db M 456)) in
+    (rw m0 (omega c.0), c.1 ∙ sym (rw m0 w)))
+
+-- without bankruptcy a settle that passes its requires has no shortfall
+pub sv-nosf : (db : Db) (D M F j : ℕ) → allOk (perc.CoreRefresh.settleVG false db D M F j).cs ≡ true → sfOf db D M F j ≡ 0
+unfolding perc.CoreRefresh.settleVG allOk
+sv-nosf db D M F j h = grind h
+
+pub rv-nosf : (db : Db) (D M F j slot : ℕ) → allOk (perc.CoreRefresh.refreshVG false db D M F j slot).cs ≡ true → sfOf db D M F j ≡ 0
+unfolding perc.CoreRefresh.refreshVG
+rv-nosf db D M F j slot h = sv-nosf db D M F j (let a = rw (svm.Contract.allOk-append _ _) at h in grind_qf a)
+
+pub cb-settle : (ab : Bool) (db : Db) (D M F j : ℕ) → j < 8 → (post : Db)
+  → fld 8 post M 400 ≡ (perc.CoreRefresh.settleVG ab db D M F j).buf → fld 8 post M 456 ≡ (perc.CoreRefresh.settleVG ab db D M F j).cbd
+  → CB db post D M F
+cb-settle ab db D M F j j8 post pb pc =
+  bsp (ltb 0 (sfOf db D M F j))
+    (λ e. let p : 0 < sfOf db D M F j = (ltb-eq-true_iff _ _).0 e in let c = sv-charge ab db D M F j p in
+      inr (inl (j, j8, p, omega (pb, c.0), pc ∙ c.1)))
+    (λ e. let z : sfOf db D M F j ≡ 0 = omega ((native.Bool.ltb-eq-false_iff _ _).0 e) in let c = sv-none ab db D M F j z in
+      inl (pb ∙ c.0, pc ∙ c.1))
+
+-- ==== OP 10 REFRESH (no bankruptcy): it writes neither field
+pub cb-refreshOp : (ix : svm.Account.Ix) (db post : Db) → perc.CoreRefresh.refreshLeg ix db ≡ svm.Account.ok post
+  → CB db post (svm.Account.key ix 0) (svm.Account.key ix 1) (svm.Account.key ix 2)
+unfolding perc.CoreRefresh.refreshLeg
+cb-refreshOp ix db post h =
+  let D = svm.Account.key ix 0 in let M = svm.Account.key ix 1 in let F = svm.Account.key ix 2 in
+  let j = perc.CoreRefresh.jOf ix db in let lb = perc.CoreRefresh.legB j in
+  let hd = std.List.◌++◌ (perc.CoreRefresh.dmpChecks perc.CoreRefresh.liveSt ix db) [ (ltb j 8, perc.CoreRefresh.legNotFound), (eqb (fld 32 db F (lb + 16)) M, perc.Errors.marketMismatch) ] in
+  let dmp : allOk hd ≡ true → perc.CoreRefresh.DMP ix db = λ x.
+    let y : (allOk (perc.CoreRefresh.dmpChecks perc.CoreRefresh.liveSt ix db) && allOk [ (ltb j 8, perc.CoreRefresh.legNotFound), (eqb (fld 32 db F (lb + 16)) M, perc.Errors.marketMismatch) ]) ≡ true
+      = rw (svm.Contract.allOk-append (perc.CoreRefresh.dmpChecks perc.CoreRefresh.liveSt ix db) _) at x in
+    perc.CoreRefresh.dmp-facts perc.CoreRefresh.liveSt ix db (grind_qf y) in
+  bsp (eqb (cond (leb 2 (svm.Account.ixLen ix)) (svm.Bytes.rd 1 ix.ixd 1) 0) 2)
+    (λ e. let h2 = rw e at h in let q = svm.Contract.step-ok _ _ db post h2 in
+      let a : (allOk hd && allOk _) ≡ true = rw (svm.Contract.allOk-append hd _) at q.0 in
+      let T = dmp (grind_qf a) in
+      let es = [ svm.Contract.wfield 1 F (lb + 2) 1, svm.Contract.wfield 8 F (lb + 88) ix.slot ] in
+      rw (sym q.1) (cb-miss es db D M F (unfold missesAll svm.Contract.misses in grind_qf T.fm) (unfold missesAll svm.Contract.misses in grind_qf T.fm)))
+    (λ e. let h2 = rw e at h in let q = svm.Contract.step-ok _ _ db post h2 in
+      let a : (allOk hd && allOk ((eqb (cond (leb 2 (svm.Account.ixLen ix)) (svm.Bytes.rd 1 ix.ixd 1) 0) 0, perc.Errors.invalidParams) ∷ (perc.CoreRefresh.refreshV db D M F j ix.slot).cs)) ≡ true
+        = rw (svm.Contract.allOk-append hd _) at q.0 in
+      let T = dmp (grind_qf a) in
+      let es = perc.CoreRefresh.refreshEffects D M F j ix.slot (perc.CoreRefresh.refreshV db D M F j ix.slot) in
+      let v = perc.CoreRefresh.refreshV db D M F j ix.slot in
+      let m : (o : ℕ) → (missesAll (perc.CoreRefresh.zeroLeg F lb) M o 8 ≡ true) × (missesAll [ svm.Contract.wfield 8 F (lb + 56) v.entry, svm.Contract.wfield 8 F (lb + 64) v.pos, svm.Contract.wfield 8 F (lb + 72) v.cMm, svm.Contract.wfield 8 F (lb + 80) v.cIm
+          , svm.Contract.wfield 8 F (lb + 88) ix.slot, svm.Contract.wfield 1 F (lb + 2) 0, svm.Contract.wfield 1 F (lb + 3) v.postOr, svm.Contract.wfield 8 F (lb + 96) v.lock ] M o 8 ≡ true)
+        = λ o. (unfold perc.CoreRefresh.zeroLeg missesAll svm.Contract.misses in grind_qf T.fm, unfold missesAll svm.Contract.misses in grind_qf T.fm) in
+      let mt : (o : ℕ) → (b : Bool) → (missesAll (cond b (perc.CoreRefresh.zeroLeg F lb) [ svm.Contract.wfield 8 F (lb + 56) v.entry, svm.Contract.wfield 8 F (lb + 64) v.pos, svm.Contract.wfield 8 F (lb + 72) v.cMm, svm.Contract.wfield 8 F (lb + 80) v.cIm
+          , svm.Contract.wfield 8 F (lb + 88) ix.slot, svm.Contract.wfield 1 F (lb + 2) 0, svm.Contract.wfield 1 F (lb + 3) v.postOr, svm.Contract.wfield 8 F (lb + 96) v.lock ]) M o 8) ≡ true
+        = λ o b. bsp b (λ t. rw t (m o).0) (λ t. rw t (m o).1) in
+      let mm : (o : ℕ) → (o ≡ 400) ⊎ (o ≡ 456) → missesAll es M o 8 ≡ true
+        = λ o oo. unfold perc.CoreRefresh.refreshEffects missesAll svm.Contract.misses in grind_qf (T.dm, T.fm, mt o v.free, oo) in
+      rw (sym q.1) (cb-miss es db D M F (mm 400 (inl refl)) (mm 456 (inr refl))))
+
+-- ==== OP 17 CLAIM: only on a RESOLVED market; it never writes the counter
+pub claim-456 : (ix : svm.Account.Ix) (db post : Db) → perc.CoreClaim.claimResolved ix db ≡ svm.Account.ok post
+  → (perc.Showcase.PnlStep.st db (svm.Account.key ix 1) ≡ 2) × (fld 8 post (svm.Account.key ix 1) 456 ≡ fld 8 db (svm.Account.key ix 1) 456)
+unfolding perc.CoreClaim.claimResolved
+claim-456 ix db post h =
+  let D = svm.Account.key ix 0 in let M = svm.Account.key ix 1 in let F = svm.Account.key ix 2 in
+  let j = perc.CoreRefresh.findLeg db F (fld 8 db M 8) in let lb = perc.CoreRefresh.legB j in
+  let v = perc.CoreClaim.claimV db D M F j in
+  let q = svm.Contract.step-ok _ _ db post h in
+  let a : (allOk (perc.CoreRefresh.dmpChecks perc.CoreClaim.resSt ix db) && allOk ((ltb j 8, perc.CoreRefresh.legNotFound) ∷ (eqb (fld 32 db F (lb + 16)) M, perc.Errors.marketMismatch)
+          ∷ (eqb (fld 1 db F (lb + 1)) 0 && eqb (fld 8 db F (lb + 48)) 0, perc.CoreClaim.nonzeroOi) ∷ v.cs)) ≡ true
+    = rw (svm.Contract.allOk-append (perc.CoreRefresh.dmpChecks perc.CoreClaim.resSt ix db) _) at q.0 in
+  let T = perc.CoreRefresh.dmp-facts perc.CoreClaim.resSt ix db (grind_qf a) in
+  let s2 : eqb (fld 1 db M 4) 2 ≡ true = unfold perc.CoreClaim.resSt in perc.Showcase.PnlOps.dmp-st perc.CoreClaim.resSt ix db (grind_qf a) in
+  let es = perc.CoreClaim.claimEffects D M F j v in
+  let mt : (b : Bool) → missesAll (cond b (perc.CoreRefresh.zeroLeg F lb) [ svm.Contract.wfield 8 F (lb + 64) 0 ]) M 456 8 ≡ true
+    = λ b. bsp b (λ t. rw t (unfold perc.CoreRefresh.zeroLeg missesAll svm.Contract.misses in grind_qf T.fm)) (λ t. rw t (unfold missesAll svm.Contract.misses in grind_qf T.fm)) in
+  let m456 : missesAll es M 456 8 ≡ true = unfold perc.CoreClaim.claimEffects missesAll svm.Contract.misses in grind_qf (T.dm, T.fm, mt v.free) in
+  (unfold perc.Showcase.PnlStep.st in (eqb-eq-true_iff _ _).0 s2, rw (sym q.1) (svm.Contract.fld-apply-miss es db M 456 8 m456))
+
+pub cb-claimOp : (ix : svm.Account.Ix) (db post : Db) → perc.CoreClaim.claimResolved ix db ≡ svm.Account.ok post
+  → CB db post (svm.Account.key ix 0) (svm.Account.key ix 1) (svm.Account.key ix 2)
+cb-claimOp ix db post h = inr (inr (claim-456 ix db post h))

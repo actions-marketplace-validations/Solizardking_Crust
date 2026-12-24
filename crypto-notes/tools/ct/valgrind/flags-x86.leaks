@@ -1,0 +1,14 @@
+#ifdef __x86_64__
+X(branch_carry_past_dec, "add rax, rax; dec ecx; jc 1f")
+X(branch_carry_past_block, "add rax, rax; dec ecx; CUT; jc 1f")
+X(branch_flags_kept_by_shift, "test al, 1; mov ecx, 0; shl edx, cl; CUT; jz 1f")
+X(branch_above_past_dec, "add rax, rax; dec rcx; CUT; ja 1f")
+X(branch_zero_past_rotation, "test al, 1; rol rcx, 1; CUT; jz 1f")
+X(branch_setc_past_inc, "add rax, rax; inc cl; setc dl; test dl, dl; jz 1f")
+X(branch_cmov_past_inc, "add rax, rax; mov edx, 0; inc cx; CUT; cmovc edx, ecx; test edx, edx; jz 1f")
+X(branch_sign_past_rotation, "test rax, rax; ror ecx, 3; js 1f")
+X(branch_rounding_mode, "sub rsp, 136; stmxcsr [rsp + 4]; and eax, 0x6000; or eax, 0x1f80; mov [rsp], eax; ldmxcsr [rsp]; CUT; stmxcsr [rsp]; ldmxcsr [rsp + 4]; mov edx, [rsp]; add rsp, 136; test edx, 0x2000; jz 1f")
+X(branch_carry_past_empty_shift, "add rax, rax; dec ecx; shl edx, cl; CUT; jc 1f")
+X(clean_counter_past_block, "mov rcx, 3; 2: adc rax, rax; dec rcx; CUT; jnz 2b")
+X(clean_sign_of_counter, "add rax, rax; inc cl; CUT; js 1f; dec cx; CUT; jle 1f")
+#endif

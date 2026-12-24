@@ -16,10 +16,12 @@ import os
 from pathlib import Path
 
 SITE_ROOT = Path(__file__).resolve().parents[1] / "site"
+RESEARCH_HOSTS = frozenset({"research.crust.trade"})
+MCP_HOSTS = frozenset({"mcp.crust.trade"})
 LANDING_HOSTS = frozenset({"crust.trade", "www.crust.trade"})
 BENCHMARK_HOSTS = frozenset({"benchmarks.crust.trade"})
 INSTALL_HOSTS = frozenset({"install.crust.trade"})
-SITES = ("studio", "landing", "benchmarks", "install")
+SITES = ("studio", "landing", "benchmarks", "install", "mcp", "research")
 STUDIO_URL = "https://studio.crust.trade/"
 
 TYPES = {
@@ -63,6 +65,10 @@ def files() -> dict:
 
 def site_for(host: str | None) -> str:
     name = (host or "").rsplit(":", 1)[0].strip().rstrip(".").lower()
+    if name in RESEARCH_HOSTS:
+        return "research"
+    if name in MCP_HOSTS:
+        return "mcp"
     if name in LANDING_HOSTS:
         return "landing"
     if name in BENCHMARK_HOSTS:
@@ -97,6 +103,10 @@ def _csp(path: str) -> str:
 
 def respond(site: str, path: str, etag: str | None = None):
     """Return (status, body, headers) for a GET on the website or installer host."""
+    if site == "research" and path == "/":
+        path = "/research.html"
+    if site == "mcp" and path == "/":
+        path = "/mcp-portal.html"
     if site == "install":
         path = "/install.sh" if path in ("/", "/install", "/install.sh") else path
         if path not in ("/install.sh", "/robots.txt"):

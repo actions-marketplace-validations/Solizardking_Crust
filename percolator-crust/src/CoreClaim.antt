@@ -1,0 +1,227 @@
+-- Core op 17 ClaimResolved (TradeAndLiqOps.lean `handleClaimResolved`, Kernels.lean `sweepResolvedDust`),
+-- ported as a final-values model over the exact layouts. Permissionless; accounts 0 dex, 1 market (RESOLVED),
+-- 2 portfolio; data [17]. Pays the flat leg's posPnl at the resolution ratio from realizedPool into capital,
+-- then sweeps the market's dust and orphan balances. No CPI: one own-data step of the three accounts.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌, ◌/◌, ◌%◌
+from native.Bool use leb, ltb, eqb
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Bytes use rd
+from svm.Account use Db, Ix, key, fld, Res, ok, err, allOk, mem
+from svm.Contract use Eff, wfield, step
+from perc.Errors use arithmeticOverflow, marketMismatch
+from perc.CoreRefresh use U64, md, mdOk, legB, findLeg, dmpChecks, legNotFound, zeroLeg, bsp
+
+abbrev pub nonzeroOi : ℕ
+nonzeroOi = 118
+
+-- the statuses a claim accepts: RESOLVED
+abbrev pub resSt : ℕ → Bool
+resSt st = eqb st 2
+
+-- the claim of leg slot `j` and the sweep: every written field's FINAL value, and the requires in order
+pub record CV : Type 0 where
+  pub C : ℕ
+  pub I : ℕ
+  pub R : ℕ
+  pub Rew : ℕ
+  pub B : ℕ
+  pub rp : ℕ
+  pub ins : ℕ
+  pub tp : ℕ
+  pub fr : ℕ
+  pub rew : ℕ
+  pub buf : ℕ
+  pub cap : ℕ
+  pub pay : ℕ
+  pub free : Bool
+  pub cs : List (Bool × ℕ)
+
+unfoldable pub claimV : Db → ℕ → ℕ → ℕ → ℕ → CV
+claimV db D M F j =
+  let lb = legB j in
+  let pos0 = fld 8 db F (lb + 64) in let num = fld 8 db M 272 in let den = fld 8 db M 280 in
+  let noPay = eqb den 0 || eqb pos0 0 in
+  let pay = cond noPay 0 (md pos0 num den) in
+  let C0 = fld 8 db D 96 in let I0 = fld 8 db D 104 in let R0 = fld 8 db D 112 in let Rew0 = fld 8 db D 120 in let B0 = fld 8 db D 128 in
+  let rp0 = fld 8 db M 176 in let ins0 = fld 8 db M 184 in let tp0 = fld 8 db M 192 in let rew0 = fld 8 db M 304 in
+  let buf0 = fld 8 db M 400 in let cap0 = fld 8 db F 88 in
+  let rp1 = rp0 - pay in let R1 = R0 - pay in let cap1 = cap0 + pay in let C1 = C0 + pay in
+  let tp1 = cond (ltb 0 pos0) (tp0 - pos0) tp0 in
+  -- `sweepResolvedDust` (the market is RESOLVED)
+  let insA = not (eqb (fld 32 db M 368) 0) in let rewA = not (eqb (fld 32 db M 312) 0) in let bufA = not (eqb (fld 32 db M 408) 0) in
+  let sw = eqb tp1 0 in
+  let dB = sw && ltb 0 rp1 in let toIns = insA || not rewA in
+  let rp2 = cond dB 0 rp1 in let R2 = cond dB (R1 - rp1) R1 in
+  let ins2 = cond (dB && toIns) (ins0 + rp1) ins0 in let I2 = cond (dB && toIns) (I0 + rp1) I0 in
+  let rew2 = cond (dB && not toIns) (rew0 + rp1) rew0 in let Rew2 = cond (dB && not toIns) (Rew0 + rp1) Rew0 in
+  let oI = sw && not insA && rewA && ltb 0 ins2 in
+  let ins3 = cond oI 0 ins2 in let I3 = cond oI (I2 - ins2) I2 in let rew3 = cond oI (rew2 + ins2) rew2 in let Rew3 = cond oI (Rew2 + ins2) Rew2 in
+  let oB = sw && not bufA && ltb 0 buf0 in let oBr = oB && rewA in let oBi = oB && not rewA && insA in
+  let buf4 = cond (oBr || oBi) 0 buf0 in let B4 = cond (oBr || oBi) (B0 - buf0) B0 in
+  let rew4 = cond oBr (rew3 + buf0) rew3 in let Rew4 = cond oBr (Rew3 + buf0) Rew3 in
+  let ins4 = cond oBi (ins3 + buf0) ins3 in let I4 = cond oBi (I3 + buf0) I3 in
+  record
+  { C = C1 ; I = I4 ; R = R2 ; Rew = Rew4 ; B = B4 ; rp = rp2 ; ins = ins4 ; tp = tp1 ; fr = cond sw 0 (fld 8 db M 360)
+  ; rew = rew4 ; buf = buf4 ; cap = cap1 ; pay = pay
+  ; free = not (eqb (fld 1 db F lb) 0) && eqb (fld 1 db F (lb + 1)) 0 && eqb (fld 8 db F (lb + 48)) 0 && eqb (fld 8 db F (lb + 96)) 0
+  ; cs = [ (noPay || mdOk pos0 num den, arithmeticOverflow)
+    , (leb pay rp0, arithmeticOverflow), (leb pay R0, arithmeticOverflow), (ltb cap1 U64, arithmeticOverflow), (ltb C1 U64, arithmeticOverflow)
+    , (eqb pos0 0 || leb pos0 tp0, arithmeticOverflow)
+    , (not dB || leb rp1 R1, arithmeticOverflow)
+    , (not (dB && toIns) || (ltb (ins0 + rp1) U64 && ltb (I0 + rp1) U64), arithmeticOverflow)
+    , (not (dB && not toIns) || (ltb (rew0 + rp1) U64 && ltb (Rew0 + rp1) U64), arithmeticOverflow)
+    , (not oI || (leb ins2 I2 && ltb (rew2 + ins2) U64 && ltb (Rew2 + ins2) U64), arithmeticOverflow)
+    , (not (oBr || oBi) || leb buf0 B0, arithmeticOverflow)
+    , (not oBr || (ltb (rew3 + buf0) U64 && ltb (Rew3 + buf0) U64), arithmeticOverflow)
+    , (not oBi || (ltb (ins3 + buf0) U64 && ltb (I3 + buf0) U64), arithmeticOverflow) ] }
+
+-- the writes: the Dex's five totals, the market's dust / insurance / pnl / fronted / rewards / buffer, the
+-- portfolio's capital, and the leg (posPnl 0, or the leg zeroed when it ends empty)
+unfoldable pub claimEffects : ℕ → ℕ → ℕ → ℕ → CV → List Eff
+claimEffects D M F j v = let lb = legB j in
+  wfield 8 D 96 v.C ∷ wfield 8 D 104 v.I ∷ wfield 8 D 112 v.R ∷ wfield 8 D 120 v.Rew ∷ wfield 8 D 128 v.B
+  ∷ wfield 8 M 176 v.rp ∷ wfield 8 M 184 v.ins ∷ wfield 8 M 192 v.tp ∷ wfield 8 M 360 v.fr ∷ wfield 8 M 304 v.rew ∷ wfield 8 M 400 v.buf
+  ∷ wfield 8 F 88 v.cap
+  ∷ cond v.free (zeroLeg F lb) [ wfield 8 F (lb + 64) 0 ]
+
+-- OP 17 ClaimResolved
+unfoldable pub claimResolved : Ix → Db → Res Db
+claimResolved ix db =
+  let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in
+  let j = findLeg db F (fld 8 db M 8) in let lb = legB j in
+  let v = claimV db D M F j in
+  step (std.List.◌++◌ (dmpChecks resSt ix db)
+         ((ltb j 8, legNotFound) ∷ (eqb (fld 32 db F (lb + 16)) M, marketMismatch)
+          ∷ (eqb (fld 1 db F (lb + 1)) 0 && eqb (fld 8 db F (lb + 48)) 0, nonzeroOi) ∷ v.cs))
+       (claimEffects D M F j v) db
+
+-- ---- conservation (when the requires pass), one fact at a time
+pub claim-sum5 : (db : Db) (D M F j : ℕ) → allOk (claimV db D M F j).cs ≡ true →
+  let v = claimV db D M F j in
+  v.C + v.I + v.R + v.Rew + v.B ≡ fld 8 db D 96 + fld 8 db D 104 + fld 8 db D 112 + fld 8 db D 120 + fld 8 db D 128
+unfolding claimV allOk
+claim-sum5 db D M F j h = grind h
+
+pub claim-cap : (db : Db) (D M F j : ℕ) → allOk (claimV db D M F j).cs ≡ true →
+  let v = claimV db D M F j in (v.C ≡ fld 8 db D 96 + v.pay) × (v.cap ≡ fld 8 db F 88 + v.pay)
+unfolding claimV allOk
+claim-cap db D M F j h = grind h
+
+pub claim-ins : (db : Db) (D M F j : ℕ) → allOk (claimV db D M F j).cs ≡ true →
+  let v = claimV db D M F j in (v.I + fld 8 db M 184 ≡ fld 8 db D 104 + v.ins) × (v.B + fld 8 db M 400 ≡ fld 8 db D 128 + v.buf)
+unfolding claimV allOk
+claim-ins db D M F j h = grind h
+
+pub claim-bD : (db : Db) (D M F j : ℕ) → allOk (claimV db D M F j).cs ≡ true →
+  let v = claimV db D M F j in (v.C < U64) × (v.I < U64) × (v.R < U64) × (v.Rew < U64) × (v.B < U64)
+unfolding claimV allOk
+claim-bD db D M F j h =
+  let l = λ (k o : ℕ). svm.Account.fld-lt 8 db k o in
+  grind (h, l D 96, l D 104, l D 112, l D 120, l D 128, l M 176)
+
+pub claim-bM : (db : Db) (D M F j : ℕ) → allOk (claimV db D M F j).cs ≡ true →
+  let v = claimV db D M F j in (v.rp < U64) × (v.ins < U64) × (v.tp < U64) × (v.rew < U64) × (v.buf < U64) × (v.cap < U64) × (v.fr < U64)
+unfolding claimV allOk
+claim-bM db D M F j h =
+  let l = λ (k o : ℕ). svm.Account.fld-lt 8 db k o in
+  grind (h, l M 176, l M 184, l M 192, l M 304, l M 400, l F 88, l M 360)
+
+-- the written fields read back, and what the claim leaves alone on its three accounts
+pub claim-post : (db : Db) (D M F j : ℕ) (v : CV) → eqb D M ≡ false → eqb D F ≡ false → eqb M F ≡ false
+  → eqb M D ≡ false → eqb F D ≡ false → eqb F M ≡ false
+  → length (db D).bytes ≡ 136 → length (db M).bytes ≡ 464 → length (db F).bytes ≡ 976 → j < 8
+  → v.C < U64 → v.I < U64 → v.R < U64 → v.Rew < U64 → v.B < U64 → v.ins < U64 → v.buf < U64 → v.cap < U64 →
+  let p = svm.Contract.apply (claimEffects D M F j v) db in
+    (fld 8 p D 96 ≡ v.C) × (fld 8 p D 104 ≡ v.I) × (fld 8 p D 112 ≡ v.R) × (fld 8 p D 120 ≡ v.Rew) × (fld 8 p D 128 ≡ v.B)
+  × (fld 8 p M 184 ≡ v.ins) × (fld 8 p M 400 ≡ v.buf) × (fld 8 p F 88 ≡ v.cap)
+  × (fld 4 p D 0 ≡ fld 4 db D 0) × (fld 32 p D 8 ≡ fld 32 db D 8) × (fld 32 p D 40 ≡ fld 32 db D 40) × (fld 8 p D 88 ≡ fld 8 db D 88)
+  × (fld 4 p M 0 ≡ fld 4 db M 0) × (fld 32 p M 16 ≡ fld 32 db M 16) × (fld 32 p M 368 ≡ fld 32 db M 368) × (fld 32 p M 408 ≡ fld 32 db M 408)
+  × (fld 4 p F 0 ≡ fld 4 db F 0) × (fld 32 p F 24 ≡ fld 32 db F 24) × (fld 32 p F 56 ≡ fld 32 db F 56) × (fld 8 p F 16 ≡ fld 8 db F 16)
+  × (fld 32 p F 112 ≡ fld 32 db F 112)
+unfolding claimEffects zeroLeg
+claim-post db D M F j v dm df mf md fd fm lD lM lF j8 b1 b2 b3 b4 b5 b6 b7 b8 =
+  simp (svm.Contract.fx, svm.Contract.apply-cond, svm.Contract.fld-cond, dm, df, mf, md, fd, fm, lD, lM, lF) (grind (j8, b1, b2, b3, b4, b5, b6, b7, b8))
+
+pub claim-nolam : (D M F j : ℕ) (v : CV) → svm.Serial.noLam (claimEffects D M F j v) ≡ true
+unfolding claimEffects zeroLeg svm.Serial.noLam
+claim-nolam D M F j v = bsp v.free (λ e. rw e refl) (λ e. rw e refl)
+
+pub claim-frame : (db : Db) (D M F j : ℕ) (v : CV) (k : ℕ) → eqb k D ≡ false → eqb k M ≡ false → eqb k F ≡ false
+  → svm.Contract.apply (claimEffects D M F j v) db k ≡ db k
+claim-frame db D M F j v k a b c = svm.Contract.apply-frame _ db k
+  (unfold claimEffects zeroLeg svm.Contract.foot svm.Contract.effKey mem in bsp v.free (λ e. rw e (grind_qf (a, b, c))) (λ e. rw e (grind_qf (a, b, c))))
+
+-- ==== WHAT A SUCCESSFUL CLAIM DID, in the terms the invariants read
+pub record CPost (ix : Ix) (db post : Db) : Type 0 where
+  pub dmp : perc.CoreRefresh.DMP ix db
+  pub frame : (k : ℕ) → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → eqb k (key ix 2) ≡ false → post k ≡ db k
+  pub own : (k : ℕ) → (post k).owner ≡ (db k).owner
+  pub len : (k : ℕ) → length (post k).bytes ≡ length (db k).bytes
+  pub lam : (k : ℕ) → (post k).lamports ≡ (db k).lamports
+  pub keep : let p = post in let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in
+      (fld 4 p D 0 ≡ fld 4 db D 0) × (fld 32 p D 8 ≡ fld 32 db D 8) × (fld 32 p D 40 ≡ fld 32 db D 40) × (fld 8 p D 88 ≡ fld 8 db D 88)
+    × (fld 4 p M 0 ≡ fld 4 db M 0) × (fld 32 p M 16 ≡ fld 32 db M 16) × (fld 32 p M 368 ≡ fld 32 db M 368) × (fld 32 p M 408 ≡ fld 32 db M 408)
+    × (fld 4 p F 0 ≡ fld 4 db F 0) × (fld 32 p F 24 ≡ fld 32 db F 24) × (fld 32 p F 56 ≡ fld 32 db F 56) × (fld 8 p F 16 ≡ fld 8 db F 16)
+    × (fld 32 p F 112 ≡ fld 32 db F 112)
+  pub pay : ℕ
+  pub sum5 : fld 8 post (key ix 0) 96 + fld 8 post (key ix 0) 104 + fld 8 post (key ix 0) 112 + fld 8 post (key ix 0) 120 + fld 8 post (key ix 0) 128
+    ≡ fld 8 db (key ix 0) 96 + fld 8 db (key ix 0) 104 + fld 8 db (key ix 0) 112 + fld 8 db (key ix 0) 120 + fld 8 db (key ix 0) 128
+  pub capD : fld 8 post (key ix 0) 96 ≡ fld 8 db (key ix 0) 96 + pay
+  pub capF : fld 8 post (key ix 2) 88 ≡ fld 8 db (key ix 2) 88 + pay
+  pub insI : fld 8 post (key ix 0) 104 + fld 8 db (key ix 1) 184 ≡ fld 8 db (key ix 0) 104 + fld 8 post (key ix 1) 184
+  pub bufB : fld 8 post (key ix 0) 128 + fld 8 db (key ix 1) 400 ≡ fld 8 db (key ix 0) 128 + fld 8 post (key ix 1) 400
+  pub oiR : perc.CoreRefresh.OiR db (key ix 1) → perc.CoreRefresh.OiR post (key ix 1)
+  pub cfg : (fld 2 post (key ix 1) 6 ≡ fld 2 db (key ix 1) 6) × (fld 8 post (key ix 1) 128 ≡ fld 8 db (key ix 1) 128)
+    × (fld 8 post (key ix 1) 136 ≡ fld 8 db (key ix 1) 136) × (fld 8 post (key ix 1) 296 ≡ fld 8 db (key ix 1) 296)
+
+pub claim-post-all : (ix : Ix) (db post : Db) → claimResolved ix db ≡ ok post → CPost ix db post
+unfolding claimResolved
+claim-post-all ix db post h =
+  let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in
+  let j = findLeg db F (fld 8 db M 8) in let lb = legB j in
+  let v = claimV db D M F j in
+  let q = svm.Contract.step-ok _ _ db post h in
+  let a : (allOk (dmpChecks resSt ix db) && allOk ((ltb j 8, legNotFound) ∷ (eqb (fld 32 db F (lb + 16)) M, marketMismatch)
+          ∷ (eqb (fld 1 db F (lb + 1)) 0 && eqb (fld 8 db F (lb + 48)) 0, nonzeroOi) ∷ v.cs)) ≡ true
+    = rw (svm.Contract.allOk-append (dmpChecks resSt ix db) _) at q.0 in
+  let T = perc.CoreRefresh.dmp-facts resSt ix db (grind_qf a) in
+  let tl : (ltb j 8 ≡ true) × (allOk v.cs ≡ true) = unfold allOk in grind_qf a in
+  let j8 : j < 8 = (native.Bool.ltb-eq-true_iff _ _).0 tl.0 in
+  let S = claim-sum5 db D M F j tl.1 in let Cc = claim-cap db D M F j tl.1 in let Ci = claim-ins db D M F j tl.1 in
+  let BD = claim-bD db D M F j tl.1 in let BM = claim-bM db D M F j tl.1 in
+  let pe : post ≡ svm.Contract.apply (claimEffects D M F j v) db = sym q.1 in
+  let P = claim-post db D M F j v T.dm T.df T.mf T.md T.fd T.fm T.lD T.lM T.lF j8 BD.0 BD.1 BD.2 BD.3 BD.4 BM.1 BM.4 BM.5 in
+  let es = claimEffects D M F j v in
+  record { dmp = T ; frame = λ k x y z. rw pe (claim-frame db D M F j v k x y z)
+    ; own = λ k. rw pe (svm.Contract.apply-owner es db k) ; len = λ k. rw pe (svm.Contract.apply-length es db k)
+    ; lam = λ k. rw pe (svm.Serial.apply-lamports es db k (claim-nolam D M F j v))
+    ; keep = rw pe (P.8, P.9, P.10, P.11, P.12, P.13, P.14, P.15, P.16, P.17, P.18, P.19, P.20)
+    ; pay = v.pay
+    ; sum5 = rw (pe, P.0, P.1, P.2, P.3, P.4) S ; capD = rw (pe, P.0) Cc.0 ; capF = rw (pe, P.7) Cc.1
+    ; insI = rw (pe, P.1, P.5) Ci.0 ; bufB = rw (pe, P.4, P.6) Ci.1
+    ; oiR = λ o. rw pe (perc.CoreRefresh.oir-miss es db M (unfold perc.CoreRefresh.oiQuiet claimEffects zeroLeg svm.Contract.missesAll svm.Contract.misses in
+        grind_qf (T.dm, T.mf, T.md, T.fm, j8) steps 12800000) o)
+    ; cfg = let m : (o w : ℕ) → svm.Contract.missesAll es M o w ≡ true → fld w post M o ≡ fld w db M o = λ o w h. rw pe (svm.Contract.fld-apply-miss es db M o w h) in
+        ( m 6 2 (unfold claimEffects zeroLeg svm.Contract.missesAll svm.Contract.misses in grind_qf (T.dm, T.mf, T.md, T.fm, j8) steps 12800000)
+        , m 128 8 (unfold claimEffects zeroLeg svm.Contract.missesAll svm.Contract.misses in grind_qf (T.dm, T.mf, T.md, T.fm, j8) steps 12800000)
+        , m 136 8 (unfold claimEffects zeroLeg svm.Contract.missesAll svm.Contract.misses in grind_qf (T.dm, T.mf, T.md, T.fm, j8) steps 12800000)
+        , m 296 8 (unfold claimEffects zeroLeg svm.Contract.missesAll svm.Contract.misses in grind_qf (T.dm, T.mf, T.md, T.fm, j8) steps 12800000) ) }
+
+-- AS A CPI CALLEE, A CLAIM'S RESULT STANDS AS IS (it writes only accounts it was passed)
+pub claim-invoke : (me : ℕ) (cix : Ix) (d d' : Db) → svm.Cpi.invoke claimResolved me cix d ≡ ok d' → claimResolved cix d ≡ ok d'
+claim-invoke me cix d d' h =
+  let q = svm.Cpi.invoke-ok _ me cix d d' h in
+  let R = claim-post-all cix d q.0 q.1 in
+  let mk : (i : ℕ) → i < 3 → mem (key cix i) cix.accs ≡ true = λ i p. unfold key in svm.Serial.mem-get cix.accs i (unfold svm.Account.nAccs in omega (p, R.dmp.n3)) in
+  let e : q.0 ≡ d' = std.Path.fun_ext (λ k. bsp (mem k cix.accs)
+      (λ m. sym (svm.Cpi.restrict-in cix.accs d q.0 k m) ∙ ap (λ x. x k) q.3)
+      (λ m. let ne : (i : ℕ) → i < 3 → eqb k (key cix i) ≡ false = λ i p. bsp (eqb k (key cix i))
+              (λ x. absurd (let y : mem (key cix i) cix.accs ≡ false = rw ((native.Bool.eqb-eq-true_iff _ _).0 x) at m in let z : true ≡ false = rw (mk i p) at y in cc))
+              (λ x. x) in
+        let ro : svm.Cpi.restrict cix.accs d q.0 k ≡ d k = unfold svm.Cpi.restrict in rw m refl in
+        R.frame k (ne 0 omega) (ne 1 omega) (ne 2 omega) ∙ sym ro ∙ ap (λ x. x k) q.3)) in
+  rw (← e) q.1

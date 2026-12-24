@@ -17,3 +17,5 @@
 - [Percolator](https://percolator.crust.trade): research on vault withdrawals, with recorded replays and what is still unverified. Not a trading site, and not an official Percolator product
 - [Source](https://github.com/Solizardking/Crust), [Discord](https://discord.gg/GHHR4vXNk) and [X](https://x.com/crustlanguage)
 - [Licensing](https://github.com/Solizardking/Crust/blob/main/LICENSING.md): the language and tools are Apache 2.0; the name, websites and hosted Studio are not
+
+- [MCP portal preview source](https://crust.trade/mcp-portal.html): public catalog, installer guide and community resources. Clerk is planned, not active.

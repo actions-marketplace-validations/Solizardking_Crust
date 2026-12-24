@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "notes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "crust/research-registry/v1"
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "directory",
+          "source_commit",
+          "evidence_format",
+          "artifact_sha256",
+          "receipt",
+          "verification_status",
+          "independent_review",
+          "limitations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SVMN-[0-9]{4,}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "directory": {
+            "type": "string",
+            "pattern": "^svmn-[0-9]{4,}-[a-z0-9-]+$"
+          },
+          "source_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "evidence_format": {
+            "enum": [
+              "reference_index",
+              "crust/svm-note-evidence/v1",
+              "crust-svm-research/v1"
+            ]
+          },
+          "artifact_sha256": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "path",
+                  "recorded_summary",
+                  "recorded_verdict"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "enum": [
+                      "EVIDENCE.json",
+                      "results/receipt.json"
+                    ]
+                  },
+                  "recorded_summary": {
+                    "type": "object"
+                  },
+                  "recorded_verdict": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "verification_status": {
+            "enum": [
+              "reference_only",
+              "committed_receipt_not_replayed",
+              "independent_replay_recorded"
+            ]
+          },
+          "independent_review": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "pending"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "acceptance_url",
+                  "reviewed_head"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "reproduced"
+                  },
+                  "acceptance_url": {
+                    "type": "string",
+                    "pattern": "^https://github.com/Solizardking/Crust/issues/[0-9]+#issuecomment-[0-9]+$"
+                  },
+                  "reviewed_head": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  }
+                }
+              }
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

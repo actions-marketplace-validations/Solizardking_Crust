@@ -20,7 +20,7 @@ PAGE = ROOT / "marketing" / "benchmarks.html"
 RECENT = ROOT / "benchmarks" / "loop" / "recent-runs.json"
 CARDS = ("headline", "per-operation", "progress", "social", "amm", "everyday-math", "proofs", "what-ran", "trading",
          "same-answers", "trading-art", "loop-runs", "programs", "sub-100", "runs-art",
-         "rust-launchpad", "rust-examples", "rust-art", "curve-race", "curve-wins")
+         "rust-launchpad", "rust-examples", "rust-art", "curve-race")
 SITE = CARDS
 OPS = {"Swap (input fee)": "Swap, input fee", "Swap (output fee)": "Swap, output fee"}
 
@@ -346,11 +346,7 @@ h1 span.oxide{background:linear-gradient(90deg,#ea580c,#fbbf77);-webkit-backgrou
 .ladder{margin-top:30px;gap:14px}.ladder .lane>small{display:block;color:#c4a1ff;font-size:19px;margin:8px 0 8px}.ladder .lane+.lane{border-top:1px solid #1f1f23;padding-top:14px}
 .ladder .r{grid-template-columns:300px 1fr;min-height:50px}.ladder .bar{height:22px}.ladder .bars p{height:34px}.ladder .bars em,.ladder .bars span{font-size:22px}.ladder .bars em{color:var(--text)}
 #curve-race h1{font-size:96px;margin-top:56px}#curve-race footer{font-size:17px}#curve-race text{font:600 22px Inter,system-ui,sans-serif;fill:#d4d4d8;paint-order:stroke;stroke:#000;stroke-width:8px;stroke-linejoin:round}
-#curve-race .n{font:700 26px var(--mono);fill:#fafafa}#curve-race .lead .n{font-size:46px;fill:var(--g)}#curve-race text.who{font-size:28px;fill:#fafafa}
-#curve-wins h1{font-size:112px;line-height:1.06;margin-top:40px}.bouts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:40px 0 28px;flex:1}
-.bout{border:1px solid var(--line);border-radius:18px;background:#09090bcc;display:grid;grid-template-columns:246px 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:14px;align-items:center;padding:0 10px 0 14px}
-.bout svg{width:246px;grid-row:1/6}.bout text{text-anchor:middle;fill:#fafafa;font:700 62px Inter,system-ui,sans-serif;letter-spacing:-.04em}.bout text.less{font:600 19px Inter,system-ui,sans-serif;letter-spacing:0;fill:#a1a1aa}
-.bout b{font-size:32px;grid-row:2}.bout p{font:400 23px var(--mono);color:var(--muted);white-space:nowrap;letter-spacing:-.04em;grid-row:3;margin:4px 0}.bout em{font-style:normal;font-weight:700;color:var(--g)}.bout span{color:var(--muted);font-size:20px;grid-row:4}"""
+#curve-race .n{font:700 26px var(--mono);fill:#fafafa}#curve-race .lead .n{font-size:46px;fill:var(--g)}#curve-race text.who{font-size:28px;fill:#fafafa}"""
 
 
 def snapshot(folder):
@@ -460,19 +456,19 @@ def ladder(rows, top):
                    f'<{"em" if n == "Crust" else "span"}>{cu(v)}</{"em" if n == "Crust" else "span"}></p></div></div>' for n, v in rows)
 
 
-def rust_launchpad(r):
-    c = r["compute_units"]
-    names = (("Crust", "crust"), ("Rust, tuned division", "rust_tuned"), ("Rust, idiomatic", "rust"), ("Lean, live on mainnet", "mainnet"))
+def rust_launchpad(r, entry):
+    c = {**r["compute_units"], "entry": entry["compute_units"]["rust"]}
+    names = (("Crust", "crust"), ("Rust, by @0sumTX", "entry"), ("Rust, tuned division", "rust_tuned"), ("Rust, idiomatic", "rust"), ("Lean, live on mainnet", "mainnet"))
     pick = lambda v: v["median"] if isinstance(v, dict) else v
     top = max(pick(v) for ops in c.values() for v in ops.values()) * 1.12
     out = "".join(f'<div class="lane"><small>{label}</small>{ladder([(n, pick(c[k][op])) for n, k in names], top)}</div>'
                   for label, op in (("Buy", "buy"), ("Sell", "sell"), ("Claim fees", "claim_fees")))
-    buy, best = pick(c["crust"]["buy"]), pick(c["rust_tuned"]["buy"])
-    return card("rust-launchpad", "Bonding curve, compute units per call", f'A {buy} CU buy. <span>{pct(buy, best)} below tuned Rust.</span>',
+    buy, best = pick(c["crust"]["buy"]), pick(c["entry"]["buy"])
+    return card("rust-launchpad", "Bonding curve, compute units per call", f'A {buy} CU buy. <span>{pct(buy, best)} below the best Rust entry.</span>',
                 f'<div class="chart ladder">{out}</div>',
                 f'Shorter is better. {r["parity"]["cases"]:,} random trades, {r["parity"]["disagreements"]} different answers. Medians over accepted '
-                'trades, local LiteSVM. We wrote the Rust versions, and a specialist could tune them further. The mainnet program does more '
-                'per call, so part of its gap is design. Receipt: examples/launchpad/results/replay.json', cls="tall")
+                'trades, local LiteSVM. @0sumTX wrote the fastest Rust entry so far; we wrote the other two. The mainnet program does more '
+                'per call, so part of its gap is design. Receipts: examples/launchpad/results/replay.json and entries/0sumTX/my-result.json', cls="tall")
 
 
 def rust_examples(r):
@@ -531,23 +527,23 @@ def rust_art():
                 chip="Drawn by formula", cls="art")
 
 
-def curve_race(r):
-    """Four programs climb one bonding curve. A trail's length is how many buys the same compute pays for."""
+def curve_race(r, entry):
+    """Five programs climb one bonding curve. A trail's length is how many buys the same compute pays for."""
     from math import hypot
-    lanes = (("Crust", "crust", ("#9945FF", "#14F195")), ("Rust, tuned", "rust_tuned", ("#9a3412", "#fb923c")),
+    lanes = (("Crust", "crust", ("#9945FF", "#14F195")), ("@0sumTX", "entry", ("#b45309", "#fde047")), ("Rust, tuned", "rust_tuned", ("#9a3412", "#fb923c")),
              ("Rust, idiomatic", "rust", ("#7c2d12", "#f97316")), ("Lean, on mainnet", "mainnet", ("#3f3f46", "#d4d4d8")))
-    cost = {k: r["compute_units"][k]["buy"]["median"] for _, k, _ in lanes}
+    cost = {k: (entry if k == "entry" else r)["compute_units"]["rust" if k == "entry" else k]["buy"]["median"] for _, k, _ in lanes}
     best = min(cost.values())
     out, labels, fades = [], [], []
     for lane, (name, key, (dark, light)) in enumerate(lanes):
-        pts = [(72 + 1280 * i / 600, 556 + lane * 66 - 330 * (i / 600) ** 2.6) for i in range(601)]
+        pts = [(72 + 1280 * i / 600, 498 + lane * 53 - 272 * (i / 600) ** 2.6) for i in range(601)]
         far = [0.0]
         for (a, b), (c, d) in zip(pts, pts[1:]):
             far.append(far[-1] + hypot(c - a, d - b))
         stop = next(i for i, d in enumerate(far) if d >= far[-1] * best / cost[key] - 1e-6)
         line = lambda p: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in p)
         out.append(f'<path d="{line(pts[::12])}" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="2" stroke-dasharray="2 10"/>')
-        lead = key == "crust"
+        lead = cost[key] == best
         def trail(thin, wide):  # one tapered shape along the curve, wide at the head
             left, right = [], []
             for i in range(0, stop + 1, 3):
@@ -561,7 +557,7 @@ def curve_race(r):
                      f'<stop offset="0" stop-color="{dark}" stop-opacity=".45"/><stop offset="1" stop-color="{light}"/></linearGradient>')
         for wide, faint in ((110, .06), (76, .08), (50, .12)) if lead else ():
             out.append(f'<path d="{trail(2, wide)}" fill="url(#trail-{key})" opacity="{faint}"/>')
-        out.append(f'<path d="{trail(3, 24 if lead else 11)}" fill="url(#trail-{key})"/>')
+        out.append(f'<path d="{trail(3, 24 if lead else 15 if key == "entry" else 11)}" fill="url(#trail-{key})"/>')
         x, y = pts[stop]
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{120 if lead else 34}" fill="url(#{"win" if lead else "glow"})"/>'
                    f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{17 if lead else 8}" fill="#fff"/>')
@@ -573,32 +569,9 @@ def curve_race(r):
            '<radialGradient id="win"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".25" stop-color="#14F195" stop-opacity=".5"/><stop offset="1" stop-color="#14F195" stop-opacity="0"/></radialGradient>'
            '<radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
            f'{"".join(fades)}</defs>{"".join(out)}{"".join(labels)}</svg>')
-    return card("curve-race", "Buys per million compute units", 'Crust beat every<br>version <span>we tested.</span>', art,
-                f'One bonding curve, four programs. Trail length is buys per compute unit, from the median buy: {", ".join(cu(cost[k]) for _, k, _ in lanes)}. Local LiteSVM, {r["parity"]["cases"]:,} trades. '
-                'We wrote both Rust versions; a specialist could go further. The mainnet program does more per call. Receipt: examples/launchpad/results/replay.json', cls="art")
-
-
-def curve_wins(r):
-    """Every head-to-head on the bonding curve: the full ring is the other program's cost, the lit arc is Crust's."""
-    from math import cos, pi, sin
-    pick = lambda k, op: v["median"] if isinstance(v := r["compute_units"][k][op], dict) else v
-    out, wins, games = "", 0, 0
-    for op, label in (("buy", "Buy"), ("sell", "Sell"), ("claim_fees", "Claim fees")):
-        for key, name in (("rust_tuned", "Rust, tuned"), ("rust", "Rust, idiomatic"), ("mainnet", "Lean, on mainnet")):
-            a, b = pick("crust", op), pick(key, op)
-            games, wins, share = games + 1, wins + (a < b), min(a / b, .9999)
-            at = lambda t: f"{150 + 118 * sin(2 * pi * t):.1f} {150 - 118 * cos(2 * pi * t):.1f}"
-            ring = "".join(f'<path d="M{at(k / 60 + .003)}A118 118 0 0 1 {at((k + 1) / 60 - .003)}" stroke="#fff" stroke-opacity=".17" stroke-width="10" fill="none"/>' for k in range(60))
-            out += (f'<div class="bout"><svg viewBox="0 0 300 300" aria-hidden="true">{ring}'
-                    f'<path d="M{at(0)}A118 118 0 {int(share > .5)} 1 {at(share)}" stroke="url(#arc)" stroke-opacity=".22" stroke-width="46" fill="none"/>'
-                    f'<path d="M{at(0)}A118 118 0 {int(share > .5)} 1 {at(share)}" stroke="url(#arc)" stroke-width="22" fill="none"/>'
-                    f'<text x="150" y="160">{pct(a, b)}</text><text x="150" y="192" class="less">less compute</text></svg>'
-                    f'<b>{label}</b><p><em>{cu(a)}</em> vs {cu(b)}</p><span>{name}</span></div>')
-    defs = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="270" y2="270"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs></svg>'
-    return card("curve-wins", "One bonding curve, head to head", f'{wins} for {games}. <span>Every matchup.</span>', f'{defs}<div class="bouts">{out}</div>',
-                f'Full ring: the other program\'s compute units. Lit arc: Crust\'s. Medians over accepted trades, one fee claim, local LiteSVM. {r["parity"]["cases"]:,} trades, {r["parity"]["disagreements"]} different answers. '
-                'We wrote both Rust versions; a specialist could go further. The mainnet program does more per call. This is one program, not every program. Receipt: examples/launchpad/results/replay.json',
-                cls="square")
+    return card("curve-race", "Buys per million compute units", 'Round two.<br><span>Beat this curve.</span>', art,
+                f'One bonding curve, five programs. @0sumTX won round 1 in Rust. Trail length is buys per compute unit, from the median buy: {", ".join(cu(cost[k]) for _, k, _ in lanes)}. Local LiteSVM, {r["parity"]["cases"]:,} trades. '
+                'We rebuilt that entry and replayed it. We wrote the other two Rust versions. The mainnet program does more per call. Receipts: examples/launchpad/results/replay.json and entries/0sumTX/my-result.json', cls="art")
 
 
 def share():
@@ -622,9 +595,9 @@ def build():
         trading(receipt("swap-route"), receipt("rise-margin")),
         same_answers(receipt("meteora-dlmm-vectors"), receipt("rise-margin"), q), trading_art(),
         loop_card(recent), programs_card(recent), sub_100(receipt("latest-million", "benchmarks/loop")), runs_art(recent),
-        rust_launchpad(receipt("replay", "examples/launchpad/results")),
+        rust_launchpad(receipt("replay", "examples/launchpad/results"), receipt("my-result", "examples/launchpad/entries/0sumTX")),
         rust_examples(receipt("results", "benchmarks/program-examples")), rust_art(),
-        curve_race(receipt("replay", "examples/launchpad/results")), curve_wins(receipt("replay", "examples/launchpad/results")),
+        curve_race(receipt("replay", "examples/launchpad/results"), receipt("my-result", "examples/launchpad/entries/0sumTX")),
         share()]
     logo = (ROOT / "site/brand/crust-logo.svg").read_text(encoding="utf-8")
     return (f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Crust native Solana benchmarks</title>\n'

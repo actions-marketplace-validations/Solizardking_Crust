@@ -1,0 +1,15 @@
+Write transactions to stage a witness (payload per write = limit - 209 bytes)
+  witness                                       bytes        legacy/v0         v1 today  8 KB, SIMD-0742   12 KB, roadmap
+  ML-DSA-65 signature                           3,309                4                1                1                1
+  ML-DSA-87 signature                           4,627                5                2                1                1
+  SLH-DSA-128s signature                        7,856                8                3                1                1
+  SLH-DSA-128f signature                       17,088               17                5                3                2
+  bunker-mode 3-of-3 signatures                11,831               12                4                2                1
+  17 x ML-DSA-65 (000001's 17-of-25 list)      56,253               55               15                8                5
+  Anza seed-knowledge proof, ~400 kB          400,000              392              103               51               34
+  000012 hash-based final proof, 60 kB         60,000               59               16                8                5
+
+With an ML-DSA-44 typed fee payer on every write (SIMD-0759), payload = limit - 209 - (3,734 - 64)
+  v1 today            217 bytes per write
+  8 KB, SIMD-0742   4,313 bytes per write
+  12 KB, roadmap    8,409 bytes per write

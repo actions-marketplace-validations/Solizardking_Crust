@@ -1,0 +1,7 @@
+#ifdef __x86_64__
+X(branch_joined_with_public, "CUT; test rax, rax; jnz 2f; 3: nop; jmp 1f; 2: test rcx, rcx; jnz 3b")
+X(value_of_dropped_load, "movzx eax, al; movzx edx, byte ptr [rsp + rax]; mov edx, 0")
+#else
+X(branch_joined_with_public, "CUT; cbnz x9, 2f; 3: nop; b 1f; 2: cbnz x10, 3b")
+X(value_of_dropped_load, "and x9, x9, 255; ldrb w10, [sp, x9]; mov x10, 0")
+#endif

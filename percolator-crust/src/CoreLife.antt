@@ -1,0 +1,260 @@
+-- Core's market lifecycle ops (SimpleOps.lean): op 14 StartWindDown (permissionless once the oracle is stale)
+-- and op 16 ResolveMarket (permissionless once a wind-down market has no open interest and no active legs;
+-- sets the resolution ratio, writes off fronted, and sweeps the dust), as final-values models.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌
+from native.Bool use leb, ltb, eqb
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Account use Db, Ix, key, fld, Res, ok, err, allOk, mem, nAccs, isWritable
+from svm.Contract use Eff, wfield, step
+from svm.Bytes use rd
+from perc.Errors use arithmeticOverflow, invalidAccountData, illegalOwner, invalidMagic, invalidStatus, dexMismatch, notEnoughAccountKeys
+from perc.CoreRefresh use U64, bsp
+from perc.CoreClaim use nonzeroOi
+
+abbrev pub oracleNotStale : ℕ
+oracleNotStale = 105
+
+-- OP 14 StartWindDown: account 0 the market; ACTIVE and its oracle older than maxStaleness -> WINDDOWN
+unfoldable pub windChecks : Ix → Db → List (Bool × ℕ)
+windChecks ix db = let M = key ix 0 in let last = fld 8 db M 88 in
+  [ (leb 1 (nAccs ix), notEnoughAccountKeys), (isWritable ix 0, invalidAccountData), (eqb (db M).owner ix.prog, illegalOwner)
+  , (eqb (perc.Ins.Module.len db M) perc.Core.MKT_SIZE, invalidAccountData), (eqb (fld 4 db M 0) perc.Core.MAGIC_MARKET, invalidMagic)
+  , (eqb (fld 1 db M 4) 0, invalidStatus)
+  , (ltb (fld 8 db M 112) (cond (leb last ix.slot) (ix.slot - last) 0), oracleNotStale) ]
+
+unfoldable pub windDown : Ix → Db → Res Db
+windDown ix db = step (windChecks ix db) [ wfield 1 (key ix 0) 4 1 ] db
+
+-- the sweep of a resolved market (`sweepResolvedDust`) from given pre-sweep values: final values + requires
+pub record SwV : Type 0 where
+  pub R : ℕ
+  pub I : ℕ
+  pub Rew : ℕ
+  pub B : ℕ
+  pub rp : ℕ
+  pub ins : ℕ
+  pub rew : ℕ
+  pub buf : ℕ
+  pub cs : List (Bool × ℕ)
+
+unfoldable pub sweepV : Bool → Bool → Bool → Bool → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → SwV
+sweepV insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 =
+  let dB = sw && ltb 0 rp1 in let toIns = insA || not rewA in
+  let rp2 = cond dB 0 rp1 in let R2 = cond dB (R1 - rp1) R1 in
+  let ins2 = cond (dB && toIns) (ins0 + rp1) ins0 in let I2 = cond (dB && toIns) (I0 + rp1) I0 in
+  let rew2 = cond (dB && not toIns) (rew0 + rp1) rew0 in let Rew2 = cond (dB && not toIns) (Rew0 + rp1) Rew0 in
+  let oI = sw && not insA && rewA && ltb 0 ins2 in
+  let ins3 = cond oI 0 ins2 in let I3 = cond oI (I2 - ins2) I2 in let rew3 = cond oI (rew2 + ins2) rew2 in let Rew3 = cond oI (Rew2 + ins2) Rew2 in
+  let oB = sw && not bufA && ltb 0 buf0 in let oBr = oB && rewA in let oBi = oB && not rewA && insA in
+  record { R = R2 ; I = cond oBi (I3 + buf0) I3 ; Rew = cond oBr (Rew3 + buf0) Rew3 ; B = cond (oBr || oBi) (B0 - buf0) B0
+    ; rp = rp2 ; ins = cond oBi (ins3 + buf0) ins3 ; rew = cond oBr (rew3 + buf0) rew3 ; buf = cond (oBr || oBi) 0 buf0
+    ; cs = [ (not dB || leb rp1 R1, arithmeticOverflow)
+      , (not (dB && toIns) || (ltb (ins0 + rp1) U64 && ltb (I0 + rp1) U64), arithmeticOverflow)
+      , (not (dB && not toIns) || (ltb (rew0 + rp1) U64 && ltb (Rew0 + rp1) U64), arithmeticOverflow)
+      , (not oI || (leb ins2 I2 && ltb (rew2 + ins2) U64 && ltb (Rew2 + ins2) U64), arithmeticOverflow)
+      , (not (oBr || oBi) || leb buf0 B0, arithmeticOverflow)
+      , (not oBr || (ltb (rew3 + buf0) U64 && ltb (Rew3 + buf0) U64), arithmeticOverflow)
+      , (not oBi || (ltb (ins3 + buf0) U64 && ltb (I3 + buf0) U64), arithmeticOverflow) ] }
+
+-- OP 16 ResolveMarket: accounts 0 dex, 1 market (WINDDOWN, no open interest, no raw basis, no active legs)
+unfoldable pub resolveChecks : Ix → Db → List (Bool × ℕ)
+resolveChecks ix db = let D = key ix 0 in let M = key ix 1 in
+  std.List.◌++◌ ((leb 2 (nAccs ix), notEnoughAccountKeys) ∷ perc.Ins.Module.nonDup ix 0 2)
+  [ (isWritable ix 0, invalidAccountData), (isWritable ix 1, invalidAccountData)
+  , (eqb (db D).owner ix.prog, illegalOwner), (eqb (perc.Ins.Module.len db D) perc.Core.DEX_SIZE, invalidAccountData), (eqb (fld 4 db D 0) perc.Core.MAGIC_DEX, invalidMagic)
+  , (eqb (db M).owner ix.prog, illegalOwner), (eqb (perc.Ins.Module.len db M) perc.Core.MKT_SIZE, invalidAccountData), (eqb (fld 4 db M 0) perc.Core.MAGIC_MARKET, invalidMagic)
+  , (eqb (fld 32 db M 16) D, dexMismatch), (eqb (fld 1 db M 4) 1, invalidStatus)
+  , (eqb (fld 8 db M 208) 0 && eqb (fld 8 db M 216) 0 && eqb (fld 8 db M 224) 0 && eqb (fld 8 db M 232) 0 && eqb (fld 8 db M 288) 0, nonzeroOi) ]
+
+unfoldable pub resolveSw : Db → ℕ → ℕ → SwV
+resolveSw db D M = sweepV (not (eqb (fld 32 db M 368) 0)) (not (eqb (fld 32 db M 312) 0)) (not (eqb (fld 32 db M 408) 0)) (eqb (fld 8 db M 192) 0)
+  (fld 8 db M 176) (fld 8 db D 112) (fld 8 db M 184) (fld 8 db D 104) (fld 8 db M 304) (fld 8 db D 120) (fld 8 db M 400) (fld 8 db D 128)
+
+unfoldable pub resolveEffects : Db → ℕ → ℕ → SwV → List Eff
+resolveEffects db D M v = let rp = fld 8 db M 176 in let tp = fld 8 db M 192 in
+  [ wfield 8 M 272 (cond (ltb rp tp) rp tp), wfield 8 M 280 tp, wfield 1 M 4 2, wfield 8 M 360 0
+  , wfield 8 D 104 v.I, wfield 8 D 112 v.R, wfield 8 D 120 v.Rew, wfield 8 D 128 v.B
+  , wfield 8 M 176 v.rp, wfield 8 M 184 v.ins, wfield 8 M 304 v.rew, wfield 8 M 400 v.buf ]
+
+unfoldable pub resolveMkt : Ix → Db → Res Db
+resolveMkt ix db = let D = key ix 0 in let M = key ix 1 in let v = resolveSw db D M in
+  step (std.List.◌++◌ (resolveChecks ix db) v.cs) (resolveEffects db D M v) db
+
+-- the market header fields op 4 UpdateOracle does NOT write (it writes markPrice 80, lastOracleSlot 88,
+-- kLong 256, kShort 264, premiumEwma 352), and those op 14 does not write (its status byte 4)
+unfoldable pub hdrFree : ℕ → ℕ → Bool
+hdrFree o w = (leb (o + w) 4 || leb 5 o) && (leb (o + w) 80 || (leb 96 o && leb (o + w) 256) || (leb 272 o && leb (o + w) 352) || leb 360 o)
+
+-- ==== op 14 / op 4: a successful wind-down writes only the market's status byte; a successful oracle update
+-- writes only the oracle fields above (and keeps the status byte)
+pub record SPost (ix : Ix) (db post : Db) : Type 0 where
+  pub op : (rd 1 ix.ixd 0 ≡ 14) ⊎ (rd 1 ix.ixd 0 ≡ 4)
+  pub st4 : rd 1 ix.ixd 0 ≡ 4 → fld 1 post (key ix 0) 4 ≡ fld 1 db (key ix 0) 4
+  pub oM : (db (key ix 0)).owner ≡ ix.prog
+  pub lM : length (db (key ix 0)).bytes ≡ 464
+  pub mM : fld 4 db (key ix 0) 0 ≡ perc.Core.MAGIC_MARKET
+  pub frame : (k : ℕ) → eqb k (key ix 0) ≡ false → post k ≡ db k
+  pub own : (k : ℕ) → (post k).owner ≡ (db k).owner
+  pub len : (k : ℕ) → length (post k).bytes ≡ length (db k).bytes
+  pub lam : (k : ℕ) → (post k).lamports ≡ (db k).lamports
+  pub miss : (w o : ℕ) → hdrFree o w ≡ true → fld w post (key ix 0) o ≡ fld w db (key ix 0) o
+  pub oiR : perc.CoreRefresh.OiR db (key ix 0) → perc.CoreRefresh.OiR post (key ix 0)
+
+pub wind-post : (ix : Ix) (db post : Db) → rd 1 ix.ixd 0 ≡ 14 → windDown ix db ≡ ok post → SPost ix db post
+unfolding windDown
+wind-post ix db post op h =
+  let q = svm.Contract.step-ok _ _ db post h in
+  let es = [ wfield 1 (key ix 0) 4 1 ] in
+  let c : (eqb (db (key ix 0)).owner ix.prog ≡ true) × (eqb (perc.Ins.Module.len db (key ix 0)) perc.Core.MKT_SIZE ≡ true) × (eqb (fld 4 db (key ix 0) 0) perc.Core.MAGIC_MARKET ≡ true)
+    = unfold windChecks allOk in grind_qf q.0 in
+  record { op = inl op ; st4 = λ e. absurd (let z : 14 ≡ 4 = sym op ∙ e in cc) ; oM = (native.Bool.eqb-eq-true_iff _ _).0 c.0 ; lM = unfold perc.Ins.Module.len in (native.Bool.eqb-eq-true_iff _ _).0 c.1
+    ; mM = (native.Bool.eqb-eq-true_iff _ _).0 c.2
+    ; frame = λ k n. rw (← q.1) (svm.Contract.apply-frame es db k (unfold svm.Contract.foot svm.Contract.effKey mem in grind_qf n))
+    ; own = λ k. rw (← q.1) (svm.Contract.apply-owner es db k) ; len = λ k. rw (← q.1) (svm.Contract.apply-length es db k)
+    ; lam = λ k. rw (← q.1) (svm.Serial.apply-lamports es db k (unfold svm.Serial.noLam in refl))
+    ; miss = λ w o d. rw (← q.1) (svm.Contract.fld-apply-miss es db (key ix 0) o w
+        (unfold svm.Contract.missesAll svm.Contract.misses in grind_qf (mo o w d)))
+    ; oiR = λ o. let lM : length (db (key ix 0)).bytes ≡ 464 = unfold perc.Ins.Module.len in (native.Bool.eqb-eq-true_iff _ _).0 c.1 in
+        let s1 : fld 1 (svm.Contract.apply es db) (key ix 0) 4 ≡ 1 = simp (svm.Contract.fx, lM) refl in
+        rw (← q.1) (perc.CoreRefresh.oir-off es db (key ix 0) 1 (unfold perc.CoreRefresh.oiQuiet0 svm.Contract.missesAll svm.Contract.misses in grind_qf (svm.Account.eqb-refl (key ix 0))) s1 (λ z. absurd cc) o) }
+  where
+    mo : (o w : ℕ) → hdrFree o w ≡ true → (leb (o + w) 4 || leb (4 + 1) o) ≡ true
+    mo o w d = unfold hdrFree in grind_qf d
+
+-- the sweep's conservation and bounds (when its requires pass)
+pub sweep-sums : (insA rewA bufA sw : Bool) (rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 : ℕ) → allOk (sweepV insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0).cs ≡ true →
+  let v = sweepV insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 in
+    (v.R + v.I + v.Rew + v.B ≡ R1 + I0 + Rew0 + B0) × (v.I + ins0 ≡ I0 + v.ins) × (v.B + buf0 ≡ B0 + v.buf)
+unfolding sweepV allOk
+sweep-sums insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 h = grind h
+
+pub sweep-bD : (insA rewA bufA sw : Bool) (rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 : ℕ) → allOk (sweepV insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0).cs ≡ true
+  → rp1 < U64 → R1 < U64 → I0 < U64 → Rew0 < U64 → B0 < U64 →
+  let v = sweepV insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 in (v.R < U64) × (v.I < U64) × (v.Rew < U64) × (v.B < U64)
+unfolding sweepV allOk
+sweep-bD insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 h b1 b2 b4 b6 b8 = grind (h, b1, b2, b4, b6, b8)
+
+pub sweep-bM1 : (insA rewA bufA sw : Bool) (rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 : ℕ) → rp1 < U64 → buf0 < U64 →
+  let v = sweepV insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 in (v.rp < U64) × (v.buf < U64)
+unfolding sweepV
+sweep-bM1 insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 b1 b7 = grind (b1, b7)
+
+pub sweep-bM2 : (insA rewA bufA sw : Bool) (rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 : ℕ) → allOk (sweepV insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0).cs ≡ true
+  → ins0 < U64 → rew0 < U64 →
+  let v = sweepV insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 in (v.ins < U64) × (v.rew < U64)
+unfolding sweepV allOk
+sweep-bM2 insA rewA bufA sw rp1 R1 ins0 I0 rew0 Rew0 buf0 B0 h b3 b5 = grind (h, b3, b5)
+
+-- ==== op 16: what a successful resolve did (its Dex, account 0, and market, account 1)
+pub record MPost (ix : Ix) (db post : Db) : Type 0 where
+  pub op : rd 1 ix.ixd 0 ≡ 16
+  pub dm : eqb (key ix 0) (key ix 1) ≡ false
+  pub md : eqb (key ix 1) (key ix 0) ≡ false
+  pub oD : (db (key ix 0)).owner ≡ ix.prog
+  pub oM : (db (key ix 1)).owner ≡ ix.prog
+  pub lD : length (db (key ix 0)).bytes ≡ 136
+  pub lM : length (db (key ix 1)).bytes ≡ 464
+  pub mD : fld 4 db (key ix 0) 0 ≡ perc.Core.MAGIC_DEX
+  pub mM : fld 4 db (key ix 1) 0 ≡ perc.Core.MAGIC_MARKET
+  pub kM : fld 32 db (key ix 1) 16 ≡ key ix 0
+  pub n2 : 2 ≤ nAccs ix
+  pub frame : (k : ℕ) → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → post k ≡ db k
+  pub own : (k : ℕ) → (post k).owner ≡ (db k).owner
+  pub len : (k : ℕ) → length (post k).bytes ≡ length (db k).bytes
+  pub lam : (k : ℕ) → (post k).lamports ≡ (db k).lamports
+  pub keep : let p = post in let D = key ix 0 in let M = key ix 1 in
+      (fld 4 p D 0 ≡ fld 4 db D 0) × (fld 32 p D 8 ≡ fld 32 db D 8) × (fld 32 p D 40 ≡ fld 32 db D 40) × (fld 8 p D 88 ≡ fld 8 db D 88) × (fld 8 p D 96 ≡ fld 8 db D 96)
+    × (fld 4 p M 0 ≡ fld 4 db M 0) × (fld 32 p M 16 ≡ fld 32 db M 16) × (fld 32 p M 368 ≡ fld 32 db M 368) × (fld 32 p M 408 ≡ fld 32 db M 408)
+  pub sum5 : fld 8 post (key ix 0) 96 + fld 8 post (key ix 0) 104 + fld 8 post (key ix 0) 112 + fld 8 post (key ix 0) 120 + fld 8 post (key ix 0) 128
+    ≡ fld 8 db (key ix 0) 96 + fld 8 db (key ix 0) 104 + fld 8 db (key ix 0) 112 + fld 8 db (key ix 0) 120 + fld 8 db (key ix 0) 128
+  pub insI : fld 8 post (key ix 0) 104 + fld 8 db (key ix 1) 184 ≡ fld 8 db (key ix 0) 104 + fld 8 post (key ix 1) 184
+  pub bufB : fld 8 post (key ix 0) 128 + fld 8 db (key ix 1) 400 ≡ fld 8 db (key ix 0) 128 + fld 8 post (key ix 1) 400
+  pub oiR : perc.CoreRefresh.OiR db (key ix 1) → perc.CoreRefresh.OiR post (key ix 1)
+  pub cfg : (fld 2 post (key ix 1) 6 ≡ fld 2 db (key ix 1) 6) × (fld 8 post (key ix 1) 128 ≡ fld 8 db (key ix 1) 128)
+    × (fld 8 post (key ix 1) 136 ≡ fld 8 db (key ix 1) 136) × (fld 8 post (key ix 1) 296 ≡ fld 8 db (key ix 1) 296)
+
+pub resolve-post : (ix : Ix) (db post : Db) → rd 1 ix.ixd 0 ≡ 16 → resolveMkt ix db ≡ ok post → MPost ix db post
+unfolding resolveMkt resolveSw
+resolve-post ix db post op h =
+  let D = key ix 0 in let M = key ix 1 in let v = resolveSw db D M in
+  let q = svm.Contract.step-ok _ _ db post h in
+  let a : (allOk (resolveChecks ix db) && allOk v.cs) ≡ true = rw (svm.Contract.allOk-append (resolveChecks ix db) v.cs) at q.0 in
+  let hc : allOk (resolveChecks ix db) ≡ true = grind_qf a in
+  let hv : allOk v.cs ≡ true = grind_qf a in
+  let c : (leb 2 (nAccs ix) ≡ true) × (svm.Account.isDup ix 1 ≡ false) × (eqb (db D).owner ix.prog ≡ true) × (eqb (perc.Ins.Module.len db D) 136 ≡ true)
+      × (eqb (fld 4 db D 0) perc.Core.MAGIC_DEX ≡ true) × (eqb (db M).owner ix.prog ≡ true) × (eqb (perc.Ins.Module.len db M) 464 ≡ true)
+      × (eqb (fld 4 db M 0) perc.Core.MAGIC_MARKET ≡ true) × (eqb (fld 32 db M 16) D ≡ true)
+    = unfold resolveChecks perc.Ins.Module.nonDup allOk in grind_qf hc in
+  let n10 = svm.Account.nonDup-ne ix 1 0 c.1 omega (omega ((native.Bool.leb-eq-true_iff _ _).0 c.0)) in
+  let dm : eqb D M ≡ false = (native.Bool.eqb-eq-false_iff _ _).1 (λ e. n10 (sym e)) in
+  let md : eqb M D ≡ false = (native.Bool.eqb-eq-false_iff _ _).1 n10 in
+  let lD : length (db D).bytes ≡ 136 = unfold perc.Ins.Module.len in (native.Bool.eqb-eq-true_iff _ _).0 c.3 in
+  let lM : length (db M).bytes ≡ 464 = unfold perc.Ins.Module.len in (native.Bool.eqb-eq-true_iff _ _).0 c.6 in
+  let l = λ (k o : ℕ). svm.Account.fld-lt 8 db k o in
+  let S = sweep-sums _ _ _ _ _ _ _ _ _ _ _ _ hv in
+  let BD = sweep-bD _ _ _ _ _ _ _ _ _ _ _ _ hv (l M 176) (l D 112) (l D 104) (l D 120) (l D 128) in
+  let BM1 = sweep-bM1 (not (eqb (fld 32 db M 368) 0)) (not (eqb (fld 32 db M 312) 0)) (not (eqb (fld 32 db M 408) 0)) (eqb (fld 8 db M 192) 0)
+    (fld 8 db M 176) (fld 8 db D 112) (fld 8 db M 184) (fld 8 db D 104) (fld 8 db M 304) (fld 8 db D 120) (fld 8 db M 400) (fld 8 db D 128) (l M 176) (l M 400) in
+  let BM2 = sweep-bM2 _ _ _ _ _ _ _ _ _ _ _ _ hv (l M 184) (l M 304) in
+  let es = resolveEffects db D M v in
+  let P : (fld 8 (svm.Contract.apply es db) D 104 ≡ v.I) × (fld 8 (svm.Contract.apply es db) D 112 ≡ v.R) × (fld 8 (svm.Contract.apply es db) D 120 ≡ v.Rew)
+      × (fld 8 (svm.Contract.apply es db) D 128 ≡ v.B) × (fld 8 (svm.Contract.apply es db) M 184 ≡ v.ins) × (fld 8 (svm.Contract.apply es db) M 400 ≡ v.buf)
+      × (fld 4 (svm.Contract.apply es db) D 0 ≡ fld 4 db D 0) × (fld 32 (svm.Contract.apply es db) D 8 ≡ fld 32 db D 8) × (fld 32 (svm.Contract.apply es db) D 40 ≡ fld 32 db D 40)
+      × (fld 8 (svm.Contract.apply es db) D 88 ≡ fld 8 db D 88) × (fld 8 (svm.Contract.apply es db) D 96 ≡ fld 8 db D 96)
+      × (fld 4 (svm.Contract.apply es db) M 0 ≡ fld 4 db M 0) × (fld 32 (svm.Contract.apply es db) M 16 ≡ fld 32 db M 16)
+      × (fld 32 (svm.Contract.apply es db) M 368 ≡ fld 32 db M 368) × (fld 32 (svm.Contract.apply es db) M 408 ≡ fld 32 db M 408)
+    = unfold resolveEffects in simp (svm.Contract.fx, dm, md, lD, lM) (grind (BD.0, BD.1, BD.2, BD.3, BM2.0, BM1.1)) in
+  let pe : post ≡ svm.Contract.apply es db = sym q.1 in
+  record { op = op ; dm = dm ; md = md ; oD = (native.Bool.eqb-eq-true_iff _ _).0 c.2 ; oM = (native.Bool.eqb-eq-true_iff _ _).0 c.5 ; lD = lD ; lM = lM
+    ; mD = (native.Bool.eqb-eq-true_iff _ _).0 c.4 ; mM = (native.Bool.eqb-eq-true_iff _ _).0 c.7 ; kM = (native.Bool.eqb-eq-true_iff _ _).0 c.8
+    ; n2 = (native.Bool.leb-eq-true_iff _ _).0 c.0
+    ; frame = λ k x y. rw pe (svm.Contract.apply-frame es db k (unfold resolveEffects svm.Contract.foot svm.Contract.effKey mem in grind_qf (x, y)))
+    ; own = λ k. rw pe (svm.Contract.apply-owner es db k) ; len = λ k. rw pe (svm.Contract.apply-length es db k)
+    ; lam = λ k. rw pe (svm.Serial.apply-lamports es db k (unfold resolveEffects svm.Serial.noLam in refl))
+    ; keep = rw pe (P.6, P.7, P.8, P.9, P.10, P.11, P.12, P.13, P.14)
+    ; oiR = λ o. let s2 : fld 1 (svm.Contract.apply es db) M 4 ≡ 2 = unfold resolveEffects in simp (svm.Contract.fx, dm, md, lD, lM) refl in
+        rw pe (perc.CoreRefresh.oir-off es db M 2 (unfold perc.CoreRefresh.oiQuiet0 resolveEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (dm, md)) s2 (λ z. absurd cc) o)
+    ; sum5 = rw (pe, P.0, P.1, P.2, P.3, P.10) (omega S.0)
+    ; insI = rw (pe, P.0, P.4) S.1 ; bufB = rw (pe, P.3, P.5) S.2
+    ; cfg = let m : (o w : ℕ) → svm.Contract.missesAll es M o w ≡ true → fld w post M o ≡ fld w db M o = λ o w h. rw pe (svm.Contract.fld-apply-miss es db M o w h) in
+        ( m 6 2 (unfold resolveEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (dm, md))
+        , m 128 8 (unfold resolveEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (dm, md))
+        , m 136 8 (unfold resolveEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (dm, md))
+        , m 296 8 (unfold resolveEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (dm, md)) ) }
+
+-- AS A CPI CALLEE, THEIR RESULTS STAND AS IS (they write only accounts they were passed)
+pub wind-n1 : (ix : Ix) (db post : Db) → windDown ix db ≡ ok post → 1 ≤ nAccs ix
+unfolding windDown windChecks allOk
+wind-n1 ix db post h = let q = svm.Contract.step-ok _ _ db post h in (native.Bool.leb-eq-true_iff _ _).0 (grind_qf q.0)
+
+pub wind-invoke : (me : ℕ) (cix : Ix) (d d' : Db) → rd 1 cix.ixd 0 ≡ 14 → svm.Cpi.invoke windDown me cix d ≡ ok d' → windDown cix d ≡ ok d'
+wind-invoke me cix d d' op h =
+  let q = svm.Cpi.invoke-ok _ me cix d d' h in
+  let S = wind-post cix d q.0 op q.1 in
+  let m0 : mem (key cix 0) cix.accs ≡ true = unfold key in svm.Serial.mem-get cix.accs 0 (unfold nAccs in omega (wind-n1 cix d q.0 q.1)) in
+  let e : q.0 ≡ d' = std.Path.fun_ext (λ k. bsp (mem k cix.accs)
+      (λ m. sym (svm.Cpi.restrict-in cix.accs d q.0 k m) ∙ ap (λ x. x k) q.3)
+      (λ m. let ne : eqb k (key cix 0) ≡ false = bsp (eqb k (key cix 0))
+              (λ x. absurd (let y : mem (key cix 0) cix.accs ≡ false = rw ((native.Bool.eqb-eq-true_iff _ _).0 x) at m in let z : true ≡ false = rw m0 at y in cc))
+              (λ x. x) in
+        let ro : svm.Cpi.restrict cix.accs d q.0 k ≡ d k = unfold svm.Cpi.restrict in rw m refl in
+        S.frame k ne ∙ sym ro ∙ ap (λ x. x k) q.3)) in
+  rw (← e) q.1
+
+pub resolve-invoke : (me : ℕ) (cix : Ix) (d d' : Db) → rd 1 cix.ixd 0 ≡ 16 → svm.Cpi.invoke resolveMkt me cix d ≡ ok d' → resolveMkt cix d ≡ ok d'
+resolve-invoke me cix d d' op h =
+  let q = svm.Cpi.invoke-ok _ me cix d d' h in
+  let R = resolve-post cix d q.0 op q.1 in
+  let mk : (i : ℕ) → i < 2 → mem (key cix i) cix.accs ≡ true = λ i p. unfold key in svm.Serial.mem-get cix.accs i (unfold nAccs in omega (p, R.n2)) in
+  let e : q.0 ≡ d' = std.Path.fun_ext (λ k. bsp (mem k cix.accs)
+      (λ m. sym (svm.Cpi.restrict-in cix.accs d q.0 k m) ∙ ap (λ x. x k) q.3)
+      (λ m. let ne : (i : ℕ) → i < 2 → eqb k (key cix i) ≡ false = λ i p. bsp (eqb k (key cix i))
+              (λ x. absurd (let y : mem (key cix i) cix.accs ≡ false = rw ((native.Bool.eqb-eq-true_iff _ _).0 x) at m in let z : true ≡ false = rw (mk i p) at y in cc))
+              (λ x. x) in
+        let ro : svm.Cpi.restrict cix.accs d q.0 k ≡ d k = unfold svm.Cpi.restrict in rw m refl in
+        R.frame k (ne 0 omega) (ne 1 omega) ∙ sym ro ∙ ap (λ x. x k) q.3)) in
+  rw (← e) q.1

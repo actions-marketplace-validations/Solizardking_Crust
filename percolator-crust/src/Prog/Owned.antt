@@ -1,0 +1,27 @@
+-- AN INVARIANT OF ONE PROGRAM'S ACCOUNTS WITH DATA (generic, for svm.Trace's PInv): `Back P d e` = every account P owns
+-- at e that holds data came, bytes and owner unchanged, from d. Keeping P's accounts (PKeep) and reaping both give it,
+-- so an invariant kept under Back gets PInv's `loc` and `reaps` from one lemma.
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use true
+from std.Path use refl, ap, ◌≡◌
+from std.List use List
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Account use Db
+from svm.Trace use zeros, reapWs, PKeep
+from svm.Contract use bc
+
+abbrev pub Back : ℕ → Db → Db → Type 0
+Back P d e = (k : ℕ) → (e k).owner ≡ P → (zeros (e k).bytes ≡ true → ⊥) → ((e k).bytes ≡ (d k).bytes) × ((e k).owner ≡ (d k).owner)
+
+pub pkeep-back : (P : ℕ) (d e : Db) → PKeep P d e → Back P d e
+pkeep-back P d e c k o nz = bc (eqb (d k).owner P)
+  (λ z. let kp = c.0 k ((eqb-eq-true_iff _ _).0 z) in (kp.0, kp.1)) (λ z. absurd (nz (c.1 k ((eqb-eq-false_iff _ _).0 z) o)))
+
+pub reap-back : (P : ℕ) (ws : List ℕ) (db : Db) → Back P db (reapWs ws db)
+unfolding zeros
+reap-back P ws db k o nz = go (svm.Trace.reapWs-cases ws db k)
+  where
+    go : (reapWs ws db k ≡ db k) ⊎ (reapWs ws db k ≡ svm.Account.empty) → ((reapWs ws db k).bytes ≡ (db k).bytes) × ((reapWs ws db k).owner ≡ (db k).owner)
+    go (inl e) = (ap (λ a. a.bytes) e, ap (λ a. a.owner) e)
+    go (inr e) = absurd (nz (rw e refl))

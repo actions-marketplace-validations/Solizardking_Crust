@@ -1,0 +1,21 @@
+// Solana transaction size policy. A model: Lean checks these obligations, and they say
+// nothing about deployed bytecode or about whether a runtime can verify a signature.
+spec pq_signature_sizes {
+  chain solana;
+
+  // sigFits: the signature alone is within the transaction limit
+  // restFits: the signature and everything else in the transaction are within it
+  fn single_transaction(sigFits: bool, restFits: bool) -> bool {
+    sigFits && restFits
+  }
+
+  obligation oversized_signature_is_refused {
+    statement: "∀ (r : Bool), single_transaction false r = false";
+    proof: "by decide";
+  }
+
+  obligation a_small_signature_is_not_enough {
+    statement: "∀ (s : Bool), single_transaction s false = false";
+    proof: "by decide";
+  }
+}

@@ -1,0 +1,115 @@
+# the 113 percolator-lean rows lost in ca1d7ab (stories S06/S07/S08) and their AnTT verdicts (SHOWDOWN.md). 'plumbing' = the Lean statement is over handler internals (Ptr / stack / SvmState frame), applied to ALL rows by tools/showcase_rows.tsv's rule; never counted as covered (a model analog is named where one exists). scope: TRACE (any world trace) or STEP (one op / pure lemma)
+story	verdict	scope	row	by
+S06	covered	STEP	TypedBufferShortfallAccounting.CounterLiquidation.compiled_liquidation_charge_effect	LPost.head/tail/m1sf, liq-charge
+S06	covered	STEP	TypedBufferShortfallAccounting.compiled_clearDeadLeg_charge_effect	CPost13.head/tail, clear-charge
+S06	covered	STEP	TypedBufferShortfallAccounting.clearDeadLeg_charge_effect	clear-charge, core-sum, nv-clear-hist
+S06	covered	STEP	TypedBufferShortfallAccounting.transaction_settlement_origin	LPost.head (sf at the transaction pre-state), liq-charge
+S06	covered	TRACE	TypedBufferShortfallAccounting.CompiledBufferStep.extract	counter-trace
+S06	covered	TRACE	TypedBufferShortfallAccounting.CompiledBufferStep.event_spec	counter-trace
+S06	covered	TRACE	TypedBufferShortfallAccounting.CompiledBufferTrace.provenance	counter-trace
+S06	covered	TRACE	TypedBufferShortfallAccounting.buffer_shortfall_trace_conservation	counter-sum-trace, reach-conservation, reach-suff
+S06	covered	TRACE	TypedBufferShortfallAccounting.CompiledBufferTrace.counterTrace	counter-sum-trace
+S06	covered	TRACE	TypedBufferShortfallAccounting.counterTrace_modular	counter-sum-trace
+S06	covered	TRACE	TypedBufferShortfallAccounting.counter_certificate_trace_conservation	counter-sum-trace, reach-conservation, reach-suff
+S06	plumbing		TypedBufferShortfallAccounting.compiled_settle_counter_certificate	compiled handler-internal lemma, no model counterpart by construction
+S06	covered	STEP	TypedBufferShortfallAccounting.compiled_takeover_counter_frame	liq1-frame
+S06	covered	STEP	TypedBufferShortfallAccounting.nonbankrupt_ops_never_charge_buffer	refresh-frame, trade-frame, match-frame, liq1-frame
+S06	plumbing		TypedBufferShortfallAccounting.compiled_writeOff_counter	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.compiled_bankruptcy_settle_buffer_charge_exact	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.compiled_firewall_counter	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.winner_counter_frame	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.tail_counter_frame	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.fin_counter_frame	compiled handler-internal lemma, no model counterpart by construction
+S06	covered	STEP	TypedBufferShortfallAccounting.chargeEffect_zero	sv-none, cb-kept
+S06	plumbing		TypedBufferShortfallAccounting.compiled_firewall_sibling_frame	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.cross_bankruptcy_sibling_frame_and_nat_order	compiled handler-internal lemma, no model counterpart by construction
+S06	covered	TRACE	TypedBufferShortfallAccounting.compiled_depositBuffer_counter_frame	counter-trace
+S06	covered	TRACE	TypedBufferShortfallAccounting.compiled_withdrawBuffer_counter_frame	counter-trace
+S06	covered	TRACE	TypedBufferShortfallAccounting.compiled_resolveMarket_counter_frame	counter-trace, res-cr
+S06	covered	TRACE	TypedBufferShortfallAccounting.dust_counter_frame	counter-trace
+S06	covered	TRACE	TypedBufferShortfallAccounting.resolved_routing_counter_frame	counter-trace, claim-456
+S06	covered	STEP	TypedBufferShortfallAccounting.refreshLeg_counter_fields	refresh-frame
+S06	covered	STEP	TypedBufferShortfallAccounting.compiled_refreshLeg_counter_frame	refresh-frame
+S06	covered	STEP	TypedBufferShortfallAccounting.CounterTrade.compiled_trade_counter_frame	trade-frame
+S06	covered	STEP	TypedBufferShortfallAccounting.CounterTrade.matcher_counter_frame	match-frame
+S06	covered	STEP	TypedBufferShortfallAccounting.compiled_matcher_first_counter_frame	match-frame
+S06	plumbing		TypedBufferShortfallAccounting.CounterTrade.FinancialEffect.of_fields	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.liq_prefix_state_with_mode	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.CounterTrade.FinancialEffect.trans	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.CounterTrade.financial_stack	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.CounterTrade.core_top	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.CounterTrade.netted_top	compiled handler-internal lemma, no model counterpart by construction
+S06	not covered		TypedBufferShortfallAccounting.CounterTrade.trade_md	
+S06	plumbing		TypedBufferShortfallAccounting.CounterTrade.md_dispatch	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.CounterTrade.settleDelta	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.CounterLiquidation.mode0_effect	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.CounterLiquidation.mode1_effect	compiled handler-internal lemma, no model counterpart by construction
+S06	not covered		TypedBufferShortfallAccounting.compiled_order_witness	
+S06	plumbing		TypedBufferShortfallAccounting.cross_bankruptcy_sibling_lockedMm_isolated_and_order_witness	compiled handler-internal lemma, no model counterpart by construction
+S08	partial		TypedWinnerPayoutChain.winner_open_close_realise_withdraw_exact_payout	winner-realize-exit-trace, winner-exit-trace
+S08	partial		TypedResolveFrontedDebt.dispatch_resolveMarket_fronted_le_uncovered_debt	DebtStep.resolve-haircut (STEP; its premise is the legs-free debt inequality and PotMutex, stronger than Lean's MarketDebtHistory, from which Lean derives them)
+S08	partial		TypedResolveDebtTrace.genesis_agaveTrace_establishes_marketDebtHistory	pnl-trace (MX)
+S08	partial		TypedResolveDebtTrace.genesis_debtChainTrace_establishes_marketDebtHistory	pnl-trace (MX)
+S07	partial		TypedPnlSolvent.typed_bounty_not_claimable_maxFront5000	pnl-trace (MX)
+S07	partial		TypedPnlSolvent.typed_chain_bounty_not_claimable_maxFront5000	pnl-trace (MX)
+S08	partial		TypedResolveWinnerHaircut.resolveMarket_winner_haircut_le_uncovered_debt	DebtStep.resolve-haircut (STEP; its premise is the legs-free debt inequality and PotMutex, stronger than Lean's MarketDebtHistory, from which Lean derives them)
+S08	partial		TypedResolveWinnerHaircut.dispatch_resolveMarket_winner_haircut_le_uncovered_debt	DebtStep.resolve-haircut (STEP; its premise is the legs-free debt inequality and PotMutex, stronger than Lean's MarketDebtHistory, from which Lean derives them)
+S08	not covered		TypedResolveWinnerWitness.concrete_zero_debt_full_payout_witness	
+S08	analog		TypedResolveWinnerWitness.concrete_nonzero_debt_haircut_witness	WinnerFx.nv-winner
+S08	not covered		TypedWinnerFrontedChain.winner_fronted_op23_op10_op7_exact_chain	
+S08	not covered		TypedWinnerFrontedMultiLegChain.winner_fronted_multiLeg_op23_op10_op7_chain	
+S08	not covered		TypedWinnerFrontedMultiLegDirectChain.winner_fronted_multiLeg_op23_op7_direct_chain	
+S08	not covered		TypedWinnerFrontedWitness.winner_fronted_op23_op10_op7_concrete_witness	
+S08	not covered		TypedWinnerFrontedMultiLegWitness.winner_fronted_multiLeg_long_partial_withdraw_witness	
+S08	not covered		TypedWinnerFrontedMultiLegShortWitness.winner_fronted_multiLeg_short_partial_withdraw_witness	
+S06	not covered		TypedBufferShortfallAccounting.CounterTrade.owned_valid	
+S06	not covered		TypedBufferShortfallAccounting.CounterTrade.owned_quad	
+S06	plumbing		TypedBufferShortfallAccounting.CounterTrade.qf_cond	compiled handler-internal lemma, no model counterpart by construction
+S06	not covered		TypedBufferShortfallAccounting.CounterTrade.op23_setup'	
+S07	plumbing		TypedCoreExactRules.adlActive_winddown_iff_adl_guard	no model counterpart
+S07	plumbing		TypedCoreExactRules.handleLiquidate_active_preserves_adl_min_or_winddown	no model counterpart
+S07	not covered		TypedCoreExactRules.handleLiquidate_trigger_and_exact_fee	
+S07	plumbing		TypedCoreExactRules.mode0_winddown_iff_adl_guard	no model counterpart
+S07	not covered		TypedCoreExactRules.op12_anti_selective_sibling_fresh	
+S08	partial		TypedLiveRefresh.dispatch_refreshLeg_active_exists	refresh-live (requires derived for closed winner legs)
+S08	partial		TypedLiveWinnerSeq.permissionless_live_realize_flat_winner_exact_seq	winner-realize-trace (cover as a market fact)
+S08	not covered		TypedResolveDebtTrace.genesis_dispatch_resolveMarket_fronted_le_trace_debt	
+S08	not covered		TypedResolveDebtTrace.genesis_resolve_insLp_queued_payout_loss_bound	
+S08	partial		TypedResolveWinnerClaim.claimResolvedTrace_summary	resolved-cover-trace, pnl-claim
+S08	not covered		TypedResolveWinnerClaim.genesis_resolveMarket_claimResolved_zero_debt_full_payout	
+S08	not covered		TypedResolveWinnerClaim.genesis_resolveMarket_claimTrace_winner_haircut_bound	
+S08	not covered		TypedResolveWinnerGenesisWitness.concrete_genesis_zero_debt_resolve_witness	
+S08	not covered		TypedResolveWinnerHaircut.genesis_dispatch_resolveMarket_winner_haircut_le_trace_debt	
+S08	not covered		TypedWinnerFrontedMultiLegOp23.op23_oracleAmm_close_both_sides_commit_step	
+S08	not covered		TypedWinnerFrontedMultiLegOp23Core.op23_dispatch_both_sides	
+S08	not covered		TypedWinnerFrontedMultiLegSetup.op7_multiLeg_step_from_realized	
+S08	partial		TypedResolveWinnerClaimStep.compiled_claimResolved_payout_effect	winner-claim-trace, claim-vals
+S06	plumbing		TypedBufferShortfallAccounting.CounterLiquidation.adl_step	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.CounterLiquidation.prop_step	compiled handler-internal lemma, no model counterpart by construction
+S08	plumbing		TypedLiveRefresh.settle_live_nonbankrupt_exists	no model counterpart
+S07	plumbing		TypedCoreExactRules.applyExecSpread_clamp_band	no model counterpart
+S07	not covered		TypedCoreExactRules.applySidePay_long_exact	
+S07	plumbing		TypedCoreExactRules.compiled_applySidePay_reduced_bound	model analog: Debt.gain-le / loss-ge
+S07	plumbing		TypedCoreExactRules.handleTradeWithMatcher_binds_limit_and_buy	no model counterpart
+S07	plumbing		TypedCoreExactRules.handleTrade_open_arm_spread_band	no model counterpart
+S07	plumbing		TypedCoreExactRules.handleUpdateOracle_funding_and_snap	no model counterpart
+S07	plumbing		TypedCoreExactRules.settleMatcherOffersLoop_leg_step	no model counterpart
+S07	plumbing		TypedCoreExactRules.tradeCore_mode0_spread_band	no model counterpart
+S06	plumbing		TypedBufferShortfallAccounting.compiled_bankruptcy_firewall_buffer_charge_exact	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.compiled_settle_charge_effect	compiled handler-internal lemma, no model counterpart by construction
+S06	covered	TRACE	TypedBufferShortfallAccounting.event_trace_conservation	reach-conservation
+S06	covered	TRACE	TypedBufferShortfallAccounting.event_trace_sufficient_buffer	reach-suff
+S06	covered	STEP	TypedBufferShortfallAccounting.exhausted_buffer_counterexample	ChargeFx.nv-exhausted
+S06	plumbing		TypedBufferShortfallAccounting.nonbankrupt_settle_never_charges_buffer	compiled handler-internal lemma, no model counterpart by construction
+S06	plumbing		TypedBufferShortfallAccounting.nonbankrupt_writeOff_never_charges	compiled handler-internal lemma, no model counterpart by construction
+S06	not covered		TypedBufferShortfallAccounting.waterfall_shortfall_toNat	
+S07	partial		TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv	pnl-trace (LS, BR, BW)
+S07	not covered		TypedPnlSolvent.liquidation_dust_snap	
+S07	partial		TypedPnlSolvent.winddown_shortfall_proRata_exit_solvent	resolved-cover-trace
+S08	plumbing		TypedLiveRefresh.winner_exists	model analog: winner-realize-trace, winner-front-exit-trace (the deferred case is not restated)
+S08	plumbing		TypedResolveFrontedDebt.compiled_settleAndRefreshLeg_preserves_debt	model analog: DebtStep.refresh-debt (STEP; requires no loss-quotient saturation where Lean adds the excess to U)
+S08	not covered		TypedResolveFrontedDebt.frontedDebtInv_trace	
+S08	covered	STEP	TypedResolveWinnerHaircut.resolve_winner_haircut_bound	DebtStep.haircut-bound (the same arithmetic from FrontedDebtInv with no legs and PotMutex)
+S08	partial		TypedResolveWinnerMath.multi_winner_haircut_sum_bound	fl-add, payouts-le
+S08	partial		TypedResolveWinnerMath.single_winner_haircut_le	claim-cs
+S08	not covered		TypedWinnerFrontedWitness.fOwnerW_onCurve	

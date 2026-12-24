@@ -1,0 +1,33 @@
+[
+  {
+    "name": "zero balance",
+    "balance": 0, "weights": [1, 9999],
+    "shares": [0, 0], "remainders": [0, 0], "unallocated": 0
+  },
+  {
+    "name": "one recipient",
+    "balance": 17, "weights": [10000],
+    "shares": [17], "remainders": [0], "unallocated": 0
+  },
+  {
+    "name": "exact split with zero weight",
+    "balance": 8, "weights": [2500, 0, 7500],
+    "shares": [2, 0, 6], "remainders": [0, 0, 0], "unallocated": 0
+  },
+  {
+    "name": "largest possible individual remainder",
+    "balance": 1, "weights": [9999, 1],
+    "shares": [0, 0], "remainders": [9999, 1], "unallocated": 1
+  },
+  {
+    "name": "three recipients leave two units",
+    "balance": 5, "weights": [3333, 3333, 3334],
+    "shares": [1, 1, 1], "remainders": [6665, 6665, 6670], "unallocated": 2
+  },
+  {
+    "name": "products beyond 64 bits",
+    "balance": 18446744073709551615, "weights": [1, 9999],
+    "shares": [1844674407370955, 18444899399302180659],
+    "remainders": [1615, 8385], "unallocated": 1
+  }
+]

@@ -1,0 +1,555 @@
+{
+  "schema": "simd-0772-evidence-ledger/v1",
+  "version": "0.1.0-draft",
+  "as_of": "2026-12-24",
+  "status": "independent research draft; author-run; independent review pending",
+  "classes": {
+    "model theorem/check": "A Lean kernel-checked statement about the abstract Crust model. Says nothing about Alpenglow, any implementation or any network.",
+    "finite example": "One synthetic case evaluated by crust eval and compared with a pinned expected outcome. Says nothing beyond that case.",
+    "measured runtime result": "A timing, throughput or resource measurement. None recorded in this draft."
+  },
+  "not_claimed": [
+    "runtime certification",
+    "cryptographic certification",
+    "security proof of Alpenglow",
+    "network-wide post-quantum security",
+    "liveness",
+    "Solana Foundation endorsement"
+  ],
+  "pinned": {
+    "simd_0772_merge_commit": "22a89cbdb526db9f08ec05e5cc3f813ade5e5568",
+    "crust_commit": "78c48dfa9612232755bfd5c9d8ab7ab1c8e88c96",
+    "lean": "4.36.0",
+    "crypto_notes_base": "984bdd44a087dc68733b50abc3bde8cde37ff120",
+    "pqai_commit": "4b21567b00151d40d66ba5a6076554f692f14fe7"
+  },
+  "entries": [
+    {
+      "id": "model-quorum_intersection_at_least_one_fifth",
+      "class": "model theorem/check",
+      "kind": "model theorem (abstract, universally quantified)",
+      "statement": "∀ (wA wB total overlap : Nat), 5 * wA ≥ 3 * total → 5 * wB ≥ 3 * total → wA + wB ≤ total + overlap → 5 * overlap ≥ total",
+      "status": "proved",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-quorum_intersection_via_threshold_fn",
+      "class": "model theorem/check",
+      "kind": "model theorem (abstract, universally quantified)",
+      "statement": "∀ (wA wB total overlap : Nat), sixty_percent wA total = true → sixty_percent wB total = true → wA + wB ≤ total + overlap → 5 * overlap ≥ total",
+      "status": "proved",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-small_overlap_rules_out_two_quorums",
+      "class": "model theorem/check",
+      "kind": "model theorem (abstract, universally quantified)",
+      "statement": "∀ (wA wB total overlap : Nat), 5 * overlap < total → wA + wB ≤ total + overlap → 5 * wA < 3 * total ∨ 5 * wB < 3 * total",
+      "status": "proved",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-overlap_exceeds_part_below_one_fifth",
+      "class": "model theorem/check",
+      "kind": "model theorem (abstract, universally quantified)",
+      "statement": "∀ (overlap total part : Nat), 5 * overlap ≥ total → 5 * part < total → part < overlap",
+      "status": "proved",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-joint_rule_rejects_60_and_59",
+      "class": "model theorem/check",
+      "kind": "finite example checked in Lean",
+      "statement": "direct_proof 60 100 59 100 = false ∧ single_epoch_only 60 100 = true",
+      "status": "proved",
+      "axioms": [],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-joint_rule_accepts_60_and_60",
+      "class": "model theorem/check",
+      "kind": "finite example checked in Lean",
+      "statement": "direct_proof 60 100 60 100 = true",
+      "status": "proved",
+      "axioms": [],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-joint_rule_rejects_59_and_60",
+      "class": "model theorem/check",
+      "kind": "finite example checked in Lean",
+      "statement": "direct_proof 59 100 60 100 = false",
+      "status": "proved",
+      "axioms": [],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-joint_rule_implies_single_epoch",
+      "class": "model theorem/check",
+      "kind": "model theorem (abstract)",
+      "statement": "∀ (a t b u : Nat), direct_proof a t b u = true → single_epoch_only a t = true",
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-counted_weight_scope",
+      "class": "model theorem/check",
+      "kind": "model theorem (abstract)",
+      "statement": "∀ (w : Nat), counted true w = w ∧ counted false w = 0",
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-gap_stops_later_reporting",
+      "class": "model theorem/check",
+      "kind": "model check (all boolean inputs, finite domain)",
+      "statement": "∀ (d1 d3 d4 : Bool), reported2 d1 false = false ∧ reported3 d1 false d3 = false ∧ reported4 d1 false d3 d4 = false",
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-first_gap_stops_all_reporting",
+      "class": "model theorem/check",
+      "kind": "model check (all boolean inputs, finite domain)",
+      "statement": "∀ (d2 d3 d4 : Bool), reported1 false = false ∧ reported4 false d2 d3 d4 = false",
+      "status": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-unbroken_chain_reports",
+      "class": "model theorem/check",
+      "kind": "finite example checked in Lean",
+      "statement": "reported4 true true true true = true ∧ reported3 true true false = false",
+      "status": "proved",
+      "axioms": [],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-reporting_is_monotone_backwards",
+      "class": "model theorem/check",
+      "kind": "model check (all boolean inputs, finite domain)",
+      "statement": "∀ (d1 d2 d3 d4 : Bool), reported4 d1 d2 d3 d4 = true → reported3 d1 d2 d3 = true ∧ reported2 d1 d2 = true ∧ reported1 d1 = true",
+      "status": "proved",
+      "axioms": [],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-commitment_alone_is_not_finality",
+      "class": "model theorem/check",
+      "kind": "model check (all boolean inputs, finite domain)",
+      "statement": "∀ (p s t : Bool), finality_assertion_supported true false false false = false",
+      "status": "proved",
+      "axioms": [],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-signatures_without_thresholds_are_not_finality",
+      "class": "model theorem/check",
+      "kind": "finite example checked in Lean",
+      "statement": "finality_assertion_supported true true true false = false",
+      "status": "proved",
+      "axioms": [],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "model-all_four_conditions_support_assertion",
+      "class": "model theorem/check",
+      "kind": "finite example checked in Lean",
+      "statement": "finality_assertion_supported true true true true = true",
+      "status": "proved",
+      "axioms": [],
+      "receipt": "receipts/pq_finality_model.receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-T-01",
+      "class": "finite example",
+      "group": "records",
+      "summary": "Epoch E record: aster 30, birch 25, cedar 20, dogwood 15, elm 6, fir 4 -> total(E) = 100",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-T-02",
+      "class": "finite example",
+      "group": "records",
+      "summary": "Epoch E+1 record: aster 27, birch 23, cedar 22, dogwood 16, elm 12, fir 0 (fir not admitted) -> total(E+1) = 100",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-T-03",
+      "class": "finite example",
+      "group": "records",
+      "summary": "Alternative epoch E+1 record: aster 25, birch 22, cedar 21, dogwood 20, elm 12, fir 0 -> total(E+1) = 100",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-01",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "Quorum A = {birch, cedar, dogwood} weighs 60 of 100 in epoch E",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-02",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "Quorum B = {aster, cedar, elm, fir} weighs 60 of 100 in epoch E",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-03",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "A and B overlap only in {cedar}, weight 20 of 100: the one-fifth bound is tight in this example",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-04",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "Consistency slack total + overlap - w(A) - w(B) = 100 + 20 - 60 - 60 = 0 (consistent)",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-05",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "Quorum C = {aster, birch, elm} weighs 61 of 100 in epoch E",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-06",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "C and D (={birch, cedar, dogwood}, 60) overlap in {birch}, weight 25 >= 20",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-07",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "Set F = {aster, birch} weighs 55 of 100: below 60, not a quorum",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-08",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "Non-quorum F and quorum D overlap in {birch}, weight 25: the bound only applies when BOTH sets reach 60",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-09",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "5*55 = 275 < 300 = 3*100, so 55 of 100 misses the threshold",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-QI-10",
+      "class": "finite example",
+      "group": "intersection",
+      "summary": "5*60 = 300 >= 300 = 3*100, so 60 of 100 meets the threshold",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-01",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "S = {aster, birch, cedar}: 75 in E, 72 in E+1 -> direct proof",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-02",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "Voters {aster, cedar, elm, fir} reach 60 in E, but fir is not admitted in E+1, so S = {aster, cedar, elm} weighs 56 in E -> no direct proof",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-03",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "S = {aster, birch, elm}: 61 in E, 59 in the alternative E+1 record -> no direct proof",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-04",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "S = {aster, cedar, elm}: 56 in E, 61 in E+1 -> no direct proof",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-05",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "S = {birch, cedar, dogwood}: 60 in E, 61 in E+1 -> direct proof",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-06",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "All six voted: S excludes fir (not admitted in E+1); 96 in E, 100 in E+1 -> direct proof",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-07",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "Abstract totals: 60 of 100 in E and 59 of 100 in E+1 -> no direct proof (the proposal's own numeric example)",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-08",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "Abstract totals: 60 of 100 in both epochs -> direct proof",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-JE-09",
+      "class": "finite example",
+      "group": "joint-epoch",
+      "summary": "The rejected alternative (block epoch only) would accept 60 of 100 in E regardless of E+1",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-EC-01",
+      "class": "finite example",
+      "group": "continuity",
+      "summary": "Direct proofs in epochs 1-4: reporting continues through epoch 4",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-EC-02",
+      "class": "finite example",
+      "group": "continuity",
+      "summary": "Epoch 3 has no direct proof: reporting stops from epoch 3 on, even though epoch 4 has one",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-EC-03",
+      "class": "finite example",
+      "group": "continuity",
+      "summary": "Epoch 1 (activation) has no direct proof: nothing is reported",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-EC-04",
+      "class": "finite example",
+      "group": "continuity",
+      "summary": "Epoch 2 has no direct proof: only epoch 1 is reported",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-EC-05",
+      "class": "finite example",
+      "group": "continuity",
+      "summary": "Epoch 4 has no direct proof: epochs 1-3 stay reported",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-EC-06",
+      "class": "finite example",
+      "group": "continuity",
+      "summary": "The epoch 3 gap from EC-02 is filled late by a direct proof for epoch 3: pending epochs are processed in order and reporting resumes",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-FN-01",
+      "class": "finite example",
+      "group": "four-notions",
+      "summary": "Key commitment recorded only -> no finality assertion",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-FN-02",
+      "class": "finite example",
+      "group": "four-notions",
+      "summary": "Commitment + proof of possession -> no finality assertion",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-FN-03",
+      "class": "finite example",
+      "group": "four-notions",
+      "summary": "Commitment + proof of possession + valid signatures, thresholds not met -> no finality assertion",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-FN-04",
+      "class": "finite example",
+      "group": "four-notions",
+      "summary": "Thresholds met as arithmetic, but no recorded key, possession proof or valid signature -> no finality assertion",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-FN-05",
+      "class": "finite example",
+      "group": "four-notions",
+      "summary": "All four hold -> the model's finality-assertion predicate is true (still only a model predicate)",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-RJ-01",
+      "class": "finite example",
+      "group": "rejected",
+      "summary": "Claimed overlap 10 with two 60-weight sets in a 100 record is inconsistent (100 + 10 - 60 - 60 < 0): rejected by checked arithmetic",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-RJ-02",
+      "class": "finite example",
+      "group": "rejected",
+      "summary": "A weight given as a string is rejected by type checking",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-RJ-03",
+      "class": "finite example",
+      "group": "rejected",
+      "summary": "A record with five weights instead of six is rejected (reported as a type mismatch)",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-RJ-04",
+      "class": "finite example",
+      "group": "rejected",
+      "summary": "Weights that overflow u64 are rejected, never wrapped",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    },
+    {
+      "id": "example-RJ-05",
+      "class": "finite example",
+      "group": "rejected",
+      "summary": "A membership flag given as 1 instead of true/false is rejected",
+      "matched_expected": true,
+      "receipt": "receipts/fixtures-receipt.json",
+      "review": "pending"
+    }
+  ],
+  "measured_runtime_results": []
+}

@@ -1,0 +1,402 @@
+-- S08 resolved-winner payouts at TRACE scope: on a RESOLVED market the realizedPool covers every remaining
+-- claim at the resolution ratio, whatever the order of the claims; and a flat winner's claim (op 17) succeeds
+-- from every reachable state and its payout is withdrawable (op 7), exactly.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌*◌, ◌/◌, ◌^◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Bytes use rd
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, eqb-refl, allOk
+from svm.Trace use sumV, nodupL
+from perc.Global use isDex, stateOf
+from perc.Showcase.PnlStep use lsum, st, rp, tp, num, den, fl-add, fl-le
+from perc.Showcase.PnlInv use InvW
+
+-- the resolved payouts of a set of portfolios on market M: each pays floor(its posPnl on M * num / den)
+unfoldable pub payouts : Db → ℕ → List ℕ → ℕ
+payouts d M [] = 0
+payouts d M (F ∷ S) = lsum d F M * num d M / den d M + payouts d M S
+
+pub payouts-le : (d : Db) (M : ℕ) (S : List ℕ) → payouts d M S ≤ sumV (λ e F. lsum e F M) d S * num d M / den d M
+unfolding payouts sumV
+payouts-le d M [] = omega
+payouts-le d M (F ∷ S) = let ih = payouts-le d M S in let f = fl-add (lsum d F M) (sumV (λ e G. lsum e G M) d S) (num d M) (den d M) in omega (ih, f)
+
+-- on every RESOLVED market, the resolved payouts of ANY duplicate-free set of portfolios sum to at most its
+-- realizedPool, and the ratio is at most 1
+abbrev pub ResCover : ℕ → Db → Type 0
+ResCover core db = (M : ℕ) → stateOf core true (db M) ≡ true → st db M ≡ 2
+  → (S : List ℕ) → nodupL S ≡ true → ((s : ℕ) → mem s S ≡ true → stateOf core false (db s) ≡ true)
+  → (num db M ≤ den db M) × (payouts db M S ≤ rp db M)
+
+-- ==== TRACE THEOREM (ORDER INDEPENDENCE OF RESOLVED CLAIMS): at every reachable state, `ResCover`. Each claim
+-- pays its leg's floor(posPnl * num / den) out of realizedPool and lowers totalPosPnl by the posPnl, so whichever
+-- claims run first, the rest stay covered.
+pub resolved-cover-trace : (I : perc.Global.Ids) (P : perc.Global.Params)
+  → (g d : svm.Trace.St) → InvW I.core g.db → svm.Trace.Reach (perc.Global.world I P) g d → ResCover I.core d.db
+resolved-cover-trace I P g d ig r M mk rs S nd ps =
+  let W = perc.Showcase.PnlTrace.pnl-trace I P g d ig r in
+  let ri = W.1 M mk rs in
+  let ls = W.0 M mk S nd ps in
+  ( ri.0
+  , omega (payouts-le d.db M S, fl-le (sumV (λ e F. lsum e F M) d.db S) (tp d.db M) (num d.db M) (den d.db M) ls, ri.1) )
+
+-- ---- THE CLAIM'S ARITHMETIC REQUIRES, from the invariants' bounds on its Dex, market and portfolio
+pub claim-cs : (db : Db) (D M F j : ℕ)
+  → fld 8 db D 88 ≡ fld 8 db D 96 + fld 8 db D 104 + fld 8 db D 112 + fld 8 db D 120 + fld 8 db D 128
+  → fld 8 db M 176 ≤ fld 8 db D 112 → fld 8 db M 184 ≤ fld 8 db D 104 → fld 8 db M 304 ≤ fld 8 db D 120 → fld 8 db M 400 ≤ fld 8 db D 128
+  → fld 8 db F 88 + fld 8 db F 16 ≤ fld 8 db D 96
+  → fld 8 db F (perc.CoreRefresh.legB j + 64) ≤ fld 8 db M 192
+  → fld 8 db M 272 ≤ fld 8 db M 280 → fld 8 db M 192 * fld 8 db M 272 / fld 8 db M 280 ≤ fld 8 db M 176
+  → allOk (perc.CoreClaim.claimV db D M F j).cs ≡ true
+unfolding perc.CoreClaim.claimV allOk
+claim-cs db D M F j vD rR iI wW bB cC pT nd ri =
+  let pos = fld 8 db F (perc.CoreRefresh.legB j + 64) in let n = fld 8 db M 272 in let d = fld 8 db M 280 in
+  let a1 : pos * n / d ≤ fld 8 db M 192 * n / d = fl-le pos (fld 8 db M 192) n d pT in
+  let a2 : pos * n / d ≤ pos = rw (native.Nat.mul_comm pos n) (svm.Queue.muldiv-le n pos d nd) in
+  let vl = svm.Account.fld-lt 8 db D 88 in
+  let pl = svm.Account.fld-lt 8 db F (perc.CoreRefresh.legB j + 64) in
+  unfold perc.CoreRefresh.mdOk in grind (vD, rR, iI, wW, bB, cC, pT, nd, ri, a1, a2, vl, pl) steps 12800000
+
+-- the claim's requires, as its handler lists them
+abbrev pub claimCs : Ix → Db → List (Bool × ℕ)
+claimCs ix db = let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in
+  let j = perc.CoreRefresh.findLeg db F (fld 8 db M 8) in let lb = perc.CoreRefresh.legB j in
+  std.List.◌++◌ (perc.CoreRefresh.dmpChecks perc.CoreClaim.resSt ix db)
+    ((ltb j 8, perc.CoreRefresh.legNotFound) ∷ (eqb (fld 32 db F (lb + 16)) M, perc.Errors.marketMismatch)
+     ∷ (eqb (fld 1 db F (lb + 1)) 0 && eqb (fld 8 db F (lb + 48)) 0, perc.CoreClaim.nonzeroOi) ∷ (perc.CoreClaim.claimV db D M F j).cs)
+
+abbrev pub claimEs : Ix → Db → List svm.Contract.Eff
+claimEs ix db = let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in
+  perc.CoreClaim.claimEffects D M F (perc.CoreRefresh.findLeg db F (fld 8 db M 8)) (perc.CoreClaim.claimV db D M F (perc.CoreRefresh.findLeg db F (fld 8 db M 8)))
+
+-- ONE STEP (from ANY state): an op 17 (accounts Dex, market, portfolio, all writable) whose requires hold
+-- succeeds through the world; the three accounts end as the claim's effects leave them (they are funded, so
+-- none is reaped) and every other account is untouched
+pub claim-live : (I : perc.Global.Ids) (P : perc.Global.Params) (s : svm.Trace.St) (ix : Ix)
+  → ix.prog ≡ I.core → rd 1 ix.ixd 0 ≡ 17 → s.slot ≤ ix.slot → svm.Trace.signersOk (perc.Global.world I P) ix.signers ≡ true
+  → ix.writable ≡ [ key ix 0, key ix 1, key ix 2 ]
+  → allOk (claimCs ix s.db) ≡ true → 0 < (s.db (key ix 0)).lamports → 0 < (s.db (key ix 1)).lamports → 0 < (s.db (key ix 2)).lamports
+  → (s' : svm.Trace.St) × svm.Trace.Step (perc.Global.world I P) s s' × (s'.slot ≡ ix.slot)
+    × ((k : ℕ) → (eqb k (key ix 0) ≡ true) ⊎ ((eqb k (key ix 1) ≡ true) ⊎ (eqb k (key ix 2) ≡ true)) → s'.db k ≡ svm.Contract.apply (claimEs ix s.db) s.db k)
+    × ((k : ℕ) → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → eqb k (key ix 2) ≡ false → s'.db k ≡ s.db k)
+claim-live I P s ix pc op sl so cw h l0 l1 l2 =
+  let db = s.db in
+  let es = claimEs ix db in let post = svm.Contract.apply es db in
+  let run0 : perc.CoreClaim.claimResolved ix db ≡ ok post = unfold perc.CoreClaim.claimResolved in svm.Contract.step-all _ es db h in
+  let CP = perc.CoreClaim.claim-post-all ix db post run0 in
+  let ws = std.List.◌++◌ ix.writable [] in
+  let wsE : ws ≡ [ key ix 0, key ix 1, key ix 2 ] = ap (λ x. std.List.◌++◌ x []) cw in
+  let fr : svm.Trace.Frame ix db post = λ k m.
+      let m2 : mem k [ key ix 0, key ix 1, key ix 2 ] ≡ false = rw cw at m in
+      CP.frame k (unfold mem in grind_qf m2) (unfold mem in grind_qf m2) (unfold mem in grind_qf m2) in
+  let c1 : eqb ix.prog I.core ≡ true = rw pc (eqb-refl I.core) in
+  let run : (perc.Global.world I P).run ix.prog ix db ≡ ok post
+    = unfold perc.Global.world perc.Global.coreRun perc.CoreAll.ownRun in rw (c1, op) run0 in
+  let mr : mem ix.prog (perc.Global.world I P).regIds ≡ true = rw pc (unfold perc.Global.world mem in grind_qf (eqb-refl I.core)) in
+  let stp = svm.Trace.step {s = s} sl (svm.Trace.tours ix post refl mr so run fr svm.Trace.tnil) in
+  let lv : (i : ℕ) → 0 < (db (key ix i)).lamports → (post (key ix i)).lamports ≡ 0 → ⊥ = λ i p z. omega (z, CP.lam (key ix i), p) in
+  let live : (i : ℕ) → mem (key ix i) ws ≡ true → 0 < (db (key ix i)).lamports → svm.Account.commit ws db post (key ix i) ≡ post (key ix i)
+    = λ i m p. svm.Account.commit-live ws db post (key ix i) m (lv i p) in
+  let m0 : mem (key ix 0) ws ≡ true = rw wsE (unfold mem in grind_qf (eqb-refl (key ix 0))) in
+  let m1 : mem (key ix 1) ws ≡ true = rw wsE (unfold mem in grind_qf (eqb-refl (key ix 1))) in
+  let m2 : mem (key ix 2) ws ≡ true = rw wsE (unfold mem in grind_qf (eqb-refl (key ix 2))) in
+  let C0 = live 0 m0 l0 in let C1 = live 1 m1 l1 in let C2 = live 2 m2 l2 in
+  ( record { db = svm.Account.commit ws db post; slot = ix.slot }
+  , stp , refl
+  , λ k c. go3 k c C0 C1 C2
+  , λ k a b c. svm.Account.commit-readonly ws db post k (rw wsE (unfold mem in grind_qf (a, b, c))) )
+  where
+    W : List ℕ
+    W = std.List.◌++◌ ix.writable []
+    Q : Db
+    Q = svm.Contract.apply (claimEs ix s.db) s.db
+    go3 : (k : ℕ) → (eqb k (key ix 0) ≡ true) ⊎ ((eqb k (key ix 1) ≡ true) ⊎ (eqb k (key ix 2) ≡ true))
+      → svm.Account.commit W s.db Q (key ix 0) ≡ Q (key ix 0) → svm.Account.commit W s.db Q (key ix 1) ≡ Q (key ix 1)
+      → svm.Account.commit W s.db Q (key ix 2) ≡ Q (key ix 2) → svm.Account.commit W s.db Q k ≡ Q k
+    go3 k (inl e) a b c = rw ((eqb-eq-true_iff _ _).0 e) a
+    go3 k (inr (inl e)) a b c = rw ((eqb-eq-true_iff _ _).0 e) b
+    go3 k (inr (inr e)) a b c = rw ((eqb-eq-true_iff _ _).0 e) c
+
+-- ---- after a claim the portfolio is still flat: the claimed slot keeps its flat side byte (or is zeroed),
+-- and the claim writes no other slot
+pub zl-side : (es : List svm.Contract.Eff) (db : Db) (F lb : ℕ) → lb + 104 ≤ length (db F).bytes
+  → fld 1 (svm.Contract.apply (std.List.◌++◌ es (perc.CoreRefresh.zeroLeg F lb)) db) F (lb + 1) ≡ 0
+unfolding perc.CoreRefresh.zeroLeg
+zl-side es db F lb l =
+  let d1 = svm.Contract.apply es db in
+  let l1 : length (d1 F).bytes ≡ length (db F).bytes = svm.Contract.apply-length es db F in
+  let rest = [ svm.Contract.wfield 8 F (lb + 8) 0, svm.Contract.wfield 8 F (lb + 16) 0, svm.Contract.wfield 8 F (lb + 24) 0, svm.Contract.wfield 8 F (lb + 32) 0
+    , svm.Contract.wfield 8 F (lb + 40) 0, svm.Contract.wfield 8 F (lb + 48) 0, svm.Contract.wfield 8 F (lb + 56) 0, svm.Contract.wfield 8 F (lb + 64) 0, svm.Contract.wfield 8 F (lb + 72) 0
+    , svm.Contract.wfield 8 F (lb + 80) 0, svm.Contract.wfield 8 F (lb + 88) 0, svm.Contract.wfield 8 F (lb + 96) 0 ] in
+  let d2 = svm.Contract.apply1 (svm.Contract.wfield 8 F lb 0) d1 in
+  let mr : svm.Contract.missesAll rest F (lb + 1) 1 ≡ true = unfold svm.Contract.missesAll svm.Contract.misses in grind (eqb-refl F) in
+  let e1 : svm.Contract.apply (std.List.◌++◌ es (perc.CoreRefresh.zeroLeg F lb)) db ≡ svm.Contract.apply rest d2
+    = svm.Contract.apply-append es _ db ∙ svm.Contract.apply-cons (svm.Contract.wfield 8 F lb 0) rest d1 in
+  let e2 : fld 1 (svm.Contract.apply rest d2) F (lb + 1) ≡ fld 1 d2 F (lb + 1) = svm.Contract.fld-apply-miss rest d2 F (lb + 1) 1 mr in
+  let e3 : fld 1 d2 F (lb + 1) ≡ svm.Bytes.rd 1 (svm.Bytes.wr 8 (d1 F).bytes lb 0) (lb + 1)
+    = svm.Contract.fld-apply1-wfield 1 8 F lb 0 F (lb + 1) d1 ∙ svm.Account.fld-put_raw 1 8 d1 F lb 0 F (lb + 1) ∙ rw (eqb-refl F) refl in
+  rw (e1, e2, e3) (perc.Showcase.PnlStep.rd1-wr0 8 (d1 F).bytes lb (lb + 1) omega omega (rw l1 (omega l)))
+
+pub claim-flat : (db : Db) (D M F j : ℕ) (v : perc.CoreClaim.CV) → j < 8 → eqb D F ≡ false → eqb M F ≡ false → length (db F).bytes ≡ 976
+  → fld 1 db F (perc.CoreRefresh.legB j + 1) ≡ 0
+  → perc.CoreExit.flatPfl db F ≡ true → perc.CoreExit.flatPfl (svm.Contract.apply (perc.CoreClaim.claimEffects D M F j v) db) F ≡ true
+unfolding perc.CoreExit.legFlat perc.CoreExit.flatPfl
+claim-flat db D M F j v j8 df mf lF s0 fl =
+  let es = perc.CoreClaim.claimEffects D M F j v in let p = svm.Contract.apply es db in
+  let I = perc.Showcase.PnlStep.claim-in D M F j v j8 df mf in
+  -- the claimed slot: its side byte reads 0 after the claim
+  let sj : fld 1 p F (perc.CoreRefresh.legB j + 1) ≡ 0 = perc.CoreRefresh.bsp v.free
+    (λ e. let q : es ≡ std.List.◌++◌ (pre v) (perc.CoreRefresh.zeroLeg F (perc.CoreRefresh.legB j)) = unfold perc.CoreClaim.claimEffects in rw e refl in
+      rw q (zl-side (pre v) db F (perc.CoreRefresh.legB j) (rw lF (omega j8))))
+    (λ e. let q : es ≡ std.List.◌++◌ (pre v) [ svm.Contract.wfield 8 F (perc.CoreRefresh.legB j + 64) 0 ] = unfold perc.CoreClaim.claimEffects in rw e refl in
+      let m : svm.Contract.missesAll (std.List.◌++◌ (pre v) [ svm.Contract.wfield 8 F (perc.CoreRefresh.legB j + 64) 0 ]) F (perc.CoreRefresh.legB j + 1) 1 ≡ true
+        = unfold svm.Contract.missesAll svm.Contract.misses in grind (df, mf, eqb-refl F) in
+      rw q (svm.Contract.fld-apply-miss _ db F _ 1 m ∙ s0)) in
+  let f0 : (i : ℕ) → i < 8 → perc.CoreExit.legFlat db F i ≡ true = λ i i8. fl8 i i8 fl in
+  let lf : (i : ℕ) → i < 8 → perc.CoreExit.legFlat p F i ≡ true = λ i i8. perc.CoreRefresh.bsp (eqb i j)
+      (λ e. let q : i ≡ j = (eqb-eq-true_iff _ _).0 e in rw q (rw sj (grind_qf (eqb-refl 0))))
+      (λ e. let ne : (i ≡ j → ⊥) = (eqb-eq-false_iff _ _).0 e in
+        let d : (c : ℕ) → c + 1 ≤ 104 → perc.Showcase.PnlStep.disjW (perc.CoreRefresh.legB i + c) 1 (perc.Showcase.PnlStep.zW j) ≡ true
+          = λ c h. perc.Showcase.PnlStep.disjW-app _ _ _ _ (perc.Showcase.PnlStep.dj-hdr i c 1 16 112 omega)
+              (perc.Showcase.PnlStep.disjW-app _ _ _ _ (perc.Showcase.PnlStep.dj-leg i j c 1 0 104 ne h omega) (unfold perc.Showcase.PnlStep.disjW in refl)) in
+        let e0 : perc.CoreRefresh.legB i + 0 ≡ perc.CoreRefresh.legB i = omega in
+        let d0 : perc.Showcase.PnlStep.disjW (perc.CoreRefresh.legB i + 0) 1 (perc.Showcase.PnlStep.zW j) ≡ true = d 0 omega in
+        let m0 = perc.Showcase.PnlStep.in-miss es F (perc.CoreRefresh.legB i) 1 (perc.Showcase.PnlStep.zW j) I (rw e0 at d0) in
+        let m1 = perc.Showcase.PnlStep.in-miss es F (perc.CoreRefresh.legB i + 1) 1 (perc.Showcase.PnlStep.zW j) I (d 1 omega) in
+        rw (svm.Contract.fld-apply-miss es db F _ 1 m0, svm.Contract.fld-apply-miss es db F _ 1 m1) (f0 i i8)) in
+  grind_qf (lf 0 omega, lf 1 omega, lf 2 omega, lf 3 omega, lf 4 omega, lf 5 omega, lf 6 omega, lf 7 omega)
+  where
+    fl8 : (i : ℕ) → i < 8 → perc.CoreExit.flatPfl db F ≡ true → perc.CoreExit.legFlat db F i ≡ true
+    fl8 zero h x = grind_qf x
+    fl8 (suc zero) h x = grind_qf x
+    fl8 (suc (suc zero)) h x = grind_qf x
+    fl8 (suc (suc (suc zero))) h x = grind_qf x
+    fl8 (suc (suc (suc (suc zero)))) h x = grind_qf x
+    fl8 (suc (suc (suc (suc (suc zero))))) h x = grind_qf x
+    fl8 (suc (suc (suc (suc (suc (suc zero)))))) h x = grind_qf x
+    fl8 (suc (suc (suc (suc (suc (suc (suc zero))))))) h x = grind_qf x
+    fl8 (suc (suc (suc (suc (suc (suc (suc (suc i)))))))) h x = absurd (omega h)
+    pre : perc.CoreClaim.CV → List svm.Contract.Eff
+    pre w = [ svm.Contract.wfield 8 D 96 w.C, svm.Contract.wfield 8 D 104 w.I, svm.Contract.wfield 8 D 112 w.R, svm.Contract.wfield 8 D 120 w.Rew, svm.Contract.wfield 8 D 128 w.B
+      , svm.Contract.wfield 8 M 176 w.rp, svm.Contract.wfield 8 M 184 w.ins, svm.Contract.wfield 8 M 192 w.tp, svm.Contract.wfield 8 M 360 w.fr, svm.Contract.wfield 8 M 304 w.rew, svm.Contract.wfield 8 M 400 w.buf
+      , svm.Contract.wfield 8 F 88 w.cap ]
+
+-- ---- what a resolved winner checks on the CURRENT state: the claim (op 17) on its Dex, the RESOLVED market and
+-- its portfolio, whose leg on the market is flat; and the withdrawal (op 7) of exactly the payout, as
+-- `CoreExit.CollExit` asks for it (the portfolio flat, the owner signing, the quote mint and its destination).
+-- The payout is floor(posPnl * num / den) of the leg. IRREDUCIBLE (as for every exit): vault and destination
+-- not frozen.
+abbrev pub payOf : Db → ℕ → ℕ → ℕ
+payOf db M F = fld 8 db F (perc.CoreRefresh.legB (perc.CoreRefresh.findLeg db F (fld 8 db M 8)) + 64) * num db M / den db M
+
+pub record WinExit (I : perc.Global.Ids) (P : perc.Global.Params) (s : svm.Trace.St) (ixC ix : Ix) : Type 0 where
+  -- the claim
+  pub cProg : ixC.prog ≡ I.core
+  pub cOp : rd 1 ixC.ixd 0 ≡ 17
+  pub cSlot : s.slot ≤ ixC.slot
+  pub cSig : svm.Trace.signersOk (perc.Global.world I P) ixC.signers ≡ true
+  pub cShape : (leb 3 (svm.Account.nAccs ixC) && allOk (perc.Ins.Module.nonDup ixC 0 3)) ≡ true
+  pub cWr : ixC.writable ≡ [ key ixC 0, key ixC 1, key ixC 2 ]
+  -- the Dex, the RESOLVED market and the portfolio (all funded)
+  pub dex : isDex I.core (s.db (key ixC 0)) ≡ true
+  pub mkt : stateOf I.core true (s.db (key ixC 1)) ≡ true
+  pub pfl : stateOf I.core false (s.db (key ixC 2)) ≡ true
+  pub mLink : fld 32 s.db (key ixC 1) 16 ≡ key ixC 0
+  pub pLink : fld 32 s.db (key ixC 2) 24 ≡ key ixC 0
+  pub res : st s.db (key ixC 1) ≡ 2
+  pub fund0 : 0 < (s.db (key ixC 0)).lamports
+  pub fund1 : 0 < (s.db (key ixC 1)).lamports
+  pub fund2 : 0 < (s.db (key ixC 2)).lamports
+  -- its leg on the market: found, keyed to it, flat
+  pub leg8 : perc.CoreRefresh.findLeg s.db (key ixC 2) (fld 8 s.db (key ixC 1) 8) < 8
+  pub legKey : fld 32 s.db (key ixC 2) (perc.CoreRefresh.legB (perc.CoreRefresh.findLeg s.db (key ixC 2) (fld 8 s.db (key ixC 1) 8)) + 16) ≡ key ixC 1
+  pub legSide : fld 1 s.db (key ixC 2) (perc.CoreRefresh.legB (perc.CoreRefresh.findLeg s.db (key ixC 2) (fld 8 s.db (key ixC 1) 8)) + 1) ≡ 0
+  pub legRaw : fld 8 s.db (key ixC 2) (perc.CoreRefresh.legB (perc.CoreRefresh.findLeg s.db (key ixC 2) (fld 8 s.db (key ixC 1) 8)) + 48) ≡ 0
+  -- the withdrawal of the payout
+  pub wD : key ix 0 ≡ key ixC 0
+  pub wF : key ix 1 ≡ key ixC 2
+  pub wAmt : rd 8 ix.ixd 1 ≡ payOf s.db (key ixC 1) (key ixC 2)
+  pub wSlot : ixC.slot ≤ ix.slot
+  pub prog : ix.prog ≡ I.core
+  pub op7 : rd 1 ix.ixd 0 ≡ 7
+  pub tok6 : key ix 6 ≡ svm.Spl.TOKEN_PROGRAM
+  pub sig : svm.Trace.signersOk (perc.Global.world I P) ix.signers ≡ true
+  pub shape : perc.CoreExit.opShape ix ≡ true
+  pub owner : fld 32 s.db (key ix 1) perc.Core.F_owner ≡ key ix 2
+  pub mint : key ix 4 ≡ fld 32 s.db (key ix 0) perc.Core.D_quoteMint
+  pub vault : key ix 5 ≡ fld 32 s.db (key ix 0) perc.Core.D_vaultPda
+  pub mintOwn : (s.db (key ix 4)).owner ≡ svm.Spl.TOKEN_PROGRAM
+  pub mintLen : length (s.db (key ix 4)).bytes ≡ svm.Spl.MINT_LEN
+  pub mintInit : fld 1 s.db (key ix 4) svm.Spl.M_isInitialized ≡ 1
+  pub mintDec : fld 1 s.db (key ix 4) svm.Spl.M_decimals ≡ fld 1 s.db (key ix 0) perc.Core.D_decimals
+  pub vaultState : fld 1 s.db (key ix 5) svm.Spl.T_state ≡ 1
+  pub dstOwn : (s.db (key ix 3)).owner ≡ svm.Spl.TOKEN_PROGRAM
+  pub dstLen : length (s.db (key ix 3)).bytes ≡ svm.Spl.ACCOUNT_LEN
+  pub dstState : fld 1 s.db (key ix 3) svm.Spl.T_state ≡ 1
+  pub dstMint : fld 32 s.db (key ix 3) svm.Spl.T_mint ≡ key ix 4
+  pub dstNotVault : key ix 3 ≡ key ix 5 → ⊥
+  pub dstRoom : svm.Spl.amount s.db (key ix 3) + rd 8 ix.ixd 1 < 2 ^ 64
+  pub dstFunded : 0 < (s.db (key ix 3)).lamports
+  pub pos : 0 < rd 8 ix.ixd 1
+  pub flat : perc.CoreExit.flatPfl s.db (key ix 1) ≡ true
+  pub margin : fld 8 s.db (key ix 1) perc.Core.F_im ≤ fld 8 s.db (key ix 1) perc.Core.F_cap + fld 8 s.db (key ix 1) perc.Core.F_lockedMm
+
+-- the claim leaves the portfolio's initial-margin total (offset 104)
+pub claim-f104 : (D M F j : ℕ) (v : perc.CoreClaim.CV) → j < 8 → eqb F D ≡ false → eqb F M ≡ false
+  → svm.Contract.missesAll (perc.CoreClaim.claimEffects D M F j v) F 104 8 ≡ true
+unfolding perc.CoreClaim.claimEffects perc.CoreRefresh.zeroLeg svm.Contract.missesAll svm.Contract.misses
+claim-f104 D M F j v j8 fd fm = perc.CoreRefresh.bsp v.free
+  (λ e. rw e (grind (fd, fm, eqb-refl F, j8)))
+  (λ e. rw e (grind (fd, fm, eqb-refl F, j8)))
+
+-- the claim's head requires (accounts, kinds, links, RESOLVED)
+pub claim-dmp : (core : ℕ) (ix : Ix) (db : Db) → ix.prog ≡ core → (leb 3 (svm.Account.nAccs ix) && allOk (perc.Ins.Module.nonDup ix 0 3)) ≡ true
+  → ix.writable ≡ [ key ix 0, key ix 1, key ix 2 ]
+  → isDex core (db (key ix 0)) ≡ true → stateOf core true (db (key ix 1)) ≡ true → stateOf core false (db (key ix 2)) ≡ true
+  → fld 32 db (key ix 1) 16 ≡ key ix 0 → fld 32 db (key ix 2) 24 ≡ key ix 0 → st db (key ix 1) ≡ 2
+  → allOk (perc.CoreRefresh.dmpChecks perc.CoreClaim.resSt ix db) ≡ true
+unfolding perc.CoreRefresh.dmpChecks isDex stateOf perc.Ins.Module.len allOk fld
+claim-dmp core ix db pc sh cw dx mk pf l1 l2 rs =
+  let w : (i : ℕ) → i < 3 → svm.Account.isWritable ix i ≡ true = λ i h. unfold svm.Account.isWritable in rw cw (unfold mem in
+    perc.CoreRefresh.bsp (eqb i 0) (λ e. rw ((eqb-eq-true_iff _ _).0 e) (grind_qf (eqb-refl (key ix 0))))
+      (λ e. perc.CoreRefresh.bsp (eqb i 1) (λ e1. rw ((eqb-eq-true_iff _ _).0 e1) (grind_qf (eqb-refl (key ix 1))))
+        (λ e1. let q : i ≡ 2 = omega (h, (eqb-eq-false_iff _ _).0 e, (eqb-eq-false_iff _ _).0 e1) in rw q (grind_qf (eqb-refl (key ix 2)))))) in
+  let oc : (k : ℕ) → eqb (db k).owner core ≡ true → eqb (db k).owner ix.prog ≡ true = λ k o. rw pc o in
+  rw (svm.Contract.allOk-append _ _) (grind_qf (sh, w 0 omega, w 1 omega, w 2 omega, oc (key ix 0) (grind_qf dx), oc (key ix 1) (grind_qf mk), oc (key ix 2) (grind_qf pf),
+    dx, mk, pf, (eqb-eq-true_iff _ _).1 l1, (eqb-eq-true_iff _ _).1 l2, (eqb-eq-true_iff _ _).1 rs))
+
+pub dex-same : (core : ℕ) (a b : Account) → b.owner ≡ a.owner → length b.bytes ≡ length a.bytes → rd 4 b.bytes 0 ≡ rd 4 a.bytes 0
+  → isDex core a ≡ true → isDex core b ≡ true
+unfolding isDex
+dex-same core a b o l m h = rw (o, l, m) h
+
+pub st-same : (core : ℕ) (mk : Bool) (a b : Account) → b.owner ≡ a.owner → length b.bytes ≡ length a.bytes → rd 4 b.bytes 0 ≡ rd 4 a.bytes 0
+  → stateOf core mk a ≡ true → stateOf core mk b ≡ true
+unfolding stateOf
+st-same core mk a b o l m h = rw (o, l, m) h
+
+pub flat-eq : (d e : Db) (F : ℕ) → e F ≡ d F → perc.CoreExit.flatPfl e F ≡ perc.CoreExit.flatPfl d F
+unfolding perc.CoreExit.flatPfl perc.CoreExit.legFlat fld
+flat-eq d e F p = rw p refl
+
+pub fld-eq0 : (w : ℕ) (d e : Db) (k o : ℕ) → e k ≡ d k → fld w e k o ≡ fld w d k o
+unfolding fld
+fld-eq0 w d e k o p = rw p refl
+
+-- ==== TRACE THEOREM (S08: A RESOLVED WINNER IS PAID, EXACTLY): from EVERY state reachable from a genesis
+-- satisfying INV-1/2/3 and INV-W (after any transactions of any programs, signers and third-party callees), a
+-- winner whose leg on a RESOLVED market is flat (`WinExit`: facts about its own instructions and accounts on
+-- the current state) has two transactions: the claim (op 17, permissionless) succeeds through the world, and
+-- then its own withdrawal (op 7) succeeds and pays EXACTLY floor(posPnl * num / den) into its destination.
+-- Every Core require of the claim (realizedPool, totalResidual, capital and overflow bounds, posPnl ≤
+-- totalPosPnl) is DERIVED from the invariants, not assumed.
+pub winner-exit-trace : (I : perc.Global.Ids) (P : perc.Global.Params) (g s : svm.Trace.St)
+  → perc.Global.AllP (perc.Global.DexCons I.core) g.db → perc.Solvency.Inv2 I.core (perc.Global.world I P) g.db → perc.Buckets.Inv3 I.core g.db
+  → InvW I.core g.db → svm.Trace.Reach (perc.Global.world I P) g s → (ixC ix : Ix) → WinExit I P s ixC ix
+  → (s1 : svm.Trace.St) × (s2 : svm.Trace.St) × svm.Trace.Step (perc.Global.world I P) s s1 × svm.Trace.Step (perc.Global.world I P) s1 s2
+    × (svm.Spl.amount s2.db (key ix 3) ≡ svm.Spl.amount s.db (key ix 3) + payOf s.db (key ixC 1) (key ixC 2))
+winner-exit-trace I P g s ig1 ig2 ig3 igw r ixC ix L =
+  let db = s.db in
+  let D = key ixC 0 in let M = key ixC 1 in let F = key ixC 2 in
+  let j = perc.CoreRefresh.findLeg db F (fld 8 db M 8) in
+  let i1 = perc.Global.dex-conservation-trace I P g s ig1 r in
+  let i3 = perc.Buckets.buckets-trace I P g s ig3 r in
+  let W = perc.Showcase.PnlTrace.pnl-trace I P g s igw r in
+  -- the invariants' bounds on the claim's Dex, market and portfolio
+  let mM : perc.Global.Member I.core true db D M = (L.mkt, unfold perc.Global.linkOf in L.mLink) in
+  let mF : perc.Global.Member I.core false db D F = (L.pfl, unfold perc.Global.linkOf in L.pLink) in
+  let n1 : (X : ℕ) → nodupL [ X ] ≡ true = λ X. unfold nodupL mem in refl in
+  let s1M : (s2 : ℕ) → mem s2 [ M ] ≡ true → perc.Global.Member I.core true db D s2 = λ s2 m. rw ((eqb-eq-true_iff s2 M).0 (unfold mem in grind_qf m)) mM in
+  let s1F : (s2 : ℕ) → mem s2 [ F ] ≡ true → perc.Global.Member I.core false db D s2 = λ s2 m. rw ((eqb-eq-true_iff s2 F).0 (unfold mem in grind_qf m)) mF in
+  let bM : (o t : ℕ) → perc.Buckets.InvB I.core true (perc.Buckets.rd8 o) t db → fld 8 db M o ≤ fld 8 db D t
+    = λ o t iv. let x = iv D L.dex [ M ] (n1 M) s1M in unfold sumV perc.Buckets.vOf perc.Buckets.rd8 fld in omega x in
+  let rR = bM 176 112 W.3 in let iI = bM 184 104 i3.0 in let bB = bM 400 128 i3.1 in let wW = bM 304 120 W.4 in
+  let cC : fld 8 db F 88 + fld 8 db F 16 ≤ fld 8 db D 96 =
+    let x = i3.2 D L.dex [ F ] (n1 F) s1F in unfold sumV perc.Buckets.vOf perc.Buckets.capVal fld in omega x in
+  let vD : fld 8 db D 88 ≡ fld 8 db D 96 + fld 8 db D 104 + fld 8 db D 112 + fld 8 db D 120 + fld 8 db D 128
+    = unfold fld in i1 D L.dex in
+  let fl = perc.Showcase.PnlStep.findLeg-hit0 db F (fld 8 db M 8) L.leg8 in
+  let on : perc.Showcase.PnlStep.legOn db F j M ≡ true = perc.Showcase.PnlStep.legOn-of db F j M fl ((eqb-eq-true_iff _ _).1 L.legKey) in
+  let cj : perc.Showcase.PnlStep.cnt db F j M ≡ fld 8 db F (perc.CoreRefresh.legB j + 64) = unfold perc.Showcase.PnlStep.cnt in rw on refl in
+  let ls = W.0 M L.mkt [ F ] (n1 F) (λ s2 m. (s1F s2 m).0) in
+  let lsF : lsum db F M ≤ tp db M = unfold sumV in omega ls in
+  let pT : fld 8 db F (perc.CoreRefresh.legB j + 64) ≤ fld 8 db M 192 = omega (cj, perc.Showcase.PnlStep.cnt-le-lsum db F M j L.leg8, lsF) in
+  let ri = W.1 M L.mkt L.res in
+  -- the claim's requires, all of them
+  let cs = claim-cs db D M F j vD rR iI wW bB cC pT ri.0 ri.1 in
+  let dmp = claim-dmp I.core ixC db L.cProg L.cShape L.cWr L.dex L.mkt L.pfl L.mLink L.pLink L.res in
+  let ccs : allOk (claimCs ixC db) ≡ true = rw (svm.Contract.allOk-append _ _) (unfold allOk in
+      grind_qf (dmp, (native.Bool.ltb-eq-true_iff _ _).1 L.leg8, (eqb-eq-true_iff _ _).1 L.legKey, (eqb-eq-true_iff _ _).1 L.legSide, (eqb-eq-true_iff _ _).1 L.legRaw, cs)) in
+  -- 1. the claim, through the world
+  let CL = claim-live I P s ixC L.cProg L.cOp L.cSlot L.cSig L.cWr ccs L.fund0 L.fund1 L.fund2 in
+  let post = svm.Contract.apply (claimEs ixC db) db in
+  let run0 : perc.CoreClaim.claimResolved ixC db ≡ ok post = unfold perc.CoreClaim.claimResolved in svm.Contract.step-all _ _ db ccs in
+  let CP = perc.CoreClaim.claim-post-all ixC db post run0 in
+  let s1 = CL.0 in
+  let v = perc.CoreClaim.claimV db D M F j in
+  let T = perc.CoreRefresh.dmp-facts perc.CoreClaim.resSt ixC db dmp in
+  -- the claim's three accounts after it, and every other account untouched
+  let sD : s1.db D ≡ post D = CL.3 D (inl (eqb-refl D)) in
+  let sF : s1.db F ≡ post F = CL.3 F (inr (inr (eqb-refl F))) in
+  let ow : (k X : ℕ) → (db k).owner ≡ svm.Spl.TOKEN_PROGRAM → (db X).owner ≡ I.core → eqb k X ≡ false
+    = λ k X a b. (eqb-eq-false_iff _ _).1 (λ e. I.coreNotTok (sym b ∙ ap (λ z. (db z).owner) (sym e) ∙ a)) in
+  let oD : (db D).owner ≡ I.core = T.oD ∙ L.cProg in let oM : (db M).owner ≡ I.core = T.oM ∙ L.cProg in let oF : (db F).owner ≡ I.core = T.oF ∙ L.cProg in
+  let tok : (k : ℕ) → (db k).owner ≡ svm.Spl.TOKEN_PROGRAM → s1.db k ≡ db k
+    = λ k o. CL.4 k (ow k D o oD) (ow k M o oM) (ow k F o oF) in
+  let i2 = perc.Solvency.backing-trace I P g s ig2 r in
+  let vb = i2.0 D L.dex in
+  let vk : perc.Solvency.vaultKey db D ≡ key ix 5 = unfold perc.Solvency.vaultKey in sym (L.vault ∙ ap (λ z. fld 32 db z perc.Core.D_vaultPda) L.wD) in
+  let vf = rw vk at vb.0 in
+  let t3 = tok (key ix 3) L.dstOwn in let t4 = tok (key ix 4) L.mintOwn in let t5 = tok (key ix 5) vf.0 in
+  let K = CP.keep in
+  let V = perc.Showcase.PnlStep.claim-vals db D M F j cs in
+  let payE : v.pay ≡ payOf db M F = perc.CoreRefresh.bsp (eqb (fld 8 db M 280) 0 || eqb (fld 8 db F (perc.CoreRefresh.legB j + 64)) 0)
+    (λ e. let z : v.pay ≡ 0 = rw e at V.4 in perc.CoreRefresh.bsp (eqb (fld 8 db M 280) 0)
+        (λ e2. let q : fld 8 db M 280 ≡ 0 = (eqb-eq-true_iff _ _).0 e2 in
+          unfold payOf in rw (q, native.Nat.div-zero (fld 8 db F (perc.CoreRefresh.legB j + 64) * fld 8 db M 272)) z)
+        (λ e2. let q : fld 8 db F (perc.CoreRefresh.legB j + 64) ≡ 0 = (eqb-eq-true_iff _ _).0 (grind_qf (e, e2)) in
+          let w0 : 0 * fld 8 db M 272 ≡ 0 = omega in
+          unfold payOf in rw (q, w0, native.Nat.zero-div (fld 8 db M 280)) z))
+    (λ e. rw e at V.4) in
+  let kD : key ix 0 ≡ D = L.wD in let kF : key ix 1 ≡ F = L.wF in
+  let amt = rd 8 ix.ixd 1 in
+  let fD : (w o : ℕ) → fld w s1.db D o ≡ fld w post D o = λ w o. fld-eq0 w post s1.db D o sD in
+  let fF : (w o : ℕ) → fld w s1.db F o ≡ fld w post F o = λ w o. fld-eq0 w post s1.db F o sF in
+  let ft : (w k o : ℕ) → (db k).owner ≡ svm.Spl.TOKEN_PROGRAM → fld w s1.db k o ≡ fld w db k o = λ w k o h. fld-eq0 w db s1.db k o (tok k h) in
+  let es = claimEs ixC db in
+  let d6 : svm.Contract.missesAll es D 6 1 ≡ true = unfold claimEs perc.CoreClaim.claimEffects perc.CoreRefresh.zeroLeg svm.Contract.missesAll svm.Contract.misses in
+    perc.CoreRefresh.bsp v.free (λ e. rw e (grind_qf (T.dm, T.df, eqb-refl D))) (λ e. rw e (grind_qf (T.dm, T.df, eqb-refl D))) in
+  let m104 : fld 8 post F 104 ≡ fld 8 db F 104 = svm.Contract.fld-apply-miss es db F 104 8 (claim-f104 D M F j v L.leg8 T.fd T.fm) in
+  let BD = perc.CoreClaim.claim-bD db D M F j cs in let BM = perc.CoreClaim.claim-bM db D M F j cs in
+  let PP = perc.CoreClaim.claim-post db D M F j v T.dm T.df T.mf T.md T.fd T.fm T.lD T.lM T.lF L.leg8 BD.0 BD.1 BD.2 BD.3 BD.4 BM.1 BM.4 BM.5 in
+  let Cc = perc.CoreClaim.claim-cap db D M F j cs in
+  let capF : fld 8 s1.db F 88 ≡ fld 8 db F 88 + payOf db M F = fF 8 88 ∙ PP.7 ∙ Cc.1 ∙ ap (λ z. fld 8 db F 88 + z) payE in
+  let lock : fld 8 s1.db F 16 ≡ fld 8 db F 16 = fF 8 16 ∙ K.11 in
+  let vlt = svm.Account.fld-lt 8 db D 88 in
+  let isd : isDex I.core (s1.db D) ≡ true = rw sD (dex-same I.core (db D) (post D) (CP.own D) (CP.len D) (unfold fld in K.0) L.dex) in
+  let isf : stateOf I.core false (s1.db F) ≡ true = rw sF (st-same I.core false (db F) (post F) (CP.own F) (CP.len F) (unfold fld in K.8) L.pfl) in
+  let flat1 : perc.CoreExit.flatPfl s1.db F ≡ true = flat-eq post s1.db F sF ∙ (claim-flat db D M F j v L.leg8 T.df T.mf T.lF L.legSide (rw kF at L.flat)) in
+  let C : perc.CoreExit.CollExit I P s1 ix = record
+    { prog = L.prog ; op7 = L.op7 ; tok6 = L.tok6 ; slot = rw CL.2 L.wSlot ; sig = L.sig ; shape = L.shape
+    ; dex = rw kD isd ; pfl = rw kF isf
+    ; link = rw (kF, kD) (fF 32 24 ∙ K.9 ∙ L.pLink)
+    ; owner = rw kF (fF 32 56 ∙ K.10 ∙ rw kF at L.owner)
+    ; mint = L.mint ∙ rw kD (sym (fD 32 8 ∙ K.1))
+    ; vault = L.vault ∙ rw kD (sym (fD 32 40 ∙ K.2))
+    ; mintOwn = rw t4 L.mintOwn ; mintLen = rw t4 L.mintLen ; mintInit = ft 1 (key ix 4) _ L.mintOwn ∙ L.mintInit
+    ; mintDec = ft 1 (key ix 4) _ L.mintOwn ∙ L.mintDec ∙ rw kD (sym (fD 1 6 ∙ svm.Contract.fld-apply-miss es db D 6 1 d6))
+    ; vaultState = ft 1 (key ix 5) _ vf.0 ∙ L.vaultState
+    ; dstOwn = rw t3 L.dstOwn ; dstLen = rw t3 L.dstLen ; dstState = ft 1 (key ix 3) _ L.dstOwn ∙ L.dstState
+    ; dstMint = ft 32 (key ix 3) _ L.dstOwn ∙ L.dstMint ; dstNotVault = L.dstNotVault
+    ; dstRoom = rw (ft 8 (key ix 3) svm.Spl.T_amount L.dstOwn) L.dstRoom ; dstFunded = rw t3 L.dstFunded
+    ; pos = L.pos ; flat = rw kF flat1
+    ; cap = rw kF (omega (capF, L.wAmt))
+    ; room = rw kF (omega (capF, lock, L.wAmt, cC, vD, vlt))
+    ; margin = rw kF (omega (fF 8 104, m104, capF, lock, L.wAmt, rw kF at L.margin)) } in
+  let CE = perc.CoreExit.collateral-exit-trace I P g s1 ig1 ig2 ig3 (svm.Trace.next r CL.1) ix C in
+  ( s1, CE.0, CL.1, CE.1
+  , CE.2 ∙ ap (λ z. z + amt) (ft 8 (key ix 3) svm.Spl.T_amount L.dstOwn) ∙ ap (λ z. svm.Spl.amount db (key ix 3) + z) L.wAmt )

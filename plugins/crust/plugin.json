@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "crust",
+  "version": "0.1.0",
+  "description": "Crust language, research evidence and contributor discovery.",
+  "homepage": "https://crust.trade",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Crust",
+        "shortDescription": "Crust language and bounties",
+        "longDescription": "Discover Crust tools, bounded compilation examples, scoped evidence and public contributor opportunities.",
+        "developerName": "Crust",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "defaultPrompt": "Show me how to get started with Crust."
+      }
+    }
+  }
+}

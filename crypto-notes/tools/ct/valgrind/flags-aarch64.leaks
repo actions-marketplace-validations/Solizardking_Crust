@@ -1,0 +1,12 @@
+#ifdef __aarch64__
+X(branch_adcs, "adds x9, x9, x9; adcs x10, xzr, xzr; b.eq 1f")
+X(branch_sbcs, "cmp x9, x10; sbcs xzr, xzr, xzr; b.cc 1f")
+X(branch_adcs_past_block, "adds x9, x9, x9; adcs x10, xzr, xzr; CUT; b.eq 1f")
+X(branch_sbcs_past_block, "cmp x9, x10; sbcs xzr, xzr, xzr; CUT; b.cc 1f")
+X(branch_ccmp_of_zeros, "tst x9, 1; ccmp xzr, 0, 0, ne; b.eq 1f")
+X(branch_ccmp_of_zeros_past_block, "tst x9, 1; ccmp xzr, 0, 0, ne; CUT; b.eq 1f")
+X(branch_ngcs, "cmp x9, x10; ngcs x10, xzr; CUT; b.mi 1f")
+X(branch_cset_of_sbcs, "cmp x9, x10; sbcs xzr, xzr, xzr; CUT; cset x10, cc; cbz x10, 1f")
+X(branch_thread_pointer, "mrs x10, tpidr_el0; msr tpidr_el0, x9; CUT; mrs x9, tpidr_el0; msr tpidr_el0, x10; tbz x9, 0, 1f")
+X(clean_flags_overwritten, "adcs x9, x9, x9; cmp x10, 1; CUT; b.eq 1f")
+#endif

@@ -1,0 +1,44 @@
+spec svm_registry_cutover {
+  chain solana;
+  // A wallet's registry root counts after the cutover only if it was set
+  // (by Create or Update) in a slot before the cutover.
+  fn root_trusted(has_root: bool, set_slot: u64, cutover: u64) -> bool {
+    has_root && set_slot < cutover
+  }
+  // Spending from an Ed25519-addressed wallet. Before the cutover the chain
+  // behaves as today. From the cutover on, Ed25519 is ignored and a PQ
+  // signature by a key under a trusted root is required.
+  fn spend_ok(slot: u64, cutover: u64, ed_ok: bool, pq_ok: bool, in_root: bool,
+              has_root: bool, set_slot: u64) -> bool {
+    if slot < cutover {
+      ed_ok
+    } else {
+      pq_ok && in_root && root_trusted(has_root, set_slot, cutover)
+    }
+  }
+  // Update replaces the root only with the wallet's Ed25519 signature and an
+  // ML-DSA-44 signature by the key at leaf 0 of the current root.
+  fn apply_update(root: u64, new_root: u64, ed_ok: bool, mldsa_ok: bool) -> u64 {
+    if ed_ok && mldsa_ok { new_root } else { root }
+  }
+  obligation no_classical_only_spend_after_cutover {
+    statement: "∀ (s c : Nat) (e r h : Bool) (t : Nat), c ≤ s → spend_ok s c e false r h t = false";
+    proof: "by intro s c e r h t hs; simp [spend_ok, Nat.not_lt.mpr hs]";
+  }
+  obligation key_outside_root_rejected {
+    statement: "∀ (s c : Nat) (e p h : Bool) (t : Nat), c ≤ s → spend_ok s c e p false h t = false";
+    proof: "by intro s c e p h t hs; simp [spend_ok, Nat.not_lt.mpr hs]";
+  }
+  obligation root_set_after_cutover_rejected {
+    statement: "∀ (s c : Nat) (e p r h : Bool) (t : Nat), c ≤ s → c ≤ t → spend_ok s c e p r h t = false";
+    proof: "by intro s c e p r h t hs ht; simp [spend_ok, root_trusted, Nat.not_lt.mpr hs, Nat.not_lt.mpr ht]";
+  }
+  obligation registered_key_spends_without_ed25519 {
+    statement: "∀ (s c t : Nat), c ≤ s → t < c → spend_ok s c false true true true t = true";
+    proof: "by intro s c t hs ht; simp [spend_ok, root_trusted, Nat.not_lt.mpr hs, ht]";
+  }
+  obligation forged_ed25519_updates_never_move_root {
+    statement: "∀ (ups : List (Nat × Bool)) (root : Nat), ups.foldl (fun (r : Nat) (u : Nat × Bool) => apply_update r u.1 u.2 false) root = root";
+    proof: "by intro ups; induction ups with | nil => (intro root; rfl) | cons u us ih => (intro root; simpa [List.foldl, apply_update] using ih root)";
+  }
+}

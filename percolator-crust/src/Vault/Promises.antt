@@ -1,0 +1,127 @@
+-- User promises of the PercolatorVault withdrawal queue, for ANY `VaultEnv` and ANY Core program.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌*◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌≤◌, ◌^◌
+from native.Bool use leb, ltb, eqb, eqb-eq-false_iff, eqb-eq-true_iff, leb-eq-true_iff
+from native.Nat use div-mul-le_self
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Bytes use rd, rd-lt
+from svm.Account use runTx, runTx-ok, commit-reaped, commit-lamports, empty, isWritable, Account, Db, Ix, key, isSigner, isDup, nAccs,
+    nonDup-ne, fld, put, mem, Res, ok, err, bind, bind-ok, bind-ok-id, guard, guard-ok, allOk, fld-put, put-length, eqb-refl, ltb-of-lt, fld-lt
+from svm.Contract use Eff, apply, apply1, foot, effKey, step, step-ok, apply-frame, apply-owner, apply-append, apply-cond, fld-cond,
+    apply-length, signed-by, missesAll, misses, fld-apply-miss, closeEffs, fx
+from svm.Cpi use invoke, tail-fld
+from std.Logic use ◌⊎◌, inl, inr
+from perc.Vault.Layout use VR_vault
+from svm.Spl use T_owner, T_mint
+from svm.Queue use Q, capLimit, matured, capLimit-le
+from perc.Core use D_quoteMint
+from perc.Errors use invalidParams
+from perc.Vault.Layout use MAX_LEGS, DEAD_PV_SHARES
+from perc.Ins.Module use len, nonDup, mulDivOk, tokProgOk
+from perc.Vault.Layout use V_dex, V_totalShares, V_totalPendingShares, V_withdrawDelaySlots, VR_owner, VR_shares, VR_pending, VR_unlock,
+    VR_requestSlot, VR_exitCap, VR_startSlot
+from perc.Vault.Module use VaultEnv, vq, settle, settleChecks1, settleChecks2, settleEffects, settleCpi, sPay, sLive, vCapPay, exitGate,
+    vaultChecks, vrecChecks, accrue, settlePay, settleTail, settleAfterNav, requestW, requestChecks1, requestChecks2, requestEffects, cancelW, cancelChecks, cancelEffects
+
+-- what Op 9's first requires give
+pub settle-enabled : (ix : Ix) (db : Db) → allOk (settleChecks1 ix db) ≡ true →
+    (eqb (fld 32 db (key ix 3) T_owner) (fld 32 db (key ix 1) VR_owner) ≡ true)
+  × (eqb (fld 32 db (key ix 3) T_mint) (fld 32 db (key ix 4) D_quoteMint) ≡ true)
+  × (tokProgOk (db (key ix 3)).owner ≡ true)
+  × (0 < fld 8 db (key ix 1) VR_pending) × (fld 8 db (key ix 1) VR_unlock ≤ ix.slot)
+  × (fld 8 db (key ix 1) VR_pending ≤ fld 8 db (key ix 0) V_totalPendingShares)
+  × (isDup ix 1 ≡ false) × (11 ≤ nAccs ix) × ((db (key ix 0)).owner ≡ ix.prog) × ((db (key ix 1)).owner ≡ ix.prog)
+  × (len db (key ix 0) ≡ 304) × (len db (key ix 1) ≡ 152)
+  × (eqb (key ix 4) (fld 32 db (key ix 0) V_dex) ≡ true)
+unfolding settleChecks1 vaultChecks vrecChecks nonDup allOk
+settle-enabled ix db h = grind_qf
+
+-- the shape of a successful Op 9: requires, the NAV, the local step, (paying) the Core CPI, the exit gate
+pub settle-split : (env : VaultEnv) (core : Ix → Db → Res Db) (ix : Ix) (db db' : Db) → settle env core ix db ≡ ok db' → (key ix 10 ≡ ix.prog → ⊥)
+  → (nav : ℕ) × (env.settleNav ix db ≡ ok nav) × (allOk (settleChecks1 ix db) ≡ true) × (allOk (settleChecks2 ix db nav) ≡ true)
+  × (allOk (exitGate ix db' (sPay ix db nav)) ≡ true)
+  × ((j w o : ℕ) → (db j).owner ≡ ix.prog → fld w db' j o ≡ fld w (apply (settleEffects ix db) db) j o)
+unfolding settle
+settle-split env core ix db db' h ne =
+  let b1 = bind-ok (guard (settleChecks1 ix db) db) _ db' h in
+  let g1 = guard-ok _ db b1.0 b1.1 in
+  let b2 = bind-ok (env.settleNav ix db) (settleAfterNav env core ix db) db' b1.2 in
+  let b3 = bind-ok (step (settleChecks2 ix db b2.0) (settleEffects ix db) db) (settleTail env core ix db b2.0) db' (unfold settleAfterNav in b2.2) in
+  let q3 = step-ok _ _ db b3.0 b3.1 in
+  let b4 = bind-ok (settlePay env core ix db (sPay ix db b2.0) b3.0) (λ db3. step (exitGate ix db3 (sPay ix db b2.0)) [] db3) db' (unfold settleTail in b3.2) in
+  let q4 = step-ok _ [] b4.0 db' b4.2 in
+  let e4 : b4.0 ≡ db' = unfold apply in q4.1 in
+  ( b2.0, b2.1, g1.0, q3.0, rw (← e4) q4.0
+  , λ j w o own. rw (← e4, q3.1) (tail-fld (ltb 0 (sPay ix db b2.0)) core ix.prog (settleCpi env ix db (sPay ix db b2.0)) [ (leb (length (env.trail ix db)) MAX_LEGS, invalidParams) ] b3.0 b4.0 (unfold settlePay in b4.1) j w o
+      (rw (← q3.1, apply-owner (settleEffects ix db) db j) own) (unfold settleCpi in ne)) )
+
+-- what Op 9's second requires give
+pub settle-enabled2 : (ix : Ix) (db : Db) (nav : ℕ) → allOk (settleChecks2 ix db nav) ≡ true →
+    (fld 8 db (key ix 1) VR_pending ≤ fld 8 db (key ix 1) VR_shares) × (fld 8 db (key ix 1) VR_shares ≤ fld 8 db (key ix 0) V_totalShares)
+unfolding settleChecks2 allOk
+settle-enabled2 ix db nav h = grind_qf
+
+-- SETTLE MATURED (Op 9, permissionless): anyone may settle, but only a MATURED request, only for
+-- exactly its queued shares, paying at most the request-time cap (and at most pro rata) into a
+-- token account of the vault's quote mint OWNED BY THE RECEIPT'S OWNER; the queue is cleared
+-- (NO DOUBLE CLAIM), the vault's supply and pending counters drop by exactly the burn, and the
+-- vault portfolio passes the exit gate after the payout. For ANY NAV environment and ANY Core.
+pub settle-promise : (env : VaultEnv) (core : Ix → Db → Res Db) (ix : Ix) (db db' : Db) → settle env core ix db ≡ ok db' → (key ix 10 ≡ ix.prog → ⊥) →
+  let v = key ix 0 in let r = key ix 1 in let burn = fld 8 db r VR_pending in
+    (fld 32 db (key ix 3) T_owner ≡ fld 32 db r VR_owner) × (fld 32 db (key ix 3) T_mint ≡ fld 32 db (key ix 4) D_quoteMint)
+  × (key ix 4 ≡ fld 32 db v V_dex)
+  × (tokProgOk (db (key ix 3)).owner ≡ true)
+  × (matured (vq db r) ix.slot ≡ true)
+  × ((nav : ℕ) × (env.settleNav ix db ≡ ok nav) × (sPay ix db nav ≤ fld 8 db r VR_exitCap) × (sPay ix db nav ≤ sLive ix db nav)
+      × (allOk (exitGate ix db' (sPay ix db nav)) ≡ true))
+  × (fld 8 db' v V_totalShares + burn ≡ fld 8 db v V_totalShares)
+  × (fld 8 db' v V_totalPendingShares + burn ≡ fld 8 db v V_totalPendingShares)
+  × (fld 8 db' r VR_pending ≡ 0)
+unfolding vq
+settle-promise env core ix db db' h ne =
+  let sp = settle-split env core ix db db' h ne in
+  let E = settle-enabled ix db sp.2 in
+  let E2 = settle-enabled2 ix db sp.0 sp.3 in
+  let rv : key ix 1 ≡ key ix 0 → ⊥ = nonDup-ne ix 1 0 E.6 omega omega in
+  let vr : eqb (key ix 0) (key ix 1) ≡ false = (eqb-eq-false_iff _ _).1 (λ e. rv (sym e)) in
+  let rq : eqb (key ix 1) (key ix 0) ≡ false = (eqb-eq-false_iff _ _).1 rv in
+  let lv : length (db (key ix 0)).bytes ≡ 304 = unfold len in E.10 in
+  let lr : length (db (key ix 1)).bytes ≡ 152 = unfold len in E.11 in
+  ( (eqb-eq-true_iff _ _).0 E.0, (eqb-eq-true_iff _ _).0 E.1, (eqb-eq-true_iff _ _).0 E.12, E.2
+  , grind (E.3, E.4)
+  , (sp.0, sp.1, unfold sPay in le-cl (sLive ix db sp.0) _ _ (capLimit-le (vq db (key ix 1)) (fld 8 db (key ix 1) VR_pending) omega), unfold sPay in grind_qf, sp.4)
+  , rw (sp.5 (key ix 0) 8 152 E.8) (unfold settleEffects accrue closeEffs in simp (fx, apply-cond, fld-cond, vr, lv, ltb-of-lt (sub-lt (fld-lt 8 db (key ix 0) 152))) (grind_qf E2))
+  , rw (sp.5 (key ix 0) 8 296 E.8) (unfold settleEffects accrue closeEffs in simp (fx, apply-cond, fld-cond, vr, lv, ltb-of-lt (sub-lt (fld-lt 8 db (key ix 0) 296))) (grind_qf E.5))
+  , rw (sp.5 (key ix 1) 8 88 E.9) (unfold settleEffects accrue closeEffs in simp (fx, apply-cond, fld-cond, rq, lr) grind_qf) )
+  where
+    sub-lt : {a b c : ℕ} → a < c → a - b < c
+    sub-lt h = omega
+    le-cl : (a b c : ℕ) → b ≤ c → cond (leb a b) a b ≤ c
+    le-cl a b c h = grind_qf
+
+pub bsplitV : {X : Type 0} (b : Bool) → (b ≡ true → X) → (b ≡ false → X) → X
+bsplitV true f g = f refl
+bsplitV false f g = g refl
+
+-- WHAT A SETTLE LEAVES IN THE RECEIPT: if shares remain, exactly the queued burn is gone and the owner
+-- and vault bindings are kept; if none remain, the receipt is closed (tombstone magic)
+pub settle-residual : (env : VaultEnv) (core : Ix → Db → Res Db) (ix : Ix) (db db' : Db) → settle env core ix db ≡ ok db' → (key ix 10 ≡ ix.prog → ⊥) →
+  let r = key ix 1 in let burn = fld 8 db r VR_pending in let sh = fld 8 db r VR_shares in
+    ((sh - burn ≡ 0) × (fld 4 db' r 0 ≡ perc.Ins.Layout.MAGIC_CLOSED))
+  ⊎ ((sh - burn ≡ 0 → ⊥) × (fld 8 db' r VR_shares + burn ≡ sh) × (fld 32 db' r VR_owner ≡ fld 32 db r VR_owner) × (fld 32 db' r VR_vault ≡ fld 32 db r VR_vault))
+settle-residual env core ix db db' h ne =
+  let sp = settle-split env core ix db db' h ne in
+  let E = settle-enabled ix db sp.2 in
+  let E2 = settle-enabled2 ix db sp.0 sp.3 in
+  let rv : key ix 1 ≡ key ix 0 → ⊥ = nonDup-ne ix 1 0 E.6 omega omega in
+  let rq : eqb (key ix 1) (key ix 0) ≡ false = (eqb-eq-false_iff _ _).1 rv in
+  let lr : length (db (key ix 1)).bytes ≡ 152 = unfold len in E.11 in
+  bsplitV (eqb (fld 8 db (key ix 1) VR_shares - fld 8 db (key ix 1) VR_pending) 0)
+    (λ e0. inl ((eqb-eq-true_iff _ _).0 e0,
+      rw (sp.5 (key ix 1) 4 0 E.9) (unfold settleEffects accrue closeEffs in simp (fx, apply-cond, fld-cond, rq, lr, e0) grind_qf)))
+    (λ e0. inr ((eqb-eq-false_iff _ _).0 e0,
+      rw (sp.5 (key ix 1) 8 VR_shares E.9) (unfold settleEffects accrue closeEffs in simp (fx, apply-cond, fld-cond, rq, lr, e0) (grind (E2.0, svm.Account.fld-lt 8 db (key ix 1) VR_shares))),
+      rw (sp.5 (key ix 1) 32 VR_owner E.9) (unfold settleEffects accrue closeEffs in simp (fx, apply-cond, fld-cond, rq, lr, e0) grind_qf),
+      rw (sp.5 (key ix 1) 32 VR_vault E.9) (unfold settleEffects accrue closeEffs in simp (fx, apply-cond, fld-cond, rq, lr, e0) grind_qf)))

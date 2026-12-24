@@ -1,0 +1,9 @@
+// A gate that accepts this proves nothing. CI requires `crust prove` to refuse it.
+spec false_by_sorry {
+  chain solana;
+  fn f(a: bool) -> bool { a }
+  obligation falsehood {
+    statement: "False";
+    proof: "sorryAx _ true";
+  }
+}

@@ -1,0 +1,694 @@
+-- Non-vacuity of the TRACE theorems: a concrete state satisfying INV-1 and INV-2 with a funded Dex,
+-- and a real transaction from it through the WORLD (a top-level Core Op 8 DepositInsurance of 30) —
+-- so the premises of `dex-conservation-trace` / `backing-trace` are satisfiable and `Reach` is not
+-- only the empty trace. Everything here is computed (`refl`).
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length, replicate
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌
+from svm.Bytes use rd, wr
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, err, eqb-refl
+from svm.Spl use TOKEN_PROGRAM
+from perc.Global use Ids, Params, world, DexCons, AllP, isDex
+from perc.Solvency use Inv2
+
+abbrev pub CORE : ℕ
+CORE = 1
+abbrev pub DEX : ℕ
+DEX = 10
+abbrev pub MKT : ℕ
+MKT = 11
+abbrev pub SRC : ℕ
+SRC = 12
+abbrev pub USER : ℕ
+USER = 13
+abbrev pub MINT : ℕ
+MINT = 14
+abbrev pub VAULT : ℕ
+VAULT = 15
+abbrev pub REC : ℕ
+REC = 16
+abbrev pub VREC : ℕ
+VREC = 17
+
+abbrev pub acc : ℕ → ℕ → List ℕ → Account
+acc lam own bs = record { lamports = lam; owner = own; executable = false; bytes = bs }
+
+-- the Dex: magic, decimals 6, quote mint, vault; vaultBalance 100 = totalInsurance 100
+abbrev pub dexA : Account
+dexA = acc 1 CORE (wr 8 (wr 8 (wr 32 (wr 32 (wr 1 (wr 4 (replicate 136 0) 0 0x58454450) 6 6) 8 MINT) 40 VAULT) 88 100) 104 100)
+
+-- the market: magic, ACTIVE, its Dex, insurance 100
+abbrev pub mktA : Account
+mktA = acc 1 CORE (wr 8 (wr 32 (wr 4 (replicate 464 0) 0 0x50544B4D) 16 DEX) 184 100)
+
+-- token accounts: mint, owner field, amount, state initialized
+abbrev pub tokA : ℕ → ℕ → Account
+tokA ownerField amt = acc 1 TOKEN_PROGRAM (wr 1 (wr 8 (wr 32 (wr 32 (replicate 165 0) 0 MINT) 32 ownerField) 64 amt) 108 1)
+
+abbrev pub mintA : Account
+mintA = acc 1 TOKEN_PROGRAM (wr 1 (wr 1 (replicate 82 0) 44 6) 45 1)
+
+-- a live insurance receipt of the user (InsuranceModule id 2): magic, owner field USER, 7 shares
+abbrev pub recA : Account
+recA = acc 1 2 (wr 8 (wr 32 (wr 4 (replicate 136 0) 0 0x52534E49) 48 USER) 8 7)
+
+-- a live vault receipt of the user (PercolatorVault id 3): magic, owner field USER
+abbrev pub vrecA : Account
+vrecA = acc 1 3 (wr 32 (wr 4 (replicate 152 0) 0 0x524C5650) 40 USER)
+
+abbrev pub g0 : Db
+g0 k = cond (eqb k DEX) dexA (cond (eqb k MKT) mktA (cond (eqb k SRC) (tokA USER 50)
+  (cond (eqb k MINT) mintA (cond (eqb k VAULT) (tokA VAULT 100) (cond (eqb k REC) recA (cond (eqb k VREC) vrecA svm.Account.empty))))))
+
+abbrev pub I0 : Ids
+I0 = record { core = CORE; ins = 2; vault = 3
+  ; coreNotTok = (eqb-eq-false_iff _ _).0 refl ; coreNotTok22 = (eqb-eq-false_iff _ _).0 refl
+  ; insNotTok = (eqb-eq-false_iff _ _).0 refl ; insNotTok22 = (eqb-eq-false_iff _ _).0 refl ; vaultNotTok = (eqb-eq-false_iff _ _).0 refl ; vaultNotTok22 = (eqb-eq-false_iff _ _).0 refl
+  ; insNotCore = (eqb-eq-false_iff _ _).0 refl ; vaultNotCore = (eqb-eq-false_iff _ _).0 refl ; vaultNotIns = (eqb-eq-false_iff _ _).0 refl }
+
+abbrev pub P0 : Params
+P0 = record { env = record { settleNav = λ ix db. err 0; requestNav = λ ix db. err 0; trail = λ ix db. [] }
+  ; isPda = λ k. eqb k VAULT ; pdaOf = λ k. CORE ; fc = λ ix db. err 0 }
+
+-- the user's DepositInsurance of 30 into the market
+abbrev pub ix0 : Ix
+ix0 = record { prog = CORE; accs = [ DEX, MKT, USER, SRC, MINT, VAULT, TOKEN_PROGRAM ]; signers = [ USER ]
+  ; writable = [ DEX, MKT, SRC, VAULT ]; ixd = wr 8 (wr 1 (replicate 9 0) 0 8) 1 30; slot = 5; slot_ok = omega }
+
+unfoldable pub fromOk : svm.Account.Res Db → Db
+fromOk (ok d) = d
+fromOk (err c) = g0
+
+unfoldable pub errOf : svm.Account.Res Db → ℕ
+errOf (ok d) = 0
+errOf (err c) = c
+
+unfolding K = (errOf, fromOk, world, perc.Ins.Module.mktLoads, svm.Account.loads, perc.Global.coreRunC, perc.Global.coreRun, perc.CoreAll.ownRun, perc.Global.coreCash, perc.CoreOps.depositPool, perc.CoreOps.coreCredit,
+  perc.CoreOps.ciChecks, perc.CoreOps.crHead, perc.CoreOps.crDex, perc.CoreOps.crVault, perc.CoreOps.crTransfer, perc.CoreOps.crAdds,
+  perc.CoreOps.crEffects, svm.Account.key, svm.Account.isSigner, svm.Account.isWritable, svm.Account.isDup, svm.Account.mem,
+  svm.Account.fld, svm.Account.put, svm.Account.setData, svm.Account.upd, svm.Bytes.rd, svm.Bytes.wr, svm.Bytes.byte,
+  svm.Account.guard, svm.Account.allOk, svm.Contract.step, svm.Contract.apply, svm.Contract.apply1, svm.Cpi.invoke, svm.Cpi.okAll,
+  svm.Cpi.okChange, svm.Cpi.beqL, svm.Cpi.restrict, native.List.replicate, perc.Ins.Module.len, perc.Ins.Module.nonDup,
+  perc.Ins.Module.tokProgOk, svm.Spl.tokenProgram, svm.Spl.transferChecked, svm.Spl.tcChecks, svm.Spl.tcEffects)
+
+-- the deposit runs through the world and succeeds
+pub nv-err : errOf ((world I0 P0).run CORE ix0 g0) ≡ 0
+unfolding K
+nv-err = refl
+
+abbrev pub W0 : svm.Trace.World
+W0 = world I0 P0
+
+abbrev pub g1 : Db
+g1 = fromOk (W0.run CORE ix0 g0)
+
+pub nv-run : W0.run CORE ix0 g0 ≡ ok g1
+unfolding K
+nv-run = refl
+
+pub nv-credit : perc.CoreOps.coreCredit svm.Spl.tokenProgram (perc.CoreOps.ciChecks ix0 g0) perc.Core.M_insurance perc.Core.D_totalInsurance ix0 g0 ≡ ok g1
+unfolding K
+nv-credit = refl
+
+-- it moved 30 from the user into the vault, and booked it to the market, the Dex total and vaultBalance
+pub nv-moved : (svm.Spl.amount g1 SRC ≡ 20) × (svm.Spl.amount g1 VAULT ≡ 130) × (fld 8 g1 DEX 88 ≡ 130) × (fld 8 g1 DEX 104 ≡ 130) × (fld 8 g1 MKT 184 ≡ 130)
+unfolding K
+nv-moved = (refl, refl, refl, refl, refl)
+
+-- the runtime's writable frame holds
+pub nv-frame : svm.Trace.Frame ix0 g0 g1
+unfolding svm.Account.key
+nv-frame k m = perc.Solvency.credit-frame _ _ _ 464 ix0 g0 g1 nv-credit (perc.Global.ci-enabled ix0 g0) k
+  (unfold mem in grind_qf m) (unfold mem in grind_qf m) (unfold mem in grind_qf m) (unfold mem in grind_qf m)
+
+abbrev pub st0 : svm.Trace.St
+st0 = record { db = g0; slot = 5 }
+
+abbrev pub st1 : svm.Trace.St
+st1 = record { db = svm.Account.commit (std.List.◌++◌ ix0.writable []) g0 g1; slot = 5 }
+
+-- ONE TRANSACTION THROUGH THE WORLD
+pub nv-step : svm.Trace.Step W0 st0 st1
+nv-step = svm.Trace.step omega
+  (svm.Trace.tours ix0 g1 refl (unfold world mem in refl) (unfold world svm.Trace.signersOk svm.Trace.regPda mem in refl) nv-run nv-frame svm.Trace.tnil)
+
+pub nv-reach : svm.Trace.Reach W0 st0 st1
+nv-reach = svm.Trace.next svm.Trace.here nv-step
+
+pub nd : (isDex CORE mktA ≡ false) × (isDex CORE (tokA USER 50) ≡ false) × (isDex CORE mintA ≡ false) × (isDex CORE (tokA VAULT 100) ≡ false)
+  × (isDex CORE svm.Account.empty ≡ false) × (isDex CORE recA ≡ false) × (isDex CORE vrecA ≡ false)
+unfolding K isDex
+nd = (refl, refl, refl, refl, refl, refl, refl)
+
+pub no : {a : Account} → isDex CORE a ≡ false → isDex CORE a ≡ true → ⊥
+no f t = let x : true ≡ false = sym t ∙ f in absurd cc
+
+-- the only Dex of the genesis state
+pub g0-dex : (k : ℕ) → isDex CORE (g0 k) ≡ true → k ≡ DEX
+g0-dex k d = perc.Solvency.bsplit (eqb k DEX) (λ e. (eqb-eq-true_iff _ _).0 e)
+  (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. absurd (no nd.0 (rw (e, e1) at d)))
+    (λ e1. perc.Solvency.bsplit (eqb k SRC) (λ e2. absurd (no nd.1 (rw (e, e1, e2) at d)))
+      (λ e2. perc.Solvency.bsplit (eqb k MINT) (λ e3. absurd (no nd.2 (rw (e, e1, e2, e3) at d)))
+        (λ e3. perc.Solvency.bsplit (eqb k VAULT) (λ e4. absurd (no nd.3 (rw (e, e1, e2, e3, e4) at d)))
+          (λ e4. perc.Solvency.bsplit (eqb k REC) (λ e5. absurd (no nd.5 (rw (e, e1, e2, e3, e4, e5) at d)))
+            (λ e5. perc.Solvency.bsplit (eqb k VREC) (λ e6. absurd (no nd.6 (rw (e, e1, e2, e3, e4, e5, e6) at d)))
+              (λ e6. absurd (no nd.4 (rw (e, e1, e2, e3, e4, e5, e6) at d)))))))))
+
+pub dex0 : DexCons CORE (g0 DEX)
+unfolding K
+dex0 d = refl
+
+pub vault0 : perc.Solvency.VaultFacts CORE W0 g0 (perc.Solvency.vaultKey g0 DEX) × (fld 8 g0 DEX perc.Core.D_vaultBalance ≤ svm.Spl.amount g0 (perc.Solvency.vaultKey g0 DEX))
+  × (fld 32 g0 (perc.Solvency.vaultKey g0 DEX) svm.Spl.T_mint ≡ fld 32 g0 DEX perc.Core.D_quoteMint)
+unfolding K perc.Solvency.vaultKey svm.Trace.regPda
+vault0 = ((refl, refl, refl, refl, omega, refl, refl, refl, λ z. absurd cc), omega, refl)
+
+-- THE PREMISES OF BOTH TRACE THEOREMS HOLD AT THIS FUNDED GENESIS
+pub nv-inv1 : AllP (DexCons CORE) g0
+nv-inv1 k d = let e = g0-dex k d in rw e (dex0 (rw e at d))
+
+pub nv-inv2 : Inv2 CORE W0 g0
+nv-inv2 = ( λ k d. rw (g0-dex k d) vault0
+          , λ k j dk dj ev. g0-dex k dk ∙ sym (g0-dex j dj) )
+
+-- and so, along that trace, both conclusions apply (instances, not new facts)
+pub nv-trace-inv1 : AllP (DexCons CORE) st1.db
+nv-trace-inv1 = perc.Global.dex-conservation-trace I0 P0 st0 st1 nv-inv1 nv-reach
+
+pub nv-trace-inv2 : Inv2 CORE W0 st1.db
+nv-trace-inv2 = perc.Solvency.backing-trace I0 P0 st0 st1 nv-inv2 nv-reach
+
+-- the premises of `ins-receipt-safe` hold for the user's receipt at this state, and on this trace step
+pub nv-rec : (perc.Receipts.liveRec I0 (g0 REC) ≡ true) × (0 < (g0 REC).lamports)
+unfolding K perc.Receipts.liveRec
+nv-rec = (refl, omega)
+
+pub nv-rec-safe : svm.Trace.Kept (g0 REC) (st1.db REC) ⊎ svm.Trace.stepHas nv-step (perc.Receipts.OwnerIns I0 (g0 REC) REC)
+nv-rec-safe = perc.Receipts.ins-receipt-safe I0 P0 st0 st1 nv-step REC nv-rec.0 nv-rec.1
+
+-- the premises of `vault-receipt-safe` hold for the user's vault receipt at this state, and on this step
+pub nv-vrec : (perc.Receipts.liveVRec I0 (g0 VREC) ≡ true) × (0 < (g0 VREC).lamports)
+unfolding K perc.Receipts.liveVRec
+nv-vrec = (refl, omega)
+
+pub nv-vrec-safe : svm.Trace.Kept (g0 VREC) (st1.db VREC) ⊎ svm.Trace.stepHas nv-step (perc.Receipts.VaultOnRec I0 (g0 VREC) VREC)
+nv-vrec-safe = perc.Receipts.vault-receipt-safe I0 P0 st0 st1 nv-step VREC nv-vrec.0 nv-vrec.1
+
+-- ---- INV-3 at the funded genesis
+
+pub ns : (perc.Global.stateOf CORE true dexA ≡ false) × (perc.Global.stateOf CORE true (tokA USER 50) ≡ false) × (perc.Global.stateOf CORE true mintA ≡ false)
+  × (perc.Global.stateOf CORE true (tokA VAULT 100) ≡ false) × (perc.Global.stateOf CORE true recA ≡ false) × (perc.Global.stateOf CORE true vrecA ≡ false)
+  × (perc.Global.stateOf CORE true svm.Account.empty ≡ false)
+unfolding K perc.Global.stateOf
+ns = (refl, refl, refl, refl, refl, refl, refl)
+
+pub nsf : (k : ℕ) → perc.Global.stateOf CORE false (g0 k) ≡ false
+unfolding K perc.Global.stateOf
+nsf k = perc.Solvency.bsplit (eqb k DEX) (λ e. rw e refl) (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. rw (e, e1) refl)
+  (λ e1. perc.Solvency.bsplit (eqb k SRC) (λ e2. rw (e, e1, e2) refl) (λ e2. perc.Solvency.bsplit (eqb k MINT) (λ e3. rw (e, e1, e2, e3) refl)
+  (λ e3. perc.Solvency.bsplit (eqb k VAULT) (λ e4. rw (e, e1, e2, e3, e4) refl) (λ e4. perc.Solvency.bsplit (eqb k REC) (λ e5. rw (e, e1, e2, e3, e4, e5) refl)
+  (λ e5. perc.Solvency.bsplit (eqb k VREC) (λ e6. rw (e, e1, e2, e3, e4, e5, e6) refl) (λ e6. rw (e, e1, e2, e3, e4, e5, e6) refl)))))))
+
+pub nost : {a : Account} {mk : Bool} → perc.Global.stateOf CORE mk a ≡ false → perc.Global.stateOf CORE mk a ≡ true → ⊥
+nost f t = let x : true ≡ false = sym t ∙ f in absurd cc
+
+-- the only market of the genesis
+pub g0-mkt : (k : ℕ) → perc.Global.stateOf CORE true (g0 k) ≡ true → k ≡ MKT
+g0-mkt k d = perc.Solvency.bsplit (eqb k DEX) (λ e. absurd (nost ns.0 (rw e at d)))
+  (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. (eqb-eq-true_iff _ _).0 e1)
+    (λ e1. perc.Solvency.bsplit (eqb k SRC) (λ e2. absurd (nost ns.1 (rw (e, e1, e2) at d)))
+      (λ e2. perc.Solvency.bsplit (eqb k MINT) (λ e3. absurd (nost ns.2 (rw (e, e1, e2, e3) at d)))
+        (λ e3. perc.Solvency.bsplit (eqb k VAULT) (λ e4. absurd (nost ns.3 (rw (e, e1, e2, e3, e4) at d)))
+          (λ e4. perc.Solvency.bsplit (eqb k REC) (λ e5. absurd (nost ns.4 (rw (e, e1, e2, e3, e4, e5) at d)))
+            (λ e5. perc.Solvency.bsplit (eqb k VREC) (λ e6. absurd (nost ns.5 (rw (e, e1, e2, e3, e4, e5, e6) at d)))
+              (λ e6. absurd (nost ns.6 (rw (e, e1, e2, e3, e4, e5, e6) at d)))))))))
+
+pub buckets0 : (perc.Buckets.vOf (perc.Buckets.rd8 184) g0 MKT ≤ fld 8 g0 DEX 104) × (perc.Buckets.vOf (perc.Buckets.rd8 400) g0 MKT ≤ fld 8 g0 DEX 128)
+unfolding K perc.Buckets.vOf perc.Buckets.rd8
+buckets0 = (omega, omega)
+
+pub nv-inv3 : perc.Buckets.Inv3 CORE g0
+nv-inv3 =
+  ( λ d dd S n mems. let ed = g0-dex d dd in rw ed (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 184)) g0 MKT S (λ s m. g0-mkt s (mems s m).0) n, buckets0.0))
+  , λ d dd S n mems. let ed = g0-dex d dd in rw ed (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 400)) g0 MKT S (λ s m. g0-mkt s (mems s m).0) n, buckets0.1))
+  , λ d dd S n mems. rw (svm.Trace.sumv-none (perc.Buckets.vOf perc.Buckets.capVal) g0 S (λ s m. nost (nsf s) (mems s m).0)) omega )
+
+pub nv-trace-inv3 : perc.Buckets.Inv3 CORE st1.db
+nv-trace-inv3 = perc.Buckets.buckets-trace I0 P0 st0 st1 nv-inv3 nv-reach
+
+-- ---- an InsuranceModule withdrawal through the WORLD (the generated `fx-linked` state: Ins id 100,
+-- Core id 102), so `ins-receipt-safe`'s owner-signed branch and the liveness witness run end to end
+
+abbrev pub I1 : Ids
+I1 = record { core = 102; ins = 100; vault = 3
+  ; coreNotTok = (eqb-eq-false_iff _ _).0 refl ; coreNotTok22 = (eqb-eq-false_iff _ _).0 refl
+  ; insNotTok = (eqb-eq-false_iff _ _).0 refl ; insNotTok22 = (eqb-eq-false_iff _ _).0 refl ; vaultNotTok = (eqb-eq-false_iff _ _).0 refl ; vaultNotTok22 = (eqb-eq-false_iff _ _).0 refl
+  ; insNotCore = (eqb-eq-false_iff _ _).0 refl ; vaultNotCore = (eqb-eq-false_iff _ _).0 refl ; vaultNotIns = (eqb-eq-false_iff _ _).0 refl }
+
+-- the pool (the withdrawal's account 0) is the InsuranceModule's PDA: the module signs Core's CPI with it
+abbrev pub P1 : Params
+P1 = record { env = record { settleNav = λ ix db. err 0; requestNav = λ ix db. err 0; trail = λ ix db. [] }
+  ; isPda = λ k. eqb k 46308117147849155319388016926022440967534434148014751788959810133800608144317 ; pdaOf = λ k. 100 ; fc = λ ix db. err 0 }
+
+pub unfolding K2 = (errOf, fromOk, world, perc.Ins.Module.mktLoads, svm.Account.loads, perc.Global.coreCallee, perc.Global.base, perc.Global.coreRunC, perc.Global.coreRun, perc.CoreAll.ownRun, perc.Global.coreCash, svm.Trace.sigOk, svm.Trace.allK,
+  svm.Trace.regPda, svm.Trace.foreignCallee, perc.CoreOps.coreProgram, perc.CoreOps.coreWithdraw, perc.CoreOps.coreDebit, perc.CoreOps.cwChecks,
+  perc.CoreOps.cwEffects, perc.CoreOps.cwTransfer, perc.Ins.Module.dispatch, perc.Ins.Module.withdraw, perc.Ins.Module.kindOf, perc.Ins.Module.cashOff,
+  perc.Ins.Module.withdrawOp, perc.Ins.Module.liveMkt, perc.Ins.Module.coreIx, perc.Ins.Module.qOf, perc.Ins.Module.wCash, perc.Ins.Module.wCapLimit,
+  perc.Ins.Module.livePay, perc.Ins.Module.payout, perc.Ins.Module.withdrawChecks, perc.Ins.Module.wLocal, perc.Ins.Module.wQueue,
+  perc.Ins.Module.withdrawEffects, perc.Ins.Module.payChecks, perc.Ins.Module.withdrawCpi, perc.Ins.Module.poolChecks, perc.Ins.Module.receiptChecks,
+  perc.Ins.Module.mulDivOk,
+  svm.Account.key, svm.Account.isSigner, svm.Account.isWritable, svm.Account.isDup, svm.Account.mem,
+  svm.Account.fld, svm.Account.put, svm.Account.setData, svm.Account.upd, svm.Bytes.rd, svm.Bytes.wr, svm.Bytes.byte,
+  svm.Account.guard, svm.Account.allOk, svm.Contract.step, svm.Contract.apply, svm.Contract.apply1, svm.Cpi.invoke, svm.Cpi.okAll,
+  svm.Cpi.okChange, svm.Cpi.beqL, svm.Cpi.restrict, native.List.replicate, perc.Ins.Module.len, perc.Ins.Module.nonDup,
+  perc.Ins.Module.tokProgOk, svm.Spl.tokenProgram, svm.Spl.transferChecked, svm.Spl.tcChecks, svm.Spl.tcEffects)
+
+-- the LP's withdrawal runs through the world and succeeds, paying the destination
+pub nv-ins-withdraw : (errOf ((world I1 P1).run 100 perc.Abi.ixWithdraw perc.Abi.dbWithdrawCore) ≡ 0)
+  × (svm.Spl.amount (fromOk ((world I1 P1).run 100 perc.Abi.ixWithdraw perc.Abi.dbWithdrawCore)) 5 ≡ svm.Spl.amount perc.Abi.dbWithdrawCore 5 + 658)
+  × (svm.Spl.amount (fromOk ((world I1 P1).run 100 perc.Abi.ixWithdraw perc.Abi.dbWithdrawCore)) 5 ≡ svm.Spl.amount perc.Abi.dbWithdrawCore 5
+       + perc.Liveness.wPay perc.Abi.ixWithdraw perc.Abi.dbWithdrawCore)
+unfolding K2
+nv-ins-withdraw = (refl, refl, refl)
+
+-- the same withdrawal WITHOUT the owner's signature is refused (missingRequiredSignature)
+abbrev pub ixWithdrawUnsigned : Ix
+ixWithdrawUnsigned = record perc.Abi.ixWithdraw { signers = [] }
+
+pub nv-ins-withdraw-unsigned : errOf ((world I1 P1).run 100 ixWithdrawUnsigned perc.Abi.dbWithdrawCore) ≡ perc.Errors.missingRequiredSignature
+unfolding K2
+nv-ins-withdraw-unsigned = refl
+
+-- an InsuranceModule DEPOSIT of 100 through the world: the module's CPI reaches Core op 8 (DepositInsurance)
+abbrev pub ixDeposit : Ix
+ixDeposit = record perc.Abi.ixWithdraw { ixd = wr 8 (wr 1 (replicate 9 0) 0 1) 1 100 }
+
+pub unfolding K3 = (K2, perc.Ins.Module.satAdd, perc.Ins.Module.tNav, perc.Ins.Module.deposit, perc.Ins.Module.depositChecks, perc.Ins.Module.depositEffects, perc.Ins.Module.depositCpi,
+  perc.Ins.Module.depositOp, perc.Ins.Module.dNav, perc.Ins.Module.minted, perc.Ins.Module.newTotal,
+  perc.CoreOps.depositPool, perc.CoreOps.coreCredit, perc.CoreOps.ciChecks, perc.CoreOps.crHead, perc.CoreOps.crDex, perc.CoreOps.crVault,
+  perc.CoreOps.crTransfer, perc.CoreOps.crAdds, perc.CoreOps.crEffects)
+
+pub nv-ins-deposit : (errOf ((world I1 P1).run 100 ixDeposit perc.Abi.dbWithdrawCore) ≡ 0)
+  × (svm.Spl.amount (fromOk ((world I1 P1).run 100 ixDeposit perc.Abi.dbWithdrawCore)) 7 ≡ svm.Spl.amount perc.Abi.dbWithdrawCore 7 + 100)
+unfolding K3
+nv-ins-deposit = (refl, refl)
+
+-- ---- `ins-exit-trace` at a funded state (the generated `fx-linked` state, now conserving: V = C + I)
+
+abbrev pub G : Db
+G = perc.Abi.dbWithdrawCore
+
+abbrev pub POOL : ℕ
+POOL = 46308117147849155319388016926022440967534434148014751788959810133800608144317
+
+-- the vault (7) is Core's PDA, the pool is the InsuranceModule's PDA
+abbrev pub P2 : Params
+P2 = record { env = record { settleNav = λ ix db. err 0; requestNav = λ ix db. err 0; trail = λ ix db. [] }
+  ; isPda = λ k. eqb k 7 || eqb k POOL ; pdaOf = λ k. cond (eqb k POOL) 100 102 ; fc = λ ix db. err 0 }
+
+-- the only Dex, the only market, and no portfolio of the state
+pub G-dex : (k : ℕ) → isDex 102 (G k) ≡ true → k ≡ 3
+unfolding K2 isDex
+G-dex k d = perc.Solvency.bsplit (eqb k POOL) (λ e. absurd (let x = rw e at d in cc))
+  (λ e. perc.Solvency.bsplit (eqb k 1) (λ e1. absurd (let x = rw (e, e1) at d in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k 2) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))
+  (λ e2. perc.Solvency.bsplit (eqb k 4) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d in cc))
+  (λ e3. perc.Solvency.bsplit (eqb k 5) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))
+  (λ e4. perc.Solvency.bsplit (eqb k 3) (λ e5. (eqb-eq-true_iff _ _).0 e5)
+  (λ e5. perc.Solvency.bsplit (eqb k 7) (λ e6. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6) at d in cc))
+  (λ e6. perc.Solvency.bsplit (eqb k 6) (λ e7. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6, e7) at d in cc))
+  (λ e7. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6, e7) at d in cc)))))))))
+
+pub G-mkt : (k : ℕ) → perc.Global.stateOf 102 true (G k) ≡ true → k ≡ 4
+unfolding K2 perc.Global.stateOf
+G-mkt k d = perc.Solvency.bsplit (eqb k POOL) (λ e. absurd (let x = rw e at d in cc))
+  (λ e. perc.Solvency.bsplit (eqb k 1) (λ e1. absurd (let x = rw (e, e1) at d in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k 2) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))
+  (λ e2. perc.Solvency.bsplit (eqb k 4) (λ e3. (eqb-eq-true_iff _ _).0 e3)
+  (λ e3. perc.Solvency.bsplit (eqb k 5) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))
+  (λ e4. perc.Solvency.bsplit (eqb k 3) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d in cc))
+  (λ e5. perc.Solvency.bsplit (eqb k 7) (λ e6. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6) at d in cc))
+  (λ e6. perc.Solvency.bsplit (eqb k 6) (λ e7. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6, e7) at d in cc))
+  (λ e7. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6, e7) at d in cc)))))))))
+
+pub G-pfl : (k : ℕ) → perc.Global.stateOf 102 false (G k) ≡ true → ⊥
+unfolding K2 perc.Global.stateOf
+G-pfl k d = perc.Solvency.bsplit (eqb k POOL) (λ e. absurd (let x = rw e at d in cc))
+  (λ e. perc.Solvency.bsplit (eqb k 1) (λ e1. absurd (let x = rw (e, e1) at d in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k 2) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))
+  (λ e2. perc.Solvency.bsplit (eqb k 4) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d in cc))
+  (λ e3. perc.Solvency.bsplit (eqb k 5) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))
+  (λ e4. perc.Solvency.bsplit (eqb k 3) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d in cc))
+  (λ e5. perc.Solvency.bsplit (eqb k 7) (λ e6. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6) at d in cc))
+  (λ e6. perc.Solvency.bsplit (eqb k 6) (λ e7. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6, e7) at d in cc))
+  (λ e7. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6, e7) at d in cc)))))))))
+
+abbrev pub I2 : Ids
+I2 = I1
+
+abbrev pub W2 : svm.Trace.World
+W2 = world I2 P2
+
+abbrev pub stG : svm.Trace.St
+stG = record { db = G; slot = 123 }
+
+pub G-dexcons : DexCons 102 (G 3)
+unfolding K2
+G-dexcons d = refl
+
+pub G-vault : perc.Solvency.VaultFacts 102 W2 G (perc.Solvency.vaultKey G 3) × (fld 8 G 3 perc.Core.D_vaultBalance ≤ svm.Spl.amount G (perc.Solvency.vaultKey G 3))
+  × (fld 32 G (perc.Solvency.vaultKey G 3) svm.Spl.T_mint ≡ fld 32 G 3 perc.Core.D_quoteMint)
+unfolding K2 perc.Solvency.vaultKey svm.Trace.regPda
+G-vault = ((refl, refl, refl, refl, omega, refl, refl, refl, λ z. absurd cc), omega, refl)
+
+pub G-buckets : (perc.Buckets.vOf (perc.Buckets.rd8 184) G 4 ≤ fld 8 G 3 104) × (perc.Buckets.vOf (perc.Buckets.rd8 400) G 4 ≤ fld 8 G 3 128)
+unfolding K2 perc.Buckets.vOf perc.Buckets.rd8
+G-buckets = (omega, omega)
+
+-- THE INVARIANTS HOLD AT THIS STATE
+pub G-inv1 : AllP (DexCons 102) G
+G-inv1 k d = let e = G-dex k d in rw e (G-dexcons (rw e at d))
+
+pub G-inv2 : Inv2 102 W2 G
+G-inv2 = ( λ k d. rw (G-dex k d) G-vault , λ k j dk dj ev. G-dex k dk ∙ sym (G-dex j dj) )
+
+pub G-inv3 : perc.Buckets.Inv3 102 G
+G-inv3 =
+  ( λ d dd S n mems. let ed = G-dex d dd in rw ed (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 184)) G 4 S (λ s m. G-mkt s (mems s m).0) n, G-buckets.0))
+  , λ d dd S n mems. let ed = G-dex d dd in rw ed (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 400)) G 4 S (λ s m. G-mkt s (mems s m).0) n, G-buckets.1))
+  , λ d dd S n mems. rw (svm.Trace.sumv-none (perc.Buckets.vOf perc.Buckets.capVal) G S (λ s m. G-pfl s (mems s m).0)) omega )
+
+-- AND THE LP's FACTS HOLD FOR ITS WITHDRAWAL
+pub G-lp : perc.Exit.LpExit I2 P2 stG perc.Abi.ixWithdraw
+unfolding K2 isDex perc.Global.stateOf svm.Trace.signersOk svm.Trace.regPda perc.CoreOps.authOff
+G-lp = record
+  { prog = refl ; core9 = refl ; tok8 = refl ; op2 = refl ; slot = omega ; sig = refl ; poolPda = refl ; poolOfIns = refl ; ins = refl ; pay = refl ; pos = omega
+  ; dex = refl ; mkt = refl ; link = refl ; auth = refl ; authNz = λ z. absurd cc ; mint = refl ; vault = refl
+  ; mintOwn = refl ; mintLen = refl ; mintInit = refl ; mintDec = refl ; vaultState = refl
+  ; dstOwn = refl ; dstLen = refl ; dstState = refl ; dstMint = refl ; dstNotVault = λ z. absurd cc ; dstRoom = omega ; dstFunded = omega }
+
+-- ... SO `ins-exit-trace` APPLIES: a transaction that succeeds through the world and pays the LP
+pub nv-exit : (s' : svm.Trace.St) × svm.Trace.Step W2 stG s' × (svm.Spl.amount s'.db 5 ≡ svm.Spl.amount G 5 + perc.Liveness.wPay perc.Abi.ixWithdraw G)
+unfolding svm.Account.key
+nv-exit = perc.Exit.ins-exit-trace I2 P2 stG stG G-inv1 G-inv2 G-inv3 svm.Trace.here perc.Abi.ixWithdraw G-lp
+
+-- ---- the receipt watch ALONG A TRACE: the user's receipts at the funded genesis, across the deposit trace
+pub nv-rec-trace : svm.Trace.Kept (g0 REC) (st1.db REC) ⊎ svm.Trace.reachHas nv-reach (perc.Receipts.OwnerIns I0 (g0 REC) REC)
+nv-rec-trace = perc.Receipts.ins-receipt-trace I0 P0 st0 st1 nv-reach REC nv-rec.0 nv-rec.1
+
+pub nv-vrec-trace : svm.Trace.Kept (g0 VREC) (st1.db VREC) ⊎ svm.Trace.reachHas nv-reach (perc.Queue.VFirst I0 P0 g0 VREC)
+nv-vrec-trace = perc.Queue.vault-receipt-trace I0 P0 st0 st1 nv-reach VREC nv-vrec.0 nv-vrec.1
+
+-- ---- a later state of the `fx-linked` trace: one more transaction (here an empty one) after `stG`
+abbrev pub stG1 : svm.Trace.St
+stG1 = record { db = svm.Account.commit [] G G ; slot = 123 }
+
+pub stepE : svm.Trace.Step W2 stG stG1
+stepE = svm.Trace.step omega svm.Trace.tnil
+
+pub reachG1 : svm.Trace.Reach W2 stG stG1
+reachG1 = svm.Trace.next svm.Trace.here stepE
+
+-- the LP's withdrawal of its queued receipt succeeds at the later state, through the world
+pub G1-run : (world I2 P2).run perc.Abi.ixWithdraw.prog perc.Abi.ixWithdraw stG1.db ≡ ok (fromOk ((world I2 P2).run perc.Abi.ixWithdraw.prog perc.Abi.ixWithdraw stG1.db))
+unfolding K2 svm.Account.commit
+G1-run = refl
+
+-- `ins-queue-trace` applies on that trace, for the LP's queued receipt (pending 1500, cap 800, unlock 90)
+pub nv-queue : svm.Trace.Kept (G (key perc.Abi.ixWithdraw 1)) (stG1.db (key perc.Abi.ixWithdraw 1))
+    ⊎ svm.Trace.reachHas reachG1 (perc.Queue.QFirst I2 P2 G (key perc.Abi.ixWithdraw 1))
+unfolding K2 perc.Receipts.liveRec
+nv-queue = perc.Queue.ins-queue-trace I2 P2 stG stG1 reachG1 (key perc.Abi.ixWithdraw 1) refl omega
+
+-- and the queue bound itself, for the LP's withdrawal at the later state (instruction-level, as the trace
+-- theorem records it): it is matured, burns ≤ pending, and pays ≤ the snapshot's cap share
+pub nv-queue-bound : (svm.Queue.matured (perc.Ins.Module.qOf G (key perc.Abi.ixWithdraw 1)) perc.Abi.ixWithdraw.slot ≡ true)
+    × (svm.Bytes.rd 8 perc.Abi.ixWithdraw.ixd 1 ≤ (perc.Ins.Module.qOf G (key perc.Abi.ixWithdraw 1)).pending)
+    × (perc.Ins.Module.payout (perc.Ins.Module.kindOf perc.Abi.ixWithdraw stG1.db) perc.Abi.ixWithdraw stG1.db
+        ≤ svm.Queue.capLimit (perc.Ins.Module.qOf G (key perc.Abi.ixWithdraw 1)) (svm.Bytes.rd 8 perc.Abi.ixWithdraw.ixd 1))
+unfolding K2 svm.Account.commit
+nv-queue-bound = perc.Queue.queue-bound I2 P2 (key perc.Abi.ixWithdraw 1) G perc.Abi.ixWithdraw stG1.db _ G1-run (refl, refl, omega) refl refl refl (λ z. absurd cc) omega
+
+-- the LP's facts at the later state, and `ins-exit-trace` across the step (INV-1/2/3 carried by the trace theorems)
+pub G1-lp : perc.Exit.LpExit I2 P2 stG1 perc.Abi.ixWithdraw
+unfolding K2 isDex perc.Global.stateOf svm.Trace.signersOk svm.Trace.regPda perc.CoreOps.authOff svm.Account.commit
+G1-lp = record
+  { prog = refl ; core9 = refl ; tok8 = refl ; op2 = refl ; slot = omega ; sig = refl ; poolPda = refl ; poolOfIns = refl ; ins = refl ; pay = refl ; pos = omega
+  ; dex = refl ; mkt = refl ; link = refl ; auth = refl ; authNz = λ z. absurd cc ; mint = refl ; vault = refl
+  ; mintOwn = refl ; mintLen = refl ; mintInit = refl ; mintDec = refl ; vaultState = refl
+  ; dstOwn = refl ; dstLen = refl ; dstState = refl ; dstMint = refl ; dstNotVault = λ z. absurd cc ; dstRoom = omega ; dstFunded = omega }
+
+-- ---- `settle-succeeds-any` (vault Op 9 forward success, STEP) at the generated `fx-pv-linked` state:
+-- every premise computed, with the reference Core op 7 and no freshness legs
+pub nv-settle : (db' : Db) × (perc.Vault.Module.settle perc.Abi.env0 (perc.CoreOps.coreProgram7 svm.Spl.tokenProgram (λ i d. [])) perc.Abi.ixPvSettle perc.Abi.dbPvCore ≡ ok db')
+unfolding K perc.Vault.Module.settleChecks1 perc.Vault.Module.vaultChecks perc.Vault.Module.vrecChecks perc.Vault.Module.settleChecks2 perc.Ins.Module.mulDivOk perc.Vault.Module.sPay perc.Vault.Module.sLive perc.Vault.Module.vCapPay perc.Vault.Module.vq perc.CoreOps.wcChecks perc.CoreOps.wcPre perc.Vault.Module.settleCpi perc.CoreOps.wcPost perc.CoreOps.cwTransfer perc.VaultLive.exitGateP
+nv-settle = perc.VaultLive.settle-succeeds-any perc.Abi.env0 (λ i d. []) (perc.CoreOps.coreProgram7 svm.Spl.tokenProgram (λ i d. [])) perc.Abi.ixPvSettle perc.Abi.dbPvCore 40000
+  (λ d. refl) refl refl refl omega refl refl refl (λ d h. refl) (λ k m. absurd (let x : false ≡ true = m in cc))
+  (λ z. absurd cc) (λ z. absurd cc) (λ z. absurd cc) refl
+
+-- ---- the vault receipt's settle branch of `vault-receipt-trace`, at the generated `fx-pv-linked` state,
+-- through the world (vault 101, Core 102, the NAV environment of the fixtures)
+abbrev pub I3 : Ids
+I3 = record { core = 102; ins = 100; vault = 101
+  ; coreNotTok = (eqb-eq-false_iff _ _).0 refl ; coreNotTok22 = (eqb-eq-false_iff _ _).0 refl
+  ; insNotTok = (eqb-eq-false_iff _ _).0 refl ; insNotTok22 = (eqb-eq-false_iff _ _).0 refl ; vaultNotTok = (eqb-eq-false_iff _ _).0 refl ; vaultNotTok22 = (eqb-eq-false_iff _ _).0 refl
+  ; insNotCore = (eqb-eq-false_iff _ _).0 refl ; vaultNotCore = (eqb-eq-false_iff _ _).0 refl ; vaultNotIns = (eqb-eq-false_iff _ _).0 refl }
+
+abbrev pub P3 : Params
+P3 = record { env = perc.Abi.env0 ; isPda = λ k. eqb k (key perc.Abi.ixPvSettle 6) ; pdaOf = λ k. 101 ; fc = λ ix db. err 0 }
+
+-- the world's Core callee acts as the reference Core op 7 on the settle's CPI (the vault portfolio's
+-- owner, account 6, is the vault program's PDA, so the vault may sign with it; op 7)
+pub G3-ce : (d : Db) → perc.Global.coreCallee I3 P3 101 perc.Abi.ixPvSettle.signers (perc.VaultLive.SC perc.Abi.env0 perc.Abi.ixPvSettle perc.Abi.dbPvCore 40000) d
+    ≡ perc.CoreOps.coreProgram7 svm.Spl.tokenProgram (perc.CoreOps.legsFresh perc.Global.legMktC) (perc.VaultLive.SC perc.Abi.env0 perc.Abi.ixPvSettle perc.Abi.dbPvCore 40000) d
+unfolding K perc.Vault.Module.settleChecks1 perc.Vault.Module.vaultChecks perc.Vault.Module.vrecChecks perc.Vault.Module.settleChecks2 perc.Ins.Module.mulDivOk perc.Vault.Module.sPay perc.Vault.Module.sLive perc.Vault.Module.vCapPay perc.Vault.Module.vq perc.CoreOps.wcChecks perc.CoreOps.wcPre perc.Vault.Module.settleCpi perc.CoreOps.wcPost perc.CoreOps.cwTransfer perc.VaultLive.exitGateP perc.Global.coreCallee perc.Global.base svm.Trace.sigOk svm.Trace.allK svm.Trace.regPda perc.Global.coreRunC perc.CoreOps.coreProgram7 perc.CoreOps.legsFresh perc.CoreOps.legChecks
+G3-ce d = refl
+
+pub G3-settle : (db' : Db) × (perc.Vault.Module.settle perc.Abi.env0 (perc.Global.coreCallee I3 P3 101 perc.Abi.ixPvSettle.signers) perc.Abi.ixPvSettle perc.Abi.dbPvCore ≡ ok db')
+unfolding K perc.Vault.Module.settleChecks1 perc.Vault.Module.vaultChecks perc.Vault.Module.vrecChecks perc.Vault.Module.settleChecks2 perc.Ins.Module.mulDivOk perc.Vault.Module.sPay perc.Vault.Module.sLive perc.Vault.Module.vCapPay perc.Vault.Module.vq perc.CoreOps.wcChecks perc.CoreOps.wcPre perc.Vault.Module.settleCpi perc.CoreOps.wcPost perc.CoreOps.cwTransfer perc.VaultLive.exitGateP perc.CoreOps.legsFresh perc.CoreOps.legChecks perc.CoreExit.flatPfl perc.CoreExit.legFlat
+G3-settle = perc.VaultLive.settle-succeeds-any perc.Abi.env0 (perc.CoreOps.legsFresh perc.Global.legMktC) (perc.Global.coreCallee I3 P3 101 perc.Abi.ixPvSettle.signers) perc.Abi.ixPvSettle perc.Abi.dbPvCore 40000
+  G3-ce refl refl refl omega refl refl refl
+  (λ d h. let S = perc.VaultLive.SC perc.Abi.env0 perc.Abi.ixPvSettle perc.Abi.dbPvCore 40000 in
+    let fl0 : perc.CoreExit.flatPfl perc.Abi.dbPvCore (key S 1) ≡ true = refl in
+    let fl1 : perc.CoreExit.flatPfl d (key S 1) ≡ true = unfold perc.CoreExit.flatPfl perc.CoreExit.legFlat svm.Account.fld in rw (h _ refl) (unfold perc.CoreExit.flatPfl perc.CoreExit.legFlat svm.Account.fld in fl0) in
+    perc.CoreExit.flat-fresh perc.Global.legMktC S d fl1 ∙ sym (perc.CoreExit.flat-fresh perc.Global.legMktC S perc.Abi.dbPvCore fl0)) (λ k m. absurd (let x : false ≡ true = m in cc))
+  (λ z. absurd cc) (λ z. absurd cc) (λ z. absurd cc) refl
+
+pub G3-run : (world I3 P3).run perc.Abi.ixPvSettle.prog perc.Abi.ixPvSettle perc.Abi.dbPvCore ≡ ok G3-settle.0
+unfolding world perc.Global.vaultRun rd perc.Vault.Module.settle svm.Bytes.byte svm.Account.guard
+G3-run = G3-settle.1
+
+-- the settle of the user's matured vault receipt (account 21) pays its owner's token account, against the
+-- snapshotted queue, and clears the queue — the facts `VFirst` records for a settle
+pub nv-settle-first : (fld 32 perc.Abi.dbPvCore (key perc.Abi.ixPvSettle 3) svm.Spl.T_owner ≡ fld 32 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_owner)
+    × (svm.Queue.matured (perc.Vault.Module.vq perc.Abi.dbPvCore 21) perc.Abi.ixPvSettle.slot ≡ true)
+    × ((nav : ℕ) × (P3.env.settleNav perc.Abi.ixPvSettle perc.Abi.dbPvCore ≡ ok nav)
+        × (perc.Vault.Module.sPay perc.Abi.ixPvSettle perc.Abi.dbPvCore nav ≤ fld 8 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_exitCap))
+    × (fld 8 G3-settle.0 21 perc.Vault.Layout.VR_pending ≡ 0)
+    × ((((fld 8 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_shares - fld 8 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_pending) ≡ 0) × (fld 4 G3-settle.0 21 0 ≡ perc.Ins.Layout.MAGIC_CLOSED))
+       ⊎ (((fld 8 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_shares - fld 8 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_pending) ≡ 0 → ⊥)
+          × (fld 8 G3-settle.0 21 perc.Vault.Layout.VR_shares + fld 8 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_pending ≡ fld 8 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_shares)
+          × (fld 32 G3-settle.0 21 perc.Vault.Layout.VR_owner ≡ fld 32 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_owner)
+          × (fld 32 G3-settle.0 21 perc.Vault.Layout.VR_vault ≡ fld 32 perc.Abi.dbPvCore 21 perc.Vault.Layout.VR_vault)))
+unfolding K2
+nv-settle-first = perc.Queue.settle-first I3 P3 21 perc.Abi.dbPvCore perc.Abi.ixPvSettle perc.Abi.dbPvCore _ G3-run (refl, refl, omega) refl refl refl (λ z. absurd cc)
+
+-- ---- `capital-trace` for the vault's portfolio (account 25 of the `fx-pv-linked` state), across one more
+-- transaction (an empty one); its recorded owner is the vault program's PDA (account 6 of the settle)
+abbrev pub stV : svm.Trace.St
+stV = record { db = perc.Abi.dbPvCore ; slot = 123 }
+
+abbrev pub stV1 : svm.Trace.St
+stV1 = record { db = svm.Account.commit [] perc.Abi.dbPvCore perc.Abi.dbPvCore ; slot = 123 }
+
+pub reachV1 : svm.Trace.Reach (world I3 P3) stV stV1
+reachV1 = svm.Trace.next svm.Trace.here (svm.Trace.step omega svm.Trace.tnil)
+
+pub nv-capital : perc.Capital.CapR (perc.Abi.dbPvCore 25) (stV1.db 25) ⊎ svm.Trace.reachHas reachV1 (perc.Capital.CapFirst I3 P3 (perc.Abi.dbPvCore 25) 25)
+unfolding K
+nv-capital = perc.Capital.capital-trace I3 P3 stV stV1 reachV1 25 refl refl omega
+
+-- the portfolio's recorded owner is the vault's PDA: the settle's Core CPI is the `OwnerAct` case
+pub nv-capital-owner : perc.Capital.OwnerAct P3 (perc.Abi.dbPvCore 25) perc.Abi.ixPvSettle
+unfolding K
+nv-capital-owner = std.Logic.inr (refl, refl)
+
+-- ---- `market-cash-trace` for the funded genesis market across the Op 8 deposit trace (the deposit
+-- raises its insurance; nobody's auth acted)
+pub nv-market : perc.MarketCash.MktR (g0 MKT) (st1.db MKT) ⊎ svm.Trace.reachHas nv-reach (perc.MarketCash.MktFirst I0 P0 (g0 MKT) MKT)
+unfolding K
+nv-market = perc.MarketCash.market-cash-trace I0 P0 st0 st1 nv-reach MKT refl refl omega
+
+-- ---- `market-ins-trace` (insurance on its own) on the same trace
+pub nv-market-ins : perc.MarketIns.MktI (g0 MKT) (st1.db MKT) ⊎ svm.Trace.reachHas nv-reach (perc.MarketIns.MkiFirst I0 P0 (g0 MKT) MKT)
+unfolding K
+nv-market-ins = perc.MarketIns.market-ins-trace I0 P0 st0 st1 nv-reach MKT refl refl omega
+
+-- ---- `collateral-exit-trace` (F1/F6 EXIT, flat portfolio) at a funded genesis with a user portfolio:
+-- the Dex holds 100 of capital (vaultBalance 100 = totalCapital 100), the user's flat portfolio has
+-- capital 100, and the user withdraws 40 to their own token account
+abbrev pub PFL : ℕ
+PFL = 18
+abbrev pub DST : ℕ
+DST = 19
+
+abbrev pub dexC : Account
+dexC = acc 1 CORE (wr 8 (wr 8 (wr 32 (wr 32 (wr 1 (wr 4 (replicate 136 0) 0 0x58454450) 6 6) 8 MINT) 40 VAULT) 88 100) 96 100)
+
+abbrev pub pflA : Account
+pflA = acc 1 CORE (wr 8 (wr 32 (wr 32 (wr 4 (replicate 976 0) 0 0x4F4C4650) 24 DEX) 56 USER) 88 100)
+
+abbrev pub gC : Db
+gC k = cond (eqb k DEX) dexC (cond (eqb k PFL) pflA (cond (eqb k DST) (tokA USER 0)
+  (cond (eqb k MINT) mintA (cond (eqb k VAULT) (tokA VAULT 100) svm.Account.empty))))
+
+abbrev pub stC : svm.Trace.St
+stC = record { db = gC; slot = 5 }
+
+abbrev pub ixC : Ix
+ixC = record { prog = CORE; accs = [ DEX, PFL, USER, DST, MINT, VAULT, TOKEN_PROGRAM ]; signers = [ USER ]
+  ; writable = [ DEX, PFL, DST, VAULT ]; ixd = wr 8 (wr 1 (replicate 9 0) 0 7) 1 40; slot = 5; slot_ok = omega }
+
+pub gC-dex : (k : ℕ) → isDex CORE (gC k) ≡ true → k ≡ DEX
+unfolding K isDex
+gC-dex k d = perc.Solvency.bsplit (eqb k DEX) (λ e. (eqb-eq-true_iff _ _).0 e)
+  (λ e. perc.Solvency.bsplit (eqb k PFL) (λ e1. absurd (let x = rw (e, e1) at d in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k DST) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))
+  (λ e2. perc.Solvency.bsplit (eqb k MINT) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d in cc))
+  (λ e3. perc.Solvency.bsplit (eqb k VAULT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))
+  (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))))))
+
+pub gC-mkt : (k : ℕ) → perc.Global.stateOf CORE true (gC k) ≡ true → ⊥
+unfolding K perc.Global.stateOf
+gC-mkt k d = perc.Solvency.bsplit (eqb k DEX) (λ e. absurd (let x = rw e at d in cc))
+  (λ e. perc.Solvency.bsplit (eqb k PFL) (λ e1. absurd (let x = rw (e, e1) at d in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k DST) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))
+  (λ e2. perc.Solvency.bsplit (eqb k MINT) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d in cc))
+  (λ e3. perc.Solvency.bsplit (eqb k VAULT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))
+  (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))))))
+
+pub gC-pfl : (k : ℕ) → perc.Global.stateOf CORE false (gC k) ≡ true → k ≡ PFL
+unfolding K perc.Global.stateOf
+gC-pfl k d = perc.Solvency.bsplit (eqb k DEX) (λ e. absurd (let x = rw e at d in cc))
+  (λ e. perc.Solvency.bsplit (eqb k PFL) (λ e1. (eqb-eq-true_iff _ _).0 e1)
+  (λ e1. perc.Solvency.bsplit (eqb k DST) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))
+  (λ e2. perc.Solvency.bsplit (eqb k MINT) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d in cc))
+  (λ e3. perc.Solvency.bsplit (eqb k VAULT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))
+  (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))))))
+
+pub gC-dexcons : DexCons CORE (gC DEX)
+unfolding K
+gC-dexcons d = refl
+
+pub gC-vault : perc.Solvency.VaultFacts CORE W0 gC (perc.Solvency.vaultKey gC DEX) × (fld 8 gC DEX perc.Core.D_vaultBalance ≤ svm.Spl.amount gC (perc.Solvency.vaultKey gC DEX))
+  × (fld 32 gC (perc.Solvency.vaultKey gC DEX) svm.Spl.T_mint ≡ fld 32 gC DEX perc.Core.D_quoteMint)
+unfolding K perc.Solvency.vaultKey svm.Trace.regPda
+gC-vault = ((refl, refl, refl, refl, omega, refl, refl, refl, λ z. absurd cc), omega, refl)
+
+pub gC-inv1 : AllP (DexCons CORE) gC
+gC-inv1 k d = let e = gC-dex k d in rw e (gC-dexcons (rw e at d))
+
+pub gC-inv2 : Inv2 CORE W0 gC
+gC-inv2 = ( λ k d. rw (gC-dex k d) gC-vault , λ k j dk dj ev. gC-dex k dk ∙ sym (gC-dex j dj) )
+
+pub gC-cap : perc.Buckets.capVal (gC PFL).bytes ≤ fld 8 gC DEX 96
+unfolding K perc.Buckets.capVal
+gC-cap = omega
+
+pub gC-inv3 : perc.Buckets.Inv3 CORE gC
+gC-inv3 =
+  ( λ d dd S n mems. rw (svm.Trace.sumv-none (perc.Buckets.vOf (perc.Buckets.rd8 184)) gC S (λ s m. gC-mkt s (mems s m).0)) omega
+  , λ d dd S n mems. rw (svm.Trace.sumv-none (perc.Buckets.vOf (perc.Buckets.rd8 400)) gC S (λ s m. gC-mkt s (mems s m).0)) omega
+  , λ d dd S n mems. let ed = gC-dex d dd in rw ed (omega (svm.Trace.sumv-single (perc.Buckets.vOf perc.Buckets.capVal) gC PFL S (λ s m. gC-pfl s (mems s m).0) n, gC-cap)) )
+
+pub LC : perc.CoreExit.CollExit I0 P0 stC ixC
+unfolding K isDex perc.Global.stateOf svm.Trace.signersOk svm.Trace.regPda perc.CoreExit.opShape perc.CoreExit.flatPfl perc.CoreExit.legFlat
+LC = record
+  { prog = refl ; op7 = refl ; tok6 = refl ; slot = omega ; sig = refl ; shape = refl ; dex = refl ; pfl = refl ; link = refl ; owner = refl
+  ; mint = refl ; vault = refl ; mintOwn = refl ; mintLen = refl ; mintInit = refl ; mintDec = refl ; vaultState = refl
+  ; dstOwn = refl ; dstLen = refl ; dstState = refl ; dstMint = refl ; dstNotVault = λ z. absurd cc ; dstRoom = omega ; dstFunded = omega
+  ; pos = omega ; flat = refl ; cap = omega ; room = omega ; margin = omega }
+
+-- the user's flat-portfolio exit: a step that pays the 40 into their token account
+pub nv-coll-exit : (s' : svm.Trace.St) × svm.Trace.Step W0 stC s' × (svm.Spl.amount s'.db DST ≡ svm.Spl.amount gC DST + 40)
+unfolding svm.Account.key svm.Bytes.rd svm.Bytes.wr svm.Bytes.byte native.List.replicate
+nv-coll-exit = perc.CoreExit.collateral-exit-trace I0 P0 stC stC gC-inv1 gC-inv2 gC-inv3 svm.Trace.here ixC LC
+
+-- ---- a Core op 10 RefreshLeg step THROUGH THE WORLD (the `RefreshFx` gain case: the long leg's k rose, the
+-- gain is realized from realizedPool into the portfolio), and `capital-trace` across it
+abbrev pub I4 : Ids
+I4 = record { core = 102; ins = 100; vault = 101
+  ; coreNotTok = (eqb-eq-false_iff _ _).0 refl ; coreNotTok22 = (eqb-eq-false_iff _ _).0 refl
+  ; insNotTok = (eqb-eq-false_iff _ _).0 refl ; insNotTok22 = (eqb-eq-false_iff _ _).0 refl ; vaultNotTok = (eqb-eq-false_iff _ _).0 refl ; vaultNotTok22 = (eqb-eq-false_iff _ _).0 refl
+  ; insNotCore = (eqb-eq-false_iff _ _).0 refl ; vaultNotCore = (eqb-eq-false_iff _ _).0 refl ; vaultNotIns = (eqb-eq-false_iff _ _).0 refl }
+
+abbrev pub P4 : Params
+P4 = record { env = perc.Abi.env0 ; isPda = λ k. false ; pdaOf = λ k. 0 ; fc = λ ix db. err 0 }
+
+abbrev pub stR : svm.Trace.St
+stR = record { db = perc.RefreshFx.dbGain ; slot = 500 }
+
+pub R-ref : perc.CoreRefresh.refreshLeg perc.RefreshFx.ixR perc.RefreshFx.dbGain ≡ ok (fromOk ((world I4 P4).run 102 perc.RefreshFx.ixR perc.RefreshFx.dbGain))
+unfolding perc.RefreshFx.K world perc.Global.coreRun perc.CoreAll.ownRun fromOk
+R-ref = refl
+
+pub R-run : (world I4 P4).run 102 perc.RefreshFx.ixR perc.RefreshFx.dbGain ≡ ok (fromOk ((world I4 P4).run 102 perc.RefreshFx.ixR perc.RefreshFx.dbGain))
+unfolding perc.RefreshFx.K world perc.Global.coreRun perc.CoreAll.ownRun fromOk
+R-run = refl
+
+abbrev pub stR1 : svm.Trace.St
+stR1 = record { db = svm.Account.commit (std.List.◌++◌ perc.RefreshFx.ixR.writable []) perc.RefreshFx.dbGain (fromOk ((world I4 P4).run 102 perc.RefreshFx.ixR perc.RefreshFx.dbGain)) ; slot = 500 }
+
+pub R-frame : svm.Trace.Frame perc.RefreshFx.ixR perc.RefreshFx.dbGain (fromOk ((world I4 P4).run 102 perc.RefreshFx.ixR perc.RefreshFx.dbGain))
+unfolding svm.Account.key mem
+R-frame k m = (perc.CoreRefresh.refresh-post perc.RefreshFx.ixR perc.RefreshFx.dbGain _ R-ref).frame k (grind_qf m) (grind_qf m) (grind_qf m)
+
+pub R-step : svm.Trace.Step (world I4 P4) stR stR1
+R-step = svm.Trace.step omega (svm.Trace.tours perc.RefreshFx.ixR _ refl (unfold world mem in refl) (unfold world svm.Trace.signersOk in refl) R-run R-frame svm.Trace.tnil)
+
+pub reachR : svm.Trace.Reach (world I4 P4) stR stR1
+reachR = svm.Trace.next svm.Trace.here R-step
+
+-- ---- Core op 23 THROUGH THE WORLD: the matcher program (30, not deployed) is the third-party callee `P.fc`,
+-- here the fixture matcher quoting at mark; the `Open1` request succeeds (the runtime's checks pass), so
+-- `MPost (matcherOf I P)` is inhabited, and the LP (account 18) carries the op-23 capital escape: it pinned
+-- the instruction's matcher context
+abbrev pub P5 : Params
+P5 = record { env = perc.Abi.env0 ; isPda = λ k. false ; pdaOf = λ k. 0 ; fc = perc.MatchFx.fxQuote 0 }
+
+pub M-run : (world I4 P5).run 102 perc.MatchFx.ixOpen1 perc.MatchFx.dbOpen1 ≡ ok (fromOk ((world I4 P5).run 102 perc.MatchFx.ixOpen1 perc.MatchFx.dbOpen1))
+unfolding perc.MatchFx.K world perc.Global.coreRun perc.Global.matcherOf perc.Global.base svm.Trace.foreignCallee svm.Trace.sigOk svm.Trace.allK svm.Trace.fChk
+  svm.Trace.zeros svm.Trace.regPda svm.Trace.authBy svm.Trace.fAuth svm.Trace.isMultisig svm.Trace.tokSafe fromOk
+M-run = refl
+
+pub M-op : rd 1 perc.MatchFx.ixOpen1.ixd 0 ≡ 23
+unfolding rd svm.Bytes.byte
+M-op = refl
+
+pub M-tw : perc.CoreMatch.tradeWithMatcher (perc.Global.matcherOf I4 P5) perc.MatchFx.ixOpen1 perc.MatchFx.dbOpen1 ≡ ok (fromOk ((world I4 P5).run 102 perc.MatchFx.ixOpen1 perc.MatchFx.dbOpen1))
+unfolding world perc.Global.coreRun rd svm.Bytes.byte
+M-tw = M-run
+
+pub nv-match-post : perc.CoreMatchPost.MPost (perc.Global.matcherOf I4 P5) perc.MatchFx.ixOpen1 perc.MatchFx.dbOpen1 (fromOk ((world I4 P5).run 102 perc.MatchFx.ixOpen1 perc.MatchFx.dbOpen1))
+nv-match-post = perc.CoreMatchPost.match-post _ _ _ _ M-op M-tw
+
+pub nv-op23-lp : perc.Capital.Op23L I4 18 perc.MatchFx.ixOpen1 perc.MatchFx.dbOpen1
+unfolding perc.MatchFx.K svm.Account.key svm.Bytes.rd svm.Bytes.byte
+nv-op23-lp = (refl, refl, refl, refl, refl)
+
+-- ---- `market-oi-trace` (OI ≤ raw on each side) on the same trace
+pub nv-market-oi : perc.MarketOi.MktO (g0 MKT) (st1.db MKT)
+unfolding K
+nv-market-oi = perc.MarketOi.market-oi-trace I0 P0 st0 st1 nv-reach MKT refl refl omega
+
+-- the genesis market holds OiA (OI ≤ raw, notional, balanced while ACTIVE: all zero), so the trace's end does too
+pub nv-market-oi-gen : perc.MarketOi.OiA (g0 MKT)
+unfolding rd svm.Bytes.byte wr replicate
+nv-market-oi-gen = (omega, omega, omega, omega, λ z. refl)
+
+pub nv-market-oi-end : perc.MarketOi.OiA (st1.db MKT)
+nv-market-oi-end = nv-market-oi.3 nv-market-oi-gen

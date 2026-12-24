@@ -1,0 +1,29 @@
+# What Same.lean does not find the same or equal, apart from the declarations of the three test files that the patch does not import.
+differs axiom Aeneas.Std.core.fmt.Formatter -- an opaque type in place of an axiom
+differs theorem Array.getElem!_set!_ne -- Lean's lemma of this name, which states the same with other arguments
+differs theorem Vector.getElem_set! -- Lean's lemma of this name; the library's has a prime
+differs theorem Vector.getElem_set!_ne -- likewise
+new theorem Vector.getElem_set!'
+new theorem Vector.getElem_set!_ne'
+new def Aeneas.Data.ListN.ListN.fromListImpl -- for compiled code
+new def Aeneas.Data.ListN.ListN.fromListLoop
+new def Aeneas.Data.ListN.ListN.toListImpl
+new def Aeneas.Data.ListN.ListN.toListLoop
+new theorem Aeneas.Data.ListN.ListN.fromList_eq_fromListImpl
+new theorem Aeneas.Data.ListN.ListN.toListLoop_eq
+new theorem Aeneas.Data.ListN.ListN.toList_eq_toListImpl
+new theorem Aeneas.Data.ListN.ListN.toList_fromListLoop
+differs def Aeneas.Extract.listToString -- prints the list of models; the same text, which Lean's do reads as another term
+differs constructor Aeneas.BvTac.Config.mk -- options of tactics, from here on
+differs def Aeneas.BvTac.Config.toBVDecideConfig
+differs def Aeneas.BvTac.Config.solverMode._inherited_default
+differs recursor Aeneas.BvTac.Config.rec
+new def Aeneas.Grind.AGrindConfig.liaSteps._inherited_default
+differs def Aeneas.Step.Config.toGrindConfig
+differs under Lean.Grind.Config.mk
+gone under Lean.Elab.Tactic.BVDecide.Frontend.BVDecideConfig
+gone under Lean.Elab.Tactic.BVDecide.Frontend.BVDecideConfig.mk
+gone under Lean.Elab.Tactic.BVDecide.Frontend.SolverMode
+gone under Lean.Elab.Tactic.BVDecide.Frontend.SolverMode.counterexample
+gone under Lean.Elab.Tactic.BVDecide.Frontend.SolverMode.default
+gone under Lean.Elab.Tactic.BVDecide.Frontend.SolverMode.proof

@@ -1,0 +1,22 @@
+{
+  "format": "rootbit-abi-1",
+  "program": "alpha",
+  "program": "beta",
+  "instructionBytes": 1,
+  "pdas": [],
+  "errors": {},
+  "inputs": [
+    {"name": "tag", "offset": 0, "type": "u8"}
+  ],
+  "accounts": [
+    {
+      "name": "payer",
+      "signer": true,
+      "writable": true,
+      "flags": ["mut", "signer"],
+      "address": null,
+      "size": null,
+      "fields": []
+    }
+  ]
+}

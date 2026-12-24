@@ -1,0 +1,498 @@
+-- The leg accounting across a liquidation (op 12): the victim's leg gives up rawClose of raw basis; in a
+-- takeover the liquidator's leg on the same side takes it (the market's totals stay), in an ADL / wind-down
+-- close the market's raw basis on that side falls by it. Emptied / opened legs move the open-leg count and
+-- activeLegs together. The fee's token transfer leaves every Core account.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌
+from svm.Bytes use rd
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff, leb-eq-true_iff, ltb-eq-true_iff
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, Ix, key, fld, mem, allOk, ok, bind-ok
+from svm.Contract use Eff, wfield, apply, step-ok, missesAll, misses
+from perc.CoreRefresh use legB, bsp
+from perc.LegSum use legI, iLo, iW, iSide, iTot, Op1, Op2
+from perc.LegOps use RawI, Flat, Same, above4
+from perc.LegOne use Mv1, mkt-mv1, mv1-cast
+
+-- the account facts the branches use (a `Kinds` without the magic and Dex links)
+pub record LK (prog : ℕ) (d : Db) (D M F : ℕ) : Type 0 where
+  pub lD : native.List.length (d D).bytes ≡ 136
+  pub lM : native.List.length (d M).bytes ≡ 464
+  pub lF : native.List.length (d F).bytes ≡ 976
+  pub oF : (d F).owner ≡ prog
+  pub oM : (d M).owner ≡ prog
+  pub mf : eqb M F ≡ false
+  pub df : eqb D F ≡ false
+
+pub lk-same : (prog i : ℕ) (d e : Db) (D M F : ℕ) → perc.CoreOwn.Kinds prog d D M F → Same prog i d e → LK prog e D M F
+lk-same prog i d e D M F k s = record { lD = s.len D ∙ k.lD ; lM = s.len M ∙ k.lM ; lF = s.len F ∙ k.lF ; oF = s.own F ∙ k.oF ; oM = s.own M ∙ k.oM
+  ; mf = k.mf ; df = k.df }
+
+-- ---- THE ADL STAGE'S MARKET WRITE: the victim's side's raw basis falls by rc; the other side's and activeLegs stay
+abbrev pub adlDn : ℕ → ℕ → ℕ → ℕ
+adlDn i side rc = cond (eqb i 2) 0 (cond (eqb (iSide i) side) rc 0)
+
+pub cw-tot : (db : Db) (M side rc : ℕ) → native.List.length (db M).bytes ≡ 464 → (side ≡ 1) ⊎ (side ≡ 2) → (b : Bool)
+  → allOk (perc.CoreLiq.closeWD db M side rc).0 ≡ true
+  → let es = cond b (wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M side rc).1) (perc.CoreLiq.closeWD db M side rc).1 in
+    (fld 8 (apply es db) M 224 + cond (eqb side 1) rc 0 ≡ fld 8 db M 224) × (fld 8 (apply es db) M 232 + cond (eqb side 2) rc 0 ≡ fld 8 db M 232)
+    × (fld 8 (apply es db) M 288 ≡ fld 8 db M 288)
+unfolding perc.CoreLiq.closeWD allOk
+cw-tot db M side rc lM ss b h =
+  let c0 : leb rc (fld 8 db M (perc.CoreLiq.rawO side)) ≡ true = grind_qf h in
+  go ss b c0
+  where
+    go : (side ≡ 1) ⊎ (side ≡ 2) → (b : Bool) → leb rc (fld 8 db M (perc.CoreLiq.rawO side)) ≡ true
+      → let es = cond b (wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M side rc).1) (perc.CoreLiq.closeWD db M side rc).1 in
+        (fld 8 (apply es db) M 224 + cond (eqb side 1) rc 0 ≡ fld 8 db M 224) × (fld 8 (apply es db) M 232 + cond (eqb side 2) rc 0 ≡ fld 8 db M 232)
+        × (fld 8 (apply es db) M 288 ≡ fld 8 db M 288)
+    go (inl e) true c0 = rw e (let r : rc ≤ fld 8 db M 224 = (leb-eq-true_iff _ _).0 (rw e at c0) in
+      let E : (fld 8 (apply (wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M 1 rc).1) db) M 224 ≡ fld 8 db M 224 - rc) × (fld 8 (apply (wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M 1 rc).1) db) M 232 ≡ fld 8 db M 232)
+          × (fld 8 (apply (wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M 1 rc).1) db) M 288 ≡ fld 8 db M 288)
+        = unfold perc.CoreLiq.closeWD in simp (svm.Contract.fx, lM) (grind (svm.Account.fld-lt 8 db M 224, svm.Account.fld-lt 8 db M 232, svm.Account.fld-lt 8 db M 288, r)) in
+      (omega (E.0, r), omega E.1, E.2))
+    go (inl e) false c0 = rw e (let r : rc ≤ fld 8 db M 224 = (leb-eq-true_iff _ _).0 (rw e at c0) in
+      let E : (fld 8 (apply (perc.CoreLiq.closeWD db M 1 rc).1 db) M 224 ≡ fld 8 db M 224 - rc) × (fld 8 (apply (perc.CoreLiq.closeWD db M 1 rc).1 db) M 232 ≡ fld 8 db M 232)
+          × (fld 8 (apply (perc.CoreLiq.closeWD db M 1 rc).1 db) M 288 ≡ fld 8 db M 288)
+        = unfold perc.CoreLiq.closeWD in simp (svm.Contract.fx, lM) (grind (svm.Account.fld-lt 8 db M 224, svm.Account.fld-lt 8 db M 232, svm.Account.fld-lt 8 db M 288, r)) in
+      (omega (E.0, r), omega E.1, E.2))
+    go (inr e) true c0 = rw e (let r : rc ≤ fld 8 db M 232 = (leb-eq-true_iff _ _).0 (rw e at c0) in
+      let E : (fld 8 (apply (wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M 2 rc).1) db) M 232 ≡ fld 8 db M 232 - rc) × (fld 8 (apply (wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M 2 rc).1) db) M 224 ≡ fld 8 db M 224)
+          × (fld 8 (apply (wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M 2 rc).1) db) M 288 ≡ fld 8 db M 288)
+        = unfold perc.CoreLiq.closeWD in simp (svm.Contract.fx, lM) (grind (svm.Account.fld-lt 8 db M 232, svm.Account.fld-lt 8 db M 224, svm.Account.fld-lt 8 db M 288, r)) in
+      (omega E.1, omega (E.0, r), E.2))
+    go (inr e) false c0 = rw e (let r : rc ≤ fld 8 db M 232 = (leb-eq-true_iff _ _).0 (rw e at c0) in
+      let E : (fld 8 (apply (perc.CoreLiq.closeWD db M 2 rc).1 db) M 232 ≡ fld 8 db M 232 - rc) × (fld 8 (apply (perc.CoreLiq.closeWD db M 2 rc).1 db) M 224 ≡ fld 8 db M 224)
+          × (fld 8 (apply (perc.CoreLiq.closeWD db M 2 rc).1 db) M 288 ≡ fld 8 db M 288)
+        = unfold perc.CoreLiq.closeWD in simp (svm.Contract.fx, lM) (grind (svm.Account.fld-lt 8 db M 232, svm.Account.fld-lt 8 db M 224, svm.Account.fld-lt 8 db M 288, r)) in
+      (omega E.1, omega (E.0, r), E.2))
+
+pub adl-tot : (ix : Ix) (side rc : ℕ) (db : Db) → native.List.length (db (key ix 1)).bytes ≡ 464 → (side ≡ 1) ⊎ (side ≡ 2)
+  → allOk (perc.CoreLiq.adlV ix side rc db).0 ≡ true
+  → let M = key ix 1 in let es = (perc.CoreLiq.adlV ix side rc db).1 in
+    (fld 8 (apply es db) M 224 + cond (eqb side 1) rc 0 ≡ fld 8 db M 224) × (fld 8 (apply es db) M 232 + cond (eqb side 2) rc 0 ≡ fld 8 db M 232)
+    × (fld 8 (apply es db) M 288 ≡ fld 8 db M 288)
+unfolding perc.CoreLiq.adlV
+adl-tot ix side rc db lM ss h =
+  let M = key ix 1 in
+  let isL = eqb side 1 in
+  let oiL = fld 8 db M 208 in let oiS = fld 8 db M 216 in let rL = fld 8 db M 224 in let rS = fld 8 db M 232 in
+  let minOi = perc.CoreRefresh.mn oiL oiS in
+  let eff = perc.CoreRefresh.mn (perc.CoreLiq.propOi rc (cond isL oiL oiS) (cond isL rL rS)) minOi in
+  let rL2 = rL - cond isL rc 0 in let rS2 = rS - cond (eqb side 2) rc 0 in
+  let remOi = minOi - eff in let same = cond isL rL2 rS2 in
+  let below = (eqb eff minOi && ltb 0 same) || (ltb eff minOi && ((ltb 0 rL2 && ltb (perc.CoreLiq.adlOf remOi rL2) perc.CoreLiq.ADL_MIN) || (ltb 0 rS2 && ltb (perc.CoreLiq.adlOf remOi rS2) perc.CoreLiq.ADL_MIN))) in
+  let hw : List Eff = [ wfield 8 M 208 (oiL - eff), wfield 8 M 216 (oiS - eff), wfield 8 M 224 rL2, wfield 8 M 232 rS2
+        , wfield 8 M 240 (perc.CoreLiq.adlOf (oiL - eff) rL2), wfield 8 M 248 (perc.CoreLiq.adlOf (oiS - eff) rS2) ] in
+  bsp (eqb (fld 1 db M 4) 1)
+    (λ z. rw z (cw-tot db M side rc lM ss false (rw z at h)))
+    (λ z. let h1 = rw z at h in rw z (bsp below
+      (λ w. rw w (cw-tot db M side rc lM ss true (let a = rw w at h1 in unfold allOk in grind_qf a)))
+      (λ w. rw w (let a = rw w at h1 in
+        let c : (leb (cond isL rc 0) rL ≡ true) × (leb (cond (eqb side 2) rc 0) rS ≡ true) = unfold allOk in grind_qf a in
+        let c1 = (leb-eq-true_iff _ _).0 c.0 in let c2 = (leb-eq-true_iff _ _).0 c.1 in
+        let E : (fld 8 (apply hw db) M 224 ≡ rL2) × (fld 8 (apply hw db) M 232 ≡ rS2) × (fld 8 (apply hw db) M 288 ≡ fld 8 db M 288)
+          = simp (svm.Contract.fx, lM) (grind (svm.Account.fld-lt 8 db M 224, svm.Account.fld-lt 8 db M 232, svm.Account.fld-lt 8 db M 288, c1, c2)) in
+        (omega (E.0, c1), omega (E.1, c2), E.2)))))
+
+-- the ADL stage's footprint: the market alone, and no write below offset 4
+pub adl-fp : (ix : Ix) (side rc : ℕ) (db : Db) →
+  ((k : ℕ) → (k ≡ key ix 1 → ⊥) → mem k (svm.Contract.foot (perc.CoreLiq.adlV ix side rc db).1) ≡ false)
+  × (above4 (perc.CoreLiq.adlV ix side rc db).1 ≡ true)
+unfolding perc.CoreLiq.adlV perc.CoreLiq.closeWD svm.Contract.foot svm.Contract.effKey mem above4
+adl-fp ix side rc db =
+  let M = key ix 1 in
+  let isL = eqb side 1 in
+  let oiL = fld 8 db M 208 in let oiS = fld 8 db M 216 in let rL = fld 8 db M 224 in let rS = fld 8 db M 232 in
+  let minOi = perc.CoreRefresh.mn oiL oiS in
+  let eff = perc.CoreRefresh.mn (perc.CoreLiq.propOi rc (cond isL oiL oiS) (cond isL rL rS)) minOi in
+  let rL2 = rL - cond isL rc 0 in let rS2 = rS - cond (eqb side 2) rc 0 in
+  let remOi = minOi - eff in let same = cond isL rL2 rS2 in
+  let below = (eqb eff minOi && ltb 0 same) || (ltb eff minOi && ((ltb 0 rL2 && ltb (perc.CoreLiq.adlOf remOi rL2) perc.CoreLiq.ADL_MIN) || (ltb 0 rS2 && ltb (perc.CoreLiq.adlOf remOi rS2) perc.CoreLiq.ADL_MIN))) in
+  ( λ k n. let nk = (eqb-eq-false_iff _ _).1 n in
+      bsp (eqb (fld 1 db M 4) 1) (λ z. rw z (grind_qf nk)) (λ z. rw z (bsp below (λ w. rw w (grind_qf nk)) (λ w. rw w (grind_qf nk))))
+  , bsp (eqb (fld 1 db M 4) 1) (λ z. rw z (bsp (eqb side 1) (λ y. rw y refl) (λ y. rw y refl)))
+      (λ z. rw z (bsp below (λ w. rw w (bsp (eqb side 1) (λ y. rw y refl) (λ y. rw y refl))) (λ w. rw w refl))) )
+
+pub adl-mv1 : (core i : ℕ) → RawI i → (ix : Ix) (side rc : ℕ) (d e : Db) → native.List.length (d (key ix 1)).bytes ≡ 464
+  → native.List.length (d (key ix 2)).bytes ≡ 976 → (side ≡ 1) ⊎ (side ≡ 2) → perc.CoreLiq.adlStage ix side rc d ≡ ok e
+  → (m : Mv1 core i d e (key ix 1) (key ix 2)) × (m.up ≡ adlDn i side rc) × (m.dn ≡ 0)
+unfolding perc.CoreLiq.adlStage
+adl-mv1 core i ri ix side rc d e lM lF ss h =
+  let M = key ix 1 in
+  let es = (perc.CoreLiq.adlV ix side rc d).1 in
+  let q = step-ok (perc.CoreLiq.adlV ix side rc d).0 es d e h in
+  let T = adl-tot ix side rc d lM ss q.0 in
+  let fp = adl-fp ix side rc d in
+  let r = mkt-mv1 core i es d M (key ix 2) lM lF fp.0 0 (adlDn i side rc) (dt ri ss T) fp.1 in
+  let c = mv1-cast core i d (apply es d) e M (key ix 2) r.0 q.1 in
+  (c.0, c.1 ∙ r.1, c.2 ∙ r.2)
+  where
+    dt : RawI i → (side ≡ 1) ⊎ (side ≡ 2)
+      → (fld 8 (apply (perc.CoreLiq.adlV ix side rc d).1 d) (key ix 1) 224 + cond (eqb side 1) rc 0 ≡ fld 8 d (key ix 1) 224)
+        × (fld 8 (apply (perc.CoreLiq.adlV ix side rc d).1 d) (key ix 1) 232 + cond (eqb side 2) rc 0 ≡ fld 8 d (key ix 1) 232)
+        × (fld 8 (apply (perc.CoreLiq.adlV ix side rc d).1 d) (key ix 1) 288 ≡ fld 8 d (key ix 1) 288)
+      → fld 8 (apply (perc.CoreLiq.adlV ix side rc d).1 d) (key ix 1) (iTot i) + adlDn i side rc ≡ fld 8 d (key ix 1) (iTot i) + 0
+    dt (inl e1) (inl e2) T = rw (e1, e2) (omega (rw e2 at T.0))
+    dt (inl e1) (inr e2) T = rw (e1, e2) (omega (rw e2 at T.0))
+    dt (inr (inl e1)) (inl e2) T = rw (e1, e2) (omega (rw e2 at T.1))
+    dt (inr (inl e1)) (inr e2) T = rw (e1, e2) (omega (rw e2 at T.1))
+    dt (inr (inr e1)) (inl e2) T = rw e1 (let x : fld 8 (apply (perc.CoreLiq.adlV ix side rc d).1 d) (key ix 1) (iTot 2) ≡ fld 8 d (key ix 1) (iTot 2) = T.2 in omega x)
+    dt (inr (inr e1)) (inr e2) T = rw e1 (let x : fld 8 (apply (perc.CoreLiq.adlV ix side rc d).1 d) (key ix 1) (iTot 2) ≡ fld 8 d (key ix 1) (iTot 2) = T.2 in omega x)
+
+-- ---- THE ADL BRANCH (mode 0) from the post-fee state: the side's market raw and the victim's leg fall together
+pub adl-bal : (i : ℕ) → RawI i → (side : ℕ) → (side ≡ 1) ⊎ (side ≡ 2) → (rc z : ℕ)
+  → adlDn i side rc + perc.LegOps.dbUp i z ≤ perc.LegOps.dbDn i side rc z
+adl-bal i (inl e) side (inl f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+adl-bal i (inl e) side (inr f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+adl-bal i (inr (inl e)) side (inl f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+adl-bal i (inr (inl e)) side (inr f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+adl-bal i (inr (inr e)) side (inl f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+adl-bal i (inr (inr e)) side (inr f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+
+pub adl-bal-r : (i : ℕ) → perc.LegSum.RawE i → (side : ℕ) → (side ≡ 1) ⊎ (side ≡ 2) → (rc z : ℕ)
+  → perc.LegOps.dbDn i side rc z ≤ adlDn i side rc + perc.LegOps.dbUp i z
+adl-bal-r i (inl e) side (inl f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+adl-bal-r i (inl e) side (inr f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+adl-bal-r i (inr e) side (inl f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+adl-bal-r i (inr e) side (inr f) rc z = rw f (rw e (unfold adlDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+
+pub take-bal-r : (i : ℕ) → perc.LegSum.RawE i → (side : ℕ) → (side ≡ 1) ⊎ (side ≡ 2) → (rc zl zf : ℕ)
+  → perc.LegOps.crDn i zl + perc.LegOps.dbDn i side rc zf ≤ perc.LegOps.crUp i side rc zl + perc.LegOps.dbUp i zf
+take-bal-r i (inl e) side (inl f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+take-bal-r i (inl e) side (inr f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+take-bal-r i (inr e) side (inl f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+take-bal-r i (inr e) side (inr f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+
+pub adl-branch : (i : ℕ) → RawI i → (ix : Ix) (side rc j : ℕ) (d2 d3 d4 d5 d6 : Db)
+  → LK ix.prog d2 (key ix 0) (key ix 1) (key ix 2) → j < 8 → (side ≡ 1) ⊎ (side ≡ 2)
+  → rc ≤ fld 8 d2 (key ix 2) (legB j + 48) → eqb (fld 1 d2 (key ix 2) (legB j)) 0 ≡ false
+  → fld 32 d2 (key ix 2) (legB j + 16) ≡ key ix 1 → fld 1 d2 (key ix 2) (legB j + 1) ≡ side
+  → perc.CoreLiq.adlStage ix side rc d2 ≡ ok d3
+  → svm.Contract.step (perc.CoreLiq.debitChecks d3 (key ix 1) (key ix 2) j rc) (perc.CoreLiq.debitEffects d3 (key ix 1) (key ix 2) j rc) d3 ≡ ok d4
+  → perc.CoreLiq.syncStep (key ix 1) (key ix 2) j ix.slot d4 ≡ ok d5 → perc.CoreLiq.freeStep (key ix 2) j d5 ≡ ok d6
+  → (m : Mv1 ix.prog i d2 d6 (key ix 1) (key ix 2)) × (m.up ≤ m.dn) × (perc.LegSum.RawE i → m.dn ≤ m.up)
+adl-branch i ri ix side rc j d2 d3 d4 d5 d6 kd j8 ss le act ky sd h3 h4 h5 h6 =
+  let P = ix.prog in let M = key ix 1 in let F = key ix 2 in
+  let r3 = adl-mv1 P i ri ix side rc d2 d3 kd.lM kd.lF ss h3 in
+  let fp = adl-fp ix side rc d2 in
+  let q3 = step-ok (perc.CoreLiq.adlV ix side rc d2).0 (perc.CoreLiq.adlV ix side rc d2).1 d2 d3 (unfold perc.CoreLiq.adlStage in h3) in
+  let mF : F ≡ M → ⊥ = λ x. (eqb-eq-false_iff _ _).0 kd.mf (sym x) in
+  let fF : d3 F ≡ d2 F = sym (ap (λ x. x F) q3.1) ∙ svm.Contract.apply-frame _ d2 F (fp.0 F mF) in
+  let fld3 : (w o : ℕ) → fld w d3 F o ≡ fld w d2 F o = λ w o. svm.Account.fld-bytes w d2 d3 F o (ap (λ a. a.bytes) fF) in
+  let o3 = perc.LegClose.ol-mv1 P i d2 d3 M F r3.0 in
+  let q4 = step-ok _ _ d3 d4 h4 in
+  let r4 = perc.LegOne.debit-mv1 P i ri d3 M F j rc side j8 kd.mf (o3.1 F ∙ kd.lF) (o3.1 M ∙ kd.lM) ss
+      (rw (fld3 8 (legB j + 48)) le) (rw (fld3 1 (legB j)) act) (fld3 32 (legB j + 16) ∙ ky) (fld3 1 (legB j + 1) ∙ sd) q4.0 in
+  let m34 = mv1-cast P i d3 _ d4 M F r4.0 q4.1 in
+  let o4 = perc.LegClose.ol-mv1 P i d3 d4 M F m34.0 in
+  let q5 = step-ok (perc.CoreLiq.syncChecks d4 M F j) (perc.CoreLiq.syncEffects d4 M F j ix.slot) d4 d5 (unfold perc.CoreLiq.syncStep in h5) in
+  let lF4 = o4.1 F ∙ o3.1 F ∙ kd.lF in
+  let s45 = perc.LegOps.same-trans P i d4 _ d5 (perc.LegOps.sync-same P i ri d4 M F j ix.slot lF4 (perc.LockSum.sync-lockat d4 M F j ix.slot j8 lF4 kd.mf (rw (sym (ap (λ x. fld 1 x F (legB j)) q4.1) ∙ perc.LegOps.debit-flag d3 M F j rc kd.mf ∙ fld3 1 (legB j)) act) q5.0)) (perc.LegOps.same-eq P i _ d5 q5.1) in
+  let s56 = perc.LegOps.free-same P i ri d5 d6 F j j8 (s45.len F ∙ lF4) h6 in
+  let s46 = perc.LegOps.same-trans P i d4 d5 d6 s45 s56 in
+  let m46 = perc.LegOne.mv1-same P i d4 d6 M F lF4 (o4.0 F ∙ o3.0 F ∙ kd.oF) (o4.0 M ∙ o3.0 M ∙ kd.oM) (o4.1 M ∙ o3.1 M ∙ kd.lM) s46 in
+  let t1 = perc.LegOne.mv1-trans P i d2 d3 d4 M F r3.0 m34.0 in
+  let t2 = perc.LegOne.mv1-trans P i d2 d4 d6 M F t1.0 m46.0 in
+  let z = cond (eqb (fld 8 d3 F (legB j + 48) - rc) 0) 1 0 in
+  (t2.0, omega (t2.1, t2.2, t1.1, t1.2, r3.1, r3.2, m34.1, m34.2, r4.1, r4.2, m46.1, m46.2, adl-bal i ri side ss rc z),
+   λ re. omega (t2.1, t2.2, t1.1, t1.2, r3.1, r3.2, m34.1, m34.2, r4.1, r4.2, m46.1, m46.2, adl-bal-r i re side ss rc z))
+
+pub side0 : {side : ℕ} → (side ≡ 1) ⊎ (side ≡ 2) → side ≡ 0 → ⊥
+side0 (inl e) z = let x : 1 ≡ 0 = sym e ∙ z in absurd cc
+side0 (inr e) z = let x : 2 ≡ 0 = sym e ∙ z in absurd cc
+
+-- the close size is positive when the leg holds raw
+pub rc-pos : (ix : Ix) (sf j : ℕ) (d : Db) → 0 < fld 8 d (key ix 2) (legB j + 48) → 0 < (perc.CoreLiq.feeV ix sf j d).rawClose
+rc-pos ix sf j d p = unfold perc.CoreLiq.feeV in
+  bsp (ltb 0 sf || (eqb (fld 8 d (key ix 2) 88) 0 && eqb (fld 8 d (key ix 2) (legB j + 96)) 0) || eqb (perc.CoreLiq.qtyOf ix) 0 || leb (fld 8 d (key ix 2) (legB j + 48)) (perc.CoreLiq.qtyOf ix))
+    (λ z. rw z p) (λ z. rw z (let q0 : eqb (perc.CoreLiq.qtyOf ix) 0 ≡ false = grind_qf z in omega ((eqb-eq-false_iff _ _).0 q0)))
+
+-- ---- THE TAKEOVER BRANCH (mode 1): the liquidator L's leg on the side takes what the victim's gives up
+pub take-bal : (i : ℕ) → RawI i → (side : ℕ) → (side ≡ 1) ⊎ (side ≡ 2) → (rc zl zf : ℕ)
+  → perc.LegOps.crUp i side rc zl + perc.LegOps.dbUp i zf ≤ perc.LegOps.crDn i zl + perc.LegOps.dbDn i side rc zf
+take-bal i (inl e) side (inl f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+take-bal i (inl e) side (inr f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+take-bal i (inr (inl e)) side (inl f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+take-bal i (inr (inl e)) side (inr f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+take-bal i (inr (inr e)) side (inl f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+take-bal i (inr (inr e)) side (inr f) rc zl zf = rw f (rw e (unfold perc.LegOps.crUp perc.LegOps.crDn perc.LegOps.dbUp perc.LegOps.dbDn iSide in omega))
+
+-- the liquidator's portfolio, as the takeover's requires check it
+pub take-kinds : (ix : Ix) (sf side : ℕ) (d : Db) → allOk (perc.CoreLiq.takeHead ix sf side d) ≡ true
+  → ((d (key ix 7)).owner ≡ ix.prog) × (native.List.length (d (key ix 7)).bytes ≡ 976) × (fld 4 d (key ix 7) 0 ≡ perc.Core.MAGIC_PORTFOLIO)
+    × (eqb (key ix 2) (key ix 7) ≡ false)
+unfolding perc.CoreLiq.takeHead allOk
+take-kinds ix sf side d h = ((eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h), (eqb-eq-true_iff _ _).0 (grind_qf h), grind_qf h)
+
+pub take-branch : (i : ℕ) → RawI i → (ix : Ix) (sf side rc j : ℕ) (d2 d3 d4 d5 d6 : Db)
+  → LK ix.prog d2 (key ix 0) (key ix 1) (key ix 2) → j < 8 → (side ≡ 1) ⊎ (side ≡ 2)
+  → rc ≤ fld 8 d2 (key ix 2) (legB j + 48) → eqb (fld 1 d2 (key ix 2) (legB j)) 0 ≡ false
+  → fld 32 d2 (key ix 2) (legB j + 16) ≡ key ix 1 → fld 1 d2 (key ix 2) (legB j + 1) ≡ side
+  → key ix 1 < perc.Showcase.PnlStep.K256 → Flat ix.prog d2 → 0 < rc
+  → perc.CoreLiq.takeover ix sf side rc d2 ≡ ok d3
+  → svm.Contract.step (perc.CoreLiq.debitChecks d3 (key ix 1) (key ix 2) j rc) (perc.CoreLiq.debitEffects d3 (key ix 1) (key ix 2) j rc) d3 ≡ ok d4
+  → perc.CoreLiq.syncStep (key ix 1) (key ix 2) j ix.slot d4 ≡ ok d5 → perc.CoreLiq.freeStep (key ix 2) j d5 ≡ ok d6
+  → ((d2 (key ix 7)).owner ≡ ix.prog) × (native.List.length (d2 (key ix 7)).bytes ≡ 976) × (fld 4 d2 (key ix 7) 0 ≡ perc.Core.MAGIC_PORTFOLIO)
+    × (eqb (key ix 2) (key ix 7) ≡ false)
+    × ((m : perc.LegOps.Mv ix.prog i d2 d6 (key ix 1) (key ix 2) (key ix 7)) × (m.up ≤ m.dn) × (perc.LegSum.RawE i → m.dn ≤ m.up))
+unfolding perc.CoreLiq.takeover
+take-branch i ri ix sf side rc j d2 d3 d4 d5 d6 kd j8 ss le act ky sd kb fl rcp h3 h4 h5 h6 =
+  let P = ix.prog in let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in let L = key ix 7 in
+  let mid = fld 8 d2 M 8 in let k = perc.CoreLiq.slotOf d2 L mid in
+  -- 1. L's alloc (the takeover's requires in front)
+  let b1 = bind-ok _ _ d3 h3 in
+  let q1 = step-ok _ _ d2 b1.0 b1.1 in
+  let a1 : (allOk (perc.CoreLiq.takeHead ix sf side d2) && allOk (perc.CoreLiq.allocChecks d2 L M mid)) ≡ true = rw (svm.Contract.allOk-append _ _) at q1.0 in
+  let TK = take-kinds ix sf side d2 (grind_qf a1) in
+  let ac1 : allOk (perc.CoreLiq.allocChecks d2 L M mid) ≡ true = grind_qf a1 in
+  let k8 : k < 8 = perc.CoreTradePost.alloc-k8 d2 L M mid ac1 in
+  let fL : eqb F L ≡ false = TK.3 in
+  let lf : eqb L F ≡ false = perc.Showcase.PnlStep.flp fL in
+  let nLF : L ≡ F → ⊥ = (eqb-eq-false_iff _ _).0 lf in
+  let nFL : F ≡ L → ⊥ = (eqb-eq-false_iff _ _).0 fL in
+  let mL : eqb M L ≡ false = perc.LegOps.ne-len d2 M L 464 976 kd.lM TK.1 (λ x. absurd cc) in
+  let dL : eqb D L ≡ false = perc.LegOps.ne-len d2 D L 136 976 kd.lD TK.1 (λ x. absurd cc) in
+  let e1 = b1.0 in
+  let s01 = perc.LegOps.same-trans P i d2 _ e1 (perc.LegOps.alloc-same P i ri d2 L M mid TK.1 ac1) (perc.LegOps.same-eq P i _ e1 q1.1) in
+  let onL = perc.LegOpen.on-act e1 L k M (std.Path.subst (λ x. perc.Showcase.PnlStep.legOn x L k M ≡ true) q1.1 (perc.Showcase.PnlStep.alloc-on d2 L M mid TK.1 ac1 kb)) in
+  let KF1 = perc.LegClose.keep-eq d2 e1 F j (sym (ap (λ x. x F) q1.1) ∙ perc.Showcase.PnlStep.alloc-frame d2 L M mid F fL) in
+  let o1 = perc.LegClose.ol-same P i d2 e1 s01 in
+  -- 2. L's settle (after its side check)
+  let u = perc.CoreRefresh.refreshVG false e1 D M L k ix.slot in
+  let b2 = bind-ok (svm.Contract.step ((eqb (fld 1 e1 L (legB k + 1)) 0 || eqb (fld 1 e1 L (legB k + 1)) side, perc.CoreLiq.invalidSide) ∷ u.cs)
+      (perc.CoreLiq.sarEffects D M L k ix.slot u) e1) _ d3 b1.2 in
+  let q2 = step-ok _ _ e1 b2.0 b2.1 in
+  let sdL : (eqb (fld 1 e1 L (legB k + 1)) 0 || eqb (fld 1 e1 L (legB k + 1)) side) ≡ true = unfold allOk in grind_qf q2.0 in
+  let e2 = b2.0 in
+  let s12 = perc.LegOps.same-trans P i e1 _ e2 (perc.LegOps.sar-same P i ri D M L k ix.slot u e1 (o1.1 D ∙ kd.lD) (o1.1 M ∙ kd.lM) (o1.1 L ∙ TK.1) (perc.LockSum.sar-lk false D M L k ix.slot e1 k8 (o1.1 L ∙ TK.1) dL mL onL.0 (perc.CoreLiqPost.allOk-tail _ u.cs q2.0)))
+      (perc.LegOps.same-eq P i _ e2 q2.1) in
+  let KL2 = perc.LegClose.keep-sar D M L k ix.slot u e1 e2 L k (perc.Showcase.PnlStep.flp dL) (perc.Showcase.PnlStep.flp mL) q2.1 in
+  let KF2 = perc.LegClose.keep-trans d2 e1 e2 F j KF1 (perc.LegClose.keep-sar D M L k ix.slot u e1 e2 F j (perc.Showcase.PnlStep.flp kd.df) (perc.Showcase.PnlStep.flp kd.mf) q2.1) in
+  let s02 = perc.LegOps.same-trans P i d2 e1 e2 s01 s12 in
+  let o2 = perc.LegClose.ol-same P i d2 e2 s02 in
+  let m02 = perc.LegOps.mv-same P i d2 e2 M F L kd.lF TK.1 kd.oF TK.0 kd.oM kd.lM s02 in
+  -- 3. L's credit on the side
+  let b3 = bind-ok (svm.Contract.step (perc.CoreLiq.creditChecks e2 M L k rc) (perc.CoreLiq.creditEffects e2 M L k side rc) e2) _ d3 b2.2 in
+  let q3 = step-ok _ _ e2 b3.0 b3.1 in
+  let e3 = b3.0 in
+  let keyL : fld 32 e2 L (legB k + 16) ≡ M = KL2.k ∙ onL.1 in
+  let r3 = perc.LegOps.credit-mv P i ri e2 M L F k rc side k8 mL (o2.1 L ∙ TK.1) (o2.1 F ∙ kd.lF) (o2.1 M ∙ kd.lM) nFL ss
+      (rw KL2.a onL.0) keyL (rw KL2.s sdL) (o2.0 L ∙ TK.0) (s02.fz fl) q3.0 (omega rcp) in
+  let m23 = perc.LegOps.mv-cast P i e2 _ e3 M L F r3.0 q3.1 in
+  let m23s = perc.LegOps.mv-swap P i e2 e3 M L F m23.0 in
+  let o3 = perc.LegClose.ol-trans d2 e2 e3 o2 (perc.LegClose.ol-mv P i e2 e3 M F L m23s.0) in
+  let fp3 = perc.LegOps.credit-fp e2 M L k side rc mL keyL in
+  let fF3 : e3 F ≡ e2 F = sym (ap (λ z. z F) q3.1) ∙ svm.Contract.apply-frame _ e2 F (fp3.0 F nFL (λ x. (eqb-eq-false_iff _ _).0 kd.mf (sym x))) in
+  -- 4. L's sync, 5. its IM check (no writes)
+  let b4 = bind-ok (perc.CoreLiq.syncStep M L k ix.slot e3) _ d3 b3.2 in
+  let q4 = step-ok (perc.CoreLiq.syncChecks e3 M L k) (perc.CoreLiq.syncEffects e3 M L k ix.slot) e3 b4.0 (unfold perc.CoreLiq.syncStep in b4.1) in
+  let e4 = b4.0 in
+  let e43 : e4 ≡ d3 = sym (svm.Contract.apply-nil e4) ∙ (step-ok _ [] e4 d3 b4.2).1 in
+  let s3d = perc.LegOps.same-trans P i e3 e4 d3 (perc.LegOps.same-trans P i e3 _ e4 (perc.LegOps.sync-same P i ri e3 M L k ix.slot (o3.1 L ∙ TK.1) (perc.LockSum.sync-lockat e3 M L k ix.slot k8 (o3.1 L ∙ TK.1) mL (rw (sym (ap (λ x. fld 1 x L (legB k)) q3.1) ∙ perc.LegOps.credit-flag e2 M L k side rc mL ∙ KL2.a) onL.0) q4.0)) (perc.LegOps.same-eq P i _ e4 q4.1))
+      (perc.LegOps.same-eq P i e4 d3 e43) in
+  let fF4 : e4 F ≡ e3 F = sym (ap (λ z. z F) q4.1) ∙ svm.Contract.apply-frame _ e3 F
+    (unfold perc.CoreLiq.syncEffects svm.Contract.foot svm.Contract.effKey mem in grind_qf fL) in
+  let KF3 = perc.LegClose.keep-trans d2 e2 d3 F j KF2 (perc.LegClose.keep-eq e2 d3 F j (ap (λ x. x F) (sym e43) ∙ fF4 ∙ fF3)) in
+  let m3d = perc.LegOps.mv-same P i e3 d3 M F L (o3.1 F ∙ kd.lF) (o3.1 L ∙ TK.1) (o3.0 F ∙ kd.oF) (o3.0 L ∙ TK.0) (o3.0 M ∙ kd.oM) (o3.1 M ∙ kd.lM) s3d in
+  let o3d = perc.LegClose.ol-trans d2 e3 d3 o3 (perc.LegClose.ol-same P i e3 d3 s3d) in
+  -- 6. the victim's debit, sync and free
+  let q5 = step-ok _ _ d3 d4 h4 in
+  let r5 = perc.LegOps.debit-mv P i ri d3 M F L j rc side j8 kd.mf (o3d.1 F ∙ kd.lF) (o3d.1 L ∙ TK.1) (o3d.1 M ∙ kd.lM) nLF ss
+      (omega (le, KF3.r)) (rw KF3.a act) (KF3.k ∙ ky) (KF3.s ∙ sd) q5.0 in
+  let m45 = perc.LegOps.mv-cast P i d3 _ d4 M F L r5.0 q5.1 in
+  let o4 = perc.LegClose.ol-trans d2 d3 d4 o3d (perc.LegClose.ol-mv P i d3 d4 M F L m45.0) in
+  let q6 = step-ok (perc.CoreLiq.syncChecks d4 M F j) (perc.CoreLiq.syncEffects d4 M F j ix.slot) d4 d5 (unfold perc.CoreLiq.syncStep in h5) in
+  let lF4 = o4.1 F ∙ kd.lF in
+  let s45 = perc.LegOps.same-trans P i d4 _ d5 (perc.LegOps.sync-same P i ri d4 M F j ix.slot lF4 (perc.LockSum.sync-lockat d4 M F j ix.slot j8 lF4 kd.mf (rw (sym (ap (λ x. fld 1 x F (legB j)) q5.1) ∙ perc.LegOps.debit-flag d3 M F j rc kd.mf ∙ KF3.a) act) q6.0)) (perc.LegOps.same-eq P i _ d5 q6.1) in
+  let s56 = perc.LegOps.free-same P i ri d5 d6 F j j8 (s45.len F ∙ lF4) h6 in
+  let m46 = perc.LegOps.mv-same P i d4 d6 M F L lF4 (o4.1 L ∙ TK.1) (o4.0 F ∙ kd.oF) (o4.0 L ∙ TK.0) (o4.0 M ∙ kd.oM) (o4.1 M ∙ kd.lM)
+      (perc.LegOps.same-trans P i d4 d5 d6 s45 s56) in
+  let t1 = perc.LegOps.mv-trans P i d2 e2 e3 M F L m02.0 m23s.0 in
+  let t2 = perc.LegOps.mv-trans P i d2 e3 d3 M F L t1.0 m3d.0 in
+  let t3 = perc.LegOps.mv-trans P i d2 d3 d4 M F L t2.0 m45.0 in
+  let t4 = perc.LegOps.mv-trans P i d2 d4 d6 M F L t3.0 m46.0 in
+  let zl = cond (eqb (fld 1 e2 L (legB k + 1)) 0) 1 0 in
+  let zf = cond (eqb (fld 8 d3 F (legB j + 48) - rc) 0) 1 0 in
+  ( TK.0, TK.1, TK.2, TK.3
+  , (t4.0, omega (t4.1, t4.2, t3.1, t3.2, t2.1, t2.2, t1.1, t1.2, m02.1, m02.2, m23s.1, m23s.2, m23.1, m23.2, r3.1, r3.2, m3d.1, m3d.2,
+                 m45.1, m45.2, r5.1, r5.2, m46.1, m46.2, take-bal i ri side ss rc zl zf),
+     λ re. omega (t4.1, t4.2, t3.1, t3.2, t2.1, t2.2, t1.1, t1.2, m02.1, m02.2, m23s.1, m23s.2, m23.1, m23.2, r3.1, r3.2, m3d.1, m3d.2,
+                 m45.1, m45.2, r5.1, r5.2, m46.1, m46.2, take-bal-r i re side ss rc zl zf)) )
+
+-- ---- the liquidation's first two stages and facts
+pub liqfee-same : (core i : ℕ) → RawI i → (ix : Ix) (j : ℕ) (f : perc.CoreLiq.FeeV) (d e : Db) → j < 8
+  → (perc.LockSum.LockAt d (key ix 2) → perc.LockSum.LockAt (apply (perc.CoreLiq.feeEffects ix j d f) d) (key ix 2))
+  → svm.Contract.step (perc.CoreLiq.feeCs f) (perc.CoreLiq.feeEffects ix j d f) d ≡ ok e → Same core i d e
+liqfee-same core i ri ix j f d e j8 lkF h =
+  let es = perc.CoreLiq.feeEffects ix j d f in
+  let q = step-ok _ es d e h in
+  perc.LegOps.same-trans core i d (apply es d) e
+    (perc.LegOps.same-step' core i es d (unfold perc.CoreLiq.feeEffects above4 legB in grind_qf) (unfold perc.CoreLiq.feeEffects svm.Serial.noLam in refl)
+      (λ k o l j2 h2. ( unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (j8, h2), unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (j8, h2)
+                      , unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (j8, h2)
+                      , perc.LegOps.cnt-or i ri (λ lo w. missesAll es k (legB j2 + lo) w ≡ true)
+                          (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (j8, h2)) (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (j8, h2)) ))
+      (λ M2 o l. unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (ri, j8))
+      (λ k o l j2 h2. (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (j8, h2), unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (j8, h2)))
+      (λ k o l L. bsp (eqb k (key ix 2)) (λ y. let e2 = (eqb-eq-true_iff _ _).0 y in rw e2 (lkF (rw e2 at L)))
+        (λ y. perc.LockSum.miss-lockat es d k (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf y)
+          (λ j2 h2. (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (y, j8, h2), unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (y, j8, h2))) L)))
+    (perc.LegOps.same-eq core i _ e q.1)
+
+-- the fee's lock part leaves the leg's lock and the header lock together
+pub liqfee-lockat : (ix : Ix) (sf j : ℕ) (d : Db) → j < 8 → native.List.length (d (key ix 2)).bytes ≡ 976 → eqb (key ix 0) (key ix 2) ≡ false
+  → eqb (fld 1 d (key ix 2) (legB j)) 0 ≡ false → svm.Account.allOk (perc.CoreLiq.feeCs (perc.CoreLiq.feeV ix sf j d)) ≡ true
+  → perc.LockSum.LockAt d (key ix 2) → perc.LockSum.LockAt (apply (perc.CoreLiq.feeEffects ix j d (perc.CoreLiq.feeV ix sf j d)) d) (key ix 2)
+liqfee-lockat ix sf j d j8 lF d0 act ck L =
+  let F = key ix 2 in let f = perc.CoreLiq.feeV ix sf j d in
+  let es = perc.CoreLiq.feeEffects ix j d f in
+  let ck2 : svm.Account.allOk (std.List.◌++◌ f.cf f.ct) ≡ true = unfold perc.CoreLiq.feeCs in ck in
+  let cks = rw (svm.Contract.allOk-append f.cf f.ct) at ck2 in
+  let ct : svm.Account.allOk f.ct ≡ true = grind_qf cks in
+  let fl1 : f.feeLock ≤ fld 8 d F 16 = (leb-eq-true_iff _ _).0 (unfold perc.CoreLiq.feeV svm.Account.allOk in grind_qf ct) in
+  let fl2 : f.feeLock ≤ fld 8 d F (legB j + 96) = unfold perc.CoreLiq.feeV in grind (perc.CoreRed.mn-le-r, perc.CoreRed.mn-le-l) in
+  let tE : fld 8 (apply es d) F 16 ≡ fld 8 d F 16 - f.feeLock = unfold perc.CoreLiq.feeEffects in simp (svm.Contract.fx, lF) (grind (j8, d0, svm.Account.fld-lt 8 d F 16)) in
+  let lE : fld 8 (apply es d) F (legB j + 96) ≡ fld 8 d F (legB j + 96) - f.feeLock = unfold perc.CoreLiq.feeEffects in simp (svm.Contract.fx, lF) (grind (j8, d0, svm.Account.fld-lt 8 d F (legB j + 96))) in
+  let fE : fld 1 (apply es d) F (legB j) ≡ fld 1 d F (legB j) = svm.Contract.fld-apply-miss es d F (legB j) 1 (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf (j8, d0)) in
+  let act' : eqb (rd 1 (d F).bytes (legB j)) 0 ≡ false = unfold fld in act in
+  let pre : perc.LockSum.lslot (d F).bytes j ≡ fld 8 d F (legB j + 96) = unfold fld in rw act' refl in
+  let fE' : rd 1 (apply es d F).bytes (legB j) ≡ rd 1 (d F).bytes (legB j) = unfold fld in fE in
+  let post : perc.LockSum.lslot (apply es d F).bytes j ≡ fld 8 (apply es d) F (legB j + 96) = unfold fld in rw (fE', act') refl in
+  perc.LockSum.slot-lockat es d F j j8 (unfold perc.CoreLiq.feeEffects perc.LegSum.confined legB in grind_qf (d0, j8)) (omega (pre, post, tE, lE, fl1, fl2)) L
+
+pub liqfee-keep : (ix : Ix) (j : ℕ) (f : perc.CoreLiq.FeeV) (d : Db) → j < 8 → perc.LegClose.Keep d (apply (perc.CoreLiq.feeEffects ix j d f) d) (key ix 2) j
+liqfee-keep ix j f d j8 = perc.LegOpen.keep-miss _ d (key ix 2) j
+  (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf j8) (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf j8)
+  (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf j8) (unfold perc.CoreLiq.feeEffects missesAll misses legB in grind_qf j8)
+
+-- the raw basis closed is at most the leg's
+pub rc-le : (ix : Ix) (sf j : ℕ) (d : Db) → (perc.CoreLiq.feeV ix sf j d).rawClose ≤ fld 8 d (key ix 2) (legB j + 48)
+unfolding perc.CoreLiq.feeV
+rc-le ix sf j d =
+  let rawB = fld 8 d (key ix 2) (legB j + 48) in let q = perc.CoreLiq.qtyOf ix in
+  bsp (ltb 0 sf || (eqb (fld 8 d (key ix 2) 88) 0 && eqb (fld 8 d (key ix 2) (legB j + 96)) 0) || eqb q 0 || leb rawB q)
+    (λ z. rw z omega) (λ z. rw z (let w : leb rawB q ≡ false = grind_qf z in omega ((native.Bool.leb-eq-false_iff _ _).0 w)))
+
+-- the victim's leg, as the head checks it: on a side, keyed to the market
+pub liq-facts : (ix : Ix) (db : Db) → allOk (perc.CoreLiq.liqHead ix db) ≡ true →
+  let F = key ix 2 in let lb = legB (perc.CoreLiq.jOf ix db) in
+  (eqb (fld 1 db F (lb + 1)) 0 ≡ false) × (fld 32 db F (lb + 16) ≡ key ix 1)
+unfolding perc.CoreLiq.liqHead perc.Ins.Module.nonDup allOk
+liq-facts ix db h = (grind_qf h, (eqb-eq-true_iff _ _).0 (grind_qf h))
+
+pub side12 : (x : ℕ) → x ≤ 2 → eqb x 0 ≡ false → (x ≡ 1) ⊎ (x ≡ 2)
+side12 x l n = bsp (eqb x 1) (λ e. inl ((eqb-eq-true_iff _ _).0 e))
+  (λ e. inr (omega (l, (eqb-eq-false_iff _ _).0 n, (eqb-eq-false_iff _ _).0 e)))
+
+pub back-trans : (core : ℕ) (d e f : Db) → perc.LegSum.Back core d e → perc.LegSum.Back core e f → perc.LegSum.Back core d f
+back-trans core d e f x y k mk st = x k mk (y k mk st)
+
+pub sf-of : (prog : ℕ) (d : Db) (k : ℕ) → (d k).owner ≡ prog → native.List.length (d k).bytes ≡ 976 → fld 4 d k 0 ≡ perc.Core.MAGIC_PORTFOLIO
+  → perc.LegSum.SF prog d k
+sf-of prog d k o l m = let m2 : rd 4 (d k).bytes 0 ≡ perc.Core.MAGIC_PORTFOLIO = unfold fld in m in
+  unfold perc.Global.stateOf in grind_qf ((eqb-eq-true_iff _ _).1 o, (eqb-eq-true_iff _ _).1 l, (eqb-eq-true_iff _ _).1 m2)
+
+pub liq-core : (ix : Ix) (db post : Db) → (ix.prog ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (ix.prog ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥)
+  → perc.LegTrade.LegW ix.prog db
+  → perc.CoreLiq.liquidate svm.Spl.tokenProgram ix db ≡ ok post → perc.LegTrade.LegAll ix.prog post × perc.LegSum.Back ix.prog db post
+    × ((k : ℕ) → (db k).owner ≡ ix.prog → native.List.length (db k).bytes ≡ 976 → perc.LockSum.LockAt db k → perc.LockSum.LockAt post k)
+    × perc.LegRev.LamUp ix.prog db post
+unfolding perc.CoreLiq.liquidate
+liq-core ix db post nt n22 W0 h = let L0 = W0.0 in
+  let P = ix.prog in let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in let j = perc.CoreLiq.jOf ix db in let lb = legB j in
+  let side = fld 1 db F (lb + 1) in let v = perc.CoreLiq.vOf ix db in
+  -- 1. the victim's settle
+  let b1 = bind-ok (svm.Contract.step (std.List.◌++◌ (perc.CoreLiq.liqHead ix db) v.cs) (perc.CoreLiq.sarEffects D M F j ix.slot v) db) _ post h in
+  let q1 = step-ok _ _ db b1.0 b1.1 in
+  let a1 : (allOk (perc.CoreLiq.liqHead ix db) && allOk v.cs) ≡ true = rw (svm.Contract.allOk-append _ _) at q1.0 in
+  let H = perc.CoreLiqPost.head-facts ix db (grind_qf a1) in
+  let LF = liq-facts ix db (grind_qf a1) in
+  let kd = H.kd in let j8 = H.j8 in
+  let kb = perc.LegTrade.kb-of P db D M F kd W0.1 in
+  let ss : (side ≡ 1) ⊎ (side ≡ 2) = side12 side ((L0.0 F kd.oF kd.lF j j8).1) LF.0 in
+  let act : eqb (fld 1 db F lb) 0 ≡ false = grind_qf (perc.Showcase.PnlStep.findLeg-hit0 db F (fld 8 db M 8) j8) in
+  let d1 = b1.0 in
+  let K1 = perc.LegClose.keep-sar D M F j ix.slot v db d1 F j (perc.Showcase.PnlStep.flp kd.df) (perc.Showcase.PnlStep.flp kd.mf) q1.1 in
+  let lF1 : native.List.length (d1 F).bytes ≡ 976 = rw (← q1.1) (svm.Contract.apply-length (perc.CoreLiq.sarEffects D M F j ix.slot v) db F ∙ kd.lF) in
+  -- 2. the fee
+  let f = perc.CoreLiq.feeV ix v.sf j d1 in
+  let b2 = bind-ok (svm.Contract.step (perc.CoreLiq.feeCs f) (perc.CoreLiq.feeEffects ix j d1 f) d1) _ post b1.2 in
+  let q2 = step-ok _ _ d1 b2.0 b2.1 in
+  let d2 = b2.0 in
+  let K2 = perc.LegClose.keep-trans db d1 d2 F j K1 (rw (← q2.1) (liqfee-keep ix j f d1 j8)) in
+  let S02 = λ (i : ℕ) (ri : RawI i). perc.LegOps.same-trans P i db d1 d2
+      (perc.LegOps.same-trans P i db _ d1 (perc.LegOps.sar-same P i ri D M F j ix.slot v db kd.lD kd.lM kd.lF (perc.LockSum.sar-lk (eqb (perc.CoreLiq.modeOf ix) 0) D M F j ix.slot db j8 kd.lF kd.df kd.mf act (grind_qf a1))) (perc.LegOps.same-eq P i _ d1 q1.1))
+      (liqfee-same P i ri ix j f d1 d2 j8 (liqfee-lockat ix v.sf j d1 j8 lF1 kd.df (rw K1.a act) q2.0) b2.1) in
+  let s0 = S02 0 (inl refl) in
+  let lk = lk-same P 0 db d2 D M F kd s0 in
+  let rc = f.rawClose in
+  let le2 : rc ≤ fld 8 d2 F (lb + 48) = omega (rc-le ix v.sf j d1, K2.r, K1.r) in
+  let act2 : eqb (fld 1 d2 F lb) 0 ≡ false = rw K2.a act in
+  let key2 : fld 32 d2 F (lb + 16) ≡ M = K2.k ∙ LF.1 in
+  let sd2 : fld 1 d2 F (lb + 1) ≡ side = K2.s in
+  -- 3.-6. the takeover or the ADL stage, then the victim's debit, sync and free
+  let b3 = bind-ok (cond (eqb (perc.CoreLiq.modeOf ix) 1) (perc.CoreLiq.takeover ix v.sf side rc d2) (perc.CoreLiq.adlStage ix side rc d2)) _ post b2.2 in
+  let b4 = bind-ok (svm.Contract.step (perc.CoreLiq.debitChecks b3.0 M F j rc) (perc.CoreLiq.debitEffects b3.0 M F j rc) b3.0) _ post b3.2 in
+  let b5 = bind-ok (perc.CoreLiq.syncStep M F j ix.slot b4.0) _ post b4.2 in
+  let b6 = bind-ok (perc.CoreLiq.freeStep F j b5.0) _ post b5.2 in
+  let d6 = b6.0 in
+  let MID : perc.LegTrade.LegAll P d6 × perc.LegSum.Back P db d6
+      × ((k : ℕ) → (db k).owner ≡ P → native.List.length (db k).bytes ≡ 976 → perc.LockSum.LockAt db k → perc.LockSum.LockAt d6 k)
+      × perc.LegClose.OL db d6 × ((k : ℕ) → (d6 k).lamports ≡ (db k).lamports) = bsp (eqb (perc.CoreLiq.modeOf ix) 1)
+    (λ z. let h3 = rw z at b3.1 in
+      let rcp : 0 < rc = rc-pos ix v.sf j d1 (let r0 : fld 8 db F (lb + 48) ≡ 0 → ⊥ = λ z. let s0z = (L0.0 F kd.oF kd.lF j j8).2 z in side0 ss s0z in omega (K1.r, r0)) in
+      let T = λ (i : ℕ) (ri : RawI i). take-branch i ri ix v.sf side rc j d2 b3.0 b4.0 b5.0 d6 lk j8 ss le2 act2 key2 sd2 kb (s0.fz L0.0) rcp h3 b4.1 b5.1 b6.1 in
+      let L = key ix 7 in
+      let T0 = T 0 (inl refl) in
+      let oL : (db L).owner ≡ P = sym (s0.own L) ∙ T0.0 in let lL : native.List.length (db L).bytes ≡ 976 = sym (s0.len L) ∙ T0.1 in
+      let sfL : perc.LegSum.SF P db L = sf-of P db L oL lL (sym (s0.mg L) ∙ T0.2) in
+      let nFL : F ≡ L → ⊥ = (eqb-eq-false_iff _ _).0 T0.3 in
+      let W : (i : ℕ) → RawI i → (m : perc.LegOps.Mv P i db d6 M F L) × (m.up ≤ m.dn) × (perc.LegSum.RawE i → m.dn ≤ m.up) = λ i ri. let Ti = T i ri in let si = S02 i ri in
+        let mp = perc.LegOps.mv-same P i db d2 M F L kd.lF lL kd.oF oL kd.oM kd.lM si in
+        let t = perc.LegOps.mv-trans P i db d2 d6 M F L mp.0 Ti.4.0 in
+        (t.0, omega (t.1, t.2, mp.1, mp.2, Ti.4.1), λ re. omega (t.1, t.2, mp.1, mp.2, Ti.4.2 re)) in
+      let W0 = W 0 (inl refl) in
+      ( ( W0.0.fz L0.0
+        , λ i ri. let Wi = W i ri in
+            perc.LegSum.op2-keeps P i db d6 M F L (perc.LegOps.mv-op2 P i db d6 M F L Wi.0 Wi.1 Wi.2 nFL (kd.oF, kd.lF) (oL, lL)) kd.lM
+              (perc.LegOps.mv-back P i db d6 M F L Wi.0) (perc.LegOps.kinds-sf P db D M F kd) sfL (L0.1 i ri)
+        , λ i re. let Wi = W i (perc.LegRev.rawe-i i re) in
+            perc.LegRev.op2-rev P i db d6 M F L (perc.LegOps.mv-op2 P i db d6 M F L Wi.0 Wi.1 Wi.2 nFL (kd.oF, kd.lF) (oL, lL)) re kd.lM
+              (perc.LegOps.mv-back P i db d6 M F L Wi.0) (perc.LegOps.kinds-sf P db D M F kd) sfL (L0.2 i re) )
+      , perc.LegOps.mv-back P 0 db d6 M F L W0.0 , W0.0.lk , (W0.0.own, W0.0.len) , W0.0.lam ))
+    (λ z. let h3 = rw z at b3.1 in
+      let W : (i : ℕ) → RawI i → (m : Mv1 P i db d6 M F) × (m.up ≤ m.dn) × (perc.LegSum.RawE i → m.dn ≤ m.up) = λ i ri. let Ai = adl-branch i ri ix side rc j d2 b3.0 b4.0 b5.0 d6 lk j8 ss le2 act2 key2 sd2 h3 b4.1 b5.1 b6.1 in
+        let mp = perc.LegOne.mv1-same P i db d2 M F kd.lF kd.oF kd.oM kd.lM (S02 i ri) in
+        let t = perc.LegOne.mv1-trans P i db d2 d6 M F mp.0 Ai.0 in
+        (t.0, omega (t.1, t.2, mp.1, mp.2, Ai.1), λ re. omega (t.1, t.2, mp.1, mp.2, Ai.2 re)) in
+      let W0 = W 0 (inl refl) in
+      ( ( W0.0.fz L0.0
+        , λ i ri. let Wi = W i ri in
+            perc.LegSum.op1-keeps P i db d6 M F (perc.LegOne.mv1-op1 P i db d6 M F Wi.0 Wi.1 Wi.2)
+              (perc.LegOne.mv1-back P i db d6 M F Wi.0) (perc.LegOps.kinds-sf P db D M F kd) (L0.1 i ri)
+        , λ i re. let Wi = W i (perc.LegRev.rawe-i i re) in
+            perc.LegRev.op1-rev P i db d6 M F (perc.LegOne.mv1-op1 P i db d6 M F Wi.0 Wi.1 Wi.2) re
+              (perc.LegOne.mv1-back P i db d6 M F Wi.0) (perc.LegOps.kinds-sf P db D M F kd) (L0.2 i re) )
+      , perc.LegOne.mv1-back P 0 db d6 M F W0.0 , W0.0.lk , (W0.0.own, W0.0.len) , W0.0.lam )) in
+  -- 7. the fee's token transfer (Core's accounts kept)
+  bsp (ltb 0 f.fee)
+    (λ z. let ht = rw z at b6.2 in
+      let c = perc.Buckets.tok-ck P P _ d6 post ht refl
+          (λ e. let t6 : perc.Ins.Module.tokProgOk P ≡ true = rw (← e) (unfold perc.CoreLiq.feeTransfer in H.tp) in
+            unfold perc.Ins.Module.tokProgOk in grind_qf (t6, (eqb-eq-false_iff _ _).1 nt, (eqb-eq-false_iff _ _).1 n22))
+          (perc.CoreLiqPost.feeT-op ix db f.fee) in
+      (perc.LegCk.ck-all P d6 post c MID.0, back-trans P db d6 post MID.1 (perc.LegCk.ck-back P d6 post c),
+       λ k o l L. perc.LegCk.ck-lk P d6 post c k (MID.3.0 k ∙ o) (MID.3.1 k ∙ l) (MID.2 k o l L),
+       perc.LegRev.lam-trans P db d6 post MID.3.0 (perc.LegRev.lam-eq P db d6 MID.4) (perc.LegCk.ck-lam P d6 post c)))
+    (λ z. let e = perc.CoreLiqPost.ok-inj d6 post (rw z at b6.2) in rw (← e) (MID.0, MID.1, MID.2, perc.LegRev.lam-eq P db d6 MID.4))
+
+-- ==== OP 12 keeps the leg accounting (and makes no new market or portfolio)
+pub liq-all : (ix : Ix) (db post : Db) → (ix.prog ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (ix.prog ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥)
+  → perc.LegTrade.LegW ix.prog db
+  → perc.CoreLiq.liquidate svm.Spl.tokenProgram ix db ≡ ok post → perc.LegTrade.LegW ix.prog post
+unfolding perc.CoreLiq.liquidate
+liq-all ix db post nt n22 W0 h = let L0 = W0.0 in let R = liq-core ix db post nt n22 W0 h in perc.LegTrade.legw-back ix.prog db post R.1 R.0 R.2 R.3 W0
+

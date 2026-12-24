@@ -1,0 +1,160 @@
+-- NON-VACUITY of share-traceD: at the withdrawal fixture's genesis (pool + receipt of the module, Core's Dex / market,
+-- the mint, the vault, the LP's token account) a DEPOSIT then a WITHDRAWAL through worldD (the declared module, Core
+-- reached by its CPIs) both succeed, the receipt's shares move, and the ledger holds at the end
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌, ◌^◌, ◌-◌, ◌+◌, zero, suc
+from std.Path use refl, ◌≡◌, ◌∙◌
+from std.Bool use true, Bool, false
+from std.List use List, [], ◌++◌
+from std.Logic use ◌⊎◌, inl, inr
+from native.Bool use eqb, eqb-eq-true_iff
+from svm.Account use Db, mem
+from perc.NonVacuity use I1, P1, ixDeposit, fromOk
+
+pub unfolding KD = (perc.NonVacuity.K3, perc.Prog.InsWorld.worldD, perc.Prog.InsWorld.calleeD, perc.Prog.InsWorld.matcherD, perc.Prog.DeclDiff.RUN, svm.sBPF.Decl.DECL)
+
+abbrev pub WD : svm.Trace.World
+WD = perc.Prog.InsWorld.worldD I1 P1
+
+abbrev pub G0 : svm.Trace.St
+G0 = record { db = perc.Abi.dbWithdrawCore ; slot = ixDeposit.slot }
+
+abbrev pub p1 : Db
+p1 = fromOk (WD.run 100 ixDeposit perc.Abi.dbWithdrawCore)
+
+abbrev pub G1 : svm.Trace.St
+G1 = record { db = svm.Account.commit (ixDeposit.writable ++ []) perc.Abi.dbWithdrawCore p1 ; slot = ixDeposit.slot }
+
+pub run1 : WD.run 100 ixDeposit perc.Abi.dbWithdrawCore ≡ svm.Account.ok p1
+unfolding KD
+run1 = refl
+
+pub frame1 : svm.Trace.Frame ixDeposit perc.Abi.dbWithdrawCore p1
+unfolding KD
+frame1 k m = grind_qf m steps 12800000
+
+abbrev pub p2 : Db
+p2 = fromOk (WD.run 100 perc.Abi.ixWithdraw G1.db)
+
+abbrev pub G2 : svm.Trace.St
+G2 = record { db = svm.Account.commit (perc.Abi.ixWithdraw.writable ++ []) G1.db p2 ; slot = ixDeposit.slot }
+
+pub run2 : WD.run 100 perc.Abi.ixWithdraw G1.db ≡ svm.Account.ok p2
+unfolding KD svm.Account.commit svm.Account.reap
+run2 = refl
+
+pub frame2 : svm.Trace.Frame perc.Abi.ixWithdraw G1.db p2
+unfolding KD svm.Account.commit svm.Account.reap
+frame2 k m = grind_qf m steps 12800000
+
+-- the deposit, then the withdrawal, through worldD
+pub reachD : svm.Trace.Reach WD G0 G2
+unfolding perc.Prog.InsWorld.worldD svm.Account.mem svm.Trace.signersOk svm.Trace.regPda
+reachD = svm.Trace.next (svm.Trace.next svm.Trace.here (svm.Trace.step omega (svm.Trace.tours ixDeposit p1 refl refl refl run1 frame1 svm.Trace.tnil)))
+  (svm.Trace.step omega (svm.Trace.tours perc.Abi.ixWithdraw p2 refl refl refl run2 frame2 svm.Trace.tnil))
+
+abbrev pub POOLK : ℕ
+POOLK = 46308117147849155319388016926022440967534434148014751788959810133800608144317
+
+-- only the pool and the receipt are the module's
+pub own0 : (k : ℕ) → (perc.Abi.dbWithdrawCore k).owner ≡ 100 → (k ≡ POOLK) ⊎ (k ≡ 1)
+own0 k o =
+  perc.Solvency.bsplit (eqb k POOLK) (λ e. inl ((eqb-eq-true_iff _ _).0 e)) (λ e. perc.Solvency.bsplit (eqb k 1) (λ e1. inr ((eqb-eq-true_iff _ _).0 e1))
+  (λ e1. perc.Solvency.bsplit (eqb k 2) (λ e2. absurd (let x = rw (e, e1, e2) at o in cc)) (λ e2. perc.Solvency.bsplit (eqb k 4) (λ e3. absurd (let x = rw (e, e1, e2, e3) at o in cc))
+  (λ e3. perc.Solvency.bsplit (eqb k 5) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at o in cc)) (λ e4. perc.Solvency.bsplit (eqb k 3) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at o in cc))
+  (λ e5. perc.Solvency.bsplit (eqb k 7) (λ e6. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6) at o in cc)) (λ e6. perc.Solvency.bsplit (eqb k 6) (λ e7. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6, e7) at o in cc))
+  (λ e7. absurd (let x = rw (e, e1, e2, e3, e4, e5, e6, e7) at o in cc)))))))))
+
+-- the ledger at genesis: the one receipt's 3000 shares within the pool's total
+pub ss0 : perc.ShareSum.ShareSum I1 perc.Abi.dbWithdrawCore
+unfolding perc.ShareSum.isPool perc.ShareSum.recOf perc.Receipts.liveRec svm.Bytes.rd svm.Bytes.byte
+ss0 p pe = go (own0 p (perc.ShareSum.pool-own I1 (perc.Abi.dbWithdrawCore p) pe))
+  where
+    go : (p ≡ POOLK) ⊎ (p ≡ 1) → (p < 2 ^ 256) × ((S : List ℕ) → svm.Trace.nodupL S ≡ true → ((r : ℕ) → mem r S ≡ true → perc.ShareSum.recOf I1 p (perc.Abi.dbWithdrawCore r) ≡ true)
+      → svm.Trace.sumV perc.ShareSum.shV perc.Abi.dbWithdrawCore S ≤ svm.Account.fld 8 perc.Abi.dbWithdrawCore p perc.Ins.Layout.P_totalShares)
+    go (inr e) = absurd (let x : perc.ShareSum.isPool I1 (perc.Abi.dbWithdrawCore 1) ≡ true = rw e at pe in grind_qf x)
+    go (inl e) = rw e (omega , λ S nd mm.
+      let one : (r : ℕ) → mem r S ≡ true → r ≡ 1 = λ r m. sel (own0 r (perc.ShareSum.rec-own I1 POOLK (perc.Abi.dbWithdrawCore r) (mm r m))) (mm r m) in
+      let a = svm.Trace.sumv-single perc.ShareSum.shV perc.Abi.dbWithdrawCore 1 S one nd in
+      let v : perc.ShareSum.shV perc.Abi.dbWithdrawCore 1 ≤ svm.Account.fld 8 perc.Abi.dbWithdrawCore POOLK perc.Ins.Layout.P_totalShares = unfold svm.Account.fld in omega in
+      omega (a, v))
+      where
+        sel : {r : ℕ} → (r ≡ POOLK) ⊎ (r ≡ 1) → perc.ShareSum.recOf I1 POOLK (perc.Abi.dbWithdrawCore r) ≡ true → r ≡ 1
+        sel (inr e2) rr = e2
+        sel {r} (inl e2) rr = absurd (let x : perc.ShareSum.recOf I1 POOLK (perc.Abi.dbWithdrawCore POOLK) ≡ true = rw e2 at rr in grind_qf x)
+
+-- ==== THE WITNESS: the trace's premises hold (the ledger at genesis, a reachable state through a deposit then a
+-- withdrawal), the receipt's shares move (3000, then 3025, then 1791), and share-traceD gives the ledger at the end
+pub nv-share-traceD : svm.Trace.Reach WD G0 G2 × perc.ShareSum.ShareSum I1 G0.db × perc.ShareSum.ShareSum I1 G2.db
+  × (svm.Account.fld 8 G0.db 1 8 ≡ 3000) × (svm.Account.fld 8 G1.db 1 8 ≡ 3025) × (svm.Account.fld 8 G2.db 1 8 ≡ 1791)
+unfolding KD svm.Account.commit svm.Account.reap
+nv-share-traceD = (reachD, ss0, perc.ShareSumD.share-traceD I1 P1 G0 G2 ss0 reachD, refl, refl, refl)
+
+-- owner-only, witnessed: the deposit changes the live receipt 1 (3000 -> 3025 shares), and it was signed by its owner
+pub nv-owner-onlyD : perc.InsPromisesD.OwnerOnly I1 ixDeposit perc.Abi.dbWithdrawCore p1 × (perc.Receipts.liveRec I1 (perc.Abi.dbWithdrawCore 1) ≡ true)
+  × (svm.Account.fld 8 p1 1 8 ≡ 3025) × (mem (svm.Bytes.rd 32 (perc.Abi.dbWithdrawCore 1).bytes 48) ixDeposit.signers ≡ true)
+unfolding KD perc.Receipts.liveRec
+nv-owner-onlyD = (perc.InsPromisesD.owner-onlyD I1 P1 ixDeposit perc.Abi.dbWithdrawCore p1 refl run1, refl, refl, refl)
+
+abbrev pub eD : svm.Account.Ix → svm.sBPF.Prog.Env
+eD ix = perc.Prog.InsWorld.envD I1 P1 ix
+
+
+
+-- ---- the per-handler promises, witnessed on the ABI fixtures (each handler run succeeds; burns / mints / lamports nonzero)
+abbrev pub hrun : svm.Account.Ix → svm.sBPF.Decl.B → Db → Db
+hrun ix h db = fromOk (svm.sBPF.Prog.runP (eD ix) (svm.sBPF.Decl.elab h) db)
+
+pub nv-delay-wd : (svm.Account.fld 8 G1.db (svm.Account.key perc.Abi.ixWithdraw 1) 96 ≤ perc.Abi.ixWithdraw.slot)
+  × (svm.Bytes.rd 8 perc.Abi.ixWithdraw.ixd 1 ≤ svm.Account.fld 8 G1.db (svm.Account.key perc.Abi.ixWithdraw 1) 88) × (svm.Account.fld 8 G1.db POOLK 152 ≡ 10)
+unfolding KD svm.Account.commit svm.Account.reap svm.sBPF.Prog.runP
+nv-delay-wd = let x = perc.InsPromisesD.delay-wd I1 P1 perc.Abi.ixWithdraw G1.db (hrun perc.Abi.ixWithdraw perc.Prog.InsDecl2.withdrawD G1.db) refl refl in (x.0, x.1, refl)
+
+pub nv-wd-claim : (svm.Bytes.rd 8 perc.Abi.ixWithdraw.ixd 1 ≡ 1234)
+  × (svm.Account.fld 8 (hrun perc.Abi.ixWithdraw perc.Prog.InsDecl2.withdrawD G1.db) (svm.Account.key perc.Abi.ixWithdraw 1) 8 ≡ svm.Account.fld 8 G1.db (svm.Account.key perc.Abi.ixWithdraw 1) 8 - 1234)
+unfolding KD svm.Account.commit svm.Account.reap svm.sBPF.Prog.runP
+nv-wd-claim = (refl, (perc.InsPromisesD.wd-claim I1 P1 perc.Abi.ixWithdraw G1.db _ refl refl).1)
+
+pub nv-dep-cons : (m : ℕ) × (svm.Account.fld 8 (hrun ixDeposit perc.Prog.InsDecl.depositD perc.Abi.dbWithdrawCore) (svm.Account.key ixDeposit 1) 8 ≡ 3000 + m)
+  × (svm.Account.fld 8 (hrun ixDeposit perc.Prog.InsDecl.depositD perc.Abi.dbWithdrawCore) (svm.Account.key ixDeposit 1) 8 ≡ 3025)
+unfolding KD svm.Account.commit svm.Account.reap svm.sBPF.Prog.runP
+nv-dep-cons = let x = perc.InsPromisesD.dep-cons I1 P1 ixDeposit perc.Abi.dbWithdrawCore (hrun ixDeposit perc.Prog.InsDecl.depositD perc.Abi.dbWithdrawCore) refl refl in
+  let v : std.Bool.cond (native.Bool.eqb (svm.Account.fld 4 perc.Abi.dbWithdrawCore (svm.Account.key ixDeposit 1) 0) 0) 0 (svm.Account.fld 8 perc.Abi.dbWithdrawCore (svm.Account.key ixDeposit 1) 8) + x.0 ≡ 3000 + x.0 = refl in
+  (x.0, x.1 ∙ v, refl)
+
+pub nv-close-rent : ((hrun perc.Abi.ixClose perc.Prog.InsDecl2.closeD perc.Abi.dbClose (svm.Account.key perc.Abi.ixClose 1)).lamports
+    ≡ svm.sBPF.Isa.wadd (perc.Abi.dbClose (svm.Account.key perc.Abi.ixClose 1)).lamports (perc.Abi.dbClose (svm.Account.key perc.Abi.ixClose 0)).lamports)
+  × (0 < (perc.Abi.dbClose (svm.Account.key perc.Abi.ixClose 0)).lamports)
+unfolding KD svm.Account.commit svm.Account.reap svm.sBPF.Prog.runP
+nv-close-rent = ((perc.InsPromisesD.close-rent I1 P1 perc.Abi.ixClose perc.Abi.dbClose _ refl).1, omega)
+
+pub nv-req-cancel : (svm.Account.fld 8 (hrun perc.Abi.ixRequest perc.Prog.InsDecl2.requestD perc.Abi.dbRequest) (svm.Account.key perc.Abi.ixRequest 1) 8 ≡ svm.Account.fld 8 perc.Abi.dbRequest (svm.Account.key perc.Abi.ixRequest 1) 8)
+  × (svm.Account.fld 8 (hrun perc.Abi.ixCancel perc.Prog.InsDecl2.cancelD perc.Abi.dbCancel) (svm.Account.key perc.Abi.ixCancel 0) 8 ≡ svm.Account.fld 8 perc.Abi.dbCancel (svm.Account.key perc.Abi.ixCancel 0) 8)
+unfolding KD svm.Account.commit svm.Account.reap svm.sBPF.Prog.runP
+nv-req-cancel = ((perc.InsPromisesD.req-cons I1 P1 perc.Abi.ixRequest perc.Abi.dbRequest _ refl).1, (perc.InsPromisesD.cancel-cons I1 P1 perc.Abi.ixCancel perc.Abi.dbCancel _ refl).1)
+
+-- request liveness, witnessed: the request fixture meets ReqOk, so the request succeeds
+pub nv-req-live : perc.InsPromisesD.ReqOk perc.Abi.ixRequest perc.Abi.dbRequest
+unfolding KD svm.Account.isWritable svm.Account.isSigner svm.Account.nAccs svm.Account.ixLen svm.Account.fld
+nv-req-live = (omega, omega, refl, refl, refl, refl, refl, refl, refl, refl, refl, omega, refl, refl, omega, refl, refl, refl, refl, refl, refl, refl, omega, omega, omega, omega)
+
+pub anyB-no : (n : ℕ) (f : ℕ → Bool) → svm.sBPF.ProgSpec.anyB n f ≡ false → (k : ℕ) → k < n → f k ≡ false
+unfolding svm.sBPF.ProgSpec.anyB
+anyB-no zero f h k l = grind l
+anyB-no (suc n) f h zero l = grind h
+anyB-no (suc n) f h (suc k) l = anyB-no n (λ j. f (suc j)) (grind h) k omega
+
+-- the withdraw fixture meets WdOk (with CoreOk, perc.CorePaysD.nv-wd-world)
+pub wdok-fx : perc.InsPromisesD.WdOk perc.Abi.ixWithdraw G1.db
+unfolding KD svm.Account.commit svm.Account.reap svm.Account.isWritable svm.Account.isSigner svm.Account.nAccs svm.Account.ixLen svm.Account.fld svm.sBPF.ProgSpec.anyB svm.Account.isDup svm.sBPF.ProgSpecN.exN svm.sBPF.ProcC.markOf svm.sBPF.ProgSpec.failOf svm.sBPF.ProgSpecN.bval svm.sBPF.ProgSpec.evL svm.sBPF.ProgSpecN.isB svm.sBPF.ProgSpec.kL svm.sBPF.ProgSpecN.noWrite svm.sBPF.ProgSpec.wdataL
+wdok-fx = (omega, refl, anyB-no 10 (svm.Account.isDup perc.Abi.ixWithdraw) refl, refl, refl, refl, refl, refl, refl, refl, inl refl,
+  refl, omega, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, omega, omega, omega, omega, λ h. (omega, omega))
+
+-- (4b) claim without a separate exit: the same fixture with the pool's delay 0 and NO request queued on the receipt
+-- meets WdOk (with CoreOk and a nonzero payout, perc.CorePaysD.nv-claim-no-exit-world)
+abbrev pub G1z : Db
+G1z = svm.Account.put 8 (svm.Account.put 8 G1.db POOLK 152 0) 1 88 0
+
+pub wdok-fxz : (svm.Account.fld 8 G1z POOLK 152 ≡ 0) × (svm.Account.fld 8 G1z 1 88 ≡ 0) × perc.InsPromisesD.WdOk perc.Abi.ixWithdraw G1z
+unfolding KD svm.Account.commit svm.Account.reap svm.Account.isWritable svm.Account.isSigner svm.Account.nAccs svm.Account.ixLen svm.Account.fld svm.sBPF.ProgSpec.anyB svm.Account.isDup svm.sBPF.ProgSpecN.exN svm.sBPF.ProcC.markOf svm.sBPF.ProgSpec.failOf svm.sBPF.ProgSpecN.bval svm.sBPF.ProgSpec.evL svm.sBPF.ProgSpecN.isB svm.sBPF.ProgSpec.kL svm.sBPF.ProgSpecN.noWrite svm.sBPF.ProgSpec.wdataL svm.Account.put svm.Account.setData svm.Account.upd
+wdok-fxz = (refl, refl, (omega, refl, anyB-no 10 (svm.Account.isDup perc.Abi.ixWithdraw) refl, refl, refl, refl, refl, refl, refl, refl, inl refl,
+  refl, omega, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, omega, omega, omega, omega, λ h. absurd (omega h)))

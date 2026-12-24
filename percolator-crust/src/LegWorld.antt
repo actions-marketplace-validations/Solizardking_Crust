@@ -1,0 +1,130 @@
+-- THE LEG ACCOUNTING OVER ANY TRACE: every step of the world (every Core op, every Insurance / Vault
+-- instruction and the Core CPIs they make, any third-party program, reaping) keeps `LegW`.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from svm.Bytes use rd
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, Ix, key, fld, mem, ok, eqb-refl
+from perc.CoreRefresh use legB, bsp
+from perc.LegSum use LegInv, legI, iTot, Back, SM, SF, sm-ol, sf-ol
+from perc.LegOps use RawI, Flat, Same
+from perc.LegTrade use LegAll, LegW
+
+-- ---- a step that moves no leg sum or market total (for every instance)
+pub same-inv : (core i : ℕ) (d e : Db) → Same core i d e → LegInv core i d → LegInv core i e
+same-inv core i d e s inv M sm S nd cp =
+  let bk = perc.LegOps.back-of core d e s.own s.len s.mg in
+  let smd = bk M true sm in let ol = sm-ol core d M smd in
+  let fS = svm.Trace.sumv-frame (λ d2 F. legI i d2 F M) d e S
+      (λ F m. let q = sf-ol core d F (bk F false (cp F m)) in s.pf F M q.0 q.1) in
+  rw (fS, s.mk M ol.0 ol.1) (inv M smd S nd (λ F m. bk F false (cp F m)))
+
+pub same-w : (core : ℕ) (d e : Db) → ((i : ℕ) → RawI i → Same core i d e) → LegW core d → LegW core e
+same-w core d e S W =
+  let s0 = S 0 (inl refl) in
+  perc.LegTrade.legw-back core d e (perc.LegOps.back-of core d e s0.own s0.len s0.mg)
+    (s0.fz W.0.0, λ i ri. same-inv core i d e (S i ri) (W.0.1 i ri),
+     λ i re. let si = S i (perc.LegRev.rawe-i i re) in
+       perc.LegRev.frame-rev core i d e (perc.LegOps.back-of core d e si.own si.len si.mg) (perc.LegRev.fwd-of core d e si.own si.len si.mg) si.pf si.mk (W.0.2 i re))
+    s0.lk (perc.LegRev.lam-eq core d e s0.lam) W
+
+-- a portfolio whose slot fields read the same holds the same sums
+pub legI-fld : (i : ℕ) → RawI i → (d e : Db) (F M : ℕ)
+  → ((j o w : ℕ) → j < 8 → legB j ≤ o → o + w ≤ legB j + 104 → fld w e F o ≡ fld w d F o) → legI i e F M ≡ legI i d F M
+legI-fld i ri d e F M h = perc.LegSum.sumS-eq (perc.LegSum.iLo i) (perc.LegSum.iW i) (d F).bytes (e F).bytes M (perc.LegSum.iSide i) 8
+  (λ j hj. let lw = perc.LegOps.lw104 i ri in
+    rw (perc.LegOps.slotV-fld (perc.LegSum.iLo i) (perc.LegSum.iW i) e F M (perc.LegSum.iSide i) j, perc.LegOps.slotV-fld (perc.LegSum.iLo i) (perc.LegSum.iW i) d F M (perc.LegSum.iSide i) j,
+        h j (legB j) 1 hj omega omega, h j (legB j + 16) 32 hj omega omega, h j (legB j + 1) 1 hj omega omega,
+        h j (legB j + perc.LegSum.iLo i) (perc.LegSum.iW i) hj omega omega) refl)
+
+-- ---- A CASH OP's write: one 8-byte bucket (insurance 184 / buffer 400 of a market, capital 88 of a portfolio)
+-- and the Dex's total; every other Core account's bytes kept
+pub cw-w : (core : ℕ) (db post : Db) (k0 k1 cO tO : ℕ) → perc.Buckets.CoreWrite core db post k0 k1 cO tO
+  → native.List.length (db k0).bytes ≡ 136 → 96 ≤ tO
+  → (((cO ≡ 184) ⊎ (cO ≡ 400)) × (native.List.length (db k1).bytes ≡ 464)) ⊎ ((cO ≡ 88) × (native.List.length (db k1).bytes ≡ 976))
+  → perc.LegRev.LamUp core db post → LegW core db → LegW core post
+cw-w core db post k0 k1 cO tO c l0 t96 kc lm W =
+  let fs : (k o w : ℕ) → (db k).owner ≡ core → (k ≡ k0 → ⊥) → (k ≡ k1 → (o + w ≤ cO) ⊎ (cO + 8 ≤ o)) → fld w post k o ≡ fld w db k o
+    = λ k o w oc n0 d1. bsp (eqb k k1)
+        (λ y. let e = (eqb-eq-true_iff _ _).0 y in rw e (c.at1 w o (d1 e)))
+        (λ y. svm.Account.fld-bytes w db post k o (c.rest k oc n0 ((eqb-eq-false_iff _ _).0 y))) in
+  let n0 : (k : ℕ) (n : ℕ) → native.List.length (db k).bytes ≡ n → (n ≡ 136 → ⊥) → (k ≡ k0 → ⊥)
+    = λ k n l nn e. nn (sym l ∙ ap (λ x. native.List.length (db x).bytes) e ∙ l0) in
+  let mg : (k : ℕ) → (db k).owner ≡ core → fld 4 post k 0 ≡ fld 4 db k 0 = λ k oc. bsp (eqb k k0)
+      (λ y. let e = (eqb-eq-true_iff _ _).0 y in rw e (c.at0 4 0 (inl (omega t96)) (inl omega)))
+      (λ y. fs k 0 4 oc ((eqb-eq-false_iff _ _).0 y) (λ e. inl (cw4 kc))) in
+  let bk : Back core db post = λ k mk st.
+      let oc : (db k).owner ≡ core = sym (c.own k) ∙ (eqb-eq-true_iff _ _).0 (unfold perc.Global.stateOf in grind_qf st) in
+      let m : rd 4 (post k).bytes 0 ≡ rd 4 (db k).bytes 0 = unfold fld in mg k oc in
+      unfold perc.Global.stateOf in rw (← c.own k, ← c.len k oc, ← m) (unfold perc.Global.stateOf in st) in
+  -- a portfolio's slot fields, a market's totals
+  let pf : (k o w : ℕ) → (db k).owner ≡ core → native.List.length (db k).bytes ≡ 976 → 144 ≤ o → fld w post k o ≡ fld w db k o
+    = λ k o w oc l h. fs k o w oc (n0 k 976 l (λ z. absurd cc)) (λ e. pfd kc (rw e at l) h) in
+  let mt : (M : ℕ) (o : ℕ) → (db M).owner ≡ core → native.List.length (db M).bytes ≡ 464 → 224 ≤ o → o + 8 ≤ 296 → fld 8 post M o ≡ fld 8 db M o
+    = λ M o oc l a b. fs M o 8 oc (n0 M 464 l (λ z. absurd cc)) (λ e. mtd kc (rw e at l) a b) in
+  let A : LegAll core post =
+    ( λ k o l j hj. let od : (db k).owner ≡ core = sym (c.own k) ∙ o in let ld = sym (c.len k od) ∙ l in
+        perc.LegOps.flats-eq db post k j (pf k (legB j + 1) 1 od ld omega) (pf k (legB j + 48) 8 od ld omega) (W.0.0 k od ld j hj)
+    , λ i ri M sm S nd cp.
+        let smd = bk M true sm in let ol = sm-ol core db M smd in
+        let fS = svm.Trace.sumv-frame (λ d2 F. legI i d2 F M) db post S
+            (λ F m. let q = sf-ol core db F (bk F false (cp F m)) in legI-fld i ri db post F M (λ j o w hj a b. pf F o w q.0 q.1 (omega a))) in
+        let tE : fld 8 post M (iTot i) ≡ fld 8 db M (iTot i) = mt M (iTot i) ol.0 ol.1 (tt i ri).0 (tt i ri).1 in
+        rw (fS, tE) (W.0.1 i ri M smd S nd (λ F m. bk F false (cp F m)))
+    , λ i re. let ri = perc.LegRev.rawe-i i re in
+        perc.LegRev.frame-rev core i db post bk
+          (λ k st. let oc : (db k).owner ≡ core = (eqb-eq-true_iff _ _).0 (unfold perc.Global.stateOf in grind_qf st) in
+            let m : rd 4 (post k).bytes 0 ≡ rd 4 (db k).bytes 0 = unfold fld in mg k oc in
+            unfold perc.Global.stateOf in rw (c.own k, c.len k oc, m) (unfold perc.Global.stateOf in st))
+          (λ F M o l. legI-fld i ri db post F M (λ j o2 w hj a b. pf F o2 w o l (omega a)))
+          (λ M o l. mt M (iTot i) o l (tt i ri).0 (tt i ri).1) (W.0.2 i re) ) in
+  let LK : (k : ℕ) → (db k).owner ≡ core → native.List.length (db k).bytes ≡ 976 → perc.LockSum.LockAt db k → perc.LockSum.LockAt post k
+    = λ k o l L. let t : fld 8 post k 16 ≡ fld 8 db k 16 = fs k 16 8 o (n0 k 976 l (λ z. absurd cc)) (λ e. pfd16 kc (rw e at l)) in
+        let sl : perc.LockSum.lsum (post k).bytes ≡ perc.LockSum.lsum (db k).bytes = perc.LockSum.lsum-eq (db k).bytes (post k).bytes 8 (λ j hj.
+          let a0 : rd 1 (post k).bytes (legB j) ≡ rd 1 (db k).bytes (legB j) = unfold fld in pf k (legB j) 1 o l omega in
+          let a96 : rd 8 (post k).bytes (legB j + 96) ≡ rd 8 (db k).bytes (legB j + 96) = unfold fld in pf k (legB j + 96) 8 o l omega in
+          rw (a0, a96) refl) in
+        let L' : fld 8 db k 16 ≡ perc.LockSum.lsum (db k).bytes = L in
+        let r : fld 8 post k 16 ≡ perc.LockSum.lsum (post k).bytes = omega (t, sl, L') in r in
+  perc.LegTrade.legw-back core db post bk A LK lm W
+  where
+    pfd16 : (((cO ≡ 184) ⊎ (cO ≡ 400)) × (native.List.length (db k1).bytes ≡ 464)) ⊎ ((cO ≡ 88) × (native.List.length (db k1).bytes ≡ 976))
+      → native.List.length (db k1).bytes ≡ 976 → (16 + 8 ≤ cO) ⊎ (cO + 8 ≤ 16)
+    pfd16 (inl x) l = absurd (let z : 464 ≡ 976 = sym x.1 ∙ l in cc)
+    pfd16 (inr x) l = inl (rw x.0 omega)
+    cw4 : (((cO ≡ 184) ⊎ (cO ≡ 400)) × (native.List.length (db k1).bytes ≡ 464)) ⊎ ((cO ≡ 88) × (native.List.length (db k1).bytes ≡ 976)) → 0 + 4 ≤ cO
+    cw4 (inl x) = go x.0
+      where
+        go : (cO ≡ 184) ⊎ (cO ≡ 400) → 0 + 4 ≤ cO
+        go (inl e) = rw e omega
+        go (inr e) = rw e omega
+    cw4 (inr x) = rw x.0 omega
+    pfd : (((cO ≡ 184) ⊎ (cO ≡ 400)) × (native.List.length (db k1).bytes ≡ 464)) ⊎ ((cO ≡ 88) × (native.List.length (db k1).bytes ≡ 976))
+      → {o w : ℕ} → native.List.length (db k1).bytes ≡ 976 → 144 ≤ o → (o + w ≤ cO) ⊎ (cO + 8 ≤ o)
+    pfd (inl x) {o} {w} l h = absurd (let z : 464 ≡ 976 = sym x.1 ∙ l in cc)
+    pfd (inr x) {o} {w} l h = inr (rw x.0 (omega h))
+    mtd : (((cO ≡ 184) ⊎ (cO ≡ 400)) × (native.List.length (db k1).bytes ≡ 464)) ⊎ ((cO ≡ 88) × (native.List.length (db k1).bytes ≡ 976))
+      → {o : ℕ} → native.List.length (db k1).bytes ≡ 464 → 224 ≤ o → o + 8 ≤ 296 → (o + 8 ≤ cO) ⊎ (cO + 8 ≤ o)
+    mtd (inl x) {o} l a b = go x.0
+      where
+        go : (cO ≡ 184) ⊎ (cO ≡ 400) → (o + 8 ≤ cO) ⊎ (cO + 8 ≤ o)
+        go (inl e) = inr (rw e (omega a))
+        go (inr e) = inl (rw e (omega b))
+    mtd (inr x) {o} l a b = absurd (let z : 976 ≡ 464 = sym x.1 ∙ l in cc)
+    tt : (i : ℕ) → RawI i → (224 ≤ iTot i) × (iTot i + 8 ≤ 296)
+    tt i (inl e) = rw e (omega, omega)
+    tt i (inr (inl e)) = rw e (omega, omega)
+    tt i (inr (inr e)) = rw e (omega, omega)
+
+pub dex-len : (core : ℕ) (a : svm.Account.Account) → perc.Global.isDex core a ≡ true → native.List.length a.bytes ≡ 136
+unfolding perc.Global.isDex
+dex-len core a h = (eqb-eq-true_iff _ _).0 (grind_qf h)
+
+-- ---- THE CASH OPS (6, 7, 8, 24 and the pool withdrawals 9, 25)
+pub cash-w : (core : ℕ) (db post : Db) (k0 k1 : ℕ) → perc.Buckets.CoreCash core db post k0 k1 → perc.LegRev.LamUp core db post → LegW core db → LegW core post
+cash-w core db post k0 k1 (inl c) lm W = cw-w core db post k0 k1 _ _ c.cw (dex-len core (db k0) c.dk) omega (inl (inl refl, (sm-ol core db k1 c.mm.0).1)) lm W
+cash-w core db post k0 k1 (inr (inl c)) lm W = cw-w core db post k0 k1 _ _ c.cw (dex-len core (db k0) c.dk) omega (inl (inr refl, (sm-ol core db k1 c.mm.0).1)) lm W
+cash-w core db post k0 k1 (inr (inr c)) lm W = cw-w core db post k0 k1 _ _ c.cw (dex-len core (db k0) c.dk) omega (inr (refl, (sf-ol core db k1 c.mm.0).1)) lm W

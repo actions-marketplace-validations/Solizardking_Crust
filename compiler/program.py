@@ -171,6 +171,7 @@ class Instruction(A.Node):
     once: list = field(default_factory=list)
     holders: dict = field(default_factory=dict)   # token account -> whose tokens they are
     system_size: int = SYSTEM_SIZES[0]  # see layouts()
+    fast: bool = False  # compiled a second time for speed by --optimize
     outside: bool = False  # used by the prover for something that happens without a call
 
     @property
@@ -309,7 +310,12 @@ class _Parser(Parser):
             t = self.peek()
             if self.at_ident("account"):
                 decl, table = self.account(), accounts
-            elif self.at_ident("instruction"):
+            elif self.at_ident("fast") or self.at_ident("instruction"):
+                fast = self.at_ident("fast")
+                if fast:
+                    self.next()
+                    if not self.at_ident("instruction"):
+                        raise CompileError("'fast' goes in front of 'instruction'", t.line, t.col)
                 decl, table = self.instruction(), {i.name: i for i in instructions}
             elif self.at_ident("fn"):
                 decl, table = self.parse_fn(), functions
@@ -318,6 +324,7 @@ class _Parser(Parser):
             if decl.name in table:
                 raise CompileError(f"{decl.name!r} is declared twice", t.line, t.col)
             if isinstance(decl, Instruction):
+                decl.fast = fast
                 instructions.append(decl)
             else:
                 table[decl.name] = decl

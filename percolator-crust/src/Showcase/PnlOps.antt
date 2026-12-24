@@ -1,0 +1,107 @@
+-- The PnL facts of Core's single-step own-data ops, from their runs: op 10 RefreshLeg (the settle, or the bankrupt
+-- probe) and op 17 ClaimResolved. (Imported by CoreOwn, which records them in its `SP` step.)
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Bytes use rd
+from svm.Account use Db, Ix, key, fld, allOk, ok, Res, ixLen
+from svm.Contract use Eff, apply, missesAll
+from perc.CoreRefresh use legB, findLeg, legHit, bsp
+from perc.Showcase.PnlStep use PnlS, legOn, st, allIn, sarW, legQ-sarW, flagkey-sarW, cnt-miss, lsum-one, pnl-mkt, st-miss, pqM, pnl-refresh, pnl-claim, cnt
+
+-- the slot findLeg returns, when it returns one, is in use
+pub findLeg-hit : (db : Db) (F mid : ℕ) → findLeg db F mid < 8 → not (eqb (fld 1 db F (legB (findLeg db F mid))) 0) ≡ true
+unfolding findLeg
+findLeg-hit db F mid h =
+  bsp (legHit db F mid 0) (λ e0. rw e0 (unfold legHit in grind_qf e0)) (λ e0.
+  bsp (legHit db F mid 1) (λ e1. rw (e0, e1) (unfold legHit in grind_qf e1)) (λ e1.
+  bsp (legHit db F mid 2) (λ e2. rw (e0, e1, e2) (unfold legHit in grind_qf e2)) (λ e2.
+  bsp (legHit db F mid 3) (λ e3. rw (e0, e1, e2, e3) (unfold legHit in grind_qf e3)) (λ e3.
+  bsp (legHit db F mid 4) (λ e4. rw (e0, e1, e2, e3, e4) (unfold legHit in grind_qf e4)) (λ e4.
+  bsp (legHit db F mid 5) (λ e5. rw (e0, e1, e2, e3, e4, e5) (unfold legHit in grind_qf e5)) (λ e5.
+  bsp (legHit db F mid 6) (λ e6. rw (e0, e1, e2, e3, e4, e5, e6) (unfold legHit in grind_qf e6)) (λ e6.
+  bsp (legHit db F mid 7) (λ e7. rw (e0, e1, e2, e3, e4, e5, e6, e7) (unfold legHit in grind_qf e7)) (λ e7.
+    absurd (let x : findLeg db F mid ≡ 8 = rw (e0, e1, e2, e3, e4, e5, e6, e7) refl in omega (x, h))))))))))
+
+-- the bankrupt probe's two writes (the slot's flag byte 2 and its refresh slot 88) lie in the settle windows
+pub probe-in : (F j slot : ℕ) → j < 8 → allIn [ svm.Contract.wfield 1 F (legB j + 2) 1, svm.Contract.wfield 8 F (legB j + 88) slot ] F (sarW j) ≡ true
+unfolding perc.Showcase.PnlStep.allIn perc.Showcase.PnlStep.effIn perc.Showcase.PnlStep.inW legB
+probe-in F zero slot j8 = grind_qf (svm.Account.eqb-refl F)
+probe-in F (suc zero) slot j8 = grind_qf (svm.Account.eqb-refl F)
+probe-in F (suc (suc zero)) slot j8 = grind_qf (svm.Account.eqb-refl F)
+probe-in F (suc (suc (suc zero))) slot j8 = grind_qf (svm.Account.eqb-refl F)
+probe-in F (suc (suc (suc (suc zero)))) slot j8 = grind_qf (svm.Account.eqb-refl F)
+probe-in F (suc (suc (suc (suc (suc zero))))) slot j8 = grind_qf (svm.Account.eqb-refl F)
+probe-in F (suc (suc (suc (suc (suc (suc zero)))))) slot j8 = grind_qf (svm.Account.eqb-refl F)
+probe-in F (suc (suc (suc (suc (suc (suc (suc zero))))))) slot j8 = grind_qf (svm.Account.eqb-refl F)
+probe-in F (suc (suc (suc (suc (suc (suc (suc (suc j)))))))) slot j8 = absurd (omega j8)
+
+-- the market's status passes the op's test
+pub dmp-st : (stOk : ℕ → Bool) (ix : Ix) (db : Db) → allOk (perc.CoreRefresh.dmpChecks stOk ix db) ≡ true → stOk (fld 1 db (key ix 1) 4) ≡ true
+unfolding perc.CoreRefresh.dmpChecks
+dmp-st stOk ix db h =
+  let a = rw (svm.Contract.allOk-append _ _) at h in
+  let t : allOk [ (svm.Account.isWritable ix 0, perc.Errors.invalidAccountData), (svm.Account.isWritable ix 1, perc.Errors.invalidAccountData), (svm.Account.isWritable ix 2, perc.Errors.invalidAccountData)
+      , (eqb (db (key ix 0)).owner ix.prog, perc.Errors.illegalOwner), (eqb (perc.Ins.Module.len db (key ix 0)) perc.Core.DEX_SIZE, perc.Errors.invalidAccountData), (eqb (fld 4 db (key ix 0) 0) perc.Core.MAGIC_DEX, perc.Errors.invalidMagic)
+      , (eqb (db (key ix 1)).owner ix.prog, perc.Errors.illegalOwner), (eqb (perc.Ins.Module.len db (key ix 1)) perc.Core.MKT_SIZE, perc.Errors.invalidAccountData), (eqb (fld 4 db (key ix 1) 0) perc.Core.MAGIC_MARKET, perc.Errors.invalidMagic)
+      , (eqb (db (key ix 2)).owner ix.prog, perc.Errors.illegalOwner), (eqb (perc.Ins.Module.len db (key ix 2)) perc.Core.PFL_SIZE, perc.Errors.invalidAccountData), (eqb (fld 4 db (key ix 2) 0) perc.Core.MAGIC_PORTFOLIO, perc.Errors.invalidMagic)
+      , (eqb (fld 32 db (key ix 1) 16) (key ix 0), perc.Errors.dexMismatch), (eqb (fld 32 db (key ix 2) 24) (key ix 0), perc.Errors.dexMismatch)
+      , (stOk (fld 1 db (key ix 1) 4), perc.Errors.invalidStatus) ] ≡ true = grind_qf a in
+  unfold allOk in grind_qf t
+
+-- ==== OP 10 REFRESH, from its run
+pub pnl-refreshOp : (ix : Ix) (db post : Db) → perc.CoreRefresh.refreshLeg ix db ≡ ok post → PnlS db post (key ix 0) (key ix 1) (key ix 2)
+unfolding perc.CoreRefresh.refreshLeg
+pnl-refreshOp ix db post h =
+  let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in let j = perc.CoreRefresh.jOf ix db in let lb = legB j in
+  let hd = std.List.◌++◌ (perc.CoreRefresh.dmpChecks perc.CoreRefresh.liveSt ix db) [ (ltb j 8, perc.CoreRefresh.legNotFound), (eqb (fld 32 db F (lb + 16)) M, perc.Errors.marketMismatch) ] in
+  let hdOk : allOk hd ≡ true → perc.CoreRefresh.DMP ix db × (j < 8) × (legOn db F j M ≡ true) × (st db M ≡ 2 → ⊥) = λ x.
+    let y : (allOk (perc.CoreRefresh.dmpChecks perc.CoreRefresh.liveSt ix db) && allOk [ (ltb j 8, perc.CoreRefresh.legNotFound), (eqb (fld 32 db F (lb + 16)) M, perc.Errors.marketMismatch) ]) ≡ true
+      = rw (svm.Contract.allOk-append (perc.CoreRefresh.dmpChecks perc.CoreRefresh.liveSt ix db) _) at x in
+    let j8 : j < 8 = (native.Bool.ltb-eq-true_iff _ _).0 (unfold allOk in grind_qf y) in
+    let k : eqb (fld 32 db F (lb + 16)) M ≡ true = unfold allOk in grind_qf y in
+    let fl = findLeg-hit db F (fld 8 db M 8) j8 in
+    let sl : (eqb (fld 1 db M 4) 0 || eqb (fld 1 db M 4) 1) ≡ true = dmp-st perc.CoreRefresh.liveSt ix db (grind_qf y) in
+    ( perc.CoreRefresh.dmp-facts perc.CoreRefresh.liveSt ix db (grind_qf y), j8, unfold legOn in grind_qf (fl, k)
+    , λ e. let z : (eqb 2 0 || eqb 2 1) ≡ true = rw e at sl in absurd cc ) in
+  bsp (eqb (cond (leb 2 (ixLen ix)) (rd 1 ix.ixd 1) 0) 2)
+    (λ e. let h2 = rw e at h in let q = svm.Contract.step-ok _ _ db post h2 in
+      let a : (allOk hd && allOk _) ≡ true = rw (svm.Contract.allOk-append hd _) at q.0 in
+      let H = hdOk (grind_qf a) in let T = H.0 in
+      let es = [ svm.Contract.wfield 1 F (lb + 2) 1, svm.Contract.wfield 8 F (lb + 88) ix.slot ] in
+      let I = probe-in F j ix.slot H.1 in
+      let qj : perc.Showcase.PnlStep.legQ es F j ≡ true = unfold perc.Showcase.PnlStep.legQ missesAll svm.Contract.misses in grind (svm.Account.eqb-refl F) in
+      let cq : (X : ℕ) → (i : ℕ) → i < 8 → eqb i j ≡ false → cnt (apply es db) F i X ≡ cnt db F i X
+        = λ X i i8 ne. cnt-miss es db F i X (legQ-sarW es F j i I (λ z. (eqb-eq-false_iff _ _).0 ne z)) in
+      let L = λ (X : ℕ). lsum-one db (apply es db) F X j H.1 (cq X) in
+      let pm : pqM es D M ≡ true = unfold pqM missesAll svm.Contract.misses in grind_qf (T.df, T.mf) in
+      let sm : missesAll es M 4 1 ≡ true = unfold missesAll svm.Contract.misses in grind_qf T.mf in
+      rw (sym q.1) (pnl-mkt es db D M F pm (st-miss es db M sm) (λ X. omega (L X, cnt-miss es db F j X qj))))
+    (λ e. let h2 = rw e at h in let q = svm.Contract.step-ok _ _ db post h2 in
+      let a : (allOk hd && allOk ((eqb (cond (leb 2 (ixLen ix)) (rd 1 ix.ixd 1) 0) 0, perc.Errors.invalidParams) ∷ (perc.CoreRefresh.refreshV db D M F j ix.slot).cs)) ≡ true
+        = rw (svm.Contract.allOk-append hd _) at q.0 in
+      let H = hdOk (grind_qf a) in let T = H.0 in
+      let cs : allOk (perc.CoreRefresh.refreshVG false db D M F j ix.slot).cs ≡ true = unfold perc.CoreRefresh.refreshV in unfold allOk in grind_qf a in
+      rw (sym q.1) (unfold perc.CoreRefresh.refreshV in pnl-refresh db D M F j ix.slot T.dm T.df T.mf T.lD T.lM T.lF H.1 cs H.2 H.3))
+
+-- ==== OP 17 CLAIM, from its run
+pub pnl-claimOp : (ix : Ix) (db post : Db) → perc.CoreClaim.claimResolved ix db ≡ ok post → PnlS db post (key ix 0) (key ix 1) (key ix 2)
+unfolding perc.CoreClaim.claimResolved
+pnl-claimOp ix db post h =
+  let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in
+  let j = findLeg db F (fld 8 db M 8) in let lb = legB j in
+  let v = perc.CoreClaim.claimV db D M F j in
+  let q = svm.Contract.step-ok _ _ db post h in
+  let a : (allOk (perc.CoreRefresh.dmpChecks perc.CoreClaim.resSt ix db) && allOk ((ltb j 8, perc.CoreRefresh.legNotFound) ∷ (eqb (fld 32 db F (lb + 16)) M, perc.Errors.marketMismatch)
+          ∷ (eqb (fld 1 db F (lb + 1)) 0 && eqb (fld 8 db F (lb + 48)) 0, perc.CoreClaim.nonzeroOi) ∷ v.cs)) ≡ true
+    = rw (svm.Contract.allOk-append (perc.CoreRefresh.dmpChecks perc.CoreClaim.resSt ix db) _) at q.0 in
+  let T = perc.CoreRefresh.dmp-facts perc.CoreClaim.resSt ix db (grind_qf a) in
+  let tl : (ltb j 8 ≡ true) × (eqb (fld 32 db F (lb + 16)) M ≡ true) × (allOk v.cs ≡ true) = unfold allOk in grind_qf a in
+  let j8 : j < 8 = (native.Bool.ltb-eq-true_iff _ _).0 tl.0 in
+  let fl = findLeg-hit db F (fld 8 db M 8) j8 in
+  let on : legOn db F j M ≡ true = unfold legOn in grind_qf (fl, tl.1) in
+  rw (sym q.1) (pnl-claim db D M F j T.dm T.df T.mf T.lD T.lM T.lF j8 tl.2 on)

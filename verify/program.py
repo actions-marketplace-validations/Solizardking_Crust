@@ -28,8 +28,8 @@ from compiler.program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, ERR_NO_MAT
 from compiler.program_sbpf import compile_program
 from compiler.version import toolchain
 
-from .exact import MAX, TOKEN_PROGRAM, W, Input, Machine, Path, Unproved, explore
-from .programs import (LIMITS, Accept, Account, Divider, Reject, amm_lemmas, compare, same32)
+from .exact import MAX, TOKEN_PROGRAM, W, Input, Machine, Path, Unproved, _poly, explore
+from .programs import (LIMITS, Accept, Account, Divider, Reject, _is_floor, _lemma, _need, amm_lemmas, compare, same32)
 
 
 class Stop(Exception):
@@ -378,6 +378,77 @@ def _check_divide_shell(build):
         raise Unproved("the division routine does not have the expected shape")
 
 
+SMALL, WIDE, CUT = 1 << 37, 1 << 50, 23  # as in compiler/program_fast.py
+
+
+def _in_range(path, core, a, b, c):
+    """The ranges in which the short division is exact. They have to hold before it, or the proof fails."""
+    limits = ((c - b, WIDE - 1 - c, SMALL - 1 - a) if core.wide else (c - a, SMALL - 1 - c, WIDE - 1 - b)) + (c - 1,)
+    _need(all(path.refuted(_poly(-1 - x)) for x in limits), "a short division outside its range")
+
+
+def _core_lemma(build, core):
+    """The short division at ``core`` leaves floor(a * b / c) in the register of a, and changes only x and z."""
+    ra, rb, rc, rx, rz = core.regs
+    code = Machine(build.elf, None).code
+    # a *= b;  z = x;  z *= c;  a -= z.  Each wraps, so together they leave (a * b - x * c) mod 2^64.
+    if [code[core.wrap + i] for i in range(4)] != [(0x2f, ra | rb << 4, 0, 0), (0xbf, rz | rx << 4, 0, 0),
+                                                   (0x2f, rz | rc << 4, 0, 0), (0x1f, ra | rz << 4, 0, 0)]:
+        raise Unproved("a short division does not have the expected shape")
+    if len({*core.regs, 1, 10}) != 7:
+        raise Unproved("a short division uses a register twice")
+
+    def setup(path, R):
+        R[ra], R[rb], R[rc] = a, b, c = path.fresh("a"), path.fresh("b"), path.fresh("c")
+        low = WIDE if core.wide else SMALL
+        for x in (low - 1 - c, c - 1) + ((SMALL - 1 - a, c - b) if core.wide else (WIDE - 1 - b, c - a)):
+            path.assume(_poly(x))
+        return a, b, c
+
+    def goal(path, R, pc, ghost):
+        a, b, c = ghost
+        _need(_is_floor(path, R[ra], a * b, c), "wrong quotient")
+        _need(path.equal(R[rb], b) and path.equal(R[rc], c), "an operand changed")
+
+    def cuts(path):
+        def wrap(m):
+            R = m.reg
+            a, b, c, x, top = R[ra], R[rb], R[rc], R[rx], 1 << CUT
+            rest = a * b - x * c
+
+            def both(u, v):
+                """Two numbers shown not to be negative: neither is their product."""
+                _need(path.refuted(_poly(-1 - u)) and path.refuted(_poly(-1 - v)), "a step of the argument fails")
+                path.assume(_poly(u * v))
+            if core.wide:  # with b = top * B + b0 and c = top * C + c0, the guess is x = floor(a * B / (C + 1)) <= a
+                b0, c0 = b % top, c % top
+                both(a, c // top - b // top)
+                _need(path.refuted(_poly(x - a - 1)), "the guess is too large")
+                path.assume(_poly(a - x))
+                both(x, top - 1 - c0)
+                both(a, top - 1 - b0)
+                both(a, b0)
+                both(x, c0)
+            _need(path.refuted(_poly(-1 - rest)) and path.refuted(_poly(rest - W)), "the remainder does not fit")
+            R[ra], R[rz] = rest, None
+            return core.wrap + 4
+        return {core.wrap: wrap}
+    return _lemma(build.elf, core.start, (core.end,), setup, goal, cuts)
+
+
+def _core_step(core):
+    """Use the lemma about a short division instead of running it again."""
+    ra, rb, rc, rx, rz = core.regs
+
+    def step(m):
+        R = m.reg
+        a, b, c = R[ra], R[rb], R[rc]
+        _in_range(m.input.path, core, a, b, c)
+        R[ra], R[rx], R[rz] = a * b // c, None, None
+        return core.end
+    return step
+
+
 def prove_bytes(build, sizes=SYSTEM_SIZES):
     cuts, lemmas = {}, {}
     if build.divider:
@@ -385,6 +456,9 @@ def prove_bytes(build, sizes=SYSTEM_SIZES):
         _check_divide_shell(build)
         lemmas = amm_lemmas(build.elf, Divider(None, d.start, d.split, d.normal, d.done, d.overflow))
         cuts = {d.entry: _divide_step(d)}
+    for i, core in enumerate(build.cores):
+        lemmas[f"short division {i + 1}"] = _core_lemma(build, core)
+        cuts[core.start] = _core_step(core)
 
     def check(path):
         machine = Machine(build.elf, Input(path))

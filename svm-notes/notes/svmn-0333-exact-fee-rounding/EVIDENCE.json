@@ -1,0 +1,66 @@
+{
+  "schema": "crust/svm-note-evidence/v1",
+  "note_id": "SVMN-0333",
+  "source_commit": "9077ce4f10342d807e972b3d482a2a8fafecb8a0",
+  "toolchain": {
+    "compiler": "CPython 3.9.6",
+    "prover": "z3-solver 4.13.4.0",
+    "vm": null
+  },
+  "claims": [
+    {
+      "category": "model",
+      "result": "4 counterexample queries unsat",
+      "scope": "Floor rules, prefix induction obligations, conservation, exact remainder and strict bound",
+      "evidence": "proof-results.json"
+    },
+    {
+      "category": "fixtures",
+      "result": "50739 valid, 11 invalid, 2 conserving mutations checked",
+      "scope": "Synthetic integer allocation vs Fraction",
+      "evidence": "fixture-results.json"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "proof.py",
+      "sha256": "95b8c4a016ca5f5c297a2c80d8b2b01698092fb8582669091046225b13c0c128"
+    },
+    {
+      "path": "proof-results.json",
+      "sha256": "deaf66e91c6577d3b42012c26e49f3186862ad6358afe2ef78f7fcd26f7df3d2"
+    },
+    {
+      "path": "fixtures.py",
+      "sha256": "6123d48fbdbb92fc4414b58d750e8c096e2c7798bb4768a5bed4db99edc1fd56"
+    },
+    {
+      "path": "fixtures.json",
+      "sha256": "41e1243f558a994ee18de78759f73513d2f57c684689a743b6e86132fa6e4149"
+    },
+    {
+      "path": "fixture-results.json",
+      "sha256": "d662757821b89fbf25c1e834361964679d0213e222d963b131ad307c8c8a82f5"
+    }
+  ],
+  "reproduction": {
+    "commands": [
+      "python3 -I proof.py",
+      "python3 -I fixtures.py"
+    ],
+    "corpus": "fixtures.json and generated_cases(), invalid inputs and mutation controls in fixtures.py",
+    "seed": null,
+    "status": "pass",
+    "passed": 50756,
+    "total": 50756
+  },
+  "independent_review": {
+    "status": "pending",
+    "reviewer": null
+  },
+  "limitations": [
+    "Synthetic unbounded integers only.",
+    "Four model obligations plus 50752 fixture checks. No proof of executable correspondence.",
+    "No VM, deployment, live funds or independent reproduction."
+  ]
+}

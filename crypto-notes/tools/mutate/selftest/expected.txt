@@ -1,0 +1,293 @@
+6	guard	box.c barrier: __asm__ volatile("" : "+r"(x)); -> nothing #1
+11	number	box.c sum: 8 -> 7 in uint8_t copy[8]; #1
+12	type	box.c sum: uint32_t -> uint16_t in uint32_t total = 0; #1
+12	number	box.c sum: 0 -> 1 in uint32_t total = 0; #1
+13	check	box.c sum: (n > 8) -> (0) in if (n > 8) return -1; #1
+13	condition	box.c sum: (n > 8) -> (1) in if (n > 8) return -1; #1
+13	operator	box.c sum: > -> < in if (n > 8) return -1; #1
+13	operator	box.c sum: > -> >= in if (n > 8) return -1; #1
+13	number	box.c sum: 8 -> 7 in if (n > 8) return -1; #1
+13	number	box.c sum: 8 -> 9 in if (n > 8) return -1; #1
+13	number	box.c sum: 1 -> 0 in if (n > 8) return -1; #1
+13	number	box.c sum: 1 -> 2 in if (n > 8) return -1; #1
+14	delete	box.c sum: memcpy(copy, in, n); -> nothing #1
+15	type	box.c sum: size_t -> uint16_t in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+15	number	box.c sum: 0 -> 1 in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+15	operator	box.c sum: != -> < in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+15	operator	box.c sum: != -> == in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+15	operator	box.c sum: != -> > in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+15	operator	box.c sum: ++ -> -- in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+15	delete	box.c sum: total += copy[i]; -> nothing in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+15	operator	box.c sum: += -> -= in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+15	operator	box.c sum: += -> = in for (size_t i = 0; i != n; i++) total += copy[i]; #1
+16	guard	box.c sum: explicit_bzero(copy, sizeof copy); -> nothing #1
+17	guard	box.c sum: barrier -> nothing in return barrier(total) & 0xfff; #1
+17	operator	box.c sum: & -> | in return barrier(total) & 0xfff; #1
+17	number	box.c sum: 0xfff -> 0x7ff in return barrier(total) & 0xfff; #1
+17	number	box.c sum: 0xfff -> 0xffe in return barrier(total) & 0xfff; #1
+17	hand	box.c by hand: mask too narrow
+13	hand	box.c by hand: both files
+file	mutants	invalid	same	killed unit	timeout	survived
+box.c	29	0	2	21	0	6
+
+kind	mutants	invalid	same	killed unit	timeout	survived
+check	1	0	0	1	0	0
+condition	1	0	0	1	0	0
+delete	2	0	0	2	0	0
+guard	3	0	0	0	0	3
+hand	2	0	0	1	0	1
+number	9	0	0	8	0	1
+operator	9	0	1	8	0	0
+type	2	0	1	0	0	1
+
+survived	box.c barrier: __asm__ volatile("" : "+r"(x)); -> nothing #1
+survived	box.c sum: uint32_t -> uint16_t in uint32_t total = 0; #1
+survived	box.c sum: explicit_bzero(copy, sizeof copy); -> nothing #1
+survived	box.c sum: barrier -> nothing in return barrier(total) & 0xfff; #1
+survived	box.c sum: 0xfff -> 0x7ff in return barrier(total) & 0xfff; #1
+survived	box.c by hand: both files
+
+PASS
+2	check	box.py total: len(data) > 8 -> False in if len(data) > 8: #1
+2	condition	box.py total: len(data) > 8 -> True in if len(data) > 8: #1
+2	operator	box.py total: > -> < in if len(data) > 8: #1
+2	operator	box.py total: > -> >= in if len(data) > 8: #1
+2	number	box.py total: 8 -> 7 in if len(data) > 8: #1
+2	number	box.py total: 8 -> 9 in if len(data) > 8: #1
+4	number	box.py total: 0 -> 1 in result = 0 #1
+6	delete	box.py total: result += byte -> pass #1
+6	operator	box.py total: += -> -= in result += byte #1
+6	operator	box.py total: += -> = in result += byte #1
+7	operator	box.py total: & -> | in return result & 0xfff #1
+7	number	box.py total: 0xfff -> 0x7ff in return result & 0xfff #1
+7	number	box.py total: 0xfff -> 0xffe in return result & 0xfff #1
+11	operator	box.py scale: * -> + in return x * 0.5 if x is not None else 0 #1
+11	number	box.py scale: 0.5 -> 0.25 in return x * 0.5 if x is not None else 0 #1
+11	number	box.py scale: 0.5 -> 1.0 in return x * 0.5 if x is not None else 0 #1
+11	condition	box.py scale: x is not None -> False in return x * 0.5 if x is not None else 0 #1
+11	condition	box.py scale: x is not None -> True in return x * 0.5 if x is not None else 0 #1
+11	operator	box.py scale: is not -> is in return x * 0.5 if x is not None else 0 #1
+11	number	box.py scale: 0 -> 1 in return x * 0.5 if x is not None else 0 #1
+file	mutants	invalid	same	killed unit	timeout	survived
+box.py	20	0	0	15	0	5
+
+kind	mutants	invalid	same	killed unit	timeout	survived
+check	1	0	0	0	0	1
+condition	3	0	0	2	0	1
+delete	1	0	0	1	0	0
+number	8	0	0	5	0	3
+operator	7	0	0	7	0	0
+
+survived	box.py total: len(data) > 8 -> False in if len(data) > 8: #1
+survived	box.py total: 8 -> 9 in if len(data) > 8: #1
+survived	box.py total: 0xfff -> 0x7ff in return result & 0xfff #1
+survived	box.py scale: x is not None -> True in return x * 0.5 if x is not None else 0 #1
+survived	box.py scale: 0 -> 1 in return x * 0.5 if x is not None else 0 #1
+
+PASS
+5	operator	box.cpp rotate: << -> >> in template <typename T> T rotate(T x, unsigned n) { return x << n | x >> #1
+5	operator	box.cpp rotate: | -> & in template <typename T> T rotate(T x, unsigned n) { return x << n | x >> #1
+5	operator	box.cpp rotate: >> -> << in template <typename T> T rotate(T x, unsigned n) { return x << n | x >> #1
+5	number	box.cpp rotate: 8 -> 7 in template <typename T> T rotate(T x, unsigned n) { return x << n | x >> #1
+5	number	box.cpp rotate: 8 -> 9 in template <typename T> T rotate(T x, unsigned n) { return x << n | x >> #1
+5	operator	box.cpp rotate: * -> + in template <typename T> T rotate(T x, unsigned n) { return x << n | x >> #1
+5	operator	box.cpp rotate: - -> + in template <typename T> T rotate(T x, unsigned n) { return x << n | x >> #1
+8	number	box.cpp count: 3 -> 2 in uint8_t count = 3; #1
+8	number	box.cpp count: 3 -> 4 in uint8_t count = 3; #1
+12	check	box.cpp operator(): (step > 4) -> (0) in if (step > 4) return false; #1
+12	condition	box.cpp operator(): (step > 4) -> (1) in if (step > 4) return false; #1
+12	operator	box.cpp operator(): > -> < in if (step > 4) return false; #1
+12	operator	box.cpp operator(): > -> >= in if (step > 4) return false; #1
+12	number	box.cpp operator(): 4 -> 3 in if (step > 4) return false; #1
+12	number	box.cpp operator(): 4 -> 5 in if (step > 4) return false; #1
+12	number	box.cpp operator(): false -> true in if (step > 4) return false; #1
+13	delete	box.cpp operator(): count += step; -> nothing #1
+13	operator	box.cpp operator(): += -> -= in count += step; #1
+13	operator	box.cpp operator(): += -> = in count += step; #1
+14	number	box.cpp operator(): true -> false in return true; #1
+16	operator	box.cpp value: < -> <= in uint8_t value() const { return rotate<uint8_t>(count, 1); } #1
+16	operator	box.cpp value: < -> > in uint8_t value() const { return rotate<uint8_t>(count, 1); } #1
+16	operator	box.cpp value: > -> < in uint8_t value() const { return rotate<uint8_t>(count, 1); } #1
+16	operator	box.cpp value: > -> >= in uint8_t value() const { return rotate<uint8_t>(count, 1); } #1
+16	number	box.cpp value: 1 -> 0 in uint8_t value() const { return rotate<uint8_t>(count, 1); } #1
+16	number	box.cpp value: 1 -> 2 in uint8_t value() const { return rotate<uint8_t>(count, 1); } #1
+file	mutants	invalid	same	killed unit	timeout	survived
+box.cpp	26	4	0	22	0	0
+
+kind	mutants	invalid	same	killed unit	timeout	survived
+check	1	0	0	1	0	0
+condition	1	0	0	1	0	0
+delete	1	0	0	1	0	0
+number	10	0	0	10	0	0
+operator	13	4	0	9	0	0
+
+PASS
+2	delete	arm.S add3: ldr x2, [x0, #8] -> nothing #1
+2	register	arm.S add3: 2 -> 3 in ldr x2, [x0, #8] #1
+2	register	arm.S add3: 0 -> 1 in ldr x2, [x0, #8] #1
+2	number	arm.S add3: 8 -> 0 in ldr x2, [x0, #8] #1
+2	number	arm.S add3: 8 -> 16 in ldr x2, [x0, #8] #1
+3	opcode	arm.S add3: adds -> subs in adds x2, x2, x1 #1
+3	delete	arm.S add3: adds x2, x2, x1 -> nothing #1
+3	register	arm.S add3: 2 -> 3 in adds x2, x2, x1 #1
+3	register	arm.S add3: 2 -> 3 in adds x2, x2, x1 #2
+3	register	arm.S add3: 1 -> 0 in adds x2, x2, x1 #1
+4	opcode	arm.S add3: sub -> add in sub v0.8h, v1.8h, v2.8h #1
+4	delete	arm.S add3: sub v0.8h, v1.8h, v2.8h -> nothing #1
+4	swap	arm.S add3: v0.8h, v1.8h, v2.8h -> v0.8h, v2.8h, v1.8h in sub v0.8h, v1.8h, v2.8h #1
+4	register	arm.S add3: 0 -> 1 in sub v0.8h, v1.8h, v2.8h #1
+4	register	arm.S add3: 1 -> 0 in sub v0.8h, v1.8h, v2.8h #1
+4	register	arm.S add3: 2 -> 3 in sub v0.8h, v1.8h, v2.8h #1
+5	opcode	arm.S add3: csel -> csinv in csel x0, x2, x1, eq #1
+5	delete	arm.S add3: csel x0, x2, x1, eq -> nothing #1
+5	swap	arm.S add3: x0, x2, x1, eq -> x0, x1, x2, eq in csel x0, x2, x1, eq #1
+5	register	arm.S add3: 0 -> 1 in csel x0, x2, x1, eq #1
+5	register	arm.S add3: 2 -> 3 in csel x0, x2, x1, eq #1
+5	register	arm.S add3: 1 -> 0 in csel x0, x2, x1, eq #1
+5	opcode	arm.S add3: eq -> ne in csel x0, x2, x1, eq #1
+6	guard	arm.S add3: movi v0.16b, #0 -> nothing #1
+6	register	arm.S add3: 0 -> 1 in movi v0.16b, #0 #1
+6	number	arm.S add3: 0 -> -1 in movi v0.16b, #0 #1
+6	number	arm.S add3: 0 -> 1 in movi v0.16b, #0 #2
+7	opcode	arm.S add3: eor -> orr in eor x1, x1, x2 #1
+7	delete	arm.S add3: eor x1, x1, x2 -> nothing #1
+7	register	arm.S add3: 1 -> 0 in eor x1, x1, x2 #1
+7	register	arm.S add3: 1 -> 0 in eor x1, x1, x2 #2
+7	register	arm.S add3: 2 -> 3 in eor x1, x1, x2 #1
+8	opcode	arm.S add3: lsr -> asr in 1: lsr x1, x1, #3 #1
+8	opcode	arm.S add3: lsr -> lsl in 1: lsr x1, x1, #3 #1
+8	delete	arm.S add3: lsr x1, x1, #3 -> nothing in 1: lsr x1, x1, #3 #1
+8	register	arm.S add3: 1 -> 0 in 1: lsr x1, x1, #3 #1
+8	register	arm.S add3: 1 -> 0 in 1: lsr x1, x1, #3 #2
+8	number	arm.S add3: 3 -> 2 in 1: lsr x1, x1, #3 #1
+8	number	arm.S add3: 3 -> 4 in 1: lsr x1, x1, #3 #1
+9	delete	arm.S add3: ret -> nothing #1
+3	opcode	intel.S sum: movzx -> movsx in movzx eax, byte ptr [r15 + 4*r14 + 80] #1
+3	delete	intel.S sum: movzx eax, byte ptr [r15 + 4*r14 + 80] -> nothing #1
+3	register	intel.S sum: ax -> cx in movzx eax, byte ptr [r15 + 4*r14 + 80] #1
+3	register	intel.S sum: 15 -> 14 in movzx eax, byte ptr [r15 + 4*r14 + 80] #1
+3	number	intel.S sum: 4 -> 2 in movzx eax, byte ptr [r15 + 4*r14 + 80] #1
+3	number	intel.S sum: 4 -> 8 in movzx eax, byte ptr [r15 + 4*r14 + 80] #1
+3	register	intel.S sum: 14 -> 15 in movzx eax, byte ptr [r15 + 4*r14 + 80] #1
+3	number	intel.S sum: 80 -> 79 in movzx eax, byte ptr [r15 + 4*r14 + 80] #1
+3	number	intel.S sum: 80 -> 81 in movzx eax, byte ptr [r15 + 4*r14 + 80] #1
+4	guard	intel.S sum: {load} xor r8d, r8d -> nothing #1
+4	opcode	intel.S sum: xor -> or in {load} xor r8d, r8d #1
+4	register	intel.S sum: 8 -> 9 in {load} xor r8d, r8d #1
+4	register	intel.S sum: 8 -> 9 in {load} xor r8d, r8d #2
+5	opcode	intel.S sum: paddd -> paddq in paddd xmm1, xmm2 #1
+5	opcode	intel.S sum: paddd -> psubd in paddd xmm1, xmm2 #1
+5	delete	intel.S sum: paddd xmm1, xmm2 -> nothing #1
+5	swap	intel.S sum: xmm1, xmm2 -> xmm2, xmm1 in paddd xmm1, xmm2 #1
+5	register	intel.S sum: 1 -> 0 in paddd xmm1, xmm2 #1
+5	register	intel.S sum: 2 -> 3 in paddd xmm1, xmm2 #1
+6	opcode	intel.S sum: sete -> setne in sete dl #1
+6	delete	intel.S sum: sete dl -> nothing #1
+6	register	intel.S sum: dl -> bl in sete dl #1
+7	delete	intel.S sum: lea rdi, [rdi - 1] -> nothing #1
+7	register	intel.S sum: di -> bp in lea rdi, [rdi - 1] #1
+7	register	intel.S sum: di -> bp in lea rdi, [rdi - 1] #2
+7	number	intel.S sum: 1 -> 0 in lea rdi, [rdi - 1] #1
+7	number	intel.S sum: 1 -> 2 in lea rdi, [rdi - 1] #1
+8	opcode	intel.S sum: jb -> jae in jb .Ldone #1
+8	opcode	intel.S sum: jb -> jbe in jb .Ldone #1
+8	delete	intel.S sum: jb .Ldone -> nothing #1
+10	delete	intel.S sum: ret -> nothing #1
+12	number	intel.S table: 1 -> 0 in .4byte 1, 0x200 #1
+12	number	intel.S table: 1 -> 2 in .4byte 1, 0x200 #1
+12	number	intel.S table: 0x200 -> 0x0 in .4byte 1, 0x200 #1
+12	number	intel.S table: 0x200 -> 0x201 in .4byte 1, 0x200 #1
+3	opcode	thumb.S half: lsr -> asr in lsrs r0, r1, #1 @ by 2 #1
+3	opcode	thumb.S half: lsr -> lsl in lsrs r0, r1, #1 @ by 2 #1
+3	delete	thumb.S half: lsrs r0, r1, #1 -> nothing in lsrs r0, r1, #1 @ by 2 #1
+3	register	thumb.S half: 0 -> 1 in lsrs r0, r1, #1 @ by 2 #1
+3	register	thumb.S half: 1 -> 0 in lsrs r0, r1, #1 @ by 2 #1
+3	number	thumb.S half: 1 -> 0 in lsrs r0, r1, #1 @ by 2 #2
+3	number	thumb.S half: 1 -> 2 in lsrs r0, r1, #1 @ by 2 #1
+4	delete	thumb.S half: ldr.w r2, [r1, #4] -> nothing #1
+4	register	thumb.S half: 2 -> 3 in ldr.w r2, [r1, #4] #1
+4	register	thumb.S half: 1 -> 0 in ldr.w r2, [r1, #4] #1
+4	number	thumb.S half: 4 -> 0 in ldr.w r2, [r1, #4] #1
+4	number	thumb.S half: 4 -> 8 in ldr.w r2, [r1, #4] #1
+5	opcode	thumb.S half: bne -> beq in bne half #1
+5	delete	thumb.S half: bne half -> nothing #1
+2	delete	x86.S add3: movq 8(%rdi), %rax -> nothing #1
+2	number	x86.S add3: 8 -> 0 in movq 8(%rdi), %rax #1
+2	number	x86.S add3: 8 -> 16 in movq 8(%rdi), %rax #1
+2	register	x86.S add3: di -> bp in movq 8(%rdi), %rax #1
+2	register	x86.S add3: ax -> cx in movq 8(%rdi), %rax #1
+3	opcode	x86.S add3: add -> sub in addq %rsi, %rax #1
+3	delete	x86.S add3: addq %rsi, %rax -> nothing #1
+3	swap	x86.S add3: %rsi, %rax -> %rax, %rsi in addq %rsi, %rax #1
+3	register	x86.S add3: si -> di in addq %rsi, %rax #1
+3	register	x86.S add3: ax -> cx in addq %rsi, %rax #1
+4	opcode	x86.S add3: vpsubw -> vpaddw in vpsubw %ymm1, %ymm2, %ymm3 #1
+4	delete	x86.S add3: vpsubw %ymm1, %ymm2, %ymm3 -> nothing #1
+4	swap	x86.S add3: %ymm1, %ymm2, %ymm3 -> %ymm2, %ymm1, %ymm3 in vpsubw %ymm1, %ymm2, %ymm3 #1
+4	register	x86.S add3: 1 -> 0 in vpsubw %ymm1, %ymm2, %ymm3 #1
+4	register	x86.S add3: 2 -> 3 in vpsubw %ymm1, %ymm2, %ymm3 #1
+4	register	x86.S add3: 3 -> 2 in vpsubw %ymm1, %ymm2, %ymm3 #1
+5	opcode	x86.S add3: jne -> je in jne .Ldone #1
+5	delete	x86.S add3: jne .Ldone -> nothing #1
+7	guard	x86.S add3: vzeroall -> nothing #1
+8	delete	x86.S add3: ret -> nothing #1
+10	number	x86.S table: 1 -> 0 in .long 1, 0x200 #1
+10	number	x86.S table: 1 -> 2 in .long 1, 0x200 #1
+10	number	x86.S table: 0x200 -> 0x0 in .long 1, 0x200 #1
+10	number	x86.S table: 0x200 -> 0x201 in .long 1, 0x200 #1
+5	guard	src/lib.rs <impl Drop for Secret>::drop: replace <impl Drop for Secret>::drop with () #1
+11	cargo	src/lib.rs sum: replace sum -> Option<u32> with None #1
+11	cargo	src/lib.rs sum: replace sum -> Option<u32> with Some(0) #1
+11	cargo	src/lib.rs sum: replace sum -> Option<u32> with Some(1) #1
+11	cargo	src/lib.rs sum: replace > with == #1
+11	cargo	src/lib.rs sum: replace > with < #1
+11	cargo	src/lib.rs sum: replace > with >= #1
+17	cargo	src/lib.rs sum: replace match guard b != 0 with true #1
+17	cargo	src/lib.rs sum: replace match guard b != 0 with false #1
+17	cargo	src/lib.rs sum: replace != with == #1
+17	cargo	src/lib.rs sum: replace += with -= #1
+17	cargo	src/lib.rs sum: replace += with *= #1
+21	cargo	src/lib.rs sum: replace & with | #1
+21	cargo	src/lib.rs sum: replace & with ^ #1
+11	check	src/lib.rs sum: data.len() > 8 -> false in if data.len() > 8 { #1
+11	condition	src/lib.rs sum: data.len() > 8 -> true in if data.len() > 8 { #1
+11	number	src/lib.rs sum: 8 -> 7 in if data.len() > 8 { #1
+11	number	src/lib.rs sum: 8 -> 9 in if data.len() > 8 { #1
+14	number	src/lib.rs sum: 0 -> 1 in let mut total = 0; #1
+17	number	src/lib.rs sum: 0 -> 1 in b if b != 0 => total += u32::from(b), #1
+21	guard	src/lib.rs sum: core::hint::black_box -> nothing in Some(core::hint::black_box(total) & 0xfff) #1
+21	number	src/lib.rs sum: 0xfff -> 0x7ff in Some(core::hint::black_box(total) & 0xfff) #1
+21	number	src/lib.rs sum: 0xfff -> 0xffe in Some(core::hint::black_box(total) & 0xfff) #1
+25	cargo	src/lib.rs join: replace join -> Vec<u8> with vec![] #1
+25	cargo	src/lib.rs join: replace join -> Vec<u8> with vec![0] #1
+25	cargo	src/lib.rs join: replace join -> Vec<u8> with vec![1] #1
+25	drop	src/lib.rs join: a, -> nothing in [a, b].concat() #1
+25	drop	src/lib.rs join: b -> nothing in [a, b].concat() #1
+5	guard	src/lib.rs drop: self.0.fill(0); -> nothing #1
+5	number	src/lib.rs drop: 0 -> 1 in self.0.fill(0); #1
+6	guard	src/lib.rs drop: core::hint::black_box -> nothing in core::hint::black_box(&mut self.0); #1
+6	guard	src/lib.rs drop: core::hint::black_box(&mut self.0); -> nothing #1
+32	operator	src/lib.rs twice: + -> - in a + a #1
+file	mutants	invalid	same	killed unit	timeout	survived
+src/lib.rs	33	0	0	24	0	9
+
+kind	mutants	invalid	same	killed unit	timeout	survived
+cargo	16	0	0	15	0	1
+check	1	0	0	1	0	0
+condition	1	0	0	1	0	0
+drop	2	0	0	2	0	0
+guard	5	0	0	0	0	5
+number	7	0	0	5	0	2
+operator	1	0	0	0	0	1
+
+survived	src/lib.rs <impl Drop for Secret>::drop: replace <impl Drop for Secret>::drop with () #1
+survived	src/lib.rs sum: replace match guard b != 0 with true #1
+survived	src/lib.rs sum: core::hint::black_box -> nothing in Some(core::hint::black_box(total) & 0xfff) #1
+survived	src/lib.rs sum: 0xfff -> 0x7ff in Some(core::hint::black_box(total) & 0xfff) #1
+survived	src/lib.rs drop: self.0.fill(0); -> nothing #1
+survived	src/lib.rs drop: 0 -> 1 in self.0.fill(0); #1
+survived	src/lib.rs drop: core::hint::black_box -> nothing in core::hint::black_box(&mut self.0); #1
+survived	src/lib.rs drop: core::hint::black_box(&mut self.0); -> nothing #1
+survived	src/lib.rs twice: + -> - in a + a #1
+
+PASS

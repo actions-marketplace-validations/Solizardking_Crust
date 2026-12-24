@@ -1,0 +1,326 @@
+{
+  "format": "rootbit-abi-1",
+  "program": "escrow_step",
+  "instructionBytes": 41,
+  "pdas": [],
+  "errors": {
+    "bad_signer": 16,
+    "low_balance": 17
+  },
+  "inputs": [
+    {
+      "name": "amount",
+      "offset": 0,
+      "type": "u64"
+    },
+    {
+      "name": "bump",
+      "offset": 8,
+      "type": "u8"
+    },
+    {
+      "name": "beneficiary",
+      "offset": 9,
+      "type": "pubkey"
+    }
+  ],
+  "accounts": [
+    {
+      "name": "acct_0",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_1",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_2",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_3",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_4",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_5",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_6",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_7",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_8",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_9",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_10",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_11",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_12",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_13",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_14",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_15",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_16",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_17",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_18",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_19",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_20",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_21",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_22",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_23",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_24",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_25",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_26",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_27",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_28",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_29",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_30",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_31",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    },
+    {
+      "name": "acct_32",
+      "signer": false,
+      "writable": false,
+      "flags": [],
+      "address": null,
+      "size": null,
+      "fields": []
+    }
+  ]
+}

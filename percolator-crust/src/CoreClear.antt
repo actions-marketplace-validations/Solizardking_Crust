@@ -1,0 +1,40 @@
+-- Core op 13 ClearDeadLeg (TradeAndLiqOps.lean `handleClearDeadLeg`): permissionless; on an ACTIVE market
+-- it removes a leg whose close cap is 0 (dust), on a WINDDOWN market ANY leg; no fresh oracle is needed.
+-- The leg is settled with bankruptcy allowed (a shortfall goes to the market's buffer); after a shortfall
+-- every open leg of the portfolio must have been refreshed this slot (`checkAllLegsFreshLoop`, not locked).
+-- Accounts: 0 dex, 1 mkt, 2 pfl (all W), then the trailing markets of that check. Data [13].
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌, ◌++◌
+from svm.Account use Db, Ix, key, fld, Res, ok, err, bind
+from svm.Contract use Eff, wfield, step
+from perc.CoreRefresh use legB, findLeg, refreshVG, dmpChecks, liveSt, legNotFound
+from perc.CoreLiq use oiO, rawO, adlO, adlOf, closeCap, closeCapOk, closeWD, freshAt, trail, sarEffects, debitChecks, debitEffects, syncStep, freeStep, invalidSide
+from perc.CoreClaim use nonzeroOi
+from perc.Errors use arithmeticOverflow, marketMismatch
+
+-- `closeSingleLegSide` with `isWindDown = false`: only a zero-cap (dust) leg; OI unchanged
+unfoldable pub closeAct : Db → ℕ → ℕ → ℕ → (List (Bool × ℕ) × List Eff)
+closeAct db M side rc = let oi = fld 8 db M (oiO side) in let r = fld 8 db M (rawO side) in
+  ( [ (closeCapOk rc oi r, arithmeticOverflow), (eqb oi 0 || eqb (closeCap rc oi r) 0, nonzeroOi), (leb rc r, arithmeticOverflow) ]
+  , [ wfield 8 M (rawO side) (r - rc), wfield 8 M (adlO side) (adlOf oi (r - rc)) ] )
+
+unfoldable pub clearHead : Ix → Db → List (Bool × ℕ)
+clearHead ix db = let M = key ix 1 in let F = key ix 2 in
+  let j = findLeg db F (fld 8 db M 8) in let lb = legB j in
+  dmpChecks liveSt ix db ++ [ (ltb j 8, legNotFound), (eqb (fld 32 db F (lb + 16)) M, marketMismatch)
+    , (not (eqb (fld 1 db F (lb + 1)) 0) && ltb 0 (fld 8 db F (lb + 48)), invalidSide) ]
+
+unfoldable pub clearDeadLeg : Ix → Db → Res Db
+clearDeadLeg ix db =
+  let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in
+  let j = findLeg db F (fld 8 db M 8) in let lb = legB j in
+  let side = fld 1 db F (lb + 1) in let rawB = fld 8 db F (lb + 48) in let st = fld 1 db M 4 in
+  let u = refreshVG true db D M F j ix.slot in
+  bind (step (clearHead ix db ++ u.cs) (sarEffects D M F j ix.slot u) db) (λ d1.
+  bind (step (cond (ltb 0 u.sf) (freshAt ix.prog (M ∷ trail ix 3) d1 F ix.slot false) []) [] d1) (λ d2.
+  let cw = cond (eqb st 1) (closeWD d2 M side rawB) (closeAct d2 M side rawB) in
+  bind (step cw.0 cw.1 d2) (λ d3.
+  bind (step (debitChecks d3 M F j rawB) (debitEffects d3 M F j rawB) d3) (λ d4.
+  bind (syncStep M F j ix.slot d4) (λ d5. freeStep F j d5)))))

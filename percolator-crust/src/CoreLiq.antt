@@ -1,0 +1,380 @@
+-- Core op 12 Liquidate (TradeAndLiqOps.lean `handleLiquidate`), as a chain of stages over the
+-- intermediate states, each a `step` (requires, then writes) on the state the previous stage left:
+--   1. the victim leg's settle (`settleAndRefreshLeg`, bankruptcy allowed in mode 0);
+--   2. freshness of every open victim leg, the health test, the fee (charged to free capital, then lock);
+--   3. mode 1 takeover (the liquidator's portfolio takes the closed raw basis; it must then pass
+--      `requirePortfolioIm`) or mode 0 bankruptcy close (proportional OI reduction + derived ADL, or a
+--      single-leg wind-down close);
+--   4. the victim leg's debit, re-sync and free-if-empty;
+--   5. the fee's vault-PDA-signed TransferChecked to `liqTok`.
+-- The handler makes the transfer between 2 and 3. Here it is last: it writes only the two token accounts
+-- (owned by the token program), which no later stage reads or writes, and any failure reverts the whole
+-- instruction, so the order does not change whether, or to what, the instruction commits.
+-- Accounts: 0 dex, 1 mkt, 2 pfl (victim), 3 liqTok, 4 mint, 5 vaultPda, 6 tokProg, then mode 1: 7 liqPfl,
+-- 8 liqOwner (signer); then the trailing markets of the freshness check. Data [12, mode u8?, qty u64?].
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌, ◌/◌, ◌%◌
+from native.Bool use leb, ltb, eqb
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from native.List use length
+from svm.Bytes use rd, wr
+from svm.Account use Db, Ix, key, isWritable, isSigner, isDup, nAccs, ixLen, fld, Res, ok, err, bind, allOk, mem
+from svm.Contract use Eff, wfield, step
+from svm.Cpi use invoke
+from std.Logic use ◌⊎◌
+from perc.CoreRefresh use U64, POS_SCALE, K_SCALE, BPS_DEN, md, mdOk, mdc, mdcOk, mdcSat, effQ, effQOk, marg, margOk, mn, legB, findLeg,
+  RV, refreshVG, legNotFound, positionHealthy
+from perc.CoreOps use insufficientMargin, stalePortfolioLeg
+from perc.Errors use arithmeticOverflow, invalidParams, invalidMagic, invalidAccountData, illegalOwner, dexMismatch, marketMismatch,
+  invalidStatus, aliasedAccounts, notEnoughAccountKeys, missingRequiredSignature, invalidTokenProg, mintMismatch, vaultMismatchP, ownerMismatch
+
+abbrev pub oracleStale : ℕ
+oracleStale = 106
+abbrev pub adlHaircutActive : ℕ
+adlHaircutActive = 115
+abbrev pub invalidSide : ℕ
+invalidSide = 121
+abbrev pub portfolioFull : ℕ
+portfolioFull = 124
+abbrev pub ADL_ONE : ℕ
+ADL_ONE = 1000000000
+abbrev pub ADL_MIN : ℕ
+ADL_MIN = 1000000
+abbrev pub K_ZERO : ℕ
+K_ZERO = 4611686018427387904
+
+-- ---- kernels (Kernels.lean)
+
+-- `legCloseCap`: floor ⌊rawB · oi / raw⌋ (rawB when the side is not ADL-reduced)
+unfoldable pub closeCap : ℕ → ℕ → ℕ → ℕ
+closeCap rawB oi raw = cond (eqb raw 0) 0 (cond (leb raw oi) rawB (md rawB oi raw))
+unfoldable pub closeCapOk : ℕ → ℕ → ℕ → Bool
+closeCapOk rawB oi raw = eqb raw 0 || leb raw oi || mdOk rawB oi raw
+
+-- `deriveAdlU64`
+unfoldable pub adlOf : ℕ → ℕ → ℕ
+adlOf oi raw = cond (eqb raw 0 || leb raw oi) ADL_ONE (md ADL_ONE oi raw)
+unfoldable pub adlOk : ℕ → ℕ → Bool
+adlOk oi raw = eqb raw 0 || leb raw oi || mdOk ADL_ONE oi raw
+
+-- `proportionalOiForRawU64`
+unfoldable pub propOi : ℕ → ℕ → ℕ → ℕ
+propOi rc oi raw = cond (eqb oi 0 || eqb raw 0) 0 (cond (eqb oi raw) (mn rc oi)
+  (mn (cond (eqb (mdc rc oi raw) 0) 1 (mdc rc oi raw)) oi))
+unfoldable pub propOiOk : ℕ → ℕ → ℕ → Bool
+propOiOk rc oi raw = eqb oi 0 || eqb raw 0 || eqb oi raw || mdcOk rc oi raw
+
+-- the margin `syncLegMargins` / `verifyLegFreshAgainstMkt` expect: `computeMarginWithAdlFloor`, floored at
+-- `minMm` for an open leg
+unfoldable pub expM : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+expM rawB oi raw mark bps minMm = let m0 = marg (effQ rawB oi raw) oi raw mark bps minMm in
+  cond (ltb 0 rawB && ltb m0 minMm) minMm m0
+unfoldable pub expMOk : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+expMOk rawB oi raw mark bps minMm = effQOk rawB oi raw && margOk (effQ rawB oi raw) oi raw mark bps minMm
+
+-- the side fields of market M for a leg of `side` (1 long, else short)
+abbrev pub oiO : ℕ → ℕ
+oiO side = cond (eqb side 1) 208 216
+abbrev pub rawO : ℕ → ℕ
+rawO side = cond (eqb side 1) 224 232
+abbrev pub adlO : ℕ → ℕ
+adlO side = cond (eqb side 1) 240 248
+abbrev pub kO : ℕ → ℕ
+kO side = cond (eqb side 1) 256 264
+
+-- ---- freshness (`checkAllLegsFreshLoop` with `verifyLegMktFresh`), over the candidate market keys `mkts`
+
+-- the keys of the trailing accounts i, i+1, … that are not duplicates (`findMktInTrailLoop` skips those)
+unfoldable pub trailN : Ix → ℕ → ℕ → List ℕ
+trailN ix i zero = []
+trailN ix i (suc n) = cond (isDup ix i) (trailN ix (suc i) n) (key ix i ∷ trailN ix (suc i) n)
+
+abbrev pub trail : Ix → ℕ → List ℕ
+trail ix i = trailN ix i (nAccs ix - i)
+
+-- `verifyLegFreshAgainstMkt` for the leg at `lb` of portfolio F, against the market its leg names
+unfoldable pub legMktFresh : ℕ → List ℕ → Db → ℕ → ℕ → ℕ → Bool → List (Bool × ℕ)
+legMktFresh prog mkts db F lb slot rl =
+  let mk = fld 32 db F (lb + 16) in let side = fld 1 db F (lb + 1) in let rawB = fld 8 db F (lb + 48) in
+  let kSide = fld 8 db mk (kO side) in let entryK = fld 8 db F (lb + 56) in let bk = fld 1 db F (lb + 2) in
+  let oi = fld 8 db mk (oiO side) in let raw = fld 8 db mk (rawO side) in let mark = fld 8 db mk 80 in
+  let minMm = fld 8 db mk 296 in
+  std.List.◌++◌
+  [ (mem mk mkts, stalePortfolioLeg), (eqb (db mk).owner prog, illegalOwner)
+  , (eqb (length (db mk).bytes) perc.Core.MKT_SIZE, invalidAccountData), (eqb (fld 4 db mk 0) perc.Core.MAGIC_MARKET, invalidMagic) ]
+  (cond (eqb bk 0 || rl)
+    (std.List.◌++◌
+      [ (eqb bk 0, insufficientMargin), (eqb entryK kSide, stalePortfolioLeg)
+      , (not (eqb (fld 8 db mk 88) slot) || eqb (fld 1 db F (lb + 3)) 1, stalePortfolioLeg)
+      , (expMOk rawB oi raw mark (fld 8 db mk 136) minMm, arithmeticOverflow)
+      , (eqb (fld 8 db F (lb + 72)) (expM rawB oi raw mark (fld 8 db mk 136) minMm), stalePortfolioLeg) ]
+      (cond rl [ (expMOk rawB oi raw mark (fld 8 db mk 128) minMm, arithmeticOverflow)
+               , (eqb (fld 8 db F (lb + 80)) (expM rawB oi raw mark (fld 8 db mk 128) minMm), stalePortfolioLeg) ] []))
+    (let loss = mdcSat rawB (entryK - kSide) (POS_SCALE * K_SCALE) in
+     let a1 = fld 8 db F (lb + 64) + fld 8 db F 88 in let a2 = a1 + fld 8 db F (lb + 96) in
+     [ (ltb kSide entryK, stalePortfolioLeg), (ltb a1 U64, arithmeticOverflow), (ltb a2 U64, arithmeticOverflow), (ltb a2 loss, stalePortfolioLeg) ]))
+
+unfoldable pub legFresh : ℕ → List ℕ → Db → ℕ → ℕ → Bool → ℕ → List (Bool × ℕ)
+legFresh prog mkts db F slot rl i = let lb = legB i in
+  cond (not (eqb (fld 1 db F lb) 0) && not (eqb (fld 1 db F (lb + 1)) 0))
+    (std.List.◌++◌ ((eqb (fld 8 db F (lb + 88)) slot, stalePortfolioLeg)
+      ∷ cond rl [ (eqb (fld 1 db F (lb + 2)) 0 && leb (fld 8 db F (lb + 72)) (fld 8 db F (lb + 96)), insufficientMargin) ] [])
+      (legMktFresh prog mkts db F lb slot rl))
+    []
+
+unfoldable pub freshAt : ℕ → List ℕ → Db → ℕ → ℕ → Bool → List (Bool × ℕ)
+freshAt prog mkts db F slot rl = let f = legFresh prog mkts db F slot rl in
+  std.List.◌++◌ (f 0) (std.List.◌++◌ (f 1) (std.List.◌++◌ (f 2) (std.List.◌++◌ (f 3)
+  (std.List.◌++◌ (f 4) (std.List.◌++◌ (f 5) (std.List.◌++◌ (f 6) (f 7)))))))
+
+-- ---- the settle stage's writes (`settleAndRefreshLeg`: no free; the bad-debt buffer and status too)
+unfoldable pub sarEffects : ℕ → ℕ → ℕ → ℕ → ℕ → RV → List Eff
+sarEffects D M F j slot v = let lb = legB j in
+  [ wfield 8 D 96 v.C, wfield 8 D 104 v.I, wfield 8 D 112 v.R, wfield 8 D 128 v.B
+  , wfield 8 M 176 v.rp, wfield 8 M 184 v.ins, wfield 8 M 192 v.tp, wfield 8 M 360 v.fr, wfield 8 M 440 v.cf, wfield 8 M 448 v.cr
+  , wfield 8 M 400 v.buf, wfield 8 M 456 v.cbd, wfield 1 M 4 v.st
+  , wfield 8 F 16 v.tl, wfield 8 F 88 v.cap, wfield 8 F 96 v.tMm, wfield 8 F 104 v.tIm
+  , wfield 8 F (lb + 56) v.entry, wfield 8 F (lb + 64) v.pos, wfield 8 F (lb + 72) v.cMm, wfield 8 F (lb + 80) v.cIm
+  , wfield 8 F (lb + 88) slot, wfield 1 F (lb + 2) 0, wfield 1 F (lb + 3) v.postOr, wfield 8 F (lb + 96) v.lock ]
+
+-- `syncLegMargins` on its own (after a raw-basis change), from the state it runs on
+unfoldable pub syncEffects : Db → ℕ → ℕ → ℕ → ℕ → List Eff
+syncEffects db M F j slot = let lb = legB j in
+  let y = perc.CoreRefresh.syncN db M F j (fld 8 db F (lb + 96)) (fld 8 db F 16) (fld 8 db F 88) in
+  [ wfield 8 F 96 y.tMm, wfield 8 F 104 y.tIm, wfield 8 F (lb + 72) y.cMm, wfield 8 F (lb + 80) y.cIm
+  , wfield 8 F (lb + 88) slot, wfield 1 F (lb + 2) 0, wfield 1 F (lb + 3) (cond (eqb (fld 8 db M 88) slot) 1 0)
+  , wfield 8 F (lb + 96) y.lock, wfield 8 F 16 y.tl, wfield 8 F 88 y.cap ]
+
+unfoldable pub syncChecks : Db → ℕ → ℕ → ℕ → List (Bool × ℕ)
+syncChecks db M F j = let lb = legB j in (perc.CoreRefresh.syncN db M F j (fld 8 db F (lb + 96)) (fld 8 db F 16) (fld 8 db F 88)).cs
+
+unfoldable pub syncStep : ℕ → ℕ → ℕ → ℕ → Db → Res Db
+syncStep M F j slot db = step (syncChecks db M F j) (syncEffects db M F j slot) db
+
+-- `freeLegIfEmpty`
+unfoldable pub freeStep : ℕ → ℕ → Db → Res Db
+freeStep F j db = let lb = legB j in
+  cond (not (eqb (fld 1 db F lb) 0) && eqb (fld 1 db F (lb + 1)) 0 && eqb (fld 8 db F (lb + 48)) 0
+        && eqb (fld 8 db F (lb + 64)) 0 && eqb (fld 8 db F (lb + 96)) 0)
+    (step [] (perc.CoreRefresh.zeroLeg F lb) db) (ok db)
+
+-- ---- stage 1: the requires before the settle, and the settle
+abbrev pub modeOf : Ix → ℕ
+modeOf ix = cond (ltb 1 (ixLen ix)) (rd 1 ix.ixd 1) 0
+abbrev pub qtyOf : Ix → ℕ
+qtyOf ix = cond (leb 10 (ixLen ix)) (rd 8 ix.ixd 2) 0
+abbrev pub jOf : Ix → Db → ℕ
+jOf ix db = findLeg db (key ix 2) (fld 8 db (key ix 1) 8)
+
+unfoldable pub liqHead : Ix → Db → List (Bool × ℕ)
+liqHead ix db =
+  let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in let tp = key ix 6 in
+  let j = jOf ix db in let lb = legB j in let side = fld 1 db F (lb + 1) in
+  let last = fld 8 db M 88 in let age = cond (leb last ix.slot) (ix.slot - last) 0 in
+  std.List.◌++◌ ((leb 7 (nAccs ix), notEnoughAccountKeys) ∷ perc.Ins.Module.nonDup ix 0 7)
+  [ (isWritable ix 0, invalidAccountData), (isWritable ix 1, invalidAccountData), (isWritable ix 2, invalidAccountData)
+  , (eqb (db D).owner ix.prog, illegalOwner), (eqb (length (db D).bytes) perc.Core.DEX_SIZE, invalidAccountData), (eqb (fld 4 db D 0) perc.Core.MAGIC_DEX, invalidMagic)
+  , (eqb (db M).owner ix.prog, illegalOwner), (eqb (length (db M).bytes) perc.Core.MKT_SIZE, invalidAccountData), (eqb (fld 4 db M 0) perc.Core.MAGIC_MARKET, invalidMagic)
+  , (eqb (db F).owner ix.prog, illegalOwner), (eqb (length (db F).bytes) perc.Core.PFL_SIZE, invalidAccountData), (eqb (fld 4 db F 0) perc.Core.MAGIC_PORTFOLIO, invalidMagic)
+  , (leb (modeOf ix) 1, invalidParams)
+  , (eqb (fld 32 db M 16) D, dexMismatch), (eqb (fld 32 db F 24) D, dexMismatch)
+  , (perc.Ins.Module.tokProgOk tp, invalidTokenProg)
+  , (eqb (key ix 4) (fld 32 db D 8), mintMismatch), (eqb (key ix 5) (fld 32 db D 40), vaultMismatchP)
+  , (eqb (db (key ix 4)).owner tp, invalidTokenProg), (eqb (db (key ix 5)).owner tp, invalidTokenProg)
+  , (not (eqb (key ix 3) (key ix 5)), aliasedAccounts)
+  , (eqb (fld 1 db M 4) 0, invalidStatus)
+  , (leb age (fld 8 db M 112), oracleStale)
+  , (ltb j 8, legNotFound), (eqb (fld 32 db F (lb + 16)) M, marketMismatch)
+  , (not (eqb side 0) && ltb 0 (fld 8 db F (lb + 48)), invalidSide)
+  , (ltb 0 (fld 8 db M (oiO side)), adlHaircutActive) ]
+
+-- the victim's settle, its values (bankruptcy allowed in mode 0)
+abbrev pub vOf : Ix → Db → RV
+vOf ix db = refreshVG (eqb (modeOf ix) 0) db (key ix 0) (key ix 1) (key ix 2) (jOf ix db) ix.slot
+
+-- ---- stage 2: after the settle (`db1`), with `sf` the settle's shortfall
+pub record FeeV : Type 0 where
+  pub rawClose : ℕ
+  pub fee : ℕ
+  pub feeFree : ℕ
+  pub feeLock : ℕ
+  pub cf : List (Bool × ℕ)
+  pub ct : List (Bool × ℕ)
+
+unfoldable pub feeV : Ix → ℕ → ℕ → Db → FeeV
+feeV ix sf j db1 =
+  let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in let lb = legB j in let mode = modeOf ix in let q = qtyOf ix in
+  let side = fld 1 db1 F (lb + 1) in let rawB = fld 8 db1 F (lb + 48) in
+  let freeCap = fld 8 db1 F 88 in let legLock = fld 8 db1 F (lb + 96) in let legMm = fld 8 db1 F (lb + 72) in let pos = fld 8 db1 F (lb + 64) in
+  let rawClose = cond (ltb 0 sf || (eqb freeCap 0 && eqb legLock 0) || eqb q 0 || leb rawB q) rawB q in
+  let remRaw = rawB - rawClose in
+  let oi = fld 8 db1 M (oiO side) in let raw = fld 8 db1 M (rawO side) in let mark = fld 8 db1 M 80 in
+  let avail = freeCap + legLock in let eqv = avail + pos in
+  let closeEff = effQ rawClose oi raw in let notional = mdc closeEff mark POS_SCALE in
+  let maxFee = md notional (fld 8 db1 M 144) BPS_DEN in let fee = mn maxFee avail in
+  let minMm = fld 8 db1 M 296 in
+  let remEff = effQ remRaw oi raw in let remCap = closeCap remRaw oi raw in
+  let remMm = marg remEff oi raw mark (fld 8 db1 M 136) minMm in
+  let postAvail = avail - fee in
+  let feeFree = mn fee freeCap in let feeLock = fee - feeFree in
+  let mkts = key ix 1 ∷ trail ix (cond (eqb mode 1) 9 7) in
+  record { rawClose = rawClose ; fee = fee ; feeFree = feeFree ; feeLock = feeLock
+    ; cf = freshAt ix.prog mkts db1 F ix.slot false
+    ; ct =
+      [ (ltb avail U64, arithmeticOverflow), (ltb eqv U64, arithmeticOverflow)
+      , (ltb 0 sf || ltb eqv legMm, positionHealthy), (eqb mode 1 || ltb 0 sf, invalidParams)
+      , (effQOk rawClose oi raw, arithmeticOverflow), (mdcOk closeEff mark POS_SCALE, arithmeticOverflow)
+      , (mdOk notional (fld 8 db1 M 144) BPS_DEN, arithmeticOverflow)
+      , (eqb remRaw 0 || (effQOk remRaw oi raw && closeCapOk remRaw oi raw && margOk remEff oi raw mark (fld 8 db1 M 136) minMm
+                          && ltb (postAvail + pos) U64), arithmeticOverflow)
+      , (eqb remRaw 0 || (ltb 0 remCap && ltb 0 remEff && ltb 0 postAvail && leb remMm (postAvail + pos) && leb minMm remMm), invalidParams)
+      , (leb feeLock (fld 8 db1 F 16), arithmeticOverflow), (leb fee (fld 8 db1 D 96), arithmeticOverflow)
+      , (leb fee (fld 8 db1 D 88), arithmeticOverflow) ] }
+
+abbrev pub feeCs : FeeV → List (Bool × ℕ)
+feeCs f = std.List.◌++◌ f.cf f.ct
+
+unfoldable pub feeEffects : Ix → ℕ → Db → FeeV → List Eff
+feeEffects ix j db1 f = let D = key ix 0 in let F = key ix 2 in let lb = legB j in
+  [ wfield 8 F 88 (fld 8 db1 F 88 - f.feeFree), wfield 8 F (lb + 96) (fld 8 db1 F (lb + 96) - f.feeLock)
+  , wfield 8 F 16 (fld 8 db1 F 16 - f.feeLock), wfield 8 D 96 (fld 8 db1 D 96 - f.fee), wfield 8 D 88 (fld 8 db1 D 88 - f.fee) ]
+
+-- ---- stage 3, mode 1: the takeover into the liquidator's portfolio (account 7, owned by signer 8)
+unfoldable pub takeHead : Ix → ℕ → ℕ → Db → List (Bool × ℕ)
+takeHead ix sf side db2 = let D = key ix 0 in let L = key ix 7 in
+  [ (eqb sf 0, insufficientMargin), (leb 9 (nAccs ix), notEnoughAccountKeys)
+  , (not (isDup ix 7), aliasedAccounts), (not (isDup ix 8), aliasedAccounts)
+  , (isSigner ix 8, missingRequiredSignature), (isWritable ix 7, invalidAccountData)
+  , (not (eqb (key ix 2) L), aliasedAccounts)
+  , (eqb (db2 L).owner ix.prog, illegalOwner), (eqb (length (db2 L).bytes) perc.Core.PFL_SIZE, invalidAccountData)
+  , (eqb (fld 4 db2 L 0) perc.Core.MAGIC_PORTFOLIO, invalidMagic)
+  , (eqb (fld 32 db2 L 24) D, dexMismatch), (eqb (fld 32 db2 L 56) (key ix 8), ownerMismatch)
+  , (ltb 0 (fld 8 db2 (key ix 1) (oiO side)), adlHaircutActive) ]
+
+-- `findEmptySlotLoop`
+unfoldable pub emptyAt : Db → ℕ → ℕ → Bool
+emptyAt db f i = eqb (fld 1 db f (legB i)) 0
+unfoldable pub findEmpty : Db → ℕ → ℕ
+findEmpty db f = cond (emptyAt db f 0) 0 (cond (emptyAt db f 1) 1 (cond (emptyAt db f 2) 2 (cond (emptyAt db f 3) 3
+  (cond (emptyAt db f 4) 4 (cond (emptyAt db f 5) 5 (cond (emptyAt db f 6) 6 (cond (emptyAt db f 7) 7 8)))))))
+
+-- `findOrAllocLegSlot`: the slot, its requires and (for a new slot) its writes
+abbrev pub slotOf : Db → ℕ → ℕ → ℕ
+slotOf db L mid = cond (ltb (findLeg db L mid) 8) (findLeg db L mid) (findEmpty db L)
+
+unfoldable pub allocChecks : Db → ℕ → ℕ → ℕ → List (Bool × ℕ)
+allocChecks db L M mid = let e = findLeg db L mid in
+  cond (ltb e 8) [ (eqb (fld 32 db L (legB e + 16)) M, marketMismatch) ] [ (ltb (findEmpty db L) 8, portfolioFull) ]
+
+unfoldable pub allocEffects : Db → ℕ → ℕ → ℕ → List Eff
+allocEffects db L M mid = let lb = legB (findEmpty db L) in
+  cond (ltb (findLeg db L mid) 8) []
+    [ wfield 1 L lb 1, wfield 1 L (lb + 1) 0, wfield 8 L (lb + 8) mid, wfield 32 L (lb + 16) M, wfield 8 L (lb + 48) 0
+    , wfield 8 L (lb + 56) K_ZERO, wfield 8 L (lb + 64) 0, wfield 8 L (lb + 72) 0, wfield 8 L (lb + 80) 0, wfield 8 L (lb + 88) 0
+    , wfield 8 L (lb + 96) 0 ]
+
+-- `creditLegRaw` (before its sync)
+unfoldable pub creditChecks : Db → ℕ → ℕ → ℕ → ℕ → List (Bool × ℕ)
+creditChecks db M L k rc = let lb = legB k in
+  [ (not (eqb (fld 1 db L (lb + 1)) 0) || ltb (fld 8 db M 288 + 1) U64, arithmeticOverflow)
+  , (ltb (fld 8 db L (lb + 48) + rc) U64, arithmeticOverflow) ]
+
+unfoldable pub creditEffects : Db → ℕ → ℕ → ℕ → ℕ → ℕ → List Eff
+creditEffects db M L k side rc = let lb = legB k in
+  std.List.◌++◌
+  (cond (eqb (fld 1 db L (lb + 1)) 0)
+    [ wfield 1 L (lb + 1) side, wfield 8 L (lb + 56) (fld 8 db M (kO side)), wfield 8 M 288 (fld 8 db M 288 + 1) ] [])
+  [ wfield 8 L (lb + 48) (fld 8 db L (lb + 48) + rc) ]
+
+-- `requirePortfolioIm` of the liquidator after the credit
+unfoldable pub imChecks : Ix → List ℕ → Db → ℕ → List (Bool × ℕ)
+imChecks ix mkts db L = std.List.◌++◌ (freshAt ix.prog mkts db L ix.slot true)
+  [ (ltb (fld 8 db L 88 + fld 8 db L 16) U64, arithmeticOverflow), (leb (fld 8 db L 104) (fld 8 db L 88 + fld 8 db L 16), insufficientMargin) ]
+
+unfoldable pub takeover : Ix → ℕ → ℕ → ℕ → Db → Res Db
+takeover ix sf side rc db2 =
+  let D = key ix 0 in let M = key ix 1 in let L = key ix 7 in let mid = fld 8 db2 M 8 in
+  let mkts = M ∷ trail ix 9 in let k = slotOf db2 L mid in
+  bind (step (std.List.◌++◌ (takeHead ix sf side db2) (allocChecks db2 L M mid)) (allocEffects db2 L M mid) db2) (λ d3.
+    let u = refreshVG false d3 D M L k ix.slot in let ls = fld 1 d3 L (legB k + 1) in
+    bind (step ((eqb ls 0 || eqb ls side, invalidSide) ∷ u.cs) (sarEffects D M L k ix.slot u) d3) (λ d4.
+      bind (step (creditChecks d4 M L k rc) (creditEffects d4 M L k side rc) d4) (λ d5.
+        bind (syncStep M L k ix.slot d5) (λ d6. step (imChecks ix mkts d6 L) [] d6))))
+
+-- ---- stage 3, mode 0: the bankrupt leg's side leaves the market
+-- `closeSingleLegSide` with `isWindDown = true`
+unfoldable pub closeWD : Db → ℕ → ℕ → ℕ → (List (Bool × ℕ) × List Eff)
+closeWD db M side rc = let oi = fld 8 db M (oiO side) in let r = fld 8 db M (rawO side) in
+  let red = cond (eqb oi 0 || eqb r 0) 0 (cond (eqb rc r) oi (md rc oi r)) in
+  ( [ (leb rc r, arithmeticOverflow), (eqb oi 0 || eqb r 0 || eqb rc r || mdOk rc oi r, arithmeticOverflow), (leb red oi, arithmeticOverflow) ]
+  , [ wfield 8 M (oiO side) (oi - red), wfield 8 M (rawO side) (r - rc), wfield 8 M (adlO side) (adlOf (oi - red) (r - rc)) ] )
+
+-- (its requires and writes; on a WINDDOWN market only the single-side close)
+unfoldable pub adlV : Ix → ℕ → ℕ → Db → (List (Bool × ℕ) × List Eff)
+adlV ix side rc db2 =
+  let M = key ix 1 in let isL = eqb side 1 in
+  let oiL = fld 8 db2 M 208 in let oiS = fld 8 db2 M 216 in let rL = fld 8 db2 M 224 in let rS = fld 8 db2 M 232 in
+  let minOi = mn oiL oiS in let oiSide = cond isL oiL oiS in let rawSide = cond isL rL rS in
+  let eff = mn (propOi rc oiSide rawSide) minOi in
+  let rL2 = rL - cond isL rc 0 in let rS2 = rS - cond (eqb side 2) rc 0 in
+  let remOi = minOi - eff in let same = cond isL rL2 rS2 in
+  let below = (eqb eff minOi && ltb 0 same) || (ltb eff minOi && ((ltb 0 rL2 && ltb (adlOf remOi rL2) ADL_MIN) || (ltb 0 rS2 && ltb (adlOf remOi rS2) ADL_MIN))) in
+  let wd = closeWD db2 M side rc in
+  cond (eqb (fld 1 db2 M 4) 1) wd
+    ( std.List.◌++◌
+        [ (propOiOk rc oiSide rawSide, arithmeticOverflow), (leb (cond isL rc 0) rL, arithmeticOverflow), (leb (cond (eqb side 2) rc 0) rS, arithmeticOverflow)
+        , (adlOk remOi rL2 && adlOk remOi rS2, arithmeticOverflow) ]
+        (cond below wd.0 [ (leb (oiL - eff) rL2 && leb (oiS - eff) rS2, invalidParams), (adlOk (oiL - eff) rL2 && adlOk (oiS - eff) rS2, arithmeticOverflow) ])
+    , cond below (wfield 1 M 4 1 ∷ wd.1)
+        [ wfield 8 M 208 (oiL - eff), wfield 8 M 216 (oiS - eff), wfield 8 M 224 rL2, wfield 8 M 232 rS2
+        , wfield 8 M 240 (adlOf (oiL - eff) rL2), wfield 8 M 248 (adlOf (oiS - eff) rS2) ] )
+
+unfoldable pub adlStage : Ix → ℕ → ℕ → Db → Res Db
+adlStage ix side rc db2 = step (adlV ix side rc db2).0 (adlV ix side rc db2).1 db2
+
+-- ---- stage 4: `debitLegRaw` of the victim (before its sync)
+unfoldable pub debitChecks : Db → ℕ → ℕ → ℕ → ℕ → List (Bool × ℕ)
+debitChecks db M F j rc = let lb = legB j in
+  [ (not (eqb (fld 8 db F (lb + 48) - rc) 0) || leb 1 (fld 8 db M 288), arithmeticOverflow) ]
+
+unfoldable pub debitEffects : Db → ℕ → ℕ → ℕ → ℕ → List Eff
+debitEffects db M F j rc = let lb = legB j in let rRem = fld 8 db F (lb + 48) - rc in
+  wfield 8 F (lb + 48) rRem ∷ cond (eqb rRem 0) [ wfield 1 F (lb + 1) 0, wfield 8 M 288 (fld 8 db M 288 - 1) ] []
+
+-- the fee's TransferChecked [12, fee u64, decimals u8] from the Dex vault (5) to liqTok (3), signed by the vault PDA
+unfoldable pub feeTransfer : Ix → Db → ℕ → Ix
+feeTransfer ix db fee = record
+  { prog = key ix 6; accs = [ key ix 5, key ix 4, key ix 3, key ix 5 ]; signers = [ key ix 5 ]; writable = [ key ix 5, key ix 3 ]
+  ; ixd = wr 1 (wr 8 (wr 1 (native.List.replicate 10 0) 9 (fld 1 db (key ix 0) perc.Core.D_decimals)) 1 fee) 0 12
+  ; slot = ix.slot; slot_ok = ix.slot_ok }
+
+-- ---- THE RULE a liquidation obeys (what its escapes carry): on the victim's settled state `s1` (its leg
+-- settled to the current k index), the leg was bankrupt (`sf > 0`) or the portfolio's free capital + the
+-- leg's lock + its PnL was below the leg's maintenance margin; and the fee is at most liqFeeBps of the
+-- closed notional at the mark price, and at most free capital + lock
+abbrev pub s1Of : Ix → Db → Db
+s1Of ix db = svm.Contract.apply (sarEffects (key ix 0) (key ix 1) (key ix 2) (jOf ix db) ix.slot (vOf ix db)) db
+
+unfoldable pub maxFeeOf : Ix → Db → ℕ → ℕ → ℕ
+maxFeeOf ix s1 j rc = let M = key ix 1 in let F = key ix 2 in let side = fld 1 s1 F (legB j + 1) in
+  md (mdc (effQ rc (fld 8 s1 M (oiO side)) (fld 8 s1 M (rawO side))) (fld 8 s1 M 80) POS_SCALE) (fld 8 s1 M 144) BPS_DEN
+
+abbrev pub LiqOk : Ix → Db → Type 0
+LiqOk ix db = let s1 = s1Of ix db in let F = key ix 2 in let lb = legB (jOf ix db) in
+  let f = feeV ix (vOf ix db).sf (jOf ix db) s1 in
+  ((0 < (vOf ix db).sf) ⊎ (fld 8 s1 F 88 + fld 8 s1 F (lb + 96) + fld 8 s1 F (lb + 64) < fld 8 s1 F (lb + 72)))
+  × (f.fee ≤ maxFeeOf ix s1 (jOf ix db) f.rawClose) × (f.fee ≤ fld 8 s1 F 88 + fld 8 s1 F (lb + 96))
+
+-- ---- OP 12 Liquidate
+unfoldable pub liquidate : (Ix → Db → Res Db) → Ix → Db → Res Db
+liquidate tok ix db =
+  let D = key ix 0 in let M = key ix 1 in let F = key ix 2 in let j = jOf ix db in
+  let side = fld 1 db F (legB j + 1) in let v = vOf ix db in
+  bind (step (std.List.◌++◌ (liqHead ix db) v.cs) (sarEffects D M F j ix.slot v) db) (λ db1.
+    let f = feeV ix v.sf j db1 in
+    bind (step (feeCs f) (feeEffects ix j db1 f) db1) (λ db2.
+      bind (cond (eqb (modeOf ix) 1) (takeover ix v.sf side f.rawClose db2) (adlStage ix side f.rawClose db2)) (λ db3.
+        bind (step (debitChecks db3 M F j f.rawClose) (debitEffects db3 M F j f.rawClose) db3) (λ db4.
+          bind (syncStep M F j ix.slot db4) (λ db5.
+            bind (freeStep F j db5) (λ db6.
+              cond (ltb 0 f.fee) (invoke tok ix.prog (feeTransfer ix db f.fee) db6) (ok db6)))))))

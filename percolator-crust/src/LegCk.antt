@@ -1,0 +1,67 @@
+-- Steps that leave every Core account's bytes (foreign code, token CPIs, other programs' handlers): a newly
+-- Core-owned account is all zeros, so it is no market or portfolio and holds no raw basis. The leg
+-- accounting stands.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from svm.Bytes use rd
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, fld
+from perc.CoreRefresh use bsp
+from perc.LegSum use LegInv, legI, iTot, Back, SM, SF, sm-ol, sf-ol
+from perc.LegOps use RawI, Flat
+from perc.LegTrade use LegAll
+from perc.Buckets use CoreKept
+
+pub ck-back : (core : ℕ) (db post : Db) → CoreKept core db post → Back core db post
+unfolding perc.Global.stateOf
+ck-back core db post c k mk st = bsp (eqb (db k).owner core)
+  (λ o. let kp = c.0 k ((eqb-eq-true_iff _ _).0 o) in rw (← kp.0, ← kp.1) st)
+  (λ o. let po : (post k).owner ≡ core = (eqb-eq-true_iff _ _).0 (grind_qf st) in
+    let z = c.1 k (λ x. (eqb-eq-false_iff _ _).0 o x) po in
+    let r0 : rd 4 (post k).bytes 0 ≡ 0 = svm.Trace.rd-zeros-of 4 (post k).bytes 0 z in
+    absurd (bsp mk (λ t. let s2 = rw t at st in grind_qf (s2, r0)) (λ t. let s2 = rw t at st in grind_qf (s2, r0))))
+
+pub ck-inv : (core i : ℕ) (db post : Db) → CoreKept core db post → LegInv core i db → LegInv core i post
+ck-inv core i db post c inv M sm S nd cp =
+  let bk = ck-back core db post c in
+  let smd : SM core db M = bk M true sm in
+  let kM = c.0 M (sm-ol core db M smd).0 in
+  let tE : fld 8 post M (iTot i) ≡ fld 8 db M (iTot i) = svm.Account.fld-bytes 8 db post M (iTot i) kM.0 in
+  let fS = svm.Trace.sumv-frame (λ d F. legI i d F M) db post S
+      (λ F m. let kF = c.0 F (sf-ol core db F (bk F false (cp F m))).0 in rw kF.0 refl) in
+  rw (fS, tE) (inv M smd S nd (λ F m. bk F false (cp F m)))
+
+pub ck-flat : (core : ℕ) (db post : Db) → CoreKept core db post → Flat core db → Flat core post
+ck-flat core db post c f k o l j hj = bsp (eqb (db k).owner core)
+  (λ e. let kp = c.0 k ((eqb-eq-true_iff _ _).0 e) in
+    let c1 : fld 1 post k (perc.CoreRefresh.legB j + 1) ≡ fld 1 db k (perc.CoreRefresh.legB j + 1) = svm.Account.fld-bytes 1 db post k _ kp.0 in
+    let c8 : fld 8 post k (perc.CoreRefresh.legB j + 48) ≡ fld 8 db k (perc.CoreRefresh.legB j + 48) = svm.Account.fld-bytes 8 db post k _ kp.0 in
+    perc.LegOps.flats-eq db post k j c1 c8 (f k ((eqb-eq-true_iff _ _).0 e) (sym (ap native.List.length kp.0) ∙ l) j hj))
+  (λ e. let zz = c.1 k (λ x. (eqb-eq-false_iff _ _).0 e x) o in
+    let s0 : fld 1 post k (perc.CoreRefresh.legB j + 1) ≡ 0 = unfold fld in svm.Trace.rd-zeros-of 1 (post k).bytes _ zz in
+    (λ z. unfold fld in svm.Trace.rd-zeros-of 8 (post k).bytes _ zz, rw s0 omega, λ z. s0))
+
+-- a Core portfolio stays one (its bytes and owner kept)
+pub ck-fwd : (core : ℕ) (db post : Db) → CoreKept core db post → perc.LegRev.Fwd core db post
+unfolding perc.Global.stateOf
+ck-fwd core db post c k st =
+  let o : (db k).owner ≡ core = (eqb-eq-true_iff _ _).0 (grind_qf st) in
+  let kp = c.0 k o in rw (kp.0, kp.1) st
+
+pub ck-lam : (core : ℕ) (db post : Db) → CoreKept core db post → perc.LegRev.LamUp core db post
+ck-lam core db post c k o = (c.0 k o).2
+
+pub ck-all : (core : ℕ) (db post : Db) → CoreKept core db post → LegAll core db → LegAll core post
+ck-all core db post c L = (ck-flat core db post c L.0, λ i ri. ck-inv core i db post c (L.1 i ri),
+  λ i re. perc.LegRev.frame-rev core i db post (ck-back core db post c) (ck-fwd core db post c)
+    (λ k M2 o l. let kp = c.0 k o in rw kp.0 refl)
+    (λ M2 o l. svm.Account.fld-bytes 8 db post M2 (iTot i) (c.0 M2 o).0) (L.2 i re))
+
+pub ck-lk : (core : ℕ) (db post : Db) → CoreKept core db post
+  → (k : ℕ) → (db k).owner ≡ core → native.List.length (db k).bytes ≡ 976 → perc.LockSum.LockAt db k → perc.LockSum.LockAt post k
+ck-lk core db post c k o l L =
+  let kp = c.0 k o in
+  let t : fld 8 post k 16 ≡ fld 8 db k 16 = svm.Account.fld-bytes 8 db post k 16 kp.0 in
+  rw (t, kp.0) L

@@ -126,3 +126,44 @@ Full reference: https://github.com/Solizardking/Crust/blob/main/docs/language.md
 2. `crust solana` can create keys and deploy. Do not run it unless the user asks for that exact action and network. Never deploy to mainnet for them.
 3. The programs are experimental and unaudited. Do not put real funds behind them.
 4. There is no official Crust token unless one is announced on crust.trade and in the repository.
+
+## Farming education preview (read-only)
+
+See [Crust Solana Clawd Yield Farming Agent](https://github.com/Solizardking/Crust/blob/main/docs/farm-agent.md). The preview tools browse provider documentation, return manual review checklists and existing research links, and model fictional integer balances. They do not inspect live accounts, rank investments, construct transactions or simulate real farm actions.
+
+| Tool | What it does |
+| --- | --- |
+| `crust_farm_discover` | Lists provider documentation and educational resources, not live farms |
+| `crust_farm_permissions` | Returns a manual permission-review checklist, not on-chain inspection |
+| `crust_farm_evidence` | Lists relevant research evidence and its limitations |
+| `crust_farm_simulate` | Models fictional deposit and withdrawal balances; no real transactions |
+
+## Read the research notes and bounties
+
+These tools read a snapshot bundled with the server. They replay no proof, activate no bounty and pay nothing.
+
+| Tool | What it does |
+| --- | --- |
+| `crust_research_list` | Lists the research notes, with what was verified for each |
+| `crust_research_search` | Searches the notes by title or ID |
+| `crust_research_get` | Returns a pinned reference to one note's paper |
+| `crust_research_evidence` | Returns a note's committed receipts and artifact hashes, without running the proof again |
+| `crust_research_status` | Returns a note's recorded verification and independent review status |
+| `crust_bounty_list` | Lists the open bounties in the snapshot |
+| `crust_bounty_status` | Returns recorded progress on the SVM Notes bounties |
+
+## Install with MCP guidance
+
+The `crust_install_guide` tool returns the reviewed installer source URL, fixed source revision and documentation. It never executes an installer, downloads an executable into your environment, or grants permissions. A human reviews and runs the installer locally if desired. No numbered binary release assets are currently published; the installer installs the pinned source version and its CLI, not a standalone signed executable.
+
+## Join the Crust community
+
+- `crust_svm_research_wave`: five conditional SVM Notes assignments, public issue links and unreviewed snapshot status. Confirm current status from the linked issue; it is not a proof or payment verdict.
+- `crust_bounties`: open slots in the bundled ledger, excluding the conditional research-wave assignments. Verify current availability with a maintainer.
+- `crust_contributor_guide`: public contribution and optional human-controlled wallet guidance.
+
+- Bounty board: https://bounty.crust.trade — read the current available slots and each issue's terms. Request maintainer activation before submitting. A merged contribution is not payment; verify accepted status and payout receipt separately.
+- SVM Notes: https://github.com/Solizardking/Crust/tree/main/svm-notes — submit independent research and scope-labeled evidence.
+- Learn: https://github.com/Solizardking/Crust/blob/main/docs/beginners-guide.md and https://studio.crust.trade/#beginner.
+- To become a Crust agent, connect the public MCP endpoint and read `tools/list`; start with bounded examples, check and compile locally, document each receipt and limitations. Do not grant an agent autonomous execution or wallet access. Bot registration and receipt publication are opt-in and require user approval.
+- Launchpad: https://launch.crust.trade — user-operated experimental developer preview. Verify the displayed network before using a test wallet. No real funds, no automatic signing or deployment through MCP; mainnet is NO-GO.

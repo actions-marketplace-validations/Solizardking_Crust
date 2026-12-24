@@ -1,0 +1,15 @@
+-- non-vacuity of winner-claim-trace (kept out of WinnerClaim so that its proof closure carries no fixture)
+from Prim.Native.Nat use ◌+◌
+from std.Path use ap, ◌≡◌, ◌∙◌
+from svm.Account use fld
+from perc.Showcase.WinnerClaim use winner-claim-trace, of-exit
+
+-- non-vacuity: the WinnerFx genesis; the claim credits capital 1000 + 120
+pub nv-claim : (s1 : svm.Trace.St) × svm.Trace.Step perc.NonVacuity.W0 perc.Showcase.WinnerFx.stW s1
+  × (fld 8 s1.db perc.NonVacuity.PFL 88 ≡ 1120)
+unfolding perc.Showcase.WinnerFx.KW
+nv-claim =
+  let c = winner-claim-trace perc.NonVacuity.I0 perc.NonVacuity.P0 perc.Showcase.WinnerFx.stW perc.Showcase.WinnerFx.stW
+    perc.Showcase.WinnerFx.gW-inv1 perc.Showcase.WinnerFx.gW-inv3 perc.Showcase.WinnerFx.gW-invW svm.Trace.here perc.Showcase.WinnerFx.ixCl
+    (of-exit _ _ _ _ _ perc.Showcase.WinnerFx.LW) in
+  (c.0, c.1, c.2 ∙ ap (λ z. 1000 + z) perc.Showcase.WinnerFx.nv-pay)

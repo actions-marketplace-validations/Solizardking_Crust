@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <title>Crust launchpad: a proved bonding curve</title>
-<meta name="description" content="The lean.trading bonding curve rewritten in Crust, with every rule proved on the compiled program, a pool it graduates into, and creator fees behind a post-quantum key.">
+<meta name="description" content="The lean.trading bonding curve rewritten in Crust, with every written rule proved on the compiled program. An experimental, unaudited Devnet/EdgeNet developer preview: strictly NO-GO for mainnet.">
 <meta property="og:title" content="A bonding curve that proves its rules.">
-<meta property="og:description" content="The lean.trading curve, rewritten in Crust and replayed against the live mainnet program.">
+<meta property="og:description" content="The lean.trading curve, rewritten in Crust and replayed against the earlier mainnet program. Experimental and unaudited: strictly NO-GO for mainnet.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crust">
 <meta property="og:url" content="https://crust.trade/launchpad">
@@ -26,6 +26,7 @@
 <header><div class="bar">
   <a class="brand" href="https://crust.trade/" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
   <nav aria-label="Primary">
+    <a href="#status">Status</a>
     <a href="#race">Compute</a>
     <a href="#proved">Proved</a>
     <a class="opt" href="#keys">Post-quantum</a>
@@ -39,10 +40,10 @@
 <div class="hero lp-hero">
   <div class="pitch">
     <h1>A bonding curve that proves its <span class="grad">rules.</span></h1>
-    <p class="lede">This is the lean.trading curve rewritten in Crust. It gives the same answer as the live mainnet program on every trade we replayed, for a fraction of the compute.</p>
-    <div class="lp-chips"><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>103 rules proved</span><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>20,000 trades, 0 differences</span><span class="chip warn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 11 10.5H1ZM6 5v2.6M6 8.9v.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Test network only</span></div>
+    <p class="lede">This is the lean.trading curve rewritten in Crust. It gives the same answer as the earlier mainnet curve on every trade we replayed, for a fraction of the compute.</p>
+    <div class="lp-chips"><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>103 rules proved</span><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>20,000 trades, 0 differences</span><span class="chip warn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 11 10.5H1ZM6 5v2.6M6 8.9v.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Test network only</span><span class="chip bad"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 11 10.5H1ZM6 5v2.6M6 8.9v.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>NO-GO for mainnet</span></div>
     <div class="cta"><a class="btn primary" href="https://github.com/Solizardking/Crust/blob/main/examples/launchpad/launchpad.crust">Read the program</a><a class="btn" href="https://github.com/Solizardking/Crust/blob/main/examples/launchpad/README.md">Reproduce it</a></div>
-    <p class="fine">Unaudited developer preview. You cannot launch or trade a token here yet.</p>
+    <p class="fine">Experimental, unaudited Devnet/EdgeNet developer preview. Strictly NO-GO for mainnet. You cannot launch or trade a token on this page. <a href="#status">See the release gates</a>.</p>
   </div>
 
   <form class="card desk" id="desk" autocomplete="off">
@@ -66,29 +67,49 @@
   </form>
 </div>
 
+<section class="alt" id="status" aria-labelledby="h-status">
+  <div class="head"><h2 id="h-status">Experimental, unaudited, and NO-GO for mainnet.</h2><p>Crust Launchpad is an experimental, unaudited Devnet/EdgeNet developer preview. It is strictly NO-GO for mainnet until all four blocking gates below clear. Do not fund it.</p></div>
+  <ul class="gaps">
+    <li><b>Gate 1: CI and clean builds.</b> CI is restored, and a clean build reproduces the same program bytes.</li>
+    <li><b>Gate 2: Graduation and custody.</b> The graduation and custody design is finalized, and every label says exactly what it covers.</li>
+    <li><b>Gate 3: Turnstile and Devnet acceptance.</b> Turnstile is configured on Railway, and the owner runs and accepts the Devnet test.</li>
+    <li><b>Gate 4: Audit, governance and sign-off.</b> A written independent audit, multisig control of the upgrade authority, and a final human sign-off.</li>
+  </ul>
+  <div class="head" style="margin-top:40px;margin-bottom:20px"><h3>Three different things, kept apart.</h3></div>
+  <div class="trio">
+    <div class="card"><span class="label">The live site</span><p><a href="https://launch.crust.trade">launch.crust.trade</a> lets people launch and trade test tokens. It runs on devnet only.</p></div>
+    <div class="card"><span class="label">The research program</span><p>The Devnet/EdgeNet research program in <a href="https://github.com/Solizardking/Crust/tree/main/examples/launchpad">examples/launchpad</a>, described on this page, has only run on EdgeNet, a test network that gets wiped. Moving it to devnet is still a plan.</p></div>
+    <div class="card"><span class="label">The earlier mainnet curve</span><p>The lean.trading curve on mainnet (<a class="mono" href="https://explorer.solana.com/address/Ce7VhHqg6URfPTLqQHafQuZ2GVjE7mbys2Tq2H8kHvxn">Ce7VhH…kHvxn</a>) is a separate program. The research program replays its prices, fees and rounding, but its accounts, graduation and fee rules differ, so existing curves and clients do not carry over.</p></div>
+  </div>
+  <p class="notice" style="margin-top:28px;max-width:60em">A proof about the contract is not assurance about any website, and a stored post-quantum key commitment is not post-quantum-secure custody. Neither one changes the NO-GO for mainnet.</p>
+</section>
+
 <section class="alt" id="race" aria-labelledby="h-race">
-  <div class="head"><h2 id="h-race">Same trades, four programs.</h2><p>Compute units per instruction. The mainnet curve is the exact program read from the chain. Both Rust versions copy the Crust design, so they show what the language and compiler add.</p></div>
+  <div class="head"><h2 id="h-race">Same trades, five programs.</h2><p>Compute units per instruction. The earlier mainnet curve is the exact program read from the chain. The Rust versions use the Crust design, so they show what the language and compiler add.</p></div>
   <div class="race">
     <div class="card"><h3>Buy</h3><p class="fine">Median of 7,121 accepted buys</p>
-      <div class="lane"><p>Mainnet curve, in Lean <b data-cu="mainnet.buy">1,457</b></p><i style="width:100.0%"></i></div>
+      <div class="lane"><p>Earlier mainnet curve, in Lean <b data-cu="mainnet.buy">1,457</b></p><i style="width:100.0%"></i></div>
       <div class="lane"><p>Rust, idiomatic <b data-cu="rust.buy">527</b></p><i style="width:36.2%"></i></div>
       <div class="lane"><p>Rust, tuned division <b data-cu="rust_tuned.buy">404</b></p><i style="width:27.7%"></i></div>
-      <div class="lane us"><p>Crust <b data-cu="crust.buy">230</b></p><i style="width:15.8%"></i></div>
+      <div class="lane"><p>Rust, by 0sumTX <b data-cu="entry.buy">166</b></p><i style="width:11.4%"></i></div>
+      <div class="lane us"><p>Crust <b data-cu="crust.buy">142</b></p><i style="width:9.7%"></i></div>
     </div>
     <div class="card"><h3>Sell</h3><p class="fine">Median of 3,948 accepted sells</p>
-      <div class="lane"><p>Mainnet curve, in Lean <b data-cu="mainnet.sell">1,425</b></p><i style="width:100.0%"></i></div>
+      <div class="lane"><p>Earlier mainnet curve, in Lean <b data-cu="mainnet.sell">1,425</b></p><i style="width:100.0%"></i></div>
       <div class="lane"><p>Rust, idiomatic <b data-cu="rust.sell">696</b></p><i style="width:48.8%"></i></div>
       <div class="lane"><p>Rust, tuned division <b data-cu="rust_tuned.sell">497</b></p><i style="width:34.9%"></i></div>
-      <div class="lane us"><p>Crust <b data-cu="crust.sell">317</b></p><i style="width:22.2%"></i></div>
+      <div class="lane"><p>Rust, by 0sumTX <b data-cu="entry.sell">246</b></p><i style="width:17.3%"></i></div>
+      <div class="lane us"><p>Crust <b data-cu="crust.sell">156</b></p><i style="width:10.9%"></i></div>
     </div>
     <div class="card"><h3>Claim fees</h3><p class="fine">One payout to two wallets</p>
-      <div class="lane"><p>Mainnet curve, in Lean <b data-cu="mainnet.claim_fees">262</b></p><i style="width:99.2%"></i></div>
+      <div class="lane"><p>Earlier mainnet curve, in Lean <b data-cu="mainnet.claim_fees">262</b></p><i style="width:99.2%"></i></div>
       <div class="lane"><p>Rust, idiomatic <b data-cu="rust.claim_fees">263</b></p><i style="width:99.6%"></i></div>
       <div class="lane"><p>Rust, tuned division <b data-cu="rust_tuned.claim_fees">264</b></p><i style="width:100.0%"></i></div>
-      <div class="lane us"><p>Crust <b data-cu="crust.claim_fees">129</b></p><i style="width:48.9%"></i></div>
+      <div class="lane"><p>Rust, by 0sumTX <b data-cu="entry.claim_fees">92</b></p><i style="width:34.8%"></i></div>
+      <div class="lane us"><p>Crust <b data-cu="crust.claim_fees">88</b></p><i style="width:33.3%"></i></div>
     </div>
   </div>
-  <p class="fine" style="margin-top:20px;max-width:60em">Local test VM, synthetic accounts. We wrote the Rust versions, and a specialist could tune them further. The mainnet program also supports older account layouts and settles to Raydium, so part of its gap is design, not language.</p>
+  <p class="fine" style="margin-top:20px;max-width:60em">Local test VM, synthetic accounts. 0sumTX wrote the fastest Rust version for our public challenge, and beat an earlier Crust. We wrote the other two. <a href="https://github.com/Solizardking/Crust/blob/main/examples/launchpad/CHALLENGE.md">Beat this curve</a>. The earlier mainnet program also supports older account layouts and settles to Raydium, so part of its gap is design, not language.</p>
 </section>
 
 <section id="proved" aria-labelledby="h-proved">
@@ -104,11 +125,11 @@
 </section>
 
 <section class="alt" id="keys" aria-labelledby="h-keys">
-  <div class="head"><h2 id="h-keys">Creator fees behind a post-quantum key.</h2><p>A creator can lock the fee wallet to an ML-DSA-44 key. From then on, moving it takes both that signature and the creator's normal one. A thief with only one of them is refused.</p></div>
+  <div class="head"><h2 id="h-keys">Creator fees and a post-quantum key.</h2><p>A creator can lock the fee wallet to an ML-DSA-44 key. On EdgeNet, moving it then takes both that signature and the creator's normal one, and a thief with only one of them is refused. The launchpad itself stores only the SHA-256 of that key. That commitment limits who can move the fee wallet later. It is not post-quantum-secure custody.</p></div>
   <div class="trio">
     <div class="card"><span class="label">Checked in a program</span><p>A separate verifier program checks the real signature. It costs up to 1,350,000 compute units, close to Solana's 1.4 million limit, so it needs its own transaction.</p></div>
     <div class="card"><span class="label">Made for EdgeNet</span><p>Signatures name Solana's post-quantum test network, so they are worthless on any other. On 23 December 2026 a token went from mint to graduation there in 127 real transactions, and the network refused all 28 attacks.</p></div>
-    <div class="card"><span class="label">What it doesn't cover</span><p>Trades, claims and transaction fees still use Ed25519. This protects where creator fees go, not every wallet.</p></div>
+    <div class="card"><span class="label">What it doesn't cover</span><p>Trades, claims and transaction fees still use Ed25519. This covers where creator fees go on EdgeNet, not every wallet, and it is not post-quantum-secure custody.</p></div>
   </div>
 </section>
 
@@ -116,9 +137,10 @@
   <div class="head"><h2 id="h-limits">What stands between this and real launches.</h2></div>
   <ul class="gaps">
     <li><b>An independent audit.</b> A proof covers the rules we wrote. It can't tell us about one we forgot.</li>
-    <li><b>Raydium.</b> The mainnet curve settles there. This one opens its own pool, so swap routers won't find it until someone integrates them.</li>
+    <li><b>Raydium.</b> The earlier mainnet curve settles there. This one opens its own pool, so swap routers won't find it until someone integrates them.</li>
     <li><b>The verifier.</b> Its cryptography library has no independent audit, and Crust doesn't prove it.</li>
     <li><b>Deployment.</b> It has only run on EdgeNet, a test network that gets wiped. Nothing is on devnet or mainnet.</li>
+    <li><b>The release gates.</b> Mainnet stays NO-GO until all four <a href="#status">blocking gates</a> clear, including a written independent audit, multisig upgrade authority and a final human sign-off.</li>
   </ul>
 </section>
 </main>

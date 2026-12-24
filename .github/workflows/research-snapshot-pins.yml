@@ -1,0 +1,36 @@
+name: Research snapshot pins
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: The snapshots must match the manifest and the pinned source repositories
+        run: python3 scripts/check_research_snapshot_pins.py --upstream
+  # A new contributor's clone: it must stay small and check out completely.
+  fresh-clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: At most 5,000 files and 150 MB, with nothing missing or changed
+        run: |
+          files=$(git ls-files | wc -l)
+          kilobytes=$(du -sk --exclude=.git . | cut -f1)
+          echo "$files files, $kilobytes KB"
+          test "$files" -le 5000
+          test "$kilobytes" -le 153600
+          test -z "$(git status --porcelain)"

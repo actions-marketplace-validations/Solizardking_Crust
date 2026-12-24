@@ -1,0 +1,17 @@
+[package]
+name = "read-fuzz"
+version = "0.0.0"
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.10"
+read = { path = ".." }
+
+[[bin]]
+name = "last"
+path = "fuzz_targets/last.rs"
+
+[workspace]

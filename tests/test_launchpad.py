@@ -234,20 +234,23 @@ class Launched:
 
 class LaunchpadTest(unittest.TestCase):
     def test_receipts_are_about_this_source_and_these_bytes(self):
-        elf, source = sha(compile_program(SOURCE).elf), sha(SOURCE.encode())
+        elf, source = sha(compile_program(SOURCE, optimize=True).elf), sha(SOURCE.encode())
         proof, replay, walk, edgenet = (receipt(n) for n in ("proof", "replay", "walk", "edgenet"))
         self.assertEqual((proof["status"], proof["bytes"]["status"]), ("proved", "proved"))
         self.assertEqual({r["status"] for r in proof["rules"]}, {"proved"})
         self.assertEqual({proof["source_sha256"], replay["source_sha256"], walk["source_sha256"]}, {source})
-        self.assertEqual({proof["elf_sha256"], replay["programs"]["crust"]["elf_sha256"], walk["elf_sha256"],
-                          edgenet["elf_sha256"]}, {elf})
+        self.assertEqual({proof["elf_sha256"], replay["programs"]["crust"]["elf_sha256"], walk["elf_sha256"]}, {elf})
+        self.assertEqual(edgenet["elf_sha256"], sha(compile_program(SOURCE).elf))  # EdgeNet runs the ordinary build
+        self.assertTrue(proof["optimize"])
+        self.assertEqual(replay["bad_calls_refused"], dict.fromkeys(("crust", "rust", "rust_tuned"), 52))
         self.assertEqual(walk["verifier_sha256"], (HERE / "pq-verifier/program.so.sha256").read_text().split()[0])
         rust = (HERE / "rust/program.so.sha256").read_text().split()[::2]
         self.assertEqual(rust, [replay["programs"][n]["elf_sha256"] for n in ("rust", "rust_tuned")])
 
     def test_the_live_run_used_these_programs(self):
         live, walk, verdict = receipt("live"), receipt("walk"), parse_program(SOURCE).accounts["Verdict"]
-        self.assertEqual(live["source_sha256"], sha(SOURCE.encode()))
+        # The source gained the word "fast" after this run, which leaves the ordinary build as it was.
+        self.assertEqual(live["source_sha256"], sha(SOURCE.replace("fast instruction", "instruction").encode()))
         self.assertEqual(live["programs"]["launchpad"]["elf_sha256"], sha(compile_program(SOURCE).elf))
         self.assertEqual(live["programs"]["verifier"]["elf_sha256"], walk["verifier_sha256"])
         self.assertEqual(address_bytes(live["programs"]["verifier"]["address"]), verdict.owner)
@@ -434,7 +437,7 @@ class PageTest(unittest.TestCase):
         from scripts.launchpad_page import PAGE, check, receipts
         text = PAGE.read_text(encoding="utf-8")
         self.assertEqual(check(text, receipts()), [])
-        self.assertTrue(check(text.replace(">230<", ">229<"), receipts()))
+        self.assertTrue(check(text.replace(">142<", ">141<"), receipts()))
         self.assertNotIn("@", re.sub(r"https?://\S+", "", text.split("<main")[1].split("</main>")[0]))
 
     @unittest.skipUnless(shutil.which("node"), "needs node")

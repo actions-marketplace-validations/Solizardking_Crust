@@ -1,0 +1,150 @@
+-- NON-VACUITY of `leg-trace`: the W1 genesis `dbCx` (one Dex 10, one market 11, one portfolio 12 holding a
+-- long leg on it) with the market's activeLegs at its one open leg (`dbL`: the generated `dbCx` already holds 1
+-- there, the rewrite is kept as a no-op so the proofs below read the field off one write) satisfies LegW, with the long leg's raw basis equal to the market's raw long and its one open leg equal to
+-- activeLegs (both bounds tight). Along two transactions through the world (op 4 UpdateOracle by the market's
+-- oracle authority, then op 10 RefreshLeg of the long leg) LegW still holds.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌, ◌^◌
+from native.Bool use eqb, eqb-eq-true_iff
+from std.Bool use Bool, true, false, cond
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Account use Db, Ix, fld, mem, ok
+from perc.Global use world
+from perc.NonVacuity use I4, P4, fromOk
+from perc.Showcase.CounterGen use dbCx
+from perc.Showcase.CounterFx use ixO, KC, KO
+from perc.LegSum use legI
+from perc.LegOps use Flat, FlatS
+from perc.LegTrade use LegW
+
+abbrev pub dbL : Db
+dbL k = cond (eqb k 11) (record (dbCx 11) { bytes = svm.Bytes.wr 8 (dbCx 11).bytes 288 1 }) (dbCx k)
+
+abbrev pub stL : svm.Trace.St
+stL = record { db = dbL ; slot = 400 }
+
+-- ---- the trace: the oracle update, then the refresh
+abbrev pub postLO : Db
+postLO = fromOk ((world I4 P4).run 102 ixO dbL)
+
+pub lfx-orun : (world I4 P4).run 102 ixO dbL ≡ ok postLO
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk
+lfx-orun = refl
+
+pub lfx-oup : perc.CoreOracle.updateOracle ixO dbL ≡ ok postLO
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk
+lfx-oup = refl
+
+pub lfx-oframe : svm.Trace.Frame ixO dbL postLO
+unfolding svm.Account.key mem svm.Bytes.rd svm.Bytes.byte
+lfx-oframe k m = (perc.CoreOracle.oracle-post ixO dbL _ refl lfx-oup).frame k (grind_qf m)
+
+abbrev pub stL1 : svm.Trace.St
+stL1 = record { db = svm.Account.commit (std.List.◌++◌ ixO.writable []) dbL postLO ; slot = 450 }
+
+pub lfx-ostep : svm.Trace.Step (world I4 P4) stL stL1
+lfx-ostep = unfold svm.Trace.regPda in svm.Trace.step omega (svm.Trace.tours ixO _ refl (unfold world mem in refl) (unfold world svm.Trace.signersOk in refl) lfx-orun lfx-oframe svm.Trace.tnil)
+
+abbrev pub postL : Db
+postL = fromOk ((world I4 P4).run 102 perc.RefreshFx.ixR stL1.db)
+
+pub lfx-run : (world I4 P4).run 102 perc.RefreshFx.ixR stL1.db ≡ ok postL
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk svm.Account.commit svm.Account.reap
+lfx-run = refl
+
+pub lfx-ref : perc.CoreRefresh.refreshLeg perc.RefreshFx.ixR stL1.db ≡ ok postL
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk svm.Account.commit svm.Account.reap
+lfx-ref = refl
+
+pub lfx-frame : svm.Trace.Frame perc.RefreshFx.ixR stL1.db postL
+unfolding svm.Account.key mem
+lfx-frame k m = (perc.CoreRefresh.refresh-post perc.RefreshFx.ixR stL1.db _ lfx-ref).frame k (grind_qf m) (grind_qf m) (grind_qf m)
+
+abbrev pub stL2 : svm.Trace.St
+stL2 = record { db = svm.Account.commit (std.List.◌++◌ perc.RefreshFx.ixR.writable []) stL1.db postL ; slot = 500 }
+
+pub lfx-step : svm.Trace.Step (world I4 P4) stL1 stL2
+lfx-step = svm.Trace.step omega (svm.Trace.tours perc.RefreshFx.ixR _ refl (unfold world mem in refl) (unfold world svm.Trace.signersOk in refl) lfx-run lfx-frame svm.Trace.tnil)
+
+pub lfx-reach : svm.Trace.Reach (world I4 P4) stL stL2
+lfx-reach = svm.Trace.next (svm.Trace.next svm.Trace.here lfx-ostep) lfx-step
+
+-- ---- LegW at the genesis
+pub lfx-pfl : (k : ℕ) → (dbL k).owner ≡ 102 → native.List.length (dbL k).bytes ≡ 976 → k ≡ 12
+lfx-pfl k o l = perc.Solvency.bsplit (eqb k 10) (λ e. absurd (let x = rw ((eqb-eq-true_iff _ _).0 e) at l in cc))
+  (λ e. perc.Solvency.bsplit (eqb k 11) (λ e1. absurd (let x = rw (e, e1, svm.Bytes.length-wr 8 (dbCx 11).bytes 288 1) at l in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k 12) (λ e2. (eqb-eq-true_iff _ _).0 e2) (λ e2. absurd (let x = rw (e, e1, e2) at o in cc))))
+
+pub lfx-st : (mk : Bool) (k : ℕ) → perc.Global.stateOf 102 mk (dbL k) ≡ true → k ≡ cond mk 11 12
+unfolding KC perc.Global.stateOf
+lfx-st mk k d = perc.Solvency.bsplit mk (λ t. go1 (rw t at d) t) (λ t. go2 (rw t at d) t)
+  where
+    go1 : perc.Global.stateOf 102 true (dbL k) ≡ true → mk ≡ true → k ≡ cond mk 11 12
+    go1 d2 t = rw t (perc.Solvency.bsplit (eqb k 10) (λ e. absurd (let x = rw ((eqb-eq-true_iff _ _).0 e) at d2 in cc))
+      (λ e. perc.Solvency.bsplit (eqb k 11) (λ e1. (eqb-eq-true_iff _ _).0 e1)
+      (λ e1. perc.Solvency.bsplit (eqb k 12) (λ e2. absurd (let x = rw (e, e1, e2) at d2 in cc)) (λ e2. absurd (let x = rw (e, e1, e2) at d2 in cc)))))
+    go2 : perc.Global.stateOf 102 false (dbL k) ≡ true → mk ≡ false → k ≡ cond mk 11 12
+    go2 d2 t = rw t (perc.Solvency.bsplit (eqb k 10) (λ e. absurd (let x = rw ((eqb-eq-true_iff _ _).0 e) at d2 in cc))
+      (λ e. perc.Solvency.bsplit (eqb k 11) (λ e1. absurd (let x = rw ((eqb-eq-true_iff _ _).0 e1) at d2 in grind_qf (x, svm.Bytes.length-wr 8 (dbCx 11).bytes 288 1)))
+      (λ e1. perc.Solvency.bsplit (eqb k 12) (λ e2. (eqb-eq-true_iff _ _).0 e2) (λ e2. absurd (let x = rw (e, e1, e2) at d2 in cc)))))
+
+pub lfx-slot : (j : ℕ) → j < 8 → FlatS dbL 12 j
+unfolding fld svm.Bytes.rd svm.Bytes.byte perc.CoreRefresh.legB
+lfx-slot zero h = (λ z. omega z, omega, λ z. omega z)
+lfx-slot (suc zero) h = (λ z. omega z, omega, λ z. refl)
+lfx-slot (suc (suc zero)) h = (λ z. omega z, omega, λ z. refl)
+lfx-slot (suc (suc (suc zero))) h = (λ z. omega z, omega, λ z. refl)
+lfx-slot (suc (suc (suc (suc zero)))) h = (λ z. omega z, omega, λ z. refl)
+lfx-slot (suc (suc (suc (suc (suc zero))))) h = (λ z. omega z, omega, λ z. refl)
+lfx-slot (suc (suc (suc (suc (suc (suc zero)))))) h = (λ z. omega z, omega, λ z. refl)
+lfx-slot (suc (suc (suc (suc (suc (suc (suc zero))))))) h = (λ z. omega z, omega, λ z. refl)
+lfx-slot (suc (suc (suc (suc (suc (suc (suc (suc j)))))))) h = absurd (omega h)
+
+-- the leg's sums: raw long = the market's raw long, raw short 0, one open leg = activeLegs
+pub lfx-vals : (legI 0 dbL 12 11 ≡ fld 8 dbL 11 224) × (0 < fld 8 dbL 11 224) × (legI 1 dbL 12 11 ≤ fld 8 dbL 11 232)
+  × (legI 2 dbL 12 11 ≡ fld 8 dbL 11 288) × (legI 2 dbL 12 11 ≡ 1)
+unfolding fld svm.Bytes.rd svm.Bytes.byte svm.Bytes.wr perc.LegSum.sumS
+lfx-vals = (refl, omega, omega, refl, refl)
+
+-- the portfolio's header lock is its one leg's lock
+pub lfx-lock : perc.LockSum.LockAt dbL 12
+unfolding fld svm.Bytes.rd svm.Bytes.byte perc.LockSum.ssumS
+lfx-lock = refl
+
+-- the market's raw short is 0; portfolio 12 is a Core portfolio
+pub lfx-short : fld 8 dbL 11 232 ≡ 0
+unfolding fld svm.Bytes.rd svm.Bytes.byte svm.Bytes.wr
+lfx-short = refl
+
+pub lfx-sf : perc.LegSum.SF 102 dbL 12
+unfolding perc.Global.stateOf svm.Bytes.rd svm.Bytes.byte
+lfx-sf = refl
+
+pub lfx-w : LegW 102 dbL
+lfx-w =
+  ( ( λ k o l j hj. rw (lfx-pfl k o l) (lfx-slot j hj)
+    , λ i ri M sm S nd cp. rw (lfx-st true M sm)
+        (omega (svm.Trace.sumv-single (λ d s. legI i d s 11) dbL 12 S (λ s m. lfx-st false s (cp s m)) nd, val i ri))
+    -- EXACT: every covering list holds portfolio 12, whose long leg is the market's whole raw long
+    , λ i re M sm S nd ol cv. let eM : M ≡ 11 = lfx-st true M sm in
+        rw eM (vr i re S (std.Path.subst (λ x. perc.LegRev.Cover 102 i dbL x S) eM cv)) )
+  , λ k s. rw (lfx-st true k s) omega
+  , λ F s. rw (lfx-st false F s) lfx-lock
+  , λ F s. rw (lfx-st false F s) omega )
+  where
+    vr0 : (S : List ℕ) → perc.LegRev.Cover 102 0 dbL 11 S → fld 8 dbL 11 224 ≤ svm.Trace.sumV (λ d F. legI 0 d F 11) dbL S
+    vr0 S cv = let m = cv 12 lfx-sf (rw lfx-vals.0 lfx-vals.1) in
+      omega (lfx-vals.0, perc.LegRev.sumv-ge (λ d F. legI 0 d F 11) dbL 12 S m)
+    vr : (i : ℕ) → perc.LegSum.RawE i → (S : List ℕ) → perc.LegRev.Cover 102 i dbL 11 S
+      → fld 8 dbL 11 (perc.LegSum.iTot i) ≤ svm.Trace.sumV (λ d F. legI i d F 11) dbL S
+    vr i (inl e) S cv = rw e (vr0 S (std.Path.subst (λ x. perc.LegRev.Cover 102 x dbL 11 S) e cv))
+    vr i (inr e) S cv = rw (e, lfx-short) omega
+    val : (i : ℕ) → perc.LegOps.RawI i → legI i dbL 12 11 ≤ fld 8 dbL 11 (perc.LegSum.iTot i)
+    val i (inl e) = rw e (omega lfx-vals.0)
+    val i (inr (inl e)) = rw e lfx-vals.2
+    val i (inr (inr e)) = rw e (omega lfx-vals.3)
+
+-- ==== the TRACE theorem along the trace
+pub nv-leg-exact : perc.LegTrace.ExactSums 102 stL2.db
+nv-leg-exact = perc.LegTrace.leg-exact-trace I4 P4 stL stL2 lfx-w lfx-reach

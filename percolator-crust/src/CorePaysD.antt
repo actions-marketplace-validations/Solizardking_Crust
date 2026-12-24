@@ -1,0 +1,284 @@
+-- STEP 3 (stretch): CorePays discharged from Core-side PRE-STATE facts, through Core's model in the declared world
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌, ◌/◌
+from std.Bool use true, false, cond
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from native.Bool use eqb
+from svm.Account use Db, Ix, key, ok
+from std.Bool use ◌||◌
+
+pub cpi-eq : (ix : Ix) (k amt : ℕ) → perc.InsPromisesD.wdCpiIx ix (perc.Ins.Module.withdrawOp k) amt ≡ perc.Ins.Module.withdrawCpi k ix amt
+unfolding perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx svm.sBPF.Prog.cpiIx svm.sBPF.Prog.pick svm.Bytes.le svm.Bytes.wr native.List.replicate
+cpi-eq ix k amt = refl
+
+-- the declared world's callee on the pool-signed payout CPI is Core's program (ported from perc.Liveness.callee-W)
+pub callee-WD : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (k amt : ℕ)
+  → svm.Trace.sigOk (perc.Global.base I P) I.ins ix.signers [ key ix 0 ] ≡ true → key ix 9 ≡ I.core
+  → (d : Db) → perc.Prog.InsWorld.calleeD I P I.ins ix.signers (perc.Ins.Module.withdrawCpi k ix amt) d ≡ perc.CoreOps.coreProgram svm.Spl.tokenProgram (perc.Ins.Module.withdrawCpi k ix amt) d
+unfolding perc.Prog.InsWorld.calleeD perc.Global.coreRun perc.CoreAll.ownRun perc.Global.coreRunC
+callee-WD I P ix k amt so k9 d =
+  let W = perc.Ins.Module.withdrawCpi k ix amt in
+  let sg : W.signers ≡ [ key ix 0 ] = unfold perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx in refl in
+  let pg : W.prog ≡ key ix 9 = unfold perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx in refl in
+  let op : svm.Bytes.rd 1 W.ixd 0 ≡ perc.Ins.Module.withdrawOp k = unfold perc.Ins.Module.withdrawCpi in
+    perc.Ins.Promises.coreIx-op ix _ _ _ _ (perc.Ins.Module.withdrawOp k) amt (unfold perc.Ins.Module.withdrawOp in grind_qf) in
+  let c1 : svm.Trace.sigOk (perc.Global.base I P) I.ins ix.signers W.signers ≡ true = rw sg so in
+  let c2 : eqb W.prog I.core ≡ true = rw (pg, k9) (svm.Account.eqb-refl I.core) in
+  let wo : (perc.Ins.Module.withdrawOp k ≡ 9) ⊎ (perc.Ins.Module.withdrawOp k ≡ 25) = unfold perc.Ins.Module.withdrawOp in perc.Solvency.bsplit (eqb k 0) (λ e. inl (rw e refl)) (λ e. inr (rw e refl)) in
+  let c3 : eqb (svm.Bytes.rd 1 W.ixd 0) 7 ≡ false = rw op (sel3 wo) in
+  let c4 : (eqb (svm.Bytes.rd 1 W.ixd 0) 6 || eqb (svm.Bytes.rd 1 W.ixd 0) 8 || eqb (svm.Bytes.rd 1 W.ixd 0) 24) ≡ false = rw op (sel4 wo) in
+  let c5 : eqb (svm.Bytes.rd 1 W.ixd 0) 10 ≡ false = rw op (sel5 wo) in
+  let c6 : eqb (svm.Bytes.rd 1 W.ixd 0) 17 ≡ false = rw op (sel6 wo) in
+  let c7 : eqb (svm.Bytes.rd 1 W.ixd 0) 16 ≡ false = rw op (sel7 wo) in
+  let c8 : eqb (svm.Bytes.rd 1 W.ixd 0) 14 ≡ false = rw op (sel8 wo) in
+  let c9 : eqb (svm.Bytes.rd 1 W.ixd 0) 12 ≡ false = rw op (sel9 wo) in
+  let c10 : eqb (svm.Bytes.rd 1 W.ixd 0) 11 ≡ false = rw op (sel10 wo) in
+  let c11 : eqb (svm.Bytes.rd 1 W.ixd 0) 23 ≡ false = rw op (sel11 wo) in
+  let c12 : eqb (svm.Bytes.rd 1 W.ixd 0) 4 ≡ false = rw op (sel12 wo) in
+  let c13 : eqb (svm.Bytes.rd 1 W.ixd 0) 13 ≡ false = rw op (sel13 wo) in
+  rw (c1, c2, c11, c12, c5, c6, c7, c8, c9, c10, c13, c3, c4) refl
+  where
+    sel13 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 13 ≡ false
+    sel13 (inl e) = rw e refl
+    sel13 (inr e) = rw e refl
+    sel12 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 4 ≡ false
+    sel12 (inl e) = rw e refl
+    sel12 (inr e) = rw e refl
+    sel11 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 23 ≡ false
+    sel11 (inl e) = rw e refl
+    sel11 (inr e) = rw e refl
+    sel10 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 11 ≡ false
+    sel10 (inl e) = rw e refl
+    sel10 (inr e) = rw e refl
+    sel9 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 12 ≡ false
+    sel9 (inl e) = rw e refl
+    sel9 (inr e) = rw e refl
+    sel7 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 16 ≡ false
+    sel7 (inl e) = rw e refl
+    sel7 (inr e) = rw e refl
+    sel8 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 14 ≡ false
+    sel8 (inl e) = rw e refl
+    sel8 (inr e) = rw e refl
+    sel6 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 17 ≡ false
+    sel6 (inl e) = rw e refl
+    sel6 (inr e) = rw e refl
+    sel5 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 10 ≡ false
+    sel5 (inl e) = rw e refl
+    sel5 (inr e) = rw e refl
+    sel3 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 7 ≡ false
+    sel3 (inl e) = rw e refl
+    sel3 (inr e) = rw e refl
+    sel4 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → (eqb n 6 || eqb n 8 || eqb n 24) ≡ false
+    sel4 (inl e) = rw e refl
+    sel4 (inr e) = rw e refl
+
+-- an InsuranceModule withdrawal (whose Core CPI is run by the ported Core) changes only the pool, the
+
+-- ---- the burn (wPre) under the world's env, on a withdrawal meeting WdOk: local 1 is the pool's kind, the payout
+-- (local 13) is at most the market's cash bucket for that kind, and the burn leaves accounts 3-8 alone
+abbrev pub BS : perc.Global.Ids → perc.Global.Params → Ix → Db → svm.sBPF.Prog.PS
+BS I P ix db = perc.InsPromisesD.burnSt I P ix db
+
+pub burn-kind : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) → perc.InsPromisesD.WdOk ix db
+  → (BS I P ix db).1 1 ≡ perc.Ins.Module.kindOf ix db
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.Account.fld perc.Ins.Module.kindOf svm.Account.nAccs perc.Ins.Module.len perc.Ins.Layout.P_poolKind
+burn-kind I P ix db R = grind (R.0, R.12)
+
+pub burn-pay : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) → perc.InsPromisesD.WdOk ix db
+  → (BS I P ix db).1 13 ≤ svm.Account.fld 8 db (key ix 4) (perc.Ins.Module.cashOff ((BS I P ix db).1 1))
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.Account.fld perc.Ins.Module.cashOff
+burn-pay I P ix db R =
+  let a = svm.Bytes.rd 8 ix.ixd 1 in let d = svm.Account.fld 8 db (key ix 0) 16 in
+  let ad : a ≤ d = omega (R.26, R.27) in
+  grind (perc.CloseFwd.md-le a (svm.Account.fld 8 db (key ix 4) 184) d ad, perc.CloseFwd.md-le a (svm.Account.fld 8 db (key ix 4) 400) d ad, perc.CloseFwd.md-le a 0 d ad)
+
+pub burn-frame : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) (k : ℕ)
+  → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → (BS I P ix db).0 k ≡ db k
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.Account.put svm.Account.setData svm.Account.upd
+burn-frame I P ix db k n0 n1 = grind (n0, n1)
+
+-- ==== CORE-SIDE PRE-STATE FACTS (no trust): Core's Dex and market for the pool's kind, the market naming the Dex and the
+-- pool as its authority, the Dex's mint and vault, the token accounts live and matching, and Core's books covering the
+-- market's cash bucket (bucket ≤ Dex total, ≤ Dex vault balance, ≤ the vault's tokens; the destination has room)
+abbrev pub CoreOk : perc.Global.Ids → perc.Global.Params → Ix → Db → Type 0
+CoreOk I P ix db = let k = perc.Ins.Module.kindOf ix db in let F = svm.Account.fld in let cash = F 8 db (key ix 4) (perc.Ins.Module.cashOff k) in
+  (ix.prog ≡ I.ins) × (key ix 9 ≡ I.core) × (key ix 8 ≡ svm.Spl.TOKEN_PROGRAM) × (svm.Trace.sigOk (perc.Global.base I P) I.ins ix.signers [ key ix 0 ] ≡ true)
+  × (perc.Global.isDex I.core (db (key ix 3)) ≡ true) × (perc.Global.stateOf I.core true (db (key ix 4)) ≡ true)
+  × (F 32 db (key ix 4) perc.Core.M_dex ≡ key ix 3) × (F 32 db (key ix 4) (perc.CoreOps.authOff k) ≡ key ix 0) × (key ix 0 ≡ 0 → ⊥)
+  × (key ix 6 ≡ F 32 db (key ix 3) perc.Core.D_quoteMint) × (key ix 7 ≡ F 32 db (key ix 3) perc.Core.D_vaultPda)
+  × ((db (key ix 6)).owner ≡ svm.Spl.TOKEN_PROGRAM) × (native.List.length (db (key ix 6)).bytes ≡ svm.Spl.MINT_LEN) × (F 1 db (key ix 6) svm.Spl.M_isInitialized ≡ 1)
+  × (F 1 db (key ix 6) svm.Spl.M_decimals ≡ F 1 db (key ix 3) perc.Core.D_decimals)
+  × ((db (key ix 7)).owner ≡ svm.Spl.TOKEN_PROGRAM) × (native.List.length (db (key ix 7)).bytes ≡ svm.Spl.ACCOUNT_LEN) × (F 1 db (key ix 7) svm.Spl.T_state ≡ 1)
+  × (F 32 db (key ix 7) svm.Spl.T_mint ≡ key ix 6) × (F 32 db (key ix 7) svm.Spl.T_owner ≡ key ix 7)
+  × ((db (key ix 5)).owner ≡ svm.Spl.TOKEN_PROGRAM) × (native.List.length (db (key ix 5)).bytes ≡ svm.Spl.ACCOUNT_LEN) × (F 1 db (key ix 5) svm.Spl.T_state ≡ 1)
+  × (F 32 db (key ix 5) svm.Spl.T_mint ≡ key ix 6)
+  × (cash ≤ F 8 db (key ix 3) (perc.CoreOps.totOff k)) × (cash ≤ F 8 db (key ix 3) perc.Core.D_vaultBalance) × (cash ≤ svm.Spl.amount db (key ix 7))
+  × (svm.Spl.amount db (key ix 5) + cash < 2 ^ 64)
+
+-- distinct account keys from WdOk's no-alias clause
+pub wd-ne : (ix : Ix) (db : Db) → perc.InsPromisesD.WdOk ix db → (j i : ℕ) → j < 10 → i < 10 → (j ≡ i → ⊥) → eqb (key ix j) (key ix i) ≡ false
+wd-ne ix db R j i lj li nji = perc.Solvency.bsplit (native.Bool.ltb i j)
+  (λ z. (native.Bool.eqb-eq-false_iff _ _).1 (svm.Account.nonDup-ne ix j i (R.2 j lj) ((native.Bool.ltb-eq-true_iff _ _).0 z) (omega (R.0, lj))))
+  (λ z. (native.Bool.eqb-eq-false_iff _ _).1 (λ e. svm.Account.nonDup-ne ix i j (R.2 i li) (omega ((native.Bool.ltb-eq-false_iff _ _).0 z, nji)) (omega (R.0, li)) (sym e)))
+
+-- Core's requires on the payout CPI, on the pre state
+pub cw-ok : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) (amt : ℕ) → perc.InsPromisesD.WdOk ix db → CoreOk I P ix db
+  → 0 < amt → amt ≤ svm.Account.fld 8 db (key ix 4) (perc.Ins.Module.cashOff (perc.Ins.Module.kindOf ix db))
+  → svm.Account.allOk (perc.CoreOps.cwChecks (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix amt) db (perc.Ins.Module.cashOff (perc.Ins.Module.kindOf ix db))
+      (perc.CoreOps.authOff (perc.Ins.Module.kindOf ix db)) (perc.CoreOps.totOff (perc.Ins.Module.kindOf ix db))) ≡ true
+unfolding perc.CoreOps.cwChecks perc.Ins.Module.nonDup svm.Account.allOk perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx svm.Account.isSigner svm.Account.isWritable svm.Account.isDup svm.Account.mem svm.Account.key svm.Bytes.wr native.List.replicate perc.Ins.Module.len svm.Account.fld perc.Global.isDex perc.Global.stateOf svm.Account.nAccs svm.Account.ixLen perc.Ins.Module.tokProgOk
+cw-ok I P ix db amt R C pos pay =
+  let k = perc.Ins.Module.kindOf ix db in
+  let al : amt < 2 ^ 64 = omega (pay, svm.Account.fld-lt 8 db (key ix 4) (perc.Ins.Module.cashOff k)) in
+  let am : svm.Bytes.rd 8 (perc.Ins.Module.withdrawCpi k ix amt).ixd 1 ≡ amt = perc.Ins.Promises.coreIx-amount ix (key ix 9) [ key ix 3, key ix 4, key ix 0, key ix 5, key ix 6, key ix 7, key ix 8 ]
+    [ key ix 3, key ix 4, key ix 5, key ix 7 ] [ key ix 0 ] (perc.Ins.Module.withdrawOp k) amt al in
+  let dxf : (eqb (db (key ix 3)).owner I.core ≡ true) × (eqb (native.List.length (db (key ix 3)).bytes) perc.Core.DEX_SIZE ≡ true)
+      × (eqb (svm.Bytes.rd 4 (db (key ix 3)).bytes 0) perc.Core.MAGIC_DEX ≡ true) = unfold perc.Global.isDex in grind_qf C.4 in
+  let mkf : (eqb (db (key ix 4)).owner I.core ≡ true) × (eqb (native.List.length (db (key ix 4)).bytes) perc.Core.MKT_SIZE ≡ true)
+      × (eqb (svm.Bytes.rd 4 (db (key ix 4)).bytes 0) perc.Core.MAGIC_MARKET ≡ true) = unfold perc.Global.stateOf in grind_qf C.5 in
+  let F = svm.Account.fld in
+  let b1 : native.Bool.leb amt (F 8 db (key ix 4) (perc.Ins.Module.cashOff k)) ≡ true = (native.Bool.leb-eq-true_iff _ _).1 pay in
+  let b2 : native.Bool.leb amt (F 8 db (key ix 3) (perc.CoreOps.totOff k)) ≡ true = (native.Bool.leb-eq-true_iff _ _).1 (omega (pay, C.24)) in
+  let b3 : native.Bool.leb amt (F 8 db (key ix 3) perc.Core.D_vaultBalance) ≡ true = (native.Bool.leb-eq-true_iff _ _).1 (omega (pay, C.25)) in
+  let lk2 : eqb (key ix 3) (F 32 db (key ix 4) perc.Core.M_dex) ≡ true = rw C.6 (svm.Account.eqb-refl (key ix 3)) in
+  let au2 : eqb (key ix 0) (F 32 db (key ix 4) (perc.CoreOps.authOff k)) ≡ true = rw C.7 (svm.Account.eqb-refl (key ix 0)) in
+  let az2 : eqb (F 32 db (key ix 4) (perc.CoreOps.authOff k)) 0 ≡ false = rw C.7 ((native.Bool.eqb-eq-false_iff _ _).1 C.8) in
+  let qm2 : eqb (key ix 6) (F 32 db (key ix 3) perc.Core.D_quoteMint) ≡ true = rw C.9 (svm.Account.eqb-refl (F 32 db (key ix 3) perc.Core.D_quoteMint)) in
+  let vk2 : eqb (key ix 7) (F 32 db (key ix 3) perc.Core.D_vaultPda) ≡ true = rw C.10 (svm.Account.eqb-refl (F 32 db (key ix 3) perc.Core.D_vaultPda)) in
+  let mo2 : eqb (db (key ix 6)).owner (key ix 8) ≡ true = rw (C.11, C.2) (svm.Account.eqb-refl svm.Spl.TOKEN_PROGRAM) in
+  let vo2 : eqb (db (key ix 7)).owner (key ix 8) ≡ true = rw (C.15, C.2) (svm.Account.eqb-refl svm.Spl.TOKEN_PROGRAM) in
+  let tp : perc.Ins.Module.tokProgOk (key ix 8) ≡ true = rw C.2 refl in
+  rw (am, C.1) (grind_qf (dxf, mkf, tp, b1, b2, b3, lk2, au2, az2, qm2, vk2, mo2, vo2, (native.Bool.ltb-eq-true_iff _ _).1 pos, wd-ne ix db R 0 3 omega omega (λ e. omega e), wd-ne ix db R 0 4 omega omega (λ e. omega e), wd-ne ix db R 0 5 omega omega (λ e. omega e), wd-ne ix db R 0 6 omega omega (λ e. omega e), wd-ne ix db R 0 7 omega omega (λ e. omega e), wd-ne ix db R 0 8 omega omega (λ e. omega e), wd-ne ix db R 3 0 omega omega (λ e. omega e), wd-ne ix db R 3 4 omega omega (λ e. omega e), wd-ne ix db R 3 5 omega omega (λ e. omega e), wd-ne ix db R 3 6 omega omega (λ e. omega e), wd-ne ix db R 3 7 omega omega (λ e. omega e), wd-ne ix db R 3 8 omega omega (λ e. omega e), wd-ne ix db R 4 0 omega omega (λ e. omega e), wd-ne ix db R 4 3 omega omega (λ e. omega e), wd-ne ix db R 4 5 omega omega (λ e. omega e), wd-ne ix db R 4 6 omega omega (λ e. omega e), wd-ne ix db R 4 7 omega omega (λ e. omega e), wd-ne ix db R 4 8 omega omega (λ e. omega e), wd-ne ix db R 5 0 omega omega (λ e. omega e), wd-ne ix db R 5 3 omega omega (λ e. omega e), wd-ne ix db R 5 4 omega omega (λ e. omega e), wd-ne ix db R 5 6 omega omega (λ e. omega e), wd-ne ix db R 5 7 omega omega (λ e. omega e), wd-ne ix db R 5 8 omega omega (λ e. omega e), wd-ne ix db R 6 0 omega omega (λ e. omega e), wd-ne ix db R 6 3 omega omega (λ e. omega e), wd-ne ix db R 6 4 omega omega (λ e. omega e), wd-ne ix db R 6 5 omega omega (λ e. omega e), wd-ne ix db R 6 7 omega omega (λ e. omega e), wd-ne ix db R 6 8 omega omega (λ e. omega e), wd-ne ix db R 7 0 omega omega (λ e. omega e), wd-ne ix db R 7 3 omega omega (λ e. omega e), wd-ne ix db R 7 4 omega omega (λ e. omega e), wd-ne ix db R 7 5 omega omega (λ e. omega e), wd-ne ix db R 7 6 omega omega (λ e. omega e), wd-ne ix db R 7 8 omega omega (λ e. omega e), wd-ne ix db R 8 0 omega omega (λ e. omega e), wd-ne ix db R 8 3 omega omega (λ e. omega e), wd-ne ix db R 8 4 omega omega (λ e. omega e), wd-ne ix db R 8 5 omega omega (λ e. omega e), wd-ne ix db R 8 6 omega omega (λ e. omega e), wd-ne ix db R 8 7 omega omega (λ e. omega e)))
+
+-- the token program's requires on Core's vault-signed transfer, on the pre state
+pub tc-ok : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) (amt : ℕ) → perc.InsPromisesD.WdOk ix db → CoreOk I P ix db
+  → amt ≤ svm.Account.fld 8 db (key ix 4) (perc.Ins.Module.cashOff (perc.Ins.Module.kindOf ix db))
+  → svm.Account.allOk (svm.Spl.tcChecks (perc.CoreOps.cwTransfer (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix amt) db) db) ≡ true
+unfolding svm.Spl.tcChecks svm.Account.allOk perc.CoreOps.cwTransfer perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx svm.Account.key svm.Account.isSigner svm.Account.isWritable svm.Account.mem svm.Account.nAccs svm.Account.ixLen svm.Account.fld svm.Spl.amount svm.Bytes.wr native.List.replicate
+tc-ok I P ix db amt R C pay =
+  let k = perc.Ins.Module.kindOf ix db in let W = perc.Ins.Module.withdrawCpi k ix amt in
+  let al : amt < 2 ^ 64 = omega (pay, svm.Account.fld-lt 8 db (key ix 4) (perc.Ins.Module.cashOff k)) in
+  let am : svm.Bytes.rd 8 (perc.CoreOps.cwTransfer W db).ixd 1 ≡ amt = perc.Linked.cwT-amount W db ∙ perc.Ins.Promises.coreIx-amount ix (key ix 9) [ key ix 3, key ix 4, key ix 0, key ix 5, key ix 6, key ix 7, key ix 8 ]
+    [ key ix 3, key ix 4, key ix 5, key ix 7 ] [ key ix 0 ] (perc.Ins.Module.withdrawOp k) amt al in
+  let dc : svm.Bytes.rd 1 (perc.CoreOps.cwTransfer W db).ixd 9 ≡ svm.Account.fld 1 db (key ix 3) perc.Core.D_decimals = perc.Exit.cwT-dec W db in
+  rw (am, dc) (grind (C, pay, wd-ne ix db R 5 7 omega omega (λ e. omega e)))
+
+-- ==== CorePays DISCHARGED: on a withdrawal meeting WdOk, Core-side pre-state facts (CoreOk) make Core's run of the
+-- exact payout CPI succeed, through the declared world's callee (calleeD), Core's model and the token program's
+pub core-paysD : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) → perc.InsPromisesD.WdOk ix db → CoreOk I P ix db
+  → 0 < (perc.InsPromisesD.burnSt I P ix db).1 13 → (d : Db) × (perc.InsPromisesD.wdCpiRun I P ix db ≡ ok d)
+unfolding perc.Ins.Module.withdrawOp perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx svm.Account.key perc.CoreOps.cwTransfer
+core-paysD I P ix db R C h =
+  let B = BS I P ix db in let k0 = B.1 1 in let kd = perc.Ins.Module.kindOf ix db in let amt = B.1 13 in
+  let kk : k0 ≡ kd = burn-kind I P ix db R in
+  let pay : amt ≤ svm.Account.fld 8 db (key ix 4) (perc.Ins.Module.cashOff kd) =
+    std.Path.subst (λ q. amt ≤ svm.Account.fld 8 db (key ix 4) (perc.Ins.Module.cashOff q)) kk (burn-pay I P ix db R) in
+  let W = perc.Ins.Module.withdrawCpi kd ix amt in
+  let ce : perc.InsPromisesD.wdCpiIx ix (cond (eqb k0 0) 9 25) amt ≡ W = ap (λ q. perc.InsPromisesD.wdCpiIx ix (cond (eqb q 0) 9 25) amt) kk ∙ cpi-eq ix kd amt in
+  let fr = λ (j : ℕ) (a : eqb (key ix j) (key ix 0) ≡ false) (b : eqb (key ix j) (key ix 1) ≡ false). burn-frame I P ix db (key ix j) a b in
+  let f3 = fr 3 (wd-ne ix db R 3 0 omega omega (λ e. omega e)) (wd-ne ix db R 3 1 omega omega (λ e. omega e)) in
+  let f4 = fr 4 (wd-ne ix db R 4 0 omega omega (λ e. omega e)) (wd-ne ix db R 4 1 omega omega (λ e. omega e)) in
+  let f5 = fr 5 (wd-ne ix db R 5 0 omega omega (λ e. omega e)) (wd-ne ix db R 5 1 omega omega (λ e. omega e)) in
+  let f6 = fr 6 (wd-ne ix db R 6 0 omega omega (λ e. omega e)) (wd-ne ix db R 6 1 omega omega (λ e. omega e)) in
+  let f7 = fr 7 (wd-ne ix db R 7 0 omega omega (λ e. omega e)) (wd-ne ix db R 7 1 omega omega (λ e. omega e)) in
+  let cO = perc.Ins.Module.cashOff kd in let aO = perc.CoreOps.authOff kd in let tO = perc.CoreOps.totOff kd in
+  let cw : svm.Account.allOk (perc.CoreOps.cwChecks W B.0 cO aO tO) ≡ true =
+    ap svm.Account.allOk (perc.Linked.cwChecks-cong W db B.0 cO aO tO f3 f4 f6 f7) ∙ cw-ok I P ix db amt R C h pay in
+  let tcB : perc.CoreOps.cwTransfer W B.0 ≡ perc.CoreOps.cwTransfer W db = perc.Linked.cwTransfer-cong W db B.0 f3 in
+  let tc : svm.Account.allOk (svm.Spl.tcChecks (perc.CoreOps.cwTransfer W B.0) B.0) ≡ true =
+    ap (λ T. svm.Account.allOk (svm.Spl.tcChecks T B.0)) tcB ∙ ap svm.Account.allOk (svm.Spl.tcChecks-cong (perc.CoreOps.cwTransfer W db) db B.0 f7 f6 f5) ∙ tc-ok I P ix db amt R C pay in
+  let n6 : key W 6 ≡ W.prog → ⊥ = λ e. absurd (let z : std.Bool.true ≡ std.Bool.false = std.Path.sym ((native.Bool.eqb-eq-true_iff _ _).1 e) ∙ wd-ne ix db R 8 9 omega omega (λ e2. omega e2) in cc) in
+  let cs = perc.Linked.core-succeeds cO aO tO W B.0 cw tc n6 in
+  let cr : perc.Prog.InsWorld.calleeD I P I.ins ix.signers W B.0 ≡ ok cs.0 =
+    callee-WD I P ix kd amt C.3 C.1 B.0 ∙ perc.Linked.coreProgram-W svm.Spl.tokenProgram kd ix amt B.0 ∙ cs.1 in
+  let al : amt < 2 ^ 64 = omega (pay, svm.Account.fld-lt 8 db (key ix 4) cO) in
+  let opq : svm.Bytes.rd 1 W.ixd 0 ≡ perc.Ins.Module.withdrawOp kd = perc.Ins.Promises.coreIx-op ix (key ix 9) [ key ix 3, key ix 4, key ix 0, key ix 5, key ix 6, key ix 7, key ix 8 ]
+    [ key ix 3, key ix 4, key ix 5, key ix 7 ] [ key ix 0 ] (perc.Ins.Module.withdrawOp kd) amt grind_qf in
+  let tg : perc.Bin.InsCall.PoolTag (svm.Bytes.rd 1 W.ixd 0) = std.Path.subst perc.Bin.InsCall.PoolTag (std.Path.sym opq)
+    (perc.Solvency.bsplit (eqb kd 0) (λ e. inr (inl (rw e refl))) (λ e. inr (inr (rw e refl)))) in
+  let sh = perc.InsBytesD.callee-shapeD I P I.ins ix.signers W B.0 cs.0 cr C.1 tg I.insNotCore I.insNotTok I.insNotTok22 in
+  let okb : svm.Cpi.okAll W.prog ix.prog W.accs W.writable B.0 cs.0 ≡ true =
+    (svm.Shape.boundary-fpw W ix.prog B.0 cs.0 (std.Path.subst (λ m. svm.Shape.FPW W m B.0 cs.0) (std.Path.sym C.0) sh.1)).0 in
+  let run : svm.Cpi.invoke (perc.Prog.InsWorld.calleeD I P I.ins ix.signers) ix.prog W B.0 ≡ ok (svm.Cpi.restrict W.accs B.0 cs.0) =
+    unfold svm.Cpi.invoke in rw (cr, okb) refl in
+  (svm.Cpi.restrict W.accs B.0 cs.0, ap (λ c. svm.Cpi.invoke (perc.Prog.InsWorld.calleeD I P I.ins ix.signers) ix.prog c B.0) ce ∙ run)
+
+-- ==== (6) WITHDRAWAL LIVENESS WITH NO TRUST ASSUMPTION: pre-state facts only (the module's WdOk, Core's CoreOk)
+pub wd-live0 : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) → perc.InsPromisesD.WdOk ix db → CoreOk I P ix db
+  → (post : Db) × perc.Prog.InsWorld.RunOk (perc.Prog.InsWorld.envD I P ix) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.withdrawD) db post
+unfolding svm.sBPF.Prog.runP svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.ProgSpec.SPEC svm.sBPF.ProgSpec.metaL svm.sBPF.ProgSpec.dataL svm.sBPF.ProgSpec.seedL svm.sBPF.ProgSpec.cpiR svm.sBPF.ProgSpec.resL svm.sBPF.Decl.TSTS svm.Account.isWritable svm.Account.isSigner svm.Account.fld svm.Account.nAccs svm.Account.ixLen svm.Account.put svm.Account.setData svm.Account.upd svm.sBPF.ProgSpec.anyB
+wd-live0 I P ix db R C =
+  let e = perc.Prog.InsWorld.envD I P ix in let X = svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.withdrawD (db, λ j. 0) in
+  let pf : svm.Account.allOk (svm.sBPF.Decl.tsB svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.withdrawD (db, λ j. 0)) ≡ true = grind (R, perc.InsPromisesD.md-lt, ix.slot_ok, svm.sBPF.ProgSpec.isDup-k ix 1 (omega R.0), R.2 1 omega, svm.sBPF.ProgSpec.isDup-k ix 2 (omega R.0), R.2 2 omega, svm.sBPF.ProgSpec.isDup-k ix 3 (omega R.0), R.2 3 omega, svm.sBPF.ProgSpec.isDup-k ix 4 (omega R.0), R.2 4 omega, svm.sBPF.ProgSpec.isDup-k ix 5 (omega R.0), R.2 5 omega, svm.sBPF.ProgSpec.isDup-k ix 6 (omega R.0), R.2 6 omega, svm.sBPF.ProgSpec.isDup-k ix 7 (omega R.0), R.2 7 omega, svm.sBPF.ProgSpec.isDup-k ix 8 (omega R.0), R.2 8 omega, svm.sBPF.ProgSpec.isDup-k ix 9 (omega R.0), R.2 9 omega, (λ (h : 0 < svm.Account.fld 8 db (key ix 0) 152). perc.InsPromisesD.md-lt (svm.Bytes.rd 8 ix.ixd 1) (svm.Account.fld 8 db (key ix 1) 120) (svm.Account.fld 8 db (key ix 1) 88) ((R.29 h).0) (omega (R.25, (R.29 h).0)) (svm.Account.fld-lt 8 db (key ix 1) 120)), svm.Account.fld-lt 8 db (key ix 4) 184, svm.Account.fld-lt 8 db (key ix 4) 400, perc.InsPromisesD.md-lt (svm.Bytes.rd 8 ix.ixd 1) (svm.Account.fld 8 db (key ix 4) 184) (svm.Account.fld 8 db (key ix 0) 16) (omega (R.26, R.27)) (omega (R.25, R.26, R.27)) (svm.Account.fld-lt 8 db (key ix 4) 184), perc.InsPromisesD.md-lt (svm.Bytes.rd 8 ix.ixd 1) (svm.Account.fld 8 db (key ix 4) 400) (svm.Account.fld 8 db (key ix 0) 16) (omega (R.26, R.27)) (omega (R.25, R.26, R.27)) (svm.Account.fld-lt 8 db (key ix 4) 400), perc.InsPromisesD.md-lt (svm.Bytes.rd 8 ix.ixd 1) 0 (svm.Account.fld 8 db (key ix 0) 16) (omega (R.26, R.27)) (omega (R.25, R.26, R.27)) omega, core-paysD I P ix db R C) steps 12800000 in
+  (X.1.0, svm.sBPF.Decl.run-of-tests e perc.Prog.InsDecl2.withdrawD db perc.Prog.InsDecl2.withdraw-wf (svm.sBPF.Decl.tsB-ok svm.sBPF.ProgSpecN.F0 e perc.Prog.InsDecl2.withdrawD (db, λ j. 0) ∙ pf))
+
+-- witness: the withdraw fixture meets CoreOk (so wd-live0 applies there with no trust assumption)
+pub nv-core-ok : CoreOk perc.NonVacuity.I1 perc.NonVacuity.P1 perc.Abi.ixWithdraw perc.ShareSumDFx.G1.db
+unfolding perc.ShareSumDFx.KD svm.Account.commit svm.Account.reap svm.Account.fld svm.Spl.amount perc.Global.isDex perc.Global.stateOf perc.Ins.Module.kindOf perc.Ins.Module.cashOff perc.CoreOps.authOff perc.CoreOps.totOff perc.Ins.Module.len svm.Trace.sigOk
+nv-core-ok = (refl, refl, refl, refl, refl, refl, refl, refl, λ e. omega e, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl,
+  omega, omega, omega, omega)
+
+-- the premises of wd-live0 hold together on the withdraw fixture, and on its zero-delay, no-request variant (4b)
+pub nv-wd-live0 : perc.InsPromisesD.WdOk perc.Abi.ixWithdraw perc.ShareSumDFx.G1.db × CoreOk perc.NonVacuity.I1 perc.NonVacuity.P1 perc.Abi.ixWithdraw perc.ShareSumDFx.G1.db
+nv-wd-live0 = (perc.ShareSumDFx.wdok-fx, nv-core-ok)
+
+pub nv-claim-no-exit0 : perc.InsPromisesD.WdOk perc.Abi.ixWithdraw perc.ShareSumDFx.G1z × CoreOk perc.NonVacuity.I1 perc.NonVacuity.P1 perc.Abi.ixWithdraw perc.ShareSumDFx.G1z
+unfolding perc.ShareSumDFx.KD svm.Account.commit svm.Account.reap svm.Account.fld svm.Spl.amount perc.Global.isDex perc.Global.stateOf perc.Ins.Module.kindOf perc.Ins.Module.cashOff perc.CoreOps.authOff perc.CoreOps.totOff perc.Ins.Module.len svm.Trace.sigOk svm.Account.put svm.Account.setData svm.Account.upd
+nv-claim-no-exit0 = (perc.ShareSumDFx.wdok-fxz.2, (refl, refl, refl, refl, refl, refl, refl, refl, λ e. omega e, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl,
+  omega, omega, omega, omega))
+
+-- ==== LIVENESS IN THE WORLD: with the op byte, a passing handler run is the entry's run, and so the declared world's
+pub entry-of : (e : svm.sBPF.Prog.Env) (db : Db) (k : ℕ) → svm.Bytes.rd 1 e.ix.ixd 0 ≡ k → 1 ≤ svm.Account.ixLen e.ix
+  → svm.sBPF.Prog.exec e perc.Prog.InsWorld.entryD (db, λ j. 0)
+      ≡ std.Bool.cond (eqb k 1) (svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab perc.Prog.InsDecl.depositD) (db, λ j. 0))
+        (std.Bool.cond (eqb k 2) (svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab perc.Prog.InsDecl2.withdrawD) (db, λ j. 0))
+        (std.Bool.cond (eqb k 3) (svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab perc.Prog.InsDecl2.closeD) (db, λ j. 0))
+        (std.Bool.cond (eqb k 4) (svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab perc.Prog.InsDecl2.requestD) (db, λ j. 0))
+        (std.Bool.cond (eqb k 5) (svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab perc.Prog.InsDecl2.cancelD) (db, λ j. 0)) (svm.Account.err perc.Prog.Ins.E_INSTR)))))
+unfolding svm.sBPF.Prog.exec svm.sBPF.Examples.req svm.sBPF.Prog.ev svm.sBPF.Prog.binop svm.sBPF.Prog.b2n
+entry-of e db k o l1 =
+  let L0 : svm.sBPF.Prog.Loc = λ j. 0 in
+  let lq : native.Bool.leb 1 (svm.Account.ixLen e.ix) ≡ true = (native.Bool.leb-eq-true_iff _ _).1 l1 in
+  let EV : (j : ℕ) → svm.sBPF.Prog.ev e db L0 (perc.Prog.InsWorld.opIs j) ≡ ok (svm.sBPF.Prog.b2n (eqb k j)) = λ j.
+    perc.Prog.InsBridge.ev-eqlit e db L0 (svm.sBPF.Prog.ixd 1 (svm.sBPF.Prog.lit 0)) (svm.Bytes.rd 1 e.ix.ixd 0) j (perc.Prog.InsBridge.ev-ixd e db L0 1 0 l1)
+    ∙ ap (λ z. ok (svm.sBPF.Prog.b2n (eqb z j))) o in
+  rw (lq, svm.sBPF.MulDiv.ex-ite e (perc.Prog.InsWorld.opIs 1) _ _ db L0 (eqb k 1) (EV 1), svm.sBPF.MulDiv.ex-ite e (perc.Prog.InsWorld.opIs 2) _ _ db L0 (eqb k 2) (EV 2),
+      svm.sBPF.MulDiv.ex-ite e (perc.Prog.InsWorld.opIs 3) _ _ db L0 (eqb k 3) (EV 3), svm.sBPF.MulDiv.ex-ite e (perc.Prog.InsWorld.opIs 4) _ _ db L0 (eqb k 4) (EV 4),
+      svm.sBPF.MulDiv.ex-ite e (perc.Prog.InsWorld.opIs 5) _ _ db L0 (eqb k 5) (EV 5)) refl
+
+pub world-ins : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) → ix.prog ≡ I.ins
+  → (perc.Prog.InsWorld.worldD I P).run ix.prog ix db ≡ svm.sBPF.Prog.runP (perc.Prog.InsWorld.envD I P ix) perc.Prog.InsWorld.entryD db
+unfolding perc.Prog.InsWorld.worldD
+world-ins I P ix db ip = rw ip (svm.sBPF.MulDiv.cond-f (eqb I.ins I.core) _ _ ((native.Bool.eqb-eq-false_iff I.ins I.core).1 I.insNotCore)
+  ∙ svm.sBPF.MulDiv.cond-t (eqb I.ins I.ins) _ _ (svm.Account.eqb-refl I.ins))
+
+-- (6) a RequestWithdraw instruction meeting ReqOk SUCCEEDS IN THE DECLARED WORLD
+pub req-live-world : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) → ix.prog ≡ I.ins → svm.Bytes.rd 1 ix.ixd 0 ≡ 4
+  → perc.InsPromisesD.ReqOk ix db → (post : Db) × ((perc.Prog.InsWorld.worldD I P).run ix.prog ix db ≡ ok post)
+unfolding svm.sBPF.Prog.runP
+req-live-world I P ix db ip o R = let r = perc.InsPromisesD.req-live I P ix db R in
+  (r.0, world-ins I P ix db ip ∙ ap (λ x. svm.Account.bind x (λ s. ok s.0)) (entry-of (perc.Prog.InsWorld.envD I P ix) db 4 o (omega R.1)) ∙ r.1)
+
+-- (6) a Withdraw instruction meeting WdOk, with Core meeting CoreOk, SUCCEEDS IN THE DECLARED WORLD (no trust assumption)
+pub wd-live-world : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db : Db) → svm.Bytes.rd 1 ix.ixd 0 ≡ 2
+  → perc.InsPromisesD.WdOk ix db → CoreOk I P ix db → (post : Db) × ((perc.Prog.InsWorld.worldD I P).run ix.prog ix db ≡ ok post)
+unfolding svm.sBPF.Prog.runP
+wd-live-world I P ix db o R C = let r = wd-live0 I P ix db R C in
+  (r.0, world-ins I P ix db C.0 ∙ ap (λ x. svm.Account.bind x (λ s. ok s.0)) (entry-of (perc.Prog.InsWorld.envD I P ix) db 2 o (omega R.1)) ∙ r.1)
+
+-- witnesses, world terms: each fixture is the right op for the module, meets the premises, and on the withdrawals the
+-- payout is NONZERO (so Core's run of the payout CPI is exercised, not skipped)
+pub nv-req-world : (perc.Abi.ixRequest.prog ≡ perc.NonVacuity.I1.ins) × (svm.Bytes.rd 1 perc.Abi.ixRequest.ixd 0 ≡ 4) × perc.InsPromisesD.ReqOk perc.Abi.ixRequest perc.Abi.dbRequest
+unfolding svm.Bytes.rd svm.Bytes.byte
+nv-req-world = (refl, refl, perc.ShareSumDFx.nv-req-live)
+
+pub nv-wd-world : (svm.Bytes.rd 1 perc.Abi.ixWithdraw.ixd 0 ≡ 2) × (0 < (BS perc.NonVacuity.I1 perc.NonVacuity.P1 perc.Abi.ixWithdraw perc.ShareSumDFx.G1.db).1 13)
+  × perc.InsPromisesD.WdOk perc.Abi.ixWithdraw perc.ShareSumDFx.G1.db × CoreOk perc.NonVacuity.I1 perc.NonVacuity.P1 perc.Abi.ixWithdraw perc.ShareSumDFx.G1.db
+unfolding svm.Bytes.rd svm.Bytes.byte perc.ShareSumDFx.KD svm.Account.commit svm.Account.reap svm.sBPF.ProgSpecN.SPECN svm.Account.fld
+nv-wd-world = (refl, omega, nv-wd-live0.0, nv-wd-live0.1)
+
+pub nv-claim-no-exit-world : (svm.Bytes.rd 1 perc.Abi.ixWithdraw.ixd 0 ≡ 2) × (0 < (BS perc.NonVacuity.I1 perc.NonVacuity.P1 perc.Abi.ixWithdraw perc.ShareSumDFx.G1z).1 13)
+  × perc.InsPromisesD.WdOk perc.Abi.ixWithdraw perc.ShareSumDFx.G1z × CoreOk perc.NonVacuity.I1 perc.NonVacuity.P1 perc.Abi.ixWithdraw perc.ShareSumDFx.G1z
+unfolding svm.Bytes.rd svm.Bytes.byte perc.ShareSumDFx.KD svm.Account.commit svm.Account.reap svm.sBPF.ProgSpecN.SPECN svm.Account.fld svm.Account.put svm.Account.setData svm.Account.upd
+nv-claim-no-exit-world = (refl, omega, nv-claim-no-exit0.0, nv-claim-no-exit0.1)

@@ -22,5 +22,5 @@ python3 -m native.launchpad_replay --cases 20000 --rust "$out/plain/launchpad_ru
 cmp "$out/replay.json" "$here/results/replay.json"
 python3 -m native.launchpad_walk --verifier "$out/verifier/crust_launch_verifier.so" --out "$out/walk.json" > /dev/null
 cmp "$out/walk.json" "$here/results/walk.json"
-[[ "${1:-}" == "--no-proof" ]] || ./crust program "$here/launchpad.crust" --jobs "$(nproc)" --out-dir "$out/proof"
+[[ "${1:-}" == "--no-proof" ]] || ./crust program "$here/launchpad.crust" --optimize --jobs "$(nproc)" --out-dir "$out/proof"
 echo "launchpad: everything reproduced"

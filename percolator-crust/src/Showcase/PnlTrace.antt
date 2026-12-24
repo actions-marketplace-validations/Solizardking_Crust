@@ -1,0 +1,289 @@
+-- INV-W along every trace: every kind of step of the world keeps it (Core's own-data chains through `SP.pn`,
+-- transfers through `XP.pn`, the cash ops, resolve / wind-down from their runs, op 23's matcher CPI and the
+-- token transfer as foreign code, the modules' CPIs, every other program, reaping).
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Bytes use rd
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, eqb-refl, allOk
+from perc.Global use isDex, stateOf, linkOf
+from perc.Buckets use Frozen, CoreKept
+from perc.Solvency use bsplit
+from perc.Showcase.PnlStep use lsum, lsum-eq, fld-eq, PnlS, PnlX
+from perc.Showcase.PnlInv use InvW, Shape, Same, w-step, w-same, same-ck, same-cash, w-wind, w-oracle, w-resolve, kb-fz
+
+-- ---- AN SP STEP (any own-data step of Core) KEEPS INV-W
+pub shape-sp : (core prog : ℕ) (db post : Db) (D M F : ℕ) → perc.CoreOwn.SP prog db post D M F → prog ≡ core → Shape core db post D M F
+unfolding isDex stateOf
+shape-sp core prog db post D M F R pc = record { fz = fz ; frame = R.frame ; sD = sD ; sM = sM ; sF = sF ; kM = R.kd.kM }
+  where
+    kd : (k : ℕ) → (post k).owner ≡ (db k).owner → length (post k).bytes ≡ length (db k).bytes → rd 4 (post k).bytes 0 ≡ rd 4 (db k).bytes 0
+      → ((mk : Bool) → stateOf core mk (post k) ≡ true → fld 32 post k (linkOf mk) ≡ fld 32 db k (linkOf mk))
+      → (isDex core (post k) ≡ true → isDex core (db k) ≡ true)
+        × ((mk : Bool) → stateOf core mk (post k) ≡ true → (stateOf core mk (db k) ≡ true) × (fld 32 post k (linkOf mk) ≡ fld 32 db k (linkOf mk)))
+    kd k o l m lk = (λ d. rw (← o, ← l, ← m) d, λ mk st. (rw (← o, ← l, ← m) st, lk mk st))
+    notMkt : (a : Account) (n : ℕ) → length a.bytes ≡ n → (n ≡ 464 → ⊥) → stateOf core true a ≡ true → ⊥
+    notMkt a n l n1 st = let x : length a.bytes ≡ 464 = (eqb-eq-true_iff _ _).0 (grind_qf st) in n1 (sym l ∙ x)
+    notPfl : (a : Account) (n : ℕ) → length a.bytes ≡ n → (n ≡ 976 → ⊥) → stateOf core false a ≡ true → ⊥
+    notPfl a n l n2 st = let x : length a.bytes ≡ 976 = (eqb-eq-true_iff _ _).0 (grind_qf st) in n2 (sym l ∙ x)
+    fz : Frozen core db post
+    fz k = bsplit (eqb k D)
+      (λ e0. let kk = (eqb-eq-true_iff _ _).0 e0 in rw kk (kd D (R.own D) (R.len D) (unfold fld in R.keep.0)
+        (λ mk st. absurd (bsplit mk (λ t. notMkt (post D) 136 (R.len D ∙ R.kd.lD) (λ z. absurd cc) (rw t at st))
+                                  (λ t. notPfl (post D) 136 (R.len D ∙ R.kd.lD) (λ z. absurd cc) (rw t at st))))))
+      (λ e0. bsplit (eqb k M)
+        (λ e1. let kk = (eqb-eq-true_iff _ _).0 e1 in rw kk (kd M (R.own M) (R.len M) (unfold fld in R.keep.4)
+          (λ mk st. bsplit mk (λ t. rw t (unfold linkOf in R.keep.5)) (λ t. absurd (notPfl (post M) 464 (R.len M ∙ R.kd.lM) (λ z. absurd cc) (rw t at st))))))
+        (λ e1. bsplit (eqb k F)
+          (λ e2. let kk = (eqb-eq-true_iff _ _).0 e2 in rw kk (kd F (R.own F) (R.len F) (unfold fld in R.keep.8)
+            (λ mk st. bsplit mk (λ t. absurd (notMkt (post F) 976 (R.len F ∙ R.kd.lF) (λ z. absurd cc) (rw t at st))) (λ t. rw t (unfold linkOf in R.keep.9)))))
+          (λ e2. let f = R.frame k e0 e1 e2 in (λ d. rw (← f) d, λ mk s2. (rw (← f) s2, unfold fld in rw f refl)))))
+    sD : isDex core (db D) ≡ true
+    sD = let m : rd 4 (db D).bytes 0 ≡ perc.Core.MAGIC_DEX = unfold fld in R.kd.mD in
+      grind_qf ((eqb-eq-true_iff _ _).1 (R.kd.oD ∙ pc), (eqb-eq-true_iff _ _).1 R.kd.lD, (eqb-eq-true_iff _ _).1 m)
+    sM : stateOf core true (db M) ≡ true
+    sM = let m : rd 4 (db M).bytes 0 ≡ perc.Core.MAGIC_MARKET = unfold fld in R.kd.mM in
+      grind_qf ((eqb-eq-true_iff _ _).1 (R.kd.oM ∙ pc), (eqb-eq-true_iff _ _).1 R.kd.lM, (eqb-eq-true_iff _ _).1 m)
+    sF : stateOf core false (db F) ≡ true
+    sF = let m : rd 4 (db F).bytes 0 ≡ perc.Core.MAGIC_PORTFOLIO = unfold fld in R.kd.mF in
+      grind_qf ((eqb-eq-true_iff _ _).1 (R.kd.oF ∙ pc), (eqb-eq-true_iff _ _).1 R.kd.lF, (eqb-eq-true_iff _ _).1 m)
+
+pub w-sp : (core prog : ℕ) (db post : Db) (D M F : ℕ) → perc.CoreOwn.SP prog db post D M F → prog ≡ core → InvW core db → InvW core post
+w-sp core prog db post D M F R pc i = w-step core db post D M F (shape-sp core prog db post D M F R pc) R.pn i
+
+-- ---- A TRANSFER STEP (a spread between two portfolios) KEEPS INV-W
+pub w-xp : (core prog : ℕ) (db post : Db) (D F G : ℕ) → perc.CoreOwn.XP prog db post D F G → InvW core db → InvW core post
+unfolding isDex stateOf
+w-xp core prog db post D F G X i = w-same core db post S i
+  where
+    nk : (k : ℕ) (A : Type 0) → (eqb k F ≡ false → eqb k G ≡ false → A) → ((eqb k F ≡ true) ⊎ (eqb k G ≡ true) → A) → A
+    nk k A f g = bsplit (eqb k F) (λ e. g (inl e)) (λ e. bsplit (eqb k G) (λ e2. g (inr e2)) (λ e2. f e e2))
+    ln : (k : ℕ) → (eqb k F ≡ true) ⊎ (eqb k G ≡ true) → (length (db k).bytes ≡ 976) × (length (post k).bytes ≡ 976)
+    ln k (inl e) = let q = (eqb-eq-true_iff _ _).0 e in (rw q X.lF, X.len k ∙ rw q X.lF)
+    ln k (inr e) = let q = (eqb-eq-true_iff _ _).0 e in (rw q X.lG, X.len k ∙ rw q X.lG)
+    kp : (k : ℕ) → (eqb k F ≡ true) ⊎ (eqb k G ≡ true) → (rd 4 (post k).bytes 0 ≡ rd 4 (db k).bytes 0) × (fld 32 post k 24 ≡ fld 32 db k 24)
+    kp k (inl e) = let q = (eqb-eq-true_iff _ _).0 e in rw q (unfold fld in X.keep.0, X.keep.1)
+    kp k (inr e) = let q = (eqb-eq-true_iff _ _).0 e in rw q (unfold fld in X.keep.3, X.keep.4)
+    fz : Frozen core db post
+    fz k = nk k _ (λ e e2. let f = X.frame k e e2 in (λ d. rw (← f) d, λ mk s2. (rw (← f) s2, unfold fld in rw f refl)))
+      (λ g. let L = ln k g in let K = kp k g in
+        ( λ d. absurd (grind_qf (d, L.1))
+        , λ mk st. bsplit mk (λ t. absurd (let s3 = rw t at st in grind_qf (s3, L.1)))
+            (λ t. (rw (← X.own k, ← X.len k, ← K.0) st, rw t (unfold linkOf in K.1))) ))
+    S : Same core db post
+    S = record { fz = fz
+      ; mk = λ Y y. nk Y _ (λ e e2. let f = X.frame Y e e2 in
+            (fld-eq 8 db post Y 192 f, fld-eq 8 db post Y 176 f, fld-eq 8 db post Y 272 f, fld-eq 8 db post Y 280 f, fld-eq 8 db post Y 360 f,
+             λ z. sym (fld-eq 1 db post Y 4 f) ∙ z, fld-eq 8 db post Y 304 f))
+          (λ g. absurd (grind_qf (y, (ln Y g).0)))
+      ; pf = λ s y Y. nk s _ (λ e e2. lsum-eq db post s Y (X.frame s e e2))
+          (λ g. gl s g Y)
+      ; dx = λ d y. nk d _ (λ e e2. let f = X.frame d e e2 in (fld-eq 8 db post d 112 f, fld-eq 8 db post d 120 f))
+          (λ g. absurd (grind_qf (y, (ln d g).0))) }
+      where
+        gl : (s : ℕ) → (eqb s F ≡ true) ⊎ (eqb s G ≡ true) → (Y : ℕ) → lsum post s Y ≡ lsum db s Y
+        gl s (inl e) Y = rw ((eqb-eq-true_iff _ _).0 e) (X.pn.lF Y)
+        gl s (inr e) Y = rw ((eqb-eq-true_iff _ _).0 e) (X.pn.lG Y)
+
+-- ---- A CHAIN OF OWN-DATA STEPS KEEPS INV-W
+pub w-chain : (core prog D : ℕ) {E CE FS : ℕ → Type 0} {d e : Db} → perc.CoreStage.Chain prog D E CE FS d e
+  → prog ≡ core → InvW core d → InvW core e
+w-chain core prog D (perc.CoreStage.stop d) pc i = i
+w-chain core prog D (perc.CoreStage.link d m e M F R mk ce fm fs r) pc i = w-chain core prog D r pc (w-sp core prog d m D M F R pc i)
+w-chain core prog D (perc.CoreStage.xlink d m e F G X ce ff fg r) pc i = w-chain core prog D r pc (w-xp core prog d m D F G X i)
+
+-- ---- foreign code (and the token program) leaves every Core account
+pub w-ck : (core : ℕ) (db post : Db) → CoreKept core db post → InvW core db → InvW core post
+w-ck core db post c i = w-same core db post (same-ck core db post c) i
+
+-- ---- A LIQUIDATION: its chain, then the fee's transfer (foreign to Core's accounts)
+pub w-liq : (core : ℕ) (ix : Ix) (db post : Db) → perc.CoreLiqPost.LPost ix db post → ix.prog ≡ core
+  → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥) → InvW core db → InvW core post
+w-liq core ix db post L pc nt n22 i = go L.tr
+  where
+    im : InvW core L.mid
+    im = w-chain core ix.prog (key ix 0) L.ch pc i
+    go : ((L.fee ≡ 0) × (post ≡ L.mid)) ⊎ ((0 < L.fee) × (svm.Cpi.invoke svm.Spl.tokenProgram ix.prog (perc.CoreLiq.feeTransfer ix db L.fee) L.mid ≡ ok post))
+      → InvW core post
+    go (inl x) = rw x.1 im
+    go (inr x) = w-ck core L.mid post (perc.Buckets.tok-ck core ix.prog _ L.mid post x.1 pc
+      (λ e. let t6 : perc.Ins.Module.tokProgOk core ≡ true = rw (← e) (unfold perc.CoreLiq.feeTransfer in L.hd.tp) in
+        unfold perc.Ins.Module.tokProgOk in grind_qf (t6, (eqb-eq-false_iff _ _).1 nt, (eqb-eq-false_iff _ _).1 n22))
+      (perc.CoreLiqPost.feeT-op ix db L.fee)) im
+
+-- ---- what a successful Core instruction is, for INV-W: op 23, a portfolio op (refresh / claim), a resolve
+-- run, a wind-down or oracle-update run, a liquidation, a trade / dead-leg clear, or a cash op `Y` (a map of
+-- `Global.run-eq`)
+abbrev pub CoreWG : Type 0 → (Ix → Db → svm.Account.Res Db) → Ix → Db → Db → Type 0
+CoreWG Y mc ix db post = perc.CoreMatchPost.MPost mc ix db post ⊎ (perc.CoreOwn.OPost ix db post
+  ⊎ (((rd 1 ix.ixd 0 ≡ 16) × (perc.CoreLife.resolveMkt ix db ≡ ok post)) ⊎ ((((rd 1 ix.ixd 0 ≡ 14) × (perc.CoreLife.windDown ix db ≡ ok post)) ⊎ ((rd 1 ix.ixd 0 ≡ 4) × (perc.CoreOracle.updateOracle ix db ≡ ok post)))
+  ⊎ (perc.CoreLiqPost.LPost ix db post ⊎ ((perc.CoreTradePost.TPost ix db post ⊎ perc.CoreClearPost.CPost13 ix db post) ⊎ Y)))))
+
+abbrev pub CoreW : (Ix → Db → svm.Account.Res Db) → (Ix → Db → List (Bool × ℕ)) → Ix → Db → Db → Type 0
+CoreW mc fresh ix db post = CoreWG (perc.Global.coreRunC fresh ix db ≡ ok post) mc ix db post
+
+abbrev pub CoreWI : (Ix → Db → svm.Account.Res Db) → (Ix → Db → List (Bool × ℕ)) → ℕ → Ix → Db → Db → Type 0
+CoreWI mc fresh me cix d d' = CoreWG (svm.Cpi.invoke (perc.Global.coreRunC fresh) me cix d ≡ ok d') mc cix d d'
+
+pub eqW : {X Y : Type 0} (mc : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db) → (X → Y) → perc.Global.CoreEqG X mc ix db post → CoreWG Y mc ix db post
+eqW mc ix db post f (inl x) = inl (perc.CoreMatchPost.match-post mc ix db post x.0 x.1)
+eqW mc ix db post f (inr (inl x)) = inr (inl (perc.CoreOwn.opost-refresh ix db post x.0 x.1))
+eqW mc ix db post f (inr (inr (inl x))) = inr (inl (perc.CoreOwn.opost-claim ix db post x.0 x.1))
+eqW mc ix db post f (inr (inr (inr (inl x)))) = inr (inr (inl x))
+eqW mc ix db post f (inr (inr (inr (inr (inl x))))) = inr (inr (inr (inl (inl x))))
+eqW mc ix db post f (inr (inr (inr (inr (inr (inl x)))))) = inr (inr (inr (inl (inr x))))
+eqW mc ix db post f (inr (inr (inr (inr (inr (inr (inl x))))))) = inr (inr (inr (inr (inl (perc.CoreLiqPost.liq-post ix db post x.0 x.1)))))
+eqW mc ix db post f (inr (inr (inr (inr (inr (inr (inr (inl x)))))))) = inr (inr (inr (inr (inr (inl (inl (perc.CoreTradePost.trade-post ix db post x.0 x.1)))))))
+eqW mc ix db post f (inr (inr (inr (inr (inr (inr (inr (inr (inl x))))))))) = inr (inr (inr (inr (inr (inl (inr (perc.CoreClearPost.clear-post ix db post x.0 x.1)))))))
+eqW mc ix db post f (inr (inr (inr (inr (inr (inr (inr (inr (inr x))))))))) = inr (inr (inr (inr (inr (inr (f x))))))
+
+pub run-splitW : (fresh : Ix → Db → List (Bool × ℕ)) (mc : Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db)
+  → perc.Global.coreRun fresh mc ix db ≡ ok post → CoreW mc fresh ix db post
+run-splitW fresh mc ix db post h = eqW mc ix db post (λ c. c.5) (perc.Global.run-eq fresh mc ix db post h)
+
+pub invoke-splitW : (fresh : Ix → Db → List (Bool × ℕ)) (mc : Ix → Db → svm.Account.Res Db) (me : ℕ) (cix : Ix) (d d' : Db)
+  → svm.Cpi.invoke (perc.Global.coreRun fresh mc) me cix d ≡ ok d' → CoreWI mc fresh me cix d d'
+invoke-splitW fresh mc me cix d d' h = eqW mc cix d d' (λ c. c) (perc.Global.invoke-eq fresh mc me cix d d' h)
+
+-- ==== EVERY SUCCESSFUL CORE INSTRUCTION KEEPS INV-W (all but its cash ops and op 23, which come below)
+pub w-own : (core : ℕ) (ix : Ix) (db post : Db) → ix.prog ≡ core → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥)
+  → perc.CoreOwn.OPost ix db post ⊎ (((rd 1 ix.ixd 0 ≡ 16) × (perc.CoreLife.resolveMkt ix db ≡ ok post)) ⊎ ((((rd 1 ix.ixd 0 ≡ 14) × (perc.CoreLife.windDown ix db ≡ ok post)) ⊎ ((rd 1 ix.ixd 0 ≡ 4) × (perc.CoreOracle.updateOracle ix db ≡ ok post)))
+    ⊎ (perc.CoreLiqPost.LPost ix db post ⊎ (perc.CoreTradePost.TPost ix db post ⊎ perc.CoreClearPost.CPost13 ix db post))))
+  → InvW core db → InvW core post
+w-own core ix db post pc nt n22 (inl o) i = w-sp core ix.prog db post (key ix 0) (key ix 1) (key ix 2) o.sp pc i
+w-own core ix db post pc nt n22 (inr (inl r)) i = w-resolve core ix db post r.1 r.0 pc i
+w-own core ix db post pc nt n22 (inr (inr (inl (inl w)))) i = w-wind core ix db post w.1 w.0 i
+w-own core ix db post pc nt n22 (inr (inr (inl (inr w)))) i = w-oracle core ix db post w.1 w.0 i
+w-own core ix db post pc nt n22 (inr (inr (inr (inl l)))) i = w-liq core ix db post l pc nt n22 i
+w-own core ix db post pc nt n22 (inr (inr (inr (inr (inl t))))) i = w-chain core ix.prog (key ix 0) t.ch pc i
+w-own core ix db post pc nt n22 (inr (inr (inr (inr (inr c))))) i = w-chain core ix.prog (key ix 0) c.ch pc i
+
+-- op 23: the matcher CPI is a third-party step (Core's accounts kept), then the legs' chain
+pub w-match : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) → perc.CoreMatchPost.MPost (perc.Global.matcherOf I P) ix db post
+  → ix.prog ≡ I.core → InvW I.core db → InvW I.core post
+w-match I P ix db post m pc a =
+  let f = perc.Global.matcher-factsM I P ix.prog ix db m.mid m.cpi pc in
+  w-chain I.core ix.prog (key ix 0) m.ch.0 pc (w-ck I.core db m.mid (perc.Buckets.ck-foreign I.core (perc.Global.base I P) db m.mid (perc.Global.core-mem I P) f.0) a)
+
+-- the cash ops
+pub w-cash : (core : ℕ) (fresh : Ix → Db → List (Bool × ℕ)) (ix : Ix) (db post : Db) → perc.Global.coreRunC fresh ix db ≡ ok post → ix.prog ≡ core
+  → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥) → InvW core db → InvW core post
+w-cash core fresh ix db post h pc nt n22 i = w-same core db post (same-cash core db post _ _ (perc.Buckets.core-cash core fresh ix db post h pc nt n22)) i
+
+-- ---- a module CPI (to Core or to any third party) keeps INV-W
+pub callee-w : (I : perc.Global.Ids) (P : perc.Global.Params) (me : ℕ) (outer : List ℕ) → perc.Global.CalleeI (InvW I.core) (perc.Global.coreCallee I P me outer) me
+unfolding key
+callee-w I P me outer cix d d' h a = go (perc.Global.callee-elim I P me outer cix d d' h)
+  where
+    go : perc.Global.CoreCall I P me outer cix d d' ⊎ perc.Global.ThirdCall I P me outer cix d d' → InvW I.core d'
+    go (inl c) = sp c (invoke-splitW (perc.Global.freshOf P) (perc.Global.matcherOf I P) me cix d d' c.inv)
+      where
+        sp : perc.Global.CoreCall I P me outer cix d d' → CoreWI (perc.Global.matcherOf I P) (perc.Global.freshOf P) me cix d d' → InvW I.core d'
+        sp c (inl mp) = w-match I P cix d d' mp c.pc a
+        sp c (inr (inr (inr (inr (inr (inr ic)))))) =
+          let q = svm.Cpi.invoke-ok _ me cix d d' ic in
+          let n7 = perc.Buckets.core-n7 (perc.Global.freshOf P) cix d q.0 q.1 in
+          rw (← q.3) (w-same I.core d _ (same-cash I.core d _ _ _ (perc.Buckets.cash-restrict I.core d q.0 _ _ cix.accs
+            (perc.Buckets.core-cash I.core (perc.Global.freshOf P) cix d q.0 q.1 c.pc I.coreNotTok I.coreNotTok22)
+            (svm.Serial.mem-get cix.accs 0 (omega n7)) (svm.Serial.mem-get cix.accs 1 (omega n7)))) a)
+        sp c (inr (inl o)) = w-own I.core cix d d' c.pc I.coreNotTok I.coreNotTok22 (inl o) a
+        sp c (inr (inr (inl r))) = w-own I.core cix d d' c.pc I.coreNotTok I.coreNotTok22 (inr (inl r)) a
+        sp c (inr (inr (inr (inl w)))) = w-own I.core cix d d' c.pc I.coreNotTok I.coreNotTok22 (inr (inr (inl w))) a
+        sp c (inr (inr (inr (inr (inl l))))) = w-own I.core cix d d' c.pc I.coreNotTok I.coreNotTok22 (inr (inr (inr (inl l)))) a
+        sp c (inr (inr (inr (inr (inr (inl t)))))) = w-own I.core cix d d' c.pc I.coreNotTok I.coreNotTok22 (inr (inr (inr (inr t)))) a
+    go (inr t) = w-ck I.core d d' (perc.Buckets.ck-foreign I.core (perc.Global.base I P) d d' (perc.Global.core-mem I P)
+      (svm.Trace.foreign-callee-ok (perc.Global.base I P) me outer P.fc cix d d' t.inv).0) a
+
+-- ---- a handler step of another program keeps INV-W
+pub local-w : (core p : ℕ) → (p ≡ core → ⊥) → perc.Global.LocalI (InvW core) p
+local-w core p nc cs es d d' h w a =
+  let ot : (j : ℕ) → (d' j).owner ≡ (d j).owner = λ j. let s = svm.Contract.step-ok cs es d d' h in rw (← s.1) (svm.Contract.apply-owner es d j) in
+  w-ck core d d' ( λ k o. svm.Trace.step-others p cs es d d' h w k (λ x. nc (sym x ∙ o))
+                 , λ k n o. absurd (n (sym (ot k) ∙ o)) ) a
+
+-- ---- reaping keeps INV-W (a reaped account is no market, portfolio or Dex)
+pub reaps-w : (core : ℕ) (ws : List ℕ) (db : Db) → InvW core db → InvW core (svm.Trace.reapWs ws db)
+unfolding isDex stateOf
+reaps-w core ws db i =
+  ( λ X xm L nd mems.
+      let eX = same X (svm.Trace.reapWs-cases ws db X) (ns true X xm) in
+      let es : (s : ℕ) → mem s L ≡ true → R s ≡ db s = λ s m. same s (svm.Trace.reapWs-cases ws db s) (ns false s (mems s m)) in
+      rw (svm.Trace.sumv-frame (λ d s. lsum d s X) db R L (λ s m. lsum-eq db R s X (es s m)), fld-eq 8 db R X 192 eX)
+        (i.0 X (rw eX at xm) L nd (λ s m. rw (es s m) at (mems s m)))
+  , λ X xm. let eX = same X (svm.Trace.reapWs-cases ws db X) (ns true X xm) in perc.Showcase.PnlInv.ri-eq db R X eX (i.1 X (rw eX at xm))
+  , λ X xm. let eX = same X (svm.Trace.reapWs-cases ws db X) (ns true X xm) in perc.Showcase.PnlInv.mx-eq db R X eX (i.2 X (rw eX at xm))
+  , one (perc.Buckets.rd8 176) 112 i.3
+  , one (perc.Buckets.rd8 304) 120 i.4
+  , λ X xm. let eX = same X (svm.Trace.reapWs-cases ws db X) (ns true X xm) in i.5 X (rw eX at xm) )
+  where
+    R : Db
+    R = svm.Trace.reapWs ws db
+    same : (k : ℕ) → (R k ≡ db k) ⊎ (R k ≡ svm.Account.empty) → (R k ≡ svm.Account.empty → ⊥) → R k ≡ db k
+    same k (inl e) n = e
+    same k (inr e) n = absurd (n e)
+    nd : (k : ℕ) → isDex core (R k) ≡ true → R k ≡ svm.Account.empty → ⊥
+    nd k d e = let d2 : isDex core svm.Account.empty ≡ true = rw e at d in grind_qf d2
+    ns : (mk : Bool) (k : ℕ) → stateOf core mk (R k) ≡ true → R k ≡ svm.Account.empty → ⊥
+    ns mk k s e = let s2 : stateOf core mk svm.Account.empty ≡ true = rw e at s in bsplit mk (λ t. let s3 = rw t at s2 in grind_qf s3) (λ t. let s3 = rw t at s2 in grind_qf s3)
+    one : (fv : List ℕ → ℕ) (tO : ℕ) → perc.Buckets.InvB core true fv tO db → perc.Buckets.InvB core true fv tO R
+    one fv tO iv d dd S n mems =
+      let ed = same d (svm.Trace.reapWs-cases ws db d) (nd d dd) in
+      let es : (s : ℕ) → mem s S ≡ true → R s ≡ db s = λ s m. same s (svm.Trace.reapWs-cases ws db s) (ns true s (mems s m).0) in
+      let mdb : (s : ℕ) → mem s S ≡ true → perc.Global.Member core true db d s = λ s m. let x = mems s m in
+        (rw (es s m) at x.0, sym (svm.Account.fld-bytes 32 db _ s (linkOf true) (ap (λ a. a.bytes) (es s m))) ∙ x.1) in
+      rw (svm.Trace.sumv-frame (perc.Buckets.vOf fv) db R S (λ s m. ap (λ a. fv a.bytes) (es s m)), svm.Account.fld-bytes 8 db R d tO (ap (λ a. a.bytes) ed))
+        (iv d (rw ed at dd) S n mdb)
+
+-- ---- every instruction of the world, every foreign instruction and reaping keep INV-W
+pub world-w : (I : perc.Global.Ids) (P : perc.Global.Params) → svm.Trace.RelKeeps (perc.Global.world I P) (InvW I.core)
+unfolding perc.Global.world
+world-w I P = record
+  { ours = λ ix db post m s h fr a. go ix db post m (eqb ix.prog I.core) (eqb ix.prog I.ins) refl refl h a
+  ; foreign = λ ix db post m s f sp fr a. w-ck I.core db post (perc.Buckets.ck-foreign I.core W db post cr f) a
+  ; reaps = λ ws db a. reaps-w I.core ws db a
+  ; ext = λ d d' e a. rw (std.Path.fun_ext e) a }
+  where
+    W : svm.Trace.World
+    W = perc.Global.world I P
+    cr : mem I.core W.regIds ≡ true
+    cr = unfold mem in grind_qf (eqb-refl I.core)
+    go : (ix : Ix) (db post : Db) → mem ix.prog W.regIds ≡ true → (t u : Bool) → eqb ix.prog I.core ≡ t → eqb ix.prog I.ins ≡ u
+      → cond t (perc.Global.coreRun (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db) (cond u (perc.Ins.Module.dispatch perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db)
+          (perc.Global.vaultRun P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db)) ≡ ok post → InvW I.core db → InvW I.core post
+    go ix db post m true u e e2 h a = sp (run-splitW (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db post h)
+      where
+        pc : ix.prog ≡ I.core
+        pc = (eqb-eq-true_iff _ _).0 e
+        sp : CoreW (perc.Global.matcherOf I P) (perc.Global.freshOf P) ix db post → InvW I.core post
+        sp (inl mp) = w-match I P ix db post mp pc a
+        sp (inr (inr (inr (inr (inr (inr c)))))) = w-cash I.core (perc.Global.freshOf P) ix db post c pc I.coreNotTok I.coreNotTok22 a
+        sp (inr (inl o)) = w-own I.core ix db post pc I.coreNotTok I.coreNotTok22 (inl o) a
+        sp (inr (inr (inl r))) = w-own I.core ix db post pc I.coreNotTok I.coreNotTok22 (inr (inl r)) a
+        sp (inr (inr (inr (inl w)))) = w-own I.core ix db post pc I.coreNotTok I.coreNotTok22 (inr (inr (inl w))) a
+        sp (inr (inr (inr (inr (inl l))))) = w-own I.core ix db post pc I.coreNotTok I.coreNotTok22 (inr (inr (inr (inl l)))) a
+        sp (inr (inr (inr (inr (inr (inl t)))))) = w-own I.core ix db post pc I.coreNotTok I.coreNotTok22 (inr (inr (inr (inr t)))) a
+    go ix db post m false true e e2 h a =
+      let pi : ix.prog ≡ I.ins = (eqb-eq-true_iff _ _).0 e2 in
+      perc.Global.ins-keepsI (InvW I.core) perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db post
+        (local-w I.core ix.prog ((eqb-eq-false_iff _ _).0 e)) (rw pi (callee-w I P I.ins ix.signers)) (λ hi. absurd cc) h a
+    go ix db post m false false e e2 h a =
+      let ev : ix.prog ≡ I.vault = (eqb-eq-true_iff _ _).0 (unfold mem in grind_qf (m, e, e2)) in
+      perc.Global.vault-keepsI (InvW I.core) P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db post
+        (local-w I.core ix.prog ((eqb-eq-false_iff _ _).0 e)) (rw ev (callee-w I P I.vault ix.signers)) h a
+
+-- ==== TRACE THEOREM (INV-W, PnL SOLVENCY AND MARKET SUMS): from any state where INV-W holds, after ANY finite
+-- sequence of ANY transactions (any programs, signers, slots, third-party CPI callees, adversarial
+-- interleavings), at every market:
+--   * the posPnl that the legs of ANY duplicate-free set of portfolios hold on it is at most its totalPosPnl;
+--   * once RESOLVED, num ≤ den and floor(totalPosPnl * num / den) ≤ realizedPool (so every remaining
+--     resolved claim, in any order, is covered by realizedPool);
+--   * realizedPool = 0 or insFronted = 0;
+--   * every Dex's totalResidual (totalRewards) bounds its markets' realizedPool (rewardAccrued);
+--   * every market's key fits 32 bytes.
+pub pnl-trace : (I : perc.Global.Ids) (P : perc.Global.Params)
+  → (g d : svm.Trace.St) → InvW I.core g.db → svm.Trace.Reach (perc.Global.world I P) g d → InvW I.core d.db
+pnl-trace I P = svm.Trace.rel-trace (perc.Global.world I P) (InvW I.core) (world-w I P)

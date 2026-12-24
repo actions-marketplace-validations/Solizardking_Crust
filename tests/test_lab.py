@@ -37,7 +37,7 @@ class Finding(unittest.TestCase):
         tracked = subprocess.run(["git", "ls-files", "*.lean", "*.json"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
         for path in filter(None, tracked):
             if path.endswith(".lean"):
-                separate = path.startswith(lab.SEPARATE_PROJECTS)   # the imported Crust-SVM Lake project
+                separate = path.startswith(lab.SEPARATE_PROJECTS)   # the imported snapshots (crust-svm, crypto-notes, percolator-crust)
                 self.assertTrue(path in found or path in CATALOG["not_proofs"] or separate, path)
                 if separate:
                     self.assertNotIn(path, found, path)
@@ -47,7 +47,10 @@ class Finding(unittest.TestCase):
                 except ValueError:                          # a fixture that is broken on purpose
                     continue
                 if isinstance(data, dict) and data.get("schema") in lab.RECEIPT_KINDS:
-                    self.assertIn(path, found)
+                    if path.startswith(lab.SEPARATE_PROJECTS):   # imported snapshots the lab leaves out
+                        self.assertNotIn(path, found, path)
+                    else:
+                        self.assertIn(path, found)
 
     def test_a_spec_without_a_receipt_is_proved_from_source(self):
         kinds = {a["id"]: a["kind"] for a in lab.artifacts()}

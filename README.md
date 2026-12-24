@@ -99,7 +99,7 @@ curl -fsSL https://crust.trade/install.sh | sh
 
 Or work from a checkout. Run these from the repository root. You need Python 3.10 or newer. No wallet or RPC endpoint is needed.
 
-**Write your own Solana program and prove its rules.** If you have never written a Solana program, start with the [beginner's guide](docs/beginners-guide.md) and [Studio's beginner mode](https://studio.crust.trade/#beginner). If this is your first one, follow [the five-minute guide](docs/FIVE-MINUTES.md), in the browser or on your machine. This needs the Z3 solver, not Lean. The starter is a spending limit for an AI agent. There are also escrows for [SOL](examples/programs/escrow.crust) and [tokens](examples/programs/token_escrow.crust), and a [token launchpad](examples/programs/launch_curve.crust):
+**Write your own Solana program and prove its rules.** If you have never written a Solana program, start with the [beginner's guide](docs/beginners-guide.md) and [Studio's beginner mode](https://studio.crust.trade/#beginner). If this is your first one, follow [the five-minute guide](docs/FIVE-MINUTES.md), in the browser or on your machine. This needs the Z3 solver, not Lean. The starter is a spending limit for an AI agent. There are also escrows for [SOL](examples/programs/escrow.crust) and [tokens](examples/programs/token_escrow.crust), and a [token launchpad example](examples/programs/launch_curve.crust) (separate from the experimental [Crust Launchpad](#crust-launchpad)):
 
 ```bash
 python3 -m pip install z3-solver==5.5.0
@@ -291,14 +291,60 @@ The [benchmark loop](BENCHMARK.md) replays fresh transactions every six hours an
 | [`verify/`](verify/) | The bytecode checker |
 | [`crust_c/`](crust_c/) | The C11 subset analyzer and prover |
 | [`sdk/`](sdk/) | Generated clients for x402 settlement and the CTC1 token |
-| [`fixtures/rootbit-abi-1/`](fixtures/rootbit-abi-1/) | Rootbit test fixtures: [v1](fixtures/rootbit-abi-1/v1/ABI-SUBSET.md) for the adapter, [v2](fixtures/rootbit-abi-1/v2/README.md) exported by Rootbit's compiler |
+| [`fixtures/rootbit-abi-1/`](fixtures/rootbit-abi-1/) | Rootbit test fixtures: [v1](fixtures/rootbit-abi-1/v1/ABI-SUBSET.md) for the adapter, [v2](fixtures/rootbit-abi-1/v2/README.md) exported by Rootbit's compiler, and the [ABI 1.0 negative corpus](fixtures/rootbit-abi-1/abi-1.0-negative/) (35 cases) for the opt-in strict profile from [#305](https://github.com/Solizardking/Crust/issues/305) |
 | [`studio/`](studio/), [`editors/vscode/`](editors/vscode/README.md) | A local browser editor and VS Code support |
 | [`tests/`](tests/) | Python unit, compiler and replay tests; see the [test guide](tests/README.md) |
 | [`benchmarks/`](benchmarks/), [`conformance/`](conformance/) | Benchmark harnesses, fixtures and reproducibility checks |
 | [`docs/`](docs/INDEX.md), [`examples/`](examples/) | Developer guides and example programs |
 | [`crust-svm/`](crust-svm/) | Imported snapshot of [Solizardking/crust-svm](https://github.com/Solizardking/crust-svm) at `227bdf9`: the separate Lean-based Crust-SVM compiler. See [docs/crust-svm.md](docs/crust-svm.md) |
+| [`examples/launchpad/`](examples/launchpad/README.md) | The experimental Crust Launchpad bonding curve, its proof and replay receipts, and the [Beat this curve challenge](examples/launchpad/CHALLENGE.md). See [Crust Launchpad](#crust-launchpad) |
+| [`bounties/ledger.json`](bounties/ledger.json), [`BOUNTIES.md`](BOUNTIES.md) | The bounty ledger and the generated board. See [Bounties](#bounties) |
+| [`crypto-notes/`](crypto-notes/) | Curated SVM and research subset of [Solizardking/crypto-notes](https://github.com/Solizardking/crypto-notes) at `0a48c5b`: cryptography research notes, the SVM post-quantum notes, and the [SIMD 0772 post-quantum finality evidence draft](crypto-notes/research/simd-0772-pq-finality-evidence/README.md) (Round 3 slot R3-05). Research drafts, not audits |
+| [`percolator-crust/`](percolator-crust/) | Imported snapshot of [Solizardking/percolator-crust](https://github.com/Solizardking/percolator-crust/tree/crust) (`crust` branch) at `f77efb2`: the Percolator model port and the [Round 3 Crust × Percolator work](percolator-crust/docs/round-3/README.md) (R3-01 model, R3-02 to R3-04 briefs). Experimental and unaudited |
+| [`svm-notes/`](svm-notes/) | Crust-native independent SVM research notes, evidence templates and open bounty briefs. Research only. |
+
+Pinned sources and import details: [SYNC_PROVENANCE.md](SYNC_PROVENANCE.md).
 
 Coming from another chain? Start with [this guide](docs/COMING-FROM.md). Everything else is in the [documentation index](docs/INDEX.md).
+
+## Crust Launchpad
+
+[`examples/launchpad/launchpad.crust`](examples/launchpad/launchpad.crust) is an experimental bonding-curve launchpad written in Crust, with a pool it graduates into, a spending limit for AI agents and creator fees that can be locked to a post-quantum key. **It is an experimental, unaudited developer preview, and it is strictly NO-GO for mainnet until the blocking release gates clear.** Do not fund it.
+
+Keep these three apart:
+
+- **The live site, [launch.crust.trade](https://launch.crust.trade),** lets people launch and trade test tokens. It is devnet only.
+- **The research program in [`examples/launchpad/`](examples/launchpad/README.md)** has only run on EdgeNet, a test network that gets wiped. Moving it to devnet is still a plan ([next steps](examples/launchpad/NEXT-STEPS.md)).
+- **The earlier mainnet curve** ([`Ce7VhHqg…kHvxn`](https://explorer.solana.com/address/Ce7VhHqg6URfPTLqQHafQuZ2GVjE7mbys2Tq2H8kHvxn)) is a separate program. The research program replays its prices, fees and rounding, but its accounts, graduation and fee rules differ, so existing curves and clients do not carry over.
+
+In [`results/proof.json`](examples/launchpad/results/proof.json), Z3 shows that 103 of 103 written rules hold on the compiled bytes. That proof is about the program under Crust's model. It says nothing about the website, and it does not cover rules nobody wrote, the post-quantum verifier, SPL Token or the runtime. `lock_fee_wallet` stores only the SHA-256 of an ML-DSA-44 key. That commitment limits who can move the fee wallet later. It is not post-quantum-secure custody, and trades, claims and fees still rely on Ed25519.
+
+The [Beat this curve challenge](examples/launchpad/CHALLENGE.md) compares compute units on the same 20,000 trades. @0sumTX's Rust entry won round 1 on buy, sell and fee claim. Crust leads round 2, which is open.
+
+## Bounties
+
+Bounties pay for independent replays, reviews and offline research. The live board is [bounty.crust.trade](https://bounty.crust.trade), and [BOUNTIES.md](BOUNTIES.md) is the generated copy in this repository.
+
+As of the board sync on 2026-12-24, the pool has **41 slots worth 10.25 SOL**, at 0.25 SOL (or the USDC equivalent) per slot:
+
+| Status | Slots | Amount |
+| --- | ---: | ---: |
+| Open for activation | 7 | 1.75 SOL |
+| Active (in progress or awaiting review) | 10 | 2.50 SOL |
+| Accepted, awaiting payout | 24 | 6.00 SOL |
+| Paid | 0 | 0.00 SOL |
+
+**Round 3** opened five slots, `R3-01` to `R3-05`, from [issue #321](https://github.com/Solizardking/Crust/issues/321) ([PR #322](https://github.com/Solizardking/Crust/pull/322)). `R3-02` and `R3-04` are accepted, and `R3-01`, `R3-03` and `R3-05` are active. They fund offline research on small synthetic reference models and receipts related to public Percolator, Lean-SVM and SIMD 0772 discussions. The baselines live in sibling repositories: [percolator-crust `crust` at `661d3f2`](https://github.com/Solizardking/percolator-crust/commit/661d3f23311dca4cea9a55fc648db2b30b1997d4) ([PR #29](https://github.com/Solizardking/percolator-crust/pull/29)) for the Percolator and Lean-SVM slots, and [crypto-notes `main` at `0a48c5b`](https://github.com/Solizardking/crypto-notes/commit/0a48c5bb0e06e9c346c5635406d912532f75fbc8) ([PR #10](https://github.com/Solizardking/crypto-notes/pull/10)) for the SIMD 0772 note. The active slots include Round 2 Crust-SVM work ([crust-svm#3 to #7](https://github.com/Solizardking/crust-svm/issues/3)) and the Rootbit × Crust ABI 1.0 slots ([#305](https://github.com/Solizardking/Crust/issues/305)).
+
+**PqAI** has two open slots, `PQ-01` and `PQ-02`, in [issue #339](https://github.com/Solizardking/Crust/issues/339): a model of a SHRINCS signer's counter, and an independent review of the SHRINCS evidence.
+
+To take part:
+
+1. **Ask for activation before you start.** Comment on the bounty issue with the slot and your plan, and wait for a maintainer to activate you. Work started before activation does not count toward payment.
+2. **Star and fork [Solizardking/Crust](https://github.com/Solizardking/Crust).** Link your fork in your claim comment. The [claim page](https://bounty.crust.trade/claim) checks for your star and fork before it takes your payout address.
+3. **Submit, then get reviewed.** A maintainer reviews the submission and posts acceptance on the issue. After acceptance, submit your payout address on the claim page or DM @crustlanguage on X. Never post wallet addresses, keys or seed phrases publicly.
+
+Round 3 submissions are due by **2027-01-06**. The board lists **2026-12-30** as the target payout date. A merged PR is not by itself a payout, and there is no escrow.
 
 ## Deployment
 

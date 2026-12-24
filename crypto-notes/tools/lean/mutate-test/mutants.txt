@@ -1,0 +1,30 @@
+Spec	ill-formed: a proposition for a number	n + n	n < n	ill-formed
+Spec	vector: one more	n + n	n + n + 1
+Spec	witness: nothing is small	n < 10	False
+Spec	proof: a longer step	:= 3	:= 30
+Spec	same: brackets	n + n	(n + n)	same
+Spec	survived: a number that no proof unfolds	:= 5	:= 6
+Proof	ill-formed: a premise that is no proposition	(h : small n)	(h : double n)	ill-formed
+Proof	proof: a smaller bound	< 30	< 3
+Proof	survived: a larger bound	< 30	< 31
+Spec	survived: a longer step, and a bound that follows	:= 3	:= 30
+Proof	survived: a longer step, and a bound that follows	< 30	< 60
+Spec	limit: too long a list for decide	:= 4	:= 40000
+Spec	proof: the theorem named fails	n + n	n + n + 2	even
+Spec	unexpected: the theorem named holds	n + n	2 * n	even
+Spec	same: no vector notices	n + n	n * 2	same
+Spec	unexpected: a vector notices	n + n	n * n + 1	same
+Spec	witness: the witness named fails	n < 10	n < 8	eight
+Spec	vector: the module named fails	n + n	n + n + 3	Witness
+Spec	vector: as written	n + n	n + n + 4	vector
+Spec	unexpected: a witness and no vector	n < 10	n < 7	vector
+Spec	crash: a module that cannot be imported	def double	import Nowhere\ndef double
+Spec	proof: a bound inside a definition	:= 9	:= 90
+Spec	ill-formed: a field that is no proposition	n < 20	n + true	ill-formed
+Spec	witness: a default value	:= 11	:= 12
+Spec	witness: the negation is proved	n < 10	n < 6	eight by unfold small; decide
+Spec	unexpected: the proof breaks and the statement holds	n ≠ 7	7 ≠ n	nine by unfold small; decide
+Spec	unexpected: the negation by sorry	n < 10	n < 5	eight by sorry
+Spec	unexpected: the negation by compiled code	n < 10	n < 4	eight by unfold small; native_decide
+Spec	proof: a pattern binds no more	n < 10 ∧ n ≠ 7	True	parts
+Spec	ill-formed: a wrong component after a proof and an attribute	(p.1, p.2)	(p.2, p.2)	ill-formed

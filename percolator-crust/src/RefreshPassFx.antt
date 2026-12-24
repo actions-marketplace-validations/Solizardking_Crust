@@ -1,0 +1,35 @@
+-- NON-VACUITY of `refresh-pass`: at the W1 genesis `dbCx` (Dex 10, market 11, portfolio 12 with one long leg in
+-- slot 0) every premise holds together — the INV-W / INV-1 / INV-3 invariants, the membership and key facts, the
+-- header lock, leg raw ≤ market raw, the market's OI / notional, the bps / minMm configs, no shortfall, and the
+-- header room — and the
+-- lemma's conclusion is the refresh's real check list passing
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from native.Bool use eqb, eqb-eq-true_iff
+from std.Bool use Bool, true, false, cond
+from std.List use List
+from std.Path use refl, ◌≡◌
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Account use Db, fld, allOk
+from perc.Showcase.CounterGen use dbCx
+from perc.Showcase.CounterFx use KC, cx-st, cx-dex, cx-invW
+
+pub rpx-dc : perc.Global.DexCons 102 (dbCx 10)
+unfolding KC svm.Bytes.rd svm.Bytes.byte
+rpx-dc d = refl
+
+pub rpx-inv1 : perc.Global.AllP (perc.Global.DexCons 102) dbCx
+rpx-inv1 k d = let e = cx-dex k d in rw e (rpx-dc (rw e at d))
+
+pub rpx-inv3 : perc.Buckets.Inv3 102 dbCx
+unfolding KC perc.Buckets.vOf perc.Buckets.rd8 perc.Buckets.capVal
+rpx-inv3 =
+  ( λ d dd S n mems. rw (cx-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 184)) dbCx 11 S (λ s m. cx-st true s (mems s m).0) n))
+  , λ d dd S n mems. rw (cx-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 400)) dbCx 11 S (λ s m. cx-st true s (mems s m).0) n))
+  , λ d dd S n mems. rw (cx-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf perc.Buckets.capVal) dbCx 12 S (λ s m. cx-st false s (mems s m).0) n)) )
+
+pub rpx-pass : allOk (perc.CoreRefresh.refreshVG false dbCx 10 11 12 0 500).cs ≡ true
+unfolding KC fld svm.Bytes.rd svm.Bytes.byte perc.LockSum.ssumS perc.Global.stateOf perc.Global.linkOf
+  perc.CoreRefresh.settleVG perc.CoreRefresh.marg perc.CoreRefresh.margOk perc.CoreRefresh.mreq perc.CoreRefresh.mreqOk
+  perc.CoreRefresh.effQ perc.CoreRefresh.adlDust perc.CoreRefresh.mdc perc.CoreRefresh.mdcOk perc.CoreRefresh.mdcSat perc.CoreRefresh.mdSat allOk perc.Global.isDex
+rpx-pass = perc.CloseFwd.refresh-pass false 102 dbCx 10 11 12 0 500 omega cx-invW.0 rpx-inv3 cx-invW.3 rpx-inv1
+  refl (refl, refl) (refl, refl) refl refl refl omega (omega, omega, omega, omega) omega omega omega omega (inr refl) (omega, omega)

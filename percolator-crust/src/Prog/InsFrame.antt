@@ -1,0 +1,69 @@
+-- THE DECLARED WORLD'S FRAME (shared, as perc.ShareSum's core-ck / callee-ck for perc.Global's world): Core's matcher CPI is a
+-- third-party step (the declared module fails on it: no signers), so Core and the modules' CPIs keep the insurance
+-- module's accounts
+from Prim.Native.Nat use ℕ
+from std.Bool use Bool, true, false, cond
+from std.List use List, []
+from std.Path use refl, sym, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from native.Bool use eqb, eqb-eq-true_iff
+from svm.Account use Ix, Db, ok, err
+from perc.Prog.InsWorld use matcherD, calleeD
+
+pub matcher-factsD : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db mid : Db)
+  → svm.Cpi.invoke (matcherD I P) I.core (perc.CoreMatch.matchCix ix db) db ≡ ok mid → svm.Trace.ForeignOk (perc.Global.base I P) db mid
+unfolding matcherD perc.CoreMatch.matchCix
+matcher-factsD I P ix db mid h =
+  g0 (eqb cix.prog I.core) (rw (svm.Trace.invoke-cond (λ c. eqb c.prog I.core) _ _ I.core cix db) at h)
+  where
+    cix : Ix
+    cix = perc.CoreMatch.matchCix ix db
+    R : Type 0
+    R = svm.Trace.ForeignOk (perc.Global.base I P) db mid
+    g3 : (b : Bool) → cond b (svm.Cpi.invoke (λ c x. perc.Global.vaultRun P.env (λ c2 x2. err svm.Cpi.CPI_VIOLATION) c x) I.core cix db)
+        (svm.Cpi.invoke (svm.Trace.foreignCallee (perc.Global.base I P) I.core [] P.fc) I.core cix db) ≡ ok mid → R
+    g3 true h2 = let q = svm.Cpi.invoke-ok _ I.core cix db mid h2 in absurd (perc.Global.vault-req-fails P.env _ cix db q.0 (perc.Global.req-tag ix db) q.1)
+    g3 false h2 = (svm.Trace.foreign-callee-ok (perc.Global.base I P) I.core [] P.fc cix db mid h2).0
+    g2 : (b : Bool) → cond b (svm.Cpi.invoke (λ c x. svm.sBPF.Prog.runP (record { ix = c ; ts = 0 ; callee = λ c2 x2. err svm.Cpi.CPI_VIOLATION }) perc.Prog.InsWorld.entryD x) I.core cix db)
+        (svm.Cpi.invoke (λ c x. cond (eqb c.prog I.vault) (perc.Global.vaultRun P.env (λ c2 x2. err svm.Cpi.CPI_VIOLATION) c x) (svm.Trace.foreignCallee (perc.Global.base I P) I.core [] P.fc c x)) I.core cix db) ≡ ok mid → R
+    g2 true h2 = let q = svm.Cpi.invoke-ok _ I.core cix db mid h2 in absurd (perc.Prog.InsWorld.ins-fails _ db q.0 refl q.1)
+    g2 false h2 = g3 (eqb cix.prog I.vault) (rw (svm.Trace.invoke-cond (λ c. eqb c.prog I.vault) _ _ I.core cix db) at h2)
+    g0 : (b : Bool) → cond b (svm.Cpi.invoke (λ c x. err svm.Cpi.CPI_VIOLATION) I.core cix db)
+        (svm.Cpi.invoke (λ c x. cond (eqb c.prog I.ins) (svm.sBPF.Prog.runP (record { ix = c ; ts = 0 ; callee = λ c2 x2. err svm.Cpi.CPI_VIOLATION }) perc.Prog.InsWorld.entryD x)
+          (cond (eqb c.prog I.vault) (perc.Global.vaultRun P.env (λ c2 x2. err svm.Cpi.CPI_VIOLATION) c x) (svm.Trace.foreignCallee (perc.Global.base I P) I.core [] P.fc c x))) I.core cix db) ≡ ok mid → R
+    g0 true h2 = absurd (svm.Trace.invoke-err I.core _ cix db mid h2)
+    g0 false h2 = g2 (eqb cix.prog I.ins) (rw (svm.Trace.invoke-cond (λ c. eqb c.prog I.ins) _ _ I.core cix db) at h2)
+
+pub core-ckD : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db)
+  → perc.Global.coreRun (perc.Global.freshOf P) (matcherD I P) ix db ≡ ok post → ix.prog ≡ I.core → perc.Buckets.CoreKept I.ins db post
+core-ckD I P ix db post h pc =
+  let mf = λ (mid : Db) (hm : svm.Cpi.invoke (matcherD I P) ix.prog (perc.CoreMatch.matchCix ix db) db ≡ ok mid). matcher-factsD I P ix db mid (std.Path.subst (λ z. svm.Cpi.invoke (matcherD I P) z (perc.CoreMatch.matchCix ix db) db ≡ ok mid) pc hm) in
+  ( λ k o. perc.Receipts.core-others (perc.Global.freshOf P) (matcherD I P) ix db post h (λ x. I.coreNotTok (sym pc ∙ x)) (λ x. I.coreNotTok22 (sym pc ∙ x)) k
+      (λ x. I.insNotCore (sym o ∙ x ∙ pc)) (λ x. I.insNotTok (sym o ∙ x)) (λ x. I.insNotTok22 (sym o ∙ x)) (λ mid hm. (mf mid hm).others k (rw o (perc.Global.ins-mem I P)))
+  , λ k n o2. sp mf k n o2 (perc.Global.run-split (perc.Global.freshOf P) (matcherD I P) ix db post h) )
+  where
+    sp : ((mid : Db) → svm.Cpi.invoke (matcherD I P) ix.prog (perc.CoreMatch.matchCix ix db) db ≡ ok mid → svm.Trace.ForeignOk (perc.Global.base I P) db mid)
+      → (k : ℕ) → ((db k).owner ≡ I.ins → ⊥) → (post k).owner ≡ I.ins
+      → perc.CoreMatchPost.MPost (matcherD I P) ix db post ⊎ (perc.CoreAll.Own ix db post ⊎ (perc.Global.coreRunC (perc.Global.freshOf P) ix db ≡ ok post))
+      → svm.Trace.zeros (post k).bytes ≡ true
+    sp mf k n o2 (inl m) =
+      let c1 = perc.Buckets.ck-foreign I.ins (perc.Global.base I P) db m.mid (perc.Global.ins-mem I P) (mf m.mid m.cpi) in
+      let om : (m.mid k).owner ≡ I.ins = sym (perc.ShareSum.chain-own m.ch.0 k) ∙ o2 in
+      rw (perc.CoreStage.chain-frameO m.ch.0 k (λ x. I.insNotCore (sym om ∙ x ∙ pc))) (c1.1 k n om)
+    sp mf k n o2 (inr x) = absurd (n (sym (perc.ShareSum.own-owner I.core (perc.Global.freshOf P) ix db post x pc I.coreNotTok I.coreNotTok22 k) ∙ o2))
+
+pub callee-ckD : (I : perc.Global.Ids) (P : perc.Global.Params) (me : ℕ) (outer : List ℕ) (cix : Ix) (d d' : Db)
+  → svm.Cpi.invoke (calleeD I P me outer) me cix d ≡ ok d' → perc.Buckets.CoreKept I.ins d d'
+unfolding calleeD
+callee-ckD I P me outer cix d d' h =
+  g0 (svm.Trace.sigOk (perc.Global.base I P) me outer cix.signers) (rw (svm.Trace.invoke-cond (λ c. svm.Trace.sigOk (perc.Global.base I P) me outer c.signers) _ _ me cix d) at h)
+  where
+    g1 : (b : Bool) → eqb cix.prog I.core ≡ b → cond b (svm.Cpi.invoke (perc.Global.coreRun (perc.Global.freshOf P) (matcherD I P)) me cix d)
+        (svm.Cpi.invoke (svm.Trace.foreignCallee (perc.Global.base I P) me outer P.fc) me cix d) ≡ ok d' → perc.Buckets.CoreKept I.ins d d'
+    g1 true e h2 = let q = svm.Cpi.invoke-ok _ me cix d d' h2 in
+      rw (← q.3) (perc.ShareSum.ck-restrict I.ins cix.accs d q.0 (core-ckD I P cix d q.0 q.1 ((eqb-eq-true_iff _ _).0 e)))
+    g1 false e h2 = perc.Buckets.ck-foreign I.ins (perc.Global.base I P) d d' (perc.Global.ins-mem I P) (svm.Trace.foreign-callee-ok (perc.Global.base I P) me outer P.fc cix d d' h2).0
+    g0 : (sb : Bool) → cond sb (svm.Cpi.invoke (λ c x. cond (eqb c.prog I.core) (perc.Global.coreRun (perc.Global.freshOf P) (matcherD I P) c x) (svm.Trace.foreignCallee (perc.Global.base I P) me outer P.fc c x)) me cix d)
+        (svm.Cpi.invoke (λ c x. err svm.Cpi.CPI_VIOLATION) me cix d) ≡ ok d' → perc.Buckets.CoreKept I.ins d d'
+    g0 true h2 = g1 (eqb cix.prog I.core) refl (rw (svm.Trace.invoke-cond (λ c. eqb c.prog I.core) _ _ me cix d) at h2)
+    g0 false h2 = absurd (svm.Trace.invoke-err me _ cix d d' h2)

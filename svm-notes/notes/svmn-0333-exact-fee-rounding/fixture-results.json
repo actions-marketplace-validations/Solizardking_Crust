@@ -1,0 +1,14 @@
+{
+  "conserving_errors_rejected": 2,
+  "fixtures_passed": [
+    "zero balance",
+    "one recipient",
+    "exact split with zero weight",
+    "largest possible individual remainder",
+    "three recipients leave two units",
+    "products beyond 64 bits"
+  ],
+  "generated_cases_passed": 50733,
+  "invalid_inputs_rejected": 11,
+  "status": "pass"
+}

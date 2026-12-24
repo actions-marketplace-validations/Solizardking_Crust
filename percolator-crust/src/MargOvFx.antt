@@ -1,0 +1,47 @@
+-- FIXTURE: why the sync's margin rows need a market-notional invariant. The W1 genesis `dbCx` with the long leg's
+-- raw basis, the market's raw long and its long OI set to 1e14 refreshes at mark 1e9 (`mov-control`: notional
+-- 1e17 = MAX_MKT_NOTIONAL) and fails arithmeticOverflow at mark 1e12 (`mov-refresh`: eff·mark/1e6 = 1e20 ≥ 2^64).
+-- The failing state is NOT reachable: op 4 refuses (oiLimitExceeded) any mark at which max(oiL, oiS)·mark/1e6 >
+-- MAX_MKT_NOTIONAL, and an open caps the notional at the current mark, so OI·mark stays ≤ 1e23 (`OiR`, a TRACE
+-- invariant by `market-oi-trace`; `mov-inv` / `mov-out` below). See COMPARISON "F1 EXIT (a)"
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from std.Bool use Bool, true, false, cond
+from std.Path use refl, ◌≡◌
+from svm.Account use Db, Res, ok, err
+from perc.Showcase.CounterGen use dbCx
+from perc.RefreshFx use K, ixR
+
+abbrev pub dbOv : Db
+dbOv k = cond (eqb k 11)
+  (record (dbCx 11) { bytes = svm.Bytes.wr 8 (svm.Bytes.wr 8 (svm.Bytes.wr 8 (dbCx 11).bytes 224 100000000000000) 208 100000000000000) 80 1000000000000 })
+  (cond (eqb k 12) (record (dbCx 12) { bytes = svm.Bytes.wr 8 (dbCx 12).bytes 192 100000000000000 }) (dbCx k))
+
+pub mov-refresh : perc.CoreRefresh.refreshLeg ixR dbOv ≡ err perc.Errors.arithmeticOverflow
+unfolding K perc.Showcase.CounterFx.KC
+mov-refresh = refl
+
+-- control: the same state at the opening mark 1e9 refreshes (the overflow is the mark's rise, nothing else)
+abbrev pub dbOk : Db
+dbOk k = cond (eqb k 11)
+  (record (dbCx 11) { bytes = svm.Bytes.wr 8 (svm.Bytes.wr 8 (svm.Bytes.wr 8 (dbCx 11).bytes 224 100000000000000) 208 100000000000000) 80 1000000000 })
+  (cond (eqb k 12) (record (dbCx 12) { bytes = svm.Bytes.wr 8 (dbCx 12).bytes 192 100000000000000 }) (dbCx k))
+
+unfoldable pub okB : Res Db → Bool
+okB (ok d) = true
+okB (err c) = false
+
+pub mov-control : okB (perc.CoreRefresh.refreshLeg ixR dbOk) ≡ true
+unfolding K perc.Showcase.CounterFx.KC okB
+mov-control = refl
+
+-- the market-notional clauses of `OiR` (carried by `market-oi-trace`) hold at the control state and fail at the
+-- overflowing one: the invariant is what rules it out. (The fixture's market is one-sided while ACTIVE, so the
+-- balance clause of `OiR` fails at both: like the W1 genesis `dbCx` it is built from, it is not reachable.)
+pub mov-inv : perc.CoreRefresh.OiR4 dbOk 11
+unfolding perc.Showcase.CounterFx.KC svm.Account.fld svm.Bytes.rd svm.Bytes.byte
+mov-inv = (omega, omega, omega, omega)
+
+pub mov-out : perc.CoreRefresh.OiR4 dbOv 11 → ⊥
+unfolding perc.Showcase.CounterFx.KC svm.Account.fld svm.Bytes.rd svm.Bytes.byte
+mov-out o = absurd (omega o.2)

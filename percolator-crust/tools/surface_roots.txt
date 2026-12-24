@@ -1,0 +1,13 @@
+declared: share-traceD | perc.ShareSumD:share-traceD
+declared program alone (P1) | perc.Prog.InsDecl:depositD perc.Prog.InsDecl2:withdrawD perc.Prog.InsDecl2:closeD perc.Prog.InsDecl2:requestD perc.Prog.InsDecl2:cancelD
+hand: share-trace | perc.ShareSum:share-trace
+hand: ins-receipt-trace | perc.Receipts:ins-receipt-trace
+hand: ins-queue-trace | perc.Queue:ins-queue-trace
+hand: ins-exit-trace | perc.Exit:ins-exit-trace
+hand: lp-exit-bytes | perc.LpExitBytes:lp-exit-bytes
+hand: lp-exit-instant | perc.LpExitBytes:lp-exit-instant
+hand: cancel-promise | perc.Ins.Module:cancel-promise
+hand: LINK pool-runCode | perc.Bin.InsCall:pool-runCode
+hand: LINK deposit-bytes-world | perc.Bin.InsCall:deposit-bytes-world
+hand: LINK ins345-bytes-world | perc.Bin.Ins:ins345-bytes-world
+hand: ALL 10 insurance promises | perc.ShareSum:share-trace perc.Receipts:ins-receipt-trace perc.Queue:ins-queue-trace perc.Exit:ins-exit-trace perc.LpExitBytes:lp-exit-bytes perc.LpExitBytes:lp-exit-instant perc.Ins.Module:cancel-promise perc.Bin.InsCall:pool-runCode perc.Bin.InsCall:deposit-bytes-world perc.Bin.Ins:ins345-bytes-world

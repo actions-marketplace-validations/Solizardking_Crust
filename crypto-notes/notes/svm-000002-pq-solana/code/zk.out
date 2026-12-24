@@ -1,0 +1,14 @@
+Groth16 syscall floor: pairing check 72,727 CU + 4,174 CU per public input
+  1 inputs: floor 76,901; Light Protocol end to end 78,293; parsing and setup 1,392
+  2 inputs: floor 81,075; Light Protocol end to end 82,704; parsing and setup 1,629
+  4 inputs: floor 89,423; Light Protocol end to end 91,448; parsing and setup 2,025
+  8 inputs: floor 106,119; Light Protocol end to end 108,762; parsing and setup 2,643
+Poseidon syscall, 2 inputs: 786 CU; 12 inputs: 9,326 CU
+
+Proof bytes on chain
+  Groth16, uncompressed G1+G2+G1              256 bytes; v1 writes to stage:    1; 8 KB writes:   1
+  Groth16, compressed                         128 bytes; v1 writes to stage:    1; 8 KB writes:   1
+  000012 hash-based final proof            60,000 bytes; v1 writes to stage:   16; 8 KB writes:   8
+  000012 hash-based proof for merging      81,000 bytes; v1 writes to stage:   21; 8 KB writes:  11
+  Anza seed-knowledge STARK               400,000 bytes; v1 writes to stage:  103; 8 KB writes:  51
+  This note has no measured Solana compute figure for a hash-based or lattice proof verifier.

@@ -1,0 +1,119 @@
+-- THE WORLD RUNNING THE DECLARED INSURANCE MODULE (single source: the declarations are the model): perc.Global.world
+-- with the insurance entry replaced by the declared handlers' elaboration (ops 1-5; op 0 fails, as noInit today).
+-- The entry dispatches on the instruction's first byte without touching the locals, so each handler starts from
+-- zero locals exactly as runP does.
+from std.Bool use cond, true
+from std.Path use refl, sym, ◌≡◌, ◌∙◌
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from svm.sBPF.Prog use Prog, Env, lit, ixd, ixlen, ite, seq, fail
+from svm.sBPF.Decl use elab
+from perc.Prog.Ins use E_IXDATA, E_INSTR, E_SIG, veq, vle
+
+abbrev pub opIs : ℕ → svm.sBPF.Prog.Val
+opIs k = veq (ixd 1 (lit 0)) (lit k)
+
+abbrev pub tl5 : Prog
+tl5 = ite (opIs 5) (elab perc.Prog.InsDecl2.cancelD) (fail E_INSTR)
+abbrev pub tl4 : Prog
+tl4 = ite (opIs 4) (elab perc.Prog.InsDecl2.requestD) tl5
+abbrev pub tl3 : Prog
+tl3 = ite (opIs 3) (elab perc.Prog.InsDecl2.closeD) tl4
+abbrev pub tl2 : Prog
+tl2 = ite (opIs 2) (elab perc.Prog.InsDecl2.withdrawD) tl3
+
+abbrev pub entryD : Prog
+entryD = seq (svm.sBPF.Examples.req (vle (lit 1) ixlen) E_IXDATA) (ite (opIs 1) (elab perc.Prog.InsDecl.depositD) tl2)
+
+-- the declared entry observes as the shipped insFull entry on the ABI fixtures of ops 1-5
+pub entry-diff : (perc.Prog.InsDecl2.obsL entryD perc.Abi.ixDeposit perc.Abi.dbDeposit ≡ perc.Prog.InsDecl2.obsL perc.Prog.InsFull.insFull perc.Abi.ixDeposit perc.Abi.dbDeposit)
+  × (perc.Prog.InsDecl2.obsL entryD perc.Abi.ixDepositFresh perc.Abi.dbDepositFresh ≡ perc.Prog.InsDecl2.obsL perc.Prog.InsFull.insFull perc.Abi.ixDepositFresh perc.Abi.dbDepositFresh)
+  × (perc.Prog.InsDecl2.obsL entryD perc.Abi.ixWithdraw perc.Abi.dbWithdrawLive ≡ perc.Prog.InsDecl2.obsL perc.Prog.InsFull.insFull perc.Abi.ixWithdraw perc.Abi.dbWithdrawLive)
+  × (perc.Prog.InsDecl2.obsL entryD perc.Abi.ixClose perc.Abi.dbClose ≡ perc.Prog.InsDecl2.obsL perc.Prog.InsFull.insFull perc.Abi.ixClose perc.Abi.dbClose)
+  × (perc.Prog.InsDecl2.obsL entryD perc.Abi.ixRequest perc.Abi.dbRequest ≡ perc.Prog.InsDecl2.obsL perc.Prog.InsFull.insFull perc.Abi.ixRequest perc.Abi.dbRequest)
+  × (perc.Prog.InsDecl2.obsL entryD perc.Abi.ixCancel perc.Abi.dbCancel ≡ perc.Prog.InsDecl2.obsL perc.Prog.InsFull.insFull perc.Abi.ixCancel perc.Abi.dbCancel)
+unfolding perc.Prog.DeclDiff.RUN svm.sBPF.Decl.DECL perc.Prog.InsFull.insFull perc.Prog.InsFull.depositP perc.Prog.InsFull.withdrawP perc.Prog.InsFull.initP perc.Prog.Ins.closeP perc.Prog.Ins.cancelP perc.Prog.Ins.requestP perc.Abi.lamOf
+entry-diff = (refl, refl, refl, refl, refl, refl)
+
+-- ---- THE ENTRY'S DISPATCH: a passing run of the entry is a passing run of one declared handler (from zero locals)
+pub cs : {A B C : Type 0} → (A → C) → (B → C) → A ⊎ B → C
+cs f g (inl a) = f a
+cs f g (inr b) = g b
+
+pub ite-ok : (e : Env) (v : svm.sBPF.Prog.Val) (p q : Prog) (s t : svm.sBPF.Prog.PS) → svm.sBPF.Prog.exec e (ite v p q) s ≡ svm.Account.ok t
+  → (svm.sBPF.Prog.exec e p s ≡ svm.Account.ok t) ⊎ (svm.sBPF.Prog.exec e q s ≡ svm.Account.ok t)
+unfolding svm.sBPF.Prog.exec
+ite-ok e v p q s t h = let b = svm.Account.bind-ok (svm.sBPF.Prog.ev e s.0 s.1 v) (λ x. cond (eqb x 0) (svm.sBPF.Prog.exec e q s) (svm.sBPF.Prog.exec e p s)) t h in
+  svm.sBPF.StepB.bcase (eqb b.0 0) (λ z. inr (let w = b.2 in rw z at w)) (λ z. inl (let w = b.2 in rw z at w))
+
+pub req-ok : (e : Env) (v : svm.sBPF.Prog.Val) (c : ℕ) (s t : svm.sBPF.Prog.PS) → svm.sBPF.Prog.exec e (svm.sBPF.Examples.req v c) s ≡ svm.Account.ok t → t ≡ s
+unfolding svm.sBPF.Prog.exec svm.sBPF.Examples.req
+req-ok e v c s t h = let b = svm.Account.bind-ok (svm.sBPF.Prog.ev e s.0 s.1 v) (λ x. cond (eqb x 0) (svm.sBPF.Prog.exec e (fail c) s) (svm.sBPF.Prog.exec e svm.sBPF.Prog.skip s)) t h in
+  svm.sBPF.StepB.bcase (eqb b.0 0) (λ z. absurd (let w = b.2 in let w2 = rw z at w in cc)) (λ z. let w = b.2 in sym (svm.sBPF.Decl.okI _ _ (rw z at w)))
+
+abbrev pub RunOk : Env → Prog → svm.Account.Db → svm.Account.Db → Type 0
+RunOk e p db post = svm.Account.bind (svm.sBPF.Prog.exec e p (db, λ j. 0)) (λ t. svm.Account.ok t.0) ≡ svm.Account.ok post
+
+pub entry-split : (e : Env) (db post : svm.Account.Db) → svm.sBPF.Prog.runP e entryD db ≡ svm.Account.ok post
+  → RunOk e (elab perc.Prog.InsDecl.depositD) db post ⊎ RunOk e (elab perc.Prog.InsDecl2.withdrawD) db post
+    ⊎ RunOk e (elab perc.Prog.InsDecl2.closeD) db post ⊎ RunOk e (elab perc.Prog.InsDecl2.requestD) db post ⊎ RunOk e (elab perc.Prog.InsDecl2.cancelD) db post
+unfolding svm.sBPF.Prog.runP svm.sBPF.Prog.exec svm.sBPF.Examples.req
+entry-split e db post h =
+  let b = svm.Account.bind-ok _ _ post h in let s = b.0 in
+  let r = svm.Account.bind-ok _ _ s b.1 in
+  let r0 = req-ok e _ _ _ _ r.1 in
+  let fin : (p : Prog) → svm.sBPF.Prog.exec e p r.0 ≡ svm.Account.ok s → RunOk e p db post = λ p k. rw (← r0, k) b.2 in
+  cs (λ k. inl (fin (elab perc.Prog.InsDecl.depositD) k)) (λ k1. cs (λ k. inr (inl (fin (elab perc.Prog.InsDecl2.withdrawD) k)))
+    (λ k2. cs (λ k. inr (inr (inl (fin (elab perc.Prog.InsDecl2.closeD) k)))) (λ k3. cs (λ k. inr (inr (inr (inl (fin (elab perc.Prog.InsDecl2.requestD) k)))))
+    (λ k4. cs (λ k. inr (inr (inr (inr (fin (elab perc.Prog.InsDecl2.cancelD) k))))) (λ k5. absurd (let w : svm.Account.err E_INSTR ≡ svm.Account.ok s = unfold svm.sBPF.Prog.exec in k5 in cc))
+    (ite-ok e (opIs 5) (elab perc.Prog.InsDecl2.cancelD) (fail E_INSTR) r.0 s k4)) (ite-ok e (opIs 4) (elab perc.Prog.InsDecl2.requestD) tl5 r.0 s k3)) (ite-ok e (opIs 3) (elab perc.Prog.InsDecl2.closeD) tl4 r.0 s k2)) (ite-ok e (opIs 2) (elab perc.Prog.InsDecl2.withdrawD) tl3 r.0 s k1))
+    (ite-ok e (opIs 1) (elab perc.Prog.InsDecl.depositD) tl2 r.0 s r.2)
+
+-- a passing declared handler: its tests passed and its accounts are its declared state's
+pub decl-ok : (e : Env) (h : svm.sBPF.Decl.B) (db post : svm.Account.Db) → svm.sBPF.Decl.wB (λ j. true) h ≡ true → RunOk e (elab h) db post
+  → (svm.Account.allOk (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0)).0 ≡ true) × (post ≡ (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0)).1.0)
+unfolding svm.sBPF.Prog.runP
+decl-ok e h db post w r = let g = svm.sBPF.ProgSpec.gthen-ok _ _ post (sym (svm.sBPF.Decl.runP-decl e h db w) ∙ r) in (g.0, svm.sBPF.Decl.okI _ _ (sym g.1))
+
+-- every declared handler needs a signer, so a call with no signers (Core's matcher CPI) fails
+pub ins-fails : (e : Env) (d p : svm.Account.Db) → e.ix.signers ≡ [] → svm.sBPF.Prog.runP e entryD d ≡ svm.Account.ok p → ⊥
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.Account.isSigner svm.Account.mem
+ins-fails e d p sg h =
+  let t = λ (hh : svm.sBPF.Decl.B) (w : svm.sBPF.Decl.wB (λ j. true) hh ≡ true) (q : RunOk e (elab hh) d p). svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 e hh (d, λ j. 0) (decl-ok e hh d p w q).0 E_SIG in
+  cs (λ q. absurd (grind_qf (t _ perc.Prog.InsDecl.deposit-wf q, sg))) (cs (λ q. absurd (grind_qf (t _ perc.Prog.InsDecl2.withdraw-wf q, sg)))
+    (cs (λ q. absurd (grind_qf (t _ perc.Prog.InsDecl2.decl2-wf.0 q, sg))) (cs (λ q. absurd (grind_qf (t _ perc.Prog.InsDecl2.decl2-wf.2 q, sg)))
+      (λ q. absurd (grind_qf (t _ perc.Prog.InsDecl2.decl2-wf.1 q, sg)))))) (entry-split e d p h)
+
+-- ==== THE DECLARED WORLD: Core's matcher CPI re-enters the DECLARED module (no signers, CPIs refused), and so do the
+-- modules' callees; otherwise perc.Global's world
+unfoldable pub matcherD : perc.Global.Ids → perc.Global.Params → svm.Account.Ix → svm.Account.Db → svm.Account.Res svm.Account.Db
+matcherD I P cix d = cond (eqb cix.prog I.core) (svm.Account.err svm.Cpi.CPI_VIOLATION)
+  (cond (eqb cix.prog I.ins) (svm.sBPF.Prog.runP (record { ix = cix ; ts = 0 ; callee = λ c x. svm.Account.err svm.Cpi.CPI_VIOLATION }) entryD d)
+  (cond (eqb cix.prog I.vault) (perc.Global.vaultRun P.env (λ c x. svm.Account.err svm.Cpi.CPI_VIOLATION) cix d)
+  (svm.Trace.foreignCallee (perc.Global.base I P) I.core [] P.fc cix d)))
+
+unfoldable pub calleeD : perc.Global.Ids → perc.Global.Params → ℕ → List ℕ → svm.Account.Ix → svm.Account.Db → svm.Account.Res svm.Account.Db
+calleeD I P me outer cix d = cond (svm.Trace.sigOk (perc.Global.base I P) me outer cix.signers)
+  (cond (eqb cix.prog I.core) (perc.Global.coreRun (perc.Global.freshOf P) (matcherD I P) cix d) (svm.Trace.foreignCallee (perc.Global.base I P) me outer P.fc cix d))
+  (svm.Account.err svm.Cpi.CPI_VIOLATION)
+
+abbrev pub envD : perc.Global.Ids → perc.Global.Params → svm.Account.Ix → Env
+envD I P ix = record { ix = ix ; ts = 0 ; callee = calleeD I P I.ins ix.signers }
+
+unfoldable pub worldD : perc.Global.Ids → perc.Global.Params → svm.Trace.World
+worldD I P = record
+  { regIds = [ I.ins, I.vault, I.core ]
+  ; run = λ p ix db. cond (eqb p I.core) (perc.Global.coreRun (perc.Global.freshOf P) (matcherD I P) ix db)
+      (cond (eqb p I.ins) (svm.sBPF.Prog.runP (envD I P ix) entryD db) (perc.Global.vaultRun P.env (calleeD I P I.vault ix.signers) ix db))
+  ; isPda = P.isPda ; pdaOf = P.pdaOf }
+
+-- ==== THE ELF OF THE DECLARED ENTRY (O2): the shipped bytes encode exactly the compiled declared entry
+pub entryElf : List ℕ
+unfolding svm.sBPF.Compile.compile svm.sBPF.Compile.cp svm.sBPF.Compile.cv svm.sBPF.Compile.kaddr svm.sBPF.Compile.opc svm.sBPF.Compile.lgArg svm.sBPF.Compile.cpInvoke svm.sBPF.Compile.cpMetas svm.sBPF.Compile.cpData svm.sBPF.Compile.cpSeeds svm.sBPF.Compile.dataLen svm.sBPF.Elf.elf svm.sBPF.Elf.text svm.sBPF.Elf.enc svm.sBPF.Decl.DECL
+entryElf = svm.sBPF.Elf.elf (svm.sBPF.Compile.compile entryD)
+
+pub entry-enc : svm.sBPF.ElfRt.encOk (svm.sBPF.Compile.compile entryD) ≡ true
+unfolding svm.sBPF.Compile.compile svm.sBPF.Compile.cp svm.sBPF.Compile.cv svm.sBPF.Compile.kaddr svm.sBPF.Compile.opc svm.sBPF.Compile.lgArg svm.sBPF.Compile.cpInvoke svm.sBPF.Compile.cpMetas svm.sBPF.Compile.cpData svm.sBPF.Compile.cpSeeds svm.sBPF.Compile.dataLen svm.sBPF.Elf.elf svm.sBPF.Elf.text svm.sBPF.Elf.enc svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP svm.sBPF.Examples.seqs svm.sBPF.ElfRt.allI svm.sBPF.ElfRt.okI svm.sBPF.ElfRt.negOk svm.sBPF.ElfRt.pairOk svm.Bytes.le svm.Bytes.wr native.List.replicate svm.sBPF.Elf.aluBase svm.sBPF.Elf.jmpBase svm.sBPF.Elf.szBits svm.sBPF.Elf.srcReg svm.sBPF.Elf.srcImm svm.sBPF.Elf.isReg svm.sBPF.Decl.DECL
+entry-enc = refl

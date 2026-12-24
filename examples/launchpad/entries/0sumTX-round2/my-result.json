@@ -1,0 +1,80 @@
+{
+  "schema": "crust/launchpad-replay/v1",
+  "runtime": "LiteSVM (solders 0.29.0)",
+  "network": "local",
+  "deployed": false,
+  "source_sha256": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
+  "programs": {
+    "mainnet": {
+      "elf_sha256": "822da131e194151a7df013b882d0b2f8e8730081bb111f33285986e1ce8ceaec",
+      "elf_bytes": 43384
+    },
+    "crust": {
+      "elf_sha256": "0ced918478b7578aa60a3cb727d441dc154877bc35281195b658bf135f8fa111",
+      "elf_bytes": 37504
+    },
+    "rust": {
+      "elf_sha256": "014f162b9ba38573db71e74510cf3373788702dc5f9ba1ec2d838bcb075b0b2a",
+      "elf_bytes": 7240
+    }
+  },
+  "parity": {
+    "cases": 20000,
+    "seed": 20261223,
+    "disagreements": 0,
+    "filled_the_curve": 427,
+    "buy": {
+      "accepted": 7121,
+      "refused": 2948
+    },
+    "sell": {
+      "accepted": 3948,
+      "refused": 5983
+    }
+  },
+  "bad_calls_refused": {
+    "crust": 52,
+    "rust": 52
+  },
+  "compute_units": {
+    "mainnet": {
+      "buy": {
+        "median": 1457,
+        "worst": 2600,
+        "trades": 7121
+      },
+      "sell": {
+        "median": 1425,
+        "worst": 1511,
+        "trades": 3948
+      },
+      "claim_fees": 262
+    },
+    "crust": {
+      "buy": {
+        "median": 142,
+        "worst": 206,
+        "trades": 7121
+      },
+      "sell": {
+        "median": 156,
+        "worst": 156,
+        "trades": 3948
+      },
+      "claim_fees": 88
+    },
+    "rust": {
+      "buy": {
+        "median": 120,
+        "worst": 153,
+        "trades": 7121
+      },
+      "sell": {
+        "median": 142,
+        "worst": 142,
+        "trades": 3948
+      },
+      "claim_fees": 79
+    }
+  }
+}

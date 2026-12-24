@@ -1,0 +1,44 @@
+{
+  "depth_peak": 2,
+  "evaluator": {
+    "name": "crust-sdk-sandbox",
+    "version": "0.1.0"
+  },
+  "fuel_consumed": 21,
+  "function": "direct_proof",
+  "inputs": [
+    {
+      "type": "u64",
+      "value": 75
+    },
+    {
+      "type": "u64",
+      "value": 100
+    },
+    {
+      "type": "u64",
+      "value": 72
+    },
+    {
+      "type": "u64",
+      "value": 100
+    }
+  ],
+  "inputs_sha256": "9d52bc920c2ad116cb076586b18fd65c362ed7054f203d39830f57356bc896ae",
+  "ir_sha256": "83d834feaf2d70cdfabad0b294439c4a1009b9cf3c1b8d21eae36faf8b8a2bfb",
+  "limits": {
+    "fuel": 100000,
+    "max_depth": 100,
+    "memory": 10000
+  },
+  "memory_peak": 8,
+  "outcome": {
+    "status": "ok",
+    "value": {
+      "type": "bool",
+      "value": true
+    }
+  },
+  "schema": "crust/sdk-sandbox-receipt/v1",
+  "source_sha256": "64389abc72d885d4da70e38406ee9e57f4ba7b7cb67f88f4e3f310ef2dccefff"
+}

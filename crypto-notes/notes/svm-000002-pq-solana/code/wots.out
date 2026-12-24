@@ -1,0 +1,11 @@
+Winternitz one-time signatures: size, and hash calls to verify over 1,000 random messages
+    n    w  chains  sig bytes  mean calls  max calls  CU, mean  CU, max   fits
+   28   16      59      1,652         447        602    45,086   60,432   v1 today, 8 KB, SIMD-0742, 12 KB, roadmap
+   28  256      30        840        3933      5,357   389,803  530,771   legacy/v0, v1 today, 8 KB, SIMD-0742, 12 KB, roadmap
+   32   16      67      2,144         508        617    52,394   63,393   v1 today, 8 KB, SIMD-0742, 12 KB, roadmap
+   16   16      35        560         270        362    25,986   34,686   legacy/v0, v1 today, 8 KB, SIMD-0742, 12 KB, roadmap
+  CU counts sol_sha256/sol_keccak256 syscall charges only (85 + max(10, len/2) per call); program overhead is not counted.
+  'fits' leaves 300 bytes for signature, keys and the rest of the transaction (assumption).
+
+One chain step: hash syscall on 28 bytes = 99 CU; one Keccak-p1600 permutation under SIMD-0579's draft price = 130 CU.
+  So for short chain steps the existing hash syscall is already cheaper; SIMD-0579 matters for sponge-heavy verifiers (Falcon, ML-DSA, SLH-DSA).

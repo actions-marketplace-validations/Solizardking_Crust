@@ -1,0 +1,45 @@
+-- Error codes, exactly as the program returns them in r0
+-- (lean-svm `LeanSVM/Types.lean` `Err`; percolator-lean `Percolator/Layout.lean` `PErr`)
+from Prim.Native.Nat use ℕ
+
+-- Solana ProgramError encodings
+abbrev pub invalidInstructionData : ℕ
+invalidInstructionData = 0x300000000
+abbrev pub invalidAccountData : ℕ
+invalidAccountData = 0x400000000
+abbrev pub missingRequiredSignature : ℕ
+missingRequiredSignature = 0x800000000
+abbrev pub notEnoughAccountKeys : ℕ
+notEnoughAccountKeys = 0xb00000000
+abbrev pub illegalOwner : ℕ
+illegalOwner = 0x1200000000
+abbrev pub arithmeticOverflow : ℕ
+arithmeticOverflow = 0x1800000000
+
+-- Percolator `PErr`
+abbrev pub invalidMagic : ℕ
+invalidMagic = 100
+abbrev pub invalidStatus : ℕ
+invalidStatus = 101
+abbrev pub invalidParams : ℕ
+invalidParams = 103
+abbrev pub insufficientFunds : ℕ
+insufficientFunds = 108
+abbrev pub aliasedAccounts : ℕ
+aliasedAccounts = 109
+abbrev pub marketMismatch : ℕ
+marketMismatch = 110
+abbrev pub ownerMismatch : ℕ
+ownerMismatch = 111
+abbrev pub mintMismatch : ℕ
+mintMismatch = 112
+abbrev pub vaultMismatchP : ℕ
+vaultMismatchP = 113
+abbrev pub nonzeroState : ℕ
+nonzeroState = 119
+abbrev pub invalidTokenProg : ℕ
+invalidTokenProg = 120
+abbrev pub invalidInstruction : ℕ
+invalidInstruction = 123
+abbrev pub dexMismatch : ℕ
+dexMismatch = 127

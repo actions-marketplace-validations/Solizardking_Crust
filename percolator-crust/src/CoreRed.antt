@@ -1,0 +1,248 @@
+-- The bilateral reduce's arithmetic (Kernels.lean `sideCapAndRedU64`, `proportionalRawRedU64`,
+-- `bilateralReduceCore`): reducing `qty ≤ cap` of a leg keeps OI ≤ raw on its side. (What it does NOT
+-- keep: the counterparty remainder's close cap may round to 0 after an ADL; see COMPARISON's findings.)
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌*◌, ◌/◌, ◌%◌, ◌^◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff, ltb-eq-true_iff, ltb-eq-false_iff
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.List use List, [], ◌∷◌
+from native.Nat use mul-add, add-mul, mul_comm, mul-le-mul_right, le-div_iff_mul-le, div-le_of_le-mul, mod-add-div, lt_of_mul-lt-mul_right
+from perc.CoreRefresh use md, mdc, mn, bsp
+from perc.CoreTrade use capOf, redOf
+from svm.Account use Db, fld, allOk
+from native.List use length
+
+-- x·(oi + a) ≤ (x + a)·oi when x ≤ oi
+pub mul-shift : (x a oi : ℕ) → x ≤ oi → x * (oi + a) ≤ (x + a) * oi
+mul-shift x a oi h = rw (mul-add x oi a, add-mul x a oi)
+  (let t : x * a ≤ oi * a = mul-le-mul_right a h in let c : oi * a ≡ a * oi = mul_comm oi a in omega (t, c))
+
+pub shift-at : (x a oi r rl : ℕ) → oi + a ≡ r → x + a ≡ rl → x ≤ oi → x * r ≤ rl * oi
+shift-at x a oi r rl e1 e2 h = rw (← e1, ← e2) (mul-shift x a oi h)
+
+-- the floor close cap leaves at most what the leg's raw share allows: oi + rl − r ≤ ⌊rl·oi / r⌋
+pub floor-room : (oi r rl : ℕ) → 0 < r → oi ≤ r → rl ≤ r → oi + rl - r ≤ rl * oi / r
+floor-room oi r rl rp h1 h2 =
+  bsp (eqb (oi + rl - r) 0) (λ z. omega ((eqb-eq-true_iff _ _).0 z))
+    (λ z. (le-div_iff_mul-le rp).1 (shift-at (oi + rl - r) (r - oi) oi r rl omega (omega ((eqb-eq-false_iff _ _).0 z)) omega))
+
+-- the ceiling reduction stays within the side's room: ⌈q·r / oi⌉ ≤ r − oi + q when q ≤ oi ≤ r
+pub ceil-room : (oi r q : ℕ) → 0 < oi → q ≤ oi → oi ≤ r → mdc q r oi ≤ r - oi + q
+unfolding mdc
+ceil-room oi r q op h1 h2 =
+  let n = r - oi + q in
+  let m2 : q * r ≤ n * oi = shift-at q (r - oi) oi r n omega omega h1 in
+  bsp (eqb (q * r % oi) 0) (λ z. rw z (let c : n * oi ≡ oi * n = mul_comm n oi in div-le_of_le-mul oi (rw c at m2)))
+    (λ z. rw z
+      (let e : q * r % oi + oi * (q * r / oi) ≡ q * r = mod-add-div (q * r) oi in
+       let c : oi * (q * r / oi) ≡ (q * r / oi) * oi = mul_comm oi _ in
+       let lt : (q * r / oi) * oi < n * oi = omega (e, c, m2, (eqb-eq-false_iff _ _).0 z) in
+       omega (lt_of_mul-lt-mul_right oi lt)))
+
+pub mn-le-l : (a b : ℕ) → mn a b ≤ a
+unfolding mn
+mn-le-l a b = bsp (ltb a b) (λ z. rw z omega) (λ z. rw z (omega ((ltb-eq-false_iff _ _).0 z)))
+pub mn-le-r : (a b : ℕ) → mn a b ≤ b
+unfolding mn
+mn-le-r a b = bsp (ltb a b) (λ z. rw z (omega ((ltb-eq-true_iff _ _).0 z))) (λ z. rw z omega)
+
+pub mn-of-le : (a b : ℕ) → a ≤ b → mn a b ≡ a
+unfolding mn
+mn-of-le a b h = bsp (ltb a b) (λ z. rw z refl) (λ z. rw z (omega ((ltb-eq-false_iff _ _).0 z, h)))
+
+pub or-zero : (a b : ℕ) → (eqb a 0 || eqb b 0) ≡ true → a ≤ b → a ≡ 0
+or-zero a b h l = bsp (eqb a 0) (λ z. (eqb-eq-true_iff _ _).0 z) (λ z. let w : eqb b 0 ≡ true = rw z at h in omega ((eqb-eq-true_iff _ _).0 w, l))
+
+pub or-pos : (a b : ℕ) → (eqb a 0 || eqb b 0) ≡ false → 0 < a
+or-pos a b h = bsp (eqb a 0) (λ z. let w : true ≡ false = rw z at h in absurd cc) (λ z. omega ((eqb-eq-false_iff _ _).0 z))
+
+pub cap-le-oi : (oi r rl : ℕ) → capOf oi r rl ≤ oi
+unfolding capOf
+cap-le-oi oi r rl = bsp (eqb oi r) (λ z. rw z (mn-le-r rl oi)) (λ z. rw z (mn-le-r _ oi))
+
+-- REDUCING q ≤ cap KEEPS OI ≤ RAW ON THE SIDE: oi − q ≤ r − red
+pub red-room : (oi r rl q : ℕ) → oi ≤ r → rl ≤ r → 0 < q → q ≤ capOf oi r rl → oi - q ≤ r - redOf oi r rl q
+unfolding redOf
+red-room oi r rl q h1 h2 qp qc =
+  let qo : q ≤ oi = omega (qc, cap-le-oi oi r rl) in
+  bsp (eqb q (capOf oi r rl)) (λ z. rw z (full ((eqb-eq-true_iff _ _).0 z)))
+    (λ z. rw z (bsp (eqb oi 0 || eqb r 0) (λ y. rw y (omega (or-zero oi r y h1, qo)))
+      (λ y. rw y (bsp (eqb oi r) (λ w. rw w (omega ((eqb-eq-true_iff _ _).0 w, mn-le-l q rl)))
+        (λ w. rw w (let op : 0 < oi = or-pos oi r y in
+          let lt : oi < r = omega ((eqb-eq-false_iff _ _).0 w, h1) in
+          let c = ceil-room oi r q op qo h1 in
+          let m1 = mn-le-l (cond (eqb (mdc q r oi) 0) 1 (mdc q r oi)) rl in
+          bsp (eqb (mdc q r oi) 0) (λ v. rw v (let m2 : mn 1 rl ≤ 1 = rw v at m1 in omega (m2, qp, lt)))
+            (λ v. rw v (let m2 : mn (mdc q r oi) rl ≤ mdc q r oi = rw v at m1 in omega (m2, c)))))))))
+  where
+    full : q ≡ capOf oi r rl → oi - q ≤ r - rl
+    full e = bsp (eqb oi r)
+      (λ w. let c : capOf oi r rl ≡ mn rl oi = unfold capOf in rw w refl in
+        let ro : rl ≤ oi = omega ((eqb-eq-true_iff _ _).0 w, h2) in
+        omega ((eqb-eq-true_iff _ _).0 w, e, c, mn-of-le rl oi ro))
+      (λ w. let c : capOf oi r rl ≡ mn (md rl oi r) oi = unfold capOf in rw w refl in
+        bsp (eqb r 0) (λ v. omega ((eqb-eq-true_iff _ _).0 v, h1))
+          (λ v. let f = floor-room oi r rl (omega ((eqb-eq-false_iff _ _).0 v)) h1 h2 in
+            let pick : (mn (md rl oi r) oi ≡ md rl oi r) ⊎ (mn (md rl oi r) oi ≡ oi) = unfold mn in bsp (ltb (md rl oi r) oi) (λ u. std.Logic.inl (rw u refl)) (λ u. std.Logic.inr (rw u refl)) in
+            go pick c f))
+      where
+        go : (mn (md rl oi r) oi ≡ md rl oi r) ⊎ (mn (md rl oi r) oi ≡ oi) → capOf oi r rl ≡ mn (md rl oi r) oi → oi + rl - r ≤ rl * oi / r → oi - q ≤ r - rl
+        go (std.Logic.inl u) c f = omega (e, c, u, f)
+        go (std.Logic.inr u) c f = omega (e, c, u)
+
+-- ---- OI ≤ raw through the liquidation's market writes
+-- the wind-down single-side close (`closeSingleLegSide`, isWindDown): oi − ⌊rc·oi/r⌋ ≤ r − rc
+pub wd-room : (oi r rc : ℕ) → oi ≤ r → rc ≤ r
+  → oi - cond (eqb oi 0 || eqb r 0) 0 (cond (eqb rc r) oi (md rc oi r)) ≤ r - rc
+wd-room oi r rc h1 h2 = bsp (eqb oi 0 || eqb r 0) (λ z. rw z (omega (or-zero oi r z h1, h1, h2)))
+  (λ z. rw z (bsp (eqb rc r) (λ w. rw w omega)
+    (λ w. rw w (let f = floor-room oi r rc (omega (or-pos oi r z, h1)) h1 h2 in
+      let c : rc * oi / r ≡ md rc oi r = refl in omega (f, c)))))
+
+-- OI that only drops, at an unchanged mark, keeps the notional bound
+pub oir-dn : (d e : Db) (M : ℕ) → perc.CoreRefresh.OiR d M → fld 8 e M 80 ≡ fld 8 d M 80
+  → fld 8 e M 208 ≤ fld 8 d M 208 → fld 8 e M 216 ≤ fld 8 d M 216
+  → fld 8 e M 208 ≤ fld 8 e M 224 → fld 8 e M 216 ≤ fld 8 e M 232
+  → (fld 1 e M 4 ≡ 0 → fld 8 e M 208 ≡ fld 8 e M 216) → perc.CoreRefresh.OiR e M
+oir-dn d e M o m l1 l2 h1 h2 bl = (h1, h2, rw m (perc.CoreRefresh.nt-le _ _ _ l1 o.2), rw m (perc.CoreRefresh.nt-le _ _ _ l2 o.3), bl)
+
+pub cw-oir : (db : Db) (M side rc : ℕ) → length (db M).bytes ≡ 464 → perc.CoreRefresh.OiR db M → fld 1 db M 4 ≡ 1
+  → allOk (perc.CoreLiq.closeWD db M side rc).0 ≡ true → perc.CoreRefresh.OiR (svm.Contract.apply ((perc.CoreLiq.closeWD db M side rc).1) db) M
+unfolding perc.CoreLiq.closeWD allOk
+cw-oir db M side rc lM o s1 h =
+  let NZ : fld 1 db M 4 ≡ 0 → ⊥ = λ zz. let y : 1 ≡ 0 = sym s1 ∙ zz in absurd cc in
+  let c0 : leb rc (fld 8 db M (perc.CoreLiq.rawO side)) ≡ true = grind_qf h in
+  let l = λ (k o2 : ℕ). svm.Account.fld-lt 8 db k o2 in
+  bsp (eqb side 1)
+  (λ z. let c : leb rc (fld 8 db M 224) ≡ true = rw z at c0 in
+    let w = wd-room (fld 8 db M 208) (fld 8 db M 224) rc o.0 (leb-of c) in
+    let es = (perc.CoreLiq.closeWD db M side rc).1 in
+    let red = cond (eqb (fld 8 db M 208) 0 || eqb (fld 8 db M 224) 0) 0 (cond (eqb rc (fld 8 db M 224)) (fld 8 db M 208) (md rc (fld 8 db M 208) (fld 8 db M 224))) in
+    let E : (fld 8 (svm.Contract.apply es db) M 208 ≡ fld 8 db M 208 - red) × (fld 8 (svm.Contract.apply es db) M 224 ≡ fld 8 db M 224 - rc)
+      × (fld 8 (svm.Contract.apply es db) M 216 ≡ fld 8 db M 216) × (fld 8 (svm.Contract.apply es db) M 232 ≡ fld 8 db M 232)
+      × (fld 8 (svm.Contract.apply es db) M 80 ≡ fld 8 db M 80) × (fld 1 (svm.Contract.apply es db) M 4 ≡ fld 1 db M 4)
+      = rw z (simp (svm.Contract.fx, lM) (grind (l M 208, l M 224, l M 80, svm.Account.fld-lt 1 db M 4))) in
+    oir-dn db (svm.Contract.apply es db) M o E.4 (omega E.0) (omega E.2) (omega (w, E.0, E.1)) (omega (o.1, E.2, E.3)) (λ zz. absurd (NZ (sym E.5 ∙ zz))))
+  (λ z. let c : leb rc (fld 8 db M 232) ≡ true = rw z at c0 in
+    let w = wd-room (fld 8 db M 216) (fld 8 db M 232) rc o.1 (leb-of c) in
+    let es = (perc.CoreLiq.closeWD db M side rc).1 in
+    let red = cond (eqb (fld 8 db M 216) 0 || eqb (fld 8 db M 232) 0) 0 (cond (eqb rc (fld 8 db M 232)) (fld 8 db M 216) (md rc (fld 8 db M 216) (fld 8 db M 232))) in
+    let E : (fld 8 (svm.Contract.apply es db) M 216 ≡ fld 8 db M 216 - red) × (fld 8 (svm.Contract.apply es db) M 232 ≡ fld 8 db M 232 - rc)
+      × (fld 8 (svm.Contract.apply es db) M 208 ≡ fld 8 db M 208) × (fld 8 (svm.Contract.apply es db) M 224 ≡ fld 8 db M 224)
+      × (fld 8 (svm.Contract.apply es db) M 80 ≡ fld 8 db M 80) × (fld 1 (svm.Contract.apply es db) M 4 ≡ fld 1 db M 4)
+      = rw z (simp (svm.Contract.fx, lM) (grind (l M 216, l M 232, l M 80, svm.Account.fld-lt 1 db M 4))) in
+    oir-dn db (svm.Contract.apply es db) M o E.4 (omega E.2) (omega E.0) (omega (o.0, E.2, E.3)) (omega (w, E.0, E.1)) (λ zz. absurd (NZ (sym E.5 ∙ zz))))
+  where
+    leb-of : {a b : ℕ} → leb a b ≡ true → a ≤ b
+    leb-of {a} {b} h2 = (native.Bool.leb-eq-true_iff a b).0 h2
+
+-- the same after the status write of a below-threshold ADL (`wind-down` on the spot)
+pub cwb-oir : (db : Db) (M side rc : ℕ) → length (db M).bytes ≡ 464 → perc.CoreRefresh.OiR db M
+  → allOk (perc.CoreLiq.closeWD db M side rc).0 ≡ true → perc.CoreRefresh.OiR (svm.Contract.apply (svm.Contract.wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M side rc).1) db) M
+unfolding perc.CoreLiq.closeWD allOk
+cwb-oir db M side rc lM o h =
+  let NZ : 1 ≡ 0 → ⊥ = λ zz. absurd cc in
+  let c0 : leb rc (fld 8 db M (perc.CoreLiq.rawO side)) ≡ true = grind_qf h in
+  let l = λ (k o2 : ℕ). svm.Account.fld-lt 8 db k o2 in
+  bsp (eqb side 1)
+  (λ z. let c : leb rc (fld 8 db M 224) ≡ true = rw z at c0 in
+    let w = wd-room (fld 8 db M 208) (fld 8 db M 224) rc o.0 (leb-of c) in
+    let es = svm.Contract.wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M side rc).1 in
+    let red = cond (eqb (fld 8 db M 208) 0 || eqb (fld 8 db M 224) 0) 0 (cond (eqb rc (fld 8 db M 224)) (fld 8 db M 208) (md rc (fld 8 db M 208) (fld 8 db M 224))) in
+    let E : (fld 8 (svm.Contract.apply es db) M 208 ≡ fld 8 db M 208 - red) × (fld 8 (svm.Contract.apply es db) M 224 ≡ fld 8 db M 224 - rc)
+      × (fld 8 (svm.Contract.apply es db) M 216 ≡ fld 8 db M 216) × (fld 8 (svm.Contract.apply es db) M 232 ≡ fld 8 db M 232)
+      × (fld 8 (svm.Contract.apply es db) M 80 ≡ fld 8 db M 80) × (fld 1 (svm.Contract.apply es db) M 4 ≡ 1)
+      = rw z (simp (svm.Contract.fx, lM) (grind (l M 208, l M 224, l M 80, svm.Account.fld-lt 1 db M 4))) in
+    oir-dn db (svm.Contract.apply es db) M o E.4 (omega E.0) (omega E.2) (omega (w, E.0, E.1)) (omega (o.1, E.2, E.3)) (λ zz. absurd (NZ (sym E.5 ∙ zz))))
+  (λ z. let c : leb rc (fld 8 db M 232) ≡ true = rw z at c0 in
+    let w = wd-room (fld 8 db M 216) (fld 8 db M 232) rc o.1 (leb-of c) in
+    let es = svm.Contract.wfield 1 M 4 1 ∷ (perc.CoreLiq.closeWD db M side rc).1 in
+    let red = cond (eqb (fld 8 db M 216) 0 || eqb (fld 8 db M 232) 0) 0 (cond (eqb rc (fld 8 db M 232)) (fld 8 db M 216) (md rc (fld 8 db M 216) (fld 8 db M 232))) in
+    let E : (fld 8 (svm.Contract.apply es db) M 216 ≡ fld 8 db M 216 - red) × (fld 8 (svm.Contract.apply es db) M 232 ≡ fld 8 db M 232 - rc)
+      × (fld 8 (svm.Contract.apply es db) M 208 ≡ fld 8 db M 208) × (fld 8 (svm.Contract.apply es db) M 224 ≡ fld 8 db M 224)
+      × (fld 8 (svm.Contract.apply es db) M 80 ≡ fld 8 db M 80) × (fld 1 (svm.Contract.apply es db) M 4 ≡ 1)
+      = rw z (simp (svm.Contract.fx, lM) (grind (l M 216, l M 232, l M 80, svm.Account.fld-lt 1 db M 4))) in
+    oir-dn db (svm.Contract.apply es db) M o E.4 (omega E.2) (omega E.0) (omega (o.0, E.2, E.3)) (omega (w, E.0, E.1)) (λ zz. absurd (NZ (sym E.5 ∙ zz))))
+  where
+    leb-of : {a b : ℕ} → leb a b ≡ true → a ≤ b
+    leb-of {a} {b} h2 = (native.Bool.leb-eq-true_iff a b).0 h2
+
+-- the ADL stage's market writes keep OI ≤ raw (wind-down close, below-threshold close, or the checked haircut)
+pub adl-oir : (ix : svm.Account.Ix) (side rc : ℕ) (db : Db) → length (db (svm.Account.key ix 1)).bytes ≡ 464 → perc.CoreRefresh.OiR db (svm.Account.key ix 1)
+  → allOk (perc.CoreLiq.adlV ix side rc db).0 ≡ true → perc.CoreRefresh.OiR (svm.Contract.apply (perc.CoreLiq.adlV ix side rc db).1 db) (svm.Account.key ix 1)
+unfolding perc.CoreLiq.adlV
+adl-oir ix side rc db lM o h =
+  let M = svm.Account.key ix 1 in
+  let isL = eqb side 1 in
+  let oiL = fld 8 db M 208 in let oiS = fld 8 db M 216 in let rL = fld 8 db M 224 in let rS = fld 8 db M 232 in
+  let minOi = mn oiL oiS in
+  let eff = mn (perc.CoreLiq.propOi rc (cond isL oiL oiS) (cond isL rL rS)) minOi in
+  let rL2 = rL - cond isL rc 0 in let rS2 = rS - cond (eqb side 2) rc 0 in
+  let remOi = minOi - eff in let same = cond isL rL2 rS2 in
+  let below = (eqb eff minOi && ltb 0 same) || (ltb eff minOi && ((ltb 0 rL2 && ltb (perc.CoreLiq.adlOf remOi rL2) perc.CoreLiq.ADL_MIN) || (ltb 0 rS2 && ltb (perc.CoreLiq.adlOf remOi rS2) perc.CoreLiq.ADL_MIN))) in
+  let wd = perc.CoreLiq.closeWD db M side rc in
+  let hw : List svm.Contract.Eff = [ svm.Contract.wfield 8 M 208 (oiL - eff), svm.Contract.wfield 8 M 216 (oiS - eff), svm.Contract.wfield 8 M 224 rL2, svm.Contract.wfield 8 M 232 rS2
+        , svm.Contract.wfield 8 M 240 (perc.CoreLiq.adlOf (oiL - eff) rL2), svm.Contract.wfield 8 M 248 (perc.CoreLiq.adlOf (oiS - eff) rS2) ] in
+  let l = λ (k o2 : ℕ). svm.Account.fld-lt 8 db k o2 in
+  bsp (eqb (fld 1 db M 4) 1)
+    (λ z. rw z (cw-oir db M side rc lM o ((native.Bool.eqb-eq-true_iff _ _).0 z) (rw z at h)))
+    (λ z. let h1 = rw z at h in rw z (bsp below
+      (λ w. rw w (cwb-oir db M side rc lM o (let a = rw w at h1 in unfold allOk in grind_qf a)))
+      (λ w. rw w (let a = rw w at h1 in
+        let c : (leb (oiL - eff) rL2 && leb (oiS - eff) rS2) ≡ true = unfold allOk in grind_qf a in
+        let E : (fld 8 (svm.Contract.apply hw db) M 208 ≡ oiL - eff) × (fld 8 (svm.Contract.apply hw db) M 216 ≡ oiS - eff)
+          × (fld 8 (svm.Contract.apply hw db) M 224 ≡ rL2) × (fld 8 (svm.Contract.apply hw db) M 232 ≡ rS2)
+          × (fld 8 (svm.Contract.apply hw db) M 80 ≡ fld 8 db M 80) × (fld 1 (svm.Contract.apply hw db) M 4 ≡ fld 1 db M 4)
+          = simp (svm.Contract.fx, lM) (grind (l M 208, l M 216, l M 224, l M 232, l M 80, svm.Account.fld-lt 1 db M 4)) in
+        let c2 : (oiL - eff ≤ rL2) × (oiS - eff ≤ rS2) = ((native.Bool.leb-eq-true_iff _ _).0 (grind_qf c), (native.Bool.leb-eq-true_iff _ _).0 (grind_qf c)) in
+        oir-dn db (svm.Contract.apply hw db) M o E.4 (omega E.0) (omega E.1) (omega (E.0, E.2, c2.0)) (omega (E.1, E.3, c2.1))
+          (λ zz. let b0 = o.4 (sym E.5 ∙ zz) in omega (E.0, E.1, b0))))))
+
+-- the open's checked values (`openV`'s requires) give OI ≤ raw after `openMkt`
+pub openv-oir : (d : Db) (M A B kA kB qty : ℕ) → allOk (perc.CoreTrade.openV d M A B kA kB qty).cs ≡ true
+  → let o = perc.CoreTrade.openV d M A B kA kB qty in (o.oiL < 2 ^ 64) × (o.oiS < 2 ^ 64) × (o.rL < 2 ^ 64) × (o.rS < 2 ^ 64) × (o.oiL ≤ o.rL) × (o.oiS ≤ o.rS)
+    × (o.oiL * fld 8 d M 80 ≤ perc.CoreRefresh.NT) × (o.oiS * fld 8 d M 80 ≤ perc.CoreRefresh.NT)
+unfolding perc.CoreTrade.openV perc.CoreTrade.rawAddOk allOk
+openv-oir d M A B kA kB qty h =
+  let lt = λ (x y : ℕ) (e : ltb x y ≡ true). (native.Bool.ltb-eq-true_iff x y).0 e in
+  let le = λ (x y : ℕ) (e : leb x y ≡ true). (native.Bool.leb-eq-true_iff x y).0 e in
+  let oiL2 = fld 8 d M 208 + qty in let oiS2 = fld 8 d M 216 + qty in let mx = cond (ltb oiS2 oiL2) oiL2 oiS2 in
+  let mk = fld 8 d M 80 in
+  let nc : perc.CoreRefresh.mdc mx mk 1000000 ≤ 100000000000000000 = le _ _ (grind_qf h) in
+  let n = perc.CoreRefresh.mdc-nt mx mk nc in
+  let ml : (oiL2 ≤ mx) × (oiS2 ≤ mx) = bsp (ltb oiS2 oiL2) (λ z. rw z (omega ((native.Bool.ltb-eq-true_iff _ _).0 z))) (λ z. rw z (omega ((native.Bool.ltb-eq-false_iff _ _).0 z))) in
+  ( lt _ _ (grind_qf h), lt _ _ (grind_qf h), lt _ _ (grind_qf h), lt _ _ (grind_qf h), le _ _ (grind_qf h), le _ _ (grind_qf h)
+  , perc.CoreRefresh.nt-le oiL2 mx mk ml.0 n, perc.CoreRefresh.nt-le oiS2 mx mk ml.1 n )
+
+pub open-oir : (d : Db) (M qty exec : ℕ) (o : perc.CoreTrade.OV) → length (d M).bytes ≡ 464
+  → o.oiL < 2 ^ 64 → o.oiS < 2 ^ 64 → o.rL < 2 ^ 64 → o.rS < 2 ^ 64 → o.oiL ≤ o.rL → o.oiS ≤ o.rS
+  → (mk : ℕ) → fld 8 d M 80 ≡ mk → o.oiL * mk ≤ perc.CoreRefresh.NT → o.oiS * mk ≤ perc.CoreRefresh.NT
+  → (fld 1 d M 4 ≡ 0 → o.oiL ≡ o.oiS)
+  → perc.CoreRefresh.OiR (svm.Contract.apply (perc.CoreTrade.openMkt d M qty exec o) d) M
+unfolding perc.CoreTrade.openMkt
+open-oir d M qty exec o lM b1 b2 b3 b4 c1 c2 mk em n1 n2 bl =
+  let E : (fld 8 (svm.Contract.apply (perc.CoreTrade.openMkt d M qty exec o) d) M 208 ≡ o.oiL) × (fld 8 (svm.Contract.apply (perc.CoreTrade.openMkt d M qty exec o) d) M 216 ≡ o.oiS)
+    × (fld 8 (svm.Contract.apply (perc.CoreTrade.openMkt d M qty exec o) d) M 224 ≡ o.rL) × (fld 8 (svm.Contract.apply (perc.CoreTrade.openMkt d M qty exec o) d) M 232 ≡ o.rS)
+    × (fld 8 (svm.Contract.apply (perc.CoreTrade.openMkt d M qty exec o) d) M 80 ≡ fld 8 d M 80)
+    × (fld 1 (svm.Contract.apply (perc.CoreTrade.openMkt d M qty exec o) d) M 4 ≡ fld 1 d M 4)
+    = unfold perc.CoreTrade.openMkt in simp (svm.Contract.fx, lM) (grind (b1, b2, b3, b4, svm.Account.fld-lt 8 d M 80, svm.Account.fld-lt 1 d M 4)) in
+  rw (E.0, E.1, E.2, E.3, E.4, em) (c1, c2, n1, n2, λ zz. bl (sym E.5 ∙ zz))
+
+-- the close's checked values (`reduceCs`) give OI ≤ raw after `reduceMkt`
+pub reduce-oir : (d : Db) (M A B kA kB qty redL redS : ℕ) → length (d M).bytes ≡ 464 → perc.CoreRefresh.OiR d M
+  → allOk (perc.CoreTrade.reduceCs d M A B kA kB qty redL redS) ≡ true
+  → perc.CoreRefresh.OiR (svm.Contract.apply (perc.CoreTrade.reduceMkt d M qty redL redS) d) M
+unfolding perc.CoreTrade.reduceCs perc.CoreTrade.reduceMkt allOk
+reduce-oir d M A B kA kB qty redL redS lM o h =
+  let l = λ (o2 : ℕ). svm.Account.fld-lt 8 d M o2 in
+  let es = perc.CoreTrade.reduceMkt d M qty redL redS in
+  let E : (fld 8 (svm.Contract.apply es d) M 208 ≡ fld 8 d M 208 - qty) × (fld 8 (svm.Contract.apply es d) M 216 ≡ fld 8 d M 216 - qty)
+    × (fld 8 (svm.Contract.apply es d) M 224 ≡ fld 8 d M 224 - redL) × (fld 8 (svm.Contract.apply es d) M 232 ≡ fld 8 d M 232 - redS)
+    × (fld 8 (svm.Contract.apply es d) M 80 ≡ fld 8 d M 80) × (fld 1 (svm.Contract.apply es d) M 4 ≡ fld 1 d M 4)
+    = unfold perc.CoreTrade.reduceMkt in simp (svm.Contract.fx, lM) (grind (l 208, l 216, l 224, l 232, l 80, svm.Account.fld-lt 1 d M 4)) in
+  let c : (leb (fld 8 d M 208 - qty) (fld 8 d M 224 - redL) && leb (fld 8 d M 216 - qty) (fld 8 d M 232 - redS)) ≡ true = grind_qf h in
+  let c1 : fld 8 d M 208 - qty ≤ fld 8 d M 224 - redL = (native.Bool.leb-eq-true_iff _ _).0 (grind_qf c) in
+  let c2 : fld 8 d M 216 - qty ≤ fld 8 d M 232 - redS = (native.Bool.leb-eq-true_iff _ _).0 (grind_qf c) in
+  oir-dn d (svm.Contract.apply es d) M o E.4 (omega E.0) (omega E.1) (rw (E.0, E.2) c1) (rw (E.1, E.3) c2)
+    (λ zz. let b0 = o.4 (sym E.5 ∙ zz) in omega (E.0, E.1, b0))

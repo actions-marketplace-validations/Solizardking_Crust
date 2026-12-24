@@ -1,0 +1,286 @@
+-- LIVENESS (TRACE) for the insurance / buffer LP exit: from every reachable state, the LP's checkable
+-- facts about its OWN accounts (receipt, pool, market binding, mint, destination) give a transaction it
+-- signs that succeeds through the world and pays exactly the payout. Core's requires and the token
+-- program's are DERIVED here — from the invariants (INV-1/2/3) and those facts — not assumed.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌, ◌/◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff, leb-eq-true_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, err, bind-ok, allOk, eqb-refl, isDup, nonDup-ne
+from perc.Global use isDex
+from svm.Spl use TOKEN_PROGRAM
+from perc.Global use stateOf
+from perc.Solvency use bsplit
+
+abbrev pub kOf : Ix → Db → ℕ
+kOf ix db = perc.Ins.Module.kindOf ix db
+
+abbrev pub W : Ix → Db → Ix
+W ix db = perc.Ins.Module.withdrawCpi (kOf ix db) ix (perc.Ins.Module.payout (kOf ix db) ix db)
+
+-- CORE WILL HONOR THE POOL'S WITHDRAWAL: its requires, from the LP's binding facts and the amount bounds
+pub core-ready : (core : ℕ) (ix : Ix) (db : Db)
+  → allOk (perc.Ins.Module.withdrawChecks (kOf ix db) ix db) ≡ true → allOk (perc.Ins.Module.payChecks ix) ≡ true
+  → 0 < perc.Ins.Module.payout (kOf ix db) ix db → key ix 9 ≡ core
+  → isDex core (db (key ix 3)) ≡ true → stateOf core true (db (key ix 4)) ≡ true → fld 32 db (key ix 4) perc.Core.M_dex ≡ key ix 3
+  → fld 32 db (key ix 4) (perc.CoreOps.authOff (kOf ix db)) ≡ key ix 0 → (key ix 0 ≡ 0 → ⊥)
+  → key ix 6 ≡ fld 32 db (key ix 3) perc.Core.D_quoteMint → key ix 7 ≡ fld 32 db (key ix 3) perc.Core.D_vaultPda
+  → (db (key ix 6)).owner ≡ key ix 8 → (db (key ix 7)).owner ≡ key ix 8 → (key ix 5 ≡ key ix 7 → ⊥)
+  → perc.Ins.Module.payout (kOf ix db) ix db ≤ fld 8 db (key ix 4) (perc.Ins.Module.cashOff (kOf ix db))
+  → perc.Ins.Module.payout (kOf ix db) ix db ≤ fld 8 db (key ix 3) (perc.CoreOps.totOff (kOf ix db))
+  → perc.Ins.Module.payout (kOf ix db) ix db ≤ fld 8 db (key ix 3) perc.Core.D_vaultBalance
+  → allOk (perc.CoreOps.cwChecks (W ix db) db (perc.Ins.Module.cashOff (kOf ix db)) (perc.CoreOps.authOff (kOf ix db)) (perc.CoreOps.totOff (kOf ix db))) ≡ true
+unfolding perc.CoreOps.cwChecks perc.Ins.Module.nonDup allOk perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx svm.Account.isSigner svm.Account.isWritable isDup mem key svm.Bytes.wr native.List.replicate perc.Ins.Module.len fld perc.CoreOps.authOff
+core-ready core ix db h1 hp pos k9 dx mk lk au az qm vk mo vo dv c1 c2 c3 =
+  let P = perc.Ins.Module.payout (kOf ix db) ix db in
+  let nd = perc.Linked.wd-nodup (kOf ix db) ix db h1 in
+  let pl : P < 2 ^ 64 = omega (c1, svm.Account.fld-lt 8 db (key ix 4) (perc.Ins.Module.cashOff (kOf ix db))) in
+  let am : svm.Bytes.rd 8 (W ix db).ixd 1 ≡ P = perc.Ins.Promises.coreIx-amount ix (key ix 9) [ key ix 3, key ix 4, key ix 0, key ix 5, key ix 6, key ix 7, key ix 8 ]
+    [ key ix 3, key ix 4, key ix 5, key ix 7 ] [ key ix 0 ] (perc.Ins.Module.withdrawOp (kOf ix db)) P pl in
+  let dxf : (eqb (db (key ix 3)).owner core ≡ true) × (eqb (length (db (key ix 3)).bytes) perc.Core.DEX_SIZE ≡ true)
+      × (eqb (svm.Bytes.rd 4 (db (key ix 3)).bytes 0) perc.Core.MAGIC_DEX ≡ true) = unfold isDex in grind_qf dx in
+  let mkf : (eqb (db (key ix 4)).owner core ≡ true) × (eqb (length (db (key ix 4)).bytes) perc.Core.MKT_SIZE ≡ true)
+      × (eqb (svm.Bytes.rd 4 (db (key ix 4)).bytes 0) perc.Core.MAGIC_MARKET ≡ true) = unfold stateOf in grind_qf mk in
+  let tp : perc.Ins.Module.tokProgOk (key ix 8) ≡ true = unfold perc.Ins.Module.payChecks in grind_qf hp in
+  let b1 : leb P (fld 8 db (key ix 4) (perc.Ins.Module.cashOff (kOf ix db))) ≡ true = (leb-eq-true_iff _ _).1 c1 in
+  let b2 : leb P (fld 8 db (key ix 3) (perc.CoreOps.totOff (kOf ix db))) ≡ true = (leb-eq-true_iff _ _).1 c2 in
+  let b3 : leb P (fld 8 db (key ix 3) perc.Core.D_vaultBalance) ≡ true = (leb-eq-true_iff _ _).1 c3 in
+  let lk2 : eqb (key ix 3) (fld 32 db (key ix 4) perc.Core.M_dex) ≡ true = rw lk (eqb-refl (key ix 3)) in
+  let au2 : eqb (key ix 0) (fld 32 db (key ix 4) (perc.CoreOps.authOff (kOf ix db))) ≡ true = rw au (eqb-refl (key ix 0)) in
+  let az2 : eqb (fld 32 db (key ix 4) (perc.CoreOps.authOff (kOf ix db))) 0 ≡ false = rw au ((eqb-eq-false_iff _ _).1 az) in
+  let qm2 : eqb (key ix 6) (fld 32 db (key ix 3) perc.Core.D_quoteMint) ≡ true = rw qm (eqb-refl _) in
+  let vk2 : eqb (key ix 7) (fld 32 db (key ix 3) perc.Core.D_vaultPda) ≡ true = rw vk (eqb-refl _) in
+  let mo2 : eqb (db (key ix 6)).owner (key ix 8) ≡ true = rw mo (eqb-refl _) in
+  let vo2 : eqb (db (key ix 7)).owner (key ix 8) ≡ true = rw vo (eqb-refl _) in
+  let dv2 : eqb (key ix 5) (key ix 7) ≡ false = (eqb-eq-false_iff _ _).1 dv in
+  let k92 : key ix 9 ≡ core = k9 in
+  rw (am, k92) (grind_qf (dxf, mkf, tp, b1, b2, b3, lk2, au2, az2, qm2, vk2, mo2, vo2, dv2, (native.Bool.ltb-eq-true_iff _ _).1 pos,
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 3 0 nd.0 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 3 0 nd.0 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 4 0 nd.1 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 4 0 nd.1 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 4 3 nd.1 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 4 3 nd.1 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 5 0 nd.2 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 5 0 nd.2 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 5 3 nd.2 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 5 3 nd.2 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 5 4 nd.2 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 5 4 nd.2 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 6 0 nd.5 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 6 0 nd.5 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 6 3 nd.5 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 6 3 nd.5 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 6 4 nd.5 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 6 4 nd.5 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 6 5 nd.5 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 6 5 nd.5 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 7 0 nd.3 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 7 0 nd.3 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 7 3 nd.3 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 7 3 nd.3 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 7 4 nd.3 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 7 4 nd.3 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 7 5 nd.3 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 7 5 nd.3 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 7 6 nd.3 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 7 6 nd.3 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 8 0 nd.6 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 8 0 nd.6 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 8 3 nd.6 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 8 3 nd.6 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 8 4 nd.6 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 8 4 nd.6 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 8 5 nd.6 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 8 5 nd.6 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 8 6 nd.6 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 8 6 nd.6 omega (omega nd.4) (sym e)),
+      (eqb-eq-false_iff _ _).1 (nonDup-ne ix 8 7 nd.6 omega (omega nd.4)),
+      (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix 8 7 nd.6 omega (omega nd.4) (sym e))))
+
+-- the decimals byte Core puts in its TransferChecked
+pub cwT-dec : (ix : Ix) (db : Db) → svm.Bytes.rd 1 (perc.CoreOps.cwTransfer ix db).ixd 9 ≡ fld 1 db (key ix 0) perc.Core.D_decimals
+unfolding perc.CoreOps.cwTransfer native.List.replicate
+cwT-dec ix db =
+  rw (svm.Bytes.rd-wr 1 1 _ 0 12 9, svm.Bytes.rd-wr 1 8 _ 1 (svm.Bytes.rd 8 ix.ixd 1) 9)
+    (svm.Bytes.rd-wr_same 1 (native.List.replicate 10 0) 9 (fld 1 db (key ix 0) perc.Core.D_decimals) omega (svm.Account.fld-lt 1 db (key ix 0) perc.Core.D_decimals))
+
+-- THE TOKEN PROGRAM WILL MOVE THE PAYOUT: its requires, from the vault (INV-2) and the LP's token facts
+pub tok-ready : (ix : Ix) (db : Db) (P : ℕ) → svm.Bytes.rd 8 ix.ixd 1 ≡ P
+  → (db (key ix 5)).owner ≡ key ix 6 → (db (key ix 3)).owner ≡ key ix 6 → (db (key ix 4)).owner ≡ key ix 6
+  → length (db (key ix 5)).bytes ≡ svm.Spl.ACCOUNT_LEN → fld 1 db (key ix 5) svm.Spl.T_state ≡ 1
+  → length (db (key ix 3)).bytes ≡ svm.Spl.ACCOUNT_LEN → fld 1 db (key ix 3) svm.Spl.T_state ≡ 1
+  → P ≤ svm.Spl.amount db (key ix 5)
+  → fld 32 db (key ix 5) svm.Spl.T_mint ≡ key ix 4 → fld 32 db (key ix 3) svm.Spl.T_mint ≡ key ix 4
+  → length (db (key ix 4)).bytes ≡ svm.Spl.MINT_LEN → fld 1 db (key ix 4) svm.Spl.M_isInitialized ≡ 1
+  → fld 1 db (key ix 4) svm.Spl.M_decimals ≡ fld 1 db (key ix 0) perc.Core.D_decimals
+  → fld 32 db (key ix 5) svm.Spl.T_owner ≡ key ix 5 → (key ix 3 ≡ key ix 5 → ⊥)
+  → svm.Spl.amount db (key ix 3) + P < 2 ^ 64
+  → allOk (svm.Spl.tcChecks (perc.CoreOps.cwTransfer ix db) db) ≡ true
+unfolding svm.Spl.tcChecks allOk perc.CoreOps.cwTransfer key svm.Account.isSigner svm.Account.isWritable mem
+tok-ready ix db P am vo dO mo vl vs dl ds ve vm dm ml mi md vw dv ov =
+  let a1 : svm.Bytes.rd 8 (perc.CoreOps.cwTransfer ix db).ixd 1 ≡ P = perc.Linked.cwT-amount ix db ∙ am in
+  let d1 = cwT-dec ix db in
+  let l10 : length (perc.CoreOps.cwTransfer ix db).ixd ≡ 10 = unfold native.List.replicate in
+    rw (svm.Bytes.length-wr 1 _ 0 12, svm.Bytes.length-wr 8 _ 1 (svm.Bytes.rd 8 ix.ixd 1), svm.Bytes.length-wr 1 (native.List.replicate 10 0) 9 _) refl in
+  let b : leb P (svm.Spl.amount db (key ix 5)) ≡ true = (leb-eq-true_iff _ _).1 ve in
+  let o2 : ltb (svm.Spl.amount db (key ix 3) + P) (2 ^ 64) ≡ true = (native.Bool.ltb-eq-true_iff _ _).1 ov in
+  let mmb : eqb (key ix 4) (fld 32 db (key ix 5) svm.Spl.T_mint) ≡ true = rw vm (eqb-refl _) in
+  let dmb : eqb (fld 32 db (key ix 5) svm.Spl.T_mint) (fld 32 db (key ix 3) svm.Spl.T_mint) ≡ true = rw (vm, dm) (eqb-refl _) in
+  let mdb : eqb (fld 1 db (key ix 4) svm.Spl.M_decimals) (fld 1 db (key ix 0) perc.Core.D_decimals) ≡ true = rw md (eqb-refl _) in
+  let vwb : eqb (fld 32 db (key ix 5) svm.Spl.T_owner) (key ix 5) ≡ true = rw vw (eqb-refl _) in
+  rw (a1, d1, l10) (grind_qf ((eqb-eq-true_iff _ _).1 vo, (eqb-eq-true_iff _ _).1 dO, (eqb-eq-true_iff _ _).1 mo,
+    (eqb-eq-true_iff _ _).1 vl, (eqb-eq-true_iff _ _).1 vs, (eqb-eq-true_iff _ _).1 dl, (eqb-eq-true_iff _ _).1 ds, b,
+    mmb, dmb, (eqb-eq-true_iff _ _).1 ml, (eqb-eq-true_iff _ _).1 mi, mdb,
+    vwb, (eqb-eq-false_iff _ _).1 (λ e. dv (sym e)), o2, eqb-refl (key ix 5), eqb-refl (key ix 3)))
+
+-- the payout never exceeds the market's cash bucket (on a live market)
+pub payout-le-cash : (ix : Ix) (db : Db) → allOk (perc.Ins.Module.withdrawChecks (kOf ix db) ix db) ≡ true
+  → perc.Ins.Module.liveMkt db (key ix 4) (key ix 9) (key ix 0) ≡ true
+  → perc.Ins.Module.payout (kOf ix db) ix db ≤ fld 8 db (key ix 4) (perc.Ins.Module.cashOff (kOf ix db))
+unfolding perc.Ins.Module.payout perc.Ins.Module.livePay perc.Ins.Module.wCash
+payout-le-cash ix db h lv =
+  let E = perc.Ins.Promises.withdraw-enabled (kOf ix db) ix db h in
+  let c = fld 8 db (key ix 4) (perc.Ins.Module.cashOff (kOf ix db)) in
+  let lp : svm.Bytes.rd 8 ix.ixd 1 * c / fld 8 db (key ix 0) perc.Ins.Layout.P_totalShares ≤ c = svm.Queue.muldiv-le _ c _ (omega (E.4, E.5)) in
+  rw lv (bsplit (leb (svm.Bytes.rd 8 ix.ixd 1 * c / fld 8 db (key ix 0) perc.Ins.Layout.P_totalShares) (perc.Ins.Module.wCapLimit ix db))
+    (λ e. rw e lp) (λ e. rw e (omega (lp, (native.Bool.leb-eq-false_iff _ _).0 e))))
+
+pub zero-div : (a b : ℕ) → a * 0 / b ≡ 0
+zero-div a b = rw (native.Nat.mul-zero a) (native.Nat.zero-div b)
+
+-- a non-live market pays 0
+pub payout-dead : (ix : Ix) (db : Db) → perc.Ins.Module.liveMkt db (key ix 4) (key ix 9) (key ix 0) ≡ false
+  → perc.Ins.Module.payout (kOf ix db) ix db ≡ 0
+unfolding perc.Ins.Module.payout perc.Ins.Module.livePay perc.Ins.Module.wCash
+payout-dead ix db nl =
+  let l0 : leb 0 (perc.Ins.Module.wCapLimit ix db) ≡ true = (leb-eq-true_iff _ _).1 omega in
+  rw (nl, zero-div (svm.Bytes.rd 8 ix.ixd 1) (fld 8 db (key ix 0) perc.Ins.Layout.P_totalShares), l0) refl
+
+-- a paying withdrawal's payout never exceeds the market's cash bucket
+pub payout-le-cash2 : (ix : Ix) (db : Db) → allOk (perc.Ins.Module.withdrawChecks (kOf ix db) ix db) ≡ true
+  → 0 < perc.Ins.Module.payout (kOf ix db) ix db
+  → perc.Ins.Module.payout (kOf ix db) ix db ≤ fld 8 db (key ix 4) (perc.Ins.Module.cashOff (kOf ix db))
+payout-le-cash2 ix db h pos = bsplit (perc.Ins.Module.liveMkt db (key ix 4) (key ix 9) (key ix 0))
+  (λ lv. payout-le-cash ix db h lv)
+  (λ nl. absurd (let z = payout-dead ix db nl in omega (pos, z)))
+
+-- what the LP checks on the CURRENT state about its own withdrawal: the instruction it builds, its
+-- receipt's and pool's requires, the binding of its pool to a Core market and Dex, the quote mint and
+-- its destination token account. (Marked IRREDUCIBLE: facts outside the LP's control that no deployed
+-- program guards — the vault's freeze state and its mint field.)
+pub record LpExit (I : perc.Global.Ids) (P : perc.Global.Params) (s : svm.Trace.St) (ix : Ix) : Type 0 where
+  pub prog : ix.prog ≡ I.ins
+  pub core9 : key ix 9 ≡ I.core
+  pub tok8 : key ix 8 ≡ TOKEN_PROGRAM
+  pub op2 : svm.Bytes.rd 1 ix.ixd 0 ≡ 2
+  pub slot : s.slot ≤ ix.slot
+  pub sig : svm.Trace.signersOk (perc.Global.world I P) ix.signers ≡ true
+  pub poolPda : P.isPda (key ix 0) ≡ true
+  pub poolOfIns : P.pdaOf (key ix 0) ≡ I.ins
+  pub ins : allOk (perc.Ins.Module.withdrawChecks (kOf ix s.db) ix s.db) ≡ true
+  pub pay : allOk (perc.Ins.Module.payChecks ix) ≡ true
+  pub pos : 0 < perc.Liveness.wPay ix s.db
+  pub dex : isDex I.core (s.db (key ix 3)) ≡ true
+  pub mkt : stateOf I.core true (s.db (key ix 4)) ≡ true
+  pub link : fld 32 s.db (key ix 4) perc.Core.M_dex ≡ key ix 3
+  pub auth : fld 32 s.db (key ix 4) (perc.CoreOps.authOff (kOf ix s.db)) ≡ key ix 0
+  pub authNz : key ix 0 ≡ 0 → ⊥
+  pub mint : key ix 6 ≡ fld 32 s.db (key ix 3) perc.Core.D_quoteMint
+  pub vault : key ix 7 ≡ fld 32 s.db (key ix 3) perc.Core.D_vaultPda
+  pub mintOwn : (s.db (key ix 6)).owner ≡ TOKEN_PROGRAM
+  pub mintLen : length (s.db (key ix 6)).bytes ≡ svm.Spl.MINT_LEN
+  pub mintInit : fld 1 s.db (key ix 6) svm.Spl.M_isInitialized ≡ 1
+  pub mintDec : fld 1 s.db (key ix 6) svm.Spl.M_decimals ≡ fld 1 s.db (key ix 3) perc.Core.D_decimals
+  pub vaultState : fld 1 s.db (key ix 7) svm.Spl.T_state ≡ 1
+  pub dstOwn : (s.db (key ix 5)).owner ≡ TOKEN_PROGRAM
+  pub dstLen : length (s.db (key ix 5)).bytes ≡ svm.Spl.ACCOUNT_LEN
+  pub dstState : fld 1 s.db (key ix 5) svm.Spl.T_state ≡ 1
+  pub dstMint : fld 32 s.db (key ix 5) svm.Spl.T_mint ≡ key ix 6
+  pub dstNotVault : key ix 5 ≡ key ix 7 → ⊥
+  pub dstRoom : svm.Spl.amount s.db (key ix 5) + perc.Liveness.wPay ix s.db < 2 ^ 64
+  pub dstFunded : 0 < (s.db (key ix 5)).lamports
+
+-- the bounds the invariants give on the current state: payout ≤ market cash ≤ Dex bucket total ≤ vaultBalance
+pub exit-bounds : (I : perc.Global.Ids) (P : perc.Global.Params) (s : svm.Trace.St) (ix : Ix) → LpExit I P s ix
+  → perc.Global.AllP (perc.Global.DexCons I.core) s.db → perc.Buckets.Inv3 I.core s.db
+  → (perc.Liveness.wPay ix s.db ≤ fld 8 s.db (key ix 4) (perc.Ins.Module.cashOff (kOf ix s.db)))
+  × (perc.Liveness.wPay ix s.db ≤ fld 8 s.db (key ix 3) (perc.CoreOps.totOff (kOf ix s.db)))
+  × (perc.Liveness.wPay ix s.db ≤ fld 8 s.db (key ix 3) perc.Core.D_vaultBalance)
+exit-bounds I P s ix L i1 i3 =
+  let db = s.db in
+  let c1 = payout-le-cash2 ix db L.ins L.pos in
+  let mem1 : perc.Global.Member I.core true db (key ix 3) (key ix 4) = (L.mkt, unfold perc.Global.linkOf in L.link) in
+  let one : (cO tO : ℕ) → perc.Buckets.InvB I.core true (perc.Buckets.rd8 cO) tO db → fld 8 db (key ix 4) cO ≤ fld 8 db (key ix 3) tO = λ cO tO iv.
+    let x = iv (key ix 3) L.dex [ key ix 4 ] (unfold svm.Trace.nodupL mem in refl)
+      (λ s2 m. rw ((eqb-eq-true_iff s2 (key ix 4)).0 (unfold mem in grind_qf m)) mem1) in
+    unfold svm.Trace.sumV perc.Buckets.vOf perc.Buckets.rd8 fld in omega x in
+  let dc0 = i1 (key ix 3) L.dex in
+  let dc : fld 8 db (key ix 3) perc.Core.D_vaultBalance ≡ fld 8 db (key ix 3) perc.Core.D_totalCapital + fld 8 db (key ix 3) perc.Core.D_totalInsurance
+      + fld 8 db (key ix 3) perc.Global.D_totalResidual + fld 8 db (key ix 3) perc.Global.D_totalRewards + fld 8 db (key ix 3) perc.Core.D_totalBuffer
+    = unfold svm.Account.fld in dc0 in
+  let P = perc.Liveness.wPay ix db in
+  bsplit (eqb (kOf ix db) 0)
+    (λ e. let co : perc.Ins.Module.cashOff (kOf ix db) ≡ perc.Core.M_insurance = unfold perc.Ins.Module.cashOff in rw e refl in
+      let to : perc.CoreOps.totOff (kOf ix db) ≡ perc.Core.D_totalInsurance = unfold perc.CoreOps.totOff in rw e refl in
+      let c2 = one _ _ i3.0 in
+      let c1b : P ≤ fld 8 db (key ix 4) perc.Core.M_insurance = rw co at c1 in
+      (c1, rw to (omega (c1b, c2)), omega (c1b, c2, dc)))
+    (λ e. let co : perc.Ins.Module.cashOff (kOf ix db) ≡ perc.Core.M_buffer = unfold perc.Ins.Module.cashOff in rw e refl in
+      let to : perc.CoreOps.totOff (kOf ix db) ≡ perc.Core.D_totalBuffer = unfold perc.CoreOps.totOff in rw e refl in
+      let c2 = one _ _ i3.1 in
+      let c1b : P ≤ fld 8 db (key ix 4) perc.Core.M_buffer = rw co at c1 in
+      (c1, rw to (omega (c1b, c2)), omega (c1b, c2, dc)))
+
+-- ==== TRACE THEOREM (LIVENESS, insurance / buffer LP exit): from EVERY state reachable from a genesis
+-- satisfying INV-1/2/3 (any transactions of any programs, signers, third-party callees in between), an LP
+-- whose own facts hold on the current state (`LpExit`: its receipt's and pool's requires, its pool's
+-- binding to a Core market and Dex, the quote mint, its destination; plus two IRREDUCIBLE facts: the vault
+-- is not frozen and holds the quote mint) has a transaction it signs that SUCCEEDS through the world and
+-- pays EXACTLY the module's payout into its destination. Core's and the token program's requires are
+-- not assumed: they follow from the invariants (payout ≤ market cash ≤ Dex total ≤ vaultBalance ≤ vault).
+-- ... and the world's run of the withdrawal, whose written-back result is that step's post-state
+pub ins-exit-step : (I : perc.Global.Ids) (P : perc.Global.Params) (g s : svm.Trace.St)
+  → perc.Global.AllP (perc.Global.DexCons I.core) g.db → perc.Solvency.Inv2 I.core (perc.Global.world I P) g.db → perc.Buckets.Inv3 I.core g.db
+  → svm.Trace.Reach (perc.Global.world I P) g s → (ix : Ix) → LpExit I P s ix
+  → (s' : svm.Trace.St) × svm.Trace.Step (perc.Global.world I P) s s' × (svm.Spl.amount s'.db (key ix 5) ≡ svm.Spl.amount s.db (key ix 5) + perc.Liveness.wPay ix s.db)
+    × ((post : Db) × ((perc.Global.world I P).run ix.prog ix s.db ≡ svm.Account.ok post) × (s'.db ≡ svm.Account.commit (std.List.◌++◌ ix.writable []) s.db post))
+ins-exit-step I P g s ig1 ig2 ig3 r ix L =
+  let db = s.db in
+  let i1 = perc.Global.dex-conservation-trace I P g s ig1 r in
+  let i2 = perc.Solvency.backing-trace I P g s ig2 r in
+  let i3 = perc.Buckets.buckets-trace I P g s ig3 r in
+  let B = exit-bounds I P s ix L i1 i3 in
+  let Pay = perc.Liveness.wPay ix db in
+  let vb = i2.0 (key ix 3) L.dex in
+  let vk : perc.Solvency.vaultKey db (key ix 3) ≡ key ix 7 = unfold perc.Solvency.vaultKey in sym L.vault in
+  let vf = rw vk at vb.0 in
+  let vam : fld 8 db (key ix 3) perc.Core.D_vaultBalance ≤ svm.Spl.amount db (key ix 7) = rw vk at vb.1 in
+  let vMint : fld 32 db (key ix 7) svm.Spl.T_mint ≡ key ix 6 = (rw vk at vb.2) ∙ sym L.mint in
+  let n89 : key ix 8 ≡ key ix 9 → ⊥ = λ e. I.coreNotTok (sym (sym L.tok8 ∙ e ∙ L.core9)) in
+  let n8p : key ix 8 ≡ ix.prog → ⊥ = λ e. I.insNotTok (sym (sym L.tok8 ∙ e ∙ L.prog)) in
+  let cw = core-ready I.core ix db L.ins L.pay L.pos L.core9 L.dex L.mkt L.link L.auth L.authNz L.mint L.vault
+    (L.mintOwn ∙ sym L.tok8) (vf.0 ∙ sym L.tok8) L.dstNotVault B.0 B.1 B.2 in
+  let kw : (key (W ix db) 0 ≡ key ix 3) × (key (W ix db) 3 ≡ key ix 5) × (key (W ix db) 4 ≡ key ix 6) × (key (W ix db) 5 ≡ key ix 7) × (key (W ix db) 6 ≡ key ix 8)
+    = unfold perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx key in (refl, refl, refl, refl, refl) in
+  let pl : Pay < 2 ^ 64 = omega (B.0, svm.Account.fld-lt 8 db (key ix 4) (perc.Ins.Module.cashOff (kOf ix db))) in
+  let am : svm.Bytes.rd 8 (W ix db).ixd 1 ≡ Pay = unfold perc.Ins.Module.withdrawCpi in
+    perc.Ins.Promises.coreIx-amount ix (key ix 9) [ key ix 3, key ix 4, key ix 0, key ix 5, key ix 6, key ix 7, key ix 8 ]
+      [ key ix 3, key ix 4, key ix 5, key ix 7 ] [ key ix 0 ] (perc.Ins.Module.withdrawOp (kOf ix db)) Pay pl in
+  let tc = tok-ready (W ix db) db Pay am
+    (rw (kw.3, kw.4) (vf.0 ∙ sym L.tok8)) (rw (kw.1, kw.4) (L.dstOwn ∙ sym L.tok8)) (rw (kw.2, kw.4) (L.mintOwn ∙ sym L.tok8))
+    (rw kw.3 vf.6) (rw kw.3 L.vaultState) (rw kw.1 L.dstLen) (rw kw.1 L.dstState) (rw kw.3 (omega (B.2, vam)))
+    (rw (kw.3, kw.2) vMint) (rw (kw.1, kw.2) L.dstMint) (rw kw.2 L.mintLen) (rw kw.2 L.mintInit) (rw (kw.2, kw.0) L.mintDec)
+    (rw kw.3 vf.1) (rw (kw.1, kw.3) L.dstNotVault) (rw kw.1 L.dstRoom) in
+  let poolSig : svm.Trace.sigOk (perc.Global.base I P) I.ins ix.signers [ key ix 0 ] ≡ true
+    = unfold svm.Trace.sigOk svm.Trace.allK perc.Global.base in grind_qf (L.poolPda, (eqb-eq-true_iff _ _).1 L.poolOfIns) in
+  perc.Liveness.ins-withdraw-live I P s ix L.prog L.core9 L.slot L.op2 L.sig poolSig L.ins L.pay L.pos cw tc n89 n8p L.dstFunded
+
+pub ins-exit-trace : (I : perc.Global.Ids) (P : perc.Global.Params) (g s : svm.Trace.St)
+  → perc.Global.AllP (perc.Global.DexCons I.core) g.db → perc.Solvency.Inv2 I.core (perc.Global.world I P) g.db → perc.Buckets.Inv3 I.core g.db
+  → svm.Trace.Reach (perc.Global.world I P) g s → (ix : Ix) → LpExit I P s ix
+  → (s' : svm.Trace.St) × svm.Trace.Step (perc.Global.world I P) s s' × (svm.Spl.amount s'.db (key ix 5) ≡ svm.Spl.amount s.db (key ix 5) + perc.Liveness.wPay ix s.db)
+ins-exit-trace I P g s ig1 ig2 ig3 r ix L = let x = ins-exit-step I P g s ig1 ig2 ig3 r ix L in (x.0, x.1, x.2)

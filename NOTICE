@@ -37,3 +37,11 @@ Third-party material in this repository
   Copyright 2026 Crust-SVM contributors, Apache License 2.0 (crust-svm/LICENSE).
   crust-svm/NOTICE gives its own notices, including its dependency on lean-svm,
   which is fetched at build time and not vendored here.
+- crypto-notes/: a curated subset of Solizardking/crypto-notes at commit 0a48c5b,
+  dual-licensed under the MIT License (crypto-notes/LICENSE-MIT) or CC0 1.0
+  (crypto-notes/LICENSE-CC0). Third-party material in a note, such as published
+  test vectors, keeps its own license.
+- percolator-crust/: an imported snapshot of Solizardking/percolator-crust, branch
+  crust, at commit f77efb2, Apache License 2.0 (percolator-crust/LICENSE).
+  It ports models from aeyakovenko/percolator-lean and uses svm-antt; see
+  percolator-crust/README.md for its own credits.

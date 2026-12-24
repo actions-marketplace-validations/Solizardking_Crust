@@ -1,0 +1,6 @@
+#ifdef __x86_64__
+X(branch_cmov_memory, "test al, 1; cmovz rcx, [rsp]")
+X(branch_cmov_memory_word, "add rax, rax; inc ecx; CUT; cmovc cx, [rsp + 2]")
+X(clean_cmov_register, "mov rdx, [rsp]; test al, 1; cmovz rcx, rdx")
+X(clean_cmov_memory_public_flags, "mov ecx, 1; CUT; test ecx, ecx; cmovz rax, [rsp]")
+#endif

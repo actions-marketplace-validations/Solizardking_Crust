@@ -1,0 +1,81 @@
+-- S08 market debt accounting, the pieces that do not need exact leg sums.
+-- (1) An oracle update never raises the market's "k mass" rawLong·kLong + rawShort·kShort when the open
+--     interest is balanced and within the raw basis: the winners' credit floor(oi·dK/rW) per raw unit and the
+--     losers' debit ceil(oi·dK/rL) per raw unit give rW·gain ≤ oi·dK ≤ rL·loss. So the legs' total debt
+--     Σ raw·(entry − k) (Lean's unrealLong + unrealShort) never falls on an oracle update.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌*◌, ◌/◌, ◌%◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff, leb-eq-true_iff
+from native.Nat use div-mul-le_self, div-add-mod, mod-lt, mul_comm
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from perc.CoreRefresh use mdc, bsp
+
+-- floor and ceil of a·b/d against a·b
+pub floor-le : (a b d : ℕ) → d * (a * b / d) ≤ a * b
+floor-le a b d = rw (mul_comm d (a * b / d)) (div-mul-le_self (a * b) d)
+
+pub ceil-ge : (a b d : ℕ) → 0 < d → a * b ≤ d * mdc a b d
+unfolding mdc
+ceil-ge a b d p = bsp (eqb (a * b % d) 0)
+  (λ e. let z : a * b % d ≡ 0 = (eqb-eq-true_iff _ _).0 e in rw e (omega (div-add-mod (a * b) d, z)))
+  (λ e. rw e (omega (div-add-mod (a * b) d, mod-lt (a * b) {m = d} p)))
+
+-- the winner side's credit per raw unit and the loser side's debit per raw unit (applySidePay)
+abbrev pub gainOf : ℕ → ℕ → ℕ → ℕ
+gainOf oiW rW dK = cond (eqb rW 0 || leb rW oiW) dK (oiW * dK / rW)
+abbrev pub lossOf : ℕ → ℕ → ℕ → ℕ
+lossOf oiO rO dK = cond (eqb rO 0) dK (mdc oiO dK rO)
+
+-- the winners' total credit is at most oi·dK; the losers' total debit is at least oi·dK
+pub gain-le : (oiW rW dK : ℕ) → oiW ≤ rW → rW * gainOf oiW rW dK ≤ oiW * dK
+gain-le oiW rW dK lw = bsp (eqb rW 0 || leb rW oiW)
+  (λ g. bsp (eqb rW 0)
+    (λ eW. let zw : rW ≡ 0 = (eqb-eq-true_iff _ _).0 eW in rw (g, zw) (omega))
+    (λ eW. let ge : leb rW oiW ≡ true = grind_qf (g, eW) in
+      let q : rW ≡ oiW = omega ((leb-eq-true_iff _ _).0 ge, lw) in rw (g, q) (omega)))
+  (λ g. rw g (floor-le oiW dK rW))
+
+pub loss-ge : (oiO rO dK : ℕ) → oiO ≤ rO → oiO * dK ≤ rO * lossOf oiO rO dK
+loss-ge oiO rO dK lo = bsp (eqb rO 0)
+  (λ eO. let z : rO ≡ 0 = (eqb-eq-true_iff _ _).0 eO in let z2 : oiO ≡ 0 = omega (z, lo) in rw (eO, z2) (omega))
+  (λ eO. let nz : (rO ≡ 0) → ⊥ = (eqb-eq-false_iff _ _).0 eO in rw eO (ceil-ge oiO dK rO (omega nz)))
+
+-- THE SIDE PAY CREATES NO MONEY: balanced open interest within the raw basis on both sides
+pub side-pay : (oiW rW oiO rO dK : ℕ) → oiW ≡ oiO → oiW ≤ rW → oiO ≤ rO → rW * gainOf oiW rW dK ≤ rO * lossOf oiO rO dK
+side-pay oiW rW oiO rO dK b lw lo = omega (gain-le oiW rW dK lw, loss-ge oiO rO dK lo, ap (λ x. x * dK) b)
+
+pub kmass-long : (rL rS kL kS g l : ℕ) → rL * g ≤ rS * l → l ≤ kS → rL * (kL + g) + rS * (kS - l) ≤ rL * kL + rS * kS
+kmass-long rL rS kL kS g l p q =
+  let a : rL * (kL + g) ≡ rL * kL + rL * g = native.Nat.mul-add rL kL g in
+  let c : rS * kS ≡ rS * (kS - l) + rS * l = ap (λ x. rS * x) (omega q) ∙ native.Nat.mul-add rS (kS - l) l in
+  omega (a, c, p)
+
+pub kmass-short : (rL rS kL kS g l : ℕ) → rS * g ≤ rL * l → l ≤ kL → rL * (kL - l) + rS * (kS + g) ≤ rL * kL + rS * kS
+kmass-short rL rS kL kS g l p q =
+  let a : rS * (kS + g) ≡ rS * kS + rS * g = native.Nat.mul-add rS kS g in
+  let c : rL * kL ≡ rL * (kL - l) + rL * l = ap (λ x. rL * x) (omega q) ∙ native.Nat.mul-add rL (kL - l) l in
+  omega (a, c, p)
+
+-- the same over the handler's branch variables
+pub kmass-gen : (pay wl : Bool) (oiL oiS rL rS kL kS dK : ℕ) → oiL ≡ oiS → oiL ≤ rL → oiS ≤ rS
+  → (not pay || leb (lossOf (cond wl oiS oiL) (cond wl rS rL) dK) (cond wl kS kL)) ≡ true
+  → rL * cond pay (cond wl (kL + gainOf (cond wl oiL oiS) (cond wl rL rS) dK) (kL - lossOf (cond wl oiS oiL) (cond wl rS rL) dK)) kL
+    + rS * cond pay (cond wl (kS - lossOf (cond wl oiS oiL) (cond wl rS rL) dK) (kS + gainOf (cond wl oiL oiS) (cond wl rL rS) dK)) kS
+    ≤ rL * kL + rS * kS
+kmass-gen pay wl oiL oiS rL rS kL kS dK b lL lS c = bsp pay
+  (λ ep. bsp wl
+    (λ ew. let c2 : lossOf oiS rS dK ≤ kS = (leb-eq-true_iff _ _).0 (rw (ep, ew) at c) in
+      rw (ep, ew) (kmass-long rL rS kL kS (gainOf oiL rL dK) (lossOf oiS rS dK) (side-pay oiL rL oiS rS dK b lL lS) c2))
+    (λ ew. let c2 : lossOf oiL rL dK ≤ kL = (leb-eq-true_iff _ _).0 (rw (ep, ew) at c) in
+      rw (ep, ew) (kmass-short rL rS kL kS (gainOf oiS rS dK) (lossOf oiL rL dK) (side-pay oiS rS oiL rL dK (sym b) lS lL) c2)))
+  (λ ep. rw ep (omega))
+
+-- (1) AN ORACLE UPDATE NEVER RAISES THE K MASS rawLong·kLong + rawShort·kShort (balanced OI within raw)
+pub oracle-kmass : (ix : svm.Account.Ix) (db : svm.Account.Db) → svm.Account.allOk (perc.CoreOracle.oracleV ix db).cs ≡ true
+  → svm.Account.fld 8 db (svm.Account.key ix 0) 208 ≡ svm.Account.fld 8 db (svm.Account.key ix 0) 216
+  → svm.Account.fld 8 db (svm.Account.key ix 0) 208 ≤ svm.Account.fld 8 db (svm.Account.key ix 0) 224
+  → svm.Account.fld 8 db (svm.Account.key ix 0) 216 ≤ svm.Account.fld 8 db (svm.Account.key ix 0) 232
+  → svm.Account.fld 8 db (svm.Account.key ix 0) 224 * (perc.CoreOracle.oracleV ix db).kL + svm.Account.fld 8 db (svm.Account.key ix 0) 232 * (perc.CoreOracle.oracleV ix db).kS
+    ≤ svm.Account.fld 8 db (svm.Account.key ix 0) 224 * svm.Account.fld 8 db (svm.Account.key ix 0) 256 + svm.Account.fld 8 db (svm.Account.key ix 0) 232 * svm.Account.fld 8 db (svm.Account.key ix 0) 264
+unfolding perc.CoreOracle.oracleV
+oracle-kmass ix db h b lL lS = kmass-gen _ _ _ _ _ _ _ _ _ b lL lS (unfold svm.Account.allOk in grind_qf h)

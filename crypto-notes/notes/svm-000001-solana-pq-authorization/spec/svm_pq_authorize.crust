@@ -1,0 +1,23 @@
+spec svm_pq_authorize {
+  chain solana;
+  fn authorize(pqValid: bool, edValid: bool, registered: bool,
+               slot: u64, cutover: u64) -> bool {
+    registered && pqValid && (slot >= cutover || edValid)
+  }
+  obligation classical_alone_denied {
+    statement: "∀ (e r : Bool) (s c : Nat), authorize false e r s c = false";
+    proof: "by intros; simp [authorize]";
+  }
+  obligation unregistered_denied {
+    statement: "∀ (p e : Bool) (s c : Nat), authorize p e false s c = false";
+    proof: "by intros; simp [authorize]";
+  }
+  obligation hybrid_before_cutover {
+    statement: "∀ (s c : Nat), s < c → authorize true false true s c = false";
+    proof: "by intro s c h; simp [authorize]; omega";
+  }
+  obligation pq_only_after_cutover {
+    statement: "∀ (s c : Nat), c ≤ s → authorize true false true s c = true";
+    proof: "by intro s c h; simp [authorize]; omega";
+  }
+}

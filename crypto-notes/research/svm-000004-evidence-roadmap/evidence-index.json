@@ -1,0 +1,94 @@
+{
+  "schema": "svm-research-evidence-index/v1",
+  "snapshot": "ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190",
+  "as_of": "2026-12-23",
+  "status": "research-only",
+  "independent_review": "pending",
+  "claims": [
+    {
+      "id": "svm-001-model",
+      "class": "model proof",
+      "summary": "Four authorization-model obligations reported kernel-checked",
+      "source": "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000001-solana-pq-authorization/EVIDENCE.md",
+      "environment": "Lean 4.36.0",
+      "review": "pending",
+      "scope": "Model only"
+    },
+    {
+      "id": "svm-002-model",
+      "class": "model proof",
+      "summary": "Twenty obligations across four experimental ledger models",
+      "source": "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000002-pq-solana/EVIDENCE.md",
+      "environment": "Lean 4.36.0",
+      "review": "pending",
+      "scope": "Model only"
+    },
+    {
+      "id": "svm-003-model",
+      "class": "model proof",
+      "summary": "Six vault-model obligations reported kernel-checked",
+      "source": "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000003-pq-key-vault/EVIDENCE.md",
+      "environment": "Lean 4.36.0",
+      "review": "pending",
+      "scope": "Model only"
+    },
+    {
+      "id": "svm-003-execution",
+      "class": "executable",
+      "summary": "15 program tests and one client test reported passed",
+      "source": "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000003-pq-key-vault/EVIDENCE.md",
+      "environment": "Local LiteSVM 0.18.3",
+      "review": "pending",
+      "scope": "Undeployed research prototype; tests are not proof",
+      "artifact_sha256": "30ca66af47595ea8b040a2524efca52e373b0bec99777655eb58c403ba79c9ef"
+    },
+    {
+      "id": "registry",
+      "class": "executable",
+      "summary": "Registry stores public-key commitments on mainnet",
+      "source": "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000001-solana-pq-authorization/EVIDENCE.md",
+      "environment": "Solana mainnet (recorded Dec 22)",
+      "review": "pending",
+      "scope": "Commitment registry, not signature enforcement or custody",
+      "artifact_sha256": "b0808be9a05a93c75ba270f90b47245cacabec06a1d10edfdf101de00fe7855d"
+    },
+    {
+      "id": "leaderboard",
+      "class": "executable",
+      "summary": "Builder clawd recorded as passing 10 of 10 challenges",
+      "source": "https://github.com/Solizardking/crypto-notes/blob/ac79674015c97e0bd99c8f47e5ab2f3f5c5dc190/notes/svm-000001-solana-pq-authorization/EVIDENCE.md",
+      "environment": "Recorded public devnet challenge board",
+      "review": "pending",
+      "scope": "Historical board result, not an audit or current rank"
+    },
+    {
+      "id": "crust-188",
+      "class": "executable",
+      "summary": "44 local cases reported passing for registry-linked authorization research",
+      "source": "https://github.com/Solizardking/Crust/pull/188",
+      "source_commit": "eff75f28e16117f68995c9fe1b921d6ece9f0601",
+      "environment": "Local LiteSVM",
+      "review": "pending",
+      "scope": "No deployment or independent review; not custody readiness"
+    },
+    {
+      "id": "crust-m2a",
+      "class": "model proof",
+      "summary": "Polynomial like-term combination model CI passed",
+      "source": "https://github.com/Solizardking/Crust/actions/runs/51214351404",
+      "source_commit": "34a15aaca9463651088ef8dcd5db4a9b73bc6adb",
+      "environment": "Lean 4.36.0 CI",
+      "review": "pending",
+      "scope": "Separate mathematical model; does not prove SVM code or Python checker"
+    },
+    {
+      "id": "svm-005-model",
+      "class": "model proof",
+      "summary": "Three registry mutation-scope obligations reported kernel-checked",
+      "source": "https://github.com/Solizardking/crypto-notes/blob/fe6cd10b40caa030887e713e86a9cd5ebf9f1d4a/notes/svm-000005-registry-scope/EVIDENCE.md",
+      "environment": "Lean 4.36.0",
+      "review": "pending",
+      "scope": "Model only"
+    }
+  ]
+}

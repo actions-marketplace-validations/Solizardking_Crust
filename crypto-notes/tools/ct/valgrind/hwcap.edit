@@ -1,0 +1,2 @@
+# Some programs take SHA-512 instructions as a sign of the SHA-3 ones, which Valgrind does not run: neither is shown.
+sed -i '/| VKI_HWCAP_SHA512 /d' coregrind/m_initimg/initimg-linux.c

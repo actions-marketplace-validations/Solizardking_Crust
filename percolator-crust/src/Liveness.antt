@@ -1,0 +1,246 @@
+-- LIVENESS (TRACE): forward existence. From any state, a user whose checkable pre-state facts hold has a
+-- transaction they can sign that SUCCEEDS through the world and pays exactly their entitlement.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, err, bind-ok, allOk, eqb-refl, isDup, nonDup-ne
+from svm.Spl use TOKEN_PROGRAM, TOKEN_2022_PROGRAM, amount, tokenProgram
+from svm.Contract use apply, apply-frame, foot, effKey
+from perc.Solvency use bsplit
+from perc.CoreOps use coreDebit, cwEffects, cwTransfer, coreProgram
+
+-- a Core debit changes only its Dex, its state account, the destination and the vault
+pub debit-frame-all : (cs : List (Bool × ℕ)) (cO tO L : ℕ) (ix : Ix) (db post : Db)
+  → coreDebit tokenProgram cs cO tO ix db ≡ ok post → (allOk cs ≡ true → perc.Linked.DebitT ix db cO tO L)
+  → (k : ℕ) → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → eqb k (key ix 3) ≡ false → eqb k (key ix 5) ≡ false → post k ≡ db k
+unfolding coreDebit
+debit-frame-all cs cO tO L ix db post h facts k e0 e1 e3 e5 =
+  let T = cwTransfer ix db in
+  let b = bind-ok (svm.Contract.step cs (cwEffects ix db cO tO) db) (λ d. svm.Cpi.invoke tokenProgram ix.prog T d) post h in
+  let q = svm.Contract.step-ok _ _ db b.0 b.1 in
+  let E = facts q.0 in
+  let p1 : b.0 k ≡ db k = sym (ap (λ x. x k) q.1) ∙ apply-frame _ db k (unfold cwEffects foot effKey mem in grind_qf (e0, e1)) in
+  bsplit (mem k T.accs)
+    (λ m. let ip = svm.Cpi.invoke-passed tokenProgram ix.prog T b.0 post k b.2 m in
+      let tcp = rw (svm.Spl.tokenProgram-tc T b.0 (perc.Linked.cwT-op ix db)) at ip.1 in
+      let ne35 : key T 0 ≡ key T 2 → ⊥ = unfold cwTransfer key in
+        λ e. let x : eqb (key ix 3) (key ix 5) ≡ true = rw e (eqb-refl (key ix 3)) in let y : true ≡ false = rw x at E.11 in absurd cc in
+      let mv = svm.Spl.tc-moves T b.0 ip.0 tcp ne35 in
+      ip.2 ∙ mv.2 k (unfold cwTransfer key in (eqb-eq-false_iff _ _).0 e5) (unfold cwTransfer key in (eqb-eq-false_iff _ _).0 e3) ∙ p1)
+    (λ m. svm.Cpi.invoke-unpassed tokenProgram ix.prog T b.0 post k b.2 m ∙ p1)
+
+-- the module's withdrawal CPI, addressed to Core and signed only by the pool, is run by the ported Core
+pub callee-W : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (k amt : ℕ)
+  → svm.Trace.sigOk (perc.Global.base I P) I.ins ix.signers [ key ix 0 ] ≡ true → key ix 9 ≡ I.core
+  → (d : Db) → perc.Global.coreCallee I P I.ins ix.signers (perc.Ins.Module.withdrawCpi k ix amt) d ≡ coreProgram tokenProgram (perc.Ins.Module.withdrawCpi k ix amt) d
+unfolding perc.Global.coreCallee perc.Global.coreRun perc.CoreAll.ownRun perc.Global.coreRunC
+callee-W I P ix k amt so k9 d =
+  let W = perc.Ins.Module.withdrawCpi k ix amt in
+  let sg : W.signers ≡ [ key ix 0 ] = unfold perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx in refl in
+  let pg : W.prog ≡ key ix 9 = unfold perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx in refl in
+  let op : svm.Bytes.rd 1 W.ixd 0 ≡ perc.Ins.Module.withdrawOp k = unfold perc.Ins.Module.withdrawCpi in
+    perc.Ins.Promises.coreIx-op ix _ _ _ _ (perc.Ins.Module.withdrawOp k) amt (unfold perc.Ins.Module.withdrawOp in grind_qf) in
+  let c1 : svm.Trace.sigOk (perc.Global.base I P) I.ins ix.signers W.signers ≡ true = rw sg so in
+  let c2 : eqb W.prog I.core ≡ true = rw (pg, k9) (eqb-refl I.core) in
+  let wo : (perc.Ins.Module.withdrawOp k ≡ 9) ⊎ (perc.Ins.Module.withdrawOp k ≡ 25) = unfold perc.Ins.Module.withdrawOp in bsplit (eqb k 0) (λ e. inl (rw e refl)) (λ e. inr (rw e refl)) in
+  let c3 : eqb (svm.Bytes.rd 1 W.ixd 0) 7 ≡ false = rw op (sel3 wo) in
+  let c4 : (eqb (svm.Bytes.rd 1 W.ixd 0) 6 || eqb (svm.Bytes.rd 1 W.ixd 0) 8 || eqb (svm.Bytes.rd 1 W.ixd 0) 24) ≡ false = rw op (sel4 wo) in
+  let c5 : eqb (svm.Bytes.rd 1 W.ixd 0) 10 ≡ false = rw op (sel5 wo) in
+  let c6 : eqb (svm.Bytes.rd 1 W.ixd 0) 17 ≡ false = rw op (sel6 wo) in
+  let c7 : eqb (svm.Bytes.rd 1 W.ixd 0) 16 ≡ false = rw op (sel7 wo) in
+  let c8 : eqb (svm.Bytes.rd 1 W.ixd 0) 14 ≡ false = rw op (sel8 wo) in
+  let c9 : eqb (svm.Bytes.rd 1 W.ixd 0) 12 ≡ false = rw op (sel9 wo) in
+  let c10 : eqb (svm.Bytes.rd 1 W.ixd 0) 11 ≡ false = rw op (sel10 wo) in
+  let c11 : eqb (svm.Bytes.rd 1 W.ixd 0) 23 ≡ false = rw op (sel11 wo) in
+  let c12 : eqb (svm.Bytes.rd 1 W.ixd 0) 4 ≡ false = rw op (sel12 wo) in
+  let c13 : eqb (svm.Bytes.rd 1 W.ixd 0) 13 ≡ false = rw op (sel13 wo) in
+  rw (c1, c2, c11, c12, c5, c6, c7, c8, c9, c10, c13, c3, c4) refl
+  where
+    sel13 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 13 ≡ false
+    sel13 (inl e) = rw e refl
+    sel13 (inr e) = rw e refl
+    sel12 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 4 ≡ false
+    sel12 (inl e) = rw e refl
+    sel12 (inr e) = rw e refl
+    sel11 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 23 ≡ false
+    sel11 (inl e) = rw e refl
+    sel11 (inr e) = rw e refl
+    sel10 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 11 ≡ false
+    sel10 (inl e) = rw e refl
+    sel10 (inr e) = rw e refl
+    sel9 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 12 ≡ false
+    sel9 (inl e) = rw e refl
+    sel9 (inr e) = rw e refl
+    sel7 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 16 ≡ false
+    sel7 (inl e) = rw e refl
+    sel7 (inr e) = rw e refl
+    sel8 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 14 ≡ false
+    sel8 (inl e) = rw e refl
+    sel8 (inr e) = rw e refl
+    sel6 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 17 ≡ false
+    sel6 (inl e) = rw e refl
+    sel6 (inr e) = rw e refl
+    sel5 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 10 ≡ false
+    sel5 (inl e) = rw e refl
+    sel5 (inr e) = rw e refl
+    sel3 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → eqb n 7 ≡ false
+    sel3 (inl e) = rw e refl
+    sel3 (inr e) = rw e refl
+    sel4 : {n : ℕ} → (n ≡ 9) ⊎ (n ≡ 25) → (eqb n 6 || eqb n 8 || eqb n 24) ≡ false
+    sel4 (inl e) = rw e refl
+    sel4 (inr e) = rw e refl
+
+-- an InsuranceModule withdrawal (whose Core CPI is run by the ported Core) changes only the pool, the
+-- receipt, and Core's Dex, market, destination and vault
+pub ins-withdraw-frame : (core : svm.Account.Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db)
+  → ((d : Db) → core (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d
+       ≡ coreProgram tokenProgram (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d)
+  → perc.Ins.Module.withdraw core ix db ≡ ok post
+  → (k : ℕ) → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → eqb k (key ix 3) ≡ false → eqb k (key ix 4) ≡ false
+  → eqb k (key ix 5) ≡ false → eqb k (key ix 7) ≡ false → post k ≡ db k
+unfolding perc.Ins.Module.withdraw
+ins-withdraw-frame core ix db post ce h k e0 e1 e3 e4 e5 e7 =
+  let kd = perc.Ins.Module.kindOf ix db in
+  let pay = perc.Ins.Module.payout kd ix db in
+  let W = perc.Ins.Module.withdrawCpi kd ix pay in
+  let b = bind-ok _ _ post h in
+  let q = svm.Contract.step-ok _ _ db b.0 b.1 in
+  let f1 : b.0 k ≡ db k = sym (ap (λ x. x k) q.1) ∙ apply-frame _ db k
+    (unfold perc.Ins.Module.withdrawEffects in simp svm.Trace.ft (unfold perc.Ins.Module.wLocal perc.Ins.Module.wQueue foot effKey mem in grind_qf (e0, e1))) in
+  go (ltb 0 pay) b.0 f1 b.2
+  where
+    go : (t : Bool) (d1 : Db) → d1 k ≡ db k → cond t (svm.Account.bind (svm.Contract.step (perc.Ins.Module.payChecks ix) [] d1)
+        (λ d2. svm.Cpi.invoke core ix.prog (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d2)) (ok d1) ≡ ok post
+      → post k ≡ db k
+    go false d1 f h2 = let e : d1 ≡ post = cc in rw (← e) f
+    go true d1 f h2 =
+      let kd = perc.Ins.Module.kindOf ix db in
+      let W = perc.Ins.Module.withdrawCpi kd ix (perc.Ins.Module.payout kd ix db) in
+      let b2 = bind-ok _ _ post h2 in
+      let e2 : b2.0 ≡ d1 = perc.Global.step-nil _ d1 b2.0 b2.1 in
+      let io = svm.Cpi.invoke-ok core ix.prog W b2.0 post b2.2 in
+      let cp : perc.CoreOps.coreWithdraw tokenProgram (perc.Ins.Module.cashOff kd) (perc.CoreOps.authOff kd) (perc.CoreOps.totOff kd) W b2.0 ≡ ok io.0
+        = sym (perc.Linked.coreProgram-W tokenProgram kd ix _ b2.0) ∙ sym (ce b2.0) ∙ io.1 in
+      let kw : (key W 0 ≡ key ix 3) × (key W 1 ≡ key ix 4) × (key W 3 ≡ key ix 5) × (key W 5 ≡ key ix 7)
+        = unfold perc.Ins.Module.withdrawCpi perc.Ins.Module.coreIx key in (refl, refl, refl, refl) in
+      let cd : coreDebit tokenProgram (perc.CoreOps.cwChecks W b2.0 (perc.Ins.Module.cashOff kd) (perc.CoreOps.authOff kd) (perc.CoreOps.totOff kd))
+          (perc.Ins.Module.cashOff kd) (perc.CoreOps.totOff kd) W b2.0 ≡ ok io.0 = unfold perc.CoreOps.coreWithdraw in cp in
+      let fa = debit-frame-all _ _ _ 464 W b2.0 io.0 cd (perc.Linked.cw-enabled W b2.0 _ _ _) k
+        (rw kw.0 e3) (rw kw.1 e4) (rw kw.2 e5) (rw kw.3 e7) in
+      sym (ap (λ x. x k) io.3) ∙ (unfold svm.Cpi.restrict in bsplit (mem k W.accs) (λ m. rw m fa) (λ m. rw m refl)) ∙ ap (λ x. x k) e2 ∙ f
+
+-- a Core debit moves no lamports
+pub debit-lam : (cs : List (Bool × ℕ)) (cO tO : ℕ) (ix : Ix) (db post : Db) → coreDebit tokenProgram cs cO tO ix db ≡ ok post
+  → (k : ℕ) → (post k).lamports ≡ (db k).lamports
+unfolding coreDebit
+debit-lam cs cO tO ix db post h k =
+  let T = cwTransfer ix db in
+  let b = bind-ok (svm.Contract.step cs (cwEffects ix db cO tO) db) (λ d. svm.Cpi.invoke tokenProgram ix.prog T d) post h in
+  let q = svm.Contract.step-ok _ _ db b.0 b.1 in
+  let l1 : (b.0 k).lamports ≡ (db k).lamports = rw (← q.1) (svm.Serial.apply-lamports _ db k (unfold cwEffects svm.Serial.noLam in refl)) in
+  (svm.Trace.invoke-tc-shape ix.prog T b.0 post b.2 (perc.Linked.cwT-op ix db) k).1 ∙ l1
+
+-- an InsuranceModule withdrawal (its CPI run by the ported Core) moves no lamports
+pub withdraw-lam : (core : svm.Account.Ix → Db → svm.Account.Res Db) (ix : Ix) (db post : Db)
+  → ((d : Db) → core (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d
+       ≡ coreProgram tokenProgram (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d)
+  → perc.Ins.Module.withdraw core ix db ≡ ok post → (k : ℕ) → (post k).lamports ≡ (db k).lamports
+unfolding perc.Ins.Module.withdraw
+withdraw-lam core ix db post ce h k =
+  let b = bind-ok _ _ post h in
+  let q = svm.Contract.step-ok _ _ db b.0 b.1 in
+  let l1 : (b.0 k).lamports ≡ (db k).lamports = rw (← q.1) (svm.Serial.apply-lamports _ db k (perc.Receipts.nolam-withdraw ix db)) in
+  go (ltb 0 (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) b.0 l1 b.2
+  where
+    go : (t : Bool) (d1 : Db) → (d1 k).lamports ≡ (db k).lamports → cond t (svm.Account.bind (svm.Contract.step (perc.Ins.Module.payChecks ix) [] d1)
+        (λ d2. svm.Cpi.invoke core ix.prog (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d2)) (ok d1) ≡ ok post
+      → (post k).lamports ≡ (db k).lamports
+    go false d1 f h2 = let e : d1 ≡ post = cc in rw (← e) f
+    go true d1 f h2 =
+      let kd = perc.Ins.Module.kindOf ix db in
+      let W = perc.Ins.Module.withdrawCpi kd ix (perc.Ins.Module.payout kd ix db) in
+      let b2 = bind-ok _ _ post h2 in
+      let e2 : b2.0 ≡ d1 = perc.Global.step-nil _ d1 b2.0 b2.1 in
+      let io = svm.Cpi.invoke-ok core ix.prog W b2.0 post b2.2 in
+      let cp : perc.CoreOps.coreWithdraw tokenProgram (perc.Ins.Module.cashOff kd) (perc.CoreOps.authOff kd) (perc.CoreOps.totOff kd) W b2.0 ≡ ok io.0
+        = sym (perc.Linked.coreProgram-W tokenProgram kd ix _ b2.0) ∙ sym (ce b2.0) ∙ io.1 in
+      let cd : coreDebit tokenProgram (perc.CoreOps.cwChecks W b2.0 (perc.Ins.Module.cashOff kd) (perc.CoreOps.authOff kd) (perc.CoreOps.totOff kd))
+          (perc.Ins.Module.cashOff kd) (perc.CoreOps.totOff kd) W b2.0 ≡ ok io.0 = unfold perc.CoreOps.coreWithdraw in cp in
+      sym (ap (λ x. (x k).lamports) io.3) ∙ (unfold svm.Cpi.restrict in bsplit (mem k W.accs) (λ m. rw m (debit-lam _ _ _ W b2.0 io.0 cd k)) (λ m. rw m refl))
+        ∙ ap (λ x. (x k).lamports) e2 ∙ f
+
+pub invoke-ext : (f g : svm.Account.Ix → Db → svm.Account.Res Db) (me : ℕ) (cix : Ix) (d : Db) → f cix d ≡ g cix d
+  → svm.Cpi.invoke f me cix d ≡ svm.Cpi.invoke g me cix d
+unfolding svm.Cpi.invoke
+invoke-ext f g me cix d e = rw e refl
+
+-- a withdrawal depends on its Core callee only through its one CPI
+pub withdraw-eq : (c1 c2 : svm.Account.Ix → Db → svm.Account.Res Db) (ix : Ix) (db : Db)
+  → ((d : Db) → c1 (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d
+       ≡ c2 (perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)) d)
+  → perc.Ins.Module.withdraw c1 ix db ≡ perc.Ins.Module.withdraw c2 ix db
+unfolding perc.Ins.Module.withdraw
+withdraw-eq c1 c2 ix db e =
+  let W = perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db) in
+  ap (λ g. svm.Account.bind (svm.Contract.step (perc.Ins.Module.withdrawChecks (perc.Ins.Module.kindOf ix db) ix db) (perc.Ins.Module.withdrawEffects ix db) db)
+      (λ db1. cond (ltb 0 (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db))
+        (svm.Account.bind (svm.Contract.step (perc.Ins.Module.payChecks ix) [] db1) g) (ok db1)))
+    (std.Path.fun_ext (λ d. invoke-ext c1 c2 ix.prog W d (e d)))
+
+-- the withdrawal's Core CPI
+abbrev pub wCpi : Ix → Db → Ix
+wCpi ix db = perc.Ins.Module.withdrawCpi (perc.Ins.Module.kindOf ix db) ix (perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db)
+
+abbrev pub wPay : Ix → Db → ℕ
+wPay ix db = perc.Ins.Module.payout (perc.Ins.Module.kindOf ix db) ix db
+
+-- ==== TRACE THEOREM (LIVENESS, insurance / buffer LP exit): from ANY state, an LP whose withdrawal
+-- requires hold on that state — the module's, Core's and the token program's, all checkable before
+-- signing — has a transaction they sign that SUCCEEDS through the world (any third-party programs, any
+-- PDA classification) and pays EXACTLY the module's payout into their destination token account.
+pub ins-withdraw-live : (I : perc.Global.Ids) (P : perc.Global.Params) (s : svm.Trace.St) (ix : Ix)
+  → ix.prog ≡ I.ins → key ix 9 ≡ I.core → s.slot ≤ ix.slot → svm.Bytes.rd 1 ix.ixd 0 ≡ 2
+  → svm.Trace.signersOk (perc.Global.world I P) ix.signers ≡ true → svm.Trace.sigOk (perc.Global.base I P) I.ins ix.signers [ key ix 0 ] ≡ true
+  → allOk (perc.Ins.Module.withdrawChecks (perc.Ins.Module.kindOf ix s.db) ix s.db) ≡ true → allOk (perc.Ins.Module.payChecks ix) ≡ true
+  → 0 < wPay ix s.db
+  → allOk (perc.CoreOps.cwChecks (wCpi ix s.db) s.db (perc.Ins.Module.cashOff (perc.Ins.Module.kindOf ix s.db))
+      (perc.CoreOps.authOff (perc.Ins.Module.kindOf ix s.db)) (perc.CoreOps.totOff (perc.Ins.Module.kindOf ix s.db))) ≡ true
+  → allOk (svm.Spl.tcChecks (cwTransfer (wCpi ix s.db) s.db) s.db) ≡ true
+  → (key ix 8 ≡ key ix 9 → ⊥) → (key ix 8 ≡ ix.prog → ⊥) → 0 < (s.db (key ix 5)).lamports
+  → (s' : svm.Trace.St) × svm.Trace.Step (perc.Global.world I P) s s' × (amount s'.db (key ix 5) ≡ amount s.db (key ix 5) + wPay ix s.db)
+    × ((post : Db) × ((perc.Global.world I P).run ix.prog ix s.db ≡ ok post) × (s'.db ≡ svm.Account.commit (std.List.◌++◌ ix.writable []) s.db post))
+unfolding fld
+ins-withdraw-live I P s ix pi k9 sl op so sg h1 h2 pos h4 h5 n89 n8p lp =
+  let db = s.db in
+  let kd = perc.Ins.Module.kindOf ix db in
+  let cal = perc.Global.coreCallee I P I.ins ix.signers in
+  let ce = callee-W I P ix kd (wPay ix db) sg k9 in
+  let n9p : key ix 9 ≡ ix.prog → ⊥ = λ e. I.insNotCore (sym pi ∙ sym e ∙ k9) in
+  let ws = perc.Linked.withdraw-succeeds-any cal ix db ce h1 h2 pos h4 h5 n89 n9p n8p in
+  let wp : perc.Ins.Module.withdraw (coreProgram tokenProgram) ix db ≡ ok ws.0 = sym (withdraw-eq cal (coreProgram tokenProgram) ix db ce) ∙ ws.1 in
+  let lk = perc.Linked.withdraw-linked ix db ws.0 wp n9p pos in
+  let wr : (svm.Account.isWritable ix 0 ≡ true) × (svm.Account.isWritable ix 1 ≡ true) × (leb 1 (svm.Account.ixLen ix) ≡ true)
+    = unfold perc.Ins.Module.withdrawChecks perc.Ins.Module.poolChecks perc.Ins.Module.receiptChecks perc.Ins.Module.nonDup allOk in grind_qf h1 in
+  let wp2 : (svm.Account.isWritable ix 3 ≡ true) × (svm.Account.isWritable ix 4 ≡ true) × (svm.Account.isWritable ix 5 ≡ true) × (svm.Account.isWritable ix 7 ≡ true)
+    = unfold perc.Ins.Module.payChecks allOk in grind_qf h2 in
+  let ne : (k i : ℕ) → mem k ix.writable ≡ false → svm.Account.isWritable ix i ≡ true → eqb k (key ix i) ≡ false
+    = λ k i m w. (eqb-eq-false_iff _ _).1 (λ e. let x : mem (key ix i) ix.writable ≡ false = rw e at m in
+      let w2 : mem (key ix i) ix.writable ≡ true = unfold svm.Account.isWritable in w in let y : true ≡ false = rw w2 at x in absurd cc) in
+  let fr : svm.Trace.Frame ix db ws.0 = λ k m. ins-withdraw-frame cal ix db ws.0 ce ws.1 k
+    (ne k 0 m wr.0) (ne k 1 m wr.1) (ne k 3 m wp2.0) (ne k 4 m wp2.1) (ne k 5 m wp2.2) (ne k 7 m wp2.3) in
+  let run : (perc.Global.world I P).run ix.prog ix db ≡ ok ws.0
+    = let c1 : eqb ix.prog I.core ≡ false = rw pi ((eqb-eq-false_iff _ _).1 I.insNotCore) in
+      let c2 : eqb ix.prog I.ins ≡ true = rw pi (eqb-refl I.ins) in
+      unfold perc.Global.world perc.Ins.Module.dispatch in rw (c1, c2, wr.2, op) ws.1 in
+  let mr : mem ix.prog (perc.Global.world I P).regIds ≡ true = rw pi (unfold perc.Global.world mem in grind_qf (eqb-refl I.ins)) in
+  let st = svm.Trace.step {s = s} sl (svm.Trace.tours ix ws.0 refl mr so run fr svm.Trace.tnil) in
+  let m5 : mem (key ix 5) (std.List.◌++◌ ix.writable []) ≡ true = rw (svm.Trace.mem-app (key ix 5) ix.writable []) (unfold svm.Account.isWritable mem in grind_qf wp2.2) in
+  let l5 : (ws.0 (key ix 5)).lamports ≡ 0 → ⊥ = λ z. let x = withdraw-lam cal ix db ws.0 ce ws.1 (key ix 5) in omega (z, x, lp) in
+  ( record { db = svm.Account.commit (std.List.◌++◌ ix.writable []) db ws.0; slot = ix.slot }
+  , st
+  , rw (svm.Account.commit-live _ db ws.0 (key ix 5) m5 l5) lk.0
+  , (ws.0, run, refl) )

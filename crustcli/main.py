@@ -371,8 +371,9 @@ def _import_rootbit_abi(args) -> int:
     """
     from compiler.abi_manifest import load_manifest
     from compiler.anchor_idl import AnchorIdlError
+    profile = getattr(args, "profile", "compat")
     try:
-        manifest = load_manifest(args.idl, abi_format="rootbit-abi-1")
+        manifest = load_manifest(args.idl, abi_format="rootbit-abi-1", profile=profile)
     except AnchorIdlError as exc:
         print(f"crust: {exc}", file=sys.stderr)
         return 2
@@ -385,7 +386,8 @@ def _import_rootbit_abi(args) -> int:
             return 0
     if args.check and not args.out_dir:
         ix = manifest["instructions"][0]
-        print(f"{args.idl}: ok (rootbit-abi-1, {len(manifest['instructions'])} instructions, "
+        label = "rootbit-abi-1" if profile == "compat" else f"rootbit-abi-1, profile {profile}"
+        print(f"{args.idl}: ok ({label}, {len(manifest['instructions'])} instructions, "
               f"{len(ix['accounts'])} accounts, {len(manifest.get('errors') or [])} errors)")
         return 0
     if not args.out_dir:
@@ -412,6 +414,8 @@ def _cmd_idl_import(args) -> int:
     from compiler.anchor_idl import AnchorIdlError, load_idl
     from compiler.anchor_skeleton import write_skeleton
     from compiler.rootbit_abi import looks_like_rootbit_abi
+    if getattr(args, "profile", "compat") == "abi-1.0":
+        return _import_rootbit_abi(args)
     try:
         data = load_json(args.idl)
     except AnchorIdlError as exc:
@@ -459,7 +463,11 @@ def _cmd_idl_export(args) -> int:
     from compiler.anchor_idl import AnchorIdlError
     from compiler.idl_export import dumps, export_idl
     try:
-        manifest = load_manifest(args.abi, abi_format=getattr(args, "abi_format", None))
+        manifest = load_manifest(
+            args.abi,
+            abi_format=getattr(args, "abi_format", None),
+            profile=getattr(args, "profile", "compat"),
+        )
         payload = export_idl(manifest, args.format)
     except AnchorIdlError as exc:
         print(f"crust: {exc}", file=sys.stderr)
@@ -488,7 +496,11 @@ def _cmd_client_gen(args) -> int:
     from compiler.anchor_idl import AnchorIdlError
     from compiler.client_gen import write_clients
     try:
-        manifest = load_manifest(args.abi, abi_format=getattr(args, "abi_format", None))
+        manifest = load_manifest(
+            args.abi,
+            abi_format=getattr(args, "abi_format", None),
+            profile=getattr(args, "profile", "compat"),
+        )
         written = write_clients(manifest, args.out_dir, force=args.force)
     except AnchorIdlError as exc:
         print(f"crust: {exc}", file=sys.stderr)
@@ -1266,6 +1278,9 @@ def main(argv=None) -> int:
                    help="validate discriminators and layouts without writing files")
     p.add_argument("--json", action="store_true", help="print the recovered ABI manifest")
     p.add_argument("--force", action="store_true", help="overwrite files in --out-dir")
+    p.add_argument("--profile", choices=("compat", "abi-1.0"), default="compat",
+                   help="validation profile for rootbit-abi-1 input (default compat; "
+                        "use abi-1.0 for strict Rootbit ABI 1.0 parity)")
     p.set_defaults(func=_cmd_idl_import)
     p = sub.add_parser(
         "anchor-skeleton",
@@ -1275,6 +1290,9 @@ def main(argv=None) -> int:
     p.add_argument("--check", action="store_true")
     p.add_argument("--json", action="store_true")
     p.add_argument("--force", action="store_true")
+    p.add_argument("--profile", choices=("compat", "abi-1.0"), default="compat",
+                   help="validation profile for rootbit-abi-1 input (default compat; "
+                        "use abi-1.0 for strict Rootbit ABI 1.0 parity)")
     p.set_defaults(func=_cmd_idl_import)
     p = sub.add_parser(
         "idl-export",
@@ -1285,6 +1303,9 @@ def main(argv=None) -> int:
     p.add_argument("--abi-format", choices=("auto", "rootbit-abi-1", "anchor"),
                    default="auto",
                    help="input ABI kind; auto detects rootbit-abi-1 from the format field")
+    p.add_argument("--profile", choices=("compat", "abi-1.0"), default="compat",
+                   help="validation profile for rootbit-abi-1 input (default compat; "
+                        "use abi-1.0 for strict Rootbit ABI 1.0 parity)")
     p.add_argument("--out", type=Path, help="write the exported JSON here")
     p.add_argument("--force", action="store_true", help="overwrite --out")
     p.set_defaults(func=_cmd_idl_export)
@@ -1296,6 +1317,9 @@ def main(argv=None) -> int:
     p.add_argument("--abi-format", choices=("auto", "rootbit-abi-1", "anchor"),
                    default="auto",
                    help="input ABI kind; auto detects rootbit-abi-1 from the format field")
+    p.add_argument("--profile", choices=("compat", "abi-1.0"), default="compat",
+                   help="validation profile for rootbit-abi-1 input (default compat; "
+                        "use abi-1.0 for strict Rootbit ABI 1.0 parity)")
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--force", action="store_true")
     p.set_defaults(func=_cmd_client_gen)

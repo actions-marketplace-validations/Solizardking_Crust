@@ -1,0 +1,14 @@
+# Of the four words that stand for the flags Memcheck skips two, which hold the flags that inc, dec and rotations keep.
+# The first edit is where flags are read, the second between blocks, where it also covers the other flags and modes.
+sed -i 's/mcx_mask = (1<<0) | .*;/mcx_mask = 0;/' VEX/priv/guest_amd64_toIR.c
+sed -i -E 's/ALWAYSDEFD\(guest_(CC_OP|CC_NDEP|I?DFLAG|FS_CONST|FC3210|FPROUND|SSEROUND)\)/ALWAYSDEFD(guest_EMNOTE)/' VEX/priv/guest_amd64_helpers.c
+[ "$(grep -c '^ *call->Iex.CCall.cee->mcx_mask = 0;' VEX/priv/guest_amd64_toIR.c)" = 3 ]
+[ "$(grep -c 'ALWAYSDEFD(guest_EMNOTE)' VEX/priv/guest_amd64_helpers.c)" = 9 ]
+# inc and dec keep the carry alone, so conditions that do not read it do not get its marks.
+kept='IRExpr_Get(OFFB_CC_NDEP, Ity_I64)'
+counted='binop(Iop_CmpLT64U, binop(Iop_Sub64, IRExpr_Get(OFFB_CC_OP, Ity_I64), mkU64(AMD64G_CC_OP_INCB)), mkU64(8))'
+sed -i "/^static IRExpr\* mk_amd64g_calculate_condition/,/^}/s/$kept/(cond \& ~5) == AMD64CondB ? & : IRExpr_ITE($counted, mkU64(0), &)/" VEX/priv/guest_amd64_toIR.c
+grep -q 'AMD64CondB ? IRExpr_Get' VEX/priv/guest_amd64_toIR.c
+# A shift by zero places keeps all four words.
+sed -i '/^static void setFlags_DEP1_DEP2_shift/,/^}/s/mkU64(0) ));/IRExpr_ITE(mkexpr(guardB), mkU64(0), IRExpr_Get(OFFB_CC_NDEP, Ity_I64)) ));/' VEX/priv/guest_amd64_toIR.c
+grep -q 'IRExpr_ITE(mkexpr(guardB), mkU64(0)' VEX/priv/guest_amd64_toIR.c

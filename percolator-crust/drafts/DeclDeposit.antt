@@ -1,0 +1,64 @@
+-- DRAFT (not checked, not in src): insurance op 1 Deposit in the proposed declarative layer (svm.Decl, antt-sbf).
+-- Semantics: a handler is a list of statements in DECLARED ORDER (checks interleave with reads, as the ABI's
+-- first-error order requires); each statement elaborates to today's Prog fragment, so `elab depositD` is meant to be
+-- definitionally `depositP` (modulo the mulDiv primitive, see Q2 in the proposal).
+--
+-- ---- the layer (proposed, svm.Decl)
+--   Fld   = record { a : ℕ (account index) ; o : ℕ (offset) ; w : ℕ (width) }       typed field
+--   C     = constraint (elaborates to one `req v code`):
+--     nAccsGe n | ixLenGe n | notDup n (keys 0..n-1 pairwise distinct: the long vor chains, one entry per key)
+--     signer i | writable i | ownedByProg i | ownedBy i j | lenGe i n | lenEq i n | magic i v (4 bytes at 0)
+--     hasOne i f j (key j = key-field f of account i) | keyIn i [k..] | that v (escape hatch: any boolean Val)
+--   S     = statement:
+--     chk C code | let x v | get x f (local x := field f) | mulDiv x a b d code (primitive: x := a*b/d, overflow code)
+--     sat x a b (saturating add) | when v [S] [S] | put f v | putKey f j | init i n [S] (zero n words of account i,
+--     then the given puts) | clock slot ts | cpi prog metas data seeds | log tag a b c d
+--   Handler = List S;  elab : Handler → Prog
+--   THE theorem (antt-sbf): for every handler h, runP e (elab h) db ≡ gthen (checksD h ..) (applyC e (effectsD h ..) db),
+--   with checksD / effectsD / footprintD reducing by refl on a concrete declaration (mulDiv read through mulDivP-ok).
+--
+-- ---- Deposit. Accounts: 0 pool (W), 1 receipt (W), 2 owner (S), 3 dex (W), 4 mkt (W), 5 srcTok (W), 6 mint,
+-- 7 vaultPda (W), 8 tokProg, 9 percProg. Data [1, amount u64 (, minShares u64)]. Locals named as today.
+depositD : Handler
+depositD =
+  [ peekKind
+  , chk (that (vand (vle (lit 10) nacc) (vor (veq ixlen (lit 9)) (vle (lit 17) ixlen)))) E_IXDATA
+  , chk (notDup 10) E_ALIAS
+  , chk (writable 0) E_ACCDATA, chk (writable 1) E_ACCDATA, chk (signer 2) E_SIG
+  , chk (writable 3) E_ACCDATA, chk (writable 4) E_ACCDATA, chk (writable 5) E_ACCDATA, chk (writable 7) E_ACCDATA
+  , chk (ownedByProg 0) E_OWNER, chk (lenGe 0 168) E_ACCDATA, chk (magic 0 MAGIC_INS_POOL) E_MAGIC
+  , chk (keyIn 8 [ TOKEN, TOKEN22 ]) 120
+  , let amt (ixd 8 (lit 1)), chk (that (vne amt (lit 0))) E_PARAMS
+  , when (vle (lit 17) ixlen) [ let minSh (ixd 8 (lit 9)) ] []
+  , chk (hasOne 0 Pool.percProg 9) 500, chk (hasOne 0 Pool.dex 3) 501, chk (hasOne 0 Pool.market 4) E_MKTMM, chk (hasOne 0 Pool.mint 6) 503
+  , chk (ownedBy 4 9) E_OWNER, chk (lenGe 4 464) E_ACCDATA, chk (magic 4 MAGIC_MARKET) E_MAGIC
+  , chk (that (veq (Pool.marketId 0) (Market.id 4))) 110, chk (that (veq (Market.flag 4) (lit 0))) 101
+  , when (veq kind (lit 0))
+      [ get I (Market.insurance 4), get F (Market.fronted 4), sat nav I F
+      , get bps (Market.maxFrontBps 4), mulDiv cap nav bps (lit 10000) E_OVERFLOW, chk (that (vle F cap)) E_PARAMS ]
+      [ get nav (Market.buffer 4) ]
+  , chk (ownedByProg 1) E_OWNER, chk (lenEq 1 136) E_ACCDATA
+  , get S (Pool.totalShares 0)
+  , when (veq S (lit 0))
+      [ chk (that (vlt (lit 1000) amt)) E_PARAMS, let minted (amt - 1000)
+      , chk (that (noCarry nav amt)) E_OVERFLOW, let newS (nav + amt) ]
+      [ chk (that (vne nav (lit 0))) 508
+      , when (vand (veq kind (lit 0)) (vlt (U64 - F) I))                                  -- the mint (I + F ≥ 2^64)
+          [ let den (I/2 + F/2 + ((I&1) | (F&1))), let half (amt / 2), mulDiv minted half S den E_OVERFLOW ]
+          [ mulDiv minted amt S nav E_OVERFLOW ]
+      , chk (that (vne minted (lit 0))) E_PARAMS, chk (that (noCarry S minted)) E_OVERFLOW, let newS (S + minted) ]
+  , chk (that (vle minSh minted)) 510
+  , get rm (Receipt.magic 1)
+  , when (veq rm (lit 0))
+      [ chk (signer 1) E_SIG
+      , init 1 17 [ put (Receipt.magic 1) (lit MAGIC_INS_RECPT), putKey (Receipt.pool 1) 0, putKey (Receipt.owner 1) 2 ] ]
+      [ chk (that (veq rm (lit MAGIC_INS_RECPT))) E_MAGIC, chk (hasOne 1 Receipt.pool 0) E_POOLMM, chk (hasOne 1 Receipt.owner 2) E_OWNERMM ]
+  , get old (Receipt.shares 1), get oldMin (Receipt.minShares 1)
+  , chk (that (noCarry old minted)) E_OVERFLOW, let new (old + minted)
+  , clock slot ts
+  , put (Pool.totalShares 0) newS, put (Receipt.shares 1) new
+  , put (Receipt.lastDepositBucket 1) (slot / 16 % 2^32), put (Receipt.lastDepositSlot 1) slot, put (Receipt.startSlot 1) slot
+  , put (Receipt.minShares 1) (cond (old == 0) new (min oldMin new))
+  , cpi 9 (coreMetas 2) [ dv 1 (cond (kind == 0) 8 24), dv 8 amt ] []
+  , log 52 amt minted newS nav ]
+-- 40 declaration lines vs depositL's 52 (the 9 notDup lines become one; typed fields replace `dat i w (lit o)`).

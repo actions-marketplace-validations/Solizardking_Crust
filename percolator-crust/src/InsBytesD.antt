@@ -1,0 +1,456 @@
+-- O2 FOR THE DECLARED MODULE: the bytes the runtime loads from the shipped ELF (entryElf) are `compile entryD`, and on
+-- the metered machine they HALT with the declared entry's result (accounts imaged, r0 = 0) whenever that run succeeds
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌, ◌/◌
+from std.Bool use true
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ap, ◌≡◌, ◌∙◌
+from svm.Account use Db, Ix, Res, ok
+from std.Logic use ◌⊎◌, inl, inr
+from native.Bool use eqb
+
+pub entry-okS : svm.sBPF.CorrectS.okS true perc.Prog.InsWorld.entryD ≡ true
+unfolding svm.sBPF.CorrectS.okS svm.sBPF.CorrectI.postCl svm.sBPF.CorrectI.pureP svm.sBPF.CorrectI.noInv svm.sBPF.CorrectP.hasSys svm.sBPF.CorrectI.wfInvB svm.sBPF.CorrectP.wfP svm.sBPF.CorrectP.lgOk svm.sBPF.CorrectP.assigns svm.sBPF.Correct.wfV svm.sBPF.Correct.wfK svm.sBPF.Correct.isW svm.sBPF.Compile.cp svm.sBPF.Compile.cv svm.sBPF.Compile.kaddr svm.sBPF.Compile.opc svm.sBPF.Compile.lgArg svm.sBPF.Compile.cpInvoke svm.sBPF.Compile.cpMetas svm.sBPF.Compile.cpData svm.sBPF.Compile.cpSeeds svm.sBPF.Compile.dataLen svm.sBPF.Decl.DECL svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP svm.sBPF.Examples.seqs svm.sBPF.CpiEnc.wfMs svm.sBPF.CpiEnc.wfDs svm.sBPF.CpiEnc.simpleV svm.sBPF.CpiEnc.wfSd
+entry-okS = refl
+
+pub entry-sys : svm.sBPF.MeterSim.sysAll svm.sBPF.MeterSim.A3 (svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD) ≡ true
+unfolding svm.sBPF.MeterSim.sysAll svm.sBPF.Compile.compile svm.sBPF.Compile.cp svm.sBPF.Compile.cv svm.sBPF.Compile.kaddr svm.sBPF.Compile.opc svm.sBPF.Compile.lgArg svm.sBPF.Compile.cpInvoke svm.sBPF.Compile.cpMetas svm.sBPF.Compile.cpData svm.sBPF.Compile.cpSeeds svm.sBPF.Compile.dataLen svm.sBPF.Decl.DECL svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP svm.sBPF.Examples.seqs
+entry-sys = refl
+
+-- the runtime loaded the shipped ELF of the declared entry: its code is `compile entryD`
+pub entry-code : (code : List svm.sBPF.Isa.Insn) → svm.sBPF.Elf.decText (svm.sBPF.Elf.textOf (svm.sBPF.Elf.elf (svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD))) ≡ std.Option.some code
+  → code ≡ svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD
+entry-code code h = svm.sBPF.ElfRt.loaded _ _ perc.Prog.InsWorld.entry-enc h
+
+-- THE BYTES: with the ELF loaded, the runtime's CPI stages passing along the run (OkAt: the one runtime premise, the
+-- analogue of InsRt/WdRt for insFull) and the static budget, the bytes HALT with r0 = 0 on the image of the declared
+-- entry's result whenever that run succeeds
+pub entry-bytes : (S : svm.Runtime.Pda.Sha) (clk : List ℕ) (c : svm.Runtime.Machine.Code) (call : List ℕ → ℕ → Ix → Db → Res (Db × ℕ × List ℕ × ℕ))
+  (tx stack : List ℕ) (cu : ℕ) (X : svm.sBPF.Sim.Ctx) (g : Db)
+  → svm.sBPF.Elf.decText (svm.sBPF.Elf.textOf (svm.sBPF.Elf.elf (svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD))) ≡ std.Option.some c.code
+  → c.entry ≡ 0 → clk ≡ (X.ix.slot ∷ 0 ∷ 0 ∷ 0 ∷ X.ts ∷ [])
+  → svm.sBPF.Correct.WfX X → ((k : ℕ) → (X.db0 k).lamports < svm.sBPF.Isa.U64) → svm.sBPF.RtLift.NX X.db0 X.ix.prog → X.ix.slot < 2 ^ 64 → X.ts < 2 ^ 64
+  → svm.sBPF.CorrectS.OkAt X S call tx stack perc.Prog.InsWorld.entryD X.db0 (λ m. 0)
+  → svm.sBPF.CorrectI.costP perc.Prog.InsWorld.entryD + svm.sBPF.CorrectS.stepsS X perc.Prog.InsWorld.entryD ≤ cu → svm.sBPF.MeterSim.CallLaw call
+  → svm.sBPF.Prog.runP (svm.sBPF.Sim.envOf X) perc.Prog.InsWorld.entryD X.db0 ≡ ok g
+  → (N : ℕ) × (t : svm.sBPF.Isa.StH svm.Runtime.sBPFHost.RtH) × (t.stat ≡ svm.sBPF.Isa.halted) × (t.regs 0 ≡ 0) × (t.mem.input ≡ svm.Serial.image X.ix g)
+    × ((m : ℕ) → svm.Runtime.Machine.runCodeM S clk c (N + m) call tx stack cu X.ix X.db0 ≡ svm.Runtime.Machine.endM X.ix X.db0 t)
+entry-bytes S clk c call tx stack cu X g ld ee ek wx lam nx hs ht oa kb cl run =
+  let r = svm.sBPF.Meter.runCodeM-S S clk c call tx stack cu X perc.Prog.InsWorld.entryD (entry-code c.code ld) ee ek wx lam nx hs ht oa entry-okS kb cl entry-sys in
+  let z = svm.sBPF.CorrectS.outS-ok X perc.Prog.InsWorld.entryD r.2 g r.3 run in
+  (r.0, r.2, z.0, z.1, z.2, r.4)
+
+
+-- ---- the declared entry's static budget: syscall charges 10240, instructions 17678
+pub entry-cost : svm.sBPF.CorrectI.costP perc.Prog.InsWorld.entryD ≡ 10240
+unfolding svm.sBPF.CorrectI.costP svm.sBPF.Decl.DECL svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP svm.sBPF.Examples.seqs
+entry-cost = refl
+pub entry-insn : svm.sBPF.CorrectP.insnP perc.Prog.InsWorld.entryD ≡ 17678
+unfolding svm.sBPF.CorrectP.insnP svm.sBPF.Compile.cp svm.sBPF.Compile.cv svm.sBPF.Compile.kaddr svm.sBPF.Compile.opc svm.sBPF.Compile.lgArg svm.sBPF.Compile.cpInvoke svm.sBPF.Compile.cpMetas svm.sBPF.Compile.cpData svm.sBPF.Compile.cpSeeds svm.sBPF.Compile.dataLen svm.sBPF.Decl.DECL svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP svm.sBPF.Examples.seqs
+entry-insn = refl
+
+-- ---- WITNESS (O2): the CloseReceipt fixture (perc.Prog.InsStrict.wX3: op 3, 2 accounts, ts 7) on the metered machine
+-- with the declared entry's bytes and 10240 + 17746 CU: the bytes HALT with r0 = 0 on the image of the entry's result
+skipAt : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (call : List ℕ → ℕ → Ix → Db → Res (Db × ℕ × List ℕ × ℕ)) (tx stack : List ℕ)
+  (v : svm.sBPF.Prog.Val) (a b : svm.sBPF.Prog.Prog) (db : Db) (L : svm.sBPF.Prog.Loc)
+  → svm.sBPF.Prog.ev (svm.sBPF.Sim.envOf X) db L v ≡ ok 0 → svm.sBPF.CorrectS.OkAt X S call tx stack b db L
+  → svm.sBPF.CorrectS.OkAt X S call tx stack (svm.sBPF.Prog.ite v a b) db L
+unfolding svm.sBPF.CorrectS.OkAt
+skipAt X S call tx stack v a b db L z ob = λ x e. let q : x ≡ 0 = svm.sBPF.Decl.okI _ _ (std.Path.sym e ∙ z) in
+  std.Path.subst (λ (y : ℕ). std.Bool.cond (native.Bool.eqb y 0) (svm.sBPF.CorrectS.OkAt X S call tx stack b db L) (svm.sBPF.CorrectS.OkAt X S call tx stack a db L)) (std.Path.sym q) ob
+
+takeAt : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (call : List ℕ → ℕ → Ix → Db → Res (Db × ℕ × List ℕ × ℕ)) (tx stack : List ℕ)
+  (v : svm.sBPF.Prog.Val) (a b : svm.sBPF.Prog.Prog) (db : Db) (L : svm.sBPF.Prog.Loc)
+  → svm.sBPF.Prog.ev (svm.sBPF.Sim.envOf X) db L v ≡ ok 1 → svm.sBPF.CorrectS.OkAt X S call tx stack a db L
+  → svm.sBPF.CorrectS.OkAt X S call tx stack (svm.sBPF.Prog.ite v a b) db L
+unfolding svm.sBPF.CorrectS.OkAt
+takeAt X S call tx stack v a b db L z oa = λ x e. let q : x ≡ 1 = svm.sBPF.Decl.okI _ _ (std.Path.sym e ∙ z) in
+  std.Path.subst (λ (y : ℕ). std.Bool.cond (native.Bool.eqb y 0) (svm.sBPF.CorrectS.OkAt X S call tx stack b db L) (svm.sBPF.CorrectS.OkAt X S call tx stack a db L)) (std.Path.sym q) oa
+
+abbrev pub X3 : svm.sBPF.Sim.Ctx
+X3 = perc.Prog.InsStrict.wX3
+
+pub okAt3 : (S : svm.Runtime.Pda.Sha) (call : List ℕ → ℕ → Ix → Db → Res (Db × ℕ × List ℕ × ℕ)) (tx stack : List ℕ) (db : Db) (L : svm.sBPF.Prog.Loc)
+  → svm.sBPF.CorrectS.OkAt X3 S call tx stack perc.Prog.InsWorld.entryD db L
+unfolding svm.sBPF.CorrectS.OkAt svm.sBPF.Prog.ev svm.sBPF.Prog.b2n svm.sBPF.Prog.binop svm.Bytes.rd svm.Bytes.byte svm.Account.ixLen svm.sBPF.CorrectI.noInv svm.sBPF.Examples.req svm.sBPF.Decl.DECL svm.sBPF.Prog.fits
+okAt3 S call tx stack db L =
+  (perc.Prog.InsStrict.noInv-at X3 S call tx stack (svm.sBPF.Examples.req (perc.Prog.Ins.vle (svm.sBPF.Prog.lit 1) svm.sBPF.Prog.ixlen) perc.Prog.Ins.E_IXDATA) refl db L,
+   λ r e.
+     skipAt X3 S call tx stack (perc.Prog.InsWorld.opIs 1) (svm.sBPF.Decl.elab perc.Prog.InsDecl.depositD) perc.Prog.InsWorld.tl2 r.0 r.1 refl
+     (skipAt X3 S call tx stack (perc.Prog.InsWorld.opIs 2) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.withdrawD) perc.Prog.InsWorld.tl3 r.0 r.1 refl
+     (takeAt X3 S call tx stack (perc.Prog.InsWorld.opIs 3) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.closeD) perc.Prog.InsWorld.tl4 r.0 r.1 refl
+       (perc.Prog.InsStrict.noInv-at X3 S call tx stack (svm.sBPF.Decl.elab perc.Prog.InsDecl2.closeD) refl r.0 r.1))))
+
+abbrev pub gE : Db
+gE = perc.NonVacuity.fromOk (svm.sBPF.Prog.runP (svm.sBPF.Sim.envOf X3) perc.Prog.InsWorld.entryD perc.Prog.InsStrict.wDb)
+
+pub e3-run : svm.sBPF.Prog.runP (svm.sBPF.Sim.envOf X3) perc.Prog.InsWorld.entryD perc.Prog.InsStrict.wDb ≡ ok gE
+unfolding perc.Prog.DeclDiff.RUN svm.sBPF.Decl.DECL perc.NonVacuity.fromOk
+e3-run = refl
+
+pub nv-entry-bytes : (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ)
+  → (N : ℕ) × (t : svm.sBPF.Isa.StH svm.Runtime.sBPFHost.RtH) × (t.stat ≡ svm.sBPF.Isa.halted) × (t.regs 0 ≡ 0) × (t.mem.input ≡ svm.Serial.image X3.ix gE)
+    × ((m : ℕ) → svm.Runtime.Machine.runCodeM S (5 ∷ 0 ∷ 0 ∷ 0 ∷ 7 ∷ []) (record { code = svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD; ro = []; entry = 0 }) (N + m)
+         (svm.Runtime.CpiStep.liftC X3.cuse X3.callee) tx stack 27986 X3.ix X3.db0 ≡ svm.Runtime.Machine.endM X3.ix X3.db0 t)
+unfolding svm.Account.nAccs
+nv-entry-bytes S tx stack =
+  let call = svm.Runtime.CpiStep.liftC X3.cuse X3.callee in
+  entry-bytes S (5 ∷ 0 ∷ 0 ∷ 0 ∷ 7 ∷ []) (record { code = svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD; ro = []; entry = 0 }) call tx stack 27986 X3 gE
+    (svm.sBPF.ElfRt.elf-ok _ perc.Prog.InsWorld.entry-enc).0 refl refl perc.Prog.InsStrict.wf3
+    (λ k. perc.Prog.InsStrict.cnd (λ a. a.lamports < svm.sBPF.Isa.U64) k omega omega omega)
+    (λ k e. perc.Prog.InsStrict.cnd (λ a. a.executable ≡ std.Bool.false) k refl refl refl) omega omega
+    (okAt3 S call tx stack X3.db0 (λ m. 0)) (rw (entry-cost, entry-insn) omega) (svm.sBPF.MeterSim.liftC-law X3.cuse X3.callee) e3-run
+
+-- ---- the clock's timestamp never reaches the entry's result: local 3 (where every Clock writes it) is dead in entryD
+pub entry-dead : svm.sBPF.Frame.deadK 3 perc.Prog.InsWorld.entryD ≡ true
+unfolding svm.sBPF.Frame.deadK svm.sBPF.Frame.mentV svm.sBPF.Decl.DECL svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP svm.sBPF.Examples.seqs svm.sBPF.Frame.mentD svm.sBPF.Frame.mentS
+entry-dead = refl
+
+-- the declared world's run of the module is the entry's run under the runtime's env (its callee calleeD; the clock's
+-- timestamp is dead, so the world's ts 0 and the runtime's agree)
+pub world-envOf : (I : perc.Global.Ids) (P : perc.Global.Params) (X : svm.sBPF.Sim.Ctx) (post : Db)
+  → X.callee ≡ perc.Prog.InsWorld.calleeD I P I.ins X.ix.signers → X.ix.prog ≡ I.ins
+  → (perc.Prog.InsWorld.worldD I P).run X.ix.prog X.ix X.db0 ≡ ok post
+  → svm.sBPF.Prog.runP (svm.sBPF.Sim.envOf X) perc.Prog.InsWorld.entryD X.db0 ≡ ok post
+unfolding perc.Prog.InsWorld.worldD
+world-envOf I P X post cal ip run =
+  let e0 = perc.Prog.InsWorld.envD I P X.ix in
+  let w : (perc.Prog.InsWorld.worldD I P).run I.ins X.ix X.db0 ≡ svm.sBPF.Prog.runP e0 perc.Prog.InsWorld.entryD X.db0 =
+    svm.sBPF.MulDiv.cond-f (native.Bool.eqb I.ins I.core) _ _ ((native.Bool.eqb-eq-false_iff I.ins I.core).1 I.insNotCore)
+    ∙ svm.sBPF.MulDiv.cond-t (native.Bool.eqb I.ins I.ins) _ _ (svm.Account.eqb-refl I.ins) in
+  let r0 : svm.sBPF.Prog.runP e0 perc.Prog.InsWorld.entryD X.db0 ≡ ok post = std.Path.sym w ∙ std.Path.subst (λ q. (perc.Prog.InsWorld.worldD I P).run q X.ix X.db0 ≡ ok post) ip run in
+  let r1 : svm.sBPF.Prog.runP (svm.sBPF.Frame.retime e0 X.ts) perc.Prog.InsWorld.entryD X.db0 ≡ ok post
+    = std.Path.sym (svm.sBPF.Frame.runP-ts e0 X.ts 3 perc.Prog.InsWorld.entryD X.db0 entry-dead) ∙ r0 in
+  let r2 : svm.sBPF.Prog.runP (svm.sBPF.Sim.envOf X) perc.Prog.InsWorld.entryD X.db0 ≡ ok post
+    = std.Path.subst (λ f. svm.sBPF.Prog.runP (record { ix = X.ix ; ts = X.ts ; callee = f }) perc.Prog.InsWorld.entryD X.db0 ≡ ok post) (std.Path.sym cal) r1 in
+  r2
+
+-- ==== OkAt DISCHARGED ON THE CPI PATHS (step 2): a declared handler `h1 ; cpi ; h2` whose h1 and h2 make no CPI needs
+-- the CPI's runtime stages only at the states h1 reaches
+pub okAt-cpi : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (call : List ℕ → ℕ → Ix → Db → Res (Db × ℕ × List ℕ × ℕ)) (tx stack : List ℕ)
+  (h1 h2 : svm.sBPF.Decl.B) (pid : ℕ) (ms : List (ℕ × ℕ × ℕ)) (ds : List svm.sBPF.Prog.DField) (sd : List svm.sBPF.Prog.Seed)
+  → svm.sBPF.CorrectI.noInv (svm.sBPF.Decl.elab h1) ≡ true → svm.sBPF.CorrectI.noInv (svm.sBPF.Decl.elab h2) ≡ true
+  → (db : Db) (L : svm.sBPF.Prog.Loc)
+  → ((r : svm.sBPF.Prog.PS) → svm.sBPF.Prog.exec (svm.sBPF.Sim.envOf X) (svm.sBPF.Decl.elab h1) (db, L) ≡ ok r
+       → svm.sBPF.CorrectS.OkAt X S call tx stack (svm.sBPF.Prog.invoke pid ms ds sd) r.0 r.1)
+  → svm.sBPF.CorrectS.OkAt X S call tx stack (svm.sBPF.Decl.elab (svm.sBPF.Decl.bapp h1 (svm.sBPF.Decl.bcons (svm.sBPF.Decl.cpi pid ms ds sd) h2))) db L
+unfolding svm.sBPF.CorrectS.OkAt svm.sBPF.Decl.elab svm.sBPF.Decl.bapp svm.sBPF.CorrectI.noInv svm.sBPF.Prog.exec
+okAt-cpi X S call tx stack svm.sBPF.Decl.bnil h2 pid ms ds sd n1 n2 db L k =
+  (k (db, L) refl, λ r e. perc.Prog.InsStrict.noInv-at X S call tx stack (svm.sBPF.Decl.elab h2) n2 r.0 r.1)
+okAt-cpi X S call tx stack (svm.sBPF.Decl.bcons st h) h2 pid ms ds sd n1 n2 db L k =
+  (perc.Prog.InsStrict.noInv-at X S call tx stack (svm.sBPF.Decl.elabS st) (svm.sBPF.Correct.and-l n1) db L,
+   λ r e. okAt-cpi X S call tx stack h h2 pid ms ds sd (svm.sBPF.Correct.and-r {a = svm.sBPF.CorrectI.noInv (svm.sBPF.Decl.elabS st)} n1) n2 r.0 r.1
+     (λ r2 e2. k r2 (rw e e2)))
+
+-- a declared prefix run from zero locals ends in its symbolic state
+pub run-sem : (e : svm.sBPF.Prog.Env) (h : svm.sBPF.Decl.B) (db : Db) (r : svm.sBPF.Prog.PS) → svm.sBPF.Decl.wB (λ j. true) h ≡ true
+  → svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab h) (db, λ j. 0) ≡ ok r → r ≡ (svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0)).1
+run-sem e h db r w x = let X = svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 e h (db, λ j. 0) in
+  let sp = (svm.sBPF.Decl.dB-ok svm.sBPF.ProgSpecN.F0 (λ j. true) e h (db, λ j. 0) w (λ i il bi. omega) (svm.sBPF.ProgSpecN.holds0 e db)).0.0 in
+  std.Path.sym (svm.sBPF.Decl.okI _ _ (svm.sBPF.ProgSpec.gthen-ok X.0 (ok X.1) r (std.Path.sym sp ∙ x)).1)
+
+pub cond-or : (b : std.Bool.Bool) (x y : ℕ) → (std.Bool.cond b x y ≡ x) ⊎ (std.Bool.cond b x y ≡ y)
+cond-or std.Bool.true x y = inl refl
+cond-or std.Bool.false x y = inr refl
+
+-- after the deposit's prefix, the Core tag in local 17 is 8 (insurance) or 24 (buffer)
+pub dep17 : (e : svm.sBPF.Prog.Env) (db : Db) (r : svm.sBPF.Prog.PS) → svm.sBPF.Prog.exec e (svm.sBPF.Decl.elab perc.Prog.InsDecl.depPre) (db, λ j. 0) ≡ ok r
+  → (r.1 17 ≡ 8) ⊎ (r.1 17 ≡ 24)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN
+dep17 e db r x = std.Path.subst (λ (q : svm.sBPF.Prog.PS). (q.1 17 ≡ 8) ⊎ (q.1 17 ≡ 24)) (std.Path.sym (run-sem e perc.Prog.InsDecl.depPre db r perc.Prog.InsDecl.deppre-wf x))
+  (cond-or _ 8 24)
+
+-- the declared deposit's OkAt from insFull's named stage premises (DepAcc)
+pub dep-okAt : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ) → perc.Prog.InsS.DepAcc X S tx stack → (db : Db)
+  → svm.sBPF.CorrectS.OkAt X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack (svm.sBPF.Decl.elab perc.Prog.InsDecl.depositD) db (λ j. 0)
+unfolding svm.sBPF.CorrectS.OkAt svm.sBPF.CpiSeeds.SdIn svm.sBPF.CpiEnc.wfSdX svm.sBPF.CorrectI.noInv svm.sBPF.Decl.DECL svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP
+dep-okAt X S tx stack da db = okAt-cpi X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack perc.Prog.InsDecl.depPre (svm.sBPF.Decl.blk [ svm.sBPF.Decl.log (svm.sBPF.Prog.lit 52) (svm.sBPF.Prog.loc 4) (svm.sBPF.Prog.loc 10) (svm.sBPF.Prog.loc 11) (svm.sBPF.Prog.loc 7) ]) 9 (perc.Prog.InsFull.coreMetas 2)
+  [ svm.sBPF.Prog.dv 1 (svm.sBPF.Prog.loc 17), svm.sBPF.Prog.dv 8 (svm.sBPF.Prog.loc 4) ] [] refl refl db (λ j. 0)
+  (λ r x. let w = da r.0 r.1 (dep17 (svm.sBPF.Sim.envOf X) db r x) in (svm.sBPF.Isa.u0, refl, refl, w.0, w.1))
+
+-- ---- generic helpers: an ite whose test evaluates to a known Bool; a prefix of checks leaves the state as it was
+abbrev pub OkAtT : svm.sBPF.Sim.Ctx → svm.Runtime.Pda.Sha → List ℕ → List ℕ → svm.sBPF.Prog.Prog → Db → svm.sBPF.Prog.Loc → Type 0
+OkAtT X S tx stack p db L = svm.sBPF.CorrectS.OkAt X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack p db L
+
+pub okAt-if : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ) (v : svm.sBPF.Prog.Val) (p q : svm.sBPF.Prog.Prog) (db : Db) (L : svm.sBPF.Prog.Loc)
+  (b : std.Bool.Bool) → svm.sBPF.Prog.ev (svm.sBPF.Sim.envOf X) db L v ≡ ok (svm.sBPF.Prog.b2n b)
+  → (b ≡ std.Bool.true → OkAtT X S tx stack p db L) → (b ≡ std.Bool.false → OkAtT X S tx stack q db L) → OkAtT X S tx stack (svm.sBPF.Prog.ite v p q) db L
+unfolding svm.sBPF.CorrectS.OkAt svm.sBPF.Prog.b2n
+okAt-if X S tx stack v p q db L b eb kt kf = λ x ex. let qx : x ≡ svm.sBPF.Prog.b2n b = svm.sBPF.Decl.okI _ _ (std.Path.sym ex ∙ eb) in
+  std.Path.subst (λ (y : ℕ). std.Bool.cond (native.Bool.eqb y 0) (OkAtT X S tx stack q db L) (OkAtT X S tx stack p db L)) (std.Path.sym qx)
+    (svm.sBPF.Tail.by-cases b (λ z. std.Path.subst (λ c. std.Bool.cond (native.Bool.eqb (svm.sBPF.Prog.b2n c) 0) (OkAtT X S tx stack q db L) (OkAtT X S tx stack p db L)) (std.Path.sym z) (kt z))
+      (λ z. std.Path.subst (λ c. std.Bool.cond (native.Bool.eqb (svm.sBPF.Prog.b2n c) 0) (OkAtT X S tx stack q db L) (OkAtT X S tx stack p db L)) (std.Path.sym z) (kf z)))
+
+unfoldable pub allChk : svm.sBPF.Decl.B → std.Bool.Bool
+allChk svm.sBPF.Decl.bnil = std.Bool.true
+allChk (svm.sBPF.Decl.bcons (svm.sBPF.Decl.chk c k) h) = allChk h
+allChk (svm.sBPF.Decl.bcons st h) = std.Bool.false
+
+pub okAt-chks : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ) (cs h : svm.sBPF.Decl.B) → allChk cs ≡ std.Bool.true
+  → (db : Db) (L : svm.sBPF.Prog.Loc) → OkAtT X S tx stack (svm.sBPF.Decl.elab h) db L → OkAtT X S tx stack (svm.sBPF.Decl.elab (svm.sBPF.Decl.bapp cs h)) db L
+unfolding allChk svm.sBPF.CorrectS.OkAt svm.sBPF.Decl.elab svm.sBPF.Decl.elabS svm.sBPF.Decl.bapp svm.sBPF.CorrectI.noInv
+okAt-chks X S tx stack svm.sBPF.Decl.bnil h a db L k = k
+okAt-chks X S tx stack (svm.sBPF.Decl.bcons (svm.sBPF.Decl.chk c n) cs) h a db L k =
+  (perc.Prog.InsStrict.noInv-at X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack (svm.sBPF.Examples.req (svm.sBPF.Decl.cv c) n) refl db L,
+   λ r e. let rq : r ≡ (db, L) = perc.Prog.InsWorld.req-ok (svm.sBPF.Sim.envOf X) (svm.sBPF.Decl.cv c) n (db, L) r e in
+     std.Path.subst (λ (t : svm.sBPF.Prog.PS). OkAtT X S tx stack (svm.sBPF.Decl.elab (svm.sBPF.Decl.bapp cs h)) t.0 t.1) (std.Path.sym rq) (okAt-chks X S tx stack cs h a db L k))
+okAt-chks X S tx stack (svm.sBPF.Decl.bcons (svm.sBPF.Decl.def _ _) cs) h a db L k = absurd (let z : std.Bool.false ≡ std.Bool.true = a in cc)
+okAt-chks X S tx stack (svm.sBPF.Decl.bcons (svm.sBPF.Decl.get _ _) cs) h a db L k = absurd (let z : std.Bool.false ≡ std.Bool.true = a in cc)
+okAt-chks X S tx stack (svm.sBPF.Decl.bcons (svm.sBPF.Decl.put _ _) cs) h a db L k = absurd (let z : std.Bool.false ≡ std.Bool.true = a in cc)
+okAt-chks X S tx stack (svm.sBPF.Decl.bcons (svm.sBPF.Decl.mulDiv _ _ _ _ _) cs) h a db L k = absurd (let z : std.Bool.false ≡ std.Bool.true = a in cc)
+okAt-chks X S tx stack (svm.sBPF.Decl.bcons (svm.sBPF.Decl.when _ _ _) cs) h a db L k = absurd (let z : std.Bool.false ≡ std.Bool.true = a in cc)
+okAt-chks X S tx stack (svm.sBPF.Decl.bcons (svm.sBPF.Decl.prog _) cs) h a db L k = absurd (let z : std.Bool.false ≡ std.Bool.true = a in cc)
+okAt-chks X S tx stack (svm.sBPF.Decl.bcons (svm.sBPF.Decl.zero _ _ _) cs) h a db L k = absurd (let z : std.Bool.false ≡ std.Bool.true = a in cc)
+
+pub okAt-app : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ) (h1 h2 : svm.sBPF.Decl.B)
+  → svm.sBPF.CorrectI.noInv (svm.sBPF.Decl.elab h1) ≡ true → (db : Db) (L : svm.sBPF.Prog.Loc)
+  → ((r : svm.sBPF.Prog.PS) → svm.sBPF.Prog.exec (svm.sBPF.Sim.envOf X) (svm.sBPF.Decl.elab h1) (db, L) ≡ ok r → OkAtT X S tx stack (svm.sBPF.Decl.elab h2) r.0 r.1)
+  → OkAtT X S tx stack (svm.sBPF.Decl.elab (svm.sBPF.Decl.bapp h1 h2)) db L
+unfolding svm.sBPF.CorrectS.OkAt svm.sBPF.Decl.elab svm.sBPF.Decl.bapp svm.sBPF.CorrectI.noInv svm.sBPF.Prog.exec
+okAt-app X S tx stack svm.sBPF.Decl.bnil h2 n1 db L k = k (db, L) refl
+okAt-app X S tx stack (svm.sBPF.Decl.bcons st h) h2 n1 db L k =
+  (perc.Prog.InsStrict.noInv-at X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack (svm.sBPF.Decl.elabS st) (svm.sBPF.Correct.and-l n1) db L,
+   λ r e. okAt-app X S tx stack h h2 (svm.sBPF.Correct.and-r {a = svm.sBPF.CorrectI.noInv (svm.sBPF.Decl.elabS st)} n1) r.0 r.1 (λ r2 e2. k r2 (rw e e2)))
+
+-- ---- the declared withdrawal's burn (wPre), when it passes, has checked the accounts, read the pool's kind (local 1) and
+-- delay (local 9) as the instruction found them, and left the pool's seed fields (kind, cooldown, delay) as they were
+abbrev pub wSt : svm.sBPF.Sim.Ctx → svm.sBPF.ProgSpecN.Ln
+wSt X = svm.sBPF.Decl.semB svm.sBPF.ProgSpecN.F0 (svm.sBPF.Sim.envOf X) perc.Prog.InsDecl2.wPre (X.db0, λ j. 0)
+
+pub wpre-pass : (X : svm.sBPF.Sim.Ctx) (r : svm.sBPF.Prog.PS) → svm.sBPF.Prog.exec (svm.sBPF.Sim.envOf X) (svm.sBPF.Decl.elab perc.Prog.InsDecl2.wPre) (X.db0, λ j. 0) ≡ ok r
+  → (r ≡ (wSt X).1) × (svm.Account.allOk (wSt X).0 ≡ true)
+wpre-pass X r x = let e = svm.sBPF.Sim.envOf X in let W = wSt X in
+  let sp = (svm.sBPF.Decl.dB-ok svm.sBPF.ProgSpecN.F0 (λ j. true) e perc.Prog.InsDecl2.wPre (X.db0, λ j. 0) perc.Prog.InsDecl2.wpre-wf (λ i il bi. omega) (svm.sBPF.ProgSpecN.holds0 e X.db0)).0.0 in
+  (run-sem e perc.Prog.InsDecl2.wPre X.db0 r perc.Prog.InsDecl2.wpre-wf x, (svm.sBPF.ProgSpec.gthen-ok W.0 (ok W.1) r (std.Path.sym sp ∙ x)).0)
+
+pub wpre-acc : (X : svm.sBPF.Sim.Ctx) → svm.Account.allOk (wSt X).0 ≡ true
+  → (10 ≤ svm.Account.nAccs X.ix) × (168 ≤ native.List.length (X.db0 (svm.Account.key X.ix 0)).bytes)
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.Account.nAccs
+wpre-acc X pa = let T = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 (svm.sBPF.Sim.envOf X) perc.Prog.InsDecl2.wPre (X.db0, λ j. 0) pa in
+  (grind_qf (T perc.Prog.Ins.E_IXDATA), grind_qf (T perc.Prog.Ins.E_ACCDATA))
+
+pub wpre-alias : (X : svm.sBPF.Sim.Ctx) → svm.Account.allOk (wSt X).0 ≡ true → 10 ≤ svm.Account.nAccs X.ix → eqb (svm.Account.key X.ix 1) (svm.Account.key X.ix 0) ≡ std.Bool.false
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.sBPF.Decl.TSTS svm.sBPF.ProgSpec.anyB
+wpre-alias X pa n10 = let T = svm.sBPF.Decl.tests-of svm.sBPF.ProgSpecN.F0 (svm.sBPF.Sim.envOf X) perc.Prog.InsDecl2.wPre (X.db0, λ j. 0) pa in
+  grind (T perc.Prog.Ins.E_ALIAS, svm.sBPF.ProgSpec.isDup-k X.ix 1 (omega n10))
+
+pub wpre-9 : (X : svm.sBPF.Sim.Ctx) → (wSt X).1.1 9 ≡ svm.Account.fld 8 X.db0 (svm.Account.key X.ix 0) 152
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.Account.fld
+wpre-9 X = refl
+
+pub wpre-1 : (X : svm.sBPF.Sim.Ctx) → 10 ≤ svm.Account.nAccs X.ix → 168 ≤ native.List.length (X.db0 (svm.Account.key X.ix 0)).bytes
+  → (wSt X).1.1 1 ≡ perc.Prog.InsSpec.kindOf X.ix X.db0
+unfolding svm.sBPF.Decl.DECL svm.sBPF.ProgSpecN.SPECN svm.Account.fld perc.Prog.InsSpec.kindOf svm.Account.nAccs perc.Prog.InsSpec.len perc.Prog.InsSpec.P_poolKind
+wpre-1 X n10 l168 = grind (n10, l168)
+
+-- ---- the payout for one kind: the Core tag into local 19, then the pool-signed CPI with or without the delay seed;
+-- its stages are insFull's named ones (WdCall / WdAcc), the seeds the pool's kind and delay as the instruction found them
+pub wpay-ok : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ)
+  → perc.Prog.InsCpi.WdCall X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack → perc.Prog.WdStrict.WdAcc X S tx stack
+  → (op tag : ℕ) → (op ≡ 9) ⊎ (op ≡ 25) → (db : Db) (L : svm.sBPF.Prog.Loc) → perc.Prog.WdStrict.KeepS X db
+  → 10 ≤ svm.Account.nAccs X.ix → 168 ≤ native.List.length (X.db0 (svm.Account.key X.ix 0)).bytes
+  → perc.Prog.WdStrict.tagK (perc.Prog.InsSpec.kindOf X.ix X.db0) ≡ tag → L 9 ≡ svm.Account.fld 8 X.db0 (svm.Account.key X.ix 0) 152
+  → OkAtT X S tx stack (svm.sBPF.Decl.elab (perc.Prog.InsDecl2.wPayK op tag)) db L
+unfolding svm.sBPF.CorrectS.OkAt svm.sBPF.Prog.exec svm.sBPF.Prog.ev svm.sBPF.Prog.setL svm.sBPF.Decl.DECL svm.sBPF.CorrectI.noInv svm.sBPF.Prog.b2n svm.sBPF.Prog.binop
+wpay-ok X S tx stack wc wa op tag o db L kp n10 l168 tg l9 =
+  (perc.Prog.InsStrict.noInv-at X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack (svm.sBPF.Prog.set 19 (svm.sBPF.Prog.lit op)) refl db L,
+   λ r2 e2. let L2 = svm.sBPF.Prog.setL L 19 op in
+     let q2 : r2 ≡ (db, L2) = svm.sBPF.Decl.okI _ _ (std.Path.sym e2) in
+     let o19 : (L2 19 ≡ 9) ⊎ (L2 19 ≡ 25) = o in
+     let sq : (dl : std.Bool.Bool) → dl ≡ native.Bool.ltb 0 (svm.Account.fld 8 X.db0 (svm.Account.key X.ix 0) 152)
+         → perc.Prog.WdStrict.wdSd tag dl ≡ perc.Prog.WdStrict.wdSdX X
+       = λ dl qd. rw (std.Path.sym tg, qd) refl in
+     let K : (dl : std.Bool.Bool) → dl ≡ native.Bool.ltb 0 (svm.Account.fld 8 X.db0 (svm.Account.key X.ix 0) 152)
+         → OkAtT X S tx stack (svm.sBPF.Decl.elab (svm.sBPF.Decl.blk [ perc.Prog.InsDecl2.wCpi tag dl ])) db L2
+       = λ dl qd. (perc.Prog.WdStrict.inv-okAt X S tx stack wc wa tag dl db L2 kp o19 n10 l168 (sq dl qd), λ (r3 : svm.sBPF.Prog.PS) (e3 : svm.sBPF.Prog.exec (svm.sBPF.Sim.envOf X) (perc.Prog.InsFull.wInvoke tag dl) (db, L2) ≡ ok r3). svm.sBPF.Isa.u0) in
+     std.Path.subst (λ (t : svm.sBPF.Prog.PS). OkAtT X S tx stack (svm.sBPF.Decl.elab (svm.sBPF.Decl.blk [ svm.sBPF.Decl.when (perc.Prog.Ins.vne (svm.sBPF.Prog.loc 9) (svm.sBPF.Prog.lit 0))
+         (svm.sBPF.Decl.blk [ perc.Prog.InsDecl2.wCpi tag true ]) (svm.sBPF.Decl.blk [ perc.Prog.InsDecl2.wCpi tag std.Bool.false ]) ])) t.0 t.1) (std.Path.sym q2)
+       (okAt-if X S tx stack (perc.Prog.Ins.vne (svm.sBPF.Prog.loc 9) (svm.sBPF.Prog.lit 0)) (svm.sBPF.Decl.elab (svm.sBPF.Decl.blk [ perc.Prog.InsDecl2.wCpi tag true ]))
+          (svm.sBPF.Decl.elab (svm.sBPF.Decl.blk [ perc.Prog.InsDecl2.wCpi tag std.Bool.false ])) db L2 (std.Bool.not (eqb (L 9) 0)) refl
+          (λ z. K true (grind (z, l9))) (λ z. K std.Bool.false (grind (z, l9))),
+        λ r4 e4. svm.sBPF.Isa.u0))
+
+-- the tail from the burn's state: the payout's account checks, then the payout for the pool's kind, then the event
+pub wtail-okAt : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ)
+  → perc.Prog.InsCpi.WdCall X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack → perc.Prog.WdStrict.WdAcc X S tx stack
+  → (r : svm.sBPF.Prog.PS) → perc.Prog.WdStrict.KeepS X r.0 → 10 ≤ svm.Account.nAccs X.ix → 168 ≤ native.List.length (X.db0 (svm.Account.key X.ix 0)).bytes
+  → r.1 1 ≡ perc.Prog.InsSpec.kindOf X.ix X.db0 → r.1 9 ≡ svm.Account.fld 8 X.db0 (svm.Account.key X.ix 0) 152
+  → OkAtT X S tx stack (svm.sBPF.Decl.elab perc.Prog.InsDecl2.wTail) r.0 r.1
+unfolding svm.sBPF.CorrectS.OkAt svm.sBPF.Prog.ev svm.sBPF.Decl.DECL svm.sBPF.CorrectI.noInv svm.sBPF.Prog.b2n svm.sBPF.Prog.binop allChk
+wtail-okAt X S tx stack wc wa r kp n10 l168 k1 k9 =
+  let W = svm.sBPF.Decl.when (perc.Prog.Ins.veq (svm.sBPF.Prog.loc 1) (svm.sBPF.Prog.lit 0)) (perc.Prog.InsDecl2.wPayK 9 perc.Prog.InsFull.TAG_INS) (perc.Prog.InsDecl2.wPayK 25 perc.Prog.InsFull.TAG_BUF) in
+  let wk : OkAtT X S tx stack (svm.sBPF.Decl.elab (svm.sBPF.Decl.blk [ W ])) r.0 r.1 =
+    (okAt-if X S tx stack (perc.Prog.Ins.veq (svm.sBPF.Prog.loc 1) (svm.sBPF.Prog.lit 0)) (svm.sBPF.Decl.elab (perc.Prog.InsDecl2.wPayK 9 perc.Prog.InsFull.TAG_INS))
+       (svm.sBPF.Decl.elab (perc.Prog.InsDecl2.wPayK 25 perc.Prog.InsFull.TAG_BUF)) r.0 r.1 (eqb (r.1 1) 0) refl
+       (λ z. wpay-ok X S tx stack wc wa 9 perc.Prog.InsFull.TAG_INS (inl refl) r.0 r.1 kp n10 l168 (rw (std.Path.sym k1, z) refl) k9)
+       (λ z. wpay-ok X S tx stack wc wa 25 perc.Prog.InsFull.TAG_BUF (inr refl) r.0 r.1 kp n10 l168 (rw (std.Path.sym k1, z) refl) k9),
+     λ r1 e1. svm.sBPF.Isa.u0) in
+  let H = svm.sBPF.Decl.blk [ svm.sBPF.Decl.when (svm.sBPF.Prog.bin svm.sBPF.Prog.clt (svm.sBPF.Prog.lit 0) (svm.sBPF.Prog.loc 13))
+      (svm.sBPF.Decl.bapp perc.Prog.InsDecl2.wChks (svm.sBPF.Decl.blk [ W ])) svm.sBPF.Decl.bnil
+    , svm.sBPF.Decl.log (svm.sBPF.Prog.lit 53) (svm.sBPF.Prog.loc 4) (svm.sBPF.Prog.loc 13) (svm.sBPF.Prog.loc 15) (svm.sBPF.Prog.loc 11) ] in
+  let hk : OkAtT X S tx stack (svm.sBPF.Decl.elab H) r.0 r.1 =
+    (okAt-if X S tx stack (svm.sBPF.Prog.bin svm.sBPF.Prog.clt (svm.sBPF.Prog.lit 0) (svm.sBPF.Prog.loc 13))
+       (svm.sBPF.Decl.elab (svm.sBPF.Decl.bapp perc.Prog.InsDecl2.wChks (svm.sBPF.Decl.blk [ W ]))) svm.sBPF.Prog.skip r.0 r.1 (native.Bool.ltb 0 (r.1 13)) refl
+       (λ z. okAt-chks X S tx stack perc.Prog.InsDecl2.wChks (svm.sBPF.Decl.blk [ W ]) refl r.0 r.1 wk) (λ z. svm.sBPF.Isa.u0),
+     λ r1 e1. perc.Prog.InsStrict.noInv-at X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack
+       (svm.sBPF.Decl.elab (svm.sBPF.Decl.blk [ svm.sBPF.Decl.log (svm.sBPF.Prog.lit 53) (svm.sBPF.Prog.loc 4) (svm.sBPF.Prog.loc 13) (svm.sBPF.Prog.loc 15) (svm.sBPF.Prog.loc 11) ])) refl r1.0 r1.1) in
+  std.Path.subst (λ h. OkAtT X S tx stack (svm.sBPF.Decl.elab h) r.0 r.1) (std.Path.sym perc.Prog.InsDecl2.wtail-eq) hk
+
+-- the declared withdrawal's OkAt from insFull's named stage premises (WdCall / WdAcc)
+pub wd-okAt : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ)
+  → perc.Prog.InsCpi.WdCall X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack → perc.Prog.WdStrict.WdAcc X S tx stack
+  → OkAtT X S tx stack (svm.sBPF.Decl.elab perc.Prog.InsDecl2.withdrawD) X.db0 (λ j. 0)
+unfolding svm.sBPF.CorrectI.noInv svm.sBPF.Decl.DECL svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP perc.Prog.WdStrict.wOk perc.Prog.WdStrict.offOk
+wd-okAt X S tx stack wc wa = okAt-app X S tx stack perc.Prog.InsDecl2.wPre perc.Prog.InsDecl2.wTail refl X.db0 (λ j. 0) (λ r x.
+  let P = wpre-pass X r x in let A = wpre-acc X P.1 in let nk = wpre-alias X P.1 A.0 in
+  let kp = perc.Prog.WdStrict.keepS-exec X (svm.sBPF.Decl.elab perc.Prog.InsDecl2.wPre) X.db0 (λ j. 0) r refl refl refl x
+    (λ q. absurd (let z : std.Bool.true ≡ std.Bool.false = std.Path.sym ((native.Bool.eqb-eq-true_iff _ _).1 q) ∙ nk in cc)) (refl, refl, refl) in
+  wtail-okAt X S tx stack wc wa r kp A.0 A.1 (ap (λ (t : svm.sBPF.Prog.PS). t.1 1) P.0 ∙ wpre-1 X A.0 A.1) (ap (λ (t : svm.sBPF.Prog.PS). t.1 9) P.0 ∙ wpre-9 X))
+
+-- ---- THE ENTRY'S OkAt: insFull's named stage premises for the CPI ops (DepAcc for op 1, WdCall / WdAcc for op 2);
+-- ops 3-5 and the rest make no CPI
+pub req-len : (e : svm.sBPF.Prog.Env) (c : ℕ) (s t : svm.sBPF.Prog.PS)
+  → svm.sBPF.Prog.exec e (svm.sBPF.Examples.req (perc.Prog.Ins.vle (svm.sBPF.Prog.lit 1) svm.sBPF.Prog.ixlen) c) s ≡ ok t → 1 ≤ svm.Account.ixLen e.ix
+unfolding svm.sBPF.Prog.exec svm.sBPF.Examples.req svm.sBPF.Prog.ev svm.sBPF.Prog.binop svm.sBPF.Prog.b2n
+req-len e c s t h = svm.sBPF.StepB.bcase (native.Bool.leb 1 (svm.Account.ixLen e.ix)) (λ z. (native.Bool.leb-eq-true_iff _ _).0 z)
+  (λ z. absurd (let w = rw z at h in cc))
+
+pub entry-okAt : (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ)
+  → (svm.Bytes.rd 1 X.ix.ixd 0 ≡ 1 → perc.Prog.InsS.DepAcc X S tx stack)
+  → (svm.Bytes.rd 1 X.ix.ixd 0 ≡ 2 → perc.Prog.InsCpi.WdCall X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack × perc.Prog.WdStrict.WdAcc X S tx stack)
+  → OkAtT X S tx stack perc.Prog.InsWorld.entryD X.db0 (λ j. 0)
+unfolding svm.sBPF.CorrectS.OkAt svm.sBPF.CorrectI.noInv svm.sBPF.Decl.DECL svm.sBPF.MulDivF.mulDivF svm.sBPF.MulDiv.mulDivP svm.sBPF.Examples.req
+entry-okAt X S tx stack da dw =
+  let e = svm.sBPF.Sim.envOf X in let op = svm.Bytes.rd 1 X.ix.ixd 0 in let db = X.db0 in let L0 : svm.sBPF.Prog.Loc = λ j. 0 in
+  let C = svm.Runtime.CpiStep.liftC X.cuse X.callee in
+  (perc.Prog.InsStrict.noInv-at X S C tx stack (svm.sBPF.Examples.req (perc.Prog.Ins.vle (svm.sBPF.Prog.lit 1) svm.sBPF.Prog.ixlen) perc.Prog.Ins.E_IXDATA) refl db L0,
+   λ r x. let rq : r ≡ (db, L0) = perc.Prog.InsWorld.req-ok e _ _ (db, L0) r x in
+     let l1 : 0 + 1 ≤ svm.Account.ixLen X.ix = req-len e _ (db, L0) r x in
+     let EV : (k : ℕ) → svm.sBPF.Prog.ev e db L0 (perc.Prog.InsWorld.opIs k) ≡ ok (svm.sBPF.Prog.b2n (eqb op k)) =
+       λ k. perc.Prog.InsBridge.ev-eqlit e db L0 (svm.sBPF.Prog.ixd 1 (svm.sBPF.Prog.lit 0)) op k (perc.Prog.InsBridge.ev-ixd e db L0 1 0 l1) in
+     let OP : (k : ℕ) → eqb op k ≡ std.Bool.true → op ≡ k = λ k z. (native.Bool.eqb-eq-true_iff _ _).0 z in
+     let t5 : OkAtT X S tx stack perc.Prog.InsWorld.tl5 db L0 = okAt-if X S tx stack _ (svm.sBPF.Decl.elab perc.Prog.InsDecl2.cancelD) (svm.sBPF.Prog.fail perc.Prog.Ins.E_INSTR) db L0 (eqb op 5) (EV 5)
+       (λ z. perc.Prog.InsStrict.noInv-at X S C tx stack (svm.sBPF.Decl.elab perc.Prog.InsDecl2.cancelD) refl db L0) (λ z. svm.sBPF.Isa.u0) in
+     let t4 : OkAtT X S tx stack perc.Prog.InsWorld.tl4 db L0 = okAt-if X S tx stack _ (svm.sBPF.Decl.elab perc.Prog.InsDecl2.requestD) perc.Prog.InsWorld.tl5 db L0 (eqb op 4) (EV 4)
+       (λ z. perc.Prog.InsStrict.noInv-at X S C tx stack (svm.sBPF.Decl.elab perc.Prog.InsDecl2.requestD) refl db L0) (λ z. t5) in
+     let t3 : OkAtT X S tx stack perc.Prog.InsWorld.tl3 db L0 = okAt-if X S tx stack _ (svm.sBPF.Decl.elab perc.Prog.InsDecl2.closeD) perc.Prog.InsWorld.tl4 db L0 (eqb op 3) (EV 3)
+       (λ z. perc.Prog.InsStrict.noInv-at X S C tx stack (svm.sBPF.Decl.elab perc.Prog.InsDecl2.closeD) refl db L0) (λ z. t4) in
+     let t2 : OkAtT X S tx stack perc.Prog.InsWorld.tl2 db L0 = okAt-if X S tx stack _ (svm.sBPF.Decl.elab perc.Prog.InsDecl2.withdrawD) perc.Prog.InsWorld.tl3 db L0 (eqb op 2) (EV 2)
+       (λ z. let w = dw (OP 2 z) in wd-okAt X S tx stack w.0 w.1) (λ z. t3) in
+     let t1 : OkAtT X S tx stack (svm.sBPF.Prog.ite (perc.Prog.InsWorld.opIs 1) (svm.sBPF.Decl.elab perc.Prog.InsDecl.depositD) perc.Prog.InsWorld.tl2) db L0
+       = okAt-if X S tx stack _ (svm.sBPF.Decl.elab perc.Prog.InsDecl.depositD) perc.Prog.InsWorld.tl2 db L0 (eqb op 1) (EV 1)
+       (λ z. dep-okAt X S tx stack (da (OP 1 z)) db) (λ z. t2) in
+     std.Path.subst (λ (t : svm.sBPF.Prog.PS). OkAtT X S tx stack (svm.sBPF.Prog.ite (perc.Prog.InsWorld.opIs 1) (svm.sBPF.Decl.elab perc.Prog.InsDecl.depositD) perc.Prog.InsWorld.tl2) t.0 t.1)
+       (std.Path.sym rq) t1)
+
+-- ==== THE CPI'S CALLEE STAGE DISCHARGED FROM THE MODEL (as insFull's pool-call does for its world): the declared world's
+-- callee (calleeD) runs Core's model, whose shape (balances, footprint) gives CallAt; only the runtime's own stages remain
+pub callee-shapeD : (I : perc.Global.Ids) (P : perc.Global.Params) (me : ℕ) (outer : List ℕ) (cix : Ix) (d post : Db)
+  → perc.Prog.InsWorld.calleeD I P me outer cix d ≡ ok post → cix.prog ≡ I.core → perc.Bin.InsCall.PoolTag (svm.Bytes.rd 1 cix.ixd 0)
+  → (me ≡ I.core → ⊥) → (me ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (me ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥)
+  → svm.Shape.BL d post × svm.Shape.FPW cix me d post
+unfolding perc.Prog.InsWorld.calleeD
+callee-shapeD I P me outer cix d post h pc tg nc n1 n2 =
+  let ec : eqb cix.prog I.core ≡ std.Bool.true = (native.Bool.eqb-eq-true_iff _ _).1 pc in
+  svm.sBPF.Tail.by-cases (svm.Trace.sigOk (perc.Global.base I P) me outer cix.signers)
+    (λ s. perc.Bin.InsCall.core-shape (perc.Global.freshOf P) (perc.Prog.InsWorld.matcherD I P) cix d post me tg
+       (svm.sBPF.CorrectI.cond-t _ _ _ _ ec (svm.sBPF.CorrectI.cond-t _ _ _ _ s h)) (λ e. nc (e ∙ pc)) n1 n2)
+    (λ s. absurd (svm.sBPF.CpiDec.err-ok _ post (svm.sBPF.CorrectI.cond-f _ _ _ _ s h)))
+
+pub pool-callD : (I : perc.Global.Ids) (P : perc.Global.Params) (X : svm.sBPF.Sim.Ctx) (S : svm.Runtime.Pda.Sha)
+  (call : List ℕ → ℕ → Ix → Db → svm.Account.Res (Db × ℕ × List ℕ × ℕ)) (tx stack : List ℕ) (ms : List (ℕ × ℕ × ℕ)) (a b : ℕ)
+  → X.callee ≡ perc.Prog.InsWorld.calleeD I P I.ins X.ix.signers → svm.Account.key X.ix 9 ≡ I.core → X.ix.prog ≡ I.ins
+  → (db : Db) (L : svm.sBPF.Prog.Loc) → perc.Bin.InsCall.PoolTag (L a)
+  → svm.sBPF.CorrectI.CallAt X S call tx stack 9 ms (svm.sBPF.Prog.dv 1 (svm.sBPF.Prog.loc a) ∷ svm.sBPF.Prog.dv 8 (svm.sBPF.Prog.loc b) ∷ []) db L
+pool-callD I P X S call tx stack ms a b ec k9 ip db L tg sm =
+  let ds = svm.sBPF.Prog.dv 1 (svm.sBPF.Prog.loc a) ∷ svm.sBPF.Prog.dv 8 (svm.sBPF.Prog.loc b) ∷ [] in
+  let mts = svm.sBPF.CpiDec.expMetas X.ix ms in
+  let cix = svm.Runtime.CpiStep.cixOf X.ix (svm.Account.key X.ix 9) mts (svm.sBPF.CpiEnc.datB X db L ds) in
+  let lt : L a < 256 = perc.Bin.InsCall.or-elim tg (λ c. perc.Bin.InsCall.or-elim c (λ e. omega e) (λ e. omega e)) (λ c. perc.Bin.InsCall.or-elim c (λ e. omega e) (λ e. omega e)) in
+  let tg2 : perc.Bin.InsCall.PoolTag (svm.Bytes.rd 1 cix.ixd 0) = std.Path.subst perc.Bin.InsCall.PoolTag (std.Path.sym (perc.Bin.InsCall.tag-dat X db L a b lt)) tg in
+  let sh : (p : Db) → X.callee cix db ≡ ok p → svm.Shape.BL db p × svm.Shape.FPW cix I.ins db p = λ p hp.
+    callee-shapeD I P I.ins X.ix.signers cix db p (std.Path.subst (λ f. f cix db ≡ ok p) ec hp) k9 tg2 I.insNotCore I.insNotTok I.insNotTok22 in
+  ((λ post hp. svm.Shape.boundary-fpw cix X.ix.prog db post (std.Path.subst (λ m. svm.Shape.FPW cix m db post) (std.Path.sym ip) (sh post hp).1)),
+   (λ d hd. perc.Prog.InsCpi.keeps-of-bl X X.callee X.ix.prog cix db d mts hd (λ p hp. (sh p hp).0) refl sm))
+
+-- the runtime's own stages for a pool CPI to Core (account 9) with metas `coreMetas sg` signed by `sg`: the transaction
+-- holds the accounts, the privileges are granted, Core is passed and pushable, the accounts translate, and Core's compute
+-- fits the CPI budget (insFull's chain names the same facts)
+abbrev pub StagesD : svm.sBPF.Sim.Ctx → List ℕ → List ℕ → ℕ → List ℕ → Type 0
+StagesD X tx stack sg sgn = let M = svm.sBPF.CpiDec.expMetas X.ix (perc.Prog.InsFull.coreMetas sg) in
+  (svm.Runtime.Invoke.known tx M ≡ ok 0) × (svm.Runtime.Invoke.privAll X.ix sgn M M ≡ ok 0) × (svm.Account.mem (svm.Account.key X.ix 9) X.ix.accs ≡ true)
+  × (svm.Runtime.Invoke.push stack (svm.Account.key X.ix 9) true ≡ ok 0)
+  × ((y : ℕ) × (svm.Runtime.CpiStep.translate X.db0 (λ k. native.List.length (X.db0 k).bytes) (svm.Runtime.Invoke.keysOf M) (λ k. native.List.length (X.db0 k).bytes) (λ k. std.Bool.false)
+       (svm.Runtime.CpiStep.uniq [] (svm.Runtime.Invoke.keysOf M)) ≡ ok y))
+  × ((B : ℕ) × svm.sBPF.CorrectS.CUB X B × (svm.Runtime.Budget.INVOKE_UNITS + (9 / 250 + 34 * native.List.length M / 250)
+      + (80 * native.List.length (svm.Runtime.Invoke.keysOf M) / 250 + svm.Runtime.CpiStep.accCost X.db0 (λ k. native.List.length (X.db0 k).bytes) (svm.Runtime.CpiStep.uniq [] (svm.Runtime.Invoke.keysOf M))) + B
+      ≤ svm.sBPF.CorrectI.CPI_COST))
+
+-- ... and for the withdrawal, the pool is the PDA of its seeds (kind, market, cooldown, [delay], bump) under S
+abbrev pub WdPda : svm.sBPF.Sim.Ctx → svm.Runtime.Pda.Sha → Type 0
+WdPda X S = svm.Runtime.Pda.create S (perc.Prog.WdStrict.wdSeedM X.ix X.db0 (perc.Prog.WdStrict.tagK (perc.Prog.InsSpec.kindOf X.ix X.db0))
+  (native.Bool.ltb 0 (svm.Account.fld 8 X.db0 (svm.Account.key X.ix 0) 152))) X.ix.prog ≡ std.Option.some (svm.Account.key X.ix 0)
+
+pub dep-accD : (I : perc.Global.Ids) (P : perc.Global.Params) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ) (X : svm.sBPF.Sim.Ctx)
+  → X.callee ≡ perc.Prog.InsWorld.calleeD I P I.ins X.ix.signers → X.ix.prog ≡ I.ins → svm.Account.key X.ix 9 ≡ I.core
+  → StagesD X tx stack 2 [] → perc.Prog.InsS.DepAcc X S tx stack
+unfolding svm.sBPF.Compile.dataLen
+dep-accD I P S tx stack X cal ip k9 G db L t =
+  (pool-callD I P X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack _ 17 4 cal k9 ip db L (inl t),
+   svm.sBPF.CorrectS.acc-db0 X S tx stack 9 (perc.Prog.InsFull.coreMetas 2) _ G.0 G.1 G.2 G.3 G.4 G.5.0 G.5.1 G.5.2 db L)
+
+pub wd-rtD : (I : perc.Global.Ids) (P : perc.Global.Params) (S : svm.Runtime.Pda.Sha) (tx stack : List ℕ) (X : svm.sBPF.Sim.Ctx)
+  → X.callee ≡ perc.Prog.InsWorld.calleeD I P I.ins X.ix.signers → X.ix.prog ≡ I.ins → svm.Account.key X.ix 9 ≡ I.core
+  → WdPda X S → StagesD X tx stack 0 (svm.Account.key X.ix 0 ∷ [])
+  → perc.Prog.InsCpi.WdCall X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack × perc.Prog.WdStrict.WdAcc X S tx stack
+wd-rtD I P S tx stack X cal ip k9 pd G =
+  (λ db L t. pool-callD I P X S (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack _ 19 13 cal k9 ip db L (inr t),
+   perc.Prog.WdStrict.wd-acc X S tx stack pd G.0 G.1 G.2 G.3 G.4 G.5.0 G.5.1 G.5.2)
+
+-- ==== O2, PARITY WITH insFull's CHAIN: the CPI's callee stage discharged from the model; what the runtime is assumed to
+-- do at the CPI is exactly what insFull's chain names (StagesD, and the pool PDA for a withdrawal)
+pub entry-on-bytes3 : (I : perc.Global.Ids) (P : perc.Global.Params) (S : svm.Runtime.Pda.Sha) (clk : List ℕ) (c : svm.Runtime.Machine.Code)
+  (tx stack : List ℕ) (cu : ℕ) (X : svm.sBPF.Sim.Ctx) (post : Db)
+  → svm.sBPF.Elf.decText (svm.sBPF.Elf.textOf (svm.sBPF.Elf.elf (svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD))) ≡ std.Option.some c.code
+  → c.entry ≡ 0 → clk ≡ (X.ix.slot ∷ 0 ∷ 0 ∷ 0 ∷ X.ts ∷ [])
+  → svm.sBPF.Correct.WfX X → ((k : ℕ) → (X.db0 k).lamports < svm.sBPF.Isa.U64) → svm.sBPF.RtLift.NX X.db0 X.ix.prog → X.ix.slot < 2 ^ 64 → X.ts < 2 ^ 64
+  → X.callee ≡ perc.Prog.InsWorld.calleeD I P I.ins X.ix.signers → X.ix.prog ≡ I.ins → svm.Account.key X.ix 9 ≡ I.core
+  → (svm.Bytes.rd 1 X.ix.ixd 0 ≡ 1 → StagesD X tx stack 2 [])
+  → (svm.Bytes.rd 1 X.ix.ixd 0 ≡ 2 → WdPda X S × StagesD X tx stack 0 (svm.Account.key X.ix 0 ∷ []))
+  → 10240 + svm.sBPF.CorrectS.stepsS X perc.Prog.InsWorld.entryD ≤ cu
+  → (perc.Prog.InsWorld.worldD I P).run X.ix.prog X.ix X.db0 ≡ ok post
+  → (N : ℕ) × (t : svm.sBPF.Isa.StH svm.Runtime.sBPFHost.RtH) × (t.stat ≡ svm.sBPF.Isa.halted) × (t.regs 0 ≡ 0) × (t.mem.input ≡ svm.Serial.image X.ix post)
+    × ((m : ℕ) → svm.Runtime.Machine.runCodeM S clk c (N + m) (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack cu X.ix X.db0 ≡ svm.Runtime.Machine.endM X.ix X.db0 t)
+entry-on-bytes3 I P S clk c tx stack cu X post ld ee ek wx lam nx hs ht cal ip k9 gd gw kb run =
+  entry-bytes S clk c (svm.Runtime.CpiStep.liftC X.cuse X.callee) tx stack cu X post ld ee ek wx lam nx hs ht
+    (entry-okAt X S tx stack (λ o. dep-accD I P S tx stack X cal ip k9 (gd o)) (λ o. let w = gw o in wd-rtD I P S tx stack X cal ip k9 w.0 w.1))
+    (rw entry-cost kb) (svm.sBPF.MeterSim.liftC-law X.cuse X.callee) (world-envOf I P X post cal ip run)
+
+-- ---- WITNESS (O2, world terms, a CPI op): the funded Deposit fixture (perc.Bin.InsCall: 10 accounts, ts 7) in the
+-- DECLARED world, callee calleeD: the world's run SUCCEEDS, every premise of entry-on-bytes3 holds (the runtime stages
+-- as in insFull's witness), and the declared entry's bytes HALT with r0 = 0 on the image of the world's post-state with
+-- 28202 CU (10240 + 17962)
+abbrev pub XDd : svm.sBPF.Sim.Ctx
+XDd = record { ix = perc.Bin.InsCall.ixD; db0 = perc.Bin.InsCall.gD; ts = 7
+  ; callee = perc.Prog.InsWorld.calleeD perc.NonVacuity.I0 perc.NonVacuity.P0 2 perc.Bin.InsCall.ixD.signers; cuse = λ cix d. 2000 }
+
+abbrev pub gDd : Db
+gDd = perc.NonVacuity.fromOk ((perc.Prog.InsWorld.worldD perc.NonVacuity.I0 perc.NonVacuity.P0).run 2 perc.Bin.InsCall.ixD perc.Bin.InsCall.gD)
+
+pub dd-run : (perc.Prog.InsWorld.worldD perc.NonVacuity.I0 perc.NonVacuity.P0).run 2 perc.Bin.InsCall.ixD perc.Bin.InsCall.gD ≡ ok gDd
+unfolding perc.ShareSumDFx.KD perc.NonVacuity.fromOk perc.Bin.InsCall.look
+dd-run = refl
+
+pub nv-entry-bytes3 : (S : svm.Runtime.Pda.Sha)
+  → ((perc.Prog.InsWorld.worldD perc.NonVacuity.I0 perc.NonVacuity.P0).run 2 perc.Bin.InsCall.ixD perc.Bin.InsCall.gD ≡ ok gDd)
+    × ((N : ℕ) × (t : svm.sBPF.Isa.StH svm.Runtime.sBPFHost.RtH) × (t.stat ≡ svm.sBPF.Isa.halted) × (t.regs 0 ≡ 0) × (t.mem.input ≡ svm.Serial.image perc.Bin.InsCall.ixD gDd)
+    × ((m : ℕ) → svm.Runtime.Machine.runCodeM S (5 ∷ 0 ∷ 0 ∷ 0 ∷ 7 ∷ []) (record { code = svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD; ro = []; entry = 0 }) (N + m)
+         (svm.Runtime.CpiStep.liftC XDd.cuse XDd.callee) perc.Bin.InsCall.ixD.accs [] 28202 perc.Bin.InsCall.ixD perc.Bin.InsCall.gD ≡ svm.Runtime.Machine.endM perc.Bin.InsCall.ixD perc.Bin.InsCall.gD t))
+unfolding svm.Account.key svm.Bytes.rd svm.Bytes.byte svm.Bytes.wr native.List.replicate svm.Runtime.Invoke.known svm.Runtime.Invoke.privAll svm.Runtime.Invoke.privOne svm.sBPF.CpiDec.expMetas
+  svm.Account.mem svm.Runtime.Invoke.push svm.Runtime.Invoke.top svm.Runtime.Invoke.wKeys svm.Runtime.Invoke.sKeys svm.Runtime.Invoke.keysOf svm.Runtime.CpiStep.translate svm.Runtime.CpiStep.uniq
+  svm.Runtime.CpiStep.accCost perc.Bin.InsCall.look svm.Account.nAccs svm.sBPF.Prologue.prologueB svm.sBPF.Prologue.Pinit svm.sBPF.Prologue.body6 svm.sBPF.Prologue.Ptr
+nv-entry-bytes3 S = (dd-run,
+  entry-on-bytes3 perc.NonVacuity.I0 perc.NonVacuity.P0 S (5 ∷ 0 ∷ 0 ∷ 0 ∷ 7 ∷ []) (record { code = svm.sBPF.Compile.compile perc.Prog.InsWorld.entryD; ro = []; entry = 0 })
+    perc.Bin.InsCall.ixD.accs [] 28202 XDd gDd (svm.sBPF.ElfRt.elf-ok _ perc.Prog.InsWorld.entry-enc).0 refl refl perc.Bin.InsCall.wfD
+    (perc.Bin.InsCall.look-all (λ a. a.lamports < svm.sBPF.Isa.U64) perc.Bin.InsCall.accsD (unfold perc.Bin.InsCall.AllA in (omega, (omega, (omega, (omega, (omega, (omega, (omega, omega)))))))))
+    (λ k e. perc.Bin.InsCall.look-all (λ a. a.executable ≡ std.Bool.false) perc.Bin.InsCall.accsD (unfold perc.Bin.InsCall.AllA in (refl, (refl, (refl, (refl, (refl, (refl, (refl, refl)))))))) k) omega omega
+    refl refl refl (λ o. (refl, refl, refl, refl, (0, refl), (2000, λ cix d. omega, omega))) (λ o. absurd (omega o)) (rw entry-insn omega) dd-run)

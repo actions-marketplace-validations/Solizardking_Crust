@@ -1,0 +1,70 @@
+{
+  "schema": "crust-svm-research-wave/v1",
+  "wave": "SVM Notes research wave",
+  "source": "https://github.com/Solizardking/Crust/tree/main/svm-notes",
+  "deadline": "2027-01-06",
+  "slots": [
+    {
+      "slot_id": "SVMN-B01",
+      "title": "Receipt provenance",
+      "issue": 332,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/332",
+      "contributor": "zhang228837505-dev",
+      "activation_url": "https://github.com/Solizardking/Crust/issues/332#issuecomment-8042575341",
+      "activation_status": "conditional_activation_posted",
+      "review_status": "review_pending_matching_host",
+      "reward_sol": 0.25,
+      "receipt_status": "not_recorded"
+    },
+    {
+      "slot_id": "SVMN-B02",
+      "title": "Exact fee rounding",
+      "issue": 333,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/333",
+      "contributor": "chen1220502052",
+      "activation_url": "https://github.com/Solizardking/Crust/issues/333#issuecomment-8042575992",
+      "activation_status": "conditional_activation_posted",
+      "review_status": "accepted_scoped_model",
+      "reward_sol": 0.25,
+      "receipt_status": "independent_replay_matched",
+      "acceptance_url": "https://github.com/Solizardking/Crust/issues/333#issuecomment-8043397678"
+    },
+    {
+      "slot_id": "SVMN-B03",
+      "title": "Portable checked arithmetic",
+      "issue": 334,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/334",
+      "contributor": "creasylol",
+      "activation_url": "https://github.com/Solizardking/Crust/issues/334#issuecomment-8042576580",
+      "activation_status": "conditional_activation_posted",
+      "review_status": "not_reviewed",
+      "reward_sol": 0.25,
+      "receipt_status": "not_recorded"
+    },
+    {
+      "slot_id": "SVMN-B04",
+      "title": "Evidence taxonomy",
+      "issue": 335,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/335",
+      "contributor": "xiaogui917",
+      "activation_url": "https://github.com/Solizardking/Crust/issues/335#issuecomment-8042577286",
+      "activation_status": "conditional_activation_posted",
+      "review_status": "not_reviewed",
+      "reward_sol": 0.25,
+      "receipt_status": "not_recorded"
+    },
+    {
+      "slot_id": "SVMN-B05",
+      "title": "Bounded numerical equivalence",
+      "issue": 336,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/336",
+      "contributor": "TranDuy-eth",
+      "activation_url": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8042578018",
+      "activation_status": "conditional_activation_posted",
+      "review_status": "review_pending_determinism",
+      "reward_sol": 0.25,
+      "receipt_status": "not_recorded"
+    }
+  ],
+  "note": "Public maintainer activation records; each assignment is subject to one-active-slot confirmation. Independent review and acceptance are still required. No payment is implied."
+}

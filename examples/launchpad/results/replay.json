@@ -3,15 +3,15 @@
   "runtime": "LiteSVM (solders 0.29.0)",
   "network": "local",
   "deployed": false,
-  "source_sha256": "edd82f5b993eba0db76d963f372dd768ef54acb3ce06edd172ecab4414cff1ba",
+  "source_sha256": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
   "programs": {
     "mainnet": {
       "elf_sha256": "822da131e194151a7df013b882d0b2f8e8730081bb111f33285986e1ce8ceaec",
       "elf_bytes": 43384
     },
     "crust": {
-      "elf_sha256": "c5c6a3e455c54a101cb4cbb7e401b58498ef64f2d86811d524a80baf4efa7cc9",
-      "elf_bytes": 34048
+      "elf_sha256": "0ced918478b7578aa60a3cb727d441dc154877bc35281195b658bf135f8fa111",
+      "elf_bytes": 37504
     },
     "rust": {
       "elf_sha256": "76516050f2cd5f7688928b291213e233f93eb47c794b23209c11e57b16af7bc4",
@@ -36,6 +36,11 @@
       "refused": 5983
     }
   },
+  "bad_calls_refused": {
+    "crust": 52,
+    "rust": 52,
+    "rust_tuned": 52
+  },
   "compute_units": {
     "mainnet": {
       "buy": {
@@ -52,16 +57,16 @@
     },
     "crust": {
       "buy": {
-        "median": 230,
-        "worst": 454,
+        "median": 142,
+        "worst": 206,
         "trades": 7121
       },
       "sell": {
-        "median": 317,
-        "worst": 336,
+        "median": 156,
+        "worst": 156,
         "trades": 3948
       },
-      "claim_fees": 129
+      "claim_fees": 88
     },
     "rust": {
       "buy": {

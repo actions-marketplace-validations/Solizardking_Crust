@@ -1,0 +1,30 @@
+Design A. Committed-key accounts: an Ed25519 wallet registers a root of PQ keys before the cutover
+  transaction                                       bytes  smallest limit            CU  sources
+  register (Transfer + Create), Ed25519               300  legacy/v0        2,026-4,018  bytes M; CU X (registry, Mollusk)
+  update root, Ed25519 + ML-DSA-44 in program       4,056  v1 today          ~1,338,000  bytes X (PROTOCOL.md), M agrees; CU X
+  after cutover: transfer by FN-DSA-512 key in root  1,982  v1 today             runtime  bytes M; verification A (patched runtime)
+  after cutover: transfer by ML-DSA-44 key in root  4,065  v1 today             runtime  bytes M; verification A (patched runtime)
+
+Design B. One-time hash vaults: every spend closes the vault and reopens the rest under a fresh key
+  transaction                                       bytes  smallest limit            CU  sources
+  open vault, Ed25519 fee payer                       261  legacy/v0             ~3,000  bytes M; CU A (one PDA derivation + transfer)
+  split, w = 256, Ed25519 fee payer                 1,129  legacy/v0       389,803 mean  bytes M; CU M (wots.py, syscalls only)
+  split, w = 16, Ed25519 fee payer                  1,941  v1 today         45,086 mean  bytes M; CU M (wots.py, syscalls only)
+  split, w = 16, ML-DSA-44 typed fee payer          5,611  8 KB, SIMD-0742  45,086 mean  bytes M; fee payer per SIMD-0759
+
+Design C. Typed-signer accounts: the address is a hash of an ML-DSA-44 key, and that key pays fees
+  transaction                                       bytes  smallest limit            CU  sources
+  SOL transfer, one ML-DSA-44 signer                3,904  v1 today              native  bytes M; SIMD-0759 says 362 bytes of message room
+  token transfer (Token-2022 TransferChecked)       3,999  v1 today              native  bytes M; account count A
+  two ML-DSA-44 signers (2-of-2 multisig)           7,672  8 KB, SIMD-0742       native  bytes M
+  FN-DSA-512 by CPI inside a typed-signer tx        5,547  8 KB, SIMD-0742      532,841  bytes M; CU X (lean-svm PR #37)
+
+Design D. Staged verification: write the witness to an account, then verify and execute
+  transaction                                       bytes  smallest limit            CU  sources
+  stage SLH-DSA-128s: each of 3 writes              4,096  v1 today              ~5,000  bytes M (staging.py); CU A
+  stage SLH-DSA-128s: 1 write once 8 KB is live     8,065  8 KB, SIMD-0742       ~5,000  bytes M; CU A
+  verify SLH-DSA-128s + execute                       345  legacy/v0       296,291 mean  bytes M; CU M (slh_dsa.py, syscalls only)
+  verify SLH-DSA-128f + execute (after 2-5 writes)    345  legacy/v0       863,790 mean  bytes M; CU M (slh_dsa.py)
+  verify SLH-DSA-128s, ML-DSA-44 typed fee payer    4,015  v1 today        296,291 mean  bytes M; CU M
+  stage ML-DSA-65 (1 write) then verify               345  legacy/v0         unmeasured  ML-DSA-44 alone is ~1,338,000 X
+

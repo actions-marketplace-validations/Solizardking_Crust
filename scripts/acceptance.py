@@ -79,7 +79,8 @@ def pins():
     from compiler.version import Z3_VERSION
     seen = 0
     for path in tracked("*.md", "*.yml", "*.html", "*.sh", "*.txt", "*.lock", "Dockerfile"):
-        for found in re.finditer(r"(?:pip install[^\n`]*?|^)\bz3-solver\b(==[\d.]+)?", text(path), re.M):
+        # an install command, or a requirement line: "z3-solver" alone or before a version, marker, extra or comment
+        for found in re.finditer(r"(?:pip install[^\n`]*?\bz3-solver\b|^z3-solver(?=[ \t]*(?:[=<>~!;#\\@\[]|$)))(==[\d.]+)?", text(path), re.M):
             seen += 1
             pin = (found.group(1) or "").removeprefix("==")
             need(pin in (Z3_VERSION, Z3_VERSION + ".0"), f"{path} installs z3-solver {pin or 'without a version'}, not {Z3_VERSION}")

@@ -1,0 +1,122 @@
+-- COUNTEREXAMPLE to the literal W1 claim "at every reachable state every market's totalPosPnl is covered by
+-- its realizedPool + insurance + insFronted". INV-W holds at the genesis `dbCx` (no pending gain: the long
+-- leg's entry is kLong). Two transactions through the world: the market's oracle authority (key 13) posts a 4%
+-- higher mark (op 4 UpdateOracle: kLong +2e10, kShort -2e10), then anyone refreshes the long leg (op 10): the
+-- gain settles into posPnl and totalPosPnl, and the realize does not fire (realizedPool short, maxFrontBps 0).
+-- Afterwards totalPosPnl 6000000 > realizedPool 10000 + insurance 0 + insFronted 0. This is by design: the
+-- winner waits for the losers' settles to fill realizedPool. INV-W still holds (pnl-trace).
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from native.Bool use eqb, eqb-eq-true_iff
+from std.Bool use Bool, true, false, cond
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ◌≡◌, ◌∙◌
+from svm.Account use Db, Ix, fld, mem, ok
+from perc.Global use isDex, world
+from perc.NonVacuity use I4, P4, fromOk
+from perc.Showcase.CounterGen use dbCx
+from perc.Showcase.PnlStep use lsum
+from perc.Showcase.PnlInv use InvW
+
+pub unfolding KO = (perc.CoreOracle.updateOracle, perc.CoreOracle.oracleV, perc.CoreOracle.oracleChecks, perc.CoreOracle.oracleEffects, perc.CoreOracle.premium,
+  svm.Account.isSigner, svm.Account.guard)
+
+pub unfolding KC = (perc.RefreshFx.K, perc.CoreRefresh.refreshVG, perc.CoreRefresh.settleVG, perc.Showcase.PnlStep.lsum, perc.Showcase.PnlStep.cnt, perc.Showcase.PnlStep.legOn)
+
+-- the oracle update: market 11, authority 13 signs; mark 50e6 -> 52e6 at slot 450
+abbrev pub ixO : Ix
+ixO = record { prog = 102; accs = [ 11, 13 ]; signers = [ 13 ]; writable = [ 11 ]; ixd = [ 4, 0, 117, 25, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]; slot = 450; slot_ok = omega }
+
+abbrev pub stCx : svm.Trace.St
+stCx = record { db = dbCx ; slot = 400 }
+
+abbrev pub postO : Db
+postO = fromOk ((world I4 P4).run 102 ixO dbCx)
+
+pub cx-orun : (world I4 P4).run 102 ixO dbCx ≡ ok postO
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk
+cx-orun = refl
+
+pub cx-oup : perc.CoreOracle.updateOracle ixO dbCx ≡ ok postO
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk
+cx-oup = refl
+
+pub cx-oframe : svm.Trace.Frame ixO dbCx postO
+unfolding svm.Account.key mem svm.Bytes.rd svm.Bytes.byte
+cx-oframe k m = (perc.CoreOracle.oracle-post ixO dbCx _ refl cx-oup).frame k (grind_qf m)
+
+abbrev pub stCx1 : svm.Trace.St
+stCx1 = record { db = svm.Account.commit (std.List.◌++◌ ixO.writable []) dbCx postO ; slot = 450 }
+
+pub cx-ostep : svm.Trace.Step (world I4 P4) stCx stCx1
+cx-ostep = unfold svm.Trace.regPda in svm.Trace.step omega (svm.Trace.tours ixO _ refl (unfold world mem in refl) (unfold world svm.Trace.signersOk in refl) cx-orun cx-oframe svm.Trace.tnil)
+
+-- the refresh of the long leg
+abbrev pub postCx : Db
+postCx = fromOk ((world I4 P4).run 102 perc.RefreshFx.ixR stCx1.db)
+
+pub cx-run : (world I4 P4).run 102 perc.RefreshFx.ixR stCx1.db ≡ ok postCx
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk svm.Account.commit svm.Account.reap
+cx-run = refl
+
+pub cx-ref : perc.CoreRefresh.refreshLeg perc.RefreshFx.ixR stCx1.db ≡ ok postCx
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk svm.Account.commit svm.Account.reap
+cx-ref = refl
+
+pub cx-frame : svm.Trace.Frame perc.RefreshFx.ixR stCx1.db postCx
+unfolding svm.Account.key mem
+cx-frame k m = (perc.CoreRefresh.refresh-post perc.RefreshFx.ixR stCx1.db _ cx-ref).frame k (grind_qf m) (grind_qf m) (grind_qf m)
+
+abbrev pub stCx2 : svm.Trace.St
+stCx2 = record { db = svm.Account.commit (std.List.◌++◌ perc.RefreshFx.ixR.writable []) stCx1.db postCx ; slot = 500 }
+
+pub cx-step : svm.Trace.Step (world I4 P4) stCx1 stCx2
+cx-step = svm.Trace.step omega (svm.Trace.tours perc.RefreshFx.ixR _ refl (unfold world mem in refl) (unfold world svm.Trace.signersOk in refl) cx-run cx-frame svm.Trace.tnil)
+
+pub cx-reach : svm.Trace.Reach (world I4 P4) stCx stCx2
+cx-reach = svm.Trace.next (svm.Trace.next svm.Trace.here cx-ostep) cx-step
+
+-- the oracle update moved the k indices (and only the oracle fields)
+pub cx-k : (fld 8 stCx1.db 11 256 ≡ 4611686038427387904) × (fld 8 stCx1.db 11 264 ≡ 4611685998427387904) × (fld 8 stCx1.db 11 80 ≡ 52000000)
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk svm.Account.commit svm.Account.reap
+cx-k = (refl, refl, refl)
+
+-- THE NAIVE SOLVENCY CLAIM FAILS TWO TRANSACTIONS AFTER THE GENESIS: totalPosPnl > realizedPool + insurance + insFronted
+pub cx-fails : (fld 8 stCx2.db 11 192 ≡ 6000000) × (fld 8 stCx2.db 11 176 ≡ 10000) × (fld 8 stCx2.db 11 184 ≡ 0) × (fld 8 stCx2.db 11 360 ≡ 0)
+  × (fld 8 stCx2.db 11 176 + fld 8 stCx2.db 11 184 + fld 8 stCx2.db 11 360 < fld 8 stCx2.db 11 192)
+unfolding KC KO world perc.Global.coreRun perc.CoreAll.ownRun fromOk svm.Account.commit svm.Account.reap
+cx-fails = (refl, refl, refl, refl, omega)
+
+-- ---- INV-W holds at the genesis: one Dex (10), one market (11), one portfolio (12)
+pub cx-st : (mk : Bool) (k : ℕ) → perc.Global.stateOf 102 mk (dbCx k) ≡ true → k ≡ cond mk 11 12
+unfolding KC perc.Global.stateOf
+cx-st mk k d = perc.Solvency.bsplit mk (λ t. go1 (rw t at d) t) (λ t. go2 (rw t at d) t)
+  where
+    go1 : perc.Global.stateOf 102 true (dbCx k) ≡ true → mk ≡ true → k ≡ cond mk 11 12
+    go1 d2 t = rw t (perc.Solvency.bsplit (eqb k 10) (λ e. absurd (let x = rw e at d2 in cc))
+      (λ e. perc.Solvency.bsplit (eqb k 11) (λ e1. (eqb-eq-true_iff _ _).0 e1)
+      (λ e1. perc.Solvency.bsplit (eqb k 12) (λ e2. absurd (let x = rw (e, e1, e2) at d2 in cc)) (λ e2. absurd (let x = rw (e, e1, e2) at d2 in cc)))))
+    go2 : perc.Global.stateOf 102 false (dbCx k) ≡ true → mk ≡ false → k ≡ cond mk 11 12
+    go2 d2 t = rw t (perc.Solvency.bsplit (eqb k 10) (λ e. absurd (let x = rw e at d2 in cc))
+      (λ e. perc.Solvency.bsplit (eqb k 11) (λ e1. absurd (let x = rw (e, e1) at d2 in cc))
+      (λ e1. perc.Solvency.bsplit (eqb k 12) (λ e2. (eqb-eq-true_iff _ _).0 e2) (λ e2. absurd (let x = rw (e, e1, e2) at d2 in cc)))))
+
+pub cx-dex : (k : ℕ) → isDex 102 (dbCx k) ≡ true → k ≡ 10
+unfolding KC isDex
+cx-dex k d = perc.Solvency.bsplit (eqb k 10) (λ e. (eqb-eq-true_iff _ _).0 e)
+  (λ e. perc.Solvency.bsplit (eqb k 11) (λ e1. absurd (let x = rw (e, e1) at d in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k 12) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc)) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))))
+
+pub cx-vals : (lsum dbCx 12 11 ≤ fld 8 dbCx 11 192) × (perc.Showcase.PnlStep.RI dbCx 11) × (perc.Showcase.PnlStep.Mx dbCx 11)
+  × (perc.Buckets.vOf (perc.Buckets.rd8 176) dbCx 11 ≤ fld 8 dbCx 10 112) × (perc.Buckets.vOf (perc.Buckets.rd8 304) dbCx 11 ≤ fld 8 dbCx 10 120)
+unfolding KC perc.Buckets.vOf perc.Buckets.rd8
+cx-vals = (omega, λ e. absurd (let x : 0 ≡ 2 = e in cc), refl, omega, omega)
+
+pub cx-invW : InvW 102 dbCx
+cx-invW =
+  ( λ M mk S n ps. rw (cx-st true M mk) (omega (svm.Trace.sumv-single (λ d s. lsum d s 11) dbCx 12 S (λ s m. cx-st false s (ps s m)) n, cx-vals.0))
+  , λ M mk. rw (cx-st true M mk) cx-vals.1
+  , λ M mk. rw (cx-st true M mk) cx-vals.2
+  , λ d dd S n mems. rw (cx-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 176)) dbCx 11 S (λ s m. cx-st true s (mems s m).0) n, cx-vals.3))
+  , λ d dd S n mems. rw (cx-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 304)) dbCx 11 S (λ s m. cx-st true s (mems s m).0) n, cx-vals.4))
+  , λ M mk. rw (cx-st true M mk) omega )
+

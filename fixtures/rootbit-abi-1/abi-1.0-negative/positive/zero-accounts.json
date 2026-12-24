@@ -1,0 +1,8 @@
+{
+  "format": "rootbit-abi-1",
+  "program": "noop_ping",
+  "instructionBytes": 0,
+  "pdas": [],
+  "inputs": [],
+  "accounts": []
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "crust/svm-note-evidence/v1",
+  "note_id": null,
+  "source_commit": null,
+  "toolchain": {
+    "compiler": null,
+    "prover": null,
+    "vm": null
+  },
+  "claims": [],
+  "artifacts": [],
+  "reproduction": {
+    "commands": [],
+    "corpus": null,
+    "seed": null,
+    "status": "not_run",
+    "passed": null,
+    "total": null
+  },
+  "independent_review": {
+    "status": "pending",
+    "reviewer": null
+  },
+  "limitations": [
+    "Template; no proof or test has been run."
+  ]
+}

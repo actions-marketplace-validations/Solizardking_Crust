@@ -1,0 +1,184 @@
+-- LIVENESS (TRACE) for a portfolio owner's collateral exit (Core op 7, WithdrawCollateral) from a FLAT
+-- portfolio: from every reachable state, the owner's checkable facts about their own portfolio and
+-- accounts give a transaction they sign that succeeds through the world and pays exactly the amount.
+-- Core's requires on the Dex and the token program's on the vault are DERIVED from the invariants.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff, leb-eq-true_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, err, bind-ok, allOk, eqb-refl, isDup, nonDup-ne
+from perc.Global use isDex, stateOf
+from svm.Spl use TOKEN_PROGRAM
+from perc.Solvency use bsplit
+
+-- one leg slot is flat (inactive or side flat); a portfolio is flat when all 8 are
+unfoldable pub legFlat : Db → ℕ → ℕ → Bool
+legFlat db k i = eqb (fld 1 db k (perc.CoreOps.legOff i)) 0 || eqb (fld 1 db k (perc.CoreOps.legOff i + 1)) 0
+
+unfoldable pub flatPfl : Db → ℕ → Bool
+flatPfl db k = legFlat db k 0 && legFlat db k 1 && legFlat db k 2 && legFlat db k 3 && legFlat db k 4 && legFlat db k 5 && legFlat db k 6 && legFlat db k 7
+
+pub leg-flat : (legMkt : Ix → Db → ℕ → List (Bool × ℕ)) (ix : Ix) (db : Db) (i : ℕ) → legFlat db (key ix 1) i ≡ true
+  → perc.CoreOps.legChecks legMkt ix db i ≡ []
+unfolding legFlat perc.CoreOps.legChecks
+leg-flat legMkt ix db i h =
+  let c : (not (eqb (fld 1 db (key ix 1) (perc.CoreOps.legOff i)) 0) && not (eqb (fld 1 db (key ix 1) (perc.CoreOps.legOff i + 1)) 0)) ≡ false = grind_qf h in
+  rw c refl
+
+-- A FLAT PORTFOLIO HAS NO FRESHNESS REQUIRES (whatever the per-leg market check is)
+pub flat-fresh : (legMkt : Ix → Db → ℕ → List (Bool × ℕ)) (ix : Ix) (db : Db) → flatPfl db (key ix 1) ≡ true
+  → perc.CoreOps.legsFresh legMkt ix db ≡ []
+unfolding perc.CoreOps.legsFresh
+flat-fresh legMkt ix db h =
+  let f : (legFlat db (key ix 1) 0 ≡ true) × (legFlat db (key ix 1) 1 ≡ true) × (legFlat db (key ix 1) 2 ≡ true) × (legFlat db (key ix 1) 3 ≡ true)
+      × (legFlat db (key ix 1) 4 ≡ true) × (legFlat db (key ix 1) 5 ≡ true) × (legFlat db (key ix 1) 6 ≡ true) × (legFlat db (key ix 1) 7 ≡ true)
+    = unfold flatPfl in grind_qf h in
+  rw (leg-flat legMkt ix db 0 f.0, leg-flat legMkt ix db 1 f.1, leg-flat legMkt ix db 2 f.2, leg-flat legMkt ix db 3 f.3,
+      leg-flat legMkt ix db 4 f.4, leg-flat legMkt ix db 5 f.5, leg-flat legMkt ix db 6 f.6, leg-flat legMkt ix db 7 f.7) refl
+
+-- the instruction the owner builds: at least 7 distinct accounts, 9 data bytes, the owner (account 2)
+-- signs, Dex, portfolio, destination and vault writable
+unfoldable pub opShape : Ix → Bool
+opShape ix = leb 7 (svm.Account.nAccs ix) && allOk (perc.Ins.Module.nonDup ix 0 7) && leb 9 (svm.Account.ixLen ix)
+  && svm.Account.isSigner ix 2 && svm.Account.isWritable ix 0 && svm.Account.isWritable ix 1 && svm.Account.isWritable ix 3 && svm.Account.isWritable ix 5
+
+-- CORE WILL HONOR THE OWNER'S WITHDRAWAL: op 7's requires, from the owner's facts and the amount bounds
+pub wc-ready : (core : ℕ) (legMkt : Ix → Db → ℕ → List (Bool × ℕ)) (ix : Ix) (db : Db) → opShape ix ≡ true → ix.prog ≡ core
+  → isDex core (db (key ix 0)) ≡ true → stateOf core false (db (key ix 1)) ≡ true
+  → fld 32 db (key ix 1) perc.Core.F_dex ≡ key ix 0 → fld 32 db (key ix 1) perc.Core.F_owner ≡ key ix 2
+  → key ix 6 ≡ TOKEN_PROGRAM → key ix 4 ≡ fld 32 db (key ix 0) perc.Core.D_quoteMint → key ix 5 ≡ fld 32 db (key ix 0) perc.Core.D_vaultPda
+  → (db (key ix 4)).owner ≡ key ix 6 → (db (key ix 5)).owner ≡ key ix 6 → (key ix 3 ≡ key ix 5 → ⊥)
+  → 0 < svm.Bytes.rd 8 ix.ixd 1 → flatPfl db (key ix 1) ≡ true
+  → svm.Bytes.rd 8 ix.ixd 1 ≤ fld 8 db (key ix 1) perc.Core.F_cap
+  → fld 8 db (key ix 1) perc.Core.F_cap - svm.Bytes.rd 8 ix.ixd 1 + fld 8 db (key ix 1) perc.Core.F_lockedMm < 2 ^ 64
+  → fld 8 db (key ix 1) perc.Core.F_im ≤ fld 8 db (key ix 1) perc.Core.F_cap - svm.Bytes.rd 8 ix.ixd 1 + fld 8 db (key ix 1) perc.Core.F_lockedMm
+  → svm.Bytes.rd 8 ix.ixd 1 ≤ fld 8 db (key ix 0) perc.Core.D_totalCapital → svm.Bytes.rd 8 ix.ixd 1 ≤ fld 8 db (key ix 0) perc.Core.D_vaultBalance
+  → allOk (perc.CoreOps.wcChecks (perc.CoreOps.legsFresh legMkt) ix db) ≡ true
+unfolding perc.CoreOps.wcChecks
+wc-ready core legMkt ix db sh pc dx pf lk ow t6 qm vk mo vo dv pos fl c1 c2 c3 c4 c5 =
+  let dxf : (eqb (db (key ix 0)).owner core ≡ true) × (eqb (length (db (key ix 0)).bytes) perc.Core.DEX_SIZE ≡ true)
+      × (eqb (svm.Bytes.rd 4 (db (key ix 0)).bytes 0) perc.Core.MAGIC_DEX ≡ true) = unfold isDex in grind_qf dx in
+  let pff : (eqb (db (key ix 1)).owner core ≡ true) × (eqb (length (db (key ix 1)).bytes) perc.Core.PFL_SIZE ≡ true)
+      × (eqb (svm.Bytes.rd 4 (db (key ix 1)).bytes 0) perc.Core.MAGIC_PORTFOLIO ≡ true) = unfold stateOf in grind_qf pf in
+  let o0 : eqb (db (key ix 0)).owner ix.prog ≡ true = ap (λ c. eqb (db (key ix 0)).owner c) pc ∙ dxf.0 in
+  let o1 : eqb (db (key ix 1)).owner ix.prog ≡ true = ap (λ c. eqb (db (key ix 1)).owner c) pc ∙ pff.0 in
+  let tp : perc.Ins.Module.tokProgOk (key ix 6) ≡ true = rw t6 (unfold perc.Ins.Module.tokProgOk in refl) in
+  let lk2 : eqb (key ix 0) (fld 32 db (key ix 1) perc.Core.F_dex) ≡ true = rw lk (eqb-refl (key ix 0)) in
+  let ow2 : eqb (key ix 2) (fld 32 db (key ix 1) perc.Core.F_owner) ≡ true = rw ow (eqb-refl (key ix 2)) in
+  let qm2 : eqb (key ix 4) (fld 32 db (key ix 0) perc.Core.D_quoteMint) ≡ true = rw qm (eqb-refl _) in
+  let vk2 : eqb (key ix 5) (fld 32 db (key ix 0) perc.Core.D_vaultPda) ≡ true = rw vk (eqb-refl _) in
+  let mo2 : eqb (db (key ix 4)).owner (key ix 6) ≡ true = rw mo (eqb-refl _) in
+  let vo2 : eqb (db (key ix 5)).owner (key ix 6) ≡ true = rw vo (eqb-refl _) in
+  let body : allOk (std.List.◌++◌ (perc.CoreOps.wcPre ix db) (std.List.◌++◌ [] (perc.CoreOps.wcPost ix db))) ≡ true
+    = unfold perc.CoreOps.wcPre perc.CoreOps.wcPost opShape perc.Ins.Module.len fld allOk perc.Ins.Module.nonDup in
+      grind_qf (sh, o0, o1, dxf.1, dxf.2, pff.1, pff.2, tp, lk2, ow2, qm2, vk2, mo2, vo2, (eqb-eq-false_iff _ _).1 dv, (native.Bool.ltb-eq-true_iff _ _).1 pos,
+        (leb-eq-true_iff _ _).1 c1, (native.Bool.ltb-eq-true_iff _ _).1 c2, (leb-eq-true_iff _ _).1 c3, (leb-eq-true_iff _ _).1 c4, (leb-eq-true_iff _ _).1 c5) in
+  rw (flat-fresh legMkt ix db fl) body
+
+-- ONE STEP (from ANY state): an op 7 whose requires hold on that state — Core's and the token
+-- program's — succeeds through the world and pays exactly its amount into the destination
+pub coll-live : (I : perc.Global.Ids) (P : perc.Global.Params) (s : svm.Trace.St) (ix : Ix)
+  → ix.prog ≡ I.core → svm.Bytes.rd 1 ix.ixd 0 ≡ 7 → s.slot ≤ ix.slot → svm.Trace.signersOk (perc.Global.world I P) ix.signers ≡ true
+  → allOk (perc.CoreOps.wcChecks (perc.Global.freshOf P) ix s.db) ≡ true → allOk (svm.Spl.tcChecks (perc.CoreOps.cwTransfer ix s.db) s.db) ≡ true
+  → (key ix 6 ≡ ix.prog → ⊥) → opShape ix ≡ true → 0 < (s.db (key ix 3)).lamports
+  → (s' : svm.Trace.St) × svm.Trace.Step (perc.Global.world I P) s s' × (svm.Spl.amount s'.db (key ix 3) ≡ svm.Spl.amount s.db (key ix 3) + svm.Bytes.rd 8 ix.ixd 1)
+unfolding fld
+coll-live I P s ix pc op sl so h4 h5 n6p sh lp =
+  let db = s.db in
+  let F = perc.Global.freshOf P in
+  let E = perc.Linked.wc-enabled F ix db in
+  let cs = perc.Linked.debit-succeeds _ perc.Core.F_cap perc.Core.D_totalCapital 976 ix db (E h4) h4 h5 n6p in
+  let wr : (svm.Account.isWritable ix 0 ≡ true) × (svm.Account.isWritable ix 1 ≡ true) × (svm.Account.isWritable ix 3 ≡ true) × (svm.Account.isWritable ix 5 ≡ true)
+    = unfold opShape in grind_qf sh in
+  let ne : (k i : ℕ) → mem k ix.writable ≡ false → svm.Account.isWritable ix i ≡ true → eqb k (key ix i) ≡ false
+    = λ k i m w. (eqb-eq-false_iff _ _).1 (λ e. let x : mem (key ix i) ix.writable ≡ false = rw e at m in
+      let w2 : mem (key ix i) ix.writable ≡ true = unfold svm.Account.isWritable in w in let y : true ≡ false = rw w2 at x in absurd cc) in
+  let fr : svm.Trace.Frame ix db cs.0 = λ k m. perc.Liveness.debit-frame-all _ perc.Core.F_cap perc.Core.D_totalCapital 976 ix db cs.0 cs.1 E k
+    (ne k 0 m wr.0) (ne k 1 m wr.1) (ne k 3 m wr.2) (ne k 5 m wr.3) in
+  let c1 : eqb ix.prog I.core ≡ true = rw pc (eqb-refl I.core) in
+  let run : (perc.Global.world I P).run ix.prog ix db ≡ ok cs.0
+    = unfold perc.Global.world perc.Global.coreRun perc.CoreAll.ownRun perc.Global.coreRunC perc.CoreOps.withdrawCollateral in rw (c1, op) cs.1 in
+  let mr : mem ix.prog (perc.Global.world I P).regIds ≡ true = rw pc (unfold perc.Global.world mem in grind_qf (eqb-refl I.core)) in
+  let st = svm.Trace.step {s = s} sl (svm.Trace.tours ix cs.0 refl mr so run fr svm.Trace.tnil) in
+  let M = perc.Linked.collateral-moves F ix db cs.0 (unfold perc.CoreOps.withdrawCollateral in cs.1) in
+  let m3 : mem (key ix 3) (std.List.◌++◌ ix.writable []) ≡ true = rw (svm.Trace.mem-app (key ix 3) ix.writable []) (unfold svm.Account.isWritable mem in grind_qf wr.2) in
+  let l3 : (cs.0 (key ix 3)).lamports ≡ 0 → ⊥ = λ z. let x = perc.Liveness.debit-lam _ perc.Core.F_cap perc.Core.D_totalCapital ix db cs.0 cs.1 (key ix 3) in omega (z, x, lp) in
+  ( record { db = svm.Account.commit (std.List.◌++◌ ix.writable []) db cs.0; slot = ix.slot }
+  , st
+  , rw (svm.Account.commit-live _ db cs.0 (key ix 3) m3 l3) M.0 )
+
+-- what the owner checks on the CURRENT state about their own exit: the instruction they build, their
+-- portfolio (flat, bound to the Dex, recorded owner = the signer, free capital and margin after the
+-- withdrawal), the quote mint and their destination. IRREDUCIBLE: the Dex vault is not frozen.
+pub record CollExit (I : perc.Global.Ids) (P : perc.Global.Params) (s : svm.Trace.St) (ix : Ix) : Type 0 where
+  pub prog : ix.prog ≡ I.core
+  pub op7 : svm.Bytes.rd 1 ix.ixd 0 ≡ 7
+  pub tok6 : key ix 6 ≡ TOKEN_PROGRAM
+  pub slot : s.slot ≤ ix.slot
+  pub sig : svm.Trace.signersOk (perc.Global.world I P) ix.signers ≡ true
+  pub shape : opShape ix ≡ true
+  pub dex : isDex I.core (s.db (key ix 0)) ≡ true
+  pub pfl : stateOf I.core false (s.db (key ix 1)) ≡ true
+  pub link : fld 32 s.db (key ix 1) perc.Core.F_dex ≡ key ix 0
+  pub owner : fld 32 s.db (key ix 1) perc.Core.F_owner ≡ key ix 2
+  pub mint : key ix 4 ≡ fld 32 s.db (key ix 0) perc.Core.D_quoteMint
+  pub vault : key ix 5 ≡ fld 32 s.db (key ix 0) perc.Core.D_vaultPda
+  pub mintOwn : (s.db (key ix 4)).owner ≡ TOKEN_PROGRAM
+  pub mintLen : length (s.db (key ix 4)).bytes ≡ svm.Spl.MINT_LEN
+  pub mintInit : fld 1 s.db (key ix 4) svm.Spl.M_isInitialized ≡ 1
+  pub mintDec : fld 1 s.db (key ix 4) svm.Spl.M_decimals ≡ fld 1 s.db (key ix 0) perc.Core.D_decimals
+  pub vaultState : fld 1 s.db (key ix 5) svm.Spl.T_state ≡ 1
+  pub dstOwn : (s.db (key ix 3)).owner ≡ TOKEN_PROGRAM
+  pub dstLen : length (s.db (key ix 3)).bytes ≡ svm.Spl.ACCOUNT_LEN
+  pub dstState : fld 1 s.db (key ix 3) svm.Spl.T_state ≡ 1
+  pub dstMint : fld 32 s.db (key ix 3) svm.Spl.T_mint ≡ key ix 4
+  pub dstNotVault : key ix 3 ≡ key ix 5 → ⊥
+  pub dstRoom : svm.Spl.amount s.db (key ix 3) + svm.Bytes.rd 8 ix.ixd 1 < 2 ^ 64
+  pub dstFunded : 0 < (s.db (key ix 3)).lamports
+  pub pos : 0 < svm.Bytes.rd 8 ix.ixd 1
+  pub flat : flatPfl s.db (key ix 1) ≡ true
+  pub cap : svm.Bytes.rd 8 ix.ixd 1 ≤ fld 8 s.db (key ix 1) perc.Core.F_cap
+  pub room : fld 8 s.db (key ix 1) perc.Core.F_cap - svm.Bytes.rd 8 ix.ixd 1 + fld 8 s.db (key ix 1) perc.Core.F_lockedMm < 2 ^ 64
+  pub margin : fld 8 s.db (key ix 1) perc.Core.F_im ≤ fld 8 s.db (key ix 1) perc.Core.F_cap - svm.Bytes.rd 8 ix.ixd 1 + fld 8 s.db (key ix 1) perc.Core.F_lockedMm
+
+-- ==== TRACE THEOREM (LIVENESS, F1/F6 EXIT for a flat portfolio): from EVERY state reachable from a genesis
+-- satisfying INV-1/2/3 (any transactions of any programs, signers, third-party callees in between), a
+-- portfolio owner whose own facts hold on the current state (`CollExit`, incl. the portfolio being flat)
+-- has a transaction they sign that SUCCEEDS through the world and pays EXACTLY the amount into their
+-- destination. Core's Dex requires (amount ≤ totalCapital ≤ vaultBalance) and the token program's
+-- vault requires are DERIVED from the invariants; the per-leg market check never runs (flat).
+pub collateral-exit-trace : (I : perc.Global.Ids) (P : perc.Global.Params) (g s : svm.Trace.St)
+  → perc.Global.AllP (perc.Global.DexCons I.core) g.db → perc.Solvency.Inv2 I.core (perc.Global.world I P) g.db → perc.Buckets.Inv3 I.core g.db
+  → svm.Trace.Reach (perc.Global.world I P) g s → (ix : Ix) → CollExit I P s ix
+  → (s' : svm.Trace.St) × svm.Trace.Step (perc.Global.world I P) s s' × (svm.Spl.amount s'.db (key ix 3) ≡ svm.Spl.amount s.db (key ix 3) + svm.Bytes.rd 8 ix.ixd 1)
+collateral-exit-trace I P g s ig1 ig2 ig3 r ix L =
+  let db = s.db in
+  let amt = svm.Bytes.rd 8 ix.ixd 1 in
+  let i1 = perc.Global.dex-conservation-trace I P g s ig1 r in
+  let i2 = perc.Solvency.backing-trace I P g s ig2 r in
+  let i3 = perc.Buckets.buckets-trace I P g s ig3 r in
+  let mem1 : perc.Global.Member I.core false db (key ix 0) (key ix 1) = (L.pfl, unfold perc.Global.linkOf in L.link) in
+  let capT : fld 8 db (key ix 1) perc.Core.F_cap ≤ fld 8 db (key ix 0) perc.Core.D_totalCapital =
+    let x = i3.2 (key ix 0) L.dex [ key ix 1 ] (unfold svm.Trace.nodupL mem in refl)
+      (λ s2 m. rw ((eqb-eq-true_iff s2 (key ix 1)).0 (unfold mem in grind_qf m)) mem1) in
+    unfold svm.Trace.sumV perc.Buckets.vOf perc.Buckets.capVal fld in omega x in
+  let dc0 = i1 (key ix 0) L.dex in
+  let dc : fld 8 db (key ix 0) perc.Core.D_vaultBalance ≡ fld 8 db (key ix 0) perc.Core.D_totalCapital + fld 8 db (key ix 0) perc.Core.D_totalInsurance
+      + fld 8 db (key ix 0) perc.Global.D_totalResidual + fld 8 db (key ix 0) perc.Global.D_totalRewards + fld 8 db (key ix 0) perc.Core.D_totalBuffer
+    = unfold svm.Account.fld in dc0 in
+  let vb = i2.0 (key ix 0) L.dex in
+  let vk : perc.Solvency.vaultKey db (key ix 0) ≡ key ix 5 = unfold perc.Solvency.vaultKey in sym L.vault in
+  let vf = rw vk at vb.0 in
+  let vam : fld 8 db (key ix 0) perc.Core.D_vaultBalance ≤ svm.Spl.amount db (key ix 5) = rw vk at vb.1 in
+  let vMint : fld 32 db (key ix 5) svm.Spl.T_mint ≡ key ix 4 = (rw vk at vb.2) ∙ sym L.mint in
+  let cw = wc-ready I.core perc.Global.legMktC ix db L.shape L.prog L.dex L.pfl L.link L.owner L.tok6 L.mint L.vault
+    (L.mintOwn ∙ sym L.tok6) (vf.0 ∙ sym L.tok6) L.dstNotVault L.pos L.flat L.cap L.room L.margin
+    (omega (L.cap, capT)) (omega (L.cap, capT, dc)) in
+  let tc = perc.Exit.tok-ready ix db amt refl (vf.0 ∙ sym L.tok6) (L.dstOwn ∙ sym L.tok6) (L.mintOwn ∙ sym L.tok6)
+    vf.6 L.vaultState L.dstLen L.dstState (omega (L.cap, capT, dc, vam)) vMint L.dstMint L.mintLen L.mintInit L.mintDec
+    vf.1 L.dstNotVault L.dstRoom in
+  let n6p : key ix 6 ≡ ix.prog → ⊥ = λ e. I.coreNotTok (sym (sym L.tok6 ∙ e ∙ L.prog)) in
+  coll-live I P s ix L.prog L.op7 L.slot L.sig cw tc n6p L.shape L.dstFunded

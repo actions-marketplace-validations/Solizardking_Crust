@@ -279,22 +279,114 @@ def claims(sides, vm):
     return out
 
 
+def bad_calls(vm, side):
+    """[(what is wrong, call)]: each is a valid buy, sell or claim with one thing changed that has to be refused."""
+    from solders.instruction import AccountMeta, Instruction
+    s = {"sol": 5 * 10**9, "tokens": SUPPLY - 10**14, "creator_fees": 12345678, "protocol_fees": 87654321, "held": 10**14}
+    out = []
+
+    def calls():
+        return {"buy": side.trade("buy", 10**9, 0), "sell": side.trade("sell", 10**12, 0), "claim_fees": side.claim()}
+
+    def reset():
+        side.plant(s, creator_fees=s["creator_fees"])
+        vm.put(side.curve, vm.get(side.curve)[0], side.id, vm.get(side.curve)[1] + 10**9)  # the buyer's payment
+        vm.put(bytes(vm.trader.pubkey()), b"", bytes(32), 10**16)
+        for who in ("creator", "protocol", "stranger"):
+            vm.put(seed(who), b"", bytes(32), 10**9)
+
+    def case(op, what, change=lambda ix: ix, plant=lambda: None):
+        out.append((f"{op}: {what}", reset, plant, lambda: change(calls()[op])))
+
+    def metas(ix, new):
+        return Instruction(ix.program_id, bytes(ix.data), new)
+
+    def swap(k, key):
+        return lambda ix: metas(ix, [AccountMeta(vm.pk(key), m.is_signer, m.is_writable) if i == k else m for i, m in enumerate(ix.accounts)])
+
+    def flag(k, signer=None, writable=None):
+        return lambda ix: metas(ix, [AccountMeta(m.pubkey, m.is_signer if signer is None else signer,
+                                                 m.is_writable if writable is None else writable) if i == k else m
+                                     for i, m in enumerate(ix.accounts)])
+
+    def replant(key, edit=lambda d: d, program=None):
+        def plant():
+            data, lamports = vm.get(key)
+            vm.put(key, edit(data), program or side.id, lamports)
+        return plant
+
+    def poke(at):
+        return lambda d: d[:at] + bytes([d[at] ^ 1]) + d[at + 1:]
+    curve, seat = side.types["Curve"], side.types["Position"]
+    for op in ("buy", "sell", "claim_fees"):
+        case(op, "a curve that belongs to another program", plant=replant(side.curve, program=seed("stranger")))
+        case(op, "an account that is not a curve", plant=replant(side.curve, poke(0)))
+        case(op, "a curve that is too long", plant=replant(side.curve, lambda d: d + bytes(8)))
+        case(op, "one account too many", lambda ix: metas(ix, [*ix.accounts, AccountMeta(vm.pk(seed("stranger")), False, False)]))
+        case(op, "one account too few", lambda ix: metas(ix, ix.accounts[:-1]))
+        case(op, "data that is too long", lambda ix: Instruction(ix.program_id, bytes(ix.data) + b"\0", ix.accounts))
+        case(op, "data that is too short", lambda ix: Instruction(ix.program_id, bytes(ix.data)[:-1], ix.accounts))
+        case(op, "an unknown instruction", lambda ix: Instruction(ix.program_id, poke(7)(bytes(ix.data)), ix.accounts))
+    for op in ("buy", "sell"):
+        case(op, "a position that belongs to another program", plant=replant(side.position, program=seed("stranger")))
+        case(op, "an account that is not a position", plant=replant(side.position, poke(0)))
+        case(op, "a position that is too long", plant=replant(side.position, lambda d: d + bytes(8)))
+        case(op, "a position on another curve, last byte", plant=replant(side.position, poke(seat.offset("curve") + 31)))
+        case(op, "a position on another curve, first byte", plant=replant(side.position, poke(seat.offset("curve"))))
+        case(op, "someone else's position, last byte", plant=replant(side.position, poke(seat.offset("owner") + 31)))
+        case(op, "someone else's position, first byte", plant=replant(side.position, poke(seat.offset("owner"))))
+        case(op, "a trader who did not sign", flag(2, signer=False))
+        case(op, "the curve twice", swap(1, side.curve))
+        case(op, "a curve that already graduated", plant=replant(side.curve, poke(curve.offset("stage"))))
+    for name, k in (("fee_wallet", 1), ("protocol", 2)):
+        case("claim_fees", f"a stranger's wallet as {name}", swap(k, seed("stranger")))
+        case("claim_fees", f"a wallet that differs from {name} in its last byte", plant=replant(side.curve, poke(curve.offset(name) + 31)))
+    case("claim_fees", "nothing to claim", plant=replant(side.curve, lambda d: d[:curve.offset("creator_fees")] + bytes(16)
+                                                         + d[curve.offset("creator_fees") + 16:]))
+    case("claim_fees", "a curve without the SOL it owes", plant=lambda: vm.put(side.curve, vm.get(side.curve)[0], side.id, side.floor + 10**6))
+    case("buy", "a payment that never arrived", plant=lambda: vm.put(side.curve, vm.get(side.curve)[0], side.id, side.floor + s["sol"]))
+    case("sell", "more tokens than the position holds", lambda ix: side.trade("sell", 10**14 + 1, 0))
+    return out
+
+
+def refusals(vm, side):
+    """Send every bad call. Returns how many there were, or fails on the first one that goes through."""
+    rows = bad_calls(vm, side)
+    for op in ("buy", "sell", "claim_fees"):  # the same calls without the change do work
+        rows[0][1]()
+        ix = side.claim() if op == "claim_fees" else side.trade(op, 10**9 if op == "buy" else 10**12, 0)
+        code, _ = vm.send([ix], [vm.trader] if op != "claim_fees" else [])
+        if code:
+            raise Failed(f"{side.name}: a valid {op} was refused with {code}")
+    for what, reset, plant, call in rows:
+        reset()
+        plant()
+        ix = call()
+        code, _ = vm.send([ix], [vm.trader] if any(m.is_signer for m in ix.accounts) else [])
+        if code == 0:
+            raise Failed(f"{side.name} accepted a call it has to refuse: {what}")
+        if isinstance(code, str) and "InstructionError" not in code:
+            raise Failed(f"{side.name}: this call never reached the program: {what}: {code}")
+    return len(rows)
+
+
 def middle(rows):
     rows = sorted(rows)
     return {"median": rows[len(rows) // 2], "worst": rows[-1], "trades": len(rows)}
 
 
 def run(cases=2000, rust=None, rust_tuned=None):
-    build = compile_program(SOURCE.read_text(encoding="utf-8"))
+    build = compile_program(SOURCE.read_text(encoding="utf-8"), optimize=True)
     programs = {"mainnet": mainnet_elf(), "crust": build.elf, **{n: Path(p).read_bytes() for n, p in (("rust", rust), ("rust_tuned", rust_tuned)) if p}}
     vm = Vm(programs)
     sides = [Mainnet(vm), *(Crust(vm, build.program, n) for n in programs if n != "mainnet")]
     parity, units = compare(sides, vm, cases)
     claim = claims(sides, vm)
+    refused = {side.name: refusals(vm, side) for side in sides if side.name != "mainnet"}
     return {"schema": "crust/launchpad-replay/v1", "runtime": vm.runtime, "network": "local", "deployed": False,
             "source_sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
             "programs": {n: {"elf_sha256": hashlib.sha256(e).hexdigest(), "elf_bytes": len(e)} for n, e in programs.items()},
-            "parity": parity,
+            "parity": parity, "bad_calls_refused": refused,
             "compute_units": {n: {"buy": middle(u["buy"]), "sell": middle(u["sell"]), "claim_fees": claim[n]}
                               for n, u in units.items()}}
 

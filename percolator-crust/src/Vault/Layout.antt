@@ -1,0 +1,88 @@
+-- PercolatorVault constants, error codes and exact byte offsets
+-- (percolator-lean `Percolator/PercolatorVault.lean` lines 58-126)
+from Prim.Native.Nat use ℕ
+
+abbrev pub MAGIC_PVAULT : ℕ
+MAGIC_PVAULT = 0x544C5650
+abbrev pub MAGIC_PVREC : ℕ
+MAGIC_PVREC = 0x524C5650
+abbrev pub DEAD_PV_SHARES : ℕ
+DEAD_PV_SHARES = 1000
+abbrev pub MAX_LEGS : ℕ
+MAX_LEGS = 8
+
+-- VErr
+abbrev pub lockupActive : ℕ
+lockupActive = 501
+abbrev pub progMismatchV : ℕ
+progMismatchV = 503
+abbrev pub feeTokBad : ℕ
+feeTokBad = 505
+abbrev pub vaultMismatch : ℕ
+vaultMismatch = 506
+abbrev pub imCapExceeded : ℕ
+imCapExceeded = 510
+abbrev pub withdrawNotRequestedV : ℕ
+withdrawNotRequestedV = 512
+abbrev pub withdrawExceedsRequestV : ℕ
+withdrawExceedsRequestV = 513
+abbrev pub withdrawTimerActiveV : ℕ
+withdrawTimerActiveV = 514
+abbrev pub withdrawAlreadyPendingV : ℕ
+withdrawAlreadyPendingV = 515
+
+-- PercolatorVault (304 B)
+abbrev pub VAULT_SIZE : ℕ
+VAULT_SIZE = 304
+abbrev pub V_magic : ℕ
+V_magic = 0
+abbrev pub V_percProg : ℕ
+V_percProg = 8
+abbrev pub V_dex : ℕ
+V_dex = 40
+abbrev pub V_lockupSlots : ℕ
+V_lockupSlots = 136
+abbrev pub V_totalShares : ℕ
+V_totalShares = 152
+abbrev pub V_withdrawDelaySlots : ℕ
+V_withdrawDelaySlots = 264
+abbrev pub V_totalPendingShares : ℕ
+V_totalPendingShares = 296
+
+-- VaultReceipt (152 B)
+abbrev pub VREC_SIZE : ℕ
+VREC_SIZE = 152
+abbrev pub VR_magic : ℕ
+VR_magic = 0
+abbrev pub VR_vault : ℕ
+VR_vault = 8
+abbrev pub VR_owner : ℕ
+VR_owner = 40
+abbrev pub VR_shares : ℕ
+VR_shares = 72
+abbrev pub VR_lastDepositSlot : ℕ
+VR_lastDepositSlot = 80
+abbrev pub VR_pending : ℕ
+VR_pending = 88
+abbrev pub VR_unlock : ℕ
+VR_unlock = 96
+abbrev pub VR_startSlot : ℕ
+VR_startSlot = 104
+abbrev pub VR_requestSlot : ℕ
+VR_requestSlot = 112
+abbrev pub VR_exitCap : ℕ
+VR_exitCap = 120
+abbrev pub VR_minShares : ℕ
+VR_minShares = 128
+abbrev pub VR_cumShareSlots : ℕ
+VR_cumShareSlots = 136
+abbrev pub VR_lastAccrualSlot : ℕ
+VR_lastAccrualSlot = 144
+
+-- Core Portfolio fields the exit gate reads (`PflOff`)
+abbrev pub F_totalLockedMm : ℕ
+F_totalLockedMm = 16
+abbrev pub F_capital : ℕ
+F_capital = 88
+abbrev pub F_totalIm : ℕ
+F_totalIm = 104

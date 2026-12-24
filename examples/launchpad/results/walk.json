@@ -3,8 +3,8 @@
  "runtime": "LiteSVM (solders 0.29.0)",
  "network": "local",
  "deployed": false,
- "source_sha256": "edd82f5b993eba0db76d963f372dd768ef54acb3ce06edd172ecab4414cff1ba",
- "elf_sha256": "c5c6a3e455c54a101cb4cbb7e401b58498ef64f2d86811d524a80baf4efa7cc9",
+ "source_sha256": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
+ "elf_sha256": "0ced918478b7578aa60a3cb727d441dc154877bc35281195b658bf135f8fa111",
  "verifier_sha256": "4de4383e8e58c055a7d31944d3e21b5b89ab8fde7e3c799c069e2a1f6f4e26cf",
  "signed_for_genesis": "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC",
  "passed": 18,
@@ -13,117 +13,117 @@
   {
    "step": "refused: launch while the creator can still mint more",
    "result": 1,
-   "compute_units": 238
+   "compute_units": 240
   },
   {
    "step": "refused: launch with less than the full supply",
    "result": 6000,
-   "compute_units": 3404
+   "compute_units": 3406
   },
   {
    "step": "launch",
    "result": 0,
-   "compute_units": 3153
+   "compute_units": 3155
   },
   {
    "step": "open a position",
    "result": 0,
-   "compute_units": 229
+   "compute_units": 231
   },
   {
    "step": "open a position",
    "result": 0,
-   "compute_units": 229
+   "compute_units": 231
   },
   {
    "step": "refused: buy with a minimum one token unit too high",
    "result": 6008,
-   "compute_units": 380
+   "compute_units": 259
   },
   {
    "step": "buy for 1 SOL",
    "result": 0,
-   "compute_units": 446
+   "compute_units": 292
   },
   {
    "step": "refused: buy without paying",
    "result": 6009,
-   "compute_units": 250
+   "compute_units": 124
   },
   {
    "step": "refused: sell someone else's position",
    "result": 6013,
-   "compute_units": 107
+   "compute_units": 78
   },
   {
    "step": "refused: sell tokens the position does not hold",
    "result": 2,
-   "compute_units": 264
+   "compute_units": 129
   },
   {
    "step": "sell a tenth",
    "result": 0,
-   "compute_units": 317
+   "compute_units": 156
   },
   {
    "step": "give an agent 2 SOL to spend",
    "result": 0,
-   "compute_units": 434
+   "compute_units": 441
   },
   {
    "step": "the agent buys for its owner",
    "result": 0,
-   "compute_units": 416
+   "compute_units": 418
   },
   {
    "step": "refused: the agent spends past its limit",
    "result": 4,
-   "compute_units": 339
+   "compute_units": 341
   },
   {
    "step": "refused: the agent buys for someone else",
    "result": 6044,
-   "compute_units": 169
+   "compute_units": 171
   },
   {
    "step": "refused: another key uses the allowance",
    "result": 6041,
-   "compute_units": 133
+   "compute_units": 135
   },
   {
    "step": "refused: the agent takes the rest",
    "result": 6048,
-   "compute_units": 89
+   "compute_units": 91
   },
   {
    "step": "the owner takes the rest back",
    "result": 0,
-   "compute_units": 119
+   "compute_units": 121
   },
   {
    "step": "refused: claim the fees to another wallet",
    "result": 6017,
-   "compute_units": 69
+   "compute_units": 43
   },
   {
    "step": "claim the fees",
    "result": 0,
-   "compute_units": 129
+   "compute_units": 88
   },
   {
    "step": "lock the fee wallet to a post-quantum key",
    "result": 0,
-   "compute_units": 101
+   "compute_units": 103
   },
   {
    "step": "refused: redirect the fees with the creator's Ed25519 key alone",
    "result": 6023,
-   "compute_units": 76
+   "compute_units": 78
   },
   {
    "step": "refused: replace the key with the Ed25519 key alone",
    "result": 6026,
-   "compute_units": 91
+   "compute_units": 93
   },
   {
    "step": "verify an ML-DSA-44 signature on chain",
@@ -143,107 +143,107 @@
   {
    "step": "refused: a thief with the Ed25519 key and their own post-quantum key",
    "result": 6029,
-   "compute_units": 116
+   "compute_units": 126
   },
   {
    "step": "refused: the post-quantum signature without the creator",
    "result": 6027,
-   "compute_units": 102
+   "compute_units": 112
   },
   {
    "step": "refused: a fee-wallet signature used to replace the key",
    "result": 6038,
-   "compute_units": 158
+   "compute_units": 168
   },
   {
    "step": "refused: a copy of the verdict made by another program",
    "result": 1,
-   "compute_units": 87
+   "compute_units": 97
   },
   {
    "step": "refused: a signature for another curve",
    "result": 6030,
-   "compute_units": 128
+   "compute_units": 138
   },
   {
    "step": "move the fee wallet with both signatures",
    "result": 0,
-   "compute_units": 161
+   "compute_units": 171
   },
   {
    "step": "refused: the same signature again",
    "result": 6033,
-   "compute_units": 148
+   "compute_units": 158
   },
   {
    "step": "replace the post-quantum key",
    "result": 0,
-   "compute_units": 177
+   "compute_units": 185
   },
   {
    "step": "refused: the old post-quantum key after it was replaced",
    "result": 6029,
-   "compute_units": 116
+   "compute_units": 126
   },
   {
    "step": "refused: graduate too early",
    "result": 6049,
-   "compute_units": 3466
+   "compute_units": 3468
   },
   {
    "step": "refused: redeem before graduation",
    "result": 6054,
-   "compute_units": 1768
+   "compute_units": 1770
   },
   {
    "step": "fill the curve",
    "result": 0,
-   "compute_units": 593
+   "compute_units": 356
   },
   {
    "step": "refused: buy from a full curve",
    "result": 6005,
-   "compute_units": 213
+   "compute_units": 201
   },
   {
    "step": "graduate",
    "result": 0,
-   "compute_units": 4886
+   "compute_units": 4888
   },
   {
    "step": "refused: graduate twice",
    "result": 6049,
-   "compute_units": 3466
+   "compute_units": 3468
   },
   {
    "step": "refused: redeem more than the position holds",
    "result": 2,
-   "compute_units": 1809
+   "compute_units": 1811
   },
   {
    "step": "refused: redeem someone else's position",
    "result": 6056,
-   "compute_units": 1783
+   "compute_units": 1785
   },
   {
    "step": "redeem everything",
    "result": 0,
-   "compute_units": 2971
+   "compute_units": 2973
   },
   {
    "step": "buy from the pool",
    "result": 0,
-   "compute_units": 3206
+   "compute_units": 3208
   },
   {
    "step": "refused: buy from the pool without paying",
    "result": 6060,
-   "compute_units": 1895
+   "compute_units": 1897
   },
   {
    "step": "sell to the pool",
    "result": 0,
-   "compute_units": 3000
+   "compute_units": 3002
   }
  ]
 }

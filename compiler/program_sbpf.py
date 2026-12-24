@@ -13,6 +13,7 @@ from .errors import CompileError
 from .program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, ERR_NO_MATCH, ERR_USED, MARK_RENT, SIGNS, SYSTEM_SIZES,
                       TOKEN_FIELDS, TOKEN_PROGRAM_BYTES, TOKENS, WRITES, Assign, Field, IfStmt, Mark, Require, Send,
                       authority_name, data_size, layouts, network_sizes, parse_program)
+from .program_fast import SMALL, WIDE, Leave, Plan, dispatch, emit_core
 from .program_opt import optimize_body
 from .sbpf_draft_amm import _emit_wide_product, emit_draft_divide
 from .sbpf_finance_amm import CallAsm
@@ -44,6 +45,7 @@ class Build:
     elf: bytes
     program: object
     divider: object
+    cores: tuple = ()  # short divisions, see program_fast.Core
 
 
 class _Gen:
@@ -51,7 +53,7 @@ class _Gen:
         self.optimize = optimize
         self.program, self.asm, self.uses_divide = program, CallAsm(), False
         self.sizes = sizes
-        self.errors = {}
+        self.errors, self.cores, self.quick = {}, [], False
 
     # --- small helpers ---
     def op(self, code, d=0, s=0, o=0, i=0):
@@ -86,6 +88,8 @@ class _Gen:
 
     # --- whole program ---
     def build(self):
+        if self.optimize:
+            self.fast_paths()
         for ins in self.program.instructions:
             for layout in layouts(ins, self.sizes):
                 self.instruction(layout)
@@ -96,6 +100,41 @@ class _Gen:
             self.op(MOVI, 0, i=code)
             self.op(EXIT)
         return self.divide_routine() if self.uses_divide else None
+
+    def fast_paths(self):
+        plans, slow = [], self.asm.fresh("slow")
+        for ins in self.program.instructions:
+            for layout in layouts(ins, self.sizes) if ins.fast else ():
+                try:
+                    plans.append(Plan(self, layout, slow))
+                except Leave:
+                    pass
+        if plans:
+            dispatch(self, plans, 0, slow)
+            self.asm.label(slow)
+
+    def rare(self, ins, statements):
+        """The end of a fast instruction that seldom runs: ordinary code, with everything in memory."""
+        self.enter(ins)
+        self.quick = True
+        self.statements(statements, self.arguments(ins))
+        self.quick = False
+        self.op(MOVI, 0, i=0)
+        self.op(EXIT)
+
+    def enter(self, ins):
+        self.ins, self.slots, self.at, at = ins, 0, {}, 8
+        for name, kind, typ in ins.accounts:
+            self.at[name] = at
+            at += HEADER + (data_size(ins, kind, typ) + 7 & ~7) + SPARE
+        self.ix = at + 8
+        self.kinds = {n: kind for n, kind, _ in ins.accounts}
+        self.types = {n: typ for n, _, typ in ins.accounts}
+
+    def arguments(self, ins):
+        env = {name: ("mem", 1, self.ix + ins.arg_offset(name)) for name, _ in ins.args}
+        env.update({n: ("mem", 1, self.at[n] + 8) for n, kind, typ in ins.accounts if not typ and kind not in TOKENS})
+        return env
 
     def instruction(self, ins):
         self.ins, self.slots = ins, 0
@@ -121,8 +160,7 @@ class _Gen:
         self.kinds = {n: kind for n, kind, _ in ins.accounts}
         self.types = {n: typ for n, _, typ in ins.accounts}
         self.account_checks(ins)
-        env = {name: ("mem", 1, self.ix + ins.arg_offset(name)) for name, _ in ins.args}
-        env.update({n: ("mem", 1, self.at[n] + 8) for n, kind, typ in ins.accounts if not typ and kind not in TOKENS})
+        env = self.arguments(ins)
         start, labels = len(self.asm.rows), len(self.asm.labels)
         self.statements(ins.body, env)
         if self.optimize and len(self.asm.labels) == labels:  # no label inside, so nothing jumps into it
@@ -590,8 +628,20 @@ class _Gen:
             self.op(STX, 10, r, slot)
         for r, (_, base, off) in zip((6, 7, 8), args):
             self.op(LDX, r, base, off)
+        long, end = self.asm.fresh("long"), self.asm.fresh("divided")
+        if self.quick:  # try the short division first
+            for r, limit in ((8, SMALL), (7, WIDE)):
+                self.constant(5, limit)
+                self.jmp(JUMP[">="], r, 5, long)
+            self.jmp(JUMP[">"], 6, 8, long)
+            self.jmp(JEQI, 8, 0, long, 0)
+            self.cores.append(emit_core(self.asm, False, 6, 7, 8, 0, 5))
+            self.op(MOV, 0, 6)
+            self.jmp(JA, 0, 0, end)
+            self.asm.label(long)
         self.asm.call("divide")
         self.jmp(JNEI, 5, 0, self.error(ERR_ARITHMETIC), 0)
+        self.asm.label(end)
         for r, slot in saved:
             self.op(LDX, r, 10, slot)
         self.op(MOV, dst, 0)
@@ -682,7 +732,7 @@ def compile_program(source, network="both", optimize=False):
     gen = _Gen(program, network_sizes(network), optimize)
     divider = gen.build()
     try:
-        return Build(elf(gen.asm.code()), program, divider)
+        return Build(elf(gen.asm.code()), program, divider, tuple(gen.cores))
     except struct.error:
         raise CompileError("this program is too large for one build") from None
 

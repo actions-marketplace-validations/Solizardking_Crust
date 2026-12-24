@@ -1,0 +1,13 @@
+Ledger data per 1,203-byte data shred if the per-shred signature grows
+  Ed25519       sig     64: 963 bytes of data, 100% of today's
+  FN-DSA-512    sig    666: 361 bytes of data, 37% of today's
+  ML-DSA-44     sig  2,420: does not fit
+  SLH-DSA-128s  sig  7,856: does not fit
+  Quantumglow drops the per-shred signature for one signed block commitment; this table is why.
+
+SIMD-0772 post-quantum finalization vote: 3 datagrams of [1156, 1156, 336] bytes = 2,648 bytes per validator per finalized slot
+  Alpenglow certificate today: one 192-byte BLS aggregate plus a bitmap of 1 bit per validator.
+  Raw ML-DSA-44 votes a node receives per finalized slot, for an illustrative validator count N:
+    N =   500:  1.32 MB per slot; at one slot per 400 ms,   26.5 Mbit/s; BLS certificate 255 bytes
+    N = 1,000:  2.65 MB per slot; at one slot per 400 ms,   53.0 Mbit/s; BLS certificate 317 bytes
+    N = 1,500:  3.97 MB per slot; at one slot per 400 ms,   79.4 Mbit/s; BLS certificate 380 bytes

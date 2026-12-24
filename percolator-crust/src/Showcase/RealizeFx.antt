@@ -1,0 +1,152 @@
+-- NON-VACUITY of W3 (winner-realize-trace): a concrete funded genesis with an ACTIVE market whose
+-- realizedPool 300 covers its totalPosPnl 200, and a winner whose closed (flat) leg holds a pending posPnl 200;
+-- INV-1/3 and INV-W hold there (computed), and one permissionless op 10 through the world pays the winner
+-- exactly 200: capital 1000 → 1200, realizedPool 300 → 100, totalPosPnl 200 → 0.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌*◌, ◌/◌, ◌^◌
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use replicate
+from std.Bool use Bool, true, false, cond
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Bytes use wr
+from svm.Account use Account, Db, Ix, fld, mem, ok
+from svm.Spl use TOKEN_PROGRAM
+from perc.Global use isDex, DexCons, AllP
+from perc.NonVacuity use CORE, DEX, MKT, USER, MINT, VAULT, PFL, DST, acc, tokA, mintA, I0, P0, W0
+from perc.Showcase.PnlStep use lsum
+from perc.Showcase.PnlInv use InvW
+
+-- the Dex: vaultBalance 1300 = totalCapital 1000 + totalResidual 300
+abbrev pub dexR : Account
+dexR = acc 1 CORE (wr 8 (wr 8 (wr 8 (wr 32 (wr 32 (wr 1 (wr 4 (replicate 136 0) 0 0x58454450) 6 6) 8 MINT) 40 VAULT) 88 1300) 96 1000) 112 300)
+
+-- the market: ACTIVE (0), marketId 77, its Dex, realizedPool 300, totalPosPnl 200
+abbrev pub mktR : Account
+mktR = acc 1 CORE (wr 8 (wr 8 (wr 32 (wr 8 (wr 4 (replicate 464 0) 0 0x50544B4D) 8 77) 16 DEX) 176 300) 192 200)
+
+-- the winner's portfolio: its Dex, owner USER, capital 1000; leg slot 0 in use, flat, market 77 / MKT, posPnl 200
+abbrev pub pflR : Account
+pflR = acc 1 CORE (wr 8 (wr 32 (wr 8 (wr 1 (wr 8 (wr 32 (wr 32 (wr 4 (replicate 976 0) 0 0x4F4C4650) 24 DEX) 56 USER) 88 1000) 144 1) 152 77) 160 MKT) 208 200)
+
+abbrev pub gR : Db
+gR k = cond (eqb k DEX) dexR (cond (eqb k MKT) mktR (cond (eqb k PFL) pflR (cond (eqb k DST) (tokA USER 0)
+  (cond (eqb k MINT) mintA (cond (eqb k VAULT) (tokA VAULT 1300) svm.Account.empty)))))
+
+abbrev pub stR : svm.Trace.St
+stR = record { db = gR; slot = 5 }
+
+-- the refresh of the winner's leg (permissionless: no signer)
+abbrev pub ixRf : Ix
+ixRf = record { prog = CORE; accs = [ DEX, MKT, PFL ]; signers = []; writable = [ DEX, MKT, PFL ]; ixd = [ 10 ]; slot = 5; slot_ok = omega }
+
+pub unfolding KR = (svm.Account.key, svm.Account.isSigner, svm.Account.isWritable, svm.Account.isDup, svm.Account.mem, svm.Account.nAccs, svm.Account.ixLen,
+  svm.Account.fld, svm.Bytes.rd, svm.Bytes.wr, svm.Bytes.byte, native.List.replicate, svm.Account.allOk, perc.Ins.Module.len, perc.Ins.Module.nonDup, perc.CoreRefresh.findLeg, perc.CoreRefresh.legHit, perc.Showcase.PnlStep.lsum, perc.Showcase.PnlStep.cnt, perc.Showcase.PnlStep.legOn)
+
+-- the only Dex, market and portfolio of the genesis
+pub gR-dex : (k : ℕ) → isDex CORE (gR k) ≡ true → k ≡ DEX
+unfolding KR isDex
+gR-dex k d = perc.Solvency.bsplit (eqb k DEX) (λ e. (eqb-eq-true_iff _ _).0 e)
+  (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. absurd (let x = rw (e, e1) at d in cc))
+  (λ e1. perc.Solvency.bsplit (eqb k PFL) (λ e2. absurd (let x = rw (e, e1, e2) at d in cc))
+  (λ e2. perc.Solvency.bsplit (eqb k DST) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d in cc))
+  (λ e3. perc.Solvency.bsplit (eqb k MINT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d in cc))
+  (λ e4. perc.Solvency.bsplit (eqb k VAULT) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d in cc))
+  (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d in cc)))))))
+
+pub gR-st : (mk : Bool) (k : ℕ) → perc.Global.stateOf CORE mk (gR k) ≡ true → k ≡ cond mk MKT PFL
+unfolding KR perc.Global.stateOf
+gR-st mk k d = perc.Solvency.bsplit mk (λ t. go1 (rw t at d) t) (λ t. go2 (rw t at d) t)
+  where
+    go1 : perc.Global.stateOf CORE true (gR k) ≡ true → mk ≡ true → k ≡ cond mk MKT PFL
+    go1 d2 t = rw t (perc.Solvency.bsplit (eqb k DEX) (λ e. absurd (let x = rw e at d2 in cc))
+      (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. (eqb-eq-true_iff _ _).0 e1)
+      (λ e1. perc.Solvency.bsplit (eqb k PFL) (λ e2. absurd (let x = rw (e, e1, e2) at d2 in cc))
+      (λ e2. perc.Solvency.bsplit (eqb k DST) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d2 in cc))
+      (λ e3. perc.Solvency.bsplit (eqb k MINT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d2 in cc))
+      (λ e4. perc.Solvency.bsplit (eqb k VAULT) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d2 in cc))
+      (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d2 in cc))))))))
+    go2 : perc.Global.stateOf CORE false (gR k) ≡ true → mk ≡ false → k ≡ cond mk MKT PFL
+    go2 d2 t = rw t (perc.Solvency.bsplit (eqb k DEX) (λ e. absurd (let x = rw e at d2 in cc))
+      (λ e. perc.Solvency.bsplit (eqb k MKT) (λ e1. absurd (let x = rw (e, e1) at d2 in cc))
+      (λ e1. perc.Solvency.bsplit (eqb k PFL) (λ e2. (eqb-eq-true_iff _ _).0 e2)
+      (λ e2. perc.Solvency.bsplit (eqb k DST) (λ e3. absurd (let x = rw (e, e1, e2, e3) at d2 in cc))
+      (λ e3. perc.Solvency.bsplit (eqb k MINT) (λ e4. absurd (let x = rw (e, e1, e2, e3, e4) at d2 in cc))
+      (λ e4. perc.Solvency.bsplit (eqb k VAULT) (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d2 in cc))
+      (λ e5. absurd (let x = rw (e, e1, e2, e3, e4, e5) at d2 in cc))))))))
+
+pub gR-vault : perc.Solvency.VaultFacts CORE W0 gR (perc.Solvency.vaultKey gR DEX) × (fld 8 gR DEX perc.Core.D_vaultBalance ≤ svm.Spl.amount gR (perc.Solvency.vaultKey gR DEX))
+  × (fld 32 gR (perc.Solvency.vaultKey gR DEX) svm.Spl.T_mint ≡ fld 32 gR DEX perc.Core.D_quoteMint)
+unfolding KR perc.Solvency.vaultKey svm.Trace.regPda perc.Global.world
+gR-vault = ((refl, refl, refl, refl, omega, refl, refl, refl, λ z. absurd cc), omega, refl)
+
+pub gR-dexcons : DexCons CORE (gR DEX)
+unfolding KR
+gR-dexcons d = refl
+
+pub gR-inv1 : AllP (DexCons CORE) gR
+gR-inv1 k d = let e = gR-dex k d in rw e (gR-dexcons (rw e at d))
+
+pub gR-inv2 : perc.Solvency.Inv2 CORE W0 gR
+gR-inv2 = ( λ k d. rw (gR-dex k d) gR-vault , λ k j dk dj ev. gR-dex k dk ∙ sym (gR-dex j dj) )
+
+pub gR-vals : (perc.Buckets.vOf (perc.Buckets.rd8 184) gR MKT ≤ fld 8 gR DEX 104) × (perc.Buckets.vOf (perc.Buckets.rd8 400) gR MKT ≤ fld 8 gR DEX 128)
+  × (perc.Buckets.vOf perc.Buckets.capVal gR PFL ≤ fld 8 gR DEX 96) × (perc.Buckets.vOf (perc.Buckets.rd8 176) gR MKT ≤ fld 8 gR DEX 112)
+  × (perc.Buckets.vOf (perc.Buckets.rd8 304) gR MKT ≤ fld 8 gR DEX 120) × (lsum gR PFL MKT ≤ fld 8 gR MKT 192)
+  × (perc.Showcase.PnlStep.RI gR MKT) × (perc.Showcase.PnlStep.Mx gR MKT)
+unfolding KR perc.Buckets.vOf perc.Buckets.rd8 perc.Buckets.capVal
+gR-vals = (omega, omega, omega, omega, omega, omega, λ e. absurd (let x : 0 ≡ 2 = e in cc), refl)
+
+pub gR-inv3 : perc.Buckets.Inv3 CORE gR
+gR-inv3 =
+  ( λ d dd S n mems. rw (gR-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 184)) gR MKT S (λ s m. gR-st true s (mems s m).0) n, gR-vals.0))
+  , λ d dd S n mems. rw (gR-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 400)) gR MKT S (λ s m. gR-st true s (mems s m).0) n, gR-vals.1))
+  , λ d dd S n mems. rw (gR-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf perc.Buckets.capVal) gR PFL S (λ s m. gR-st false s (mems s m).0) n, gR-vals.2)) )
+
+pub gR-invW : InvW CORE gR
+gR-invW =
+  ( λ M mk S n ps. rw (gR-st true M mk) (omega (svm.Trace.sumv-single (λ d s. lsum d s MKT) gR PFL S (λ s m. gR-st false s (ps s m)) n, gR-vals.5))
+  , λ M mk. rw (gR-st true M mk) gR-vals.6
+  , λ M mk. rw (gR-st true M mk) gR-vals.7
+  , λ d dd S n mems. rw (gR-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 176)) gR MKT S (λ s m. gR-st true s (mems s m).0) n, gR-vals.3))
+  , λ d dd S n mems. rw (gR-dex d dd) (omega (svm.Trace.sumv-single (perc.Buckets.vOf (perc.Buckets.rd8 304)) gR MKT S (λ s m. gR-st true s (mems s m).0) n, gR-vals.4))
+  , λ M mk. rw (gR-st true M mk) omega )
+
+-- every fact the live winner checks holds on this state
+pub LR : perc.Showcase.Realize.WinRealize I0 P0 stR ixRf
+unfolding KR isDex perc.Global.stateOf svm.Trace.signersOk svm.Trace.regPda perc.Global.world
+LR = record
+  { rProg = refl ; rOp = refl ; rFlag = refl ; rSlot = omega ; rSig = refl ; rShape = refl ; rWr = refl
+  ; dex = refl ; mkt = refl ; pfl = refl ; mLink = refl ; pLink = refl ; active = refl ; cover = omega
+  ; fund0 = omega ; fund1 = omega ; fund2 = omega
+  ; leg8 = omega ; legKey = refl ; legSide = refl ; legRaw = refl ; legPos = omega ; lockLe = omega }
+
+-- THE LIVE WINNER IS PAID 200, THROUGH THE WORLD: one permissionless refresh
+pub nv-realize : (s1 : svm.Trace.St) × svm.Trace.Step W0 stR s1
+  × (fld 8 s1.db PFL 88 ≡ 1200) × (fld 8 s1.db MKT 176 ≡ 100) × (fld 8 s1.db MKT 192 ≡ 0)
+unfolding KR
+nv-realize = let w = perc.Showcase.Realize.winner-realize-trace I0 P0 stR stR gR-inv1 gR-inv3 gR-invW svm.Trace.here ixRf LR in
+  (w.0, w.1, w.2, w.3, w.4)
+
+-- and INV-W still holds after it (pnl-trace across the realize)
+pub nv-trace-r : InvW CORE nv-realize.0.db
+nv-trace-r = perc.Showcase.PnlTrace.pnl-trace I0 P0 stR nv-realize.0 gR-invW (svm.Trace.next svm.Trace.here nv-realize.1)
+
+-- ---- then the owner withdraws the realized 200, through the world (W3 composed with the collateral exit)
+abbrev pub ixWdR : Ix
+ixWdR = record { prog = CORE; accs = [ DEX, PFL, USER, DST, MINT, VAULT, TOKEN_PROGRAM ]; signers = [ USER ]
+  ; writable = [ DEX, PFL, DST, VAULT ]; ixd = wr 8 (wr 1 (replicate 9 0) 0 7) 1 200; slot = 5; slot_ok = omega }
+
+pub LRW : perc.Showcase.Realize.RealizeWd I0 P0 stR ixRf ixWdR
+unfolding KR isDex perc.Global.stateOf svm.Trace.signersOk svm.Trace.regPda perc.CoreExit.opShape perc.CoreExit.flatPfl perc.CoreExit.legFlat perc.Global.world
+LRW = record
+  { wD = refl ; wF = refl ; wAmt = refl ; wSlot = omega ; prog = refl ; op7 = refl ; tok6 = refl ; sig = refl ; shape = refl
+  ; owner = refl ; mint = refl ; vault = refl ; mintOwn = refl ; mintLen = refl ; mintInit = refl ; mintDec = refl ; vaultState = refl
+  ; dstOwn = refl ; dstLen = refl ; dstState = refl ; dstMint = refl ; dstNotVault = λ z. absurd cc ; dstRoom = omega ; dstFunded = omega
+  ; flat = refl ; margin = omega }
+
+-- THE LIVE WINNER REALIZES AND WITHDRAWS 200, THROUGH THE WORLD: refresh, then withdrawal
+pub nv-realize-exit : (s1 : svm.Trace.St) × (s2 : svm.Trace.St) × svm.Trace.Step W0 stR s1 × svm.Trace.Step W0 s1 s2
+  × (svm.Spl.amount s2.db DST ≡ svm.Spl.amount gR DST + 200)
+unfolding KR
+nv-realize-exit = let w = perc.Showcase.Realize.winner-realize-exit-trace I0 P0 stR stR gR-inv1 gR-inv2 gR-inv3 gR-invW svm.Trace.here ixRf ixWdR LR LRW in
+  (w.0, w.1, w.2, w.3, w.4)

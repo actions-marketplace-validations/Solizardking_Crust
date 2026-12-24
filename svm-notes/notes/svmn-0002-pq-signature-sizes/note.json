@@ -1,0 +1,195 @@
+{
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The limits are 1232 bytes for legacy and v0 transactions and 4096 bytes for v1 transactions. A cluster that changes them changes these results."
+    },
+    {
+      "id": "A2",
+      "text": "FN-DSA-512 sizes are those of the draft format in the fn-dsa 0.4.0 crate, which is not Falcon round-3. FIPS 206 is not final, so they may change."
+    }
+  ],
+  "chain": "solana",
+  "claims": [
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "spec",
+        "lean"
+      ],
+      "id": "C1",
+      "rests_on": [
+        "A1"
+      ],
+      "text": "A signature larger than the transaction limit fits in no transaction, whatever else that transaction carries.",
+      "trusts": [
+        "T1"
+      ]
+    },
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "lean"
+      ],
+      "id": "C2",
+      "rests_on": [
+        "A1"
+      ],
+      "text": "With a fixed number of free bytes per transaction, the rounded-up quotient is the least number of pieces that carries a signature.",
+      "trusts": [
+        "T1"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "fn-dsa-packet",
+        "fn-dsa-key-packet",
+        "fn-dsa-key-v1"
+      ],
+      "id": "C3",
+      "rests_on": [
+        "A1",
+        "A2"
+      ],
+      "text": "An FN-DSA-512 signature is within 1232 bytes. With its public key it is not, but both are within 4096 bytes.",
+      "trusts": [
+        "T2"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "ml-dsa-packet",
+        "ml-dsa-key-v1",
+        "ml-dsa-two-v1"
+      ],
+      "id": "C4",
+      "rests_on": [
+        "A1"
+      ],
+      "text": "An ML-DSA-44 signature is over 1232 bytes. It is within 4096 bytes together with its public key, but two such signatures are not.",
+      "trusts": [
+        "T2"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "slh-dsa-v1"
+      ],
+      "id": "C5",
+      "rests_on": [
+        "A1"
+      ],
+      "text": "An SLH-DSA-SHA2-128s signature is over 4096 bytes.",
+      "trusts": [
+        "T2"
+      ]
+    }
+  ],
+  "evidence": {
+    "executable": [
+      {
+        "components": [
+          "fn-dsa-512-signature"
+        ],
+        "expect": "fits",
+        "id": "fn-dsa-packet",
+        "kind": "size-budget",
+        "limit": "packet"
+      },
+      {
+        "components": [
+          "fn-dsa-512-signature",
+          "fn-dsa-512-public-key"
+        ],
+        "expect": "exceeds",
+        "id": "fn-dsa-key-packet",
+        "kind": "size-budget",
+        "limit": "packet"
+      },
+      {
+        "components": [
+          "fn-dsa-512-signature",
+          "fn-dsa-512-public-key"
+        ],
+        "expect": "fits",
+        "id": "fn-dsa-key-v1",
+        "kind": "size-budget",
+        "limit": "tx-v1"
+      },
+      {
+        "components": [
+          "ml-dsa-44-signature"
+        ],
+        "expect": "exceeds",
+        "id": "ml-dsa-packet",
+        "kind": "size-budget",
+        "limit": "packet"
+      },
+      {
+        "components": [
+          "ml-dsa-44-signature",
+          "ml-dsa-44-public-key"
+        ],
+        "expect": "fits",
+        "id": "ml-dsa-key-v1",
+        "kind": "size-budget",
+        "limit": "tx-v1"
+      },
+      {
+        "components": [
+          "ml-dsa-44-signature",
+          "ml-dsa-44-signature"
+        ],
+        "expect": "exceeds",
+        "id": "ml-dsa-two-v1",
+        "kind": "size-budget",
+        "limit": "tx-v1"
+      },
+      {
+        "components": [
+          "slh-dsa-sha2-128s-signature"
+        ],
+        "expect": "exceeds",
+        "id": "slh-dsa-v1",
+        "kind": "size-budget",
+        "limit": "tx-v1"
+      }
+    ],
+    "model_proofs": [
+      {
+        "id": "spec",
+        "kind": "crust-spec",
+        "path": "spec.crust"
+      },
+      {
+        "id": "lean",
+        "kind": "lean-file",
+        "path": "lean/Note.lean",
+        "theorems": [
+          "Crust.Svmn0002.over_limit_never_fits",
+          "Crust.Svmn0002.fits_with_fewer_bytes",
+          "Crust.Svmn0002.pieces_cover",
+          "Crust.Svmn0002.pieces_least"
+        ]
+      }
+    ],
+    "signature_conformance": []
+  },
+  "id": "SVMN-0002",
+  "kind": "note",
+  "profile": "crust-svm-research/v1",
+  "title": "Which post-quantum signatures fit in a Solana transaction?",
+  "trusted": [
+    {
+      "id": "T1",
+      "text": "Lean's kernel, and the Crust spec compiler that states the model."
+    },
+    {
+      "id": "T2",
+      "text": "The published key and signature sizes recorded in pq_registry.py."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+spec svm_wots_vault {
+  chain solana;
+  // One pair of Winternitz digits (w = 16) and its checksum. A message hashes
+  // to digits d0, d1 in 0..15; the checksum adds (15 - d0) + (15 - d1).
+  fn csum2(d0: u64, d1: u64) -> u64 {
+    (15 - d0) + (15 - d1)
+  }
+  // A vault opened for one Winternitz key. It accepts a signature only while
+  // unspent, only if the chains verify, and only if the signed message names
+  // this vault and every account that receives its lamports.
+  fn vault_accept(spent: bool, sig_ok: bool, msg_binds: bool) -> bool {
+    !spent && sig_ok && msg_binds
+  }
+  // Every accepted spend closes the vault; any remainder moves to a fresh key.
+  fn next_spent(spent: bool, accepted: bool) -> bool {
+    spent || accepted
+  }
+  obligation forward_hashing_lowers_checksum {
+    statement: "∀ (d0 d1 e0 e1 : Nat), d0 ≤ e0 → e0 ≤ 15 → d1 ≤ e1 → e1 ≤ 15 → (d0 < e0 ∨ d1 < e1) → csum2 e0 e1 < csum2 d0 d1";
+    proof: "by intro d0 d1 e0 e1 h0 h1 h2 h3 h4; simp only [csum2]; omega";
+  }
+  obligation spent_vault_rejects {
+    statement: "∀ (s b : Bool), vault_accept true s b = false";
+    proof: "by intro s b; simp [vault_accept]";
+  }
+  obligation unbound_message_rejected {
+    statement: "∀ (sp s : Bool), vault_accept sp s false = false";
+    proof: "by intro sp s; cases sp <;> cases s <;> simp [vault_accept]";
+  }
+  obligation one_key_authorizes_at_most_once {
+    statement: "∀ (sigs : List (Bool × Bool)), (sigs.foldl (fun (st : Bool × Nat) (x : Bool × Bool) => (next_spent st.1 (vault_accept st.1 x.1 x.2), st.2 + (if vault_accept st.1 x.1 x.2 = true then 1 else 0))) (false, 0)).2 ≤ 1";
+    proof: "by intro sigs; have closed : ∀ (l : List (Bool × Bool)) (k : Nat), (l.foldl (fun (st : Bool × Nat) (x : Bool × Bool) => (next_spent st.1 (vault_accept st.1 x.1 x.2), st.2 + (if vault_accept st.1 x.1 x.2 = true then 1 else 0))) (true, k)) = (true, k) := (by intro l; induction l with | nil => (intro k; rfl) | cons x xs ih => (intro k; simpa [List.foldl, vault_accept, next_spent] using ih k)); induction sigs with | nil => simp | cons x xs ih => (simp only [List.foldl]; by_cases h : vault_accept false x.1 x.2 = true <;> simp_all [next_spent])";
+  }
+}

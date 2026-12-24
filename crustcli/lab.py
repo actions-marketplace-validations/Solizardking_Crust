@@ -35,7 +35,9 @@ RECEIPT_KINDS = {"crust/verification-receipt/v1": SPEC, "crust/c-verification-re
 STATUSES = ("verified", "failed", "not_run")
 # Imported Crust-SVM snapshot: a Lake package whose Lean files import LeanSVM.*, which the lab does
 # not build. It is checked by crust-svm/scripts/check.sh instead (see docs/crust-svm.md).
-SEPARATE_PROJECTS = ("crust-svm/",)
+# crypto-notes/ and percolator-crust/ are imported snapshots with their own checkers
+# (see SYNC_PROVENANCE.md); crypto-notes/ also carries deliberate sorry controls.
+SEPARATE_PROJECTS = ("crust-svm/", "crypto-notes/", "percolator-crust/")
 LEAN_SECONDS = 900
 MAX_STATEMENT = 1500
 # A checker that accepts any of these is broken, and none of its verdicts count.

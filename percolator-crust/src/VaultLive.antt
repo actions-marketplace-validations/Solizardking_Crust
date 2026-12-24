@@ -1,0 +1,159 @@
+-- FORWARD SUCCESS (STEP) of the PercolatorVault's Op 9 SettleMaturedWithdrawVault, linked to the ported
+-- Core op 7 and SPL. Premises are pre-state facts, plus two NAMED UNPORTED parts: the NAV scan
+-- (`env.settleNav` succeeds with `nav`) and Core's leg-freshness requires (`fresh`), which is assumed
+-- only to read the accounts passed to Core (`FreshLocal`) and to pass on the pre state.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌, ◌/◌
+from native.Bool use leb, ltb, eqb, eqb-eq-false_iff, eqb-eq-true_iff, leb-eq-true_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Account use Db, Ix, key, nAccs, fld, mem, ok, err, Res, allOk, eqb-refl, ltb-of-lt, fld-lt, nonDup-ne, isDup, fld-bytes
+from svm.Contract use apply, step-all, apply-frame, foot, effKey
+from svm.Cpi use invoke
+from svm.Spl use tokenProgram
+from perc.CoreOps use wcChecks, wcPre, wcPost, withdrawCollateral, coreProgram7, coreDebit, cwTransfer
+from perc.Core use F_cap, D_totalCapital
+from perc.Vault.Module use VaultEnv, settle, settleChecks1, settleChecks2, settleEffects, settleCpi, sPay, exitGate, settleAfterNav, settleTail, settlePay
+from perc.Vault.Layout use F_capital, F_totalLockedMm, F_totalIm, MAX_LEGS
+from perc.Linked use settle-nodup, coreProgram7-S, debit-succeeds, wc-enabled, collateral-moves, settleCpi-amount, cwTransfer-cong
+from perc.Solvency use bsplit
+
+-- Core's op-7 requires read only the Dex, portfolio, mint and vault accounts (and `fresh`)
+pub wcChecks-cong : (fresh : Ix → Db → List (Bool × ℕ)) (ix : Ix) (d d' : Db) → d' (key ix 0) ≡ d (key ix 0) → d' (key ix 1) ≡ d (key ix 1)
+  → d' (key ix 4) ≡ d (key ix 4) → d' (key ix 5) ≡ d (key ix 5) → fresh ix d' ≡ fresh ix d → wcChecks fresh ix d' ≡ wcChecks fresh ix d
+unfolding wcChecks wcPre wcPost perc.Ins.Module.len fld
+wcChecks-cong fresh ix d d' e0 e1 e4 e5 ef = rw (e0, e1, e4, e5, ef) refl
+
+-- the vault's exit gate, read on the PRE state with the vault portfolio's capital already debited by `pay`
+unfoldable pub exitGateP : Ix → Db → ℕ → List (Bool × ℕ)
+exitGateP ix db pay = let f = key ix 5 in
+  [ (ltb (fld 8 db f F_capital - pay + fld 8 db f F_totalLockedMm) perc.Ins.Module.U64, perc.Errors.arithmeticOverflow)
+  , (eqb pay 0 || eqb (fld 8 db f F_totalIm) 0 || leb (fld 8 db f F_totalIm) ((fld 8 db f F_capital - pay + fld 8 db f F_totalLockedMm) / 5), perc.Vault.Layout.imCapExceeded) ]
+
+-- Core's freshness requires read only the accounts passed to Core
+abbrev pub FreshLocal : (Ix → Db → List (Bool × ℕ)) → Ix → Db → Type 0
+FreshLocal fresh cix db = (d : Db) → ((k : ℕ) → mem k cix.accs ≡ true → d k ≡ db k) → fresh cix d ≡ fresh cix db
+
+abbrev pub SC : VaultEnv → Ix → Db → ℕ → Ix
+SC env ix db nav = settleCpi env ix db (sPay ix db nav)
+
+-- the payout fits a u64 (it is at most the cap snapshotted in the receipt)
+pub sPay-lt : (ix : Ix) (db : Db) (nav : ℕ) → sPay ix db nav < 2 ^ 64
+unfolding sPay
+sPay-lt ix db nav =
+  let q = perc.Vault.Module.vq db (key ix 1) in
+  let cl = svm.Queue.capLimit q (fld 8 db (key ix 1) perc.Vault.Layout.VR_pending) in
+  let c : cl ≤ q.cap = svm.Queue.capLimit-le q _ (unfold perc.Vault.Module.vq in omega) in
+  let u : q.cap < 2 ^ 64 = unfold perc.Vault.Module.vq in fld-lt 8 db (key ix 1) perc.Vault.Layout.VR_exitCap in
+  go (leb (perc.Vault.Module.sLive ix db nav) cl) refl c u
+  where
+    go : (b : Bool) → leb (perc.Vault.Module.sLive ix db nav) (svm.Queue.capLimit (perc.Vault.Module.vq db (key ix 1)) (fld 8 db (key ix 1) perc.Vault.Layout.VR_pending)) ≡ b
+      → svm.Queue.capLimit (perc.Vault.Module.vq db (key ix 1)) (fld 8 db (key ix 1) perc.Vault.Layout.VR_pending) ≤ (perc.Vault.Module.vq db (key ix 1)).cap
+      → (perc.Vault.Module.vq db (key ix 1)).cap < 2 ^ 64
+      → cond b (perc.Vault.Module.sLive ix db nav) (svm.Queue.capLimit (perc.Vault.Module.vq db (key ix 1)) (fld 8 db (key ix 1) perc.Vault.Layout.VR_pending)) < 2 ^ 64
+    go true e c u = omega ((leb-eq-true_iff _ _).0 e, c, u)
+    go false e c u = omega (c, u)
+
+-- the settle's local writes touch only the vault (0), the receipt (1) and the owner (2)
+pub settle-frame0 : (ix : Ix) (db : Db) (k : ℕ) → eqb k (key ix 0) ≡ false → eqb k (key ix 1) ≡ false → eqb k (key ix 2) ≡ false
+  → apply (settleEffects ix db) db k ≡ db k
+settle-frame0 ix db k a b c = apply-frame _ db k (unfold settleEffects perc.Vault.Module.accrue svm.Contract.closeEffs foot effKey mem in grind_qf (a, b, c))
+
+-- an account passed to Core by the settle is not the vault, receipt or owner (trail accounts by premise)
+pub settle-passed : (env : VaultEnv) (ix : Ix) (db : Db) (P : ℕ) → allOk (settleChecks1 ix db) ≡ true
+  → ((k : ℕ) → mem k (env.trail ix db) ≡ true → (eqb k (key ix 0) || eqb k (key ix 1) || eqb k (key ix 2)) ≡ false)
+  → (k : ℕ) → mem k (settleCpi env ix db P).accs ≡ true → apply (settleEffects ix db) db k ≡ db k
+settle-passed env ix db P h1 td k m =
+  let nd = settle-nodup ix db h1 in
+  let nn : (j i : ℕ) → isDup ix j ≡ false → i < j → j < 11 → eqb (key ix i) (key ix j) ≡ false
+    = λ j i d p r. (eqb-eq-false_iff _ _).1 (λ e. nonDup-ne ix j i d p (omega (r, nd.4)) (sym e)) in
+  let zl : (i : ℕ) → i < 3 → mem (key ix i) [ key ix 4, key ix 5, key ix 6, key ix 3, key ix 7, key ix 8, key ix 9 ] ≡ false
+    = λ i p. unfold mem in grind_qf (nn 4 i nd.1 (omega p) omega, nn 5 i nd.2 (omega p) omega, nn 6 i nd.5 (omega p) omega, nn 3 i nd.0 (omega p) omega,
+        nn 7 i nd.6 (omega p) omega, nn 8 i nd.3 (omega p) omega, nn 9 i nd.7 (omega p) omega) in
+  let zt : (i : ℕ) → i < 3 → (eqb (key ix i) (key ix 0) || eqb (key ix i) (key ix 1) || eqb (key ix i) (key ix 2)) ≡ true
+      → mem (key ix i) (settleCpi env ix db P).accs ≡ false
+    = λ i p hi.
+        let t : mem (key ix i) (env.trail ix db) ≡ false = bsplit (mem (key ix i) (env.trail ix db))
+          (λ tt. absurd (let x = td (key ix i) tt in let y : true ≡ false = rw hi at x in cc)) (λ tt. tt) in
+        unfold settleCpi in rw (svm.Trace.mem-app (key ix i) _ (env.trail ix db), t, zl i p) refl in
+  let c : (i : ℕ) → i < 3 → (eqb (key ix i) (key ix 0) || eqb (key ix i) (key ix 1) || eqb (key ix i) (key ix 2)) ≡ true → eqb k (key ix i) ≡ false
+    = λ i p hi. bsplit (eqb k (key ix i)) (λ e. absurd (let x = zt i p hi in let y : true ≡ false = rw (← (eqb-eq-true_iff _ _).0 e, m) at x in cc)) (λ e. e) in
+  settle-frame0 ix db k (c 0 omega (grind_qf (eqb-refl (key ix 0)))) (c 1 omega (grind_qf (eqb-refl (key ix 1)))) (c 2 omega (grind_qf (eqb-refl (key ix 2))))
+
+-- SETTLE SUCCEEDS (forward, handler level): from pre-state facts — the vault's own requires (both
+-- halves), the trail bound, Core's op-7 requires and the token transfer's requires on the PRE state, the
+-- exit gate on the PRE state with the payout debited, and the program ids distinct — plus the NAV scan's
+-- result and a Core freshness check that reads only what it is passed, the paying settle succeeds
+-- (for any Core callee that acts as the ported Core on this CPI). `settle-linked` gives its effects.
+pub settle-succeeds-any : (env : VaultEnv) (fresh : Ix → Db → List (Bool × ℕ)) (core : Ix → Db → Res Db) (ix : Ix) (db : Db) (nav : ℕ)
+  → ((d : Db) → core (SC env ix db nav) d ≡ coreProgram7 tokenProgram fresh (SC env ix db nav) d)
+  → allOk (settleChecks1 ix db) ≡ true → env.settleNav ix db ≡ ok nav → allOk (settleChecks2 ix db nav) ≡ true
+  → 0 < sPay ix db nav → leb (length (env.trail ix db)) MAX_LEGS ≡ true
+  → allOk (wcChecks fresh (SC env ix db nav) db) ≡ true → allOk (svm.Spl.tcChecks (cwTransfer (SC env ix db nav) db) db) ≡ true
+  → FreshLocal fresh (SC env ix db nav) db
+  → ((k : ℕ) → mem k (env.trail ix db) ≡ true → (eqb k (key ix 0) || eqb k (key ix 1) || eqb k (key ix 2)) ≡ false)
+  → (key ix 9 ≡ key ix 10 → ⊥) → (key ix 10 ≡ ix.prog → ⊥) → (key ix 9 ≡ ix.prog → ⊥)
+  → allOk (exitGateP ix db (sPay ix db nav)) ≡ true
+  → (db' : Db) × (settle env core ix db ≡ ok db')
+settle-succeeds-any env fresh core ix db nav ce h1 en h2 pos tl h4 h5 fl td n910 n10p n9p gate =
+  let P = sPay ix db nav in
+  let S = settleCpi env ix db P in
+  let db1 = apply (settleEffects ix db) db in
+  let frS : (k : ℕ) → mem k S.accs ≡ true → db1 k ≡ db k = settle-passed env ix db P h1 td in
+  let kS : (key S 0 ≡ key ix 4) × (key S 1 ≡ key ix 5) × (key S 2 ≡ key ix 6) × (key S 3 ≡ key ix 3) × (key S 4 ≡ key ix 7)
+         × (key S 5 ≡ key ix 8) × (key S 6 ≡ key ix 9) × (S.prog ≡ key ix 10)
+    = unfold settleCpi key in (refl, refl, refl, refl, refl, refl, refl, refl) in
+  let mS : (j : ℕ) → j < 7 → mem (key S j) S.accs ≡ true = λ j p. unfold key in svm.Serial.mem-get S.accs j (unfold settleCpi in omega p) in
+  let e : (j : ℕ) → j < 7 → db1 (key S j) ≡ db (key S j) = λ j p. frS (key S j) (mS j p) in
+  let wc1 : allOk (wcChecks fresh S db1) ≡ true = rw (wcChecks-cong fresh S db db1 (e 0 omega) (e 1 omega) (e 4 omega) (e 5 omega) (fl db1 frS)) h4 in
+  let T = cwTransfer S db in
+  let kT : (key T 0 ≡ key S 5) × (key T 1 ≡ key S 4) × (key T 2 ≡ key S 3) = unfold cwTransfer key in (refl, refl, refl) in
+  let tc1 : allOk (svm.Spl.tcChecks (cwTransfer S db1) db1) ≡ true =
+    rw (cwTransfer-cong S db db1 (e 0 omega), svm.Spl.tcChecks-cong T db db1 (rw kT.0 (e 5 omega)) (rw kT.1 (e 4 omega)) (rw kT.2 (e 3 omega))) h5 in
+  let cs = debit-succeeds _ F_cap D_totalCapital 976 S db1 (wc-enabled fresh S db1 wc1) wc1 tc1 (λ x. n910 (sym kS.6 ∙ x ∙ kS.7)) in
+  let E = wc-enabled fresh S db1 wc1 in
+  let own : (k q : ℕ) → eqb (db1 k).owner q ≡ true → (q ≡ ix.prog → ⊥) → eqb (db1 k).owner ix.prog ≡ false
+    = λ k q o n. (eqb-eq-false_iff _ _).1 (λ x. n (sym ((eqb-eq-true_iff _ _).0 o) ∙ x)) in
+  let T1 = cwTransfer S db1 in
+  let kT1 : (key T1 2 ≡ key S 3) × (T1.prog ≡ key S 6) = unfold cwTransfer key in (refl, refl) in
+  let dO0 : eqb (db1 (key T1 2)).owner T1.prog ≡ true = unfold svm.Spl.tcChecks allOk in grind_qf tc1 in
+  let o0 = own (key S 0) S.prog E.16 (λ x. n10p (sym kS.7 ∙ x)) in
+  let o1 = own (key S 1) S.prog E.17 (λ x. n10p (sym kS.7 ∙ x)) in
+  let o5 = own (key S 5) (key S 6) E.12 (λ x. n9p (sym kS.6 ∙ x)) in
+  let o3 = own (key S 3) (key S 6) (rw (kT1.0, kT1.1) at dO0) (λ x. n9p (sym kS.6 ∙ x)) in
+  let w0 : mem (key S 0) S.writable ≡ true = rw kS.0 (unfold settleCpi mem in grind_qf (eqb-refl (key ix 4))) in
+  let w1 : mem (key S 1) S.writable ≡ true = rw kS.1 (unfold settleCpi mem in grind_qf (eqb-refl (key ix 5))) in
+  let w3 : mem (key S 3) S.writable ≡ true = rw kS.3 (unfold settleCpi mem in grind_qf (eqb-refl (key ix 3))) in
+  let w5 : mem (key S 5) S.writable ≡ true = rw kS.5 (unfold settleCpi mem in grind_qf (eqb-refl (key ix 8))) in
+  let wch : (k : ℕ) → mem k S.writable ≡ true → eqb (db1 k).owner ix.prog ≡ false → svm.Cpi.okChange S.prog ix.prog (mem k S.writable) (db1 k) (cs.0 k) ≡ true
+    = λ k mw o. unfold svm.Cpi.okChange in rw mw (grind_qf o) in
+  let at : (k j : ℕ) → eqb k (key S j) ≡ true → mem (key S j) S.writable ≡ true → eqb (db1 (key S j)).owner ix.prog ≡ false
+      → svm.Cpi.okChange S.prog ix.prog (mem k S.writable) (db1 k) (cs.0 k) ≡ true
+    = λ k j e mw o. rw ((eqb-eq-true_iff _ _).0 e) (wch (key S j) mw o) in
+  let okA : svm.Cpi.okAll S.prog ix.prog S.accs S.writable db1 cs.0 ≡ true = svm.Cpi.okAll-intro S.prog ix.prog S.accs S.writable db1 cs.0 (λ k m.
+    bsplit (eqb k (key S 0)) (λ a. at k 0 a w0 o0) (λ a. bsplit (eqb k (key S 1)) (λ b. at k 1 b w1 o1)
+      (λ b. bsplit (eqb k (key S 3)) (λ c. at k 3 c w3 o3) (λ c. bsplit (eqb k (key S 5)) (λ d. at k 5 d w5 o5)
+        (λ d. rw (perc.Liveness.debit-frame-all _ F_cap D_totalCapital 976 S db1 cs.0 cs.1 (wc-enabled fresh S db1) k a b c d)
+          (svm.Cpi.okChange-same S.prog ix.prog (mem k S.writable) (db1 k))))))) in
+  let cp : core S db1 ≡ ok cs.0 = ce db1 ∙ coreProgram7-S tokenProgram fresh env ix db P db1 ∙ (unfold withdrawCollateral in cs.1) in
+  let db3 = svm.Cpi.restrict S.accs db1 cs.0 in
+  let invk : invoke core ix.prog S db1 ≡ ok db3 = unfold invoke in rw (cp, okA) refl in
+  let M = collateral-moves fresh S db1 cs.0 (unfold withdrawCollateral in cs.1) in
+  let am : svm.Bytes.rd 8 S.ixd 1 ≡ P = settleCpi-amount env ix db P (sPay-lt ix db nav) in
+  let m5 : mem (key ix 5) S.accs ≡ true = unfold settleCpi mem in grind_qf (eqb-refl (key ix 5)) in
+  let r5 : db3 (key ix 5) ≡ cs.0 (key ix 5) = svm.Cpi.restrict-in S.accs db1 cs.0 (key ix 5) m5 in
+  let d5 : db1 (key ix 5) ≡ db (key ix 5) = frS (key ix 5) m5 in
+  let fv : (o : ℕ) → fld 8 db3 (key ix 5) o ≡ fld 8 cs.0 (key ix 5) o = λ o. fld-bytes 8 cs.0 db3 (key ix 5) o (ap (λ a. a.bytes) r5) in
+  let fd : (o : ℕ) → fld 8 db1 (key ix 5) o ≡ fld 8 db (key ix 5) o = λ o. fld-bytes 8 db db1 (key ix 5) o (ap (λ a. a.bytes) d5) in
+  let m2 : fld 8 cs.0 (key ix 5) F_cap + P ≡ fld 8 db1 (key ix 5) F_cap = unfold settleCpi key in rw am at M.2 in
+  let c3 : fld 8 db3 (key ix 5) F_capital ≡ fld 8 db (key ix 5) F_capital - P = omega (fv F_cap, fd F_cap, m2) in
+  let l3 : fld 8 db3 (key ix 5) F_totalLockedMm ≡ fld 8 db (key ix 5) F_totalLockedMm = fv 16 ∙ (unfold settleCpi key in M.5 16 (inl omega)) ∙ fd 16 in
+  let i3 : fld 8 db3 (key ix 5) F_totalIm ≡ fld 8 db (key ix 5) F_totalIm = fv 104 ∙ (unfold settleCpi key in M.5 104 (inr omega)) ∙ fd 104 in
+  let geq : exitGate ix db3 P ≡ exitGateP ix db P = unfold exitGate exitGateP in rw (c3, l3, i3) refl in
+  let g3 : allOk (exitGate ix db3 P) ≡ true = rw geq gate in
+  let tl1 : allOk [ (leb (length (env.trail ix db)) MAX_LEGS, perc.Errors.invalidParams) ] ≡ true = unfold allOk in grind_qf tl in
+  ( apply [] db3
+  , unfold settle settleAfterNav settleTail settlePay in
+      rw (svm.Serial.guard-all _ db h1, en, step-all _ _ db h2, ltb-of-lt pos, step-all _ [] db1 tl1, svm.Contract.apply-nil db1, invk, step-all _ [] db3 g3) refl )

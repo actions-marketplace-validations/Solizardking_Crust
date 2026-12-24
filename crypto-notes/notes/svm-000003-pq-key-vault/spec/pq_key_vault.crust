@@ -1,0 +1,39 @@
+// The withdrawal rule of program/src/lib.rs, as a model over unbounded integers.
+// A proof here is about this model. It is not about the compiled program.
+spec pq_key_vault {
+  chain solana;
+
+  // pqValid: the FN-DSA verifier accepted a signature over this exact withdrawal and nonce
+  fn authorized(pqValid: bool, authoritySigned: bool, slot: u64, cutover: u64, expires: u64) -> bool {
+    pqValid && slot <= expires && (slot >= cutover || authoritySigned)
+  }
+  // The signed nonce must be the stored one.
+  fn accepts(auth: bool, signedNonce: u64, storedNonce: u64, floor: u64, amount: u64, balance: u64) -> bool {
+    auth && signedNonce == storedNonce && floor + amount <= balance
+  }
+
+  obligation classical_alone_never_spends {
+    statement: "∀ (e : Bool) (s c x : Nat), authorized false e s c x = false";
+    proof: "by intros; simp [authorized]";
+  }
+  obligation both_legs_before_cutover {
+    statement: "∀ (p e : Bool) (s c x : Nat), s < c → authorized p e s c x = true → p = true ∧ e = true";
+    proof: "by intro p e s c x h; simp [authorized]; intro hp _ ho; exact ⟨hp, by rcases ho with h1 | h1 <;> first | omega | exact h1⟩";
+  }
+  obligation pq_alone_from_cutover {
+    statement: "∀ (s c x : Nat), c ≤ s → s ≤ x → authorized true false s c x = true";
+    proof: "by intro s c x h1 h2; simp [authorized]; omega";
+  }
+  obligation expired_never_spends {
+    statement: "∀ (p e : Bool) (s c x : Nat), x < s → authorized p e s c x = false";
+    proof: "by intro p e s c x h; have : ¬ s ≤ x := (by omega); simp [authorized, this]";
+  }
+  obligation a_signature_spends_once {
+    statement: "∀ (a : Bool) (n k f m b : Nat), n < k → accepts a n k f m b = false";
+    proof: "by intro a n k f m b h; have : n ≠ k := (by omega); simp [accepts, this]";
+  }
+  obligation accepted_keeps_floor_and_conserves {
+    statement: "∀ (a : Bool) (n k f m b d : Nat), accepts a n k f m b = true → f ≤ b - m ∧ (b - m) + (d + m) = b + d";
+    proof: "by intro a n k f m b d; simp [accepts]; intros; omega";
+  }
+}

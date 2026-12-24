@@ -1,0 +1,44 @@
+spec svm_staged_verify {
+  chain solana;
+  // A staging account collects a large PQ signature over several
+  // transactions. It records the digest of the message to execute, how many
+  // chunks have arrived, whether the signature has been checked, and whether
+  // the staged authorization has been used.
+  // The verify step marks the stage verified only if the signature it checked
+  // was over the staged digest.
+  fn verify_step(signed_digest: u64, staged_digest: u64, sig_ok: bool,
+                 chunks: u64, needed: u64) -> bool {
+    sig_ok && signed_digest == staged_digest && chunks == needed
+  }
+  // Writing a chunk always clears the verified flag.
+  fn after_write(verified: bool) -> bool {
+    false
+  }
+  fn execute_ok(staged_digest: u64, exec_digest: u64, chunks: u64, needed: u64,
+                verified: bool, consumed: bool) -> bool {
+    !consumed && verified && chunks == needed && staged_digest == exec_digest
+  }
+  fn next_consumed(consumed: bool, executed: bool) -> bool {
+    consumed || executed
+  }
+  obligation mismatched_digest_never_executes {
+    statement: "∀ (d m k n : Nat) (v u : Bool), d ≠ m → execute_ok d m k n v u = false";
+    proof: "by intro d m k n v u h; simp [execute_ok, h]";
+  }
+  obligation incomplete_stage_never_executes {
+    statement: "∀ (d m k n : Nat) (v u : Bool), k < n → execute_ok d m k n v u = false";
+    proof: "by intro d m k n v u h; have hk : k ≠ n := (by omega); simp [execute_ok, hk]";
+  }
+  obligation executed_message_is_the_signed_one {
+    statement: "∀ (sd d m k n : Nat) (s : Bool), execute_ok d m k n (verify_step sd d s k n) false = true → m = sd";
+    proof: "by intro sd d m k n s h; simp [execute_ok, verify_step] at h; omega";
+  }
+  obligation write_after_verify_blocks_execution {
+    statement: "∀ (d m k n : Nat) (v u : Bool), execute_ok d m k n (after_write v) u = false";
+    proof: "by intro d m k n v u; simp [execute_ok, after_write]";
+  }
+  obligation stage_executes_at_most_once {
+    statement: "∀ (runs : List (Nat × Bool)) (d k n : Nat), (runs.foldl (fun (st : Bool × Nat) (x : Nat × Bool) => (next_consumed st.1 (execute_ok d x.1 k n x.2 st.1), st.2 + (if execute_ok d x.1 k n x.2 st.1 = true then 1 else 0))) (false, 0)).2 ≤ 1";
+    proof: "by intro runs d k n; have closed : ∀ (l : List (Nat × Bool)) (j : Nat), (l.foldl (fun (st : Bool × Nat) (x : Nat × Bool) => (next_consumed st.1 (execute_ok d x.1 k n x.2 st.1), st.2 + (if execute_ok d x.1 k n x.2 st.1 = true then 1 else 0))) (true, j)) = (true, j) := (by intro l; induction l with | nil => (intro j; rfl) | cons x xs ih => (intro j; simpa [List.foldl, execute_ok, next_consumed] using ih j)); induction runs with | nil => simp | cons x xs ih => (simp only [List.foldl]; by_cases h : execute_ok d x.1 k n x.2 false = true <;> simp_all [next_consumed])";
+  }
+}

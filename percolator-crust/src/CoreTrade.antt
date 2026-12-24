@@ -1,0 +1,383 @@
+-- Core's trade kernel (Kernels.lean `tradeCore`) modes 0 (open / increase) and 1 (bilateral close), and op 11
+-- Trade (TradeAndLiqOps.lean `handleTrade`), as chains of stages over the intermediate states (like op 12).
+-- op 11 accounts: 0 dex, 1 mkt, 2 pflL (the long side), 3 ownerL (signer), 4 pflS (the short side), 5 ownerS
+-- (signer; may repeat 3), then the trailing markets of the freshness checks. Data [11, mode u8, qty u64, execPrice u64?].
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌*◌, ◌/◌, ◌%◌
+from native.Bool use leb, ltb, eqb
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from native.List use length
+from svm.Bytes use rd
+from svm.Account use Db, Ix, key, isWritable, isSigner, isDup, nAccs, ixLen, fld, Res, ok, err, bind, mem
+from svm.Contract use Eff, wfield, step
+from perc.CoreRefresh use U64, POS_SCALE, BPS_DEN, md, mdOk, mdc, mdcOk, mreq, mreqOk, mn, legB, findLeg, refreshVG, legNotFound
+from perc.CoreLiq use oiO, rawO, adlO, kO, adlOf, closeCap, closeCapOk, freshAt, trail, sarEffects, allocChecks, allocEffects, slotOf,
+  creditChecks, creditEffects, syncStep, debitChecks, debitEffects, freeStep, invalidSide, oracleStale, adlHaircutActive
+from perc.CoreOps use insufficientMargin
+from perc.Errors use arithmeticOverflow, invalidParams, invalidMagic, invalidAccountData, illegalOwner, dexMismatch, marketMismatch,
+  invalidStatus, aliasedAccounts, notEnoughAccountKeys, missingRequiredSignature, ownerMismatch, insufficientFunds, invalidInstructionData
+
+abbrev pub oiLimitExceeded : ℕ
+oiLimitExceeded = 114
+abbrev pub execPriceClamp : ℕ
+execPriceClamp = 130
+abbrev pub MAX_PRICE : ℕ
+MAX_PRICE = 1000000000000
+abbrev pub MAX_MKT_NOTIONAL : ℕ
+MAX_MKT_NOTIONAL = 100000000000000000
+abbrev pub MAX_RAW : ℕ
+MAX_RAW = 10000000000000000
+abbrev pub PREM_ZERO : ℕ
+PREM_ZERO = 4611686018427387904
+abbrev pub MAX_PREM_WEIGHT_E6 : ℕ
+MAX_PREM_WEIGHT_E6 = 250000
+
+-- UInt64 wrapping subtraction and product (the source leaves these unchecked)
+abbrev pub wsub : ℕ → ℕ → ℕ
+wsub a b = cond (leb b a) (a - b) ((a + U64 - b) % U64)
+abbrev pub wmul : ℕ → ℕ → ℕ
+wmul a b = (a * b) % U64
+
+-- ---- `applyExecSpread mData A B qty exec clamp`: A pays B when exec > mark, B pays A when exec < mark
+unfoldable pub spreadOn : Db → ℕ → ℕ → ℕ → Bool
+spreadOn db M qty exec = let mark = fld 8 db M 80 in
+  not (eqb exec 0 || eqb exec mark) && ltb 0 (mdc qty (cond (leb mark exec) (exec - mark) (mark - exec)) POS_SCALE)
+
+unfoldable pub spreadAmt : Db → ℕ → ℕ → ℕ → ℕ
+spreadAmt db M qty exec = let mark = fld 8 db M 80 in mdc qty (cond (leb mark exec) (exec - mark) (mark - exec)) POS_SCALE
+
+unfoldable pub spreadChecks : Db → ℕ → ℕ → ℕ → ℕ → ℕ → Bool → List (Bool × ℕ)
+spreadChecks db M A B qty exec clamp =
+  let mark = fld 8 db M 80 in
+  let diff = cond (leb mark exec) (exec - mark) (mark - exec) in
+  let slip = wsub (fld 8 db M 128) (fld 8 db M 136) in
+  let sp = mdc qty diff POS_SCALE in
+  let up = ltb mark exec in let payer = cond up A B in let payee = cond up B A in
+  cond (eqb exec 0 || eqb exec mark) []
+    ((not clamp || mdOk mark slip BPS_DEN, arithmeticOverflow) ∷ (not clamp || leb diff (md mark slip BPS_DEN), execPriceClamp)
+     ∷ (mdcOk qty diff POS_SCALE, arithmeticOverflow)
+     ∷ cond (ltb 0 sp) [ (leb sp (fld 8 db payer 88), insufficientFunds), (ltb (fld 8 db payee 88 + sp) U64, arithmeticOverflow) ] [])
+
+unfoldable pub spreadEffects : Db → ℕ → ℕ → ℕ → ℕ → ℕ → List Eff
+spreadEffects db M A B qty exec =
+  let up = ltb (fld 8 db M 80) exec in let payer = cond up A B in let payee = cond up B A in let sp = spreadAmt db M qty exec in
+  cond (spreadOn db M qty exec) [ wfield 8 payer 88 (fld 8 db payer 88 - sp), wfield 8 payee 88 (fld 8 db payee 88 + sp) ] []
+
+unfoldable pub spreadStep : ℕ → ℕ → ℕ → ℕ → ℕ → Bool → Db → Res Db
+spreadStep M A B qty exec clamp db = step (spreadChecks db M A B qty exec clamp) (spreadEffects db M A B qty exec) db
+
+-- ---- a portfolio's half of `creditTradeFee`: its fee leaves its capital and the Dex's totalCapital for the
+-- market's rewardAccrued and the Dex's totalRewards (the source does both halves at once; the totals agree)
+unfoldable pub feeChecks : Db → ℕ → ℕ → ℕ → ℕ → List (Bool × ℕ)
+feeChecks db D M F fee =
+  [ (leb fee (fld 8 db F 88), insufficientFunds), (leb fee (fld 8 db D 96), arithmeticOverflow)
+  , (ltb (fld 8 db M 304 + fee) U64, arithmeticOverflow), (ltb (fld 8 db D 120 + fee) U64, arithmeticOverflow) ]
+
+unfoldable pub feeEffects : Db → ℕ → ℕ → ℕ → ℕ → List Eff
+feeEffects db D M F fee =
+  [ wfield 8 F 88 (fld 8 db F 88 - fee), wfield 8 D 96 (fld 8 db D 96 - fee)
+  , wfield 8 M 304 (fld 8 db M 304 + fee), wfield 8 D 120 (fld 8 db D 120 + fee) ]
+
+unfoldable pub feeStep : ℕ → ℕ → ℕ → ℕ → Db → Res Db
+feeStep D M F fee db = cond (eqb fee 0) (ok db) (step (feeChecks db D M F fee) (feeEffects db D M F fee) db)
+
+-- ---- `updatePremiumEwma` (`fillPremium`, `blendPremium`) after a charged fee; its new value
+unfoldable pub premOn : Db → ℕ → ℕ → ℕ → Bool
+premOn db M exec oiRef = not (eqb exec 0) && not (eqb (fld 8 db M 80) 0) && not (eqb oiRef 0) && not (eqb (fld 8 db M 344) 0)
+
+unfoldable pub premV : Db → ℕ → ℕ → ℕ → ℕ → ℕ
+premV db M qty exec oiRef =
+  let mark = fld 8 db M 80 in
+  let diff = cond (leb mark exec) (exec - mark) (mark - exec) in
+  let raw = wmul diff POS_SCALE / mark in
+  let cap = wmul (fld 8 db M 160) 100 in
+  let stored = fld 8 db M 352 in
+  let cur = cond (eqb stored 0) PREM_ZERO stored in
+  let mag = mn raw cap in
+  let sample = cond (leb mark exec) ((PREM_ZERO + mag) % U64) (wsub PREM_ZERO mag) in
+  let weight = mn (wmul qty POS_SCALE / oiRef) MAX_PREM_WEIGHT_E6 in
+  cond (leb cur sample) ((cur + wmul (sample - cur) weight / POS_SCALE) % U64) (wsub cur (wmul (cur - sample) weight / POS_SCALE))
+
+-- ---- `postAdlRawAddU64`: the raw basis minted for `q` effective OI on a side (oi, raw)
+unfoldable pub rawAdd : ℕ → ℕ → ℕ → ℕ
+rawAdd q oi raw = cond (eqb raw 0 || eqb oi raw) q (cond (ltb (md q raw oi) q) q (md q raw oi))
+
+unfoldable pub rawAddOk : ℕ → ℕ → ℕ → List (Bool × ℕ)
+rawAddOk q oi raw = cond (eqb raw 0) []
+  [ (ltb 0 oi, adlHaircutActive), (eqb oi raw || ltb oi raw, invalidParams), (eqb oi raw || mdOk q raw oi, arithmeticOverflow) ]
+
+-- ---- MODE 0 (open / increase): A goes long, B goes short, `qty` effective OI each
+pub record OV : Type 0 where
+  pub oiL : ℕ
+  pub oiS : ℕ
+  pub rL : ℕ
+  pub rS : ℕ
+  pub addL : ℕ
+  pub addS : ℕ
+  pub fee : ℕ
+  pub mx : ℕ
+  pub cs : List (Bool × ℕ)
+
+-- the OI, raw-basis and fee requires once both legs are settled and the spread paid (on `db`)
+unfoldable pub openV : Db → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → OV
+openV db M A B kA kB qty =
+  let oiL = fld 8 db M 208 in let oiS = fld 8 db M 216 in let rL = fld 8 db M 224 in let rS = fld 8 db M 232 in
+  let oiL2 = oiL + qty in let oiS2 = oiS + qty in let mark = fld 8 db M 80 in
+  let mx = cond (ltb oiS2 oiL2) oiL2 oiS2 in
+  let aL = rawAdd qty oiL rL in let aS = rawAdd qty oiS rS in
+  let rL2 = rL + aL in let rS2 = rS + aS in
+  let nL = fld 8 db A (legB kA + 48) + aL in let nS = fld 8 db B (legB kB + 48) + aS in
+  let fee = mreq qty mark (fld 8 db M 152) in
+  record { oiL = oiL2 ; oiS = oiS2 ; rL = rL2 ; rS = rS2 ; addL = aL ; addS = aS ; fee = fee ; mx = mx
+    ; cs = std.List.◌++◌
+      [ (ltb oiL2 U64, arithmeticOverflow), (ltb oiS2 U64, arithmeticOverflow)
+      , (leb oiL2 (fld 8 db M 168) && leb oiS2 (fld 8 db M 168), oiLimitExceeded)
+      , (mdcOk mx mark POS_SCALE, arithmeticOverflow), (leb (mdc mx mark POS_SCALE) MAX_MKT_NOTIONAL, oiLimitExceeded) ]
+      (std.List.◌++◌ (rawAddOk qty oiL rL) (std.List.◌++◌ (rawAddOk qty oiS rS)
+      [ (ltb rL2 U64, arithmeticOverflow), (ltb rS2 U64, arithmeticOverflow)
+      , (leb rL2 MAX_RAW && leb rS2 MAX_RAW && leb oiL2 rL2 && leb oiS2 rS2, oiLimitExceeded)
+      , (ltb nL U64, arithmeticOverflow), (ltb nS U64, arithmeticOverflow)
+      , (closeCapOk nL oiL2 rL2 && closeCapOk nS oiS2 rS2, arithmeticOverflow)
+      , (ltb 0 (closeCap nL oiL2 rL2) && ltb 0 (closeCap nS oiS2 rS2), invalidParams)
+      , (mreqOk qty mark (fld 8 db M 152), arithmeticOverflow)
+      , (eqb fee 0 || (leb fee (fld 8 db A 88) && leb fee (fld 8 db B 88)), insufficientFunds)
+      , (ltb (fee + fee) U64, arithmeticOverflow) ])) }
+
+-- the market's premium EWMA (rewritten unchanged when no fee was charged or the EWMA is off), new OI, raw basis
+-- and ADL indices
+unfoldable pub openMkt : Db → ℕ → ℕ → ℕ → OV → List Eff
+openMkt db M qty exec o =
+  [ wfield 8 M 352 (cond (ltb 0 o.fee && premOn db M exec o.mx) (premV db M qty exec o.mx) (fld 8 db M 352))
+  , wfield 8 M 208 o.oiL, wfield 8 M 216 o.oiS, wfield 8 M 224 o.rL, wfield 8 M 232 o.rS
+  , wfield 8 M 240 (adlOf o.oiL o.rL), wfield 8 M 248 (adlOf o.oiS o.rS) ]
+
+-- `requirePortfolioIm` of F against the candidate markets
+unfoldable pub imCs : ℕ → List ℕ → Db → ℕ → ℕ → List (Bool × ℕ)
+imCs prog mkts db F slot = std.List.◌++◌ (freshAt prog mkts db F slot true)
+  [ (ltb (fld 8 db F 88 + fld 8 db F 16) U64, arithmeticOverflow), (leb (fld 8 db F 104) (fld 8 db F 88 + fld 8 db F 16), insufficientMargin) ]
+
+-- the arguments `tradeCore` reads (TradeArgs) besides the two portfolios
+pub record TA : Type 0 where
+  pub prog : ℕ
+  pub D : ℕ
+  pub M : ℕ
+  pub qty : ℕ
+  pub exec : ℕ
+  pub wide : Bool
+  pub mkts : List ℕ
+  pub slot : ℕ
+
+unfoldable pub openPre : TA → Db → List (Bool × ℕ)
+openPre a d0 = let M = a.M in let last = fld 8 d0 M 88 in let age = cond (leb last a.slot) (a.slot - last) 0 in
+  [ (ltb 0 a.qty, invalidParams), (eqb (fld 1 d0 M 4) 0, invalidStatus), (leb age (fld 8 d0 M 112), oracleStale) ]
+
+unfoldable pub sidesOk : ℕ → ℕ → List (Bool × ℕ)
+sidesOk sA sB = [ (eqb sA 0 || eqb sA 1, invalidSide), (eqb sB 0 || eqb sB 2, invalidSide) ]
+
+unfoldable pub tradeOpen : TA → ℕ → ℕ → Db → Res Db
+tradeOpen a A B d0 =
+  let D = a.D in let M = a.M in let mid = fld 8 d0 M 8 in
+  let last = fld 8 d0 M 88 in let age = cond (leb last a.slot) (a.slot - last) 0 in
+  let kA = slotOf d0 A mid in
+  bind (step (std.List.◌++◌ (openPre a d0) (allocChecks d0 A M mid)) (allocEffects d0 A M mid) d0) (λ d1.
+  let kB = slotOf d1 B mid in
+  bind (step (allocChecks d1 B M mid) (allocEffects d1 B M mid) d1) (λ d2.
+  let sA = fld 1 d2 A (legB kA + 1) in let sB = fld 1 d2 B (legB kB + 1) in
+  let uA = refreshVG false d2 D M A kA a.slot in
+  bind (step (std.List.◌++◌ (sidesOk sA sB) uA.cs) (sarEffects D M A kA a.slot uA) d2) (λ d3.
+  let uB = refreshVG false d3 D M B kB a.slot in
+  bind (step uB.cs (sarEffects D M B kB a.slot uB) d3) (λ d4.
+  bind (spreadStep M A B a.qty a.exec true d4) (λ d5.
+  let o = openV d5 M A B kA kB a.qty in
+  bind (step o.cs [] d5) (λ d5b.
+  bind (feeStep D M A o.fee d5b) (λ d6.
+  bind (feeStep D M B o.fee d6) (λ d7.
+  bind (step [] (openMkt d7 M a.qty a.exec o) d7) (λ d8.
+  bind (step (creditChecks d8 M A kA o.addL) (creditEffects d8 M A kA 1 o.addL) d8) (λ d9.
+  bind (syncStep M A kA a.slot d9) (λ d10.
+  bind (step (creditChecks d10 M B kB o.addS) (creditEffects d10 M B kB 2 o.addS) d10) (λ d11.
+  bind (syncStep M B kB a.slot d11) (λ d12.
+  step (std.List.◌++◌ (imCs a.prog a.mkts d12 A a.slot) (imCs a.prog a.mkts d12 B a.slot)) [] d12)))))))))))))
+
+-- ---- MODE 1 (bilateral close): A's long and B's short both shrink by `qty` effective OI
+-- `sideCapAndRedU64`: the raw basis a close of `qty` removes from a leg of raw `rLeg` on side (oi, rMkt)
+unfoldable pub capOf : ℕ → ℕ → ℕ → ℕ
+capOf oi rMkt rLeg = cond (eqb oi rMkt) (mn rLeg oi) (mn (md rLeg oi rMkt) oi)
+unfoldable pub redOf : ℕ → ℕ → ℕ → ℕ → ℕ
+redOf oi rMkt rLeg qty = cond (eqb qty (capOf oi rMkt rLeg)) rLeg
+  (cond (eqb oi 0 || eqb rMkt 0) rLeg (cond (eqb oi rMkt) (mn qty rLeg)
+    (mn (cond (eqb (mdc qty rMkt oi) 0) 1 (mdc qty rMkt oi)) rLeg)))
+unfoldable pub redOk : ℕ → ℕ → ℕ → ℕ → List (Bool × ℕ)
+redOk oi rMkt rLeg qty =
+  [ (leb qty oi && ltb 0 rLeg && ltb 0 rMkt, invalidParams), (eqb oi rMkt || mdOk rLeg oi rMkt, arithmeticOverflow)
+  , (leb qty (capOf oi rMkt rLeg), invalidParams)
+  , (eqb qty (capOf oi rMkt rLeg) || eqb oi 0 || eqb rMkt 0 || eqb oi rMkt || mdcOk qty rMkt oi, arithmeticOverflow)
+  , (ltb 0 (redOf oi rMkt rLeg qty) && leb (redOf oi rMkt rLeg qty) rLeg && leb (redOf oi rMkt rLeg qty) rMkt, invalidParams) ]
+
+-- `bilateralReduceCore` (5803a0d, #237): with the computed reductions `redL` / `redS`, a residual of close cap 0 is
+-- refused while the other leg keeps raw too (`capCs`), and folded into its leg's reduction when the other leg
+-- closed in full (`redClr`: the leg is cleared, Op 13's ACTIVE accounting); the requires on the APPLIED
+-- reductions and the leg ≤ side raw require (`reduceCs`). Every row is invalidParams, so their order is immaterial
+-- and the applied-reduction rows are equivalent to upstream's rows on the computed ones plus its final OI row.
+unfoldable pub redClr : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+redClr rLeg red remO oi rMkt0 = cond (ltb 0 (rLeg - red) && eqb remO 0 && eqb (closeCap (rLeg - red) oi rMkt0) 0) rLeg red
+
+unfoldable pub capCs : Db → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → List (Bool × ℕ)
+capCs db M A B kA kB qty redL redS =
+  let oiL = fld 8 db M 208 - qty in let oiS = fld 8 db M 216 - qty in let rML = fld 8 db M 224 - redL in let rMS = fld 8 db M 232 - redS in
+  let remL = fld 8 db A (legB kA + 48) - redL in let remS = fld 8 db B (legB kB + 48) - redS in
+  [ (eqb remL 0 || eqb remS 0 || (closeCapOk remL oiL rML && ltb 0 (closeCap remL oiL rML)), invalidParams)
+  , (eqb remS 0 || eqb remL 0 || (closeCapOk remS oiS rMS && ltb 0 (closeCap remS oiS rMS)), invalidParams) ]
+
+unfoldable pub reduceCs : Db → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → List (Bool × ℕ)
+reduceCs db M A B kA kB qty redL redS =
+  let oiL = fld 8 db M 208 in let oiS = fld 8 db M 216 in let rML = fld 8 db M 224 in let rMS = fld 8 db M 232 in
+  let rLL = fld 8 db A (legB kA + 48) in let rLS = fld 8 db B (legB kB + 48) in
+  [ (leb qty oiL && leb qty oiS && ltb 0 redL && ltb 0 redS && leb redL rML && leb redS rMS, invalidParams)
+  , (leb redL rLL && leb redS rLS && leb rLL rML && leb rLS rMS, invalidParams)
+  , (leb (oiL - qty) (rML - redL) && leb (oiS - qty) (rMS - redS), invalidParams) ]
+
+unfoldable pub reduceMkt : Db → ℕ → ℕ → ℕ → ℕ → List Eff
+reduceMkt db M qty redL redS =
+  let oiL = fld 8 db M 208 - qty in let oiS = fld 8 db M 216 - qty in let rL = fld 8 db M 224 - redL in let rS = fld 8 db M 232 - redS in
+  [ wfield 8 M 208 oiL, wfield 8 M 216 oiS, wfield 8 M 224 rL, wfield 8 M 232 rS, wfield 8 M 240 (adlOf oiL rL), wfield 8 M 248 (adlOf oiS rS) ]
+
+unfoldable pub closePre : TA → ℕ → ℕ → Db → List (Bool × ℕ)
+closePre a A B d0 = let M = a.M in let mid = fld 8 d0 M 8 in let st = fld 1 d0 M 4 in
+  let kA = findLeg d0 A mid in let kB = findLeg d0 B mid in
+  [ (ltb 0 a.qty, invalidParams), (eqb st 0 || eqb st 1, invalidStatus), (ltb kA 8 && ltb kB 8, legNotFound)
+  , (eqb (fld 32 d0 A (legB kA + 16)) M, marketMismatch), (eqb (fld 32 d0 B (legB kB + 16)) M, marketMismatch)
+  , (eqb (fld 1 d0 A (legB kA + 1)) 1 && eqb (fld 1 d0 B (legB kB + 1)) 2, invalidSide) ]
+
+unfoldable pub tradeClose : TA → ℕ → ℕ → Db → Res Db
+tradeClose a A B d0 =
+  let D = a.D in let M = a.M in let mid = fld 8 d0 M 8 in let st = fld 1 d0 M 4 in
+  let kA = findLeg d0 A mid in let kB = findLeg d0 B mid in
+  let uA = refreshVG false d0 D M A kA a.slot in
+  bind (step (std.List.◌++◌ (closePre a A B d0) uA.cs) (sarEffects D M A kA a.slot uA) d0) (λ d1.
+  let uB = refreshVG false d1 D M B kB a.slot in
+  bind (step uB.cs (sarEffects D M B kB a.slot uB) d1) (λ d2.
+  let oiL = fld 8 d2 M 208 in let oiS = fld 8 d2 M 216 in let rML = fld 8 d2 M 224 in let rMS = fld 8 d2 M 232 in
+  let rLL = fld 8 d2 A (legB kA + 48) in let rLS = fld 8 d2 B (legB kB + 48) in
+  let redL0 = redOf oiL rML rLL a.qty in let redS0 = redOf oiS rMS rLS a.qty in
+  let redL = redClr rLL redL0 (rLS - redS0) (oiL - a.qty) (rML - redL0) in
+  let redS = redClr rLS redS0 (rLL - redL0) (oiS - a.qty) (rMS - redS0) in
+  bind (step (std.List.◌++◌ (redOk oiL rML rLL a.qty) (std.List.◌++◌ (redOk oiS rMS rLS a.qty)
+               (std.List.◌++◌ (capCs d2 M A B kA kB a.qty redL0 redS0) (reduceCs d2 M A B kA kB a.qty redL redS))))
+             (reduceMkt d2 M a.qty redL redS) d2) (λ d3.
+  bind (step (debitChecks d3 M A kA redL) (debitEffects d3 M A kA redL) d3) (λ d4.
+  bind (syncStep M A kA a.slot d4) (λ d5.
+  bind (step (debitChecks d5 M B kB redS) (debitEffects d5 M B kB redS) d5) (λ d6.
+  bind (syncStep M B kB a.slot d6) (λ d7.
+  -- the close's spread: B pays A when exec > mark (it buys), A pays B when exec < mark; unclamped for a signed wide close
+  bind (spreadStep M B A a.qty a.exec (not a.wide) d7) (λ d8.
+  let mark = fld 8 d8 M 80 in
+  let payer = cond (ltb mark a.exec) B A in
+  bind (step (cond (eqb a.exec 0 || eqb a.exec mark) [] (imCs a.prog a.mkts d8 payer a.slot)) [] d8) (λ d9.
+  bind (freeStep A kA d9) (λ d10. freeStep B kB d10))))))))))
+
+-- ---- MODES 2 / 3 (hand-off): the seller L passes `qty` of its long (2) / short (3) leg to the buyer S; the
+-- market's OI, raw basis and ADL are untouched; the buyer pays the trade fee
+unfoldable pub handPre : TA → ℕ → ℕ → Db → List (Bool × ℕ)
+handPre a mode L d0 =
+  let M = a.M in let mid = fld 8 d0 M 8 in let st = fld 1 d0 M 4 in
+  let last = fld 8 d0 M 88 in let age = cond (leb last a.slot) (a.slot - last) 0 in
+  let tgt = cond (eqb mode 2) 1 2 in let oiSide = fld 8 d0 M (cond (eqb mode 2) 208 216) in
+  let kS = findLeg d0 L mid in
+  [ (ltb 0 a.qty, invalidParams), (eqb st 0 || eqb st 1, invalidStatus), (not (eqb st 0) || leb age (fld 8 d0 M 112), oracleStale)
+  , (ltb 0 oiSide && leb a.qty oiSide, invalidParams), (ltb kS 8, legNotFound), (eqb (fld 32 d0 L (legB kS + 16)) M, marketMismatch)
+  , (eqb (fld 1 d0 L (legB kS + 1)) tgt, invalidSide) ]
+
+unfoldable pub tradeHand : TA → ℕ → ℕ → ℕ → Db → Res Db
+tradeHand a mode L S d0 =
+  let D = a.D in let M = a.M in let mid = fld 8 d0 M 8 in
+  let tgt = cond (eqb mode 2) 1 2 in let oiO2 = cond (eqb mode 2) 208 216 in let rO2 = cond (eqb mode 2) 224 232 in
+  let oiSide = fld 8 d0 M oiO2 in
+  let kS = findLeg d0 L mid in let kB = slotOf d0 S mid in
+  bind (step (std.List.◌++◌ (handPre a mode L d0) (allocChecks d0 S M mid)) (allocEffects d0 S M mid) d0) (λ d1.
+  let sB = fld 1 d1 S (legB kB + 1) in
+  let uL = refreshVG false d1 D M L kS a.slot in
+  bind (step ((eqb sB 0 || eqb sB tgt, invalidSide) ∷ uL.cs) (sarEffects D M L kS a.slot uL) d1) (λ d2.
+  let uS = refreshVG false d2 D M S kB a.slot in
+  bind (step uS.cs (sarEffects D M S kB a.slot uS) d2) (λ d3.
+  let rSell = fld 8 d3 L (legB kS + 48) in let rMkt = fld 8 d3 M rO2 in
+  let xf = redOf oiSide rMkt rSell a.qty in
+  bind (step (std.List.◌++◌ (redOk oiSide rMkt rSell a.qty) (std.List.◌++◌
+       [ (eqb (rSell - xf) 0 || (closeCapOk (rSell - xf) oiSide rMkt && ltb 0 (closeCap (rSell - xf) oiSide rMkt)), invalidParams) ]
+       (debitChecks d3 M L kS xf)))
+     (debitEffects d3 M L kS xf) d3) (λ d4.
+  bind (syncStep M L kS a.slot d4) (λ d5.
+  bind (cond (eqb mode 2) (spreadStep M S L a.qty a.exec true d5) (spreadStep M L S a.qty a.exec true d5)) (λ d6.
+  let mark = fld 8 d6 M 80 in let fee = mreq a.qty mark (fld 8 d6 M 152) in
+  bind (step [ (mreqOk a.qty mark (fld 8 d6 M 152), arithmeticOverflow) ] [] d6) (λ d6b.
+  bind (feeStep D M S fee d6b) (λ d7.
+  bind (step [] (cond (eqb fee 0) [] [ wfield 8 M 352 (cond (premOn d7 M a.exec oiSide) (premV d7 M a.qty a.exec oiSide) (fld 8 d7 M 352)) ]) d7) (λ d8.
+  bind (step (creditChecks d8 M S kB xf) (creditEffects d8 M S kB tgt xf) d8) (λ d9.
+  bind (syncStep M S kB a.slot d9) (λ d10.
+  let sellerPaid = not (eqb a.exec 0 || eqb a.exec mark) && ((eqb mode 2 && ltb a.exec mark) || (eqb mode 3 && ltb mark a.exec)) in
+  bind (step (std.List.◌++◌ (imCs a.prog a.mkts d10 S a.slot) (cond sellerPaid (imCs a.prog a.mkts d10 L a.slot) [])) [] d10) (λ d11.
+  freeStep L kS d11))))))))))))
+
+-- ---- MODE 4 (netted, `tradeNettedCore`): the buyer B buys `qty` from the seller S: first a bilateral close of
+-- S's long against B's short, then a hand-off of what is left of either, then an open of the rest
+-- `legCloseCapU64`: what a close could take from F's leg on M of side `tgt` (0 if none)
+unfoldable pub closeCapOf : Db → ℕ → ℕ → ℕ → ℕ
+closeCapOf db M F tgt = let k = findLeg db F (fld 8 db M 8) in let lb = legB k in let rL = fld 8 db F (lb + 48) in
+  let oi = fld 8 db M (cond (eqb tgt 1) 208 216) in let raw = fld 8 db M (cond (eqb tgt 1) 224 232) in
+  cond (leb 8 k || not (eqb (fld 1 db F (lb + 1)) tgt) || eqb rL 0 || eqb oi 0 || eqb raw 0) 0
+    (cond (eqb oi raw) (mn rL oi) (mn (md rL oi raw) oi))
+unfoldable pub closeCapOfOk : Db → ℕ → ℕ → ℕ → Bool
+closeCapOfOk db M F tgt = let k = findLeg db F (fld 8 db M 8) in let lb = legB k in let rL = fld 8 db F (lb + 48) in
+  let oi = fld 8 db M (cond (eqb tgt 1) 208 216) in let raw = fld 8 db M (cond (eqb tgt 1) 224 232) in
+  leb 8 k || not (eqb (fld 1 db F (lb + 1)) tgt) || eqb rL 0 || eqb oi 0 || eqb raw 0 || eqb oi raw || mdOk rL oi raw
+
+abbrev pub withQ : TA → ℕ → TA
+withQ a q = record a { qty = q }
+
+unfoldable pub tradeNet : TA → ℕ → ℕ → Db → Res Db
+tradeNet a B S d0 =
+  let M = a.M in
+  let cB = closeCapOf d0 M B 2 in let cS = closeCapOf d0 M S 1 in let both = mn a.qty (mn cB cS) in
+  bind (step [ (ltb 0 a.qty, invalidParams), (closeCapOfOk d0 M B 2 && closeCapOfOk d0 M S 1, arithmeticOverflow) ] [] d0) (λ d0b.
+  bind (cond (ltb 0 both) (tradeClose (withQ a both) S B d0b) (ok d0b)) (λ d1.
+  let rem1 = a.qty - both in
+  let rS = closeCapOf d1 M S 1 in let rB = closeCapOf d1 M B 2 in
+  bind (step [ (eqb rem1 0 || (closeCapOfOk d1 M S 1 && closeCapOfOk d1 M B 2), arithmeticOverflow) ] [] d1) (λ d1b.
+  let hS = mn rem1 rS in let hB = mn rem1 rB in
+  bind (cond (eqb rem1 0) (ok d1b) (cond (ltb 0 rS) (tradeHand (withQ a hS) 2 S B d1b) (cond (ltb 0 rB) (tradeHand (withQ a hB) 3 B S d1b) (ok d1b)))) (λ d2.
+  let rem2 = cond (eqb rem1 0) 0 (cond (ltb 0 rS) (rem1 - hS) (cond (ltb 0 rB) (rem1 - hB) rem1)) in
+  cond (ltb 0 rem2) (tradeOpen (withQ a rem2) B S d2) (ok d2)))))
+
+-- ---- OP 11 Trade
+abbrev pub modeT : Ix → ℕ
+modeT ix = rd 1 ix.ixd 1
+abbrev pub qtyT : Ix → ℕ
+qtyT ix = rd 8 ix.ixd 2
+abbrev pub execT : Ix → ℕ
+execT ix = cond (leb 18 (ixLen ix)) (rd 8 ix.ixd 10) 0
+
+unfoldable pub tradeHead : Ix → Db → List (Bool × ℕ)
+tradeHead ix db =
+  let D = key ix 0 in let M = key ix 1 in let A = key ix 2 in let B = key ix 4 in
+  std.List.◌++◌ ((leb 6 (nAccs ix), notEnoughAccountKeys) ∷ perc.Ins.Module.nonDup ix 0 5)
+  [ (not (isDup ix 5) || eqb (key ix 5) (key ix 3), aliasedAccounts), (leb 10 (ixLen ix), invalidInstructionData), (isSigner ix 3, missingRequiredSignature), (isSigner ix 5, missingRequiredSignature)
+  , (isWritable ix 0, invalidAccountData), (isWritable ix 1, invalidAccountData), (isWritable ix 2, invalidAccountData), (isWritable ix 4, invalidAccountData)
+  , (not (eqb A B), aliasedAccounts)
+  , (eqb (db D).owner ix.prog, illegalOwner), (eqb (length (db D).bytes) perc.Core.DEX_SIZE, invalidAccountData), (eqb (fld 4 db D 0) perc.Core.MAGIC_DEX, invalidMagic)
+  , (eqb (db M).owner ix.prog, illegalOwner), (eqb (length (db M).bytes) perc.Core.MKT_SIZE, invalidAccountData), (eqb (fld 4 db M 0) perc.Core.MAGIC_MARKET, invalidMagic)
+  , (eqb (db A).owner ix.prog, illegalOwner), (eqb (length (db A).bytes) perc.Core.PFL_SIZE, invalidAccountData), (eqb (fld 4 db A 0) perc.Core.MAGIC_PORTFOLIO, invalidMagic)
+  , (eqb (db B).owner ix.prog, illegalOwner), (eqb (length (db B).bytes) perc.Core.PFL_SIZE, invalidAccountData), (eqb (fld 4 db B 0) perc.Core.MAGIC_PORTFOLIO, invalidMagic)
+  , (eqb (fld 32 db M 16) D, dexMismatch), (eqb (fld 32 db A 24) D, dexMismatch), (eqb (fld 32 db B 24) D, dexMismatch)
+  , (eqb (fld 32 db A 56) (key ix 3), ownerMismatch), (eqb (fld 32 db B 56) (key ix 5), ownerMismatch)
+  , (leb (execT ix) MAX_PRICE, invalidParams) ]
+
+abbrev pub taOf : Ix → TA
+taOf ix = record { prog = ix.prog ; D = key ix 0 ; M = key ix 1 ; qty = qtyT ix ; exec = execT ix ; wide = true
+  ; mkts = key ix 1 ∷ trail ix 6 ; slot = ix.slot }
+
+unfoldable pub trade : Ix → Db → Res Db
+trade ix db = bind (step (tradeHead ix db) [] db) (λ d0.
+  cond (eqb (modeT ix) 0) (tradeOpen (taOf ix) (key ix 2) (key ix 4) d0)
+    (cond (eqb (modeT ix) 1) (tradeClose (taOf ix) (key ix 2) (key ix 4) d0)
+    (cond (eqb (modeT ix) 2 || eqb (modeT ix) 3) (tradeHand (taOf ix) (modeT ix) (key ix 2) (key ix 4) d0)
+    (cond (eqb (modeT ix) 4) (tradeNet (taOf ix) (key ix 2) (key ix 4) d0) (err invalidParams)))))

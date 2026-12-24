@@ -53,6 +53,24 @@ The proof covers the optimized bytes, and the receipt says `"optimize": true`. O
 transfers, `muldiv` or `mark` get shorter. The rest compile as before. It is off by default, so existing builds keep
 their bytes.
 
+### Fast instructions
+
+Write `fast` in front of an instruction that runs often:
+
+```
+fast instruction buy(curve: mut Curve, position: mut Position, buyer: signer, paid: u64, minimum: u64) { ... }
+```
+
+With `--optimize` it gets a second, shorter copy at the start of the program. Fast instructions share their account layout
+checks, keep values in registers, and use a short exact division for `muldiv` when the numbers allow it. Anything unusual
+starts over in the ordinary code, so results and error codes stay the same, and the proof covers both copies. On the
+[launchpad](../examples/launchpad/README.md) a buy went from 230 to 142 compute units.
+
+It handles program accounts (`mut`, or read-only), signers and wallets. The body may use `let`, `require` with `&&`, sums,
+differences, division by a constant, `muldiv`, functions without branches, `send` from a program account, and one `if`
+at the end. Anything else keeps only its ordinary code. The program gets larger, and a call that starts over costs more, so mark
+only what runs often. Put the most frequent one first. Without `--optimize`, `fast` changes nothing.
+
 ## An example
 
 This is the starter, a spending limit for an AI agent, slightly shortened. The

@@ -1,0 +1,4 @@
+SLH-DSA-SHA2 verification: hash calls and hash-syscall compute, 2,000 random signatures
+  SLH-DSA-128s: signature 7,856 bytes; calls mean 2,123, max 2,399; CU mean 296,291, max 334,435; 24% of 1.4M at the max
+  SLH-DSA-128f: signature 17,088 bytes; calls mean 6,203, max 6,636; CU mean 863,790, max 923,541; 66% of 1.4M at the max
+  per-call prices: F 138 CU, H 144 CU

@@ -38,6 +38,7 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 
 - [Conformance Hub](../conformance/README.md): pinned fixtures, evidence scopes and proposed participation tracks.
 - [Machine-readable catalog](../conformance/catalog.json): versioned reference paths and Git blob identities.
+- [SVM notes](../svm-notes/README.md): Crust's own research notes, and how to write one.
 - [Contribute an SVM crypto note](CONTRIBUTING-SVM.md): pinned research collection and submission checklist.
 
 ## Language, compiler, and CLI

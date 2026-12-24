@@ -1,0 +1,10 @@
+spec example {
+  chain solana;
+  fn allow(signed: bool, owner: bool) -> bool {
+    signed && owner
+  }
+  obligation unsigned_denied {
+    statement: "∀ (o : Bool), allow false o = false";
+    proof: "by intros; simp [allow]";
+  }
+}

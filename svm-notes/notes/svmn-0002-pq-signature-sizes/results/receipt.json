@@ -1,0 +1,397 @@
+{
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The limits are 1232 bytes for legacy and v0 transactions and 4096 bytes for v1 transactions. A cluster that changes them changes these results."
+    },
+    {
+      "id": "A2",
+      "text": "FN-DSA-512 sizes are those of the draft format in the fn-dsa 0.4.0 crate, which is not Falcon round-3. FIPS 206 is not final, so they may change."
+    }
+  ],
+  "boundaries": {
+    "devnet_references_were_fetched": false,
+    "executable_evidence_is_a_proof": false,
+    "model_proofs_cover_bytecode": false,
+    "signature_conformance_is_onchain_verification": false
+  },
+  "claims": [
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "spec",
+        "lean"
+      ],
+      "id": "C1",
+      "labels": [
+        "proved",
+        "proved"
+      ],
+      "rests_on": [
+        "A1"
+      ],
+      "status": "supported",
+      "text": "A signature larger than the transaction limit fits in no transaction, whatever else that transaction carries.",
+      "trusts": [
+        "T1"
+      ]
+    },
+    {
+      "class": "model_proofs",
+      "evidence": [
+        "lean"
+      ],
+      "id": "C2",
+      "labels": [
+        "proved"
+      ],
+      "rests_on": [
+        "A1"
+      ],
+      "status": "supported",
+      "text": "With a fixed number of free bytes per transaction, the rounded-up quotient is the least number of pieces that carries a signature.",
+      "trusts": [
+        "T1"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "fn-dsa-packet",
+        "fn-dsa-key-packet",
+        "fn-dsa-key-v1"
+      ],
+      "id": "C3",
+      "labels": [
+        "computed",
+        "computed",
+        "computed"
+      ],
+      "rests_on": [
+        "A1",
+        "A2"
+      ],
+      "status": "supported",
+      "text": "An FN-DSA-512 signature is within 1232 bytes. With its public key it is not, but both are within 4096 bytes.",
+      "trusts": [
+        "T2"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "ml-dsa-packet",
+        "ml-dsa-key-v1",
+        "ml-dsa-two-v1"
+      ],
+      "id": "C4",
+      "labels": [
+        "computed",
+        "computed",
+        "computed"
+      ],
+      "rests_on": [
+        "A1"
+      ],
+      "status": "supported",
+      "text": "An ML-DSA-44 signature is over 1232 bytes. It is within 4096 bytes together with its public key, but two such signatures are not.",
+      "trusts": [
+        "T2"
+      ]
+    },
+    {
+      "class": "executable",
+      "evidence": [
+        "slh-dsa-v1"
+      ],
+      "id": "C5",
+      "labels": [
+        "computed"
+      ],
+      "rests_on": [
+        "A1"
+      ],
+      "status": "supported",
+      "text": "An SLH-DSA-SHA2-128s signature is over 4096 bytes.",
+      "trusts": [
+        "T2"
+      ]
+    }
+  ],
+  "evidence": {
+    "executable": [
+      {
+        "class": "executable",
+        "components": [
+          [
+            "fn-dsa-512-signature",
+            666
+          ]
+        ],
+        "expect": "fits",
+        "id": "fn-dsa-packet",
+        "kind": "size-budget",
+        "label": "computed",
+        "limit": "packet",
+        "limit_bytes": 1232,
+        "outcome": "fits",
+        "sources": "Ed25519 sizes from RFC 8032; PQ and registry sizes from pq_registry.SCHEMES / RECORD_LEN; 1232-byte legacy and v0 packet, 4096-byte v1 transaction (SIMD-0296, SIMD-0385)",
+        "total_bytes": 666
+      },
+      {
+        "class": "executable",
+        "components": [
+          [
+            "fn-dsa-512-signature",
+            666
+          ],
+          [
+            "fn-dsa-512-public-key",
+            897
+          ]
+        ],
+        "expect": "exceeds",
+        "id": "fn-dsa-key-packet",
+        "kind": "size-budget",
+        "label": "computed",
+        "limit": "packet",
+        "limit_bytes": 1232,
+        "outcome": "exceeds",
+        "sources": "Ed25519 sizes from RFC 8032; PQ and registry sizes from pq_registry.SCHEMES / RECORD_LEN; 1232-byte legacy and v0 packet, 4096-byte v1 transaction (SIMD-0296, SIMD-0385)",
+        "total_bytes": 1563
+      },
+      {
+        "class": "executable",
+        "components": [
+          [
+            "fn-dsa-512-signature",
+            666
+          ],
+          [
+            "fn-dsa-512-public-key",
+            897
+          ]
+        ],
+        "expect": "fits",
+        "id": "fn-dsa-key-v1",
+        "kind": "size-budget",
+        "label": "computed",
+        "limit": "tx-v1",
+        "limit_bytes": 4096,
+        "outcome": "fits",
+        "sources": "Ed25519 sizes from RFC 8032; PQ and registry sizes from pq_registry.SCHEMES / RECORD_LEN; 1232-byte legacy and v0 packet, 4096-byte v1 transaction (SIMD-0296, SIMD-0385)",
+        "total_bytes": 1563
+      },
+      {
+        "class": "executable",
+        "components": [
+          [
+            "ml-dsa-44-signature",
+            2420
+          ]
+        ],
+        "expect": "exceeds",
+        "id": "ml-dsa-packet",
+        "kind": "size-budget",
+        "label": "computed",
+        "limit": "packet",
+        "limit_bytes": 1232,
+        "outcome": "exceeds",
+        "sources": "Ed25519 sizes from RFC 8032; PQ and registry sizes from pq_registry.SCHEMES / RECORD_LEN; 1232-byte legacy and v0 packet, 4096-byte v1 transaction (SIMD-0296, SIMD-0385)",
+        "total_bytes": 2420
+      },
+      {
+        "class": "executable",
+        "components": [
+          [
+            "ml-dsa-44-signature",
+            2420
+          ],
+          [
+            "ml-dsa-44-public-key",
+            1312
+          ]
+        ],
+        "expect": "fits",
+        "id": "ml-dsa-key-v1",
+        "kind": "size-budget",
+        "label": "computed",
+        "limit": "tx-v1",
+        "limit_bytes": 4096,
+        "outcome": "fits",
+        "sources": "Ed25519 sizes from RFC 8032; PQ and registry sizes from pq_registry.SCHEMES / RECORD_LEN; 1232-byte legacy and v0 packet, 4096-byte v1 transaction (SIMD-0296, SIMD-0385)",
+        "total_bytes": 3732
+      },
+      {
+        "class": "executable",
+        "components": [
+          [
+            "ml-dsa-44-signature",
+            2420
+          ],
+          [
+            "ml-dsa-44-signature",
+            2420
+          ]
+        ],
+        "expect": "exceeds",
+        "id": "ml-dsa-two-v1",
+        "kind": "size-budget",
+        "label": "computed",
+        "limit": "tx-v1",
+        "limit_bytes": 4096,
+        "outcome": "exceeds",
+        "sources": "Ed25519 sizes from RFC 8032; PQ and registry sizes from pq_registry.SCHEMES / RECORD_LEN; 1232-byte legacy and v0 packet, 4096-byte v1 transaction (SIMD-0296, SIMD-0385)",
+        "total_bytes": 4840
+      },
+      {
+        "class": "executable",
+        "components": [
+          [
+            "slh-dsa-sha2-128s-signature",
+            7856
+          ]
+        ],
+        "expect": "exceeds",
+        "id": "slh-dsa-v1",
+        "kind": "size-budget",
+        "label": "computed",
+        "limit": "tx-v1",
+        "limit_bytes": 4096,
+        "outcome": "exceeds",
+        "sources": "Ed25519 sizes from RFC 8032; PQ and registry sizes from pq_registry.SCHEMES / RECORD_LEN; 1232-byte legacy and v0 packet, 4096-byte v1 transaction (SIMD-0296, SIMD-0385)",
+        "total_bytes": 7856
+      }
+    ],
+    "model_proofs": [
+      {
+        "audit": {
+          "forbidden": [],
+          "status": "passed"
+        },
+        "class": "model_proofs",
+        "id": "spec",
+        "kind": "crust-spec",
+        "label": "proved",
+        "obligations": [
+          "oversized_signature_is_refused",
+          "a_small_signature_is_not_enough"
+        ],
+        "path": "spec.crust",
+        "prover": {
+          "axioms": {
+            "a_small_signature_is_not_enough": [],
+            "oversized_signature_is_refused": []
+          },
+          "model_sha256": "7761ff954ddedebc12faab1f542afed0ce63a1aa04dbd86f8cc34492f158fe66",
+          "schema": "crust/verification-receipt/v1",
+          "statuses": {
+            "a_small_signature_is_not_enough": "proved",
+            "oversized_signature_is_refused": "proved"
+          }
+        },
+        "sha256": "920bfeddfa936590b4d54036a7e05dda520fe02a4ed9b76627667dd703c0c157",
+        "spec": "pq_signature_sizes"
+      },
+      {
+        "audit": {
+          "forbidden": [],
+          "missing_theorems": [],
+          "status": "passed"
+        },
+        "class": "model_proofs",
+        "id": "lean",
+        "kernel": {
+          "axioms": {
+            "Crust.Svmn0002.fits_with_fewer_bytes": [
+              "Quot.sound",
+              "propext"
+            ],
+            "Crust.Svmn0002.over_limit_never_fits": [
+              "Quot.sound",
+              "propext"
+            ],
+            "Crust.Svmn0002.pieces_cover": [
+              "Quot.sound",
+              "propext"
+            ],
+            "Crust.Svmn0002.pieces_least": [
+              "Quot.sound",
+              "propext"
+            ]
+          },
+          "exit": 0,
+          "lean": "4.36.0",
+          "replayed": true
+        },
+        "kind": "lean-file",
+        "label": "proved",
+        "path": "lean/Note.lean",
+        "sha256": "f5cc37f5c5a8a0e7d8f4f28925e84366ddd393d2fa087eee49faaad3b56af326",
+        "statements": {
+          "Crust.Svmn0002.fits_with_fewer_bytes": "∀ (limit other other' sig : Nat),\n  instLENat.le other other' →\n    Crust.Svmn0002.Fits limit other' sig → Crust.Svmn0002.Fits limit other sig",
+          "Crust.Svmn0002.over_limit_never_fits": "∀ (limit sig : Nat),\n  instLTNat.lt limit sig → ∀ (other : Nat), Not (Crust.Svmn0002.Fits limit other sig)",
+          "Crust.Svmn0002.pieces_cover": "∀ (room sig : Nat),\n  instLTNat.lt 0 room → instLENat.le sig (instHMul.hMul (Crust.Svmn0002.pieces room sig) room)",
+          "Crust.Svmn0002.pieces_least": "∀ (room sig n : Nat),\n  instLTNat.lt 0 room →\n    instLENat.le sig (instHMul.hMul n room) → instLENat.le (Crust.Svmn0002.pieces room sig) n"
+        },
+        "theorems": [
+          "Crust.Svmn0002.over_limit_never_fits",
+          "Crust.Svmn0002.fits_with_fewer_bytes",
+          "Crust.Svmn0002.pieces_cover",
+          "Crust.Svmn0002.pieces_least"
+        ]
+      }
+    ],
+    "signature_conformance": []
+  },
+  "files": {
+    "lean/Note.lean": "f5cc37f5c5a8a0e7d8f4f28925e84366ddd393d2fa087eee49faaad3b56af326",
+    "spec.crust": "920bfeddfa936590b4d54036a7e05dda520fe02a4ed9b76627667dd703c0c157"
+  },
+  "kind": "receipt",
+  "manifest_sha256": "1aaa9c50f8945fe2c63efd97c7071cf8471b59a102e12dd5b844610fa68ec5b3",
+  "mode": "full",
+  "note": {
+    "chain": "solana",
+    "id": "SVMN-0002",
+    "title": "Which post-quantum signatures fit in a Solana transaction?"
+  },
+  "schema": "crust-svm-research/v1",
+  "structure_errors": [],
+  "summary": {
+    "executable": {
+      "computed": 7
+    },
+    "model_proofs": {
+      "proved": 2
+    },
+    "signature_conformance": {}
+  },
+  "svm": {
+    "ed25519_public_key_bytes": 32,
+    "ed25519_signature_bytes": 64,
+    "packet_bytes": 1232,
+    "pq_registry_format": "clawd-pqkr-v1",
+    "sbpf_version": 3,
+    "signature_scheme": "ed25519",
+    "tx_compute_unit_cap": 1400000,
+    "tx_v1_bytes": 4096
+  },
+  "toolchain": {
+    "lean": "4.36.0",
+    "mldsa_provider": true,
+    "python": "3.13.18",
+    "z3": true
+  },
+  "trusted": [
+    {
+      "id": "T1",
+      "text": "Lean's kernel, and the Crust spec compiler that states the model."
+    },
+    {
+      "id": "T2",
+      "text": "The published key and signature sizes recorded in pq_registry.py."
+    }
+  ],
+  "verdict": "pass"
+}

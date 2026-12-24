@@ -1,0 +1,94 @@
+-- InsuranceModule constants, error codes and exact byte offsets
+-- (percolator-lean `Percolator/InsuranceModule.lean` lines 56-122)
+from Prim.Native.Nat use ℕ
+
+abbrev pub MAGIC_INS_POOL : ℕ
+MAGIC_INS_POOL = 0x50534E49
+abbrev pub MAGIC_INS_RECPT : ℕ
+MAGIC_INS_RECPT = 0x52534E49
+abbrev pub MAGIC_CLOSED : ℕ
+MAGIC_CLOSED = 0x44454144
+abbrev pub DEAD_INS_SHARES : ℕ
+DEAD_INS_SHARES = 1000
+
+-- IErr
+abbrev pub progMismatch : ℕ
+progMismatch = 500
+abbrev pub dexMismatchI : ℕ
+dexMismatchI = 501
+abbrev pub mktMismatch : ℕ
+mktMismatch = 502
+abbrev pub mintMismatchI : ℕ
+mintMismatchI = 503
+abbrev pub poolMismatch : ℕ
+poolMismatch = 504
+abbrev pub cooldownActive : ℕ
+cooldownActive = 505
+abbrev pub poolWipedOut : ℕ
+poolWipedOut = 508
+abbrev pub sharesNonzero : ℕ
+sharesNonzero = 509
+abbrev pub minSharesNotMet : ℕ
+minSharesNotMet = 510
+abbrev pub withdrawNotRequested : ℕ
+withdrawNotRequested = 511
+abbrev pub withdrawExceedsRequest : ℕ
+withdrawExceedsRequest = 512
+abbrev pub withdrawTimerActive : ℕ
+withdrawTimerActive = 513
+abbrev pub withdrawAlreadyPending : ℕ
+withdrawAlreadyPending = 514
+abbrev pub minPayoutNotMet : ℕ
+minPayoutNotMet = 515
+
+-- InsPool (168 B)
+abbrev pub POOL_SIZE : ℕ
+POOL_SIZE = 168
+abbrev pub P_magic : ℕ
+P_magic = 0
+abbrev pub P_poolKind : ℕ
+P_poolKind = 5
+abbrev pub P_cooldownSlots : ℕ
+P_cooldownSlots = 8
+abbrev pub P_totalShares : ℕ
+P_totalShares = 16
+abbrev pub P_percolatorProg : ℕ
+P_percolatorProg = 24
+abbrev pub P_dex : ℕ
+P_dex = 56
+abbrev pub P_market : ℕ
+P_market = 88
+abbrev pub P_quoteMint : ℕ
+P_quoteMint = 120
+abbrev pub P_withdrawDelaySlots : ℕ
+P_withdrawDelaySlots = 152
+abbrev pub P_marketId : ℕ
+P_marketId = 160
+
+-- InsReceipt (136 B)
+abbrev pub REC_SIZE : ℕ
+REC_SIZE = 136
+abbrev pub R_magic : ℕ
+R_magic = 0
+abbrev pub R_lastDepositBucket : ℕ
+R_lastDepositBucket = 4
+abbrev pub R_shares : ℕ
+R_shares = 8
+abbrev pub R_pool : ℕ
+R_pool = 16
+abbrev pub R_owner : ℕ
+R_owner = 48
+abbrev pub R_lastDepositSlot : ℕ
+R_lastDepositSlot = 80
+abbrev pub R_pending : ℕ
+R_pending = 88
+abbrev pub R_unlock : ℕ
+R_unlock = 96
+abbrev pub R_startSlot : ℕ
+R_startSlot = 104
+abbrev pub R_requestSlot : ℕ
+R_requestSlot = 112
+abbrev pub R_exitCap : ℕ
+R_exitCap = 120
+abbrev pub R_minShares : ℕ
+R_minShares = 128

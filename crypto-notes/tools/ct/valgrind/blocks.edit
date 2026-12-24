@@ -1,0 +1,4 @@
+# Two branches to one place stay apart (--vex-guest-chase=no), and a load stays when its value is overwritten unused
+# (--px-default=allregs-at-each-insn), whoever starts valgrind.
+sed -i -E 's/(vcon->guest_chase += )True/\1False/; s/(vcon->iropt_register_updates_default += )\w+/\1VexRegUpdAllregsAtEachInsn/' VEX/priv/main_main.c
+[ "$(grep -cE 'guest_chase += False|updates_default += VexRegUpdAllregsAtEachInsn' VEX/priv/main_main.c)" = 2 ]

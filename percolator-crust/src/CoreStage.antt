@@ -1,0 +1,453 @@
+-- Generic `CoreOwn.SP` producers for one `step` of Core's own data: a quiet step (it leaves every field the
+-- invariants read alone, except possibly moving value between a portfolio's capital and lock), the settle
+-- stage (`settleAndRefreshLeg`), and the liquidation fee stage.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌, ◌%◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff, leb-eq-true_iff, ltb-eq-true_iff
+from perc.CoreRefresh use U64, bsp
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from std.Logic use ◌⊎◌, inl, inr
+from svm.Account use Db, Ix, key, fld, mem, allOk
+from svm.Contract use Eff, wfield, apply, foot, missesAll
+from perc.CoreOwn use Kinds, SP, XP, cv
+from perc.CoreRefresh use OiR, oiQuiet, oir-miss, oir-eq
+
+-- the fields of D, M, F an own-data step leaves alone when it is quiet
+unfoldable pub quiet : List Eff → ℕ → ℕ → ℕ → Bool
+quiet es D M F =
+  missesAll es D 0 4 && missesAll es D 8 32 && missesAll es D 40 32 && missesAll es D 88 8 && missesAll es D 96 8
+  && missesAll es D 104 8 && missesAll es D 112 8 && missesAll es D 120 8 && missesAll es D 128 8
+  && missesAll es M 0 4 && missesAll es M 16 32 && missesAll es M 184 8 && missesAll es M 360 8 && missesAll es M 368 32 && missesAll es M 400 8 && missesAll es M 408 32 && missesAll es M 456 8
+  && missesAll es F 0 4 && missesAll es F 24 32 && missesAll es F 56 32 && missesAll es F 112 32
+  && missesAll es M 6 2 && missesAll es M 128 8 && missesAll es M 136 8 && missesAll es M 296 8
+
+pub cv-miss : (es : List Eff) (db : Db) (F : ℕ) → missesAll es F 88 8 ≡ true → missesAll es F 16 8 ≡ true → cv (apply es db) F ≡ cv db F
+cv-miss es db F a b = rw (svm.Contract.fld-apply-miss es db F 88 8 a, svm.Contract.fld-apply-miss es db F 16 8 b) refl
+
+-- A QUIET STEP is an SP step that moves nothing (dv = dnC = upC = 0)
+pub sp-quiet : (prog : ℕ) (db : Db) (D M F : ℕ) (es : List Eff) → Kinds prog db D M F
+  → ((k : ℕ) → eqb k D ≡ false → eqb k M ≡ false → eqb k F ≡ false → mem k (foot es) ≡ false)
+  → svm.Serial.noLam es ≡ true → quiet es D M F ≡ true → cv (apply es db) F ≡ cv db F → (OiR db M → OiR (apply es db) M)
+  → perc.Showcase.PnlStep.PnlS db (apply es db) D M F
+  → (R : SP prog db (apply es db) D M F) × (R.dv ≡ 0) × (R.dnC ≡ 0)
+sp-quiet prog db D M F es kd ft nl q c oi pn =
+  let x : (missesAll es D 0 4 ≡ true) × (missesAll es D 8 32 ≡ true) × (missesAll es D 40 32 ≡ true) × (missesAll es D 88 8 ≡ true) × (missesAll es D 96 8 ≡ true)
+      × (missesAll es D 104 8 ≡ true) × (missesAll es D 112 8 ≡ true) × (missesAll es D 120 8 ≡ true) × (missesAll es D 128 8 ≡ true)
+      × (missesAll es M 0 4 ≡ true) × (missesAll es M 16 32 ≡ true) × (missesAll es M 184 8 ≡ true) × (missesAll es M 360 8 ≡ true) × (missesAll es M 368 32 ≡ true)
+      × (missesAll es M 400 8 ≡ true) × (missesAll es M 408 32 ≡ true)
+      × (missesAll es F 0 4 ≡ true) × (missesAll es F 24 32 ≡ true) × (missesAll es F 56 32 ≡ true) × (missesAll es F 112 32 ≡ true) = unfold quiet in grind_qf q in
+  let x456 : missesAll es M 456 8 ≡ true = unfold quiet in grind_qf q in
+  let xc : (missesAll es M 6 2 ≡ true) × (missesAll es M 128 8 ≡ true) × (missesAll es M 136 8 ≡ true) × (missesAll es M 296 8 ≡ true) = unfold quiet in grind_qf q in
+  let f = λ (k o w : ℕ) (h : missesAll es k o w ≡ true). svm.Contract.fld-apply-miss es db k o w h in
+  ( record { kd = kd ; frame = λ k a b d. svm.Contract.apply-frame es db k (ft k a b d)
+    ; own = λ k. svm.Contract.apply-owner es db k ; len = λ k. svm.Contract.apply-length es db k
+    ; lam = λ k. svm.Serial.apply-lamports es db k nl ; dv = 0
+    ; keep = (f D 0 4 x.0, f D 8 32 x.1, f D 40 32 x.2, omega (f D 88 8 x.3), f M 0 4 x.9, f M 16 32 x.10, f M 368 32 x.13, f M 408 32 x.15,
+              f F 0 4 x.16, f F 24 32 x.17, f F 56 32 x.18, f F 112 32 x.19, f M 6 2 xc.0, f M 128 8 xc.1, f M 136 8 xc.2, f M 296 8 xc.3)
+    ; sum5 = omega (f D 96 8 x.4, f D 104 8 x.5, f D 112 8 x.6, f D 120 8 x.7, f D 128 8 x.8)
+    ; dnC = 0 ; upC = 0 ; capF = omega c ; capD = omega (f D 96 8 x.4) ; capLe = omega
+    ; insI = omega (f D 104 8 x.5, f M 184 8 x.11) ; bufB = omega (f D 128 8 x.8, f M 400 8 x.14) ; oiR = oi ; pn = pn
+    ; cb = perc.Showcase.Charge.cb-miss es db D M F x.14 x456 }, refl, refl )
+
+-- an SP step read at an equal post state (its amounts stay the same terms)
+unfoldable pub sp-move : (prog : ℕ) (d e e' : Db) (D M F : ℕ) → (R : SP prog d e D M F) → e ≡ e' → SP prog d e' D M F
+sp-move prog d e e' D M F R p = record { kd = R.kd ; frame = λ k a b c. rw (← p) (R.frame k a b c) ; own = λ k. rw (← p) (R.own k)
+  ; len = λ k. rw (← p) (R.len k) ; lam = λ k. rw (← p) (R.lam k) ; dv = R.dv ; keep = rw (← p) R.keep ; sum5 = rw (← p) R.sum5
+  ; dnC = R.dnC ; upC = R.upC ; capF = rw (← p) R.capF ; capD = rw (← p) R.capD ; capLe = R.capLe ; insI = rw (← p) R.insI ; bufB = rw (← p) R.bufB ; oiR = λ o. rw (← p) (R.oiR o) ; pn = rw (← p) R.pn ; cb = perc.Showcase.Charge.cb-move R.cb p }
+
+-- a quiet step keeps the market's insurance, fronted and buffer
+abbrev pub MkI : Db → Db → ℕ → Type 0
+MkI d e M = fld 8 e M 184 + fld 8 e M 360 ≡ fld 8 d M 184 + fld 8 d M 360
+abbrev pub MkB : Db → Db → ℕ → Type 0
+MkB d e M = fld 8 e M 400 ≡ fld 8 d M 400
+abbrev pub MkK : Db → Db → ℕ → Type 0
+MkK d e M = (fld 8 e M 184 + fld 8 e M 360 ≡ fld 8 d M 184 + fld 8 d M 360) × (fld 8 e M 400 ≡ fld 8 d M 400)
+
+pub mkk : {E : Type 0} {d e : Db} {M : ℕ} → MkK d e M → MkI d e M × (MkB d e M ⊎ E)
+mkk x = (x.0, inl x.1)
+
+pub quiet-mkt : (db : Db) (D M F : ℕ) (es : List Eff) → quiet es D M F ≡ true → MkK db (apply es db) M
+quiet-mkt db D M F es q =
+  let a : (missesAll es M 184 8 ≡ true) × (missesAll es M 360 8 ≡ true) × (missesAll es M 400 8 ≡ true) = unfold quiet in grind_qf q in
+  let f = λ (o : ℕ) (h : missesAll es M o 8 ≡ true). svm.Contract.fld-apply-miss es db M o 8 h in
+  (omega (f 184 a.0, f 360 a.1), f 400 a.2)
+
+-- ONE OWN-DATA STEP AFTER ANOTHER, each on the Dex D, the market M and some portfolio F, each saying whether
+-- it kept M's insurance + fronted and buffer (else `E`) and why it may lower its portfolio (`CE F`)
+pub data Chain (prog D : ℕ) (E : ℕ → Type 0) (CE : ℕ → Type 0) (FS : ℕ → Type 0) : Db → Db → Type 0 where
+  stop : (d : Db) → Chain prog D E CE FS d d
+  link : (d m e : Db) (M F : ℕ) (R : SP prog d m D M F) → MkI d m M × (MkB d m M ⊎ E M) → (0 < R.dnC → CE F) → FS M → FS F
+    → Chain prog D E CE FS m e → Chain prog D E CE FS d e
+  xlink : (d m e : Db) (F G : ℕ) (X : XP prog d m D F G) → (0 < X.amt → CE F) → FS F → FS G
+    → Chain prog D E CE FS m e → Chain prog D E CE FS d e
+
+-- what the steps of a chain took out of the vault
+unfoldable pub dvs : {prog D : ℕ} {E CE FS : ℕ → Type 0} {d e : Db} → Chain prog D E CE FS d e → ℕ
+dvs (stop d) = 0
+dvs (link d m e M F R k c fm f r) = R.dv + dvs r
+dvs (xlink d m e F G X c ff fg r) = dvs r
+
+pub chain-app : {prog D : ℕ} {E CE FS : ℕ → Type 0} {d m e : Db} → (a : Chain prog D E CE FS d m) → (b : Chain prog D E CE FS m e)
+  → (c : Chain prog D E CE FS d e) × (dvs c ≡ dvs a + dvs b)
+unfolding dvs
+chain-app (stop d) b = (b, omega)
+chain-app (link d m0 m M F R k c fm f r) b = let x = chain-app r b in (link d m0 _ M F R k c fm f x.0, omega x.1)
+chain-app (xlink d m0 m F G X c ff fg r) b = let x = chain-app r b in (xlink d m0 _ F G X c ff fg x.0, x.1)
+
+-- the chain writes only D, M and its portfolios
+pub chain-frame : {prog D : ℕ} {E CE FS : ℕ → Type 0} {d e : Db} → Chain prog D E CE FS d e
+  → (k : ℕ) → eqb k D ≡ false → ((X : ℕ) → FS X → eqb k X ≡ false) → e k ≡ d k
+chain-frame (stop d) k a c = refl
+chain-frame (link d m e M F R mk ce fm fs r) k a c = chain-frame r k a c ∙ R.frame k a (c M fm) (c F fs)
+chain-frame (xlink d m e F G X ce ff fg r) k a c = chain-frame r k a c ∙ X.frame k (c F ff) (c G fg)
+
+-- and leaves every account its program does not own alone
+pub chain-frameO : {prog D : ℕ} {E CE FS : ℕ → Type 0} {d e : Db} → Chain prog D E CE FS d e
+  → (k : ℕ) → ((d k).owner ≡ prog → ⊥) → e k ≡ d k
+chain-frameO {prog} (stop d) k n = refl
+chain-frameO {prog} {D} (link d m e M F R mk ce fm fs r) k n =
+  let ne : (a : ℕ) → (d a).owner ≡ prog → eqb k a ≡ false = λ a o. (eqb-eq-false_iff _ _).1 (λ x. n (ap (λ z. (d z).owner) x ∙ o)) in
+  let f : m k ≡ d k = R.frame k (ne D R.kd.oD) (ne M R.kd.oM) (ne F R.kd.oF) in
+  chain-frameO r k (λ o. n (sym (ap (λ a. a.owner) f) ∙ o)) ∙ f
+chain-frameO {prog} {D} (xlink d m e F G X ce ff fg r) k n =
+  let ne : (a : ℕ) → (d a).owner ≡ prog → eqb k a ≡ false = λ a o. (eqb-eq-false_iff _ _).1 (λ x. n (ap (λ z. (d z).owner) x ∙ o)) in
+  let f : m k ≡ d k = X.frame k (ne F X.oF) (ne G X.oG) in
+  chain-frameO r k (λ o. n (sym (ap (λ a. a.owner) f) ∙ o)) ∙ f
+
+-- the kinds survive an SP step on the same accounts
+pub kinds-next : (prog : ℕ) (db post : Db) (D M F : ℕ) → SP prog db post D M F → Kinds prog post D M F
+kinds-next prog db post D M F R = let K = R.keep in let k = R.kd in
+  record { dm = k.dm ; df = k.df ; mf = k.mf ; oD = R.own D ∙ k.oD ; oM = R.own M ∙ k.oM ; oF = R.own F ∙ k.oF
+    ; lD = R.len D ∙ k.lD ; lM = R.len M ∙ k.lM ; lF = R.len F ∙ k.lF ; mD = K.0 ∙ k.mD ; mM = K.4 ∙ k.mM ; mF = K.8 ∙ k.mF
+    ; kM = K.5 ∙ k.kM ; kF = K.9 ∙ k.kF }
+
+-- and through an SP step on other accounts when the portfolio is another one, L, that the step left alone
+pub kinds-swap : (prog : ℕ) (db post : Db) (D M F L : ℕ) → SP prog db post D M F → Kinds prog db D M L
+  → (eqb L F ≡ false) → Kinds prog post D M L
+kinds-swap prog db post D M F L R k nf =
+  let fL : post L ≡ db L = R.frame L ((eqb-eq-false_iff _ _).1 (λ e. let z : eqb D L ≡ true = (eqb-eq-true_iff _ _).1 (sym e) in let y : true ≡ false = rw z at k.df in cc))
+             ((eqb-eq-false_iff _ _).1 (λ e. let z : eqb M L ≡ true = (eqb-eq-true_iff _ _).1 (sym e) in let y : true ≡ false = rw z at k.mf in cc)) nf in
+  let K = R.keep in
+  record { dm = k.dm ; df = k.df ; mf = k.mf ; oD = R.own D ∙ k.oD ; oM = R.own M ∙ k.oM ; oF = rw fL k.oF
+    ; lD = R.len D ∙ k.lD ; lM = R.len M ∙ k.lM ; lF = rw fL k.lF ; mD = K.0 ∙ k.mD ; mM = K.4 ∙ k.mM ; mF = unfold fld in rw fL (unfold fld in k.mF)
+    ; kM = K.5 ∙ k.kM ; kF = unfold fld in rw fL (unfold fld in k.kF) }
+
+-- ---- THE SETTLE STAGE (`settleAndRefreshLeg` of leg j of F, bankruptcy allowed iff ab)
+pub record SarPost (prog : ℕ) (db post : Db) (D M F : ℕ) (ab : Bool) (j : ℕ) : Type 0 where
+  pub sp : SP prog db post D M F
+  pub dv0 : sp.dv ≡ 0
+  pub mkt : ((fld 8 post M 184 + fld 8 post M 360 ≡ fld 8 db M 184 + fld 8 db M 360) × (fld 8 post M 400 ≡ fld 8 db M 400))
+    ⊎ ((ab ≡ true) × (fld 8 post M 184 + fld 8 post M 360 ≡ fld 8 db M 184 + fld 8 db M 360) × (fld 8 post M 400 ≤ fld 8 db M 400))
+  -- the settle's exact buffer charge min(sf, buffer) on its slot j (0 without a shortfall)
+  pub head : (fld 8 post M 400 + perc.CoreRefresh.mn (perc.Showcase.Charge.sfOf db D M F j) (fld 8 db M 400) ≡ fld 8 db M 400)
+    × (fld 8 post M 456 ≡ (fld 8 db M 456 + perc.CoreRefresh.mn (perc.Showcase.Charge.sfOf db D M F j) (fld 8 db M 400)) % perc.CoreRefresh.U64)
+
+pub sp-sar : (prog : ℕ) (db : Db) (D M F j slot : ℕ) (ab : Bool) → Kinds prog db D M F → j < 8
+  → allOk (perc.CoreRefresh.refreshVG ab db D M F j slot).cs ≡ true
+  → (M < perc.Showcase.PnlStep.K256 → perc.Showcase.PnlStep.legOn db F j M ≡ true) → (perc.Showcase.PnlStep.st db M ≡ 2 → ⊥)
+  → SarPost prog db (apply (perc.CoreLiq.sarEffects D M F j slot (perc.CoreRefresh.refreshVG ab db D M F j slot)) db) D M F ab j
+unfolding perc.CoreLiq.sarEffects
+sp-sar prog db D M F j slot ab kd j8 h on nr =
+  let v = perc.CoreRefresh.refreshVG ab db D M F j slot in
+  let R = perc.CoreRefresh.refresh-factsG ab db D M F j slot h in
+  let es = perc.CoreLiq.sarEffects D M F j slot v in
+  let p = apply es db in
+  let md : eqb M D ≡ false = (eqb-eq-false_iff _ _).1 (λ e. let z : eqb D M ≡ true = (eqb-eq-true_iff _ _).1 (sym e) in let y : true ≡ false = rw z at kd.dm in cc) in
+  let fd : eqb F D ≡ false = (eqb-eq-false_iff _ _).1 (λ e. let z : eqb D F ≡ true = (eqb-eq-true_iff _ _).1 (sym e) in let y : true ≡ false = rw z at kd.df in cc) in
+  let fm : eqb F M ≡ false = (eqb-eq-false_iff _ _).1 (λ e. let z : eqb M F ≡ true = (eqb-eq-true_iff _ _).1 (sym e) in let y : true ≡ false = rw z at kd.mf in cc) in
+  let T : (fld 8 p D 96 ≡ v.C) × (fld 8 p D 104 ≡ v.I) × (fld 8 p D 112 ≡ v.R) × (fld 8 p D 128 ≡ v.B)
+      × (fld 8 p M 184 ≡ v.ins) × (fld 8 p M 360 ≡ v.fr) × (fld 8 p M 400 ≡ v.buf) × (fld 8 p F 88 ≡ v.cap) × (fld 8 p F 16 ≡ v.tl)
+    = unfold perc.CoreLiq.sarEffects in simp (svm.Contract.fx, kd.dm, kd.df, kd.mf, md, fd, fm, kd.lD, kd.lM, kd.lF)
+        (grind (R.bC, R.bI, R.bR, R.bB, R.bIns, R.bFr, R.bBuf, R.bCap, R.bTl)) in
+  let cl : v.cbd < perc.CoreRefresh.U64 = unfold perc.CoreRefresh.refreshVG in perc.Showcase.Charge.cbd-lt ab db D M F j in
+  let c456 : fld 8 p M 456 ≡ v.cbd
+    = unfold perc.CoreLiq.sarEffects in simp (svm.Contract.fx, kd.dm, kd.df, kd.mf, md, fd, fm, kd.lD, kd.lM, kd.lF) (grind cl) in
+  let K : (fld 4 p D 0 ≡ fld 4 db D 0) × (fld 32 p D 8 ≡ fld 32 db D 8) × (fld 32 p D 40 ≡ fld 32 db D 40) × (fld 8 p D 88 ≡ fld 8 db D 88)
+      × (fld 8 p D 120 ≡ fld 8 db D 120)
+      × (fld 4 p M 0 ≡ fld 4 db M 0) × (fld 32 p M 16 ≡ fld 32 db M 16) × (fld 32 p M 368 ≡ fld 32 db M 368) × (fld 32 p M 408 ≡ fld 32 db M 408)
+      × (fld 4 p F 0 ≡ fld 4 db F 0) × (fld 32 p F 24 ≡ fld 32 db F 24) × (fld 32 p F 56 ≡ fld 32 db F 56) × (fld 32 p F 112 ≡ fld 32 db F 112)
+    = unfold perc.CoreLiq.sarEffects in simp (svm.Contract.fx, kd.dm, kd.df, kd.mf, md, fd, fm, kd.lD, kd.lM, kd.lF) (grind j8) in
+  let KC : (fld 2 p M 6 ≡ fld 2 db M 6) × (fld 8 p M 128 ≡ fld 8 db M 128) × (fld 8 p M 136 ≡ fld 8 db M 136) × (fld 8 p M 296 ≡ fld 8 db M 296)
+    = unfold perc.CoreLiq.sarEffects in simp (svm.Contract.fx, kd.dm, kd.df, kd.mf, md, fd, fm, kd.lD, kd.lM, kd.lF) (grind j8) in
+  record
+  { sp = record { kd = kd
+      ; frame = λ k a b c. svm.Contract.apply-frame es db k (unfold perc.CoreLiq.sarEffects svm.Contract.foot svm.Contract.effKey mem in grind_qf (a, b, c))
+      ; own = λ k. svm.Contract.apply-owner es db k ; len = λ k. svm.Contract.apply-length es db k
+      ; lam = λ k. svm.Serial.apply-lamports es db k (unfold perc.CoreLiq.sarEffects svm.Serial.noLam in refl) ; dv = 0
+      ; keep = (K.0, K.1, K.2, omega K.3, K.5, K.6, K.7, K.8, K.9, K.10, K.11, K.12, KC.0, KC.1, KC.2, KC.3)
+      ; sum5 = omega (T.0, T.1, T.2, T.3, K.4, R.sum4)
+      ; dnC = R.capDeb ; upC = R.amt
+      ; capF = unfold cv in omega (T.7, T.8, R.capF) ; capD = omega (T.0, R.capD) ; capLe = unfold cv in R.capLe
+      ; insI = omega (T.1, T.4, R.insI) ; bufB = omega (T.3, T.6, R.bufB, R.bufM)
+      ; oiR = perc.CoreRefresh.oir-st es db M (unfold perc.CoreRefresh.oiQuiet0 perc.CoreLiq.sarEffects missesAll svm.Contract.misses in grind_qf (kd.dm, kd.mf, md, fm, j8) steps 12800000)
+          (λ z. let st4 : fld 1 p M 4 ≡ v.st = unfold perc.CoreLiq.sarEffects in simp (svm.Contract.fx, kd.dm, kd.df, kd.mf, md, fd, fm, kd.lD, kd.lM, kd.lF) (grind (j8, perc.CoreRefresh.st-lt ab db D M F j slot)) in
+            perc.CoreRefresh.st-zero ab db D M F j slot (sym st4 ∙ z))
+      ; pn = perc.Showcase.PnlStep.pnl-sar ab db D M F j slot kd.dm kd.df kd.mf kd.lD kd.lM kd.lF j8 h on nr
+      ; cb = perc.Showcase.Charge.cb-settle ab db D M F j j8 p (unfold perc.CoreRefresh.refreshVG in T.6) (unfold perc.CoreRefresh.refreshVG in c456) }
+  ; dv0 = refl
+  ; head = let E = perc.Showcase.Charge.sv-eq ab db D M F j in
+      let t6 : fld 8 p M 400 ≡ (perc.CoreRefresh.settleVG ab db D M F j).buf = unfold perc.CoreRefresh.refreshVG in T.6 in
+      let t9 : fld 8 p M 456 ≡ (perc.CoreRefresh.settleVG ab db D M F j).cbd = unfold perc.CoreRefresh.refreshVG in c456 in
+      (rw t6 E.0, t9 ∙ E.1)
+  ; mkt = bsp ab
+      (λ e. inr (e, omega (T.4, T.5, R.insFr), omega (T.6, R.bufM)))
+      (λ e. inl (omega (T.4, T.5, R.insFr), omega (T.6, R.bufM, R.noBc e))) }
+  where
+    bsp : {X : Type 0} (b : Bool) → (b ≡ true → X) → (b ≡ false → X) → X
+    bsp true f g = f refl
+    bsp false f g = g refl
+
+-- ---- THE FEE STAGE: `fee = ff + fl` leaves the portfolio (ff from free capital, fl from leg lb's lock and the
+-- header lock) and the Dex's totalCapital and vaultBalance (it is then paid out of the vault)
+unfoldable pub feeEs : ℕ → ℕ → ℕ → Db → ℕ → ℕ → ℕ → List Eff
+feeEs D F lb db ff fl fee =
+  [ wfield 8 F 88 (fld 8 db F 88 - ff), wfield 8 F (lb + 96) (fld 8 db F (lb + 96) - fl)
+  , wfield 8 F 16 (fld 8 db F 16 - fl), wfield 8 D 96 (fld 8 db D 96 - fee), wfield 8 D 88 (fld 8 db D 88 - fee) ]
+
+pub sp-fee : (prog : ℕ) (db : Db) (D M F lb ff fl fee : ℕ) → Kinds prog db D M F → 144 ≤ lb → lb + 104 ≤ 976
+  → ff ≤ fld 8 db F 88 → fl ≤ fld 8 db F 16 → fee ≡ ff + fl → fee ≤ fld 8 db D 96 → fee ≤ fld 8 db D 88
+  → perc.Showcase.PnlStep.PnlS db (apply (feeEs D F lb db ff fl fee) db) D M F
+  → (R : SP prog db (apply (feeEs D F lb db ff fl fee) db) D M F) × (R.dv ≡ fee) × (R.dnC ≡ fee) × (R.upC ≡ 0)
+  × (fld 8 (apply (feeEs D F lb db ff fl fee) db) M 184 ≡ fld 8 db M 184) × (fld 8 (apply (feeEs D F lb db ff fl fee) db) M 360 ≡ fld 8 db M 360)
+  × (fld 8 (apply (feeEs D F lb db ff fl fee) db) M 400 ≡ fld 8 db M 400)
+unfolding feeEs
+sp-fee prog db D M F lb ff fl fee kd l1 l2 a1 a2 e a3 a4 pn =
+  let es = feeEs D F lb db ff fl fee in let p = apply es db in
+  let fd : eqb F D ≡ false = (eqb-eq-false_iff _ _).1 (λ x. let z : eqb D F ≡ true = (eqb-eq-true_iff _ _).1 (sym x) in let y : true ≡ false = rw z at kd.df in cc) in
+  let md : eqb M D ≡ false = (eqb-eq-false_iff _ _).1 (λ x. let z : eqb D M ≡ true = (eqb-eq-true_iff _ _).1 (sym x) in let y : true ≡ false = rw z at kd.dm in cc) in
+  let fm : eqb M F ≡ false = kd.mf in
+  let l = λ (k o : ℕ). svm.Account.fld-lt 8 db k o in
+  let T : (fld 8 p F 88 ≡ fld 8 db F 88 - ff) × (fld 8 p F 16 ≡ fld 8 db F 16 - fl) × (fld 8 p D 96 ≡ fld 8 db D 96 - fee) × (fld 8 p D 88 ≡ fld 8 db D 88 - fee)
+    = unfold feeEs in simp (svm.Contract.fx, kd.df, fd, kd.lD, kd.lF) (grind (l F 88, l F 16, l D 96, l D 88, l1, l2)) in
+  let K : (fld 4 p D 0 ≡ fld 4 db D 0) × (fld 32 p D 8 ≡ fld 32 db D 8) × (fld 32 p D 40 ≡ fld 32 db D 40)
+      × (fld 8 p D 104 ≡ fld 8 db D 104) × (fld 8 p D 112 ≡ fld 8 db D 112) × (fld 8 p D 120 ≡ fld 8 db D 120) × (fld 8 p D 128 ≡ fld 8 db D 128)
+      × (fld 4 p M 0 ≡ fld 4 db M 0) × (fld 32 p M 16 ≡ fld 32 db M 16) × (fld 32 p M 368 ≡ fld 32 db M 368) × (fld 32 p M 408 ≡ fld 32 db M 408)
+      × (fld 8 p M 184 ≡ fld 8 db M 184) × (fld 8 p M 360 ≡ fld 8 db M 360) × (fld 8 p M 400 ≡ fld 8 db M 400)
+      × (fld 4 p F 0 ≡ fld 4 db F 0) × (fld 32 p F 24 ≡ fld 32 db F 24) × (fld 32 p F 56 ≡ fld 32 db F 56) × (fld 32 p F 112 ≡ fld 32 db F 112)
+    = unfold feeEs in simp (svm.Contract.fx, kd.df, fd, md, fm, kd.lD, kd.lF, kd.lM) (grind (l1, l2)) in
+  let KC : (fld 2 p M 6 ≡ fld 2 db M 6) × (fld 8 p M 128 ≡ fld 8 db M 128) × (fld 8 p M 136 ≡ fld 8 db M 136) × (fld 8 p M 296 ≡ fld 8 db M 296)
+    = unfold feeEs in simp (svm.Contract.fx, kd.df, fd, md, fm, kd.lD, kd.lF, kd.lM) (grind (l1, l2)) in
+  ( record { kd = kd
+      ; frame = λ k a b c. svm.Contract.apply-frame es db k (unfold feeEs svm.Contract.foot svm.Contract.effKey mem in grind_qf (a, c))
+      ; own = λ k. svm.Contract.apply-owner es db k ; len = λ k. svm.Contract.apply-length es db k
+      ; lam = λ k. svm.Serial.apply-lamports es db k (unfold feeEs svm.Serial.noLam in refl) ; dv = fee
+      ; keep = (K.0, K.1, K.2, omega (T.3, a4), K.7, K.8, K.9, K.10, K.14, K.15, K.16, K.17, KC.0, KC.1, KC.2, KC.3)
+      ; sum5 = omega (T.2, K.3, K.4, K.5, K.6, a3)
+      ; dnC = fee ; upC = 0 ; capF = unfold cv in omega (T.0, T.1, a1, a2, e) ; capD = omega (T.2, a3) ; capLe = unfold cv in omega (a1, a2, e)
+      ; insI = omega (K.3, K.11) ; bufB = omega (K.6, K.13)
+      ; oiR = oir-miss es db M (unfold oiQuiet feeEs missesAll svm.Contract.misses in grind_qf (kd.dm, kd.mf, md, fm)) ; pn = pn
+      ; cb = perc.Showcase.Charge.cb-miss es db D M F (unfold feeEs missesAll svm.Contract.misses in grind_qf (kd.dm, kd.mf, md, fm))
+          (unfold feeEs missesAll svm.Contract.misses in grind_qf (kd.dm, kd.mf, md, fm)) }
+  , refl, refl, refl, K.11, K.12, K.13 )
+
+-- ---- THE SYNC STAGE (`syncLegMargins` on its own): quiet, and it moves value only between free capital and lock
+pub sp-sync : (prog : ℕ) (db : Db) (D M F j slot : ℕ) → Kinds prog db D M F → j < 8 → allOk (perc.CoreLiq.syncChecks db M F j) ≡ true
+  → (R : SP prog db (apply (perc.CoreLiq.syncEffects db M F j slot) db) D M F) × MkK db (apply (perc.CoreLiq.syncEffects db M F j slot) db) M
+    × (R.dv ≡ 0) × (R.dnC ≡ 0)
+unfolding perc.CoreLiq.syncChecks perc.CoreLiq.syncEffects
+sp-sync prog db D M F j slot kd j8 h =
+  let lb = perc.CoreRefresh.legB j in
+  let y = perc.CoreRefresh.syncN db M F j (fld 8 db F (lb + 96)) (fld 8 db F 16) (fld 8 db F 88) in
+  let es = perc.CoreLiq.syncEffects db M F j slot in
+  let S = perc.CoreRefresh.sync-sumsN db M F j (fld 8 db F (lb + 96)) (fld 8 db F 16) (fld 8 db F 88) h in
+  let l = λ (o : ℕ). svm.Account.fld-lt 8 db F o in
+  let B = perc.CoreRefresh.sync-boundsN db M F j (fld 8 db F (lb + 96)) (fld 8 db F 16) (fld 8 db F 88) h (l (lb + 96)) (l 16) (l 88) in
+  let T : (fld 8 (apply es db) F 88 ≡ y.cap) × (fld 8 (apply es db) F 16 ≡ y.tl)
+    = unfold perc.CoreLiq.syncEffects in simp (svm.Contract.fx, kd.lF) (grind (B.0, B.1, j8)) in
+  let q : quiet es D M F ≡ true
+    = unfold quiet perc.CoreLiq.syncEffects missesAll svm.Contract.misses in grind_qf (kd.df, kd.mf, j8) in
+  let Q : (R : SP prog db (apply es db) D M F) × (R.dv ≡ 0) × (R.dnC ≡ 0) = sp-quiet prog db D M F es kd
+      (λ k a b c. unfold perc.CoreLiq.syncEffects svm.Contract.foot svm.Contract.effKey mem in grind_qf c)
+      (unfold perc.CoreLiq.syncEffects svm.Serial.noLam in refl) q (unfold cv in omega (T.0, T.1, S))
+      (oir-miss es db M (unfold oiQuiet perc.CoreLiq.syncEffects missesAll svm.Contract.misses in grind_qf (kd.mf, j8)))
+      (perc.Showcase.PnlStep.pnl-sync db D M F j slot j8 kd.df kd.mf) in
+  ( Q.0, quiet-mkt db D M F es q, Q.1, Q.2 )
+
+-- ---- THE TRADE-FEE STAGE (a portfolio's half of `creditTradeFee`): `fee` leaves its capital and the Dex's
+-- totalCapital for the market's rewardAccrued and the Dex's totalRewards
+pub sp-tfee : (prog : ℕ) (db : Db) (D M F fee : ℕ) → Kinds prog db D M F → allOk (perc.CoreTrade.feeChecks db D M F fee) ≡ true
+  → (R : SP prog db (apply (perc.CoreTrade.feeEffects db D M F fee) db) D M F) × (R.dv ≡ 0) × (R.dnC ≡ fee)
+    × MkK db (apply (perc.CoreTrade.feeEffects db D M F fee) db) M
+unfolding perc.CoreTrade.feeEffects perc.CoreTrade.feeChecks allOk
+sp-tfee prog db D M F fee kd h =
+  let es = perc.CoreTrade.feeEffects db D M F fee in let p = apply es db in
+  let fd : eqb F D ≡ false = (eqb-eq-false_iff _ _).1 (λ x. let z : eqb D F ≡ true = (eqb-eq-true_iff _ _).1 (sym x) in let y : true ≡ false = rw z at kd.df in cc) in
+  let md : eqb M D ≡ false = (eqb-eq-false_iff _ _).1 (λ x. let z : eqb D M ≡ true = (eqb-eq-true_iff _ _).1 (sym x) in let y : true ≡ false = rw z at kd.dm in cc) in
+  let fm : eqb F M ≡ false = (eqb-eq-false_iff _ _).1 (λ x. let z : eqb M F ≡ true = (eqb-eq-true_iff _ _).1 (sym x) in let y : true ≡ false = rw z at kd.mf in cc) in
+  let c : (fee ≤ fld 8 db F 88) × (fee ≤ fld 8 db D 96) × (fld 8 db M 304 + fee < U64) × (fld 8 db D 120 + fee < U64)
+    = ((leb-eq-true_iff _ _).0 (grind_qf h), (leb-eq-true_iff _ _).0 (grind_qf h), (ltb-eq-true_iff _ _).0 (grind_qf h), (ltb-eq-true_iff _ _).0 (grind_qf h)) in
+  let l = λ (k o : ℕ). svm.Account.fld-lt 8 db k o in
+  let T : (fld 8 p F 88 ≡ fld 8 db F 88 - fee) × (fld 8 p D 96 ≡ fld 8 db D 96 - fee) × (fld 8 p D 120 ≡ fld 8 db D 120 + fee)
+    = unfold perc.CoreTrade.feeEffects in simp (svm.Contract.fx, kd.df, fd, kd.dm, md, kd.mf, fm, kd.lD, kd.lF, kd.lM) (grind (l F 88, l D 96, c.3)) in
+  let K : (fld 4 p D 0 ≡ fld 4 db D 0) × (fld 32 p D 8 ≡ fld 32 db D 8) × (fld 32 p D 40 ≡ fld 32 db D 40) × (fld 8 p D 88 ≡ fld 8 db D 88)
+      × (fld 8 p D 104 ≡ fld 8 db D 104) × (fld 8 p D 112 ≡ fld 8 db D 112) × (fld 8 p D 128 ≡ fld 8 db D 128)
+      × (fld 4 p M 0 ≡ fld 4 db M 0) × (fld 32 p M 16 ≡ fld 32 db M 16) × (fld 32 p M 368 ≡ fld 32 db M 368) × (fld 32 p M 408 ≡ fld 32 db M 408)
+      × (fld 8 p M 184 ≡ fld 8 db M 184) × (fld 8 p M 360 ≡ fld 8 db M 360) × (fld 8 p M 400 ≡ fld 8 db M 400)
+      × (fld 4 p F 0 ≡ fld 4 db F 0) × (fld 32 p F 24 ≡ fld 32 db F 24) × (fld 32 p F 56 ≡ fld 32 db F 56) × (fld 8 p F 16 ≡ fld 8 db F 16)
+      × (fld 32 p F 112 ≡ fld 32 db F 112)
+    = unfold perc.CoreTrade.feeEffects in simp (svm.Contract.fx, kd.df, fd, kd.dm, md, kd.mf, fm, kd.lD, kd.lF, kd.lM) (grind) in
+  let KC : (fld 2 p M 6 ≡ fld 2 db M 6) × (fld 8 p M 128 ≡ fld 8 db M 128) × (fld 8 p M 136 ≡ fld 8 db M 136) × (fld 8 p M 296 ≡ fld 8 db M 296)
+    = unfold perc.CoreTrade.feeEffects in simp (svm.Contract.fx, kd.df, fd, kd.dm, md, kd.mf, fm, kd.lD, kd.lF, kd.lM) (grind) in
+  ( record { kd = kd
+      ; frame = λ k a b d. svm.Contract.apply-frame es db k (unfold perc.CoreTrade.feeEffects svm.Contract.foot svm.Contract.effKey mem in grind_qf (a, b, d))
+      ; own = λ k. svm.Contract.apply-owner es db k ; len = λ k. svm.Contract.apply-length es db k
+      ; lam = λ k. svm.Serial.apply-lamports es db k (unfold perc.CoreTrade.feeEffects svm.Serial.noLam in refl) ; dv = 0
+      ; keep = (K.0, K.1, K.2, omega K.3, K.7, K.8, K.9, K.10, K.14, K.15, K.16, K.18, KC.0, KC.1, KC.2, KC.3)
+      ; sum5 = omega (T.1, T.2, K.4, K.5, K.6, c.1)
+      ; dnC = fee ; upC = 0 ; capF = unfold cv in omega (T.0, K.17, c.0) ; capD = omega (T.1, c.1) ; capLe = unfold cv in omega c.0
+      ; insI = omega (K.4, K.11) ; bufB = omega (K.6, K.13)
+      ; oiR = oir-miss es db M (unfold oiQuiet perc.CoreTrade.feeEffects missesAll svm.Contract.misses in grind_qf (kd.dm, kd.mf, md, fm))
+      ; pn = perc.Showcase.PnlStep.pnl-tfee db D M F fee kd.dm kd.df kd.mf kd.lD kd.lM kd.lF h
+      ; cb = perc.Showcase.Charge.cb-miss es db D M F (unfold perc.CoreTrade.feeEffects missesAll svm.Contract.misses in grind_qf (kd.dm, kd.mf, md, fm, fd))
+          (unfold perc.CoreTrade.feeEffects missesAll svm.Contract.misses in grind_qf (kd.dm, kd.mf, md, fm, fd)) }
+  , refl, refl, (omega (K.11, K.12), K.13) )
+
+-- ---- THE SPREAD STAGE: an XP transfer (payer → payee), or nothing
+pub record PK (prog : ℕ) (db : Db) (D F : ℕ) : Type 0 where
+  pub o : (db F).owner ≡ prog
+  pub l : length (db F).bytes ≡ 976
+  pub m : fld 4 db F 0 ≡ perc.Core.MAGIC_PORTFOLIO
+  pub k : fld 32 db F 24 ≡ D
+  pub d : eqb D F ≡ false
+
+pub xp-pay : (prog : ℕ) (db : Db) (D F G sp : ℕ) → PK prog db D F → PK prog db D G → eqb F G ≡ false
+  → sp ≤ fld 8 db F 88 → fld 8 db G 88 + sp < U64
+  → (X : XP prog db (apply [ wfield 8 F 88 (fld 8 db F 88 - sp), wfield 8 G 88 (fld 8 db G 88 + sp) ] db) D F G) × (X.amt ≡ sp)
+xp-pay prog db D F G sp pf pg fg a b =
+  let es = [ wfield 8 F 88 (fld 8 db F 88 - sp), wfield 8 G 88 (fld 8 db G 88 + sp) ] in let p = apply es db in
+  let gf : eqb G F ≡ false = (eqb-eq-false_iff _ _).1 (λ x. let z : eqb F G ≡ true = (eqb-eq-true_iff _ _).1 (sym x) in let y : true ≡ false = rw z at fg in cc) in
+  let l = λ (k o : ℕ). svm.Account.fld-lt 8 db k o in
+  let T : (fld 8 p F 88 ≡ fld 8 db F 88 - sp) × (fld 8 p G 88 ≡ fld 8 db G 88 + sp)
+    = simp (svm.Contract.fx, fg, gf, pf.l, pg.l) (grind (l F 88, b)) in
+  let K : (fld 4 p F 0 ≡ fld 4 db F 0) × (fld 32 p F 24 ≡ fld 32 db F 24) × (fld 32 p F 56 ≡ fld 32 db F 56)
+      × (fld 4 p G 0 ≡ fld 4 db G 0) × (fld 32 p G 24 ≡ fld 32 db G 24) × (fld 32 p G 56 ≡ fld 32 db G 56)
+      × (fld 8 p F 16 ≡ fld 8 db F 16) × (fld 8 p G 16 ≡ fld 8 db G 16) × (fld 32 p F 112 ≡ fld 32 db F 112) × (fld 32 p G 112 ≡ fld 32 db G 112)
+    = simp (svm.Contract.fx, fg, gf, pf.l, pg.l) (grind) in
+  ( record { oF = pf.o ; oG = pg.o ; lF = pf.l ; lG = pg.l ; mF = pf.m ; mG = pg.m ; kF = pf.k ; kG = pg.k ; fg = fg ; dF = pf.d ; dG = pg.d
+      ; frame = λ k x y. svm.Contract.apply-frame es db k (unfold svm.Contract.foot svm.Contract.effKey mem in grind_qf (x, y))
+      ; own = λ k. svm.Contract.apply-owner es db k ; len = λ k. svm.Contract.apply-length es db k
+      ; lam = λ k. svm.Serial.apply-lamports es db k (unfold svm.Serial.noLam in refl)
+      ; keep = (K.0, K.1, K.2, K.3, K.4, K.5, K.8, K.9) ; amt = sp
+      ; capF = unfold cv in omega (T.0, K.6, a) ; capG = unfold cv in omega (T.1, K.7)
+      ; pn = perc.Showcase.PnlStep.pnl-xpay db F G (fld 8 db F 88 - sp) (fld 8 db G 88 + sp) fg }
+  , refl )
+
+pub pk-of : (prog : ℕ) (db : Db) (D M F : ℕ) → Kinds prog db D M F → PK prog db D F
+pk-of prog db D M F k = record { o = k.oF ; l = k.lF ; m = k.mF ; k = k.kF ; d = k.df }
+
+-- the kinds survive a transfer step
+pub kinds-xp : (prog : ℕ) (db post : Db) (D M F G X : ℕ) → XP prog db post D F G → Kinds prog db D M X → Kinds prog post D M X
+kinds-xp prog db post D M F G X T k =
+  let mF : eqb M F ≡ false = (eqb-eq-false_iff _ _).1 (λ q. let z : 464 ≡ 976 = sym k.lM ∙ ap (λ j. length (db j).bytes) q ∙ T.lF in absurd cc) in
+  let mG : eqb M G ≡ false = (eqb-eq-false_iff _ _).1 (λ q. let z : 464 ≡ 976 = sym k.lM ∙ ap (λ j. length (db j).bytes) q ∙ T.lG in absurd cc) in
+  let fD : post D ≡ db D = T.frame D T.dF T.dG in let fM : post M ≡ db M = T.frame M mF mG in
+  let x : (post X).owner ≡ (db X).owner × (length (post X).bytes ≡ length (db X).bytes) × (fld 4 post X 0 ≡ fld 4 db X 0) × (fld 32 post X 24 ≡ fld 32 db X 24)
+    = sel (eqb X F) refl (eqb X G) refl in
+  record { dm = k.dm ; df = k.df ; mf = k.mf ; oD = rw fD k.oD ; oM = rw fM k.oM ; oF = x.0 ∙ k.oF
+    ; lD = rw fD k.lD ; lM = rw fM k.lM ; lF = x.1 ∙ k.lF ; mD = unfold fld in rw fD (unfold fld in k.mD) ; mM = unfold fld in rw fM (unfold fld in k.mM)
+    ; mF = x.2 ∙ k.mF ; kM = unfold fld in rw fM (unfold fld in k.kM) ; kF = x.3 ∙ k.kF }
+  where
+    sel : (a : Bool) → eqb X F ≡ a → (b : Bool) → eqb X G ≡ b
+      → ((post X).owner ≡ (db X).owner) × (length (post X).bytes ≡ length (db X).bytes) × (fld 4 post X 0 ≡ fld 4 db X 0) × (fld 32 post X 24 ≡ fld 32 db X 24)
+    sel true e b e2 = let q = (eqb-eq-true_iff _ _).0 e in rw q (T.own F, T.len F, T.keep.0, T.keep.1)
+    sel false e true e2 = let q = (eqb-eq-true_iff _ _).0 e2 in rw q (T.own G, T.len G, T.keep.3, T.keep.4)
+    sel false e false e2 = let f = T.frame X e e2 in (rw f refl, rw f refl, unfold fld in rw f refl, unfold fld in rw f refl)
+
+-- ==== CHAIN SEGMENTS for one stage (any escapes E, CE, FS): a quiet step, a no-bankruptcy settle, a sync,
+-- a trade fee, a spread
+abbrev pub Seg : ℕ → ℕ → (ℕ → Type 0) → (ℕ → Type 0) → (ℕ → Type 0) → Db → Db → Type 0
+Seg prog D E CE FS d e = (c : Chain prog D E CE FS d e) × (dvs c ≡ 0)
+
+pub seg-stop : {prog D : ℕ} {E CE FS : ℕ → Type 0} (d e : Db) → d ≡ e → Seg prog D E CE FS d e
+unfolding dvs
+seg-stop d e p = rw (← p) (stop d, refl)
+
+pub seg-app : {prog D : ℕ} {E CE FS : ℕ → Type 0} {d m e : Db} → Seg prog D E CE FS d m → Seg prog D E CE FS m e → Seg prog D E CE FS d e
+seg-app a b = let x = chain-app a.0 b.0 in (x.0, omega (x.1, a.1, b.1))
+
+pub seg-quiet : (prog D M F : ℕ) {E CE FS : ℕ → Type 0} (d e : Db) (es : List Eff) → Kinds prog d D M F
+  → ((k : ℕ) → eqb k D ≡ false → eqb k M ≡ false → eqb k F ≡ false → mem k (foot es) ≡ false)
+  → svm.Serial.noLam es ≡ true → quiet es D M F ≡ true → missesAll es F 88 8 ≡ true → missesAll es F 16 8 ≡ true
+  → (OiR d M → OiR (apply es d) M) → perc.Showcase.PnlStep.PnlS d (apply es d) D M F
+  → apply es d ≡ e → FS M → FS F → Seg prog D E CE FS d e × Kinds prog e D M F × ((X : ℕ) → Kinds prog d D M X → eqb X F ≡ false → Kinds prog e D M X)
+    × (perc.Showcase.PnlStep.st e M ≡ 2 → perc.Showcase.PnlStep.st d M ≡ 2)
+unfolding sp-move dvs
+seg-quiet prog D M F d e es kd ft nl q m1 m2 oi pn p fm ff =
+  let S = sp-quiet prog d D M F es kd ft nl q (cv-miss es d F m1 m2) oi pn in
+  ( (link d e e M F (sp-move prog d _ e D M F S.0 p) (mkk (rw (← p) (quiet-mkt d D M F es q))) (λ z. absurd (omega (z, S.2))) fm ff (stop e)
+    , omega S.1)
+  , rw (← p) (kinds-next prog d _ D M F S.0)
+  , λ X k n. rw (← p) (kinds-swap prog d _ D M F X S.0 k n)
+  , λ z. pn.st2 (rw p z) )
+
+pub seg-sar : (prog D M F j slot : ℕ) {E CE FS : ℕ → Type 0} (d e : Db) → Kinds prog d D M F → j < 8
+  → allOk (perc.CoreRefresh.refreshVG false d D M F j slot).cs ≡ true
+  → (M < perc.Showcase.PnlStep.K256 → perc.Showcase.PnlStep.legOn d F j M ≡ true) → (perc.Showcase.PnlStep.st d M ≡ 2 → ⊥)
+  → apply (perc.CoreLiq.sarEffects D M F j slot (perc.CoreRefresh.refreshVG false d D M F j slot)) d ≡ e → CE F → FS M → FS F
+  → Seg prog D E CE FS d e × Kinds prog e D M F × ((X : ℕ) → Kinds prog d D M X → eqb X F ≡ false → Kinds prog e D M X)
+    × (perc.Showcase.PnlStep.st e M ≡ 2 → perc.Showcase.PnlStep.st d M ≡ 2)
+unfolding sp-move dvs
+seg-sar prog D M F j slot d e kd j8 h on nr p ce fm ff =
+  let S = sp-sar prog d D M F j slot false kd j8 h on nr in
+  ( (link d e e M F (sp-move prog d _ e D M F S.sp p) (mk S.mkt p) (λ z. ce) fm ff (stop e), omega S.dv0)
+  , rw (← p) (kinds-next prog d _ D M F S.sp)
+  , λ X k n. rw (← p) (kinds-swap prog d _ D M F X S.sp k n)
+  , λ z. S.sp.pn.st2 (rw p z) )
+  where
+    mk : {e1 e' : Db} {E2 : Type 0} → ((MkK d e1 M) ⊎ ((false ≡ true) × (fld 8 e1 M 184 + fld 8 e1 M 360 ≡ fld 8 d M 184 + fld 8 d M 360) × (fld 8 e1 M 400 ≤ fld 8 d M 400)))
+      → e1 ≡ e' → MkI d e' M × (MkB d e' M ⊎ E2)
+    mk (inl x) q = mkk (rw (← q) x)
+    mk (inr x) q = absurd (let z : false ≡ true = x.0 in cc)
+
+pub seg-sync : (prog D M F j slot : ℕ) {E CE FS : ℕ → Type 0} (d e : Db) → Kinds prog d D M F → j < 8
+  → allOk (perc.CoreLiq.syncChecks d M F j) ≡ true → apply (perc.CoreLiq.syncEffects d M F j slot) d ≡ e → FS M → FS F
+  → Seg prog D E CE FS d e × Kinds prog e D M F × ((X : ℕ) → Kinds prog d D M X → eqb X F ≡ false → Kinds prog e D M X)
+unfolding sp-move dvs
+seg-sync prog D M F j slot d e kd j8 h p fm ff =
+  let S = sp-sync prog d D M F j slot kd j8 h in
+  ( (link d e e M F (sp-move prog d _ e D M F S.0 p) (mkk (rw (← p) S.1)) (λ z. absurd (omega (z, S.3))) fm ff (stop e), omega S.2)
+  , rw (← p) (kinds-next prog d _ D M F S.0)
+  , λ X k n. rw (← p) (kinds-swap prog d _ D M F X S.0 k n) )
+
+pub seg-tfee : (prog D M F fee : ℕ) {E CE FS : ℕ → Type 0} (d e : Db) → Kinds prog d D M F
+  → allOk (perc.CoreTrade.feeChecks d D M F fee) ≡ true → apply (perc.CoreTrade.feeEffects d D M F fee) d ≡ e → CE F → FS M → FS F
+  → Seg prog D E CE FS d e × Kinds prog e D M F × ((X : ℕ) → Kinds prog d D M X → eqb X F ≡ false → Kinds prog e D M X)
+unfolding sp-move dvs
+seg-tfee prog D M F fee d e kd h p ce fm ff =
+  let S = sp-tfee prog d D M F fee kd h in
+  ( (link d e e M F (sp-move prog d _ e D M F S.0 p) (mkk (rw (← p) S.3)) (λ z. ce) fm ff (stop e), omega S.1)
+  , rw (← p) (kinds-next prog d _ D M F S.0)
+  , λ X k n. rw (← p) (kinds-swap prog d _ D M F X S.0 k n) )
+
+pub seg-spread : (prog D M A B qty exec : ℕ) (clamp : Bool) {E CE FS : ℕ → Type 0} (d e : Db) → PK prog d D A → PK prog d D B → eqb A B ≡ false
+  → allOk (perc.CoreTrade.spreadChecks d M A B qty exec clamp) ≡ true → apply (perc.CoreTrade.spreadEffects d M A B qty exec) d ≡ e
+  → CE A → CE B → FS A → FS B → Seg prog D E CE FS d e × ((M2 X : ℕ) → Kinds prog d D M2 X → Kinds prog e D M2 X)
+unfolding perc.CoreTrade.spreadEffects dvs
+seg-spread prog D M A B qty exec clamp d e pa pb ab h p ca cb fa fb =
+  bsp (perc.CoreTrade.spreadOn d M qty exec)
+    (λ on. bsp (ltb (fld 8 d M 80) exec)
+      (λ up. let sp = perc.CoreTrade.spreadAmt d M qty exec in
+        let c : (sp ≤ fld 8 d A 88) × (fld 8 d B 88 + sp < U64) = cks on up h in
+        let X = xp-pay prog d D A B sp pa pb ab c.0 c.1 in
+        let q : apply [ wfield 8 A 88 (fld 8 d A 88 - sp), wfield 8 B 88 (fld 8 d B 88 + sp) ] d ≡ e = rw (on, up) at p in
+        ((xlink d e e A B (xmove X.0 q) (λ z. ca) fa fb (stop e), refl), λ M2 Y k. kinds-xp prog d e D M2 A B Y (xmove X.0 q) k))
+      (λ up. let sp = perc.CoreTrade.spreadAmt d M qty exec in
+        let c : (sp ≤ fld 8 d B 88) × (fld 8 d A 88 + sp < U64) = cks2 on up h in
+        let ba : eqb B A ≡ false = (eqb-eq-false_iff _ _).1 (λ x. (eqb-eq-false_iff _ _).0 ab (sym x)) in
+        let X = xp-pay prog d D B A sp pb pa ba c.0 c.1 in
+        let q : apply [ wfield 8 B 88 (fld 8 d B 88 - sp), wfield 8 A 88 (fld 8 d A 88 + sp) ] d ≡ e = rw (on, up) at p in
+        ((xlink d e e B A (xmove X.0 q) (λ z. cb) fb fa (stop e), refl), λ M2 Y k. kinds-xp prog d e D M2 B A Y (xmove X.0 q) k)))
+    (λ on. let q : d ≡ e = sym (svm.Contract.apply-nil d) ∙ rw on at p in (seg-stop d e q, λ M2 Y k. rw (← q) k))
+  where
+    xmove : {e1 e2 : Db} {F G : ℕ} → XP prog d e1 D F G → e1 ≡ e2 → XP prog d e2 D F G
+    xmove X q = rw (← q) X
+    cks : perc.CoreTrade.spreadOn d M qty exec ≡ true → ltb (fld 8 d M 80) exec ≡ true
+      → allOk (perc.CoreTrade.spreadChecks d M A B qty exec clamp) ≡ true
+      → (perc.CoreTrade.spreadAmt d M qty exec ≤ fld 8 d A 88) × (fld 8 d B 88 + perc.CoreTrade.spreadAmt d M qty exec < U64)
+    cks on up h2 = unfold perc.CoreTrade.spreadChecks perc.CoreTrade.spreadOn perc.CoreTrade.spreadAmt allOk in grind (on, up, h2)
+    cks2 : perc.CoreTrade.spreadOn d M qty exec ≡ true → ltb (fld 8 d M 80) exec ≡ false
+      → allOk (perc.CoreTrade.spreadChecks d M A B qty exec clamp) ≡ true
+      → (perc.CoreTrade.spreadAmt d M qty exec ≤ fld 8 d B 88) × (fld 8 d A 88 + perc.CoreTrade.spreadAmt d M qty exec < U64)
+    cks2 on up h2 = unfold perc.CoreTrade.spreadChecks perc.CoreTrade.spreadOn perc.CoreTrade.spreadAmt allOk in grind (on, up, h2)

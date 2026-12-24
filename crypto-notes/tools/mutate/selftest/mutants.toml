@@ -1,0 +1,31 @@
+[c]
+mutate = ["box.c"]
+files = ["box.c", "test.c"]
+build = "cc -O2 -D_DEFAULT_SOURCE -fsanitize=address -o box box.c test.c"
+same = "sha256sum box"
+test = { unit = "./box" }
+hand."mask too narrow" = ["box.c", "& 0xfff", "& 0xff"]
+hand."both files" = [["box.c", "return -1", "return -2"], ["test.c", "!= -1", "!= -2"]]
+
+[python]
+mutate = ["box.py"]
+files = ["box.py"]
+test = { unit = "python3 box.py" }
+
+[cpp]
+mutate = ["box.cpp"]
+files = ["box.cpp", "test.cpp"]
+build = "c++ -O2 -o box box.cpp"
+test = { unit = "./box" }
+
+[rust]
+mutate = ["src/*.rs"]
+files = ["Cargo.toml", "src"]
+cargo = "."
+build = "cargo test --no-run"
+test = { unit = "cargo test" }
+
+[assembly]
+mutate = ["*.S"]
+files = ["x86.S", "arm.S", "intel.S", "thumb.S"]
+test = { none = "true" }

@@ -1,0 +1,104 @@
+// SIMD 0772 post-quantum finality evidence: offline synthetic weighted-quorum model.
+// Standalone Crust functions, run with `crust eval`. No network, no keys, no signatures.
+//
+// Everything here is abstract arithmetic over six INVENTED identities with INVENTED
+// weights: aster, birch, cedar, dogwood, elm, fir. Nothing refers to a validator,
+// a transaction, a key or a live network.
+//
+// The model takes three boolean inputs per identity as GIVEN:
+//   inS  - the identity is counted in the signer set S (in the proposal's terms:
+//          admitted in both epochs and holding a "valid vote"). Signature validity
+//          is an ASSUMPTION supplied by the caller; this model verifies no signature.
+//   qA   - the identity is in abstract quorum A (used only for intersection examples)
+//   qB   - the identity is in abstract quorum B (used only for intersection examples)
+// and two invented weights per identity:
+//   wE   - its weight in the record for epoch E   (0 = not admitted in E)
+//   wN   - its weight in the record for epoch E+1 (0 = not admitted in E+1)
+//
+// Crust has no arrays, sets or loops in this function layer, so the six identities
+// are passed as separate scalar parameters. Recursion is avoided on purpose.
+// Crust u64 arithmetic is checked: overflow, or a subtraction below zero, is a
+// typed error, never a wrapped value.
+
+// Weight contributed by one identity when it is counted in S.
+fn counted(inS: bool, w: u64) -> u64 {
+    if inS { w } else { 0 }
+}
+
+// Total admitted weight of one epoch record (identities with weight 0 are not admitted).
+fn total6(a: u64, b: u64, c: u64, d: u64, e: u64, f: u64) -> u64 {
+    a + b + c + d + e + f
+}
+
+// stake(X, S): sum of the weights, in one epoch record, of the identities counted in S.
+fn stake6(s1: bool, w1: u64, s2: bool, w2: u64, s3: bool, w3: u64,
+          s4: bool, w4: u64, s5: bool, w5: u64, s6: bool, w6: u64) -> u64 {
+    counted(s1, w1) + counted(s2, w2) + counted(s3, w3)
+        + counted(s4, w4) + counted(s5, w5) + counted(s6, w6)
+}
+
+// The proposal's threshold test, written without division: 5 * stake >= 3 * total.
+fn sixty_percent(stake: u64, total: u64) -> bool {
+    5 * stake >= 3 * total
+}
+
+// A direct post-quantum proof needs BOTH tallies (epoch E and epoch E+1),
+// with S restricted to identities admitted in both epochs.
+fn direct_proof(stakeE: u64, totalE: u64, stakeN: u64, totalN: u64) -> bool {
+    sixty_percent(stakeE, totalE) && sixty_percent(stakeN, totalN)
+}
+
+// The alternative the proposal rejects: counting only the block's own epoch.
+fn single_epoch_only(stakeE: u64, totalE: u64) -> bool {
+    sixty_percent(stakeE, totalE)
+}
+
+// Weight of identities that are in BOTH abstract quorums A and B.
+fn overlap6(a1: bool, b1: bool, w1: u64, a2: bool, b2: bool, w2: u64,
+            a3: bool, b3: bool, w3: u64, a4: bool, b4: bool, w4: u64,
+            a5: bool, b5: bool, w5: u64, a6: bool, b6: bool, w6: u64) -> u64 {
+    counted(a1 && b1, w1) + counted(a2 && b2, w2) + counted(a3 && b3, w3)
+        + counted(a4 && b4, w4) + counted(a5 && b5, w5) + counted(a6 && b6, w6)
+}
+
+// Inclusion-exclusion slack: total + overlap - weight(A) - weight(B).
+// It is >= 0 exactly when weight(A) + weight(B) <= total + overlap, i.e. when the
+// two quorum weights and the overlap are consistent with one weighted record.
+// A negative value is a typed underflow error in Crust, which the runner reports
+// as "rejected: inconsistent abstract sets".
+fn union_slack(total: u64, overlap: u64, wA: u64, wB: u64) -> u64 {
+    total + overlap - wA - wB
+}
+
+// Epoch continuity, as a finite chain of four abstract epochs after activation.
+// dK = "epoch K has at least one verified direct post-quantum proof" (GIVEN).
+// Reporting for epoch K needs a direct proof in K and in every earlier epoch
+// since activation; a missing epoch stops reporting for all later epochs.
+fn reported1(d1: bool) -> bool { d1 }
+fn reported2(d1: bool, d2: bool) -> bool { reported1(d1) && d2 }
+fn reported3(d1: bool, d2: bool, d3: bool) -> bool { reported2(d1, d2) && d3 }
+fn reported4(d1: bool, d2: bool, d3: bool, d4: bool) -> bool { reported3(d1, d2, d3) && d4 }
+
+// Last epoch, counting from activation, whose reporting is still backed by an
+// unbroken chain of direct proofs (0 = none). This mirrors "retains the last
+// verified result" only as an abstract counter.
+fn last_reported_epoch(d1: bool, d2: bool, d3: bool, d4: bool) -> u64 {
+    if reported1(d1) {
+        if reported2(d1, d2) {
+            if reported3(d1, d2, d3) {
+                if reported4(d1, d2, d3, d4) { 4 } else { 3 }
+            } else { 2 }
+        } else { 1 }
+    } else { 0 }
+}
+
+// Four distinct notions, kept apart on purpose. Each input is GIVEN.
+//   commitmentRecorded - a record stores a public key or a hash of one
+//   popVerified        - a proof of possession of the matching signing key verified
+//   signatureValid     - a signature over a specific message verified under that key
+//   thresholdsMet      - the weighted thresholds and epoch continuity are satisfied
+// None of the first three, alone or together, is a consensus finality assertion.
+fn finality_assertion_supported(commitmentRecorded: bool, popVerified: bool,
+                                signatureValid: bool, thresholdsMet: bool) -> bool {
+    commitmentRecorded && popVerified && signatureValid && thresholdsMet
+}

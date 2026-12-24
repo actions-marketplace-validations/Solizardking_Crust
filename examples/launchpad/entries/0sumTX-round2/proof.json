@@ -1,0 +1,214 @@
+{
+  "schema": "crust/launchpad-entry-proof/v1",
+  "source": "examples/launchpad/launchpad.crust",
+  "source_sha256": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
+  "instructions_proved": [
+    "buy",
+    "sell",
+    "claim_fees"
+  ],
+  "elf_sha256": "014f162b9ba38573db71e74510cf3373788702dc5f9ba1ec2d838bcb075b0b2a",
+  "elf_bytes": 7240,
+  "z3": "5.5.0",
+  "status": "proved",
+  "bytes": {
+    "status": "proved",
+    "paths": 856,
+    "queries": 27182,
+    "lemmas": {
+      "normalized division": {
+        "paths": 98,
+        "queries": 4925
+      },
+      "128/64 division": {
+        "paths": 35,
+        "queries": 1258
+      },
+      "128-bit product": {
+        "paths": 1,
+        "queries": 53
+      },
+      "short division 1": {
+        "paths": 1,
+        "queries": 31
+      },
+      "short division 2": {
+        "paths": 1,
+        "queries": 47
+      },
+      "short division 3": {
+        "paths": 1,
+        "queries": 31
+      },
+      "acc0 flags": {
+        "paths": 8,
+        "queries": 98
+      },
+      "acc1 flags": {
+        "paths": 8,
+        "queries": 98
+      },
+      "claim acc2 flags": {
+        "paths": 23,
+        "queries": 264
+      },
+      "trade dispatch": {
+        "paths": 37,
+        "queries": 269
+      }
+    }
+  },
+  "rules": [
+    {
+      "instruction": "buy",
+      "rule": "ensure position.coins - old(position.coins) == old(curve.coins) - curve.coins",
+      "line": 152,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
+      "rule": "ensure position.coins >= old(position.coins) + minimum",
+      "line": 153,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
+      "rule": "ensure curve.sol + curve.creator_fees + curve.protocol_fees == old(curve.sol) + old(curve.creator_fees) + old(curve.protocol_fees) + paid",
+      "line": 154,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
+      "rule": "always available >= sol + creator_fees + protocol_fees (curve: Curve)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
+      "rule": "always stage == 2 || (virtual_sol() + sol) * (virtual_tokens() + coins) >= virtual_sol() * 1073000000000000 (curve: Curve)",
+      "line": 28,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
+      "rule": "always coins <= total_supply() && locked <= 1 (curve: Curve)",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
+      "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
+      "line": 32,
+      "status": "proved"
+    },
+    {
+      "instruction": "buy",
+      "rule": "always curve == old(curve) && owner == old(owner) (position: Position)",
+      "line": 41,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
+      "rule": "ensure seller.lamports >= old(seller.lamports) + minimum",
+      "line": 173,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
+      "rule": "ensure curve.lamports + pays == old(curve.lamports)",
+      "line": 174,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
+      "rule": "always available >= sol + creator_fees + protocol_fees (curve: Curve)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
+      "rule": "always stage == 2 || (virtual_sol() + sol) * (virtual_tokens() + coins) >= virtual_sol() * 1073000000000000 (curve: Curve)",
+      "line": 28,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
+      "rule": "always coins <= total_supply() && locked <= 1 (curve: Curve)",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
+      "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
+      "line": 32,
+      "status": "proved"
+    },
+    {
+      "instruction": "sell",
+      "rule": "always curve == old(curve) && owner == old(owner) (position: Position)",
+      "line": 41,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_fees",
+      "rule": "ensure fee_wallet.lamports == old(fee_wallet.lamports) + old(curve.creator_fees)",
+      "line": 188,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_fees",
+      "rule": "ensure protocol.lamports == old(protocol.lamports) + old(curve.protocol_fees)",
+      "line": 189,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_fees",
+      "rule": "always available >= sol + creator_fees + protocol_fees (curve: Curve)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_fees",
+      "rule": "always stage == 2 || (virtual_sol() + sol) * (virtual_tokens() + coins) >= virtual_sol() * 1073000000000000 (curve: Curve)",
+      "line": 28,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_fees",
+      "rule": "always coins <= total_supply() && locked <= 1 (curve: Curve)",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_fees",
+      "rule": "always target <= most_target() (curve: Curve)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "claim_fees",
+      "rule": "always creator == old(creator) && protocol == old(protocol) && mint == old(mint) && vault == old(vault) && stage >= old(stage) && locked >= old(locked) && epoch >= old(epoch) (curve: Curve)",
+      "line": 32,
+      "status": "proved"
+    }
+  ],
+  "limits": [
+    "Proves the compiled ELF bytes against the meaning of buy, sell, and claim_fees in examples/launchpad/launchpad.crust for all serialized inputs, and proves all ensure/always rules on those three instructions.",
+    "Other instructions of launchpad.crust are not implemented and are proved to return ERR_NO_MATCH (3).",
+    "Trusts Crust's verify.exact sBPF model, Z3's refutations, Solana's serialized input layout, and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or rules not written in launchpad.crust. An automated proof, not an audit."
+  ],
+  "seconds": 200.6
+}

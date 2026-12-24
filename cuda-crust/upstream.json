@@ -1,0 +1,10 @@
+{
+  "schema": "crust/gpu-research-upstream/v1",
+  "repository": "https://github.com/Solizardking/cuda-Crust",
+  "revision": "42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e",
+  "upstream": "https://github.com/NVIDIA/cuda-rust",
+  "license": "Apache-2.0 (preserve upstream third-party notices and file-level licenses)",
+  "cuda_oxide_rust": "1.99.1",
+  "cutile_rust": "1.98.0",
+  "native_crust_gpu_codegen": false
+}

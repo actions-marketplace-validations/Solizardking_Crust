@@ -308,9 +308,20 @@ class Sym:
         return o - (o // self) * self
 
     def __and__(self, o):
-        if isinstance(o, int) and o >= 0 and o & (o + 1) == 0:
-            return self % (o + 1)
-        raise Unproved("only masks of the form 2^k - 1 are modelled")
+        if not isinstance(o, int) or o < 0:
+            raise Unproved("only constant masks are modelled")
+        total, low = 0, 0
+        while o >> low:  # one run of ones at a time
+            if not o >> low & 1:
+                low += 1
+                continue
+            high = low
+            while o >> high & 1:
+                high += 1
+            part = self // (1 << low) % (1 << high - low)
+            total = total + (_flag(part) if low else part) * (1 << low)
+            low = high
+        return total
     __rand__ = __and__
 
     def __ge__(self, o):
@@ -367,6 +378,11 @@ def _or(a, b):
     for p in (_padd(o.p, _poly(a), -1), _padd(o.p, _poly(b), -1), _padd(_poly(a + b), o.p, -1)):
         path.assume(p)
     return o
+
+
+def _flag(x):
+    """The same number, with a case of its own for 1. Facts are refuted over the reals, where a flag could be 1.004."""
+    return 1 if x == 1 else x
 
 
 def alu(op, a, b):
@@ -455,6 +471,10 @@ class Machine:
                 if off & ~7 in self.stores:
                     raise Unproved("byte read of a word the program wrote")
                 return self.input.byte(off)
+            if size == 2:
+                if off % 8 or off in self.stores:
+                    raise Unproved("only the first half-word of an input word is modelled")
+                return self.input.byte(off) + 256 * _flag(self.input.byte(off + 1))
             return self.final(off)
         if size == 8 and addr in self.stack:
             return self.stack[addr]
@@ -678,8 +698,8 @@ class Machine:
                 R[d] = imm & MAX
             elif op == 0xbf:
                 R[d] = R[s]
-            elif op == 0x79 or op == 0x71:
-                R[d] = self._read(R[s] + off, 8 if op == 0x79 else 1)
+            elif op in (0x79, 0x71, 0x69):
+                R[d] = self._read(R[s] + off, {0x79: 8, 0x71: 1, 0x69: 2}[op])
             elif op in (0x7b, 0x7a):
                 self._write(R[d] + off, R[s] if op == 0x7b else imm & MAX)
             elif op == 0x05:

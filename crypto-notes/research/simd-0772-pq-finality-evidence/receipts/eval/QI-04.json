@@ -1,0 +1,44 @@
+{
+  "depth_peak": 1,
+  "evaluator": {
+    "name": "crust-sdk-sandbox",
+    "version": "0.1.0"
+  },
+  "fuel_consumed": 7,
+  "function": "union_slack",
+  "inputs": [
+    {
+      "type": "u64",
+      "value": 100
+    },
+    {
+      "type": "u64",
+      "value": 20
+    },
+    {
+      "type": "u64",
+      "value": 60
+    },
+    {
+      "type": "u64",
+      "value": 60
+    }
+  ],
+  "inputs_sha256": "c23e4fd9d4c2c0ee00599063547cb6d366768a3c91fbf08bbaa9c154ab022bf5",
+  "ir_sha256": "83d834feaf2d70cdfabad0b294439c4a1009b9cf3c1b8d21eae36faf8b8a2bfb",
+  "limits": {
+    "fuel": 100000,
+    "max_depth": 100,
+    "memory": 10000
+  },
+  "memory_peak": 5,
+  "outcome": {
+    "status": "ok",
+    "value": {
+      "type": "u64",
+      "value": 0
+    }
+  },
+  "schema": "crust/sdk-sandbox-receipt/v1",
+  "source_sha256": "64389abc72d885d4da70e38406ee9e57f4ba7b7cb67f88f4e3f310ef2dccefff"
+}

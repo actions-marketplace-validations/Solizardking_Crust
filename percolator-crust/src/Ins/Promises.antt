@@ -1,0 +1,133 @@
+-- User promises of the InsuranceModule, proved on the executable model (`Ins.Module`).
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌*◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌≤◌, ◌^◌
+from native.Bool use leb, ltb, eqb, eqb-eq-false_iff, leb-eq-true_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Bytes use rd, rd-lt
+from svm.Account use fld-bytes, runTx, runTx-ok, commit-reaped, commit-lamports, empty, isWritable, Account, Db, Ix, key, isSigner, isDup, nAccs, nonDup-ne, fld, put, mem, Res, ok, err, bind, bind-ok, bind-ok-id, allOk, fld-put, put-length, eqb-refl, ltb-of-lt, fld-lt
+from svm.Contract use fx, OpContract, stepContract, runTx-frame, Clean, close-lamports, Eff, apply, apply1, foot, effKey, step, step-ok, apply-frame, apply-owner, apply-append, apply-cond, fld-cond, apply-length, signed-by, missesAll, misses, fld-apply-miss
+from svm.Queue use muldiv-le
+from native.Nat use div-mul-le_self
+from svm.Cpi use invoke, tail-fld, invoke-keeps-fld, invoke-passed
+from svm.Spl use amount
+from svm.Bytes use rd-wr, rd-wr_same, length-wr
+from native.List use replicate
+from perc.Core use STATUS_ACTIVE, BPS_DEN, M_status, M_insFronted, M_maxFrontBps, M_marketId
+from perc.Ins.Layout use P_marketId, P_percolatorProg
+from svm.Account use ixLen
+from svm.Queue use Q, consume, capLimit, matured, consume-le, consume-drained, drain-idle, capLimit-le, matured-timer
+from perc.Ins.Layout use DEAD_INS_SHARES, R_magic, MAGIC_CLOSED, P_totalShares, P_withdrawDelaySlots, R_shares, R_owner, R_pending, R_unlock, R_startSlot, R_requestSlot, R_exitCap
+from perc.Ins.Module use withdrawOp, cashOff, coreIx, deposit, depositChecks, depositEffects, depositCpi, dNav, tNav, minted, newTotal, closeReceipt, closeChecks,
+    cancel, cancelChecks, cancelEffects, withdraw, withdrawChecks, withdrawEffects, kindOf, payout, livePay,
+    wCash, wCapLimit, qOf, poolChecks, receiptChecks, nonDup, len, mulDivOk, withdrawCpi, payChecks, coreIx, wLocal, wQueue, liveMkt, requestWithdraw, requestChecks, requestEffects, reqNav
+
+-- what a successful Withdraw's requires give
+pub withdraw-enabled : (k : ℕ) (ix : Ix) (db : Db) → allOk (withdrawChecks k ix db) ≡ true →
+    (isSigner ix 2 ≡ true) × (eqb (fld 32 db (key ix 1) R_owner) (key ix 2) ≡ true)
+  × (len db (key ix 1) ≡ 136)
+  × (0 < rd 8 ix.ixd 1) × (rd 8 ix.ixd 1 ≤ fld 8 db (key ix 1) R_shares) × (fld 8 db (key ix 1) R_shares ≤ fld 8 db (key ix 0) P_totalShares)
+  × (0 < fld 8 db (key ix 0) P_totalShares)
+unfolding withdrawChecks poolChecks receiptChecks nonDup allOk perc.Ins.Module.mktLoads svm.Account.loads
+withdraw-enabled k ix db h = grind_qf
+
+-- the shape of a successful Withdraw: the local step, then (when paying) the Core CPI, which
+-- cannot change any account this program owns
+pub withdraw-split : (core : Ix → Db → Res Db) (ix : Ix) (db db' : Db) → withdraw core ix db ≡ ok db' → (key ix 9 ≡ ix.prog → ⊥)
+  → (allOk (withdrawChecks (kindOf ix db) ix db) ≡ true)
+  × ((j w o : ℕ) → (db j).owner ≡ ix.prog → fld w db' j o ≡ fld w (apply (withdrawEffects ix db) db) j o)
+unfolding withdraw
+withdraw-split core ix db db' h ne = (q.0, λ j w o own.
+    rw q.1 (tail-fld _ core ix.prog (withdrawCpi (kindOf ix db) ix (payout (kindOf ix db) ix db)) (payChecks ix) b.0 db' b.2 j w o
+      (rw (← q.1, apply-owner (withdrawEffects ix db) db j) own) (unfold withdrawCpi coreIx in ne)))
+  where
+    b : (db1 : Db) × (step (withdrawChecks (kindOf ix db) ix db) (withdrawEffects ix db) db ≡ ok db1)
+      × (cond (ltb 0 (payout (kindOf ix db) ix db)) (bind (step (payChecks ix) [] db1) (λ db2. invoke core ix.prog (withdrawCpi (kindOf ix db) ix (payout (kindOf ix db) ix db)) db2)) (ok db1) ≡ ok db')
+    b = bind-ok _ _ db' h
+    q : (allOk (withdrawChecks (kindOf ix db) ix db) ≡ true) × (apply (withdrawEffects ix db) db ≡ b.0)
+    q = step-ok _ _ db b.0 b.1
+
+-- more of what Withdraw's requires give
+pub withdraw-enabled2 : (k : ℕ) (ix : Ix) (db : Db) → allOk (withdrawChecks k ix db) ≡ true →
+    (isDup ix 1 ≡ false) × (10 ≤ nAccs ix) × ((db (key ix 0)).owner ≡ ix.prog) × ((db (key ix 1)).owner ≡ ix.prog)
+  × (168 ≤ len db (key ix 0))
+unfolding withdrawChecks poolChecks receiptChecks nonDup allOk perc.Ins.Module.mktLoads svm.Account.loads
+withdraw-enabled2 k ix db h = grind_qf
+
+-- WITHDRAW: only the receipt's owner can withdraw; the payout is cash only (≤ I) and at most
+-- pro rata floor(burn * I / S); exactly `burn` shares leave the receipt and the pool supply.
+pub withdraw-promise : (core : Ix → Db → Res Db) (ix : Ix) (db db' : Db) → withdraw core ix db ≡ ok db' → (key ix 9 ≡ ix.prog → ⊥) →
+    (mem (fld 32 db (key ix 1) R_owner) ix.signers ≡ true)
+  × (payout (kindOf ix db) ix db ≤ wCash (kindOf ix db) ix db)
+  × (payout (kindOf ix db) ix db ≤ rd 8 ix.ixd 1 * wCash (kindOf ix db) ix db / fld 8 db (key ix 0) P_totalShares)
+  × (fld 8 db' (key ix 1) R_shares + rd 8 ix.ixd 1 ≡ fld 8 db (key ix 1) R_shares)
+  × (fld 8 db' (key ix 0) P_totalShares + rd 8 ix.ixd 1 ≡ fld 8 db (key ix 0) P_totalShares)
+withdraw-promise core ix db db' h ne =
+  let sp = withdraw-split core ix db db' h ne in
+  let E = withdraw-enabled _ ix db sp.0 in
+  let E2 = withdraw-enabled2 _ ix db sp.0 in
+  let rp : key ix 1 ≡ key ix 0 → ⊥ = nonDup-ne ix 1 0 E2.0 omega omega in
+  let pr : eqb (key ix 0) (key ix 1) ≡ false = (eqb-eq-false_iff _ _).1 (λ e. rp (sym e)) in
+  let rq : eqb (key ix 1) (key ix 0) ≡ false = (eqb-eq-false_iff _ _).1 rp in
+  let lr : length (db (key ix 1)).bytes ≡ 136 = unfold len in E.2 in
+  let lp : leb 24 (length (db (key ix 0)).bytes) ≡ true = (leb-eq-true_iff _ _).1 (unfold len in omega) in
+  let pl : payout (kindOf ix db) ix db ≤ livePay (kindOf ix db) ix db = unfold payout in grind_qf in
+  let lc : livePay (kindOf ix db) ix db ≤ wCash (kindOf ix db) ix db = unfold livePay in muldiv-le _ _ _ (omega) in
+  ( signed-by ix _ 2 E.0 E.1, omega, unfold livePay in pl
+  , rw (sp.1 (key ix 1) 8 8 E2.3, wq (key ix 1) R_shares 8 (unfold wQueue missesAll misses in grind_qf))
+      (unfold wLocal apply apply1 in simp (fld-put, put-length, eqb-refl, rq, ltb-of-lt (sub-lt (fld-lt 8 db (key ix 1) 8)), lr) (omega))
+  , rw (sp.1 (key ix 0) 8 16 E2.2, wq (key ix 0) P_totalShares 8 (unfold wQueue missesAll misses in grind_qf))
+      (unfold wLocal apply apply1 in simp (fld-put, put-length, eqb-refl, pr, ltb-of-lt (sub-lt (fld-lt 8 db (key ix 0) 16)), lp) (omega)) )
+  where
+    wq : (j o w : ℕ) → missesAll (wQueue ix db) j o w ≡ true → fld w (apply (withdrawEffects ix db) db) j o ≡ fld w (apply (wLocal ix db) db) j o
+    wq j o w m = unfold withdrawEffects in rw (apply-append (wLocal ix db) (wQueue ix db) db) (fld-apply-miss (wQueue ix db) _ j o w m)
+    sub-lt : {a b c : ℕ} → a < c → a - b < c
+    sub-lt h = omega
+
+-- what Withdraw's requires give on a pool with a queue
+pub withdraw-enabled-q : (k : ℕ) (ix : Ix) (db : Db) → allOk (withdrawChecks k ix db) ≡ true → 0 < fld 8 db (key ix 0) P_withdrawDelaySlots →
+    (0 < (qOf db (key ix 1)).pending) × (rd 8 ix.ixd 1 ≤ (qOf db (key ix 1)).pending) × ((qOf db (key ix 1)).unlock ≤ ix.slot)
+unfolding withdrawChecks poolChecks receiptChecks nonDup allOk perc.Ins.Module.mktLoads svm.Account.loads
+withdraw-enabled-q k ix db h d = grind_qf
+
+-- QUEUED WITHDRAW: on a pool with a delay, a withdrawal needs a matured request covering the burn,
+-- pays at most that request's cap share, and consumes the request (svm-antt `Queue.consume`).
+pub withdraw-queue : (core : Ix → Db → Res Db) (ix : Ix) (db db' : Db) → withdraw core ix db ≡ ok db' → (key ix 9 ≡ ix.prog → ⊥)
+  → 0 < fld 8 db (key ix 0) P_withdrawDelaySlots →
+    (matured (qOf db (key ix 1)) ix.slot ≡ true) × (rd 8 ix.ixd 1 ≤ (qOf db (key ix 1)).pending)
+  × (payout (kindOf ix db) ix db ≤ capLimit (qOf db (key ix 1)) (rd 8 ix.ixd 1))
+  × (fld 8 db' (key ix 1) R_pending ≡ (consume (qOf db (key ix 1)) (rd 8 ix.ixd 1)).pending)
+  × (fld 8 db' (key ix 1) R_exitCap ≡ (consume (qOf db (key ix 1)) (rd 8 ix.ixd 1)).cap)
+withdraw-queue core ix db db' h ne d =
+  let sp = withdraw-split core ix db db' h ne in
+  let E = withdraw-enabled _ ix db sp.0 in
+  let E2 = withdraw-enabled2 _ ix db sp.0 in
+  let Q = withdraw-enabled-q _ ix db sp.0 d in
+  let lr : length (db (key ix 1)).bytes ≡ 136 = unfold len in E.2 in
+  let dz : eqb (fld 8 db (key ix 0) P_withdrawDelaySlots) 0 ≡ false = (eqb-eq-false_iff _ _).1 (λ e. absurd omega) in
+  ( grind (Q.0, Q.2), Q.1
+  , unfold payout wCapLimit in grind_qf (ltb-of-lt d)
+  , rw (sp.1 (key ix 1) 8 88 E2.3) (unfold withdrawEffects in rw (apply-append (wLocal ix db) (wQueue ix db) db)
+      (unfold wQueue apply apply1 in simp (dz, apply-cond, fld-cond, fld-put, apply-length, eqb-refl, lr) (grind (cl.0))))
+  , rw (sp.1 (key ix 1) 8 120 E2.3) (unfold withdrawEffects in rw (apply-append (wLocal ix db) (wQueue ix db) db)
+      (unfold wQueue apply apply1 in simp (dz, apply-cond, fld-cond, fld-put, put-length, apply-length, eqb-refl, lr) (grind (cl.1, consume-drained (qOf db (key ix 1)) (rd 8 ix.ixd 1))))) )
+  where
+    cl : ((consume (qOf db (key ix 1)) (rd 8 ix.ixd 1)).pending < 2 ^ 64) × ((consume (qOf db (key ix 1)) (rd 8 ix.ixd 1)).cap < 2 ^ 64)
+    cl = let c = consume-le (qOf db (key ix 1)) (rd 8 ix.ixd 1) in unfold qOf in (omega (c.0, fld-lt 8 db (key ix 1) 88), omega (c.1, fld-lt 8 db (key ix 1) 120))
+
+-- the opcode byte of the Core call
+pub coreIx-op : (ix : Ix) (prog : ℕ) (accs w s : List ℕ) (op amt : ℕ) → op < 256 → rd 1 (coreIx ix prog accs w s op amt).ixd 0 ≡ op
+unfolding coreIx replicate
+coreIx-op ix prog accs w s op amt h = rd-wr_same 1 _ 0 op (rw (length-wr 8 (replicate 9 0) 1 amt) omega) h
+
+-- the amount field of the Core call is the payout
+pub coreIx-amount : (ix : Ix) (prog : ℕ) (accs w s : List ℕ) (op amt : ℕ) → amt < 2 ^ 64 → rd 8 (coreIx ix prog accs w s op amt).ixd 1 ≡ amt
+unfolding coreIx replicate
+coreIx-amount ix prog accs w s op amt h = rw (rd-wr 8 1 _ 0 op 1) (rw (rd-wr_same 8 (replicate 9 0) 1 amt omega h) refl)
+
+-- a reference Core withdrawal (Op 9 / 25 credit leg only) that meets `CorePays`: the assumption is satisfiable
+unfoldable pub coreRef : Ix → Db → Res Db
+coreRef cix d = let dst = key cix 3 in let v = amount d dst + rd 8 cix.ixd 1 in
+  cond (leb 72 (length (d dst).bytes) && ltb v (2 ^ 64)) (ok (put 8 d dst 64 v)) (err 1)
+

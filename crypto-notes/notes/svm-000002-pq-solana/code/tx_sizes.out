@@ -1,0 +1,23 @@
+Calibration against pq-key-registry PROTOCOL.md (stated: Update 4,056; Close 4,025; Close elsewhere 4,057)
+  model: Update 4,056; Close 4,024; Close elsewhere 4,056
+
+One signature with its public key, against each limit (bytes; '-' = does not fit)
+  scheme          pk+sig         legacy/v0          v1 today   8 KB, SIMD-0742    12 KB, roadmap
+  Ed25519             96         1136 left         4000 left         8096 left        12192 left
+  FN-DSA-512       1,563                 -         2533 left         6629 left        10725 left
+  ML-DSA-44        3,732                 -          364 left         4460 left         8556 left
+  ML-DSA-65        5,261                 -                 -         2931 left         7027 left
+  ML-DSA-87        7,219                 -                 -          973 left         5069 left
+  SLH-DSA-128s     7,888                 -                 -          304 left         4400 left
+  SLH-DSA-128f    17,120                 -                 -                 -                 -
+
+SIMD-0759 v2 transaction with one ML-DSA-44 typed signer as fee payer
+  v1 today         message room 362 bytes
+  8 KB, SIMD-0742  message room 4,458 bytes
+  12 KB, roadmap   message room 8,554 bytes
+  typed ML-DSA-44 signer: 3,734 bytes, 58.3 times an Ed25519 signature
+
+Registry spend after Q-day (PROTOCOL.md: key_set + 2 + 160 + pk + sig), default key set
+  FN-DSA-512     1,818 bytes; fits: v1 today, 8 KB, SIMD-0742, 12 KB, roadmap
+  ML-DSA-44      3,901 bytes; fits: v1 today, 8 KB, SIMD-0742, 12 KB, roadmap
+  SLH-DSA-128s   8,057 bytes; fits: 8 KB, SIMD-0742, 12 KB, roadmap

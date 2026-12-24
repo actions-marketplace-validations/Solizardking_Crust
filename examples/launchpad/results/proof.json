@@ -2,18 +2,18 @@
   "schema": "crust/program-proof/v1",
   "program": "launchpad",
   "network": "both",
-  "source_sha256": "edd82f5b993eba0db76d963f372dd768ef54acb3ce06edd172ecab4414cff1ba",
-  "elf_sha256": "c5c6a3e455c54a101cb4cbb7e401b58498ef64f2d86811d524a80baf4efa7cc9",
-  "elf_bytes": 34048,
+  "source_sha256": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
+  "elf_sha256": "0ced918478b7578aa60a3cb727d441dc154877bc35281195b658bf135f8fa111",
+  "elf_bytes": 37504,
   "toolchain": {
     "crust": "0.1.0",
-    "compiler_sha256": "9e4982179441ef86f8d289278f0b0c187734bb9783f76a273401c4c2c0540255",
+    "compiler_sha256": "a78b3f6178cb32434c0d3bc37f6d977c895c6ab1c0b648e938eb2707ec8c749a",
     "z3": "5.5.0"
   },
   "bytes": {
     "status": "proved",
-    "paths": 1390,
-    "queries": 52792,
+    "paths": 2651,
+    "queries": 93761,
     "lemmas": {
       "normalized division": {
         "paths": 98,
@@ -26,6 +26,18 @@
       "128-bit product": {
         "paths": 1,
         "queries": 53
+      },
+      "short division 1": {
+        "paths": 1,
+        "queries": 31
+      },
+      "short division 2": {
+        "paths": 1,
+        "queries": 31
+      },
+      "short division 3": {
+        "paths": 1,
+        "queries": 47
       }
     }
   },
@@ -687,6 +699,7 @@
     "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
     "An automated check, not an audit."
   ],
+  "optimize": true,
   "status": "proved",
-  "seconds": 344.2
+  "seconds": 491.7
 }

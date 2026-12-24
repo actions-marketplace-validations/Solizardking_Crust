@@ -1,0 +1,852 @@
+-- INV-3 (BUCKETS): every Dex total bounds the sum of its parts. For each Dex and each cash bucket — the
+-- markets' insurance, the markets' buffer, the portfolios' capital — the bucket's Dex total is at least
+-- the sum of that bucket over ANY duplicate-free set of the Dex's markets (portfolios). In particular a
+-- single market's (portfolio's) cash never exceeds its Dex total, so a Core debit of it is never refused
+-- for the total.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb, ltb, eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from native.List use length
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌, inl, inr
+from std.Path use refl, sym, ap, ◌≡◌, ◌∙◌
+from svm.Account use Account, Db, Ix, key, fld, mem, ok, err, bind-ok, allOk, eqb-refl
+from svm.Trace use sumAt, nodupL, Kept
+from perc.Global use isDex, stateOf, linkOf, Member, Anchor, cw-anchor, wc-anchor, ci-anchor, dc-anchor, debit-ok, credit-ok
+from perc.Solvency use bsplit
+
+-- one bucket: a value `fv` of the states' bytes (a cash field, or capital + locked margin) of the states
+-- of kind `mk`, and the total `tO` of the Dex
+abbrev pub vOf : (List ℕ → ℕ) → Db → ℕ → ℕ
+vOf fv d k = fv (d k).bytes
+
+abbrev pub rd8 : ℕ → List ℕ → ℕ
+rd8 o bs = svm.Bytes.rd 8 bs o
+
+-- a portfolio's capital counts its free capital and its locked margin
+abbrev pub capVal : List ℕ → ℕ
+capVal bs = svm.Bytes.rd 8 bs perc.Core.F_cap + svm.Bytes.rd 8 bs perc.Core.F_lockedMm
+
+abbrev pub InvB : ℕ → Bool → (List ℕ → ℕ) → ℕ → Db → Type 0
+InvB core mk fv tO db = (d : ℕ) → isDex core (db d) ≡ true → (S : List ℕ) → nodupL S ≡ true
+  → ((s : ℕ) → mem s S ≡ true → Member core mk db d s) → svm.Trace.sumV (vOf fv) db S ≤ fld 8 db d tO
+
+-- the kinds and links of Core's accounts do not change
+abbrev pub Frozen : ℕ → Db → Db → Type 0
+Frozen core db post = (k : ℕ) → (isDex core (post k) ≡ true → isDex core (db k) ≡ true)
+  × ((mk : Bool) → stateOf core mk (post k) ≡ true → (stateOf core mk (db k) ≡ true) × (fld 32 post k (linkOf mk) ≡ fld 32 db k (linkOf mk)))
+
+-- what a transition does to one bucket: changes the value of at most ONE state `m0` and the total of its
+-- Dex `d0`, both by `+ up - dn`
+pub record BStep (core : ℕ) (mk : Bool) (fv : List ℕ → ℕ) (tO : ℕ) (db post : Db) (m0 d0 dn up : ℕ) : Type 0 where
+  pub sameS : (k : ℕ) → stateOf core mk (db k) ≡ true → (k ≡ m0 → ⊥) → fv (post k).bytes ≡ fv (db k).bytes
+  pub sameD : (k : ℕ) → isDex core (db k) ≡ true → (k ≡ d0 → ⊥) → fld 8 post k tO ≡ fld 8 db k tO
+  pub moveS : fv (post m0).bytes + dn ≡ fv (db m0).bytes + up
+  pub moveD : fld 8 post d0 tO + dn ≡ fld 8 db d0 tO + up
+  pub anchor : Member core mk db d0 m0 × (isDex core (db d0) ≡ true) × (dn ≤ fv (db m0).bytes)
+
+-- a transition that leaves the bucket alone
+abbrev pub BSame : ℕ → Bool → (List ℕ → ℕ) → ℕ → Db → Db → Type 0
+BSame core mk fv tO db post = ((k : ℕ) → stateOf core mk (db k) ≡ true → fv (post k).bytes ≡ fv (db k).bytes)
+  × ((k : ℕ) → isDex core (db k) ≡ true → fld 8 post k tO ≡ fld 8 db k tO)
+
+pub invB-same : (core : ℕ) (mk : Bool) (fv : List ℕ → ℕ) (tO : ℕ) (db post : Db) → Frozen core db post → BSame core mk fv tO db post
+  → InvB core mk fv tO db → InvB core mk fv tO post
+invB-same core mk fv tO db post fz b i d dd S nd mems =
+  let ddb : isDex core (db d) ≡ true = (fz d).0 dd in
+  let mdb : (s : ℕ) → mem s S ≡ true → Member core mk db d s = λ s m. let x = mems s m in let y = (fz s).1 mk x.0 in (y.0, sym y.1 ∙ x.1) in
+  rw (svm.Trace.sumv-frame (vOf fv) db post S (λ s m. b.0 s (mdb s m).0), b.1 d ddb) (i d ddb S nd mdb)
+
+-- SUCH A TRANSITION KEEPS THE BUCKET BOUND
+pub invB-keeps : (core : ℕ) (mk : Bool) (fv : List ℕ → ℕ) (tO : ℕ) (db post : Db) (m0 d0 dn up : ℕ) → Frozen core db post
+  → BStep core mk fv tO db post m0 d0 dn up → InvB core mk fv tO db → InvB core mk fv tO post
+invB-keeps core mk fv tO db post m0 d0 dn up fz b i d dd S nd mems =
+  let ddb : isDex core (db d) ≡ true = (fz d).0 dd in
+  let mdb : (s : ℕ) → mem s S ≡ true → Member core mk db d s = λ s m. let x = mems s m in let y = (fz s).1 mk x.0 in (y.0, sym y.1 ∙ x.1) in
+  let base = i d ddb S nd mdb in
+  let fr : ((s : ℕ) → mem s S ≡ true → (s ≡ m0 → ⊥)) → svm.Trace.sumV (vOf fv) post S ≡ svm.Trace.sumV (vOf fv) db S
+    = λ nm. svm.Trace.sumv-frame (vOf fv) db post S (λ s m. b.sameS s (mdb s m).0 (nm s m)) in
+  go b.anchor ddb base mdb fr
+  where
+    go : (Member core mk db d0 m0 × (isDex core (db d0) ≡ true) × (dn ≤ fv (db m0).bytes))
+      → isDex core (db d) ≡ true → svm.Trace.sumV (vOf fv) db S ≤ fld 8 db d tO → ((s : ℕ) → mem s S ≡ true → Member core mk db d s)
+      → (((s : ℕ) → mem s S ≡ true → (s ≡ m0 → ⊥)) → svm.Trace.sumV (vOf fv) post S ≡ svm.Trace.sumV (vOf fv) db S)
+      → svm.Trace.sumV (vOf fv) post S ≤ fld 8 post d tO
+    go x ddb base mdb fr = bsplit (eqb d d0)
+      (λ e. let dd0 : d ≡ d0 = (eqb-eq-true_iff _ _).0 e in
+        let md : fld 8 post d tO + dn ≡ fld 8 db d tO + up = rw dd0 b.moveD in
+        bsplit (mem m0 S)
+          (λ m. let so = svm.Trace.sumv-one (vOf fv) db post m0 S nd m (λ s ms n. b.sameS s (mdb s ms).0 n) in omega (so, b.moveS, md, base))
+          (λ m. let nm : (s : ℕ) → mem s S ≡ true → (s ≡ m0 → ⊥) = λ s ms es. let y : mem m0 S ≡ true = rw es at ms in let z : true ≡ false = rw y at m in absurd cc in
+            let big = i d ddb (std.List.◌++◌ S [ m0 ]) (svm.Trace.nodup-snoc m0 S nd m)
+              (λ s ms. let ms2 : (mem s S || mem s [ m0 ]) ≡ true = rw (svm.Trace.mem-app s S [ m0 ]) at ms in
+                bsplit (mem s S) (λ a. mdb s a) (λ a. let es : s ≡ m0 = (eqb-eq-true_iff _ _).0 (unfold mem in grind_qf (ms2, a)) in rw (es, dd0) x.0)) in
+            let sn = svm.Trace.sumv-snoc (vOf fv) db m0 S in
+            omega (fr nm, big, sn, md, x.2)))
+      (λ e. let nm : (s : ℕ) → mem s S ≡ true → (s ≡ m0 → ⊥) = λ s ms es.
+          let l1 : fld 32 db m0 (linkOf mk) ≡ d = rw es at (mdb s ms).1 in
+          (eqb-eq-false_iff _ _).0 e (sym l1 ∙ x.0.1) in
+        rw (fr nm, b.sameD d ddb ((eqb-eq-false_iff _ _).0 e)) base)
+
+-- A TRANSFER between two states F → G of the same Dex (the Dex totals unchanged) keeps the bucket bound
+pub invB-xfer : (core : ℕ) (mk : Bool) (fv : List ℕ → ℕ) (tO : ℕ) (db post : Db) (F G amt : ℕ) → Frozen core db post
+  → ((k : ℕ) → stateOf core mk (db k) ≡ true → (k ≡ F → ⊥) → (k ≡ G → ⊥) → fv (post k).bytes ≡ fv (db k).bytes)
+  → ((k : ℕ) → isDex core (db k) ≡ true → fld 8 post k tO ≡ fld 8 db k tO)
+  → fv (post F).bytes + amt ≡ fv (db F).bytes → fv (post G).bytes ≡ fv (db G).bytes + amt → (F ≡ G → ⊥)
+  → ((d : ℕ) → Member core mk db d G → Member core mk db d F)
+  → InvB core mk fv tO db → InvB core mk fv tO post
+invB-xfer core mk fv tO db post F G amt fz same tot mF mG ne gf i d dd S nd mems =
+  let ddb : isDex core (db d) ≡ true = (fz d).0 dd in
+  let mdb : (s : ℕ) → mem s S ≡ true → Member core mk db d s = λ s m. let x = mems s m in let y = (fz s).1 mk x.0 in (y.0, sym y.1 ∙ x.1) in
+  let base = i d ddb S nd mdb in
+  let v = vOf fv in
+  let mid : Db = λ k. cond (eqb k G) (db k) (post k) in
+  let sF : (s : ℕ) → mem s S ≡ true → (s ≡ F → ⊥) → v mid s ≡ v db s = λ s ms n. unfold vOf in bsplit (eqb s G)
+      (λ e. rw e refl) (λ e. rw e (same s (mdb s ms).0 n ((eqb-eq-false_iff _ _).0 e))) in
+  let sG : (s : ℕ) → mem s S ≡ true → (s ≡ G → ⊥) → v post s ≡ v mid s = λ s ms n. unfold vOf in rw ((eqb-eq-false_iff _ _).1 n) refl in
+  let tt : svm.Trace.sumV (vOf fv) db S ≤ fld 8 post d tO = rw (tot d ddb) base in
+  bsplit (mem F S)
+    (λ f. bsplit (mem G S)
+      (λ g. let a1 = svm.Trace.sumv-one v db mid F S nd f sF in let a2 = svm.Trace.sumv-one v mid post G S nd g sG in
+        let x1 : v mid F ≡ v post F = unfold vOf in rw ((eqb-eq-false_iff _ _).1 ne) refl in
+        let x2 : v mid G ≡ v db G = unfold vOf in rw (svm.Account.eqb-refl G) refl in
+        let y1 : v post F + amt ≡ v db F = unfold vOf in mF in let y2 : v post G ≡ v db G + amt = unfold vOf in mG in
+        omega (a1, a2, x1, x2, y1, y2, tt))
+      (λ g. let nG : (s : ℕ) → mem s S ≡ true → (s ≡ G → ⊥) = λ s ms es. let z : mem G S ≡ true = rw es at ms in let w : true ≡ false = rw z at g in absurd cc in
+        let a1 = svm.Trace.sumv-one v db post F S nd f (λ s ms n. unfold vOf in same s (mdb s ms).0 n (nG s ms)) in
+        let y1 : v post F + amt ≡ v db F = unfold vOf in mF in omega (a1, y1, tt)))
+    (λ f. let nF : (s : ℕ) → mem s S ≡ true → (s ≡ F → ⊥) = λ s ms es. let z : mem F S ≡ true = rw es at ms in let w : true ≡ false = rw z at f in absurd cc in
+      bsplit (mem G S)
+        (λ g. let a1 = svm.Trace.sumv-one v db post G S nd g (λ s ms n. unfold vOf in same s (mdb s ms).0 (nF s ms) n) in
+          let y2 : v post G ≡ v db G + amt = unfold vOf in mG in
+          let fm : Member core mk db d F = gf d (mdb G g) in
+          let big = i d ddb (std.List.◌++◌ S [ F ]) (svm.Trace.nodup-snoc F S nd f)
+              (λ s ms. let ms2 : (mem s S || mem s [ F ]) ≡ true = rw (svm.Trace.mem-app s S [ F ]) at ms in
+                bsplit (mem s S) (λ a. mdb s a) (λ a. let es : s ≡ F = (eqb-eq-true_iff _ _).0 (unfold mem in grind_qf (ms2, a)) in rw es fm)) in
+          let sn = svm.Trace.sumv-snoc v db F S in
+          let y1 : v post F + amt ≡ v db F = unfold vOf in mF in
+          omega (a1, y2, big, sn, y1, tot d ddb))
+        (λ g. let nG : (s : ℕ) → mem s S ≡ true → (s ≡ G → ⊥) = λ s ms es. let z : mem G S ≡ true = rw es at ms in let w : true ≡ false = rw z at g in absurd cc in
+          rw (svm.Trace.sumv-frame v db post S (λ s ms. unfold vOf in same s (mdb s ms).0 (nF s ms) (nG s ms))) tt))
+
+-- ---- transitions that leave every Core account as it was (all non-Core programs, foreign code)
+
+abbrev pub CoreKept : ℕ → Db → Db → Type 0
+CoreKept core db post = ((k : ℕ) → (db k).owner ≡ core → Kept (db k) (post k))
+  × ((k : ℕ) → ((db k).owner ≡ core → ⊥) → (post k).owner ≡ core → svm.Trace.zeros (post k).bytes ≡ true)
+
+pub ck-frozen : (core : ℕ) (db post : Db) → CoreKept core db post → Frozen core db post
+unfolding isDex stateOf
+ck-frozen core db post c k = bsplit (eqb (db k).owner core)
+  (λ e. let kp = c.0 k ((eqb-eq-true_iff _ _).0 e) in
+    ( λ d. rw (← kp.0, ← kp.1) d
+    , λ mk s. (rw (← kp.0, ← kp.1) s, svm.Account.fld-bytes 32 db post k (linkOf mk) kp.0) ))
+  (λ e. let z : (post k).owner ≡ core → (svm.Bytes.rd 4 (post k).bytes 0 ≡ 0) = λ o. svm.Trace.rd-zeros-of 4 (post k).bytes 0 (c.1 k ((eqb-eq-false_iff _ _).0 e) o) in
+    ( λ d. absurd (let o : (post k).owner ≡ core = (eqb-eq-true_iff _ _).0 (grind_qf d) in let m = z o in grind_qf (d, m))
+    , λ mk s. absurd (let o : (post k).owner ≡ core = (eqb-eq-true_iff _ _).0 (grind_qf s) in let m = z o in
+        bsplit mk (λ t. let s2 = rw t at s in grind_qf (s2, m)) (λ t. let s2 = rw t at s in grind_qf (s2, m))) ))
+
+pub ck-same : (core : ℕ) (mk : Bool) (fv : List ℕ → ℕ) (tO : ℕ) (db post : Db) → CoreKept core db post → BSame core mk fv tO db post
+unfolding isDex stateOf
+ck-same core mk fv tO db post c =
+  ( λ k s. ap fv (c.0 k ((eqb-eq-true_iff _ _).0 (grind_qf s))).0
+  , λ k d. svm.Account.fld-bytes 8 db post k tO (c.0 k ((eqb-eq-true_iff _ _).0 (grind_qf d))).0 )
+
+-- ---- Core's cash ops: they write ONLY the cash field `cO` of one state `k1` and the total `tO` and
+-- vaultBalance (88) of its Dex `k0`
+
+pub record CoreWrite (core : ℕ) (db post : Db) (k0 k1 cO tO : ℕ) : Type 0 where
+  pub own : (k : ℕ) → (post k).owner ≡ (db k).owner
+  pub len : (k : ℕ) → (db k).owner ≡ core → length (post k).bytes ≡ length (db k).bytes
+  pub rest : (k : ℕ) → (db k).owner ≡ core → (k ≡ k0 → ⊥) → (k ≡ k1 → ⊥) → (post k).bytes ≡ (db k).bytes
+  pub at1 : (w o : ℕ) → (o + w ≤ cO) ⊎ (cO + 8 ≤ o) → fld w post k1 o ≡ fld w db k1 o
+  pub at0 : (w o : ℕ) → (o + w ≤ tO) ⊎ (tO + 8 ≤ o) → (o + w ≤ 88) ⊎ (96 ≤ o) → fld w post k0 o ≡ fld w db k0 o
+  pub n01 : k0 ≡ k1 → ⊥
+
+-- the kinds and links of Core's accounts survive such a write
+pub cw-frozen : (core : ℕ) (db post : Db) (k0 k1 cO tO : ℕ) → CoreWrite core db post k0 k1 cO tO
+  → ((mk : Bool) → (cO + 8 ≤ linkOf mk) ⊎ (linkOf mk + 32 ≤ cO)) → 4 ≤ cO → 96 ≤ tO
+  → Frozen core db post
+unfolding isDex stateOf
+cw-frozen core db post k0 k1 cO tO c lk c4 t96 k =
+  let o : (post k).owner ≡ (db k).owner = c.own k in
+  ( λ d. let oc : (db k).owner ≡ core = sym o ∙ (eqb-eq-true_iff _ _).0 (grind_qf d) in
+      let l = c.len k oc in
+      let m : svm.Bytes.rd 4 (post k).bytes 0 ≡ svm.Bytes.rd 4 (db k).bytes 0 = bsplit (eqb k k0)
+        (λ e. rw ((eqb-eq-true_iff _ _).0 e) (unfold fld in c.at0 4 0 (inl omega) (inl omega)))
+        (λ e. bsplit (eqb k k1) (λ e1. rw ((eqb-eq-true_iff _ _).0 e1) (unfold fld in c.at1 4 0 (inl omega)))
+          (λ e1. ap (λ bs. svm.Bytes.rd 4 bs 0) (c.rest k oc ((eqb-eq-false_iff _ _).0 e) ((eqb-eq-false_iff _ _).0 e1)))) in
+      rw (← o, ← l, ← m) d
+  , λ mk s. let oc : (db k).owner ≡ core = sym o ∙ (eqb-eq-true_iff _ _).0 (grind_qf s) in
+      let l = c.len k oc in
+      let fx : (w p : ℕ) → (p + w ≤ cO) ⊎ (cO + 8 ≤ p) → p + w ≤ 88 → fld w post k p ≡ fld w db k p = λ w p h1 h2. bsplit (eqb k k0)
+        (λ e. rw ((eqb-eq-true_iff _ _).0 e) (c.at0 w p (inl (omega (h2, t96))) (inl h2)))
+        (λ e. bsplit (eqb k k1) (λ e1. rw ((eqb-eq-true_iff _ _).0 e1) (c.at1 w p h1))
+          (λ e1. svm.Account.fld-bytes w db post k p (c.rest k oc ((eqb-eq-false_iff _ _).0 e) ((eqb-eq-false_iff _ _).0 e1)))) in
+      let m : svm.Bytes.rd 4 (post k).bytes 0 ≡ svm.Bytes.rd 4 (db k).bytes 0 = unfold fld in fx 4 0 (inl c4) omega in
+      ( rw (← o, ← l, ← m) s, fx 32 (linkOf mk) (sw (lk mk)) (lk88 mk) ) )
+  where
+    sw : {a b : ℕ} → (b + 8 ≤ a) ⊎ (a + 32 ≤ b) → (a + 32 ≤ b) ⊎ (b + 8 ≤ a)
+    sw (inl x) = inr x
+    sw (inr x) = inl x
+    lk88 : (mk : Bool) → linkOf mk + 32 ≤ 88
+    lk88 true = unfold linkOf in omega
+    lk88 false = unfold linkOf in omega
+
+-- a Dex is no state and a state is no Dex (by size)
+pub dex-not-state : (core : ℕ) (mk : Bool) (a : Account) → isDex core a ≡ true → stateOf core mk a ≡ true → ⊥
+unfolding isDex stateOf
+dex-not-state core mk a d s = bsplit mk (λ t. let s2 = rw t at s in grind_qf (d, s2)) (λ t. let s2 = rw t at s in grind_qf (d, s2))
+
+-- the MOVED bucket
+pub cw-bstep : (core : ℕ) (db post : Db) (k0 k1 : ℕ) (mk : Bool) (fv : List ℕ → ℕ) (cO tO dn up : ℕ) → CoreWrite core db post k0 k1 cO tO
+  → fv (post k1).bytes + dn ≡ fv (db k1).bytes + up → fld 8 post k0 tO + dn ≡ fld 8 db k0 tO + up
+  → Member core mk db k0 k1 → isDex core (db k0) ≡ true → dn ≤ fv (db k1).bytes
+  → BStep core mk fv tO db post k1 k0 dn up
+unfolding isDex stateOf
+cw-bstep core db post k0 k1 mk fv cO tO dn up c v1 v0 mem dk le = record
+  { sameS = λ k s n. bsplit (eqb k k0)
+      (λ e. absurd (dex-not-state core mk (db k) (rw ((eqb-eq-true_iff _ _).0 e) dk) s))
+      (λ e. ap fv (c.rest k ((eqb-eq-true_iff _ _).0 (grind_qf s)) ((eqb-eq-false_iff _ _).0 e) n))
+  ; sameD = λ k d n. bsplit (eqb k k1)
+      (λ e. absurd (dex-not-state core mk (db k) d (rw ((eqb-eq-true_iff _ _).0 e) mem.0)))
+      (λ e. svm.Account.fld-bytes 8 db post k tO (c.rest k ((eqb-eq-true_iff _ _).0 (grind_qf d)) n ((eqb-eq-false_iff _ _).0 e)))
+  ; moveS = v1 ; moveD = v0 ; anchor = (mem, dk, le) }
+
+-- ANOTHER bucket, whose value the write leaves alone at the written state
+pub cw-bsame : (core : ℕ) (db post : Db) (k0 k1 : ℕ) (mk0 mk : Bool) (cO tO : ℕ) (fv : List ℕ → ℕ) (t : ℕ) → CoreWrite core db post k0 k1 cO tO
+  → stateOf core mk0 (db k1) ≡ true → isDex core (db k0) ≡ true
+  → (stateOf core mk (db k1) ≡ true → fv (post k1).bytes ≡ fv (db k1).bytes) → (t + 8 ≤ tO) ⊎ (tO + 8 ≤ t) → (t + 8 ≤ 88) ⊎ (96 ≤ t)
+  → BSame core mk fv t db post
+unfolding isDex stateOf
+cw-bsame core db post k0 k1 mk0 mk cO tO fv t cw s1 dk dc dt d88 =
+  ( λ k s. bsplit (eqb k k0)
+      (λ e. absurd (dex-not-state core mk (db k) (rw ((eqb-eq-true_iff _ _).0 e) dk) s))
+      (λ e. bsplit (eqb k k1) (λ e1. let kk : k ≡ k1 = (eqb-eq-true_iff _ _).0 e1 in rw kk (dc (rw kk at s)))
+        (λ e1. ap fv (cw.rest k ((eqb-eq-true_iff _ _).0 (grind_qf s)) ((eqb-eq-false_iff _ _).0 e) ((eqb-eq-false_iff _ _).0 e1))))
+  , λ k d. bsplit (eqb k k1)
+      (λ e. absurd (dex-not-state core mk0 (db k) d (rw ((eqb-eq-true_iff _ _).0 e) s1)))
+      (λ e. bsplit (eqb k k0) (λ e0. rw ((eqb-eq-true_iff _ _).0 e0) (cw.at0 8 t dt d88))
+        (λ e0. svm.Account.fld-bytes 8 db post k t (cw.rest k ((eqb-eq-true_iff _ _).0 (grind_qf d)) ((eqb-eq-false_iff _ _).0 e0) ((eqb-eq-false_iff _ _).0 e)))) )
+
+-- a one-field write at `cO` leaves an 8-byte value at `c` alone, and capital (+ locked margin) when it is
+-- the capital field it moves
+pub at1-rd8 : (core : ℕ) (db post : Db) (k0 k1 cO tO c : ℕ) → CoreWrite core db post k0 k1 cO tO → (c + 8 ≤ cO) ⊎ (cO + 8 ≤ c)
+  → rd8 c (post k1).bytes ≡ rd8 c (db k1).bytes
+at1-rd8 core db post k0 k1 cO tO c cw d = unfold fld in cw.at1 8 c d
+
+pub two-kinds : (core : ℕ) (a : Account) → stateOf core true a ≡ true → stateOf core false a ≡ true → ⊥
+unfolding stateOf
+two-kinds core a x y = grind_qf (x, y)
+
+-- INV-3: all three buckets
+abbrev pub Inv3 : ℕ → Db → Type 0
+Inv3 core db = InvB core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db × InvB core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db
+  × InvB core false capVal perc.Core.D_totalCapital db
+
+pub cw-frz : (core : ℕ) (db post : Db) (k0 k1 cO tO : ℕ) → CoreWrite core db post k0 k1 cO tO
+  → (cO ≡ perc.Core.M_insurance) ⊎ ((cO ≡ perc.Core.M_buffer) ⊎ (cO ≡ perc.Core.F_cap)) → 96 ≤ tO → Frozen core db post
+cw-frz core db post k0 k1 cO tO c oc t = cw-frozen core db post k0 k1 cO tO c (λ mk. go mk oc) (g4 oc) t
+  where
+    g4 : {x : ℕ} → (x ≡ perc.Core.M_insurance) ⊎ ((x ≡ perc.Core.M_buffer) ⊎ (x ≡ perc.Core.F_cap)) → 4 ≤ x
+    g4 (inl e) = rw e omega
+    g4 (inr (inl e)) = rw e omega
+    g4 (inr (inr e)) = rw e omega
+    go : (mk : Bool) → (cO ≡ perc.Core.M_insurance) ⊎ ((cO ≡ perc.Core.M_buffer) ⊎ (cO ≡ perc.Core.F_cap)) → (cO + 8 ≤ linkOf mk) ⊎ (linkOf mk + 32 ≤ cO)
+    go true (inl e) = rw e (unfold linkOf in inr omega)
+    go true (inr (inl e)) = rw e (unfold linkOf in inr omega)
+    go true (inr (inr e)) = rw e (unfold linkOf in inr omega)
+    go false (inl e) = rw e (unfold linkOf in inr omega)
+    go false (inr (inl e)) = rw e (unfold linkOf in inr omega)
+    go false (inr (inr e)) = rw e (unfold linkOf in inr omega)
+
+-- A CORE CASH OP ON THE INSURANCE / BUFFER / CAPITAL BUCKET KEEPS INV-3
+pub cw-inv3-ins : (core : ℕ) (db post : Db) (k0 k1 dn up : ℕ) → CoreWrite core db post k0 k1 perc.Core.M_insurance perc.Core.D_totalInsurance
+  → fld 8 post k1 perc.Core.M_insurance + dn ≡ fld 8 db k1 perc.Core.M_insurance + up
+  → fld 8 post k0 perc.Core.D_totalInsurance + dn ≡ fld 8 db k0 perc.Core.D_totalInsurance + up
+  → Member core true db k0 k1 → isDex core (db k0) ≡ true → dn ≤ fld 8 db k1 perc.Core.M_insurance → Inv3 core db → Inv3 core post
+cw-inv3-ins core db post k0 k1 dn up c v1 v0 m dk le i =
+  let fz = cw-frz core db post k0 k1 _ _ c (inl refl) omega in
+  ( invB-keeps core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post k1 k0 dn up fz (cw-bstep core db post k0 k1 true (rd8 perc.Core.M_insurance) _ _ dn up c (unfold fld in v1) v0 m dk (unfold fld in le)) i.0
+  , invB-same core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post fz (cw-bsame core db post k0 k1 true true _ _ (rd8 perc.Core.M_buffer) _ c m.0 dk (λ s. at1-rd8 core db post k0 k1 _ _ _ c (inr omega)) (inr omega) (inr omega)) i.1
+  , invB-same core false capVal perc.Core.D_totalCapital db post fz (cw-bsame core db post k0 k1 true false _ _ capVal _ c m.0 dk (λ s. absurd (two-kinds core _ m.0 s)) (inl omega) (inr omega)) i.2 )
+
+pub cw-inv3-buf : (core : ℕ) (db post : Db) (k0 k1 dn up : ℕ) → CoreWrite core db post k0 k1 perc.Core.M_buffer perc.Core.D_totalBuffer
+  → fld 8 post k1 perc.Core.M_buffer + dn ≡ fld 8 db k1 perc.Core.M_buffer + up
+  → fld 8 post k0 perc.Core.D_totalBuffer + dn ≡ fld 8 db k0 perc.Core.D_totalBuffer + up
+  → Member core true db k0 k1 → isDex core (db k0) ≡ true → dn ≤ fld 8 db k1 perc.Core.M_buffer → Inv3 core db → Inv3 core post
+cw-inv3-buf core db post k0 k1 dn up c v1 v0 m dk le i =
+  let fz = cw-frz core db post k0 k1 _ _ c (inr (inl refl)) omega in
+  ( invB-same core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post fz (cw-bsame core db post k0 k1 true true _ _ (rd8 perc.Core.M_insurance) _ c m.0 dk (λ s. at1-rd8 core db post k0 k1 _ _ _ c (inl omega)) (inl omega) (inr omega)) i.0
+  , invB-keeps core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post k1 k0 dn up fz (cw-bstep core db post k0 k1 true (rd8 perc.Core.M_buffer) _ _ dn up c (unfold fld in v1) v0 m dk (unfold fld in le)) i.1
+  , invB-same core false capVal perc.Core.D_totalCapital db post fz (cw-bsame core db post k0 k1 true false _ _ capVal _ c m.0 dk (λ s. absurd (two-kinds core _ m.0 s)) (inl omega) (inr omega)) i.2 )
+
+pub cw-inv3-cap : (core : ℕ) (db post : Db) (k0 k1 dn up : ℕ) → CoreWrite core db post k0 k1 perc.Core.F_cap perc.Core.D_totalCapital
+  → fld 8 post k1 perc.Core.F_cap + dn ≡ fld 8 db k1 perc.Core.F_cap + up
+  → fld 8 post k0 perc.Core.D_totalCapital + dn ≡ fld 8 db k0 perc.Core.D_totalCapital + up
+  → Member core false db k0 k1 → isDex core (db k0) ≡ true → dn ≤ fld 8 db k1 perc.Core.F_cap → Inv3 core db → Inv3 core post
+cw-inv3-cap core db post k0 k1 dn up c v1 v0 m dk le i =
+  let fz = cw-frz core db post k0 k1 _ _ c (inr (inr refl)) omega in
+  let lk : fld 8 post k1 perc.Core.F_lockedMm ≡ fld 8 db k1 perc.Core.F_lockedMm = c.at1 8 perc.Core.F_lockedMm (inl omega) in
+  let mv : capVal (post k1).bytes + dn ≡ capVal (db k1).bytes + up = unfold fld in omega (v1, lk) in
+  let le2 : dn ≤ capVal (db k1).bytes = unfold fld in omega le in
+  ( invB-same core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post fz (cw-bsame core db post k0 k1 false true _ _ (rd8 perc.Core.M_insurance) _ c m.0 dk (λ s. absurd (two-kinds core _ s m.0)) (inr omega) (inr omega)) i.0
+  , invB-same core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post fz (cw-bsame core db post k0 k1 false true _ _ (rd8 perc.Core.M_buffer) _ c m.0 dk (λ s. absurd (two-kinds core _ s m.0)) (inr omega) (inr omega)) i.1
+  , invB-keeps core false capVal perc.Core.D_totalCapital db post k1 k0 dn up fz (cw-bstep core db post k0 k1 false capVal _ _ dn up c mv v0 m dk le2) i.2 )
+
+pub miss-or : (o w c : ℕ) → (o + w ≤ c) ⊎ (c + 8 ≤ o) → (leb (o + w) c || leb (c + 8) o) ≡ true
+miss-or o w c (inl h) = let x : leb (o + w) c ≡ true = (native.Bool.leb-eq-true_iff _ _).1 h in rw x refl
+miss-or o w c (inr h) = let x : leb (c + 8) o ≡ true = (native.Bool.leb-eq-true_iff _ _).1 h in grind_qf x
+
+-- Core's debit is such a write
+pub debit-cw : (core : ℕ) (cs : List (Bool × ℕ)) (cO tO L : ℕ) (ix : Ix) (db post : Db)
+  → perc.CoreOps.coreDebit svm.Spl.tokenProgram cs cO tO ix db ≡ ok post → ix.prog ≡ core
+  → (allOk cs ≡ true → perc.Linked.DebitT ix db cO tO L × (perc.Ins.Module.tokProgOk (key ix 6) ≡ true))
+  → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥)
+  → CoreWrite core db post (key ix 0) (key ix 1) cO tO
+unfolding perc.CoreOps.coreDebit
+debit-cw core cs cO tO L ix db post h pc facts nt n22 =
+  let T = perc.CoreOps.cwTransfer ix db in
+  let b = bind-ok (svm.Contract.step cs (perc.CoreOps.cwEffects ix db cO tO) db) (λ d. svm.Cpi.invoke svm.Spl.tokenProgram ix.prog T d) post h in
+  let q = svm.Contract.step-ok _ _ db b.0 b.1 in
+  let F = facts q.0 in
+  let E = F.0 in
+  let tp : T.prog ≡ ix.prog → ⊥ = λ e. perc.Receipts.no6 ix ix.prog F.1 (sym (unfold perc.CoreOps.cwTransfer in e)) (λ x. nt (sym pc ∙ x)) (λ x. n22 (sym pc ∙ x)) in
+  let shp = svm.Trace.invoke-tc-shape ix.prog T b.0 post b.2 (perc.Linked.cwT-op ix db) in
+  let own1 : (j : ℕ) → (b.0 j).owner ≡ (db j).owner = λ j. rw (← q.1) (svm.Contract.apply-owner _ db j) in
+  let kp : (j : ℕ) → (db j).owner ≡ core → Kept (b.0 j) (post j) = λ j o.
+    svm.Cpi.invoke-caller-owned svm.Spl.tokenProgram ix.prog T b.0 post j b.2 (own1 j ∙ o ∙ sym pc) tp in
+  let n01 : eqb (key ix 0) (key ix 1) ≡ false = (eqb-eq-false_iff _ _).1 (λ e. svm.Account.nonDup-ne ix 1 0 E.1 omega omega (sym e)) in
+  let n10 : eqb (key ix 1) (key ix 0) ≡ false = (eqb-eq-false_iff _ _).1 (svm.Account.nonDup-ne ix 1 0 E.1 omega omega) in
+  let o0 : (db (key ix 0)).owner ≡ core = (eqb-eq-true_iff _ _).0 E.16 ∙ pc in
+  let o1 : (db (key ix 1)).owner ≡ core = (eqb-eq-true_iff _ _).0 E.17 ∙ pc in
+  record
+  { own = λ k. (shp k).0 ∙ own1 k
+  ; len = λ k o. ap length (kp k o).0 ∙ rw (← q.1) (svm.Contract.apply-length _ db k)
+  ; rest = λ k o n0 n1. (kp k o).0 ∙ rw (← q.1) (ap (λ a. a.bytes) (svm.Contract.apply-frame _ db k
+      (unfold perc.CoreOps.cwEffects svm.Contract.foot svm.Contract.effKey mem in grind_qf ((eqb-eq-false_iff _ _).1 n0, (eqb-eq-false_iff _ _).1 n1))))
+  ; at1 = λ w o d. svm.Account.fld-bytes w b.0 post (key ix 1) o (kp _ o1).0 ∙ rw (← q.1) (svm.Contract.fld-apply-miss _ db (key ix 1) o w
+      (unfold perc.CoreOps.cwEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (n10, miss-or o w cO d)))
+  ; at0 = λ w o d1 d2. svm.Account.fld-bytes w b.0 post (key ix 0) o (kp _ o0).0 ∙ rw (← q.1) (svm.Contract.fld-apply-miss _ db (key ix 0) o w
+      (unfold perc.CoreOps.cwEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (n01, miss-or o w tO d1, miss-or o w 88 d2)))
+  ; n01 = λ e. (eqb-eq-false_iff _ _).0 n01 e }
+
+-- Core's credit is such a write
+pub credit-cw : (core : ℕ) (cs : List (Bool × ℕ)) (cO tO L : ℕ) (ix : Ix) (db post : Db)
+  → perc.CoreOps.coreCredit svm.Spl.tokenProgram cs cO tO ix db ≡ ok post → ix.prog ≡ core
+  → (allOk cs ≡ true → perc.Global.CreditT ix db L)
+  → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥)
+  → CoreWrite core db post (key ix 0) (key ix 1) cO tO
+unfolding perc.CoreOps.coreCredit
+credit-cw core cs cO tO L ix db post h pc facts nt n22 =
+  let T = perc.CoreOps.crTransfer ix db in
+  let b1 = bind-ok _ _ post h in
+  let F = facts (svm.Account.guard-ok cs db b1.0 b1.1).0 in
+  let b2 = bind-ok (svm.Cpi.invoke svm.Spl.tokenProgram ix.prog T db) _ post b1.2 in
+  let q = svm.Contract.step-ok _ _ b2.0 post b2.2 in
+  let tp : T.prog ≡ ix.prog → ⊥ = λ e. perc.Receipts.no6 ix ix.prog F.10 (sym (unfold perc.CoreOps.crTransfer in e)) (λ x. nt (sym pc ∙ x)) (λ x. n22 (sym pc ∙ x)) in
+  let shp = svm.Trace.invoke-tc-shape ix.prog T db b2.0 b2.1 (perc.Solvency.crT-op ix db) in
+  let kp : (j : ℕ) → (db j).owner ≡ core → Kept (db j) (b2.0 j) = λ j o.
+    svm.Cpi.invoke-caller-owned svm.Spl.tokenProgram ix.prog T db b2.0 j b2.1 (o ∙ sym pc) tp in
+  let n01 : eqb (key ix 0) (key ix 1) ≡ false = (eqb-eq-false_iff _ _).1 (λ e. svm.Account.nonDup-ne ix 1 0 F.1 omega omega (sym e)) in
+  let n10 : eqb (key ix 1) (key ix 0) ≡ false = (eqb-eq-false_iff _ _).1 (svm.Account.nonDup-ne ix 1 0 F.1 omega omega) in
+  let o0 : (db (key ix 0)).owner ≡ core = (eqb-eq-true_iff _ _).0 F.6 ∙ pc in
+  let o1 : (db (key ix 1)).owner ≡ core = (eqb-eq-true_iff _ _).0 F.7 ∙ pc in
+  record
+  { own = λ k. rw (← q.1) (svm.Contract.apply-owner _ b2.0 k) ∙ (shp k).0
+  ; len = λ k o. rw (← q.1) (svm.Contract.apply-length _ b2.0 k) ∙ ap length (kp k o).0
+  ; rest = λ k o n0 n1. rw (← q.1) (ap (λ a. a.bytes) (svm.Contract.apply-frame _ b2.0 k
+      (unfold perc.CoreOps.crEffects svm.Contract.foot svm.Contract.effKey mem in grind_qf ((eqb-eq-false_iff _ _).1 n0, (eqb-eq-false_iff _ _).1 n1)))) ∙ (kp k o).0
+  ; at1 = λ w o d. rw (← q.1) (svm.Contract.fld-apply-miss _ b2.0 (key ix 1) o w
+      (unfold perc.CoreOps.crEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (n10, miss-or o w cO d))) ∙ svm.Account.fld-bytes w db b2.0 (key ix 1) o (kp _ o1).0
+  ; at0 = λ w o d1 d2. rw (← q.1) (svm.Contract.fld-apply-miss _ b2.0 (key ix 0) o w
+      (unfold perc.CoreOps.crEffects svm.Contract.missesAll svm.Contract.misses in grind_qf (n01, miss-or o w tO d1, miss-or o w 88 d2))) ∙ svm.Account.fld-bytes w db b2.0 (key ix 0) o (kp _ o0).0
+  ; n01 = λ e. (eqb-eq-false_iff _ _).0 n01 e }
+
+-- the cash writes of a credit, on the state before the adds
+pub credit-adds : (cO tO L : ℕ) (ix : Ix) (db : Db) → (eqb (key ix 0) (key ix 1) ≡ false) → length (db (key ix 0)).bytes ≡ 136
+  → length (db (key ix 1)).bytes ≡ L → cO + 8 ≤ L → 96 ≤ tO → tO + 8 ≤ 136
+  → allOk (perc.CoreOps.crAdds ix db cO tO) ≡ true →
+    (fld 8 (svm.Contract.apply (perc.CoreOps.crEffects ix db cO tO) db) (key ix 1) cO ≡ fld 8 db (key ix 1) cO + svm.Bytes.rd 8 ix.ixd 1)
+  × (fld 8 (svm.Contract.apply (perc.CoreOps.crEffects ix db cO tO) db) (key ix 0) tO ≡ fld 8 db (key ix 0) tO + svm.Bytes.rd 8 ix.ixd 1)
+credit-adds cO tO L ix db n01 l0 l1 c8 t96 t136 c =
+  let n10 : eqb (key ix 1) (key ix 0) ≡ false = (eqb-eq-false_iff _ _).1 (λ e. (eqb-eq-false_iff _ _).0 n01 (sym e)) in
+  let u : (fld 8 db (key ix 1) cO + svm.Bytes.rd 8 ix.ixd 1 < perc.Ins.Module.U64) × (fld 8 db (key ix 0) tO + svm.Bytes.rd 8 ix.ixd 1 < perc.Ins.Module.U64)
+    = unfold perc.CoreOps.crAdds allOk in let x : (ltb (fld 8 db (key ix 1) cO + svm.Bytes.rd 8 ix.ixd 1) perc.Ins.Module.U64 ≡ true)
+        × (ltb (fld 8 db (key ix 0) tO + svm.Bytes.rd 8 ix.ixd 1) perc.Ins.Module.U64 ≡ true) = grind_qf c in
+      ((native.Bool.ltb-eq-true_iff _ _).0 x.0, (native.Bool.ltb-eq-true_iff _ _).0 x.1) in
+  ( unfold perc.CoreOps.crEffects in simp (svm.Contract.fx, n10, l1) (grind (u.0, c8))
+  , unfold perc.CoreOps.crEffects in simp (svm.Contract.fx, n01, l0) (grind (u.1, t96, t136)) )
+
+pub credit-vals : (core : ℕ) (cs : List (Bool × ℕ)) (cO tO L : ℕ) (ix : Ix) (db post : Db)
+  → perc.CoreOps.coreCredit svm.Spl.tokenProgram cs cO tO ix db ≡ ok post → ix.prog ≡ core
+  → (allOk cs ≡ true → perc.Global.CreditT ix db L) → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥)
+  → cO + 8 ≤ L → 96 ≤ tO → tO + 8 ≤ 136
+  → (fld 8 post (key ix 1) cO + 0 ≡ fld 8 db (key ix 1) cO + svm.Bytes.rd 8 ix.ixd 1) × (fld 8 post (key ix 0) tO + 0 ≡ fld 8 db (key ix 0) tO + svm.Bytes.rd 8 ix.ixd 1)
+unfolding perc.CoreOps.coreCredit
+credit-vals core cs cO tO L ix db post h pc facts nt n22 c8 t96 t136 =
+  let T = perc.CoreOps.crTransfer ix db in
+  let b1 = bind-ok _ _ post h in
+  let F = facts (svm.Account.guard-ok cs db b1.0 b1.1).0 in
+  let b2 = bind-ok (svm.Cpi.invoke svm.Spl.tokenProgram ix.prog T db) _ post b1.2 in
+  let q = svm.Contract.step-ok _ _ b2.0 post b2.2 in
+  let tp : T.prog ≡ ix.prog → ⊥ = λ e. perc.Receipts.no6 ix ix.prog F.10 (sym (unfold perc.CoreOps.crTransfer in e)) (λ x. nt (sym pc ∙ x)) (λ x. n22 (sym pc ∙ x)) in
+  let kp : (j : ℕ) → (db j).owner ≡ core → Kept (db j) (b2.0 j) = λ j o.
+    svm.Cpi.invoke-caller-owned svm.Spl.tokenProgram ix.prog T db b2.0 j b2.1 (o ∙ sym pc) tp in
+  let n01 : eqb (key ix 0) (key ix 1) ≡ false = (eqb-eq-false_iff _ _).1 (λ e. svm.Account.nonDup-ne ix 1 0 F.1 omega omega (sym e)) in
+  let k0 = kp (key ix 0) ((eqb-eq-true_iff _ _).0 F.6 ∙ pc) in
+  let k1 = kp (key ix 1) ((eqb-eq-true_iff _ _).0 F.7 ∙ pc) in
+  let l0 : length (b2.0 (key ix 0)).bytes ≡ 136 = rw k0.0 (unfold perc.Ins.Module.len in F.4) in
+  let l1 : length (b2.0 (key ix 1)).bytes ≡ L = rw k1.0 (unfold perc.Ins.Module.len in F.5) in
+  let a = credit-adds cO tO L ix b2.0 n01 l0 l1 c8 t96 t136 q.0 in
+  ( rw (← q.1) (omega (a.0, svm.Account.fld-bytes 8 db b2.0 (key ix 1) cO k1.0))
+  , rw (← q.1) (omega (a.1, svm.Account.fld-bytes 8 db b2.0 (key ix 0) tO k0.0)) )
+
+-- what one Core cash op did: a one-state write on ONE of the three buckets
+pub record CashW (core : ℕ) (db post : Db) (k0 k1 : ℕ) (mk : Bool) (cO tO : ℕ) : Type 0 where
+  pub cw : CoreWrite core db post k0 k1 cO tO
+  pub dn : ℕ
+  pub up : ℕ
+  pub v1 : fld 8 post k1 cO + dn ≡ fld 8 db k1 cO + up
+  pub v0 : fld 8 post k0 tO + dn ≡ fld 8 db k0 tO + up
+  pub mm : Member core mk db k0 k1
+  pub dk : isDex core (db k0) ≡ true
+  pub le : dn ≤ fld 8 db k1 cO
+
+abbrev pub CoreCash : ℕ → Db → Db → ℕ → ℕ → Type 0
+CoreCash core db post k0 k1 = CashW core db post k0 k1 true perc.Core.M_insurance perc.Core.D_totalInsurance
+  ⊎ (CashW core db post k0 k1 true perc.Core.M_buffer perc.Core.D_totalBuffer ⊎ CashW core db post k0 k1 false perc.Core.F_cap perc.Core.D_totalCapital)
+
+pub cash-inv3 : (core : ℕ) (db post : Db) (k0 k1 : ℕ) → CoreCash core db post k0 k1 → Inv3 core db → Inv3 core post
+cash-inv3 core db post k0 k1 (inl c) i = cw-inv3-ins core db post k0 k1 c.dn c.up c.cw c.v1 c.v0 c.mm c.dk c.le i
+cash-inv3 core db post k0 k1 (inr (inl c)) i = cw-inv3-buf core db post k0 k1 c.dn c.up c.cw c.v1 c.v0 c.mm c.dk c.le i
+cash-inv3 core db post k0 k1 (inr (inr c)) i = cw-inv3-cap core db post k0 k1 c.dn c.up c.cw c.v1 c.v0 c.mm c.dk c.le i
+
+pub b-tsep : {mk : Bool} {cO tO : ℕ} → perc.Global.Bucket mk cO tO → (tO + 8 ≤ 88) ⊎ (96 ≤ tO)
+b-tsep (inl x) = rw x.2 (inr omega)
+b-tsep (inr (inl x)) = rw x.2 (inr omega)
+b-tsep (inr (inr x)) = rw x.2 (inr omega)
+
+pub b-t136 : {mk : Bool} {cO tO : ℕ} → perc.Global.Bucket mk cO tO → (96 ≤ tO) × (tO + 8 ≤ 136)
+b-t136 (inl x) = rw x.2 (omega, omega)
+b-t136 (inr (inl x)) = rw x.2 (omega, omega)
+b-t136 (inr (inr x)) = rw x.2 (omega, omega)
+
+-- a write on the eliminator's bucket is a write on one of the three named buckets
+pub pick : (core : ℕ) (db post : Db) (k0 k1 : ℕ) {mk : Bool} {cO tO : ℕ} → perc.Global.Bucket mk cO tO → CashW core db post k0 k1 mk cO tO
+  → CoreCash core db post k0 k1
+pick core db post k0 k1 (inl x) w = inl (rw (x.0, x.1, x.2) at w)
+pick core db post k0 k1 (inr (inl x)) w = inr (inl (rw (x.0, x.1, x.2) at w))
+pick core db post k0 k1 (inr (inr x)) w = inr (inr (rw (x.0, x.1, x.2) at w))
+
+-- EVERY PORTED CORE OP IS SUCH A WRITE (on its Dex, account 0, and state, account 1)
+pub core-cash : (core : ℕ) (fresh : Ix → Db → List (Bool × ℕ)) (ix : Ix) (db post : Db) → perc.Global.coreRunC fresh ix db ≡ ok post → ix.prog ≡ core
+  → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥) → CoreCash core db post (key ix 0) (key ix 1)
+core-cash core fresh ix db post h pc nt n22 = go (perc.Global.core-elim core fresh ix db post h)
+  where
+    go : perc.Global.DCase core ix db post ⊎ perc.Global.CCase core ix db post → CoreCash core db post (key ix 0) (key ix 1)
+    go (inl d) =
+      let c = debit-ok d.cs d.cO d.tO ix db post d.run in let F = d.facts c in let an = F.3 pc in
+      let mv = perc.Linked.debit-moves d.cs d.cO d.tO d.L ix db post d.run (λ x. (d.facts x).0) d.cL (b-tsep d.bk) (b-t136 d.bk).1 in
+      pick core db post _ _ d.bk (record { cw = debit-cw core d.cs d.cO d.tO d.L ix db post d.run pc (λ x. ((d.facts x).0, (d.facts x).1)) nt n22
+        ; dn = _ ; up = 0 ; v1 = omega mv.2 ; v0 = omega mv.3 ; mm = an.0 ; dk = an.1 ; le = F.0.8 })
+    go (inr cc0) =
+      let c = credit-ok cc0.cs cc0.cO cc0.tO ix db post cc0.run in let an = (cc0.facts c).1 pc in
+      let tb = b-t136 cc0.bk in
+      let v = credit-vals core cc0.cs cc0.cO cc0.tO cc0.L ix db post cc0.run pc (λ x. (cc0.facts x).0) nt n22 cc0.cL tb.0 tb.1 in
+      pick core db post _ _ cc0.bk (record { cw = credit-cw core cc0.cs cc0.cO cc0.tO cc0.L ix db post cc0.run pc (λ x. (cc0.facts x).0) nt n22
+        ; dn = 0 ; up = _ ; v1 = v.0 ; v0 = v.1 ; mm = an.0 ; dk = an.1 ; le = omega })
+
+-- EVERY PORTED CORE OP KEEPS INV-3
+pub core-inv3 : (core : ℕ) (fresh : Ix → Db → List (Bool × ℕ)) (ix : Ix) (db post : Db) → perc.Global.coreRunC fresh ix db ≡ ok post → ix.prog ≡ core
+  → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥) → Inv3 core db → Inv3 core post
+core-inv3 core fresh ix db post h pc nt n22 = cash-inv3 core db post _ _ (core-cash core fresh ix db post h pc nt n22)
+
+-- AN OWN-DATA OP KEEPS INV-3: its market's insurance and buffer move exactly as its Dex's totalInsurance and
+-- totalBuffer, its portfolio's capital + lock exactly as the Dex's totalCapital; kinds and links stay
+pub own-inv3SP : (core prog : ℕ) (db post : Db) (D M F : ℕ) → perc.CoreOwn.SP prog db post D M F → prog ≡ core → Inv3 core db → Inv3 core post
+unfolding isDex stateOf
+own-inv3SP core prog db post D M F R pc i =
+  ( invB-keeps core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post M D _ _ fz bIns i.0
+  , invB-keeps core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post M D _ _ fz bBuf i.1
+  , invB-keeps core false capVal perc.Core.D_totalCapital db post F D _ _ fz bCap i.2 )
+  where
+    oc : (k : ℕ) → (db k).owner ≡ prog → (db k).owner ≡ core
+    oc k o = o ∙ pc
+    -- the three accounts keep their kind (owner, size, magic) and links
+    kd : (k : ℕ) → (post k).owner ≡ (db k).owner → length (post k).bytes ≡ length (db k).bytes → svm.Bytes.rd 4 (post k).bytes 0 ≡ svm.Bytes.rd 4 (db k).bytes 0
+      → ((mk : Bool) → stateOf core mk (post k) ≡ true → fld 32 post k (linkOf mk) ≡ fld 32 db k (linkOf mk))
+      → (isDex core (post k) ≡ true → isDex core (db k) ≡ true)
+        × ((mk : Bool) → stateOf core mk (post k) ≡ true → (stateOf core mk (db k) ≡ true) × (fld 32 post k (linkOf mk) ≡ fld 32 db k (linkOf mk)))
+    kd k o l m lk = (λ d. rw (← o, ← l, ← m) d, λ mk st. (rw (← o, ← l, ← m) st, lk mk st))
+    notMkt : (a : Account) (n : ℕ) → length a.bytes ≡ n → (n ≡ 464 → ⊥) → stateOf core true a ≡ true → ⊥
+    notMkt a n l n1 st = let x : length a.bytes ≡ 464 = (eqb-eq-true_iff _ _).0 (grind_qf st) in n1 (sym l ∙ x)
+    notPfl : (a : Account) (n : ℕ) → length a.bytes ≡ n → (n ≡ 976 → ⊥) → stateOf core false a ≡ true → ⊥
+    notPfl a n l n2 st = let x : length a.bytes ≡ 976 = (eqb-eq-true_iff _ _).0 (grind_qf st) in n2 (sym l ∙ x)
+    fz : Frozen core db post
+    fz k = bsplit (eqb k D)
+      (λ e0. let kk = (eqb-eq-true_iff _ _).0 e0 in rw kk (kd D (R.own D) (R.len D) (unfold fld in R.keep.0)
+        (λ mk st. absurd (bsplit mk (λ t. notMkt (post D) 136 (R.len D ∙ R.kd.lD) (λ z. absurd cc) (rw t at st))
+                                  (λ t. notPfl (post D) 136 (R.len D ∙ R.kd.lD) (λ z. absurd cc) (rw t at st))))))
+      (λ e0. bsplit (eqb k M)
+        (λ e1. let kk = (eqb-eq-true_iff _ _).0 e1 in rw kk (kd M (R.own M) (R.len M) (unfold fld in R.keep.4)
+          (λ mk st. bsplit mk (λ t. rw t (unfold linkOf in R.keep.5)) (λ t. absurd (notPfl (post M) 464 (R.len M ∙ R.kd.lM) (λ z. absurd cc) (rw t at st))))))
+        (λ e1. bsplit (eqb k F)
+          (λ e2. let kk = (eqb-eq-true_iff _ _).0 e2 in rw kk (kd F (R.own F) (R.len F) (unfold fld in R.keep.8)
+            (λ mk st. bsplit mk (λ t. absurd (notMkt (post F) 976 (R.len F ∙ R.kd.lF) (λ z. absurd cc) (rw t at st))) (λ t. rw t (unfold linkOf in R.keep.9)))))
+          (λ e2. let f = R.frame k e0 e1 e2 in (λ d. rw (← f) d, λ mk s2. (rw (← f) s2, unfold fld in rw f refl)))))
+    sD : isDex core (db D) ≡ true
+    sD = let m : svm.Bytes.rd 4 (db D).bytes 0 ≡ perc.Core.MAGIC_DEX = unfold fld in R.kd.mD in
+      grind_qf ((eqb-eq-true_iff _ _).1 (R.kd.oD ∙ pc), (eqb-eq-true_iff _ _).1 R.kd.lD, (eqb-eq-true_iff _ _).1 m)
+    sM : stateOf core true (db M) ≡ true
+    sM = let m : svm.Bytes.rd 4 (db M).bytes 0 ≡ perc.Core.MAGIC_MARKET = unfold fld in R.kd.mM in
+      grind_qf ((eqb-eq-true_iff _ _).1 (R.kd.oM ∙ pc), (eqb-eq-true_iff _ _).1 R.kd.lM, (eqb-eq-true_iff _ _).1 m)
+    sF : stateOf core false (db F) ≡ true
+    sF = let m : svm.Bytes.rd 4 (db F).bytes 0 ≡ perc.Core.MAGIC_PORTFOLIO = unfold fld in R.kd.mF in
+      grind_qf ((eqb-eq-true_iff _ _).1 (R.kd.oF ∙ pc), (eqb-eq-true_iff _ _).1 R.kd.lF, (eqb-eq-true_iff _ _).1 m)
+    -- an account of the wrong size is no Dex / market / portfolio
+    noDex : (k : ℕ) (n : ℕ) → length (db k).bytes ≡ n → (n ≡ 136 → ⊥) → isDex core (db k) ≡ true → ⊥
+    noDex k n l n1 d = let x : length (db k).bytes ≡ 136 = (eqb-eq-true_iff _ _).0 (grind_qf d) in n1 (sym l ∙ x)
+    bIns : BStep core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post M D (fld 8 db M 184) (fld 8 post M 184)
+    bIns = record
+      { sameS = λ k st n. bsplit (eqb k D) (λ e0. absurd (notMkt (db k) 136 (rw ((eqb-eq-true_iff _ _).0 e0) R.kd.lD) (λ z. absurd cc) st))
+          (λ e0. bsplit (eqb k M) (λ e1. absurd (n ((eqb-eq-true_iff _ _).0 e1)))
+            (λ e1. bsplit (eqb k F) (λ e2. absurd (notMkt (db k) 976 (rw ((eqb-eq-true_iff _ _).0 e2) R.kd.lF) (λ z. absurd cc) st))
+              (λ e2. rw (R.frame k e0 e1 e2) refl)))
+      ; sameD = λ k d n. bsplit (eqb k D) (λ e0. absurd (n ((eqb-eq-true_iff _ _).0 e0)))
+          (λ e0. bsplit (eqb k M) (λ e1. absurd (noDex k 464 (rw ((eqb-eq-true_iff _ _).0 e1) R.kd.lM) (λ z. absurd cc) d))
+            (λ e1. bsplit (eqb k F) (λ e2. absurd (noDex k 976 (rw ((eqb-eq-true_iff _ _).0 e2) R.kd.lF) (λ z. absurd cc) d))
+              (λ e2. unfold fld in rw (R.frame k e0 e1 e2) refl)))
+      ; moveS = unfold fld rd8 in omega
+      ; moveD = R.insI
+      ; anchor = ((sM, unfold linkOf in R.kd.kM), sD, unfold fld rd8 in omega) }
+    bBuf : BStep core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post M D (fld 8 db M 400) (fld 8 post M 400)
+    bBuf = record
+      { sameS = λ k st n. bsplit (eqb k D) (λ e0. absurd (notMkt (db k) 136 (rw ((eqb-eq-true_iff _ _).0 e0) R.kd.lD) (λ z. absurd cc) st))
+          (λ e0. bsplit (eqb k M) (λ e1. absurd (n ((eqb-eq-true_iff _ _).0 e1)))
+            (λ e1. bsplit (eqb k F) (λ e2. absurd (notMkt (db k) 976 (rw ((eqb-eq-true_iff _ _).0 e2) R.kd.lF) (λ z. absurd cc) st))
+              (λ e2. rw (R.frame k e0 e1 e2) refl)))
+      ; sameD = λ k d n. bsplit (eqb k D) (λ e0. absurd (n ((eqb-eq-true_iff _ _).0 e0)))
+          (λ e0. bsplit (eqb k M) (λ e1. absurd (noDex k 464 (rw ((eqb-eq-true_iff _ _).0 e1) R.kd.lM) (λ z. absurd cc) d))
+            (λ e1. bsplit (eqb k F) (λ e2. absurd (noDex k 976 (rw ((eqb-eq-true_iff _ _).0 e2) R.kd.lF) (λ z. absurd cc) d))
+              (λ e2. unfold fld in rw (R.frame k e0 e1 e2) refl)))
+      ; moveS = unfold fld rd8 in omega
+      ; moveD = R.bufB
+      ; anchor = ((sM, unfold linkOf in R.kd.kM), sD, unfold fld rd8 in omega) }
+    bCap : BStep core false capVal perc.Core.D_totalCapital db post F D (capVal (db F).bytes) (capVal (post F).bytes)
+    bCap = record
+      { sameS = λ k st n. bsplit (eqb k D) (λ e0. absurd (notPfl (db k) 136 (rw ((eqb-eq-true_iff _ _).0 e0) R.kd.lD) (λ z. absurd cc) st))
+          (λ e0. bsplit (eqb k M) (λ e1. absurd (notPfl (db k) 464 (rw ((eqb-eq-true_iff _ _).0 e1) R.kd.lM) (λ z. absurd cc) st))
+            (λ e1. bsplit (eqb k F) (λ e2. absurd (n ((eqb-eq-true_iff _ _).0 e2)))
+              (λ e2. rw (R.frame k e0 e1 e2) refl)))
+      ; sameD = λ k d n. bsplit (eqb k D) (λ e0. absurd (n ((eqb-eq-true_iff _ _).0 e0)))
+          (λ e0. bsplit (eqb k M) (λ e1. absurd (noDex k 464 (rw ((eqb-eq-true_iff _ _).0 e1) R.kd.lM) (λ z. absurd cc) d))
+            (λ e1. bsplit (eqb k F) (λ e2. absurd (noDex k 976 (rw ((eqb-eq-true_iff _ _).0 e2) R.kd.lF) (λ z. absurd cc) d))
+              (λ e2. unfold fld in rw (R.frame k e0 e1 e2) refl)))
+      ; moveS = omega
+      ; moveD = unfold capVal fld perc.CoreOwn.cv in omega (R.capF, R.capD)
+      ; anchor = ((sF, unfold linkOf in R.kd.kF), sD, omega) }
+
+-- ---- through a CPI boundary (the callee's result is kept only on the accounts it was passed)
+
+pub cw-restrict : (core : ℕ) (db post : Db) (k0 k1 cO tO : ℕ) (ks : List ℕ) → CoreWrite core db post k0 k1 cO tO
+  → mem k0 ks ≡ true → mem k1 ks ≡ true → CoreWrite core db (svm.Cpi.restrict ks db post) k0 k1 cO tO
+unfolding svm.Cpi.restrict fld
+cw-restrict core db post k0 k1 cO tO ks c m0 m1 = record
+  { own = λ k. bsplit (mem k ks) (λ m. rw m (c.own k)) (λ m. rw m refl)
+  ; len = λ k o. bsplit (mem k ks) (λ m. rw m (c.len k o)) (λ m. rw m refl)
+  ; rest = λ k o n0 n1. bsplit (mem k ks) (λ m. rw m (c.rest k o n0 n1)) (λ m. rw m refl)
+  ; at1 = λ w o d. rw m1 (c.at1 w o d)
+  ; at0 = λ w o d1 d2. rw m0 (c.at0 w o d1 d2)
+  ; n01 = c.n01 }
+
+pub cashw-restrict : (core : ℕ) (db post : Db) (k0 k1 : ℕ) (mk : Bool) (cO tO : ℕ) (ks : List ℕ) → CashW core db post k0 k1 mk cO tO
+  → mem k0 ks ≡ true → mem k1 ks ≡ true → CashW core db (svm.Cpi.restrict ks db post) k0 k1 mk cO tO
+unfolding svm.Cpi.restrict fld
+cashw-restrict core db post k0 k1 mk cO tO ks c m0 m1 = record
+  { cw = cw-restrict core db post k0 k1 cO tO ks c.cw m0 m1 ; dn = c.dn ; up = c.up
+  ; v1 = rw m1 c.v1 ; v0 = rw m0 c.v0 ; mm = c.mm ; dk = c.dk ; le = c.le }
+
+pub cash-restrict : (core : ℕ) (db post : Db) (k0 k1 : ℕ) (ks : List ℕ) → CoreCash core db post k0 k1
+  → mem k0 ks ≡ true → mem k1 ks ≡ true → CoreCash core db (svm.Cpi.restrict ks db post) k0 k1
+cash-restrict core db post k0 k1 ks (inl c) m0 m1 = inl (cashw-restrict core db post k0 k1 _ _ _ ks c m0 m1)
+cash-restrict core db post k0 k1 ks (inr (inl c)) m0 m1 = inr (inl (cashw-restrict core db post k0 k1 _ _ _ ks c m0 m1))
+cash-restrict core db post k0 k1 ks (inr (inr c)) m0 m1 = inr (inr (cashw-restrict core db post k0 k1 _ _ _ ks c m0 m1))
+
+-- ---- INV-3 along every trace
+
+pub inv3-ck : (core : ℕ) (db post : Db) → CoreKept core db post → Inv3 core db → Inv3 core post
+inv3-ck core db post c i = let fz = ck-frozen core db post c in
+  ( invB-same core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post fz (ck-same core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post c) i.0
+  , invB-same core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post fz (ck-same core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post c) i.1
+  , invB-same core false capVal perc.Core.D_totalCapital db post fz (ck-same core false capVal perc.Core.D_totalCapital db post c) i.2 )
+
+pub ck-foreign : (core : ℕ) (w : svm.Trace.World) (db post : Db) → mem core w.regIds ≡ true → svm.Trace.ForeignOk w db post → CoreKept core db post
+ck-foreign core w db post cr f =
+  ( λ k o. f.others k (rw o cr)
+  , λ k n o. bsplit (mem (db k).owner w.regIds) (λ e. absurd (n (sym (f.others k e).1 ∙ o))) (λ e. f.assign k e (rw o cr)) )
+
+-- a handler step of another program keeps INV-3
+pub local-inv3 : (core p : ℕ) → (p ≡ core → ⊥) → perc.Global.LocalI (Inv3 core) p
+local-inv3 core p nc cs es d d' h w a =
+  let ot : (j : ℕ) → (d' j).owner ≡ (d j).owner = λ j. let s = svm.Contract.step-ok cs es d d' h in rw (← s.1) (svm.Contract.apply-owner es d j) in
+  inv3-ck core d d' ( λ k o. svm.Trace.step-others p cs es d d' h w k (λ x. nc (sym x ∙ o))
+                    , λ k n o. absurd (n (sym (ot k) ∙ o)) ) a
+
+pub core-n7 : (fresh : Ix → Db → List (Bool × ℕ)) (ix : Ix) (db post : Db) → perc.Global.coreRunC fresh ix db ≡ ok post → 7 ≤ svm.Account.nAccs ix
+core-n7 fresh ix db post h = go (perc.Global.core-elim 0 fresh ix db post h)
+  where
+    go : perc.Global.DCase 0 ix db post ⊎ perc.Global.CCase 0 ix db post → 7 ≤ svm.Account.nAccs ix
+    go (inl d) = (d.facts (debit-ok d.cs d.cO d.tO ix db post d.run)).0.0
+    go (inr c) = (c.facts (credit-ok c.cs c.cO c.tO ix db post c.run)).0.0
+
+pub own-inv3O : (core : ℕ) (ix : Ix) (db post : Db) → perc.CoreOwn.OPost ix db post → ix.prog ≡ core → Inv3 core db → Inv3 core post
+own-inv3O core ix db post R pc i = own-inv3SP core ix.prog db post (key ix 0) (key ix 1) (key ix 2) R.sp pc i
+
+-- A RESOLVE KEEPS INV-3: its market's insurance and buffer move exactly as its Dex's totals; no portfolio moves
+pub own-inv3M : (core : ℕ) (ix : Ix) (db post : Db) → perc.CoreLife.MPost ix db post → ix.prog ≡ core → Inv3 core db → Inv3 core post
+unfolding isDex stateOf
+own-inv3M core ix db post R pc i =
+  ( invB-keeps core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post M D _ _ fz bIns i.0
+  , invB-keeps core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post M D _ _ fz bBuf i.1
+  , invB-same core false capVal perc.Core.D_totalCapital db post fz (sCap, dCap) i.2 )
+  where
+    D : ℕ
+    D = key ix 0
+    M : ℕ
+    M = key ix 1
+    kd : (k : ℕ) → (post k).owner ≡ (db k).owner → length (post k).bytes ≡ length (db k).bytes → svm.Bytes.rd 4 (post k).bytes 0 ≡ svm.Bytes.rd 4 (db k).bytes 0
+      → ((mk : Bool) → stateOf core mk (post k) ≡ true → fld 32 post k (linkOf mk) ≡ fld 32 db k (linkOf mk))
+      → (isDex core (post k) ≡ true → isDex core (db k) ≡ true)
+        × ((mk : Bool) → stateOf core mk (post k) ≡ true → (stateOf core mk (db k) ≡ true) × (fld 32 post k (linkOf mk) ≡ fld 32 db k (linkOf mk)))
+    kd k o l m lk = (λ d. rw (← o, ← l, ← m) d, λ mk st. (rw (← o, ← l, ← m) st, lk mk st))
+    notMkt : (a : Account) (n : ℕ) → length a.bytes ≡ n → (n ≡ 464 → ⊥) → stateOf core true a ≡ true → ⊥
+    notMkt a n l n1 st = let x : length a.bytes ≡ 464 = (eqb-eq-true_iff _ _).0 (grind_qf st) in n1 (sym l ∙ x)
+    notPfl : (a : Account) (n : ℕ) → length a.bytes ≡ n → (n ≡ 976 → ⊥) → stateOf core false a ≡ true → ⊥
+    notPfl a n l n2 st = let x : length a.bytes ≡ 976 = (eqb-eq-true_iff _ _).0 (grind_qf st) in n2 (sym l ∙ x)
+    noDex : (k : ℕ) (n : ℕ) → length (db k).bytes ≡ n → (n ≡ 136 → ⊥) → isDex core (db k) ≡ true → ⊥
+    noDex k n l n1 d = let x : length (db k).bytes ≡ 136 = (eqb-eq-true_iff _ _).0 (grind_qf d) in n1 (sym l ∙ x)
+    fz : Frozen core db post
+    fz k = bsplit (eqb k D)
+      (λ e0. let kk = (eqb-eq-true_iff _ _).0 e0 in rw kk (kd D (R.own D) (R.len D) (unfold fld in R.keep.0)
+        (λ mk st. absurd (bsplit mk (λ t. notMkt (post D) 136 (R.len D ∙ R.lD) (λ z. absurd cc) (rw t at st))
+                                  (λ t. notPfl (post D) 136 (R.len D ∙ R.lD) (λ z. absurd cc) (rw t at st))))))
+      (λ e0. bsplit (eqb k M)
+        (λ e1. let kk = (eqb-eq-true_iff _ _).0 e1 in rw kk (kd M (R.own M) (R.len M) (unfold fld in R.keep.5)
+          (λ mk st. bsplit mk (λ t. rw t (unfold linkOf in R.keep.6)) (λ t. absurd (notPfl (post M) 464 (R.len M ∙ R.lM) (λ z. absurd cc) (rw t at st))))))
+        (λ e1. let f = R.frame k e0 e1 in (λ d. rw (← f) d, λ mk s2. (rw (← f) s2, unfold fld in rw f refl))))
+    sD : isDex core (db D) ≡ true
+    sD = let m : svm.Bytes.rd 4 (db D).bytes 0 ≡ perc.Core.MAGIC_DEX = unfold fld in R.mD in
+      grind_qf ((eqb-eq-true_iff _ _).1 (R.oD ∙ pc), (eqb-eq-true_iff _ _).1 R.lD, (eqb-eq-true_iff _ _).1 m)
+    sM : stateOf core true (db M) ≡ true
+    sM = let m : svm.Bytes.rd 4 (db M).bytes 0 ≡ perc.Core.MAGIC_MARKET = unfold fld in R.mM in
+      grind_qf ((eqb-eq-true_iff _ _).1 (R.oM ∙ pc), (eqb-eq-true_iff _ _).1 R.lM, (eqb-eq-true_iff _ _).1 m)
+    sameS : (k : ℕ) → stateOf core true (db k) ≡ true → (k ≡ M → ⊥) → (post k).bytes ≡ (db k).bytes
+    sameS k st n = bsplit (eqb k D) (λ e0. absurd (notMkt (db k) 136 (rw ((eqb-eq-true_iff _ _).0 e0) R.lD) (λ z. absurd cc) st))
+      (λ e0. bsplit (eqb k M) (λ e1. absurd (n ((eqb-eq-true_iff _ _).0 e1))) (λ e1. ap (λ a. a.bytes) (R.frame k e0 e1)))
+    sameD : (t : ℕ) (k : ℕ) → isDex core (db k) ≡ true → (k ≡ D → ⊥) → fld 8 post k t ≡ fld 8 db k t
+    sameD t k d n = bsplit (eqb k D) (λ e0. absurd (n ((eqb-eq-true_iff _ _).0 e0)))
+      (λ e0. bsplit (eqb k M) (λ e1. absurd (noDex k 464 (rw ((eqb-eq-true_iff _ _).0 e1) R.lM) (λ z. absurd cc) d))
+        (λ e1. unfold fld in rw (R.frame k e0 e1) refl))
+    bIns : BStep core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post M D (fld 8 db M 184) (fld 8 post M 184)
+    bIns = record { sameS = λ k st n. rw (sameS k st n) refl ; sameD = sameD _ ; moveS = unfold fld rd8 in omega ; moveD = R.insI
+      ; anchor = ((sM, unfold linkOf in R.kM), sD, unfold fld rd8 in omega) }
+    bBuf : BStep core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post M D (fld 8 db M 400) (fld 8 post M 400)
+    bBuf = record { sameS = λ k st n. rw (sameS k st n) refl ; sameD = sameD _ ; moveS = unfold fld rd8 in omega ; moveD = R.bufB
+      ; anchor = ((sM, unfold linkOf in R.kM), sD, unfold fld rd8 in omega) }
+    sCap : (k : ℕ) → stateOf core false (db k) ≡ true → capVal (post k).bytes ≡ capVal (db k).bytes
+    sCap k st = bsplit (eqb k D) (λ e0. absurd (notPfl (db k) 136 (rw ((eqb-eq-true_iff _ _).0 e0) R.lD) (λ z. absurd cc) st))
+      (λ e0. bsplit (eqb k M) (λ e1. absurd (notPfl (db k) 464 (rw ((eqb-eq-true_iff _ _).0 e1) R.lM) (λ z. absurd cc) st))
+        (λ e1. rw (R.frame k e0 e1) refl))
+    dCap : (k : ℕ) → isDex core (db k) ≡ true → fld 8 post k perc.Core.D_totalCapital ≡ fld 8 db k perc.Core.D_totalCapital
+    dCap k d = bsplit (eqb k D) (λ e0. rw ((eqb-eq-true_iff _ _).0 e0) R.keep.4) (λ e0. sameD _ k d (λ e. let z : eqb k D ≡ true = rw e (eqb-refl D) in let y : true ≡ false = rw z at e0 in absurd cc))
+
+-- A WIND-DOWN KEEPS INV-3: it writes only its market's status byte
+pub own-inv3S : (core : ℕ) (ix : Ix) (db post : Db) → perc.CoreLife.SPost ix db post → Inv3 core db → Inv3 core post
+unfolding isDex stateOf
+own-inv3S core ix db post R i =
+  ( invB-same core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post fz (sS (rd8 perc.Core.M_insurance) (λ x. unfold rd8 in mi 8 184 (unfold perc.CoreLife.hdrFree in refl)), sD _) i.0
+  , invB-same core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post fz (sS (rd8 perc.Core.M_buffer) (λ x. unfold rd8 in mi 8 400 (unfold perc.CoreLife.hdrFree in refl)), sD _) i.1
+  , invB-same core false capVal perc.Core.D_totalCapital db post fz (sP, sD _) i.2 )
+  where
+    M : ℕ
+    M = key ix 0
+    mi : (n o : ℕ) → perc.CoreLife.hdrFree o n ≡ true → svm.Bytes.rd n (post M).bytes o ≡ svm.Bytes.rd n (db M).bytes o
+    mi n o d = unfold fld in R.miss n o d
+    fz : Frozen core db post
+    fz k = bsplit (eqb k M)
+      (λ e0. let kk = (eqb-eq-true_iff _ _).0 e0 in
+        rw kk (λ d. rw (← R.own M, ← R.len M, ← mi 4 0 (unfold perc.CoreLife.hdrFree in refl)) d,
+          λ mk st. (rw (← R.own M, ← R.len M, ← mi 4 0 (unfold perc.CoreLife.hdrFree in refl)) st, bsplit mk (λ t. rw t (unfold linkOf fld in mi 32 16 (unfold perc.CoreLife.hdrFree in refl))) (λ t. rw t (unfold linkOf fld in mi 32 24 (unfold perc.CoreLife.hdrFree in refl))))))
+      (λ e0. let f = R.frame k e0 in (λ d. rw (← f) d, λ mk s2. (rw (← f) s2, unfold fld in rw f refl)))
+    sS : (fv : List ℕ → ℕ) → (stateOf core true (db M) ≡ true → fv (post M).bytes ≡ fv (db M).bytes) → (k : ℕ) → stateOf core true (db k) ≡ true → fv (post k).bytes ≡ fv (db k).bytes
+    sS fv h k st = bsplit (eqb k M) (λ e0. let kk = (eqb-eq-true_iff _ _).0 e0 in rw kk (h (rw kk at st))) (λ e0. rw (R.frame k e0) refl)
+    sP : (k : ℕ) → stateOf core false (db k) ≡ true → capVal (post k).bytes ≡ capVal (db k).bytes
+    sP k st = bsplit (eqb k M)
+      (λ e0. absurd (let x : length (db k).bytes ≡ 976 = (eqb-eq-true_iff _ _).0 (grind_qf st) in let y : 464 ≡ 976 = sym R.lM ∙ ap (λ j. length (db j).bytes) (sym ((eqb-eq-true_iff _ _).0 e0)) ∙ x in cc))
+      (λ e0. rw (R.frame k e0) refl)
+    sD : (t : ℕ) (k : ℕ) → isDex core (db k) ≡ true → fld 8 post k t ≡ fld 8 db k t
+    sD t k d = bsplit (eqb k M)
+      (λ e0. absurd (let x : length (db k).bytes ≡ 136 = (eqb-eq-true_iff _ _).0 (grind_qf d) in let y : 464 ≡ 136 = sym R.lM ∙ ap (λ j. length (db j).bytes) (sym ((eqb-eq-true_iff _ _).0 e0)) ∙ x in cc))
+      (λ e0. unfold fld in rw (R.frame k e0) refl)
+
+-- A TRANSFER STEP KEEPS INV-3: no market or Dex moves; capital + lock moves between two portfolios of one Dex
+pub xp-inv3 : (core prog : ℕ) (db post : Db) (D F G : ℕ) → perc.CoreOwn.XP prog db post D F G → prog ≡ core → Inv3 core db → Inv3 core post
+unfolding isDex stateOf
+xp-inv3 core prog db post D F G X pc i =
+  ( invB-same core true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance db post fz (sm (rd8 perc.Core.M_insurance), sd _) i.0
+  , invB-same core true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer db post fz (sm (rd8 perc.Core.M_buffer), sd _) i.1
+  , invB-xfer core false capVal perc.Core.D_totalCapital db post F G X.amt fz
+      (λ k st n1 n2. ap (λ a. capVal a.bytes) (X.frame k ((eqb-eq-false_iff _ _).1 n1) ((eqb-eq-false_iff _ _).1 n2)))
+      (sd _) (unfold capVal fld perc.CoreOwn.cv in X.capF) (unfold capVal fld perc.CoreOwn.cv in X.capG)
+      (λ e. (eqb-eq-false_iff _ _).0 X.fg e) gf i.2 )
+  where
+    nk : (k : ℕ) (A : Type 0) → (eqb k F ≡ false → eqb k G ≡ false → A) → ((eqb k F ≡ true) ⊎ (eqb k G ≡ true) → A) → A
+    nk k A f g = bsplit (eqb k F) (λ e. g (inl e)) (λ e. bsplit (eqb k G) (λ e2. g (inr e2)) (λ e2. f e e2))
+    ln : (k : ℕ) → (eqb k F ≡ true) ⊎ (eqb k G ≡ true) → (length (db k).bytes ≡ 976) × (length (post k).bytes ≡ 976)
+    ln k (inl e) = let q = (eqb-eq-true_iff _ _).0 e in (rw q X.lF, X.len k ∙ rw q X.lF)
+    ln k (inr e) = let q = (eqb-eq-true_iff _ _).0 e in (rw q X.lG, X.len k ∙ rw q X.lG)
+    kp : (k : ℕ) → (eqb k F ≡ true) ⊎ (eqb k G ≡ true) → (svm.Bytes.rd 4 (post k).bytes 0 ≡ svm.Bytes.rd 4 (db k).bytes 0)
+      × (fld 32 post k 24 ≡ fld 32 db k 24)
+    kp k (inl e) = let q = (eqb-eq-true_iff _ _).0 e in rw q (unfold fld in X.keep.0, X.keep.1)
+    kp k (inr e) = let q = (eqb-eq-true_iff _ _).0 e in rw q (unfold fld in X.keep.3, X.keep.4)
+    fz : Frozen core db post
+    fz k = nk k _ (λ e e2. let f = X.frame k e e2 in (λ d. rw (← f) d, λ mk s2. (rw (← f) s2, unfold fld in rw f refl)))
+      (λ g. let L = ln k g in let K = kp k g in
+        ( λ d. absurd (grind_qf (d, L.1))
+        , λ mk st. bsplit mk (λ t. absurd (let s3 = rw t at st in grind_qf (s3, L.1)))
+            (λ t. (rw (← X.own k, ← X.len k, ← K.0) st, rw t (unfold linkOf in K.1))) ))
+    sm : (fv : List ℕ → ℕ) (k : ℕ) → stateOf core true (db k) ≡ true → fv (post k).bytes ≡ fv (db k).bytes
+    sm fv k st = nk k _ (λ e e2. ap (λ a. fv a.bytes) (X.frame k e e2)) (λ g. absurd (grind_qf (st, (ln k g).0)))
+    sd : (t : ℕ) (k : ℕ) → isDex core (db k) ≡ true → fld 8 post k t ≡ fld 8 db k t
+    sd t k dx = nk k _ (λ e e2. unfold fld in rw (X.frame k e e2) refl) (λ g. absurd (grind_qf (dx, (ln k g).0)))
+    gf : (d : ℕ) → Member core false db d G → Member core false db d F
+    gf d m = let dd : d ≡ D = sym (unfold linkOf in m.1) ∙ X.kG in
+      let m4 : svm.Bytes.rd 4 (db F).bytes 0 ≡ perc.Core.MAGIC_PORTFOLIO = unfold fld in X.mF in
+      ( grind_qf ((eqb-eq-true_iff _ _).1 (X.oF ∙ pc), (eqb-eq-true_iff _ _).1 X.lF, (eqb-eq-true_iff _ _).1 m4)
+      , unfold linkOf in X.kF ∙ sym dd )
+
+-- A CHAIN OF OWN-DATA STEPS KEEPS INV-3
+pub chain-inv3 : (core prog D : ℕ) {E CE FS : ℕ → Type 0} {d e : Db} → perc.CoreStage.Chain prog D E CE FS d e
+  → prog ≡ core → Inv3 core d → Inv3 core e
+chain-inv3 core prog D (perc.CoreStage.stop d) pc i = i
+chain-inv3 core prog D (perc.CoreStage.link d m e M F R mk ce fm fs r) pc i = chain-inv3 core prog D r pc (own-inv3SP core prog d m D M F R pc i)
+chain-inv3 core prog D (perc.CoreStage.xlink d m e F G X ce ff fg r) pc i = chain-inv3 core prog D r pc (xp-inv3 core prog d m D F G X pc i)
+
+-- the token program's transfer (a CPI by Core) keeps every Core account
+pub tok-ck : (core me : ℕ) (T : Ix) (d post : Db) → svm.Cpi.invoke svm.Spl.tokenProgram me T d ≡ ok post → me ≡ core → (T.prog ≡ core → ⊥)
+  → svm.Bytes.rd 1 T.ixd 0 ≡ 12 → CoreKept core d post
+tok-ck core me T d post h mc tp op =
+  let shp = svm.Trace.invoke-tc-shape me T d post h op in
+  ( λ k o. let x = svm.Cpi.invoke-caller-owned svm.Spl.tokenProgram me T d post k h (o ∙ sym mc) (λ e. tp (e ∙ mc)) in (x.0, x.1, x.2)
+  , λ k n o. absurd (n (sym (shp k).0 ∙ o)) )
+
+-- A LIQUIDATION KEEPS INV-3
+pub liq-inv3 : (core : ℕ) (ix : Ix) (db post : Db) → perc.CoreLiqPost.LPost ix db post → ix.prog ≡ core
+  → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥) → Inv3 core db → Inv3 core post
+liq-inv3 core ix db post L pc nt n22 i = go L.tr
+  where
+    im : Inv3 core L.mid
+    im = chain-inv3 core ix.prog (key ix 0) L.ch pc i
+    go : ((L.fee ≡ 0) × (post ≡ L.mid)) ⊎ ((0 < L.fee) × (svm.Cpi.invoke svm.Spl.tokenProgram ix.prog (perc.CoreLiq.feeTransfer ix db L.fee) L.mid ≡ ok post))
+      → Inv3 core post
+    go (inl x) = rw x.1 im
+    go (inr x) = inv3-ck core L.mid post (tok-ck core ix.prog _ L.mid post x.1 pc
+      (λ e. let t6 : perc.Ins.Module.tokProgOk core ≡ true = rw (← e) (unfold perc.CoreLiq.feeTransfer in L.hd.tp) in
+        unfold perc.Ins.Module.tokProgOk in grind_qf (t6, (eqb-eq-false_iff _ _).1 nt, (eqb-eq-false_iff _ _).1 n22))
+      (perc.CoreLiqPost.feeT-op ix db L.fee)) im
+
+pub own-inv3 : (core : ℕ) (ix : Ix) (db post : Db) → perc.CoreAll.Own ix db post → ix.prog ≡ core
+  → (core ≡ svm.Spl.TOKEN_PROGRAM → ⊥) → (core ≡ svm.Spl.TOKEN_2022_PROGRAM → ⊥) → Inv3 core db → Inv3 core post
+own-inv3 core ix db post (inl o) pc nt n22 i = own-inv3O core ix db post o pc i
+own-inv3 core ix db post (inr (inl m)) pc nt n22 i = own-inv3M core ix db post m pc i
+own-inv3 core ix db post (inr (inr (inl w))) pc nt n22 i = own-inv3S core ix db post w i
+own-inv3 core ix db post (inr (inr (inr (inl l)))) pc nt n22 i = liq-inv3 core ix db post l pc nt n22 i
+own-inv3 core ix db post (inr (inr (inr (inr (inl t))))) pc nt n22 i = chain-inv3 core ix.prog (key ix 0) t.ch pc i
+own-inv3 core ix db post (inr (inr (inr (inr (inr c))))) pc nt n22 i = chain-inv3 core ix.prog (key ix 0) c.ch pc i
+
+-- Core op 23 keeps INV-3: its matcher CPI is a third-party step, then the legs' chain
+pub match-inv3 : (I : perc.Global.Ids) (P : perc.Global.Params) (ix : Ix) (db post : Db) → perc.CoreMatchPost.MPost (perc.Global.matcherOf I P) ix db post
+  → ix.prog ≡ I.core → Inv3 I.core db → Inv3 I.core post
+match-inv3 I P ix db post m pc a =
+  let f = perc.Global.matcher-factsM I P ix.prog ix db m.mid m.cpi pc in
+  chain-inv3 I.core ix.prog (key ix 0) m.ch.0 pc (inv3-ck I.core db m.mid (ck-foreign I.core (perc.Global.base I P) db m.mid (perc.Global.core-mem I P) f.0) a)
+
+-- a module CPI (to Core or any third party) keeps INV-3
+pub callee-inv3 : (I : perc.Global.Ids) (P : perc.Global.Params) (me : ℕ) (outer : List ℕ) → perc.Global.CalleeI (Inv3 I.core) (perc.Global.coreCallee I P me outer) me
+unfolding key
+callee-inv3 I P me outer cix d d' h a = go (perc.Global.callee-elim I P me outer cix d d' h)
+  where
+    go : perc.Global.CoreCall I P me outer cix d d' ⊎ perc.Global.ThirdCall I P me outer cix d d' → Inv3 I.core d'
+    go (inl c) = sp c (perc.Global.invoke-run-split (perc.Global.freshOf P) (perc.Global.matcherOf I P) me cix d d' c.inv)
+      where
+        sp : perc.Global.CoreCall I P me outer cix d d' → perc.CoreMatchPost.MPost (perc.Global.matcherOf I P) cix d d' ⊎ (perc.CoreAll.Own cix d d' ⊎ (svm.Cpi.invoke (perc.Global.coreRunC (perc.Global.freshOf P)) me cix d ≡ ok d')) → Inv3 I.core d'
+        sp c (inl mp) = match-inv3 I P cix d d' mp c.pc a
+        sp c (inr (inl rf)) = own-inv3 I.core cix d d' rf c.pc I.coreNotTok I.coreNotTok22 a
+        sp c (inr (inr ic)) =
+          let q = svm.Cpi.invoke-ok _ me cix d d' ic in
+          let n7 = core-n7 (perc.Global.freshOf P) cix d q.0 q.1 in
+          rw (← q.3) (cash-inv3 I.core d _ _ _ (cash-restrict I.core d q.0 _ _ cix.accs (core-cash I.core (perc.Global.freshOf P) cix d q.0 q.1 c.pc I.coreNotTok I.coreNotTok22)
+            (svm.Serial.mem-get cix.accs 0 (omega n7)) (svm.Serial.mem-get cix.accs 1 (omega n7))) a)
+    go (inr t) = inv3-ck I.core d d' (ck-foreign I.core (perc.Global.base I P) d d' (perc.Global.core-mem I P)
+      (svm.Trace.foreign-callee-ok (perc.Global.base I P) me outer P.fc cix d d' t.inv).0) a
+
+-- reaping keeps INV-3 (a reaped account is neither a Dex nor a state)
+pub reaps-inv3 : (core : ℕ) (ws : List ℕ) (db : Db) → Inv3 core db → Inv3 core (svm.Trace.reapWs ws db)
+reaps-inv3 core ws db i = (one true (rd8 perc.Core.M_insurance) perc.Core.D_totalInsurance i.0, one true (rd8 perc.Core.M_buffer) perc.Core.D_totalBuffer i.1, one false capVal perc.Core.D_totalCapital i.2)
+  where
+    same : (k : ℕ) → (svm.Trace.reapWs ws db k ≡ db k) ⊎ (svm.Trace.reapWs ws db k ≡ svm.Account.empty) → (svm.Trace.reapWs ws db k ≡ svm.Account.empty → ⊥) → svm.Trace.reapWs ws db k ≡ db k
+    same k (inl e) n = e
+    same k (inr e) n = absurd (n e)
+    nd : (k : ℕ) → isDex core (svm.Trace.reapWs ws db k) ≡ true → svm.Trace.reapWs ws db k ≡ svm.Account.empty → ⊥
+    nd k d e = let d2 : isDex core svm.Account.empty ≡ true = rw e at d in unfold isDex in grind_qf d2
+    ns : (mk : Bool) (k : ℕ) → stateOf core mk (svm.Trace.reapWs ws db k) ≡ true → svm.Trace.reapWs ws db k ≡ svm.Account.empty → ⊥
+    ns mk k s e = let s2 : stateOf core mk svm.Account.empty ≡ true = rw e at s in unfold stateOf in bsplit mk (λ t. let s3 = rw t at s2 in grind_qf s3) (λ t. let s3 = rw t at s2 in grind_qf s3)
+    one : (mk : Bool) (fv : List ℕ → ℕ) (tO : ℕ) → InvB core mk fv tO db → InvB core mk fv tO (svm.Trace.reapWs ws db)
+    one mk fv tO iv d dd S n mems =
+      let ed = same d (svm.Trace.reapWs-cases ws db d) (nd d dd) in
+      let es : (s : ℕ) → mem s S ≡ true → svm.Trace.reapWs ws db s ≡ db s = λ s m. same s (svm.Trace.reapWs-cases ws db s) (ns mk s (mems s m).0) in
+      let mdb : (s : ℕ) → mem s S ≡ true → Member core mk db d s = λ s m. let x = mems s m in
+        (rw (es s m) at x.0, sym (svm.Account.fld-bytes 32 db _ s (linkOf mk) (ap (λ a. a.bytes) (es s m))) ∙ x.1) in
+      let R = svm.Trace.reapWs ws db in
+      rw (svm.Trace.sumv-frame (vOf fv) db R S (λ s m. ap (λ a. fv a.bytes) (es s m)), svm.Account.fld-bytes 8 db R d tO (ap (λ a. a.bytes) ed))
+        (iv d (rw ed at dd) S n mdb)
+
+pub world-inv3 : (I : perc.Global.Ids) (P : perc.Global.Params) → svm.Trace.RelKeeps (perc.Global.world I P) (Inv3 I.core)
+unfolding perc.Global.world
+world-inv3 I P = record
+  { ours = λ ix db post m s h fr a. go ix db post m (eqb ix.prog I.core) (eqb ix.prog I.ins) refl refl h a
+  ; foreign = λ ix db post m s f sp fr a. inv3-ck I.core db post (ck-foreign I.core W db post cr f) a
+  ; reaps = λ ws db a. reaps-inv3 I.core ws db a
+  ; ext = λ d d' e a. rw (std.Path.fun_ext e) a }
+  where
+    W : svm.Trace.World
+    W = perc.Global.world I P
+    cr : mem I.core W.regIds ≡ true
+    cr = unfold mem in grind_qf (eqb-refl I.core)
+    go : (ix : Ix) (db post : Db) → mem ix.prog W.regIds ≡ true → (t u : Bool) → eqb ix.prog I.core ≡ t → eqb ix.prog I.ins ≡ u
+      → cond t (perc.Global.coreRun (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db) (cond u (perc.Ins.Module.dispatch perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db)
+          (perc.Global.vaultRun P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db)) ≡ ok post → Inv3 I.core db → Inv3 I.core post
+    go ix db post m true u e e2 h a = sp (perc.Global.run-split (perc.Global.freshOf P) (perc.Global.matcherOf I P) ix db post h)
+      where
+        sp : perc.CoreMatchPost.MPost (perc.Global.matcherOf I P) ix db post ⊎ (perc.CoreAll.Own ix db post ⊎ (perc.Global.coreRunC (perc.Global.freshOf P) ix db ≡ ok post)) → Inv3 I.core post
+        sp (inl mp) = match-inv3 I P ix db post mp ((eqb-eq-true_iff _ _).0 e) a
+        sp (inr (inl r)) = own-inv3 I.core ix db post r ((eqb-eq-true_iff _ _).0 e) I.coreNotTok I.coreNotTok22 a
+        sp (inr (inr c)) = core-inv3 I.core (perc.Global.freshOf P) ix db post c ((eqb-eq-true_iff _ _).0 e) I.coreNotTok I.coreNotTok22 a
+    go ix db post m false true e e2 h a =
+      let pi : ix.prog ≡ I.ins = (eqb-eq-true_iff _ _).0 e2 in
+      perc.Global.ins-keepsI (Inv3 I.core) perc.Global.noInit (perc.Global.coreCallee I P I.ins ix.signers) ix db post
+        (local-inv3 I.core ix.prog ((eqb-eq-false_iff _ _).0 e)) (rw pi (callee-inv3 I P I.ins ix.signers)) (λ hi. absurd cc) h a
+    go ix db post m false false e e2 h a =
+      let ev : ix.prog ≡ I.vault = (eqb-eq-true_iff _ _).0 (unfold mem in grind_qf (m, e, e2)) in
+      perc.Global.vault-keepsI (Inv3 I.core) P.env (perc.Global.coreCallee I P I.vault ix.signers) ix db post
+        (local-inv3 I.core ix.prog ((eqb-eq-false_iff _ _).0 e)) (rw ev (callee-inv3 I P I.vault ix.signers)) h a
+
+-- ==== TRACE THEOREM (INV-3, BUCKETS): from any state where every Dex total bounds its parts, after ANY
+-- finite sequence of ANY transactions (any programs, signers, slots, third-party CPI callees), for every
+-- Dex and every duplicate-free set of its markets (portfolios), the set's insurance / buffer (capital) sum
+-- is at most the Dex's totalInsurance / totalBuffer (totalCapital). So no market's cash ever exceeds its
+-- Dex total.
+pub buckets-trace : (I : perc.Global.Ids) (P : perc.Global.Params)
+  → (g d : svm.Trace.St) → Inv3 I.core g.db → svm.Trace.Reach (perc.Global.world I P) g d → Inv3 I.core d.db
+buckets-trace I P = svm.Trace.rel-trace (perc.Global.world I P) (Inv3 I.core) (world-inv3 I P)

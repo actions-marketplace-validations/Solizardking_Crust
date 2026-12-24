@@ -1,0 +1,147 @@
+// SIMD 0772 post-quantum finality evidence: model obligations proved in Lean.
+// The helper functions below are the same arithmetic as model/pq_finality_evidence.crust
+// (check.sh compares the two bodies). spec files cannot be run with `crust eval`,
+// which is why the executable copy is a separate standalone file.
+//
+// Every obligation is about THIS MODEL over abstract natural numbers and booleans.
+// None of them is a statement about Alpenglow, about any implementation, or about
+// any network. Crust u64 arithmetic is checked, while the Lean model uses unbounded
+// Nat; the finite examples stay far below 2^64, and check.sh records that bound.
+spec pq_finality_model {
+  chain solana;
+
+  fn counted(inS: bool, w: u64) -> u64 {
+    if inS { w } else { 0 }
+  }
+
+  fn sixty_percent(stake: u64, total: u64) -> bool {
+    5 * stake >= 3 * total
+  }
+
+  fn direct_proof(stakeE: u64, totalE: u64, stakeN: u64, totalN: u64) -> bool {
+    sixty_percent(stakeE, totalE) && sixty_percent(stakeN, totalN)
+  }
+
+  fn single_epoch_only(stakeE: u64, totalE: u64) -> bool {
+    sixty_percent(stakeE, totalE)
+  }
+
+  fn reported1(d1: bool) -> bool { d1 }
+  fn reported2(d1: bool, d2: bool) -> bool { reported1(d1) && d2 }
+  fn reported3(d1: bool, d2: bool, d3: bool) -> bool { reported2(d1, d2) && d3 }
+  fn reported4(d1: bool, d2: bool, d3: bool, d4: bool) -> bool { reported3(d1, d2, d3) && d4 }
+
+  fn finality_assertion_supported(commitmentRecorded: bool, popVerified: bool,
+                                  signatureValid: bool, thresholdsMet: bool) -> bool {
+    commitmentRecorded && popVerified && signatureValid && thresholdsMet
+  }
+
+  // ---- Weighted-set intersection (abstract) ----
+
+  // Two subsets of one weighted record that each hold at least 60% overlap in at
+  // least 20%. The third hypothesis says the weights are consistent with one
+  // record: weight(A) + weight(B) <= total + weight(A ∩ B).
+  obligation quorum_intersection_at_least_one_fifth {
+    statement: "∀ (wA wB total overlap : Nat), 5 * wA ≥ 3 * total → 5 * wB ≥ 3 * total → wA + wB ≤ total + overlap → 5 * overlap ≥ total";
+    proof: "by intros; omega";
+  }
+
+  // The same bound stated with the model's threshold function.
+  obligation quorum_intersection_via_threshold_fn {
+    statement: "∀ (wA wB total overlap : Nat), sixty_percent wA total = true → sixty_percent wB total = true → wA + wB ≤ total + overlap → 5 * overlap ≥ total";
+    proof: "by intros a b t i ha hb h; simp [sixty_percent] at ha hb; omega";
+  }
+
+  // If the overlap weighs strictly less than 20%, at least one of the two sets
+  // is below 60% or the weights are inconsistent with one record.
+  obligation small_overlap_rules_out_two_quorums {
+    statement: "∀ (wA wB total overlap : Nat), 5 * overlap < total → wA + wB ≤ total + overlap → 5 * wA < 3 * total ∨ 5 * wB < 3 * total";
+    proof: "by intros; omega";
+  }
+
+  // An overlap of at least 20% cannot sit entirely inside a part that weighs
+  // strictly less than 20%. This is the counting step behind the proposal's
+  // "strictly less than 20%" assumption. The model has no notion of honest or
+  // Byzantine; "part" is just a weight.
+  obligation overlap_exceeds_part_below_one_fifth {
+    statement: "∀ (overlap total part : Nat), 5 * overlap ≥ total → 5 * part < total → part < overlap";
+    proof: "by intros; omega";
+  }
+
+  // ---- Joint-epoch rule versus single-epoch counting (finite examples) ----
+
+  // 60 in E and 59 in E+1 fails the joint rule, although E alone reaches 60.
+  obligation joint_rule_rejects_60_and_59 {
+    statement: "direct_proof 60 100 59 100 = false ∧ single_epoch_only 60 100 = true";
+    proof: "by decide";
+  }
+
+  obligation joint_rule_accepts_60_and_60 {
+    statement: "direct_proof 60 100 60 100 = true";
+    proof: "by decide";
+  }
+
+  obligation joint_rule_rejects_59_and_60 {
+    statement: "direct_proof 59 100 60 100 = false";
+    proof: "by decide";
+  }
+
+  // The joint rule is never weaker than counting the block epoch alone.
+  obligation joint_rule_implies_single_epoch {
+    statement: "∀ (a t b u : Nat), direct_proof a t b u = true → single_epoch_only a t = true";
+    proof: "by intros a t b u h; simp [direct_proof, single_epoch_only] at h ⊢; exact h.1";
+  }
+
+  // A counted identity contributes its weight; an uncounted one contributes 0.
+  obligation counted_weight_scope {
+    statement: "∀ (w : Nat), counted true w = w ∧ counted false w = 0";
+    proof: "by intros; simp [counted]";
+  }
+
+  // ---- Epoch continuity (abstract chain of four epochs) ----
+
+  // A missing direct proof in epoch 2 stops reporting for epochs 2, 3 and 4,
+  // even if epochs 3 and 4 each have a direct proof.
+  obligation gap_stops_later_reporting {
+    statement: "∀ (d1 d3 d4 : Bool), reported2 d1 false = false ∧ reported3 d1 false d3 = false ∧ reported4 d1 false d3 d4 = false";
+    proof: "by intros; simp [reported4, reported3, reported2, reported1]";
+  }
+
+  // A gap in epoch 1 stops every later epoch as well.
+  obligation first_gap_stops_all_reporting {
+    statement: "∀ (d2 d3 d4 : Bool), reported1 false = false ∧ reported4 false d2 d3 d4 = false";
+    proof: "by intros; simp [reported4, reported3, reported2, reported1]";
+  }
+
+  // With no gap, reporting follows the epoch's own direct proof.
+  obligation unbroken_chain_reports {
+    statement: "reported4 true true true true = true ∧ reported3 true true false = false";
+    proof: "by decide";
+  }
+
+  // Reporting for a later epoch always implies reporting for every earlier one.
+  obligation reporting_is_monotone_backwards {
+    statement: "∀ (d1 d2 d3 d4 : Bool), reported4 d1 d2 d3 d4 = true → reported3 d1 d2 d3 = true ∧ reported2 d1 d2 = true ∧ reported1 d1 = true";
+    proof: "by intros a b c d h; simp [reported4, reported3, reported2, reported1] at h ⊢; exact ⟨⟨h.1.1.1, h.1.1.2⟩, h.1.1, h.1.2⟩";
+  }
+
+  // ---- Four distinct notions ----
+
+  // A stored key commitment alone supports no finality assertion in this model.
+  obligation commitment_alone_is_not_finality {
+    statement: "∀ (p s t : Bool), finality_assertion_supported true false false false = false";
+    proof: "by intros; decide";
+  }
+
+  // Commitment, proof of possession and a valid signature together still do not
+  // support a finality assertion unless the weighted thresholds and continuity hold.
+  obligation signatures_without_thresholds_are_not_finality {
+    statement: "finality_assertion_supported true true true false = false";
+    proof: "by decide";
+  }
+
+  obligation all_four_conditions_support_assertion {
+    statement: "finality_assertion_supported true true true true = true";
+    proof: "by decide";
+  }
+}

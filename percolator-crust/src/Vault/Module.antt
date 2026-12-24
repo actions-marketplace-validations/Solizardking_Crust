@@ -1,0 +1,233 @@
+-- The PercolatorVault withdrawal queue as executable models: Op 5 RequestWithdrawVault, Op 6
+-- CancelWithdrawVault and Op 9 SettleMaturedWithdrawVault (Issue #194), at the exact byte layout,
+-- with the Lean source's `require` order and error codes.
+-- Not ported (slice 1): the portfolio NAV scan `loadFreshPvNav`, `pvDepositMktCount` and
+-- `pvCheckDepositSpotAligned`. They only read, and are taken as an environment (`VaultEnv`):
+-- every promise below holds for ANY such functions.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌*◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌≤◌, ◌^◌
+from native.Bool use leb, ltb, eqb
+from native.List use length, replicate
+from std.Bool use Bool, true, false, cond, ◌&&◌, ◌||◌, not
+from std.List use List, [], ◌∷◌
+from svm.Bytes use rd, wr
+from svm.Account use Account, Db, Ix, key, isSigner, isWritable, isDup, nAccs, ixLen, fld, Res, ok, err, bind, guard
+from svm.Contract use Eff, wfield, wlam, wzero, step, closeEffs
+from svm.Cpi use invoke
+from svm.Spl use TOKEN_PROGRAM, TOKEN_2022_PROGRAM, T_mint, T_owner, T_state
+from svm.Queue use Q, capLimit
+from perc.Errors use
+    invalidInstructionData, invalidAccountData, missingRequiredSignature, notEnoughAccountKeys,
+    illegalOwner, invalidMagic, aliasedAccounts, ownerMismatch, invalidParams, insufficientFunds,
+    invalidTokenProg, arithmeticOverflow, dexMismatch, mintMismatch
+from perc.Core use D_quoteMint, OP_WITHDRAW_COLLATERAL
+from perc.Ins.Module use U64, len, mulDivOk, tokProgOk, nonDup
+from perc.Vault.Layout use
+    MAGIC_PVAULT, MAGIC_PVREC, DEAD_PV_SHARES, MAX_LEGS, VAULT_SIZE, VREC_SIZE,
+    V_magic, V_percProg, V_dex, V_lockupSlots, V_totalShares, V_withdrawDelaySlots, V_totalPendingShares,
+    VR_magic, VR_vault, VR_owner, VR_shares, VR_lastDepositSlot, VR_pending, VR_unlock, VR_startSlot,
+    VR_requestSlot, VR_exitCap, VR_minShares, VR_cumShareSlots, VR_lastAccrualSlot,
+    F_totalLockedMm, F_capital, F_totalIm,
+    lockupActive, progMismatchV, feeTokBad, vaultMismatch, imCapExceeded, withdrawNotRequestedV,
+    withdrawExceedsRequestV, withdrawTimerActiveV, withdrawAlreadyPendingV
+from perc.Ins.Layout use MAGIC_CLOSED
+
+-- the parts of the vault program not ported in slice 1 (all read-only)
+pub record VaultEnv : Type 0 where
+  -- Op 9: `pvDepositMktCount`, the account-count requires, `loadFreshPvNav`, `pvCheckDepositSpotAligned`
+  pub settleNav : Ix → Db → Res ℕ
+  -- Op 5: `loadFreshPvNav … 2`
+  pub requestNav : Ix → Db → Res ℕ
+  -- the trailing read-only Market accounts passed on to Core
+  pub trail : Ix → Db → List ℕ
+
+-- the receipt's queue (svm-antt `Queue.Q`)
+unfoldable pub vq : Db → ℕ → Q
+vq db r = record { pending = fld 8 db r VR_pending; unlock = fld 8 db r VR_unlock; reqSlot = fld 8 db r VR_requestSlot; cap = fld 8 db r VR_exitCap }
+
+unfoldable pub satAdd : ℕ → ℕ → ℕ
+satAdd a b = cond (ltb (a + b) U64) (a + b) (U64 - 1)
+
+unfoldable pub satMul : ℕ → ℕ → ℕ
+satMul a b = cond (ltb (a * b) U64) (a * b) (U64 - 1)
+
+-- `accruePvReceipt`: time-weighted active shares up to `slot`
+unfoldable pub accrue : Db → ℕ → ℕ → List Eff
+accrue db r slot =
+  let sh = fld 8 db r VR_shares in let pend = fld 8 db r VR_pending in let last = fld 8 db r VR_lastAccrualSlot in
+  let active = cond (leb pend sh) (sh - pend) 0 in let dt = cond (ltb last slot) (slot - last) 0 in
+  [ wfield 8 r VR_cumShareSlots (satAdd (fld 8 db r VR_cumShareSlots) (satMul active dt))
+  , wfield 8 r VR_lastAccrualSlot slot ]
+
+-- `checkPvVault`
+unfoldable pub vaultChecks : Ix → Db → ℕ → List (Bool × ℕ)
+vaultChecks ix db v =
+  [ (eqb (db v).owner ix.prog, illegalOwner)
+  , (eqb (len db v) VAULT_SIZE, invalidAccountData)
+  , (eqb (fld 4 db v V_magic) MAGIC_PVAULT, invalidMagic) ]
+
+-- the VaultReceipt requires: owned, exact size, magic, bound to vault and owner
+unfoldable pub vrecChecks : Ix → Db → ℕ → ℕ → ℕ → List (Bool × ℕ)
+vrecChecks ix db r v o =
+  [ (eqb (db r).owner ix.prog, illegalOwner)
+  , (eqb (len db r) VREC_SIZE, invalidAccountData)
+  , (eqb (fld 4 db r VR_magic) MAGIC_PVREC, invalidMagic)
+  , (eqb (fld 32 db r VR_vault) v, vaultMismatch)
+  , (eqb (fld 32 db r VR_owner) o, ownerMismatch) ]
+
+-- ---- Op 5 RequestWithdrawVault. Accounts: 0 vault (W), 1 receipt (W), 2 owner (S), 3 vaultPfl,
+-- 4 percProg, then the markets. Data [5, shares u64].
+unfoldable pub requestChecks1 : Ix → Db → List (Bool × ℕ)
+requestChecks1 ix db = let v = key ix 0 in let r = key ix 1 in let req = rd 8 ix.ixd 1 in
+  let curSh = fld 8 db r VR_shares in let S = fld 8 db v V_totalShares in
+  (leb 5 (nAccs ix) && leb 9 (ixLen ix), invalidInstructionData)
+  ∷ std.List.◌++◌ (nonDup ix 0 5) (std.List.◌++◌
+  [ (isSigner ix 2, missingRequiredSignature)
+  , (isWritable ix 1, invalidAccountData) ]
+  (std.List.◌++◌ (vaultChecks ix db v)
+  ((eqb (key ix 4) (fld 32 db v V_percProg), progMismatchV)
+  ∷ std.List.◌++◌ (vrecChecks ix db r v (key ix 2))
+  [ (ltb 0 req && leb req curSh && leb curSh S && leb DEAD_PV_SHARES (S - req), insufficientFunds)
+  , (eqb (fld 8 db r VR_pending) 0, withdrawAlreadyPendingV)
+  , (ltb (ix.slot + fld 8 db v V_withdrawDelaySlots) U64, arithmeticOverflow) ])))
+
+unfoldable pub vCapPay : ℕ → ℕ → ℕ → ℕ
+vCapPay amt nav S = cond (eqb nav 0) 0 (amt * nav / S)
+
+unfoldable pub requestChecks2 : Ix → Db → ℕ → List (Bool × ℕ)
+requestChecks2 ix db nav = let v = key ix 0 in let req = rd 8 ix.ixd 1 in
+  [ (eqb nav 0 || mulDivOk req nav (fld 8 db v V_totalShares), arithmeticOverflow)
+  , (isWritable ix 0, invalidAccountData)
+  , (ltb (fld 8 db v V_totalPendingShares + req) U64, arithmeticOverflow) ]
+
+unfoldable pub requestEffects : Ix → Db → ℕ → List Eff
+requestEffects ix db nav = let v = key ix 0 in let r = key ix 1 in let req = rd 8 ix.ixd 1 in
+  wfield 8 v V_totalPendingShares (fld 8 db v V_totalPendingShares + req)
+  ∷ std.List.◌++◌ (accrue db r ix.slot)
+  [ wfield 8 r VR_pending req
+  , wfield 8 r VR_requestSlot ix.slot
+  , wfield 8 r VR_unlock (ix.slot + fld 8 db v V_withdrawDelaySlots)
+  , wfield 8 r VR_exitCap (vCapPay req nav (fld 8 db v V_totalShares)) ]
+
+unfoldable pub requestW : VaultEnv → Ix → Db → Res Db
+requestW env ix db = bind (guard (requestChecks1 ix db) db) (λ u.
+  bind (env.requestNav ix db) (λ nav. step (requestChecks2 ix db nav) (requestEffects ix db nav) db))
+
+-- ---- Op 6 CancelWithdrawVault. Accounts: 0 vault (W), 1 receipt (W), 2 owner (S). Data [6].
+unfoldable pub cancelChecks : Ix → Db → List (Bool × ℕ)
+cancelChecks ix db = let v = key ix 0 in let r = key ix 1 in
+  std.List.◌++◌ ((leb 3 (nAccs ix), notEnoughAccountKeys) ∷ nonDup ix 0 3) (std.List.◌++◌
+  [ (isWritable ix 1, invalidAccountData)
+  , (isSigner ix 2, missingRequiredSignature) ]
+  (std.List.◌++◌ (vaultChecks ix db v) (std.List.◌++◌ (vrecChecks ix db r v (key ix 2))
+  [ (isWritable ix 0, invalidAccountData)
+  , (leb (fld 8 db r VR_pending) (fld 8 db v V_totalPendingShares), arithmeticOverflow) ])))
+
+unfoldable pub cancelEffects : Ix → Db → List Eff
+cancelEffects ix db = let v = key ix 0 in let r = key ix 1 in
+  wfield 8 v V_totalPendingShares (fld 8 db v V_totalPendingShares - fld 8 db r VR_pending)
+  ∷ std.List.◌++◌ (accrue db r ix.slot)
+  [ wfield 8 r VR_pending 0
+  , wfield 8 r VR_requestSlot 0
+  , wfield 8 r VR_unlock 0
+  , wfield 8 r VR_exitCap 0
+  , wfield 8 r VR_startSlot ix.slot ]
+
+unfoldable pub cancelW : Ix → Db → Res Db
+cancelW ix db = step (cancelChecks ix db) (cancelEffects ix db) db
+
+-- ---- Op 9 SettleMaturedWithdrawVault: PERMISSIONLESS. Accounts: 0 vault (W), 1 receipt (W),
+-- 2 owner (W, the receipt owner's wallet, need not sign), 3 destTok (W), 4 dex, 5 vaultPfl,
+-- 6 vaultAuthPda, 7 mint, 8 dexVault, 9 tokProg, 10 percProg, then the markets. Data [9].
+unfoldable pub settleChecks1 : Ix → Db → List (Bool × ℕ)
+settleChecks1 ix db =
+  let v = key ix 0 in let r = key ix 1 in let d = key ix 3 in let burn = fld 8 db r VR_pending in
+  let lastDep = fld 8 db r VR_lastDepositSlot in
+  (leb 11 (nAccs ix) && leb 1 (ixLen ix), invalidInstructionData)
+  ∷ std.List.◌++◌ (nonDup ix 0 11) (std.List.◌++◌
+  [ (isWritable ix 0, invalidAccountData)
+  , (isWritable ix 1, invalidAccountData)
+  , (isWritable ix 2, invalidAccountData)
+  , (not (eqb r (key ix 2)), aliasedAccounts) ]
+  (std.List.◌++◌ (vaultChecks ix db v) (std.List.◌++◌
+  [ (eqb (key ix 10) (fld 32 db v V_percProg), progMismatchV)
+  , (eqb (key ix 4) (fld 32 db v V_dex), dexMismatch)
+  , (tokProgOk (key ix 9), invalidTokenProg) ]
+  (std.List.◌++◌ (vrecChecks ix db r v (key ix 2))
+  [ (tokProgOk (db d).owner, feeTokBad)
+  , (leb 165 (len db d), feeTokBad)
+  , (eqb (fld 1 db d T_state) 1, feeTokBad)
+  , (eqb (fld 32 db d T_owner) (fld 32 db r VR_owner), ownerMismatch)
+  -- loads from the Dex and the vault portfolio before any size require on them: they fault on a short account (SIMD-0460)
+  , (leb (D_quoteMint + 32) (len db (key ix 4)), svm.Account.ACCOUNT_DATA_TOO_SMALL)
+  , (eqb (fld 32 db d T_mint) (fld 32 db (key ix 4) D_quoteMint), mintMismatch)
+  , (ltb (lastDep + fld 8 db v V_lockupSlots) U64, arithmeticOverflow)
+  , (leb (lastDep + fld 8 db v V_lockupSlots) ix.slot, lockupActive)
+  , (leb (F_totalIm + 8) (len db (key ix 5)), svm.Account.ACCOUNT_DATA_TOO_SMALL)
+  , (eqb (fld 8 db (key ix 5) F_totalIm) 0 || ltb lastDep ix.slot, lockupActive)
+  , (ltb 0 burn, withdrawNotRequestedV)
+  , (leb (fld 8 db r VR_unlock) ix.slot, withdrawTimerActiveV)
+  , (leb burn (fld 8 db v V_totalPendingShares), arithmeticOverflow) ]))))
+
+-- the live pro-rata payout and the payout capped by the request (`pvExitCapLimit`, unconditional)
+unfoldable pub sLive : Ix → Db → ℕ → ℕ
+sLive ix db nav = vCapPay (fld 8 db (key ix 1) VR_pending) nav (fld 8 db (key ix 0) V_totalShares)
+
+unfoldable pub sPay : Ix → Db → ℕ → ℕ
+sPay ix db nav = let live = sLive ix db nav in let cl = capLimit (vq db (key ix 1)) (fld 8 db (key ix 1) VR_pending) in
+  cond (leb live cl) live cl
+
+unfoldable pub settleChecks2 : Ix → Db → ℕ → List (Bool × ℕ)
+settleChecks2 ix db nav =
+  let v = key ix 0 in let r = key ix 1 in let burn = fld 8 db r VR_pending in
+  let curSh = fld 8 db r VR_shares in let S = fld 8 db v V_totalShares in
+  [ (leb burn curSh && leb curSh S && leb DEAD_PV_SHARES (S - burn), insufficientFunds)
+  , (eqb nav 0 || mulDivOk burn nav S, arithmeticOverflow)
+  , (ltb 0 burn, withdrawNotRequestedV)
+  , (leb burn burn, withdrawExceedsRequestV)
+  , (leb (fld 8 db r VR_unlock) ix.slot, withdrawTimerActiveV)
+  , (mulDivOk burn (fld 8 db r VR_exitCap) burn, arithmeticOverflow)
+  , (not (eqb (curSh - burn) 0) || ltb ((db (key ix 2)).lamports + (db r).lamports) U64, arithmeticOverflow) ]
+
+unfoldable pub settleEffects : Ix → Db → List Eff
+settleEffects ix db =
+  let v = key ix 0 in let r = key ix 1 in let o = key ix 2 in let burn = fld 8 db r VR_pending in
+  let rem = fld 8 db r VR_shares - burn in let oldMin = fld 8 db r VR_minShares in
+  wfield 8 v V_totalPendingShares (fld 8 db v V_totalPendingShares - burn)
+  ∷ std.List.◌++◌ (accrue db r ix.slot)
+  (wfield 8 v V_totalShares (fld 8 db v V_totalShares - burn)
+  ∷ cond (eqb rem 0) (closeEffs db r o MAGIC_CLOSED)
+    [ wfield 8 r VR_shares rem
+    , wfield 8 r VR_minShares (cond (leb oldMin rem) oldMin rem)
+    , wfield 8 r VR_pending 0
+    , wfield 8 r VR_requestSlot 0
+    , wfield 8 r VR_unlock 0
+    , wfield 8 r VR_exitCap 0 ])
+
+-- Core Op 7 WithdrawCollateral to destTok, signed by the vault authority PDA
+unfoldable pub settleCpi : VaultEnv → Ix → Db → ℕ → Ix
+settleCpi env ix db amt = record
+  { prog = key ix 10
+  ; accs = std.List.◌++◌ [ key ix 4, key ix 5, key ix 6, key ix 3, key ix 7, key ix 8, key ix 9 ] (env.trail ix db)
+  ; signers = [ key ix 6 ]; writable = [ key ix 4, key ix 5, key ix 3, key ix 8 ]
+  ; ixd = wr 1 (wr 8 (replicate 9 0) 1 amt) 0 OP_WITHDRAW_COLLATERAL; slot = ix.slot; slot_ok = ix.slot_ok }
+
+-- `pvRequireExitGate` on the vault portfolio after the payout
+unfoldable pub exitGate : Ix → Db → ℕ → List (Bool × ℕ)
+exitGate ix db pay = let f = key ix 5 in
+  [ (ltb (fld 8 db f F_capital + fld 8 db f F_totalLockedMm) U64, arithmeticOverflow)
+  , (eqb pay 0 || eqb (fld 8 db f F_totalIm) 0 || leb (fld 8 db f F_totalIm) ((fld 8 db f F_capital + fld 8 db f F_totalLockedMm) / 5), imCapExceeded) ]
+
+-- the paying tail: (when paying) the Core CPI, then the exit gate on the post state
+unfoldable pub settlePay : VaultEnv → (Ix → Db → Res Db) → Ix → Db → ℕ → Db → Res Db
+settlePay env core ix db pay db1 = cond (ltb 0 pay)
+  (bind (step [ (leb (length (env.trail ix db)) MAX_LEGS, invalidParams) ] [] db1) (λ db2. invoke core ix.prog (settleCpi env ix db pay) db2))
+  (ok db1)
+
+unfoldable pub settleTail : VaultEnv → (Ix → Db → Res Db) → Ix → Db → ℕ → Db → Res Db
+settleTail env core ix db nav db1 = bind (settlePay env core ix db (sPay ix db nav) db1) (λ db3. step (exitGate ix db3 (sPay ix db nav)) [] db3)
+
+unfoldable pub settleAfterNav : VaultEnv → (Ix → Db → Res Db) → Ix → Db → ℕ → Res Db
+settleAfterNav env core ix db nav = bind (step (settleChecks2 ix db nav) (settleEffects ix db) db) (settleTail env core ix db nav)
+
+unfoldable pub settle : VaultEnv → (Ix → Db → Res Db) → Ix → Db → Res Db
+settle env core ix db = bind (guard (settleChecks1 ix db) db) (λ u. bind (env.settleNav ix db) (settleAfterNav env core ix db))
