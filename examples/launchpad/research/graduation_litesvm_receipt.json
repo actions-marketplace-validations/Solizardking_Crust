@@ -1,0 +1,131 @@
+{
+  "handoff": {
+    "crank": 250000000,
+    "creator_due": 450000000,
+    "migration_protocol": 5750000000,
+    "pool_sol": 83100000100,
+    "pool_tokens": 188581235753386,
+    "protocol_due": 450000001,
+    "rejected_readbacks": [
+      "pool_tokens: got 188581235753385, expected 188581235753386",
+      "pool_sol: got 83100000099, expected 83100000100",
+      "migration_protocol: got 5749999999, expected 5750000000"
+    ],
+    "retained_sol": 900000001,
+    "retained_tokens": 811418764246614,
+    "sold": 802722922141290,
+    "target": 89100000100,
+    "token_floor_divisor": 119100000100,
+    "token_floor_remainder": 112610532400,
+    "unsold": 8695842105324
+  },
+  "lp": {
+    "burn": {
+      "holder": 0,
+      "locked": 0,
+      "minted": 3958674110098,
+      "other": 0,
+      "outstanding": 0
+    },
+    "lock": {
+      "holder": 0,
+      "locked": 3958674110098,
+      "minted": 3958674110098,
+      "other": 0,
+      "outstanding": 3958674110098
+    },
+    "wrong destination": {
+      "holder": 0,
+      "locked": 0,
+      "minted": 3958674110098,
+      "other": 3958674110098,
+      "outstanding": 3958674110098,
+      "rejected_readback": "locked: got 0, expected 3958674110098"
+    }
+  },
+  "quotes": [
+    {
+      "amount_out": 22622522452,
+      "creator_on_input": 0,
+      "direction": "SOL to token",
+      "gross": 10000001,
+      "refused_minimum": 22622522453
+    },
+    {
+      "amount_out": 22622495450,
+      "creator_on_input": 1,
+      "direction": "SOL to token",
+      "gross": 10000001,
+      "refused_minimum": 22622495451
+    },
+    {
+      "amount_out": 4392,
+      "creator_on_input": 0,
+      "direction": "token to SOL",
+      "gross": 10000001,
+      "refused_minimum": 4393
+    },
+    {
+      "amount_out": 4393,
+      "creator_on_input": 1,
+      "direction": "token to SOL",
+      "gross": 10000001,
+      "refused_minimum": 4394
+    }
+  ],
+  "runtime": "LiteSVM (solders 0.29.0)",
+  "schema": "crust/graduation-litesvm/v1",
+  "scope": "Local synthetic Crust pool, SPL LP fixtures and CPMM quotes. No Raydium CPI.",
+  "steps": [
+    {
+      "compute_units": 3143,
+      "result": 0,
+      "step": "launch"
+    },
+    {
+      "compute_units": 229,
+      "result": 0,
+      "step": "open"
+    },
+    {
+      "compute_units": 446,
+      "result": 0,
+      "step": "buy 90000000100"
+    },
+    {
+      "compute_units": 3464,
+      "result": 6043,
+      "step": "one lamport short"
+    },
+    {
+      "compute_units": 538,
+      "result": 0,
+      "step": "buy 1"
+    },
+    {
+      "compute_units": 7895,
+      "result": 0,
+      "step": "graduate"
+    },
+    {
+      "compute_units": 4964,
+      "result": 6043,
+      "step": "already graduated"
+    },
+    {
+      "compute_units": 123,
+      "result": 0,
+      "step": "LP burn"
+    },
+    {
+      "compute_units": 76,
+      "result": 0,
+      "step": "LP lock"
+    },
+    {
+      "compute_units": 76,
+      "result": 0,
+      "step": "LP wrong destination"
+    }
+  ]
+}

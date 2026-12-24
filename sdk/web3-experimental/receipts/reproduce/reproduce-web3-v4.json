@@ -1,0 +1,152 @@
+{
+  "schema": "crust/web3-experimental-reproduce/v1",
+  "environment": {
+    "generatedAt": "2026-12-23T21:48:37.440Z",
+    "node": "v24.22.3",
+    "os": "Linux 6.12.115+ (linux-x64)",
+    "cpu": "Intel(R) Xeon(R) Processor x 8",
+    "crustCommit": "11baee70c9b9d6bf44f66bfa23cc9174a8c2994b",
+    "workingTreeHasChanges": true,
+    "web3js": "4.0.0-experimental-20261223183733",
+    "python": "/tmp/web3js-crust-explore/venv/bin/python"
+  },
+  "steps": [
+    {
+      "name": "proof: crust program agent_budget.crust",
+      "command": "crust program /tmp/crust-pr241-devready/Crust/examples/programs/agent_budget.crust --out-dir /tmp/crust-reproduce-AQlHEe",
+      "ok": true,
+      "detail": "proved: 9 of 9 rules, 1744-byte ELF"
+    },
+    {
+      "name": "adapter tests: sdk/web3-experimental",
+      "command": "/usr/local/lib/nodejs/node --test test/*.test.ts",
+      "ok": true,
+      "detail": "12 of 12 passed, 0 failed"
+    },
+    {
+      "name": "SDK tests: sdk/typescript",
+      "command": "/usr/local/lib/nodejs/node --test test/sdk.test.ts",
+      "ok": true,
+      "detail": "9 of 9 passed, 0 failed"
+    },
+    {
+      "name": "typecheck: tsc --noEmit",
+      "command": "sdk/web3-experimental/node_modules/.bin/tsc --noEmit",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "benchmark: bench/measure.ts",
+      "command": "/usr/local/lib/nodejs/node bench/measure.ts",
+      "ok": true,
+      "detail": "ok"
+    }
+  ],
+  "proof": {
+    "status": "proved",
+    "rules": 9,
+    "rulesProved": 9,
+    "elfBytes": 1744,
+    "elfSha256": "2afa17716abdbae65e11837737a7a600998a3e5eb9177a9b37d283e5fcdcb02a"
+  },
+  "wireSize": [
+    {
+      "transaction": "v2 spend (TransactionV2, limits and priority fee in the config)",
+      "wireBytes": 241,
+      "computeBudgetInstructions": 0
+    },
+    {
+      "transaction": "legacy spend + ComputeBudget instructions",
+      "wireBytes": 271,
+      "computeBudgetInstructions": 2
+    },
+    {
+      "transaction": "plain legacy spend",
+      "wireBytes": 219,
+      "computeBudgetInstructions": 0
+    }
+  ],
+  "sdkSize": [
+    {
+      "bundle": "Crust v2 adapter (with the Crust TypeScript SDK it imports, web3.js external)",
+      "raw": 5815,
+      "minified": 3805,
+      "minifiedGzip": 1809
+    },
+    {
+      "bundle": "Crust TypeScript SDK",
+      "raw": 8281,
+      "minified": 5062,
+      "minifiedGzip": 2353
+    },
+    {
+      "bundle": "web3.js experimental runtime (all dependencies bundled)",
+      "raw": 6683006,
+      "minified": 2926165,
+      "minifiedGzip": 788422
+    }
+  ],
+  "encodingSpeed": [
+    {
+      "label": "Crust SDK app.instruction('spend') -> Instruction",
+      "rounds": 9,
+      "iterations": 2000,
+      "medianNs": 26648,
+      "p95Ns": 28537
+    },
+    {
+      "label": "toTransactionInstruction(ix) -> web3.js TransactionInstruction",
+      "rounds": 9,
+      "iterations": 20000,
+      "medianNs": 123677,
+      "p95Ns": 135256
+    },
+    {
+      "label": "readV2Transaction(wire) of the signed spend",
+      "rounds": 9,
+      "iterations": 20000,
+      "medianNs": 6976,
+      "p95Ns": 7848
+    },
+    {
+      "label": "TransactionV2.serialize() of the signed spend",
+      "rounds": 9,
+      "iterations": 5000,
+      "medianNs": 306789,
+      "p95Ns": 310328
+    }
+  ],
+  "programCu": [
+    {
+      "transaction": "v2 spend (re-framed by the local lane)",
+      "programCu": 73,
+      "totalCu": 223,
+      "note": "lane total includes the ComputeBudget instruction the lane adds to carry the v2 CU limit"
+    },
+    {
+      "transaction": "legacy spend + ComputeBudget instructions",
+      "programCu": 73,
+      "totalCu": 373,
+      "note": ""
+    },
+    {
+      "transaction": "plain legacy spend",
+      "programCu": 73,
+      "totalCu": 73,
+      "note": ""
+    }
+  ],
+  "program": {
+    "name": "agent_budget",
+    "elfBytes": 1744,
+    "elfSha256": "2afa17716abdbae65e11837737a7a600998a3e5eb9177a9b37d283e5fcdcb02a",
+    "rulesProved": 9
+  },
+  "limits": [
+    "Local measurements on one host. Not a network, fee or throughput result.",
+    "The lane executes v2 messages re-framed as legacy transactions in LiteSVM; LiteSVM here does not implement v2 natively.",
+    "Lane total CU includes the ComputeBudget instruction the lane adds to carry the v2 compute unit limit; program CU is read from the program's own log line.",
+    "SDK size changes do not change on-chain CU."
+  ],
+  "ok": true
+}

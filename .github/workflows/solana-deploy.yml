@@ -136,7 +136,7 @@ jobs:
         if: ${{ inputs.cluster == 'edgenet' }}
         run: |
           python3 -m crustcli solana info --cluster edgenet | tee dist/cluster-info.json
-          test "$(jq -r .genesis_hash dist/cluster-info.json)" = "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk"
+          test "$(jq -r .genesis_hash dist/cluster-info.json)" = "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC"
       - name: Install the pinned Agave CLI
         run: |
           python3 scripts/fetch_solana.py "$RUNNER_TEMP/solana"

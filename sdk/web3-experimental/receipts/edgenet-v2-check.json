@@ -1,0 +1,447 @@
+{
+  "schema": "crust/web3-experimental-edgenet-v2-check/v1",
+  "endpoint": "https://edgenet.solana.com",
+  "startedAt": "2026-12-23T21:25:00.480Z",
+  "web3js": "4.0.0-experimental-20261223183733",
+  "node": "v24.22.3",
+  "mode": "simulate + send",
+  "getGenesisHash": {
+    "httpStatus": 200,
+    "jsonrpc": "2.0",
+    "result": "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC",
+    "id": 1
+  },
+  "genesisMatches": true,
+  "getVersion": {
+    "httpStatus": 200,
+    "jsonrpc": "2.0",
+    "result": {
+      "feature-set": 1495167912,
+      "solana-core": "5.0.0-alpha.2"
+    },
+    "id": 1
+  },
+  "getLatestBlockhash": {
+    "httpStatus": 200,
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "apiVersion": "5.0.0-alpha.2",
+        "slot": 106880
+      },
+      "value": {
+        "blockhash": "GdHLcT9ExhHf1mgxbR6a3A49D4TbEESpuwZMiZ6kd2v3",
+        "lastValidBlockHeight": 107030
+      }
+    },
+    "id": 1
+  },
+  "infoJson": {
+    "url": "https://edgenet.solana.com/info.json",
+    "name": "pq",
+    "v2Feature": {
+      "pubkey": "TxV2Dev111111111111111111111111111111111111",
+      "name": "Enable V2 transactions with typed signatures"
+    }
+  },
+  "faucet": {
+    "requestAirdrop": {
+      "httpStatus": 200,
+      "jsonrpc": "2.0",
+      "result": "2phNMQwWMEYUD5ENTRyDsW3ugPyrvKBRFdLacyngegnMDPuNpBgVjAxHgz2jQ7SDbksN8eUj5jf4JRWTDoewrERW",
+      "id": 1
+    },
+    "payer": "C7VLgSkPgZAZFh4DZEdkRm7ebRDVoF7AWmecDj6ErmNj",
+    "balanceLamports": "1000000000",
+    "note": "ephemeral keypair, EdgeNet faucet SOL, never written to disk"
+  },
+  "crustTransaction": {
+    "program": {
+      "name": "agent_budget",
+      "rulesProved": 9,
+      "elfBytes": 1744,
+      "deployedOnEdgenet": false,
+      "programIdUsed": "2yzbipUCHnHw1xXZBemBDWfAYSmvh9nCWPL57TqNDtZP"
+    },
+    "instruction": "spend",
+    "instructionDataBytes": 16,
+    "estimateAndSetResourceLimits": "failed: SolanaError: Transaction failed when it was simulated in order to estimate its resource limits. The resource limit estimates provided are for a transaction that failed when simulated and may not be representative of the resources this transaction would consume if successful. Inspect the `cause` property of this error to learn more",
+    "v2": {
+      "wireBytes": 241,
+      "firstByte": "0x82",
+      "config": {
+        "priorityFeeLamports": "5000",
+        "computeUnitLimit": 20000,
+        "loadedAccountsDataSizeLimit": 1000000
+      },
+      "signatures": [
+        "ed25519"
+      ],
+      "base64": "ggEAAQ8AAABfE/s8CxW7Ibg+PZC9fTPgMwQS9nqPhwSU4fPQn3kvcAEDpRoVm6Hhngmhg3VAyFt7xvx0Vz1tmvZTxGAtTnvccDQwWB+7H9vpK0GEYWE8RVwNUiK1MJ2sJ0qmGALv89jroR11VtdEuEXP2am6qE+JXN2uIsPUQBH7sOK29pet64MyiBMAAAAAAAAgTgAAQEIPAAICEAABAPLN/1dl2fU5PAAAAAAAAAAAPwatrTqG/ldn9w/YxUx+q3MC5YFK05H4ewnjMwtkhuxqt/oiYndg0kEq+/A+OccmykoqaVlhQ/8o65dENhukDw=="
+    },
+    "legacySameInstruction": {
+      "wireBytes": 219,
+      "base64": "AZ32Uf0BDYloESQIViflq8hIUxmOk+/87x1gsj+UXbtfG0rERBWRE1U4Ty8MPHCpNU780Fy03QFjVZjL9ygkSg4BAAEDpRoVm6Hhngmhg3VAyFt7xvx0Vz1tmvZTxGAtTnvccDQwWB+7H9vpK0GEYWE8RVwNUiK1MJ2sJ0qmGALv89jroR11VtdEuEXP2am6qE+JXN2uIsPUQBH7sOK29pet64MyXxP7PAsVuyG4Pj2QvX0z4DMEEvZ6j4cElOHz0J95L3ABAgIBABDyzf9XZdn1OTwAAAAAAAAA"
+    }
+  },
+  "simulations": {
+    "crustSpendV2": {
+      "httpStatus": 200,
+      "jsonrpc": "2.0",
+      "result": {
+        "context": {
+          "apiVersion": "5.0.0-alpha.2",
+          "slot": 106894
+        },
+        "value": {
+          "accounts": null,
+          "err": "ProgramAccountNotFound",
+          "fee": 10000,
+          "innerInstructions": null,
+          "loadedAccountsDataSize": 64,
+          "loadedAddresses": {
+            "readonly": [],
+            "writable": []
+          },
+          "logs": [],
+          "postBalances": [
+            999990000,
+            0,
+            0
+          ],
+          "postTokenBalances": [],
+          "preBalances": [
+            1000000000,
+            0,
+            0
+          ],
+          "preTokenBalances": [],
+          "replacementBlockhash": null,
+          "returnData": null,
+          "unitsConsumed": 0
+        }
+      },
+      "id": 1
+    },
+    "crustSpendV2ViaWeb3Connection": {
+      "context": {
+        "apiVersion": "5.0.0-alpha.2",
+        "slot": "106895"
+      },
+      "value": {
+        "err": "ProgramAccountNotFound",
+        "logs": [],
+        "accounts": null,
+        "fee": "10000",
+        "preBalances": [
+          "1000000000",
+          "0",
+          "0"
+        ],
+        "postBalances": [
+          "999990000",
+          "0",
+          "0"
+        ],
+        "preTokenBalances": [],
+        "postTokenBalances": [],
+        "loadedAddresses": {
+          "readonly": [],
+          "writable": []
+        },
+        "loadedAccountsDataSize": 64,
+        "unitsConsumed": "0",
+        "returnData": null,
+        "innerInstructions": null
+      }
+    },
+    "crustSpendLegacySameInstruction": {
+      "httpStatus": 200,
+      "jsonrpc": "2.0",
+      "result": {
+        "context": {
+          "apiVersion": "5.0.0-alpha.2",
+          "slot": 106895
+        },
+        "value": {
+          "accounts": null,
+          "err": "ProgramAccountNotFound",
+          "fee": 5000,
+          "innerInstructions": null,
+          "loadedAccountsDataSize": 64,
+          "loadedAddresses": {
+            "readonly": [],
+            "writable": []
+          },
+          "logs": [],
+          "postBalances": [
+            999995000,
+            0,
+            0
+          ],
+          "postTokenBalances": [],
+          "preBalances": [
+            1000000000,
+            0,
+            0
+          ],
+          "preTokenBalances": [],
+          "replacementBlockhash": null,
+          "returnData": null,
+          "unitsConsumed": 0
+        }
+      },
+      "id": 1
+    },
+    "crustSpendV2WithoutLoadedAccountsDataSizeLimit": {
+      "wireBytes": 233,
+      "response": {
+        "httpStatus": 200,
+        "jsonrpc": "2.0",
+        "result": {
+          "context": {
+            "apiVersion": "5.0.0-alpha.2",
+            "slot": 106896
+          },
+          "value": {
+            "accounts": null,
+            "err": "MaxLoadedAccountsDataSizeExceeded",
+            "fee": 10000,
+            "innerInstructions": null,
+            "loadedAccountsDataSize": 0,
+            "loadedAddresses": {
+              "readonly": [],
+              "writable": []
+            },
+            "logs": [],
+            "postBalances": [
+              999990000,
+              0,
+              0
+            ],
+            "postTokenBalances": [],
+            "preBalances": [
+              1000000000,
+              0,
+              0
+            ],
+            "preTokenBalances": [],
+            "replacementBlockhash": null,
+            "returnData": null,
+            "unitsConsumed": 0
+          }
+        },
+        "id": 1
+      }
+    },
+    "systemTransferV2": {
+      "wireBytes": 229,
+      "lamports": 10000000,
+      "response": {
+        "httpStatus": 200,
+        "jsonrpc": "2.0",
+        "result": {
+          "context": {
+            "apiVersion": "5.0.0-alpha.2",
+            "slot": 106896
+          },
+          "value": {
+            "accounts": null,
+            "err": null,
+            "fee": 5000,
+            "innerInstructions": null,
+            "loadedAccountsDataSize": 149,
+            "loadedAddresses": {
+              "readonly": [],
+              "writable": []
+            },
+            "logs": [
+              "Program 11111111111111111111111111111111 invoke [1]",
+              "Program 11111111111111111111111111111111 success"
+            ],
+            "postBalances": [
+              989995000,
+              10000000,
+              1
+            ],
+            "postTokenBalances": [],
+            "preBalances": [
+              1000000000,
+              0,
+              1
+            ],
+            "preTokenBalances": [],
+            "replacementBlockhash": null,
+            "returnData": null,
+            "unitsConsumed": 150
+          }
+        },
+        "id": 1
+      }
+    },
+    "negativeControlVersionByte0x83": {
+      "httpStatus": 200,
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "failed to deserialize transaction"
+      },
+      "id": 1
+    },
+    "negativeControlTamperedSignature": {
+      "httpStatus": 200,
+      "jsonrpc": "2.0",
+      "result": {
+        "context": {
+          "apiVersion": "5.0.0-alpha.2",
+          "slot": 106897
+        },
+        "value": {
+          "accounts": null,
+          "err": "SignatureFailure",
+          "fee": null,
+          "innerInstructions": null,
+          "loadedAccountsDataSize": 0,
+          "loadedAddresses": {
+            "readonly": [],
+            "writable": []
+          },
+          "logs": [],
+          "postBalances": null,
+          "postTokenBalances": null,
+          "preBalances": null,
+          "preTokenBalances": null,
+          "replacementBlockhash": null,
+          "returnData": null,
+          "unitsConsumed": 0
+        }
+      },
+      "id": 1
+    }
+  },
+  "send": {
+    "transaction": "System transfer of 10,000,000 EdgeNet lamports, TransactionV2",
+    "sendTransaction": {
+      "httpStatus": 200,
+      "jsonrpc": "2.0",
+      "result": "9554bca174daa78097ac8acfa8040977e1023f06d735aa4d37a27073f5aa26e5",
+      "id": 1
+    },
+    "id": "9554bca174daa78097ac8acfa8040977e1023f06d735aa4d37a27073f5aa26e5",
+    "getSignatureStatuses": {
+      "httpStatus": 200,
+      "jsonrpc": "2.0",
+      "result": {
+        "context": {
+          "apiVersion": "5.0.0-alpha.2",
+          "slot": 106904
+        },
+        "value": [
+          {
+            "confirmationStatus": "finalized",
+            "confirmations": null,
+            "err": null,
+            "slot": 106899,
+            "status": {
+              "Ok": null
+            }
+          }
+        ]
+      },
+      "id": 1
+    },
+    "getTransaction": {
+      "version": 2,
+      "slot": 106899,
+      "err": null,
+      "fee": 5000,
+      "computeUnitsConsumed": 150,
+      "raw": {
+        "httpStatus": 200,
+        "jsonrpc": "2.0",
+        "result": {
+          "blockTime": 1798061104,
+          "meta": {
+            "computeUnitsConsumed": 150,
+            "costUnits": 1481,
+            "err": null,
+            "fee": 5000,
+            "innerInstructions": null,
+            "loadedAccountsDataSize": 149,
+            "loadedAddresses": {
+              "readonly": [],
+              "writable": []
+            },
+            "logMessages": null,
+            "postBalances": [
+              989995000,
+              10000000,
+              1
+            ],
+            "postTokenBalances": [],
+            "preBalances": [
+              1000000000,
+              0,
+              1
+            ],
+            "preTokenBalances": [],
+            "rewards": [],
+            "status": {
+              "Ok": null
+            }
+          },
+          "slot": 106899,
+          "transaction": {
+            "message": {
+              "accountKeys": [
+                "C7VLgSkPgZAZFh4DZEdkRm7ebRDVoF7AWmecDj6ErmNj",
+                "BDsgEqbCTwk22qiMttRE42JicLVWBEtdbCpk6cYvjxRr",
+                "11111111111111111111111111111111"
+              ],
+              "header": {
+                "numReadonlySignedAccounts": 0,
+                "numReadonlyUnsignedAccounts": 1,
+                "numRequiredSignatures": 1
+              },
+              "instructions": [
+                {
+                  "accounts": [
+                    0,
+                    1
+                  ],
+                  "data": "3Bxs4NN8M2Yn4TLb",
+                  "programIdIndex": 2,
+                  "stackHeight": 1
+                }
+              ],
+              "recentBlockhash": "7Q9QNSbFnMAy5CMdasH6WT3mRBXX9LNbT6dttxwRqhDR",
+              "transactionConfig": {
+                "computeUnitLimit": 20000,
+                "heapSize": null,
+                "loadedAccountsDataSizeLimit": 1000000,
+                "priorityFee": null
+              }
+            },
+            "signatures": [
+              "4ZCcc7PynorRiJdq6vW4BGMMkqYqpuH6Y3sjcHNqaMFdMVkNZPvFLsvTsmzCz8qH1y27c5JJGkuzTuATRjvwDGce"
+            ]
+          },
+          "transactionIndex": 0,
+          "version": 2
+        },
+        "id": 1
+      }
+    },
+    "landed": true
+  },
+  "verdict": {
+    "edgenetDecodesV2": true,
+    "crustSpendV2SimulationError": "ProgramAccountNotFound",
+    "crustSpendLegacySimulationError": "ProgramAccountNotFound",
+    "sameErrorForV2AndLegacy": true,
+    "systemTransferV2SimulatedOk": true,
+    "systemTransferV2SentAndLanded": true,
+    "summary": "EdgeNet (5.0.0-alpha.2) decoded the signed Crust TransactionV2: v2 simulation err \"ProgramAccountNotFound\", legacy simulation err \"ProgramAccountNotFound\". A v2 System transfer simulated successfully and ran the System program. The v2 System transfer was sent and landed with version 2 and err null."
+  },
+  "finishedAt": "2026-12-23T21:25:05.955Z"
+}

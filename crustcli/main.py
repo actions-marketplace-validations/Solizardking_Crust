@@ -298,11 +298,11 @@ def _cmd_program(args) -> int:
     try:
         source = args.source.read_text(encoding="utf-8")
         if args.receipt:
-            if args.out_dir or args.no_proof or args.network != "both":
-                print("crust: --receipt takes the network from the receipt and writes nothing", file=sys.stderr)
+            if args.out_dir or args.no_proof or args.optimize or args.network != "both":
+                print("crust: --receipt takes the network and --optimize from the receipt and writes nothing", file=sys.stderr)
                 return 2
             return _check_program_receipt(args, source)
-        build = compile_program(source, args.network)
+        build = compile_program(source, args.network, args.optimize)
     except CompileError as exc:
         print(exc.format(str(args.source)), file=sys.stderr)
         return 2
@@ -316,7 +316,7 @@ def _cmd_program(args) -> int:
         except ImportError:
             print(NEEDS_Z3, file=sys.stderr)
             return 3
-        row = prove_program(source, build, args.network, max(1, args.jobs))
+        row = prove_program(source, build, args.network, max(1, args.jobs), args.optimize)
         print(json.dumps(row, indent=2) if args.json else report(row, str(args.source)))
     proved = row is None or row["status"] == "proved"
     if args.out_dir:
@@ -1079,6 +1079,8 @@ def main(argv=None) -> int:
     p.add_argument("--network", choices=["devnet", "mainnet", "both"], default="both",
                    help="compile and prove only this network's System Program account layout "
                         "(default both); the proof receipt names the target")
+    p.add_argument("--optimize", action="store_true",
+                   help="keep values in registers for fewer compute units; the proof covers the optimized bytes")
     p.set_defaults(func=_cmd_program)
     p = sub.add_parser(
         "build",

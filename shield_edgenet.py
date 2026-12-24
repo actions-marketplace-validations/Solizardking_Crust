@@ -4,7 +4,7 @@ import json
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 ENDPOINT = "https://edgenet.solana.com"
-GENESIS = "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk"
+GENESIS = "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC"
 DOMAIN = b"crust/shield/edgenet/detached-demo/v1\x00"
 MAX_INTENT = 4096
 

@@ -1,0 +1,354 @@
+{
+  "schema": "crust/raydium-same-vm-cu/v1",
+  "protocol": "Raydium cp-swap exact-in quote (same-VM CU comparison)",
+  "vm": "LiteSVM (solders 0.29.0)",
+  "toolchains": {
+    "cargo_build_sbf": "cargo-build-sbf 4.0.0",
+    "platform_tools": "platform-tools v1.53",
+    "sbf_rustc": "rustc 1.89.0",
+    "target_arch": "sBPF v3"
+  },
+  "reference": {
+    "repository": "https://github.com/raydium-io/raydium-cp-swap",
+    "commit": "3d69122790e97cd6aff24e8ba95940793773f58c",
+    "version": "0.2.0",
+    "host_oracle": "sdk/raydium-cpmm-reference (CurveCalculator::swap_base_input + zero-output and minimum-output checks)",
+    "sbf_crate": "sdk/raydium-cpmm-sbf-bench"
+  },
+  "corpus": {
+    "in_domain_swaps": 44136,
+    "outside_domain_cases": 500,
+    "total_cases": 44636,
+    "outcomes": {
+      "accepted": 31752,
+      "refused: no-result": 320,
+      "refused: outside the domain": 500,
+      "refused: slippage": 10584,
+      "refused: zero-output": 1480
+    },
+    "mismatches": 0
+  },
+  "programs": {
+    "crust": {
+      "label": "Crust native exact-in quote (sbpf-wide-expr, sBPF v3)",
+      "scope": "quote-only pricing + domain/minimum checks",
+      "build_flags": "compile_wide_expr (sBPF v3)",
+      "elf_bytes": 2576,
+      "elf_sha256": "7c784edf405464995c3e446f82682253f02b91c6f2d5817bd91d6ed14bd81c8d",
+      "mismatches": 0,
+      "compute_units": {
+        "all_accepted": {
+          "cases": 31752,
+          "mean": 198.97,
+          "median": 179.0,
+          "p95": 331,
+          "min": 144,
+          "max": 374
+        },
+        "everyday": {
+          "cases": 22755,
+          "mean": 167.33,
+          "median": 173,
+          "p95": 179,
+          "min": 144,
+          "max": 231
+        },
+        "wide": {
+          "cases": 8997,
+          "mean": 279.01,
+          "median": 292,
+          "p95": 348,
+          "min": 145,
+          "max": 374
+        },
+        "refused_in_domain": {
+          "cases": 12384,
+          "mean": 186.79,
+          "median": 169.0,
+          "p95": 327,
+          "min": 49,
+          "max": 370
+        },
+        "refused_outside_domain": {
+          "cases": 500,
+          "mean": 48.35,
+          "median": 57.0,
+          "p95": 69,
+          "min": 25,
+          "max": 69
+        },
+        "all_cases": {
+          "cases": 44636,
+          "mean": 193.91,
+          "median": 173.0,
+          "p95": 331,
+          "min": 25,
+          "max": 374
+        }
+      }
+    },
+    "raydium_cp_swap_verbatim_release": {
+      "label": "raydium-cp-swap CurveCalculator::swap_base_input (Raydium release profile)",
+      "scope": "verbatim CurveCalculator::swap_base_input (includes protocol/fund/creator fee splits and post-swap vault accounting) + same raw ABI & domain/minimum checks",
+      "build_flags": "cargo-build-sbf --arch v3, feature=verbatim, opt-level=3, overflow-checks=true, lto=fat, codegen-units=1, panic=abort, strip=true",
+      "elf_bytes": 10824,
+      "elf_sha256": "39c66d89996c80f22451706b1c3775754d1160bde8474b999ab8d469415899da",
+      "mismatches": 0,
+      "compute_units": {
+        "all_accepted": {
+          "cases": 31752,
+          "mean": 1371.11,
+          "median": 1302.0,
+          "p95": 1699,
+          "min": 1296,
+          "max": 1994
+        },
+        "everyday": {
+          "cases": 22755,
+          "mean": 1299.19,
+          "median": 1302,
+          "p95": 1302,
+          "min": 1296,
+          "max": 1331
+        },
+        "wide": {
+          "cases": 8997,
+          "mean": 1553.0,
+          "median": 1567,
+          "p95": 1813,
+          "min": 1296,
+          "max": 1994
+        },
+        "refused_in_domain": {
+          "cases": 12384,
+          "mean": 1331.94,
+          "median": 1299.0,
+          "p95": 1675,
+          "min": 279,
+          "max": 1991
+        },
+        "refused_outside_domain": {
+          "cases": 500,
+          "mean": 31.8,
+          "median": 28.0,
+          "p95": 46,
+          "min": 24,
+          "max": 46
+        },
+        "all_cases": {
+          "cases": 44636,
+          "mean": 1345.24,
+          "median": 1302.0,
+          "p95": 1696,
+          "min": 24,
+          "max": 1994
+        }
+      }
+    },
+    "raydium_cp_swap_verbatim_opt_z": {
+      "label": "raydium-cp-swap CurveCalculator::swap_base_input (best-CU Rust flags: opt-level=z, overflow-checks=false)",
+      "scope": "verbatim CurveCalculator::swap_base_input + same raw ABI & domain/minimum checks",
+      "build_flags": "cargo-build-sbf --arch v3, feature=verbatim, opt-level=z, overflow-checks=false, lto=fat, codegen-units=1, panic=abort, strip=true",
+      "elf_bytes": 9328,
+      "elf_sha256": "69a1031c833fa083603513575967eef1eecd064ab66dae225f537ddd16ba47a2",
+      "mismatches": 0,
+      "compute_units": {
+        "all_accepted": {
+          "cases": 31752,
+          "mean": 995.97,
+          "median": 974.0,
+          "p95": 1338,
+          "min": 885,
+          "max": 1525
+        },
+        "everyday": {
+          "cases": 22755,
+          "mean": 929.76,
+          "median": 974,
+          "p95": 974,
+          "min": 885,
+          "max": 1003
+        },
+        "wide": {
+          "cases": 8997,
+          "mean": 1163.41,
+          "median": 1163,
+          "p95": 1427,
+          "min": 885,
+          "max": 1525
+        },
+        "refused_in_domain": {
+          "cases": 12384,
+          "mean": 965.76,
+          "median": 971.0,
+          "p95": 1266,
+          "min": 236,
+          "max": 1522
+        },
+        "refused_outside_domain": {
+          "cases": 500,
+          "mean": 33.4,
+          "median": 30.0,
+          "p95": 46,
+          "min": 26,
+          "max": 46
+        },
+        "all_cases": {
+          "cases": 44636,
+          "mean": 976.8,
+          "median": 971.0,
+          "p95": 1308,
+          "min": 26,
+          "max": 1525
+        }
+      }
+    },
+    "rust_quote_only": {
+      "label": "Stripped quote-only Rust u128 baseline (same quote-only scope as Crust)",
+      "scope": "quote-only pricing (no protocol/fund/creator fee splits or vault accounting) + same raw ABI & domain/minimum checks",
+      "build_flags": "cargo-build-sbf --arch v3, feature=quote-only, opt-level=3, overflow-checks=false, lto=fat, codegen-units=1, panic=abort, strip=true",
+      "elf_bytes": 8256,
+      "elf_sha256": "204cf77eeea66927e3246109b3a13403ae64b69e4348f1e967e3b569b3a5d8d7",
+      "mismatches": 0,
+      "compute_units": {
+        "all_accepted": {
+          "cases": 31752,
+          "mean": 638.21,
+          "median": 704.0,
+          "p95": 979,
+          "min": 437,
+          "max": 1224
+        },
+        "everyday": {
+          "cases": 22755,
+          "mean": 570.92,
+          "median": 704,
+          "p95": 704,
+          "min": 437,
+          "max": 733
+        },
+        "wide": {
+          "cases": 8997,
+          "mean": 808.4,
+          "median": 834,
+          "p95": 1157,
+          "min": 437,
+          "max": 1224
+        },
+        "refused_in_domain": {
+          "cases": 12384,
+          "mean": 613.49,
+          "median": 699.0,
+          "p95": 968,
+          "min": 52,
+          "max": 1222
+        },
+        "refused_outside_domain": {
+          "cases": 500,
+          "mean": 31.4,
+          "median": 28.0,
+          "p95": 44,
+          "min": 24,
+          "max": 44
+        },
+        "all_cases": {
+          "cases": 44636,
+          "mean": 624.56,
+          "median": 702.0,
+          "p95": 970,
+          "min": 24,
+          "max": 1224
+        }
+      }
+    }
+  },
+  "crust_against": {
+    "raydium_cp_swap_verbatim_release": {
+      "accepted": {
+        "lower": 31752,
+        "equal": 0,
+        "higher": 0
+      },
+      "all_cases": {
+        "lower": 44336,
+        "equal": 0,
+        "higher": 300
+      },
+      "cu_reduction_pct": {
+        "everyday": 87.12,
+        "wide": 82.03,
+        "all_accepted": 85.49,
+        "all_cases": 85.59
+      },
+      "speedup_ratio": {
+        "everyday": 7.76,
+        "wide": 5.57,
+        "all_accepted": 6.89
+      },
+      "elf_size_ratio": 4.2
+    },
+    "raydium_cp_swap_verbatim_opt_z": {
+      "accepted": {
+        "lower": 31752,
+        "equal": 0,
+        "higher": 0
+      },
+      "all_cases": {
+        "lower": 44336,
+        "equal": 0,
+        "higher": 300
+      },
+      "cu_reduction_pct": {
+        "everyday": 82.0,
+        "wide": 76.02,
+        "all_accepted": 80.02,
+        "all_cases": 80.15
+      },
+      "speedup_ratio": {
+        "everyday": 5.56,
+        "wide": 4.17,
+        "all_accepted": 5.01
+      },
+      "elf_size_ratio": 3.62
+    },
+    "rust_quote_only": {
+      "accepted": {
+        "lower": 31752,
+        "equal": 0,
+        "higher": 0
+      },
+      "all_cases": {
+        "lower": 44336,
+        "equal": 0,
+        "higher": 300
+      },
+      "cu_reduction_pct": {
+        "everyday": 70.69,
+        "wide": 65.49,
+        "all_accepted": 68.82,
+        "all_cases": 68.95
+      },
+      "speedup_ratio": {
+        "everyday": 3.41,
+        "wide": 2.9,
+        "all_accepted": 3.21
+      },
+      "elf_size_ratio": 3.2
+    }
+  },
+  "methodology": [
+    "All ELFs target sBPF v3 and run inside the same LiteSVM instance on the exact same 80-byte instruction payloads and 48-byte writable output account.",
+    "Every program uses the same minimal raw entrypoint ABI (1 account, writable, 48 data bytes, 80 ix bytes, owner == program_id) with zero Anchor, solana-program, or token-account deserialization overhead.",
+    "Both Raydium's verbatim CurveCalculator::swap_base_input (under Raydium's own Cargo.toml release profile and under best-CU opt-level=z flags) and a stripped quote-only Rust u128 baseline (matching Crust's quote-only scope) are measured so the fee-splitting scope difference is transparent."
+  ],
+  "not_covered": [
+    "Raydium's full deployed Anchor program (account deserialization, pool status/open-time checks, SPL/Token-2022 CPI transfers)",
+    "exact-out swaps and Token-2022 transfer fees",
+    "hand-written inline-assembly or custom u64-fast-path Rust rewrites of __udivti3"
+  ],
+  "not_claimed": [
+    "a security audit",
+    "review or endorsement by Raydium",
+    "a whole-instruction comparison including SPL Token CPIs"
+  ]
+}

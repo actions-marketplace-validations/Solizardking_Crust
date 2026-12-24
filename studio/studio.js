@@ -463,7 +463,7 @@ async function proveSource() {
   let data;
   try { data = await api("/api/prove-program", { source: text }); }
   catch (error) { verdict("Nothing proved", "reject"); $("artifact-output").textContent = "Nothing was built. Fix the source and build again."; throw error; }
-  showEvidence(data.evidence, text); showRules(data);
+  showEvidence(data.evidence, text); showRules(data); provenSource = text;
   const ok = data.receipt.status === "proved";
   artifacts.compiled = ok ? data : null;            // an unproved program is not offered for download
   $("download-so").disabled = !ok;
@@ -553,7 +553,12 @@ $("share").addEventListener("click", () => runAction(async () => {
     message("Link copied. Anyone who has it can read this file.", false, "good");
   } catch { window.prompt("Copy this link. Anyone who has it can read this file.", link); }
 }));
+const wantsBeginner = () => location.hash.slice(1) === "beginner" || new URLSearchParams(location.search).get("beginner") === "1";
 async function openLink() {
+  if (wantsBeginner()) {
+    history.replaceState(null, "", location.pathname);   // so a reload keeps your edits
+    return startBeginner();
+  }
   const params = new URLSearchParams(location.hash.slice(1));
   if (!params.has("program") && !params.has("code")) return;
   history.replaceState(null, "", location.pathname + location.search);   // so a reload keeps your edits
@@ -1405,6 +1410,145 @@ function renderReference(refData) {
   }
 }
 
+
+// --- Beginner mode: one click loads the piggy bank, proves it, and walks through three plain steps ---
+const BEGINNER_ID = "piggy_bank";
+const beginnerProgram = () => programs.find((p) => p.id === BEGINNER_ID);
+let beginnerFile = null;                 // the file beginner mode opened, so "Fix it back" restores that one
+
+function setBeginnerMode(on) {
+  document.body.classList.toggle("beginner-mode", on);
+  $("beginner-guide").hidden = !on;
+  $("beginner-full").hidden = !on;
+  $("beginner-full").textContent = "Show full Studio";
+  $("beginner-full").setAttribute("aria-pressed", "false");
+  $("beginner-start").hidden = on;
+}
+
+function beginnerStep(current, done) {
+  for (const n of [1, 2, 3]) {
+    const el = $("beginner-step-" + n);
+    el.classList.toggle("current", n === current);
+    el.classList.toggle("done", done.includes(n));
+  }
+}
+
+function beginnerSay(text, kind = "") {
+  const el = $("beginner-status");
+  el.textContent = text;
+  el.className = "beginner-status" + (kind ? " " + kind : "");
+}
+
+function beginnerReveal() {          // on a phone the tapped button can leave the answer above the screen
+  const box = $("beginner-status").getBoundingClientRect(), top = document.querySelector("header.top").getBoundingClientRect().bottom;
+  if (box.top < top || box.bottom > innerHeight) $("beginner-status").scrollIntoView({ block: "start", behavior: "instant" });
+}
+
+function beginnerProof() {
+  return proven && source.value === provenSource ? proven : null;
+}
+let provenSource = null;
+
+async function startBeginner() {
+  const p = beginnerProgram();
+  if (!p) throw Error("The beginner program is not available on this server.");
+  switchSection("ide");
+  setBeginnerMode(true);
+  openFile(BEGINNER_ID + ".crust", p.source, "sbpf-program");
+  beginnerFile = getActiveFile().id;
+  resetResults(); clearBuild(READY);
+  showView("editor");
+  beginnerStep(1, []);
+  beginnerSay("Loading the piggy bank and proving it…");
+  $("beginner-break").disabled = $("beginner-fix").disabled = true;
+  await runAction(async () => {
+    try { await proveSource(); } finally { $("beginner-break").disabled = false; }
+    const data = beginnerProof();
+    if (data && data.evidence.proof.status === "proved") {
+      const rules = data.receipt.rules;
+      beginnerSay(`Proved: ${rules.filter((r) => r.status === "proved").length} of ${rules.length} rules hold, and the compiled program is ${data.size_bytes} bytes of Solana code.`, "good");
+      $("beginner-step-1-text").textContent = "Crust compiled your piggy bank into Solana bytes, and the checker proved that the coins saved never go past the cap, for every possible input: any cap, any amount, any number of calls.";
+      beginnerStep(2, [1]);
+    } else {
+      beginnerSay("The checker could not prove this program. See the result below.", "reject");
+    }
+  });
+  window.scrollTo(0, 0);
+}
+
+function beginnerSelectFile() {
+  if (beginnerFile && workspaceFiles.some((f) => f.id === beginnerFile)) selectFile(beginnerFile);
+}
+
+async function beginnerBreak() {
+  const p = beginnerProgram();
+  beginnerSelectFile();
+  if (!source.value.includes(p.breaks)) {
+    beginnerSay("The line that checks the cap is already gone. Select \"Fix it back\" to put it back.");
+    return;
+  }
+  const active = getActiveFile();
+  source.value = source.value.replace(p.breaks, "");
+  if (active) { active.code = source.value; saveWorkspace(); }
+  count(); syncMain();
+  beginnerSay("Removed the line \"require piggy.saved + amount <= piggy.cap;\". Checking again…");
+  $("beginner-break").disabled = $("beginner-fix").disabled = true;
+  await runAction(async () => {
+    try { await proveSource(); } finally { $("beginner-break").disabled = $("beginner-fix").disabled = false; }
+    const data = beginnerProof();
+    const broken = data && data.receipt.rules.find((r) => r.status !== "proved");
+    if (!broken) { beginnerSay("The result is below."); return; }
+    const ex = broken.example || {}, v = ex.values || {}, b = ex.before || {}, a = ex.after || {};
+    const detail = "amount" in v && "piggy.saved" in b
+      ? `For example: with a cap of ${b["piggy.cap"]} and ${b["piggy.saved"]} coins saved, adding ${v.amount} coin makes it ${a["piggy.saved"]}, which is past the cap.`
+      : "The result below shows an input that breaks it.";
+    const rules = data.receipt.rules;
+    beginnerSay(`Broken: without that line, ${rules.filter((r) => r.status === "proved").length} of ${rules.length} rules still hold. ${detail}`, "reject");
+    beginnerStep(3, [1, 2]);
+    beginnerReveal();
+  });
+}
+
+async function beginnerFix() {
+  const p = beginnerProgram();
+  beginnerSelectFile();
+  if (source.value !== p.source) {
+    const active = getActiveFile();
+    source.value = p.source;
+    if (active) { active.code = source.value; saveWorkspace(); }
+    count(); syncMain();
+  }
+  beginnerSay("Put the line back. Checking again…");
+  $("beginner-break").disabled = $("beginner-fix").disabled = true;
+  await runAction(async () => {
+    try { await proveSource(); } finally { $("beginner-break").disabled = $("beginner-fix").disabled = false; }
+    const data = beginnerProof();
+    if (data && data.evidence.proof.status === "proved") {
+      const rules = data.receipt.rules;
+      beginnerSay(`Fixed and proved again: ${rules.filter((r) => r.status === "proved").length} of ${rules.length} rules hold. Next, read the Beginner's guide or try the agent spending limit.`, "good");
+      beginnerStep(3, [1, 2, 3]);
+    } else beginnerSay("The result is below.", "reject");
+    beginnerReveal();
+  });
+}
+
+$("beginner-start").addEventListener("click", () => { if (!busy) startBeginner(); });
+$("beginner-break").addEventListener("click", () => { if (!busy) beginnerBreak(); });
+$("beginner-fix").addEventListener("click", () => { if (!busy) beginnerFix(); });
+$("beginner-next").addEventListener("click", () => {
+  if (busy) return;
+  const next = programs.find((p) => p.id === "agent_budget");
+  if (!next) return;
+  setBeginnerMode(false);
+  openProgram(next);
+});
+$("beginner-full").addEventListener("click", () => {
+  const basic = !document.body.classList.contains("beginner-mode");
+  document.body.classList.toggle("beginner-mode", basic);
+  $("beginner-full").textContent = basic ? "Show full Studio" : "Back to basic mode";
+  $("beginner-full").setAttribute("aria-pressed", String(!basic));
+});
+
 // --- Bootstrap ---
 (async () => {
   try {
@@ -1450,3 +1594,29 @@ function renderReference(refData) {
     message(failure(error, "Backend unavailable"), true);
   }
 })();
+
+// --- Download TypeScript client (web3.js v4): a client for the proved program, from its IDL ---
+function web3ClientBuild() {
+  // only a build that is still the text in the editor, and only when it proved
+  const data = proven && source.value === provenSource ? proven : null;
+  return data && data.idl && data.receipt && data.receipt.status === "proved" ? data : null;
+}
+function syncWeb3Client() {
+  const ready = !!web3ClientBuild() && typeof crustWeb3V4Client === "function";
+  // only write when it changes: writing the same value still mutates the attribute and would wake the observer again
+  for (const id of ["download-web3-client", "download-web3-client-readme", "beginner-web3-client"]) if ($(id) && $(id).disabled !== !ready) $(id).disabled = !ready;
+}
+function downloadWeb3Client(part) {
+  const data = web3ClientBuild();
+  if (!data) { message("Build and prove the program before downloading. The client is only offered for a build whose rules are proved.", true); return; }
+  const client = crustWeb3V4Client(data.idl, data.name);
+  if (part === "readme") download(client.readme, client.readmeName, "text/markdown");
+  else download(client.source, client.fileName, "text/plain");
+  message(`Saved ${part === "readme" ? client.readmeName : client.fileName} for ${data.name}. The README says where to put the client in a Crust clone.`, false, "good");
+}
+$("download-web3-client").addEventListener("click", () => downloadWeb3Client("client"));
+$("download-web3-client-readme").addEventListener("click", () => downloadWeb3Client("readme"));
+$("beginner-web3-client").addEventListener("click", () => downloadWeb3Client("client"));
+source.addEventListener("input", syncWeb3Client);
+new MutationObserver(syncWeb3Client).observe($("rules"), { attributes: true, childList: true, subtree: true });
+syncWeb3Client();

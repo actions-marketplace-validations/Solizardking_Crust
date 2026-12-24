@@ -16,8 +16,8 @@ use {
     solana_sha256_hasher::hashv,
 };
 
-/// Solana EdgeNet's genesis hash. A build for another cluster needs its own.
-pub const GENESIS: Address = Address::from_str_const("AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC");
+/// The genesis hash of the cluster this build is for (`edgenet` by default, or `devnet` / `mainnet`)
+/// is selected by Cargo feature at the end of this file; see BUILDING.md for the build commands.
 pub const DOMAIN: &[u8] = b"crust:launchpad-request:ml-dsa-44:v1\0";
 pub const STAGE_TAG: &[u8; 8] = b"crustpls";
 pub const VERDICT_TAG: &[u8; 8] = b"crustplv";
@@ -130,3 +130,22 @@ fn verify(program_id: &Address, accounts: &[AccountInfo], request: &[u8]) -> Pro
     out[40..].copy_from_slice(request);
     Ok(())
 }
+
+/// The genesis hash of the cluster this build is for, selected by exactly one
+/// Cargo feature: `edgenet` (the default), `devnet`, or `mainnet`. The values
+/// are the `GENESIS` pins in `crustcli/solana_ops.py` (`mainnet` there is
+/// `mainnet-beta`). Selecting two networks, or none, is a compile error, so a
+/// build can never silently carry another cluster's genesis hash.
+#[cfg(all(feature = "edgenet", any(feature = "devnet", feature = "mainnet")))]
+compile_error!("select exactly one network feature: edgenet, devnet, or mainnet");
+#[cfg(all(feature = "devnet", feature = "mainnet"))]
+compile_error!("select exactly one network feature: edgenet, devnet, or mainnet");
+#[cfg(not(any(feature = "edgenet", feature = "devnet", feature = "mainnet")))]
+compile_error!("select exactly one network feature: edgenet, devnet, or mainnet");
+
+#[cfg(feature = "edgenet")]
+pub const GENESIS: Address = Address::from_str_const("AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC");
+#[cfg(feature = "devnet")]
+pub const GENESIS: Address = Address::from_str_const("EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG");
+#[cfg(feature = "mainnet")]
+pub const GENESIS: Address = Address::from_str_const("5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d");

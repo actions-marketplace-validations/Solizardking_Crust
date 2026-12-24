@@ -40,6 +40,19 @@ layout; the receipt names the target in its `network` field. The program
 stops with error 3 on the other network. The same flag works on
 `crust compile --target sbpf-program` and `crust build`.
 
+## Fewer compute units
+
+`--optimize` keeps values in registers instead of loading a field each time you name it, and drops checks that an
+earlier `require` already settled:
+
+```sh
+./crust program my_program.crust --out-dir build --optimize
+```
+
+The proof covers the optimized bytes, and the receipt says `"optimize": true`. Only instructions without branches,
+transfers, `muldiv` or `mark` get shorter. The rest compile as before. It is off by default, so existing builds keep
+their bytes.
+
 ## An example
 
 This is the starter, a spending limit for an AI agent, slightly shortened. The

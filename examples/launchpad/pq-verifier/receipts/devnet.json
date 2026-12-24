@@ -1,0 +1,15 @@
+{
+ "artifact": "crust_launch_verifier.so",
+ "build_command": "cargo-build-sbf --arch v3 --tools-version v1.57 --sbf-out-dir out-devnet -- --locked --no-default-features --features devnet",
+ "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+ "network": "devnet",
+ "schema": "crust/launchpad-pq-verifier-build/v1",
+ "sha256": "299abcc936e21c757abf4a84577dd1c53ece375ccd1a4bd7e028852d9c09213b",
+ "toolchain": {
+  "cargo": "1.95.0 (bbbd3a760 2026-07-09)",
+  "cargo_build_sbf": "4.5.0",
+  "platform_tools": "v1.57",
+  "rustc": "1.95.0-dev (ae660768a 2026-08-17)",
+  "solana_cli": "4.4.2"
+ }
+}

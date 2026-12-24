@@ -29,7 +29,7 @@ Compute units for one instruction. Buys and sells are medians over the accepted 
 How to read this:
 
 - The [Rust versions](rust/src/lib.rs) use the same design, accounts and checks as the Crust one, so they show what
-  the compiler adds. We wrote them, and a specialist could make them faster.
+  the compiler adds. We wrote them, and a specialist could make them faster. [Try it](CHALLENGE.md).
 - The mainnet program does more per call: it accepts three account layouts and reads its fee rate from the
   account. Part of its gap is that design, not its language.
 - This is one program in a local VM. It does not show that Crust is faster for every program.

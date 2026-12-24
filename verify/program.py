@@ -765,8 +765,8 @@ def _tasks(build, sizes):
 _worker = []
 
 
-def _start_worker(source, network):
-    build = compile_program(source, network)
+def _start_worker(source, network, optimize):
+    build = compile_program(source, network, optimize)
     _worker[:] = [build.elf, *_tasks(build, network_sizes(network))]
 
 
@@ -777,7 +777,7 @@ def _run_task(task):
     return _worker[1 + index]()
 
 
-def prove_program(source, build=None, network="both", jobs=1):
+def prove_program(source, build=None, network="both", jobs=1, optimize=False):
     """Compile and prove. ``status`` is "proved" only if the bytes and every rule are.
 
     The proof covers the layouts of the compile-time ``network`` target, and the
@@ -787,11 +787,11 @@ def prove_program(source, build=None, network="both", jobs=1):
     ``jobs`` processes share the work. The receipt is the same apart from the time it took.
     """
     start = time.time()
-    build = build or compile_program(source, network)
+    build = build or compile_program(source, network, optimize)
     tasks, elf_sha256 = _tasks(build, network_sizes(network)), hashlib.sha256(build.elf).hexdigest()
     if jobs > 1:
         import multiprocessing
-        with multiprocessing.get_context("spawn").Pool(jobs, _start_worker, (source, network)) as pool:
+        with multiprocessing.get_context("spawn").Pool(jobs, _start_worker, (source, network, optimize)) as pool:
             done = pool.map(_run_task, [(i, elf_sha256) for i in range(len(tasks))], chunksize=1)
     else:
         done = [task() for task in tasks]
@@ -800,6 +800,8 @@ def prove_program(source, build=None, network="both", jobs=1):
            "elf_sha256": elf_sha256, "elf_bytes": len(build.elf),
            "toolchain": toolchain(), "bytes": done[0], "rules": done[1:],
            "limits": LIMITS_PROGRAM + [LIMIT_MARK] * any(i.mark for i in build.program.instructions)}
+    if optimize:
+        row["optimize"] = True
     ok = all(r["status"] == "proved" for r in done)
     row.update(status="proved" if ok else "not proved", seconds=round(time.time() - start, 1))
     return row
@@ -818,7 +820,9 @@ def check_receipt(source, receipt):
     digest = hashlib.sha256(source.encode()).hexdigest()
     if receipt.get("source_sha256") != digest:
         return [f"source_sha256: the receipt is about {receipt.get('source_sha256')}, this file is {digest}"]
-    fresh = prove_program(source, network=network)
+    if receipt.get("optimize", True) is not True:
+        return ["the receipt has an unknown value for optimize"]
+    fresh = prove_program(source, network=network, optimize="optimize" in receipt)
     wrong = [f"{key}: the receipt says {receipt.get(key)!r}, this run says {fresh[key]!r}"
              for key in ("program", "elf_sha256", "elf_bytes", "limits", "status") if receipt.get(key) != fresh[key]]
     try:

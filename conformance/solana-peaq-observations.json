@@ -1,0 +1,35 @@
+{
+  "traces": [
+    {
+      "input": "peaq_n3.jsonl",
+      "steps": 7,
+      "input_sha256": "ddde04d110b594ba19e5c0c82ecd639adf288cd0318ba005954928aba7bf3619",
+      "local_receipt_sha256": "20a78badba0fcb7b5b661ba662a2506126769959853e46669cfab0714653dffb"
+    },
+    {
+      "input": "n1_live.jsonl",
+      "steps": 83,
+      "input_sha256": "40fd25ad6052ddd6d53942f715a2383407ad2d4b1fdebec3f529359b6ea28ce2",
+      "local_receipt_sha256": "0aed4073fb53e166f42e4237a903e156c0aab4ff9c06b7dda65d475c2a599e02"
+    },
+    {
+      "input": "n2_live.jsonl",
+      "steps": 83,
+      "input_sha256": "607bbd035e3e5fc2bd0cc56d2c5715bff10b4b2dece01102a06235d9cf14917f",
+      "local_receipt_sha256": "10f0baee54be765358a51442ca7a7e1a1235d2250d7460810baad1ed05bd5f39"
+    },
+    {
+      "input": "n3_live.jsonl",
+      "steps": 84,
+      "input_sha256": "4bb77b8d69f88dae26f9558c66e77aadf7988951d2c22dbbc2f0ce65101404e1",
+      "local_receipt_sha256": "4ee4d7733387ae2f1d3ed9e51c4c7c7176cf6efbcc4bcba2a36c382aadd79c1f"
+    },
+    {
+      "input": "sol_n3.jsonl",
+      "steps": 87,
+      "input_sha256": "7e8bfa62916ff34523f7d6f85054b0f658278aa9f5351c9ba1ff5bce6b06d54d",
+      "local_receipt_sha256": "a4c757c33c9134536cc7a05f1ecc5632aff8767e7c392c23d3d287a7ac35c73f"
+    }
+  ],
+  "status": "Contributor-reported local evidence only. Digests do not provide public access to the underlying traces."
+}

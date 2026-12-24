@@ -1,0 +1,18 @@
+{
+  "name": "crust-bounty-payout",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Guarded Crust bounty payout runner (SOL or USDC on Solana mainnet-beta). Dry-run by default.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "payout": "node ../bounty_payout.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0"
+  }
+}

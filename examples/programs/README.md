@@ -4,6 +4,7 @@ Each file holds a Solana program and the rules it must keep. Open one in Studio 
 
 | Program | What it does | Studio |
 | --- | --- | --- |
+| [piggy_bank](piggy_bank.crust) | A beginner piggy bank: add coins, but never past the cap you chose | [Open](https://studio.crust.trade/#program=piggy_bank), or [beginner mode](https://studio.crust.trade/#beginner) |
 | [agent_budget](agent_budget.crust) | An AI agent can never spend past the limit its owner set | [Open](https://studio.crust.trade/#program=agent_budget) |
 | [escrow](escrow.crust) | A buyer's SOL goes to the seller or back to the buyer | [Open](https://studio.crust.trade/#program=escrow) |
 | [token_escrow](token_escrow.crust) | The same for USDC and other SPL tokens | [Open](https://studio.crust.trade/#program=token_escrow) |

@@ -48,6 +48,7 @@ STATIC = {
     "/studio.css": ("studio.css", "text/css; charset=utf-8"),
     "/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
     "/lab.js": ("lab.js", "text/javascript; charset=utf-8"),
+    "/web3_client.js": ("web3_client.js", "text/javascript; charset=utf-8"),
     "/favicon.svg": ("favicon.svg", "image/svg+xml"),
     "/fonts/inter.woff2": ("../site/fonts/inter.woff2", "font/woff2"),
     "/fonts/jetbrains-mono.woff2": ("../site/fonts/jetbrains-mono.woff2", "font/woff2"),

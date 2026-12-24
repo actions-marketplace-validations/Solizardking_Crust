@@ -25,6 +25,6 @@ fn bunker_evidence_complete(ml65: bool, fn512: bool, slh128: bool) -> bool {
 
 fn sdk_fixture_allowed(genesis: str, size: u64, mode: str) -> bool {
     (mode == "offline" || mode == "fixture") && 0 < size <= 8192 &&
-        (genesis == "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk" ||
+        (genesis == "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC" ||
          genesis == "BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP")
 }

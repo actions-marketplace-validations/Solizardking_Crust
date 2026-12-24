@@ -41,6 +41,18 @@ class Graphics(unittest.TestCase):
         loop = json.loads((ROOT / "benchmarks/loop/latest-million.json").read_text(encoding="utf-8"))
         self.assertEqual(loop["lanes"]["finance-full"]["elf_sha256"], sha)
 
+    def test_bonding_curve_claims_match_the_replay(self):
+        c = render.receipt("replay", "examples/launchpad/results")["compute_units"]
+        row = lambda k: [str(c[k]["buy"]["median"]), str(c[k]["sell"]["median"]), str(c[k]["claim_fees"])]
+        text = (ROOT / "examples/launchpad/CHALLENGE.md").read_text(encoding="utf-8")
+        self.assertIn("| **Crust** | " + " | ".join(f"**{v}**" for v in row("crust")) + " |", text)
+        self.assertIn("| Our tuned Rust | " + " | ".join(row("rust_tuned")) + " |", text)
+        site = (ROOT / "site/benchmarks.html").read_text(encoding="utf-8")
+        for k in c:  # "beat every version" and "all nine" stop being true if any of these change
+            self.assertIn(f"{10 ** 6 // c[k]['buy']['median']:,}", site)
+            if k != "crust":
+                self.assertTrue(all(int(a) < int(b) for a, b in zip(row("crust"), row(k))), k)
+
     def test_every_site_image_exists(self):
         for page in (ROOT / "site").glob("*.html"):
             for src in re.findall(r'<img[^>]* src="([^"]+)"', page.read_text(encoding="utf-8")):

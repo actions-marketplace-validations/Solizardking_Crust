@@ -1,0 +1,27 @@
+{
+  "name": "crust-web3-experimental",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated lane: Crust typed-codec SDK instructions inside @solana/web3.js@4.0.0-experimental TransactionV2, against a local LiteSVM RPC lane.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "example": "node examples/transaction-v2.ts",
+    "test": "node --test test/*.test.ts",
+    "bench": "node bench/measure.ts",
+    "check": "tsc --noEmit",
+    "reproduce": "node bench/reproduce.ts",
+    "edgenet:check": "node scripts/test-edgenet-v2.ts"
+  },
+  "dependencies": {
+    "@solana/web3.js": "4.0.0-experimental-20261223183733"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "esbuild": "0.25.0",
+    "typescript": "5.9.3"
+  }
+}

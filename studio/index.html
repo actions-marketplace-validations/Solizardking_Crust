@@ -19,6 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/studio.css">
+<script src="/web3_client.js" defer></script>
 <script src="/studio.js" defer></script>
 <script src="/lab.js" defer></script>
 </head>
@@ -88,6 +89,39 @@
       <h1>Prove a Solana program <span class="grad-trust">in your browser.</span></h1>
       <p>Write the rules next to the code. Crust checks each one for every possible input, and shows you an input that breaks it if there is one. No install, wallet or sign-up. Unaudited developer preview, not for real funds.</p>
     </div>
+    <div class="intro-side beginner-entry">
+      <button id="beginner-start" class="primary beginner-cta" type="button">New to Crust? Start here (1 click)</button>
+      <button id="beginner-full" class="outline" type="button" aria-pressed="false" hidden>Show full Studio</button>
+    </div>
+  </section>
+
+  <!-- BEGINNER MODE: one click loads the piggy bank, proves it, and walks through three plain steps -->
+  <section id="beginner-guide" class="beginner" aria-labelledby="beginner-title" hidden>
+    <div class="beginner-top">
+      <h2 id="beginner-title">A tiny Crust program, in three steps</h2>
+      <span class="muted">Basic mode · <a href="https://github.com/Solizardking/Crust/blob/main/docs/beginners-guide.md" target="_blank" rel="noopener noreferrer">Beginner's guide</a></span>
+    </div>
+    <p id="beginner-status" class="beginner-status" role="status">Loading the piggy bank…</p>
+    <ol class="beginner-steps">
+      <li id="beginner-step-1" class="beginner-step">
+        <h3><span class="step-no" aria-hidden="true">1</span> Proved</h3>
+        <p id="beginner-step-1-text">Crust compiles your program into Solana bytes and checks every rule for every possible input.</p>
+      </li>
+      <li id="beginner-step-2" class="beginner-step">
+        <h3><span class="step-no" aria-hidden="true">2</span> Try breaking it</h3>
+        <p>Remove the one line that stops the piggy bank going past its cap, and watch the checker catch it.</p>
+        <button id="beginner-break" class="outline" type="button">Break the rule</button>
+      </li>
+      <li id="beginner-step-3" class="beginner-step">
+        <h3><span class="step-no" aria-hidden="true">3</span> Fix it &amp; go deeper</h3>
+        <p>Put the line back, then read the guide or try the next example.</p>
+        <div class="beginner-actions">
+          <button id="beginner-fix" class="outline" type="button">Fix it back</button>
+          <button id="beginner-next" class="outline" type="button">Next: agent spending limit</button>
+          <button id="beginner-web3-client" class="outline" type="button" disabled>Download TypeScript client (web3.js v4)</button>
+        </div>
+      </li>
+    </ol>
   </section>
   <!-- SECTION 1: COMPILER STUDIO -->
   <div id="section-ide" class="studio-section">
@@ -191,7 +225,7 @@
           <button id="edge-connect" class="outline" type="button">Verify EdgeNet</button>
           <div class="edge-mini" aria-live="polite">
             <strong id="edge-state">EdgeNet not verified</strong>
-            <small id="edge-detail">Studio shows it as connected only after its genesis hash matches wnK3YuJP…</small>
+            <small id="edge-detail">Studio shows it as connected only after its genesis hash matches AE5oKD8U…</small>
           </div>
           </div>
         </details>
@@ -221,6 +255,8 @@
                 <h3 id="rules-title">Rules</h3>
                 <ul id="rules-list" class="rules-list"></ul>
                 <div class="action-row"><button id="download-proof-receipt" class="outline mini-btn" type="button">Download receipt</button><button id="download-idl" class="outline mini-btn" type="button">Download IDL</button></div>
+                <div class="action-row web3-client-row"><button id="download-web3-client" class="outline mini-btn" type="button">Download TypeScript client (web3.js v4)</button><button id="download-web3-client-readme" class="outline mini-btn" type="button">Client README</button></div>
+                <p class="hint web3-client-row">A TypeScript client for this proved program, built on <code>@solana/web3.js</code> v4 experimental <code>TransactionV2</code> and the Crust typed-codec adapter. It holds no key and sends nothing.</p>
                 <p class="hint">Check the receipt on your own machine: <code id="receipt-command"></code></p>
               </div>
               <div id="evidence-cards" class="evidence-cards"></div>

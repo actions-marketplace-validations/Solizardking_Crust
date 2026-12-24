@@ -1,0 +1,106 @@
+// Backend acceptance contract N2: N1 plus role-consistency gate
+// (owner and controller must agree, otherwise no payee; payee fixed at open) (synthetic, generic).
+// Status: 0 EMPTY, 1 OPEN, 2 APPROVED, 3 RELEASED, 4 RECLAIMED.
+// advance_time is a test-harness clock, not a party action.
+contract GateN2 {
+  error ERR_DEAL_EXISTS, ERR_DEAL_NOT_FOUND, ERR_ZERO_ID, ERR_ZERO_AMOUNT, ERR_INVALID_DEADLINE,
+        ERR_INSUFFICIENT_BALANCE, ERR_INVALID_STATUS, ERR_DEADLINE_PASSED, ERR_DEADLINE_NOT_REACHED,
+        ERR_UNAUTHORIZED_ARBITER, ERR_INVALID_SIGNATURE, ERR_WRONG_PAYEE, ERR_UNAUTHORIZED_CALLER,
+        ERR_INVALID_TIME, ERR_NOT_REGISTERED, ERR_ALREADY_REGISTERED, ERR_ROLE_MISMATCH,
+        ERR_UNSET_PAYEE;
+
+  record Entry { registered: bool, owner: id, controller: id, payee_key: id }
+  record Deal { exists: bool, status: u64, payer: id, payee: id, amount: u64, deadline: u64 }
+
+  state now: u64;
+  state arbiter: id;
+  state total_escrowed: u64;
+  map balances: id -> u64;
+  map deals: id -> Deal;
+  map registry: id -> Entry;
+
+  init(arbiter_id: id) { arbiter = arbiter_id; }
+
+  // Fixture helper (model-level): credit the caller's internal balance.
+  action fund(amount: u64) { balances[caller] = balances[caller] + amount; }
+
+  action register(key: id) {
+    require key != ZERO_ID else ERR_ZERO_ID;
+    require registry[key].registered == false else ERR_ALREADY_REGISTERED;
+    registry[key] = Entry { registered: true, owner: caller, controller: caller, payee_key: ZERO_ID };
+  }
+
+  action set_owner(key: id, new_owner: id) {
+    require registry[key].registered else ERR_NOT_REGISTERED;
+    require caller == registry[key].owner else ERR_UNAUTHORIZED_CALLER;
+    require new_owner != ZERO_ID else ERR_ZERO_ID;
+    registry[key].owner = new_owner;
+  }
+
+  action set_controller(key: id, new_controller: id) {
+    require registry[key].registered else ERR_NOT_REGISTERED;
+    require caller == registry[key].owner else ERR_UNAUTHORIZED_CALLER;
+    require new_controller != ZERO_ID else ERR_ZERO_ID;
+    registry[key].controller = new_controller;
+  }
+
+  action set_payee_key(key: id, payee: id) {
+    require registry[key].registered else ERR_NOT_REGISTERED;
+    require caller == registry[key].owner && caller == registry[key].controller else ERR_ROLE_MISMATCH;
+    require payee != ZERO_ID else ERR_ZERO_ID;
+    registry[key].payee_key = payee;
+  }
+
+  action open_deal(deal_id: id, key: id, amount: u64, deadline: u64) {
+    require deal_id != ZERO_ID else ERR_ZERO_ID;
+    require deals[deal_id].exists == false else ERR_DEAL_EXISTS;
+    require key != ZERO_ID else ERR_ZERO_ID;
+    require amount > 0 else ERR_ZERO_AMOUNT;
+    require deadline > now else ERR_INVALID_DEADLINE;
+    require balances[caller] >= amount else ERR_INSUFFICIENT_BALANCE;
+    require registry[key].registered else ERR_NOT_REGISTERED;
+    require registry[key].owner != ZERO_ID && registry[key].owner == registry[key].controller
+      else ERR_ROLE_MISMATCH;
+    require registry[key].payee_key != ZERO_ID else ERR_UNSET_PAYEE;
+    balances[caller] = balances[caller] - amount;
+    total_escrowed = total_escrowed + amount;
+    deals[deal_id] = Deal { exists: true, status: 1, payer: caller, payee: registry[key].payee_key,
+                            amount: amount, deadline: deadline };
+  }
+
+  action approve(deal_id: id, att_deal_id: id, att_chain_id: u64, att_contract: id,
+                 att_signer: id, att_signature_valid: bool) {
+    require deals[deal_id].exists else ERR_DEAL_NOT_FOUND;
+    require deals[deal_id].status == 1 else ERR_INVALID_STATUS;
+    require now <= deals[deal_id].deadline else ERR_DEADLINE_PASSED;
+    require att_signer == arbiter else ERR_UNAUTHORIZED_ARBITER;
+    require att_signature_valid else ERR_INVALID_SIGNATURE;
+    deals[deal_id].status = 2;
+  }
+
+  action release(deal_id: id, to: id) {
+    require deals[deal_id].exists else ERR_DEAL_NOT_FOUND;
+    require deals[deal_id].status == 2 else ERR_INVALID_STATUS;
+    require to == deals[deal_id].payee else ERR_WRONG_PAYEE;
+    let amount: u64 = deals[deal_id].amount;
+    deals[deal_id].status = 3;
+    total_escrowed = total_escrowed - amount;
+    balances[to] = balances[to] + amount;
+  }
+
+  action reclaim(deal_id: id) {
+    require deals[deal_id].exists else ERR_DEAL_NOT_FOUND;
+    require deals[deal_id].status == 1 else ERR_INVALID_STATUS;
+    require caller == deals[deal_id].payer else ERR_UNAUTHORIZED_CALLER;
+    require now > deals[deal_id].deadline else ERR_DEADLINE_NOT_REACHED;
+    let amount: u64 = deals[deal_id].amount;
+    deals[deal_id].status = 4;
+    total_escrowed = total_escrowed - amount;
+    balances[caller] = balances[caller] + amount;
+  }
+
+  action advance_time(secs: u64) {
+    require secs > 0 else ERR_INVALID_TIME;
+    now = now + secs;
+  }
+}

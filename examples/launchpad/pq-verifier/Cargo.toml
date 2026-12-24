@@ -11,6 +11,15 @@ publish = false
 crate-type = ["cdylib"]
 
 [features]
+# Exactly one network feature selects the genesis hash compiled into GENESIS
+# (see src/lib.rs). EdgeNet is the default, so the existing EdgeNet build and
+# program.so.sha256 are unchanged. For another network build with
+# --no-default-features --features devnet (or mainnet); selecting two networks,
+# or none, is a compile error.
+default = ["edgenet"]
+edgenet = []
+devnet = []
+mainnet = []
 no-entrypoint = []
 
 [dependencies]

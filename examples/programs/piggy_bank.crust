@@ -1,0 +1,17 @@
+// A piggy bank: add coins, but never past the cap you chose.
+program piggy_bank;
+
+account Piggy {
+    cap: u64,
+    saved: u64,
+    always saved <= cap;
+}
+
+instruction open(piggy: new Piggy, cap: u64) {
+    piggy.cap = cap;
+}
+
+instruction save(piggy: mut Piggy, amount: u64) {
+    require piggy.saved + amount <= piggy.cap;
+    piggy.saved = piggy.saved + amount;
+}

@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""Sync the Crust living bounty board.
+
+Reads the canonical ledger `bounties/ledger.json`, refreshes live GitHub
+metadata (issue state, labels, comment counts, latest activity, linked PRs) for
+every bounty issue, and regenerates `BOUNTIES.md` at the repository root plus
+the fallback ledger copy used by the `bounty.crust.trade` image.
+
+Manual fields are never changed here: slot `status`, `stage`, `contributor`,
+rewards, notes and every payout field (`tx_signature`, `paid_*`) are owned by
+the maintainer and by `scripts/bounty_payout.mjs`.
+
+Usage:
+  python3 scripts/sync_bounty_board.py              # live GitHub sync
+  python3 scripts/sync_bounty_board.py --offline    # regenerate from the ledger only
+  python3 scripts/sync_bounty_board.py --check      # exit 1 if BOUNTIES.md is stale
+
+Auth: `GITHUB_TOKEN` env var, otherwise the `gh` CLI token if available,
+otherwise unauthenticated public API requests.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LEDGER = ROOT / "bounties" / "ledger.json"
+BOARD = ROOT / "BOUNTIES.md"
+SITE_COPY = ROOT / "bounty-site" / "data" / "ledger.json"
+
+STATUSES = ("open", "active", "accepted", "paid")
+STATUS_LABEL = {
+    "open": "🟢 Open",
+    "active": "🟡 Active",
+    "accepted": "🔵 Accepted · payout pending",
+    "paid": "✅ Paid",
+}
+STAGE_LABEL = {
+    "open_for_activation": "open for activation",
+    "activation_requested": "activation requested",
+    "activated_report_pending": "activated · report pending",
+    "activated_pr_pending": "activated · PR pending",
+    "report_submitted": "report posted · awaiting review",
+    "accepted_awaiting_address": "accepted · awaiting payout address",
+    "paid": "paid",
+}
+API = "https://api.github.com"
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def load_ledger(path: Path = LEDGER) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        ledger = json.load(fh)
+    validate_ledger(ledger)
+    return ledger
+
+
+def validate_ledger(ledger: dict) -> None:
+    ids = set()
+    for slot in ledger["slots"]:
+        sid = slot["slot_id"]
+        if sid in ids:
+            raise SystemExit(f"duplicate slot_id {sid}")
+        ids.add(sid)
+        if slot["status"] not in STATUSES:
+            raise SystemExit(f"{sid}: invalid status {slot['status']!r}")
+        if slot["status"] == "paid" and not slot.get("tx_signature"):
+            raise SystemExit(f"{sid}: status paid without tx_signature")
+        if slot["status"] != "paid" and slot.get("tx_signature"):
+            raise SystemExit(f"{sid}: tx_signature set but status is {slot['status']}")
+
+
+def github_token() -> str | None:
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if tok:
+        return tok
+    if shutil.which("gh"):
+        try:
+            out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
+            if out.returncode == 0 and out.stdout.strip():
+                return out.stdout.strip()
+        except Exception:  # noqa: BLE001
+            pass
+    return None
+
+
+def gh_get(path: str, token: str | None):
+    req = urllib.request.Request(API + path, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "crust-bounty-board-sync",
+        "X-GitHub-Api-Version": "2022-11-28",
+    })
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.load(resp)
+
+
+def fetch_issue_meta(repo: str, number: int, token: str | None) -> dict:
+    issue = gh_get(f"/repos/{repo}/issues/{number}", token)
+    meta = {
+        "title": issue.get("title"),
+        "url": issue.get("html_url"),
+        "state": issue.get("state"),
+        "labels": sorted(l["name"] for l in issue.get("labels", []) if isinstance(l, dict)),
+        "comments": issue.get("comments", 0),
+        "updated_at": issue.get("updated_at"),
+        "last_comment": None,
+        "linked_prs": [],
+    }
+    if meta["comments"]:
+        page = (meta["comments"] - 1) // 100 + 1
+        comments = gh_get(f"/repos/{repo}/issues/{number}/comments?per_page=100&page={page}", token)
+        if comments:
+            last = comments[-1]
+            meta["last_comment"] = {
+                "author": (last.get("user") or {}).get("login"),
+                "created_at": last.get("created_at"),
+                "url": last.get("html_url"),
+            }
+    prs: dict[int, dict] = {}
+    try:
+        page = 1
+        while True:
+            events = gh_get(f"/repos/{repo}/issues/{number}/timeline?per_page=100&page={page}", token)
+            for ev in events:
+                if ev.get("event") != "cross-referenced":
+                    continue
+                src = (ev.get("source") or {}).get("issue") or {}
+                same_repo = ((src.get("repository") or {}).get("full_name") or repo).lower() == repo.lower()
+                if "pull_request" in src and src.get("number") and same_repo:
+                    pr = src["pull_request"]
+                    state = "merged" if pr.get("merged_at") else src.get("state")
+                    prs[src["number"]] = {
+                        "number": src["number"],
+                        "title": src.get("title"),
+                        "state": state,
+                        "url": src.get("html_url"),
+                        "author": (src.get("user") or {}).get("login"),
+                    }
+            if len(events) < 100:
+                break
+            page += 1
+    except urllib.error.HTTPError as err:
+        print(f"warning: timeline for #{number} unavailable ({err.code})", file=sys.stderr)
+    meta["linked_prs"] = [prs[k] for k in sorted(prs)]
+    return meta
+
+
+def sync_github(ledger: dict, repo: str) -> bool:
+    token = github_token()
+    ok = True
+    numbers = sorted({int(s["issue"]) for s in ledger["slots"]} | {int(k) for k in ledger.get("issues", {})})
+    issues = ledger.setdefault("issues", {})
+    for n in numbers:
+        try:
+            meta = fetch_issue_meta(repo, n, token)
+        except Exception as err:  # noqa: BLE001
+            print(f"warning: could not fetch #{n}: {err}", file=sys.stderr)
+            ok = False
+            continue
+        prev = issues.get(str(n), {})
+        prev.update(meta)
+        issues[str(n)] = prev
+    if ok:
+        ledger["synced_at"] = now_iso()
+        ledger["sync_source"] = f"github:{repo}"
+    return ok
+
+
+def fmt_sol(x: float) -> str:
+    return f"{x:.2f} SOL"
+
+
+def totals(ledger: dict) -> dict:
+    slots = ledger["slots"]
+    t = {"slots": len(slots)}
+    t["total_sol"] = round(sum(float(s["reward_sol"]) for s in slots), 9)
+    for st in STATUSES:
+        group = [s for s in slots if s["status"] == st]
+        t[f"{st}_slots"] = len(group)
+        t[f"{st}_sol"] = round(sum(float(s["reward_sol"]) for s in group), 9)
+    t["committed_unpaid_sol"] = round(t["total_sol"] - t["paid_sol"], 9)
+    return t
+
+
+def md_escape(text) -> str:
+    return str(text if text is not None else "").replace("|", "\\|").replace("\n", " ")
+
+
+def contributor_cell(slot: dict) -> str:
+    c = slot.get("contributor")
+    if not c:
+        return "— (unclaimed)"
+    cell = f"[@{c}](https://github.com/{c})"
+    if slot.get("contributor_x"):
+        cell += f" ({slot['contributor_x']})"
+    return cell
+
+
+def receipt_cell(slot: dict) -> str:
+    sig = slot.get("tx_signature")
+    if slot.get("status") == "paid" and sig:
+        asset = slot.get("paid_asset") or "SOL"
+        amount = slot.get("paid_amount")
+        label = f"{amount} {asset}" if amount is not None else "receipt"
+        return f"[{label}](https://solscan.io/tx/{sig})"
+    return "—"
+
+
+def render_board(ledger: dict) -> str:
+    t = totals(ledger)
+    repo = ledger.get("repo", "Solizardking/Crust")
+    issues = ledger.get("issues", {})
+    site = ledger.get("site", "https://bounty.crust.trade")
+    channel = ledger.get("payout_channel", "DM @crustlanguage on X")
+    deadline = ledger.get("payout_deadline", "TBD")
+    synced = ledger.get("synced_at") or "not yet synced"
+    lines: list[str] = []
+    a = lines.append
+    a("# Crust bounty board")
+    a("")
+    a("<!-- Generated by scripts/sync_bounty_board.py from bounties/ledger.json. Do not edit by hand. -->")
+    a("")
+    a(f"Live board: **[{site}]({site})** · Payout deadline: **{deadline}** · "
+      f"Payout coordination: **{channel}** (private)")
+    a("")
+    a(f"Last GitHub sync: {synced}")
+    a("")
+    a("## Pool summary")
+    a("")
+    a("| Metric | Slots | Amount |")
+    a("| --- | ---: | ---: |")
+    a(f"| **Total pool** | {t['slots']} | **{fmt_sol(t['total_sol'])}** |")
+    a(f"| Available to earn (open, unclaimed) | {t['open_slots']} | {fmt_sol(t['open_sol'])} |")
+    a(f"| Claimed / active (in progress or awaiting review) | {t['active_slots']} | {fmt_sol(t['active_sol'])} |")
+    a(f"| Accepted, awaiting payout | {t['accepted_slots']} | {fmt_sol(t['accepted_sol'])} |")
+    a(f"| Paid out | {t['paid_slots']} | {fmt_sol(t['paid_sol'])} |")
+    a("")
+    a("Every slot pays **0.25 SOL or the USDC equivalent** on Solana mainnet-beta. "
+      f"{fmt_sol(t['committed_unpaid_sol'])} is still committed and unpaid.")
+    a("")
+    a("## Slots")
+    a("")
+    a("| Slot | Issue | Bounty | Contributor | Reward | Status | Receipt |")
+    a("| --- | --- | --- | --- | --- | --- | --- |")
+    order = {"accepted": 0, "active": 1, "open": 2, "paid": 3}
+    for s in sorted(ledger["slots"], key=lambda s: (order.get(s["status"], 9), s["issue"], s["slot_id"])):
+        stage = STAGE_LABEL.get(s.get("stage") or "", s.get("stage") or "")
+        status = STATUS_LABEL[s["status"]] + (f"<br><sub>{stage}</sub>" if stage and s["status"] != "paid" else "")
+        a(f"| `{s['slot_id']}` | [#{s['issue']}](https://github.com/{repo}/issues/{s['issue']}) | "
+          f"{md_escape(s['title'])} | {contributor_cell(s)} | {s['reward_label']} | {status} | {receipt_cell(s)} |")
+    a("")
+    a("## Live GitHub activity")
+    a("")
+    a("| Issue | State | Comments | Last comment | Linked PRs |")
+    a("| --- | --- | ---: | --- | --- |")
+    for n in sorted(issues, key=int):
+        m = issues[n]
+        lc = m.get("last_comment")
+        last = f"[@{lc['author']}]({lc['url']}) · {lc['created_at']}" if lc else "—"
+        prs = ", ".join(
+            f"[#{p['number']}]({p['url']}) ({p['state']}{', @' + p['author'] if p.get('author') else ''})"
+            for p in m.get("linked_prs") or []
+        ) or "—"
+        comments = m.get("comments")
+        a(f"| [#{n} {md_escape(m.get('title'))}]({m.get('url')}) | {m.get('state') or '—'} | "
+          f"{comments if comments is not None else '—'} | {last} | {prs} |")
+    a("")
+    a("Linked PRs are pull requests that GitHub shows as cross-referenced from the issue timeline.")
+    a("")
+    a("## Slot notes")
+    a("")
+    for s in sorted(ledger["slots"], key=lambda s: (s["issue"], s["slot_id"])):
+        a(f"- `{s['slot_id']}` (#{s['issue']}): {s.get('note') or '—'}")
+    a("")
+    a("## How to claim and get paid")
+    a("")
+    a("1. **Pick a slot.** Find an open bounty above, or a bounty issue open for activation, and read its scope and acceptance rules.")
+    a("2. **Ask for activation first.** Comment on the issue with your plan before you start, so work is not duplicated. A slot counts as claimed only after a maintainer activates it in the issue. "
+      "**New bounty claims require forking [Solizardking/Crust](https://github.com/Solizardking/Crust)** and linking your fork in your claim comment. "
+      "A star is welcome but optional, and is never required or checked.")
+    a("3. **Submit your work.** Post your reproduction report on the issue, or open a PR against the target branch named in the issue, with exact pins, hashes, commands and honest scope limits.")
+    a("4. **Review.** A maintainer reviews the submission and posts acceptance on the issue.")
+    a(f"5. **Get paid.** After acceptance, {channel} with your GitHub handle, your Solana receiving address and whether you prefer SOL or USDC. "
+      "Never post wallet addresses, keys or seed phrases in a public thread. Nobody from Crust will ever ask you for a fee, deposit or seed phrase.")
+    a(f"6. **Receipt.** Once paid, the slot is marked ✅ Paid here with a link to its Solscan transaction. Target payout is by {deadline}.")
+    a("")
+    a("A merged PR or a posted report is not by itself a payout. Rewards are paid by the sponsor after review; there is no escrow.")
+    a("")
+    a("---")
+    a("")
+    a("Maintainers: edit slot status, acceptance and notes in `bounties/ledger.json`, then run "
+      "`python3 scripts/sync_bounty_board.py`. The `Bounty board sync` workflow refreshes this page automatically.")
+    a("")
+    return "\n".join(lines)
+
+
+def write_if_changed(path: Path, content: str) -> bool:
+    if path.exists() and path.read_text(encoding="utf-8") == content:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    return True
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--offline", action="store_true", help="do not call GitHub; regenerate from the ledger as stored")
+    ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or None, help="owner/name (default: ledger repo)")
+    ap.add_argument("--check", action="store_true", help="offline check: exit 1 if BOUNTIES.md or the site copy is stale")
+    ap.add_argument("--json", action="store_true", help="print totals as JSON")
+    args = ap.parse_args(argv)
+
+    ledger = load_ledger()
+    repo = args.repo or ledger.get("repo", "Solizardking/Crust")
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+        raise SystemExit(f"bad repo {repo!r}")
+
+    if not args.offline and not args.check:
+        sync_github(ledger, repo)
+
+    ledger_text = json.dumps(ledger, indent=2, ensure_ascii=False) + "\n"
+    board_text = render_board(ledger)
+
+    if args.check:
+        stale = []
+        if not BOARD.exists() or BOARD.read_text(encoding="utf-8") != board_text:
+            stale.append("BOUNTIES.md")
+        if not SITE_COPY.exists() or SITE_COPY.read_text(encoding="utf-8") != ledger_text:
+            stale.append("bounty-site/data/ledger.json")
+        if stale:
+            print("stale: " + ", ".join(stale))
+            return 1
+        print("board up to date")
+        return 0
+
+    changed = []
+    if write_if_changed(LEDGER, ledger_text):
+        changed.append("bounties/ledger.json")
+    if write_if_changed(BOARD, board_text):
+        changed.append("BOUNTIES.md")
+    if write_if_changed(SITE_COPY, ledger_text):
+        changed.append("bounty-site/data/ledger.json")
+
+    t = totals(ledger)
+    if args.json:
+        print(json.dumps(t, indent=2))
+    else:
+        print(f"slots={t['slots']} total={fmt_sol(t['total_sol'])} open={t['open_slots']} "
+              f"active={t['active_slots']} accepted={t['accepted_slots']} paid={t['paid_slots']}")
+        print("changed: " + (", ".join(changed) if changed else "nothing"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

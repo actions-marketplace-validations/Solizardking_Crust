@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crust bounty board · bounty.crust.trade</title>
+  <meta name="description" content="Live Crust bounty board: open, active, accepted and paid bounty slots, rewards and payout receipts.">
+  <meta property="og:title" content="Crust bounty board">
+  <meta property="og:description" content="See what is available to earn, what is claimed and what has been paid.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="frame">
+    <header class="top">
+      <a class="brand" href="/" aria-label="Crust bounty board home">
+        <img src="/crust-logomark.svg" alt="" width="28" height="28">
+        <span>Crust <span class="brand-sub">bounty board</span></span>
+      </a>
+      <nav class="top-links">
+        <a href="#how">How it works</a>
+        <a href="https://github.com/Solizardking/Crust/blob/main/BOUNTIES.md" rel="noopener">BOUNTIES.md</a>
+        <a href="https://github.com/Solizardking/Crust/issues?q=is%3Aissue+bounty" rel="noopener">GitHub issues</a>
+      </nav>
+      <span class="live" id="live" data-state="connecting" title="Real-time connection status"><i></i><span id="live-text">Connecting</span></span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">Solizardking/Crust · independent reproductions and proofs</p>
+      <h1>Live Crust <span class="grad">bounties</span></h1>
+      <p class="lede">Every slot, who holds it, and whether it has been paid. Updated automatically from the bounty ledger and live GitHub activity.</p>
+      <p class="meta" id="meta">Loading…</p>
+    </section>
+
+    <section class="kpis" aria-label="Pool summary">
+      <article class="kpi kpi-primary"><p class="label">Available to earn</p><p class="value" id="k-available">—</p><p class="sub" id="k-available-sub"></p></article>
+      <article class="kpi"><p class="label">Total pool</p><p class="value" id="k-total">—</p><p class="sub" id="k-total-sub"></p></article>
+      <article class="kpi"><p class="label">Claimed / active</p><p class="value" id="k-active">—</p><p class="sub" id="k-active-sub"></p></article>
+      <article class="kpi"><p class="label">Accepted · payout pending</p><p class="value" id="k-accepted">—</p><p class="sub" id="k-accepted-sub"></p></article>
+      <article class="kpi"><p class="label">Paid out</p><p class="value" id="k-paid">—</p><p class="sub" id="k-paid-sub"></p></article>
+    </section>
+
+    <section class="bar" aria-label="Filters">
+      <div class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-status="" aria-selected="true">All <span class="count" data-count="all"></span></button>
+        <button role="tab" data-status="open" aria-selected="false">Open <span class="count" data-count="open"></span></button>
+        <button role="tab" data-status="active" aria-selected="false">Active <span class="count" data-count="active"></span></button>
+        <button role="tab" data-status="accepted" aria-selected="false">Accepted <span class="count" data-count="accepted"></span></button>
+        <button role="tab" data-status="paid" aria-selected="false">Paid <span class="count" data-count="paid"></span></button>
+      </div>
+      <label class="search"><span class="sr">Search bounties</span><input id="search" type="search" placeholder="Search issue, contributor, keyword…" autocomplete="off"></label>
+    </section>
+
+    <main id="cards" class="cards" aria-live="polite"><p class="empty">Loading bounties…</p></main>
+  <script src="/app.js"></script>
+
+    <section class="how" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><h3>Request activation</h3><p>Pick a bounty issue and comment with your plan <em>before</em> starting, so work isn’t duplicated. A slot counts as claimed only once a maintainer activates it on the issue. <strong>New bounty claims require forking <a href="https://github.com/Solizardking/Crust" rel="noopener">Solizardking/Crust</a></strong> and linking your fork in your claim comment. A star is welcome but optional, and is never required or checked.</p></li>
+        <li><h3>Submit your proof or reproduction</h3><p>Post your report on the issue, or open a PR against the target branch named there. Include exact pins, hashes, commands, negative controls and honest scope limits.</p></li>
+        <li><h3>Review and acceptance</h3><p>A maintainer reviews the submission and posts acceptance on the issue. A merged PR or posted report is not by itself a payout.</p></li>
+        <li><h3>Get paid</h3><p>After acceptance, DM <a href="https://x.com/crustlanguage" rel="noopener">@crustlanguage</a> on X with your GitHub handle, Solana receiving address and SOL or USDC preference. Never post addresses or keys publicly. Nobody from Crust will ask for a fee, deposit or seed phrase.</p></li>
+      </ol>
+      <p class="scope">Each slot pays 0.25 SOL or the USDC equivalent on Solana mainnet-beta. Rewards are paid by the sponsor after review; there is no escrow. Paid slots link to their Solscan transaction.</p>
+    </section>
+
+    <footer class="foot">
+      <span>Data: <a href="/api/bounties">/api/bounties</a> · <a href="https://github.com/Solizardking/Crust/blob/main/bounties/ledger.json" rel="noopener">bounties/ledger.json</a></span>
+      <span>Crust is an independent project. Not affiliated with or endorsed by Solana.</span>
+    </footer>
+  </div>
+</body>
+</html>

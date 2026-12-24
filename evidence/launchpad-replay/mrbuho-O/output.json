@@ -1,0 +1,209 @@
+{
+ "platform": "Windows-11-10.0.26200-SP0",
+ "python": "3.13.7",
+ "solders": "0.29.0",
+ "source_sha256": "3295ec4294596a75e3db22f044f61119968e239d52ce4bbfb4e7a5fc14c6076b",
+ "elf_sha256": "21ebe333846e1dbcee601a9e680f62a82e87586e533fd346deb4d5160d798b49",
+ "model_vs_program": {
+  "difference": null,
+  "sequences": 400,
+  "compared": 32000,
+  "filled": 219,
+  "buy accepted": 5471,
+  "buy refused": 10459,
+  "claim accepted": 2983,
+  "claim refused": 4870,
+  "sell accepted": 1244,
+  "sell refused": 6973
+ },
+ "controls": [
+  {
+   "control": "creator part 1/200 -> 1/199",
+   "caught": true,
+   "after": 1
+  },
+  {
+   "control": "fee 1/100 -> 1/101",
+   "caught": true,
+   "after": 1
+  },
+  {
+   "control": "sell quote rounds up by one",
+   "caught": true,
+   "after": 8
+  },
+  {
+   "control": "sell drops the held-amount subtraction",
+   "caught": true,
+   "after": 14
+  },
+  {
+   "control": "creator is paid one lamport too much",
+   "caught": true,
+   "after": 2
+  }
+ ],
+ "receipts": {
+  "match": true,
+  "checked": 8,
+  "one_digit_changed_is_noticed": true
+ },
+ "slippage": {
+  "one_lamport_short": 6007,
+  "minimum_one_unit_too_high": 6006,
+  "exact": 0
+ },
+ "slippage_mutant_allows_one_unit": {
+  "one_lamport_short": 6007,
+  "minimum_one_unit_too_high": 0,
+  "exact": 6006
+ },
+ "payment_mutant_allows_one_lamport": {
+  "one_lamport_short": 0,
+  "minimum_one_unit_too_high": 6006,
+  "exact": 6006
+ },
+ "fee_over_claim": {
+  "creator_part_to_thief": 6015,
+  "protocol_part_to_thief": 6016,
+  "correct_claim": 0,
+  "paid_exactly": true,
+  "second_claim": 6017
+ },
+ "tampered_verdicts": {
+  "codes": {
+   "wrong owner program": 1,
+   "tag changed": 1,
+   "one byte short": 3,
+   "agent key, one bit": 6024,
+   "curve, one bit": 6025,
+   "kind 2 instead of 1": 6026,
+   "epoch 1 instead of 0": 6027,
+   "epoch 1 in both places": 6027,
+   "signed by someone else": 6022,
+   "fee verdict used to replace the key": 6032,
+   "untampered": 0,
+   "same request again": 6027
+  },
+  "unchanged_until_accepted": true,
+  "untampered_moves_the_wallet": true
+ },
+ "walk_without_verifier": {
+  "passed": 15,
+  "refused": 20,
+  "every_step_equals_the_receipt": true,
+  "steps_in_receipt": 47
+ },
+ "highest_target_that_can_graduate": 95994129021,
+ "targets": [
+  {
+   "target_sol": 85.0,
+   "launch": "accepted",
+   "sol_before_crossing": 84999999999,
+   "crossing_buys": {
+    "1": "accepted"
+   },
+   "stage": 1,
+   "sell_still_works": null
+  },
+  {
+   "target_sol": 95.0,
+   "launch": "accepted",
+   "sol_before_crossing": 94999999999,
+   "crossing_buys": {
+    "1": "accepted"
+   },
+   "stage": 1,
+   "sell_still_works": null
+  },
+  {
+   "target_sol": 95.99,
+   "launch": "accepted",
+   "sol_before_crossing": 95989999999,
+   "crossing_buys": {
+    "1": "accepted"
+   },
+   "stage": 1,
+   "sell_still_works": null
+  },
+  {
+   "target_sol": 96.0,
+   "launch": "accepted",
+   "sol_before_crossing": 95999999999,
+   "crossing_buys": {
+    "1": "refused",
+    "2": "refused",
+    "1000000": "refused",
+    "500000000": "refused",
+    "1000000000": "refused",
+    "10000000000": "refused",
+    "300000000000": "refused"
+   },
+   "stage": 0,
+   "sell_still_works": true
+  },
+  {
+   "target_sol": 100.0,
+   "launch": "accepted",
+   "sol_before_crossing": 99999999999,
+   "crossing_buys": {
+    "1": "refused",
+    "2": "refused",
+    "1000000": "refused",
+    "500000000": "refused",
+    "1000000000": "refused",
+    "10000000000": "refused",
+    "300000000000": "refused"
+   },
+   "stage": 0,
+   "sell_still_works": true
+  },
+  {
+   "target_sol": 400.0,
+   "launch": "accepted",
+   "sol_before_crossing": 399999999999,
+   "crossing_buys": {
+    "1": "refused",
+    "2": "refused",
+    "1000000": "refused",
+    "500000000": "refused",
+    "1000000000": "refused",
+    "10000000000": "refused",
+    "300000000000": "refused"
+   },
+   "stage": 0,
+   "sell_still_works": true
+  }
+ ],
+ "with_upper_bound": [
+  {
+   "target_sol": 85.0,
+   "launch": "accepted",
+   "sol_before_crossing": 84999999999,
+   "crossing_buys": {
+    "1": "accepted"
+   },
+   "stage": 1,
+   "sell_still_works": null
+  },
+  {
+   "target_sol": 95.0,
+   "launch": "accepted",
+   "sol_before_crossing": 94999999999,
+   "crossing_buys": {
+    "1": "accepted"
+   },
+   "stage": 1,
+   "sell_still_works": null
+  },
+  {
+   "target_sol": 95.000000001,
+   "launch": "refused"
+  },
+  {
+   "target_sol": 96.0,
+   "launch": "refused"
+  }
+ ],
+ "with_upper_bound_model": null
+}

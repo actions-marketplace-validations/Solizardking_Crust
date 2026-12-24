@@ -13,6 +13,8 @@ PROGRAMS = (
      "    require buyer == deal.buyer && seller == deal.seller;\n"),
     ("key_vault", "Post-quantum key record", "Rotate a wallet's key set. No epoch can be used twice.",
      "    require epoch == vault.epoch;\n"),
+    ("piggy_bank", "Piggy bank (beginner)", "Add coins, but never past the cap you chose. The simplest program to start with.",
+     "    require piggy.saved + amount <= piggy.cap;\n"),
     ("launch_curve", "Token launchpad", "A bonding curve with no owner and no withdraw. Its proof takes about a minute, so prove it on your machine.", ""),
 )
 

@@ -18,6 +18,7 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 
 ## First program and adoption
 
+- [Beginner's guide to Crust](beginners-guide.md): plain English, for people who have never written a Solana program. One click in Studio.
 - [Your first checked program, in five minutes](FIVE-MINUTES.md): compile it, prove its rules, break one and keep the receipt.
 - [SDK](../sdk/README.md): Python and TypeScript, with examples for payments, token accounting and agent policy.
 - [Evidence sets](evidence-set.md): a draft format that keeps a model proof and a program proof in one file, and apart.
@@ -47,6 +48,7 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 | [../SKILL.md](../SKILL.md) | Agent skill: MCP tools, CLI commands and how to report results |
 | [../install.sh](../install.sh) | One-line installer, served at `https://crust.trade/install.sh` |
 | [sites.md](sites.md) | How crust.trade, Studio, live benchmarks, the installer and MCP are served and deployed |
+| [../BOUNTIES.md](../BOUNTIES.md) | Living Crust bounty board ([bounty.crust.trade](https://bounty.crust.trade)) and payout ledger |
 | [../CRUST.md](../CRUST.md) | Agent onboarding runbook: pinned CTC1 pipeline, language/CLI quick reference, operating rules, required report |
 | [../GETTING_STARTED.md](../GETTING_STARTED.md) | Simple-English quickstart: install, prove, verify, build and check, clients, bench |
 | [../README.de.md](../README.de.md) | German translation of the README |
@@ -172,6 +174,8 @@ matching document before quoting a CU or size figure.
 | [agent-permit.md](agent-permit.md) | May this delegate act for this Metaplex agent now? A read-only program with an expiry, beside Metaplex's own code |
 | [token-2022-payout.md](token-2022-payout.md) | A three-way payout: Crust math and an on-chain check, Rust Token-2022 transfers, all or nothing |
 | [raydium-quote.md](raydium-quote.md) | Raydium's exact-in quote as a Crust program: compared with Raydium's own code, with proofs of the source and the bytes |
+| [web3-experimental-compat.md](web3-experimental-compat.md) | Crust as a typed-codec layer beside `@solana/web3.js` v4 experimental `TransactionV2`: adapter, live EdgeNet check and Studio client download |
+| [reproduce-web3-v4.md](reproduce-web3-v4.md) | Reproduce the web3.js v4 wire size, SDK size, encoding speed and program CU with one command, and report your numbers |
 | [rise-margin.md](rise-margin.md) | Phoenix perp margin, order and leverage checks, compared with the Rust math in its Rise SDK |
 | [swap-route.md](swap-route.md) | Meteora DLMM quotes, a Raydium-to-Meteora round trip that refuses to lose, and a settlement check for any route, Jupiter included. Quotes compared with Meteora's published client, not its on-chain program |
 | [x402-settlement.md](x402-settlement.md) | Model-level x402 A2A escrow spec, Lean proofs, IDL, and generated clients |

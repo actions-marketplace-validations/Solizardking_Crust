@@ -1,0 +1,21 @@
+[package]
+name = "raydium-cpmm-sbf-bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = ["verbatim"]
+verbatim = []
+quote-only = []
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+overflow-checks = true
+strip = true

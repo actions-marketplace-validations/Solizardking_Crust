@@ -14,7 +14,7 @@ from native.token_lifecycle import build, replay
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples/solana-practice"
-EDGENET = "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk"
+EDGENET = "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC"
 CLAWD = "BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP"
 MAX = 2**64 - 1
 SDK_POLICY_SHA256 = "5fccdb6289894d6c06b645842a101d715409c8aa1399b924b7c012806ac7aae6"

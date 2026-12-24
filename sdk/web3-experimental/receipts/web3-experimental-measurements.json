@@ -1,0 +1,115 @@
+{
+  "schema": "crust/web3-experimental-measurements/v1",
+  "web3js": "4.0.0-experimental-20261223183733",
+  "node": "v24.22.3",
+  "host": "linux-x64",
+  "size": {
+    "method": "esbuild bundle of one entry, browser platform, @solana/web3.js external for the adapter entry, so the adapter figure includes the Crust TypeScript SDK it imports; the web3.js runtime figure bundles all of its dependencies; raw = unminified bundle, minified = esbuild minify, gzip = level 9",
+    "crustTypescriptSdk": {
+      "raw": 8281,
+      "minified": 5062,
+      "minifiedGzip": 2353
+    },
+    "crustV2Adapter": {
+      "raw": 5815,
+      "minified": 3805,
+      "minifiedGzip": 1809
+    },
+    "web3ExperimentalRuntime": {
+      "raw": 6683006,
+      "minified": 2926165,
+      "minifiedGzip": 788422
+    },
+    "web3ExperimentalPackage": {
+      "version": "4.0.0-experimental-20261223183733",
+      "esmBytes": 641074,
+      "esmGzip": 141720
+    }
+  },
+  "speed": [
+    {
+      "label": "Crust SDK app.instruction('spend') -> Instruction",
+      "rounds": 9,
+      "iterations": 2000,
+      "medianNs": 26831,
+      "p95Ns": 27743
+    },
+    {
+      "label": "toTransactionInstruction(ix) -> web3.js TransactionInstruction",
+      "rounds": 9,
+      "iterations": 20000,
+      "medianNs": 127018,
+      "p95Ns": 153821
+    },
+    {
+      "label": "readV2Transaction(wire) of the signed spend",
+      "rounds": 9,
+      "iterations": 20000,
+      "medianNs": 7000,
+      "p95Ns": 7703
+    },
+    {
+      "label": "TransactionV2.serialize() of the signed spend",
+      "rounds": 9,
+      "iterations": 5000,
+      "medianNs": 294688,
+      "p95Ns": 302363
+    }
+  ],
+  "compute": {
+    "vm": "LiteSVM via solders, legacy re-framing of v2 messages (see harness/vmlane.py)",
+    "program": {
+      "name": "agent_budget",
+      "elfBytes": 1744,
+      "elfSha256": "2afa17716abdbae65e11837737a7a600998a3e5eb9177a9b37d283e5fcdcb02a",
+      "rulesProved": 9
+    },
+    "spendInstructionDataBytes": 16,
+    "v2": {
+      "wireBytes": 241,
+      "messageBytes": 176,
+      "signatureBytes": 65,
+      "config": {
+        "priorityFeeLamports": "5000",
+        "computeUnitLimit": 523,
+        "loadedAccountsDataSizeLimit": 316
+      },
+      "computeBudgetInstructions": 0,
+      "laneTotalCu": 223,
+      "programCu": 73
+    },
+    "legacyWithComputeBudget": {
+      "wireBytes": 271,
+      "computeBudgetInstructions": 2,
+      "ok": true,
+      "totalCu": 373,
+      "programCu": 73,
+      "logs": [
+        "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+        "Program ComputeBudget111111111111111111111111111111 success",
+        "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+        "Program ComputeBudget111111111111111111111111111111 success",
+        "Program 82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP invoke [1]",
+        "Program 82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP consumed 73 of 223 compute units",
+        "Program 82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP success"
+      ]
+    },
+    "legacyPlain": {
+      "wireBytes": 219,
+      "ok": true,
+      "totalCu": 73,
+      "programCu": 73,
+      "logs": [
+        "Program 82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP invoke [1]",
+        "Program 82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP consumed 73 of 200000 compute units",
+        "Program 82xjMwzd6Mc61aQNi5ADu9737GhLJU3B38Z3r9V143hP success"
+      ]
+    }
+  },
+  "limits": [
+    "Local measurements on one host. Not a network, fee or throughput result.",
+    "The lane executes v2 messages re-framed as legacy transactions in LiteSVM; LiteSVM here does not implement v2 natively.",
+    "Lane total CU includes the ComputeBudget instruction the lane adds to carry the v2 compute unit limit; program CU is read from the program's own log line.",
+    "SDK size changes do not change on-chain CU."
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "schema": "crust-bounty-ledger/v1",
+  "repo": "Solizardking/Crust",
+  "site": "https://bounty.crust.trade",
+  "payout_deadline": "2026-12-30",
+  "payout_channel": "DM @crustlanguage on X",
+  "reward_note": "Each slot pays 0.25 SOL or the USDC equivalent on Solana mainnet-beta. Payout addresses are shared privately and never posted publicly.",
+  "updated_at": "2026-12-24T00:18:00Z",
+  "synced_at": "2026-12-24T00:39:33Z",
+  "issues": {
+    "108": {
+      "title": "Bounty: prove admission.crust refines OrderAdmission.lean (checked u64, PR #107)",
+      "url": "https://github.com/Solizardking/Crust/issues/108",
+      "state": "open",
+      "labels": [
+        "help wanted"
+      ],
+      "comments": 3,
+      "updated_at": "2026-12-23T23:11:03Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-23T23:11:03Z",
+        "url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8012486391"
+      },
+      "linked_prs": [
+        {
+          "number": 257,
+          "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "235": {
+      "title": "Independent reproduction bounty: Crust × Raydium quote benchmark (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/235",
+      "state": "open",
+      "labels": [],
+      "comments": 9,
+      "updated_at": "2026-12-24T00:05:38Z",
+      "last_comment": {
+        "author": "5200zlwz-droid",
+        "created_at": "2026-12-24T00:05:38Z",
+        "url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8013939371"
+      },
+      "linked_prs": [
+        {
+          "number": 245,
+          "title": "contract layer: one Crust contract source to Anchor, Solidity and a Lean model",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/Crust/pull/245",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 257,
+          "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "243": {
+      "title": "Independent reproduction bounty: Crust + @solana/web3.js v4 (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/243",
+      "state": "open",
+      "labels": [],
+      "comments": 11,
+      "updated_at": "2026-12-24T00:14:23Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T00:14:23Z",
+        "url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8014174820"
+      },
+      "linked_prs": [
+        {
+          "number": 257,
+          "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        },
+        {
+          "number": 263,
+          "title": "Percolator Evidence Check on macOS arm64: four controls and an unlock boundary replay",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/263",
+          "author": "TANGJIE-0212"
+        },
+        {
+          "number": 270,
+          "title": "Bounty board: accept TANGJIE-0212 on #243; activate #252, #253, #258",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/270",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "244": {
+      "title": "Independent reproduction bounty: Percolator-Crust proofs and ABI fixtures (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/244",
+      "state": "open",
+      "labels": [],
+      "comments": 6,
+      "updated_at": "2026-12-23T23:04:48Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-23T23:04:48Z",
+        "url": "https://github.com/Solizardking/Crust/issues/244#issuecomment-8012310713"
+      },
+      "linked_prs": [
+        {
+          "number": 257,
+          "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "250": {
+      "title": "Bounty: checked-u64 Lean codegen in compiler/codegen_lean.py (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/250",
+      "state": "open",
+      "labels": [],
+      "comments": 3,
+      "updated_at": "2026-12-23T23:21:35Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-23T23:14:27Z",
+        "url": "https://github.com/Solizardking/Crust/issues/250#issuecomment-8012580905"
+      },
+      "linked_prs": [
+        {
+          "number": 257,
+          "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "251": {
+      "title": "Launchpad bounty: multi-network pq-verifier build (devnet + edgenet genesis) (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/251",
+      "state": "open",
+      "labels": [],
+      "comments": 7,
+      "updated_at": "2026-12-24T00:22:41Z",
+      "last_comment": {
+        "author": "4ever-delayed",
+        "created_at": "2026-12-24T00:22:41Z",
+        "url": "https://github.com/Solizardking/Crust/issues/251#issuecomment-8014392764"
+      },
+      "linked_prs": [
+        {
+          "number": 256,
+          "title": "launchpad pq-verifier: multi-network GENESIS build (edgenet/devnet/mainnet) for #251",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/256",
+          "author": "rjrajput-web3"
+        },
+        {
+          "number": 257,
+          "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        },
+        {
+          "number": 270,
+          "title": "Bounty board: accept TANGJIE-0212 on #243; activate #252, #253, #258",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/270",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "252": {
+      "title": "Launchpad bounty: Lean 4 checked-u64 proof of launchpad.crust curve & fee claims (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/252",
+      "state": "open",
+      "labels": [],
+      "comments": 7,
+      "updated_at": "2026-12-24T00:22:42Z",
+      "last_comment": {
+        "author": "4ever-delayed",
+        "created_at": "2026-12-24T00:22:42Z",
+        "url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8014393146"
+      },
+      "linked_prs": [
+        {
+          "number": 270,
+          "title": "Bounty board: accept TANGJIE-0212 on #243; activate #252, #253, #258",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/270",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "253": {
+      "title": "Launchpad bounty: Raydium CPMM graduation LiteSVM harness & invariant tests (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/253",
+      "state": "open",
+      "labels": [],
+      "comments": 9,
+      "updated_at": "2026-12-24T00:39:22Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T00:39:22Z",
+        "url": "https://github.com/Solizardking/Crust/issues/253#issuecomment-8014824249"
+      },
+      "linked_prs": [
+        {
+          "number": 270,
+          "title": "Bounty board: accept TANGJIE-0212 on #243; activate #252, #253, #258",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/270",
+          "author": "Solizardking"
+        },
+        {
+          "number": 273,
+          "title": "Replay CPMM handoff in LiteSVM with recipient checks and both LP policies",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/273",
+          "author": "TANGJIE-0212"
+        }
+      ]
+    },
+    "254": {
+      "title": "Launchpad bounty: independent replay & negative-control audit of examples/launchpad/check.sh (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/254",
+      "state": "open",
+      "labels": [],
+      "comments": 12,
+      "updated_at": "2026-12-24T00:28:30Z",
+      "last_comment": {
+        "author": "mrbuho-O",
+        "created_at": "2026-12-24T00:28:30Z",
+        "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014544028"
+      },
+      "linked_prs": [
+        {
+          "number": 257,
+          "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        },
+        {
+          "number": 272,
+          "title": "Bounty board: accept crust-254-1 (mrbuho-O, #254)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/272",
+          "author": "Solizardking"
+        },
+        {
+          "number": 274,
+          "title": "Add the Windows launchpad check, report and output",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/274",
+          "author": "mrbuho-O"
+        }
+      ]
+    },
+    "258": {
+      "title": "Bounty: claim verification gate for Crust bounties (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/258",
+      "state": "open",
+      "labels": [],
+      "comments": 9,
+      "updated_at": "2026-12-24T00:17:43Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T00:17:43Z",
+        "url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8014262915"
+      },
+      "linked_prs": [
+        {
+          "number": 262,
+          "title": "Bounty board: add #258/#259 slots, #254 activation, fork claim note",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/262",
+          "author": "Solizardking"
+        },
+        {
+          "number": 270,
+          "title": "Bounty board: accept TANGJIE-0212 on #243; activate #252, #253, #258",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/270",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "259": {
+      "title": "Independent reproduction bounty: Percolator Evidence Check (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/259",
+      "state": "open",
+      "labels": [],
+      "comments": 11,
+      "updated_at": "2026-12-24T00:07:21Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T00:07:20Z",
+        "url": "https://github.com/Solizardking/Crust/issues/259#issuecomment-8013985760"
+      },
+      "linked_prs": [
+        {
+          "number": 262,
+          "title": "Bounty board: add #258/#259 slots, #254 activation, fork claim note",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/262",
+          "author": "Solizardking"
+        },
+        {
+          "number": 263,
+          "title": "Percolator Evidence Check on macOS arm64: four controls and an unlock boundary replay",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/263",
+          "author": "TANGJIE-0212"
+        },
+        {
+          "number": 265,
+          "title": "Accept TANGJIE-0212 on #259 (PR #263 merged)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/265",
+          "author": "Solizardking"
+        },
+        {
+          "number": 267,
+          "title": "Mark TANGJIE-0212 #259 slot accepted (PR #263 merged)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/267",
+          "author": "Solizardking"
+        },
+        {
+          "number": 268,
+          "title": "Percolator Evidence Check on native Windows 11",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/268",
+          "author": "mrbuho-O"
+        }
+      ]
+    }
+  },
+  "slots": [
+    {
+      "slot_id": "crust-235-1",
+      "issue": 235,
+      "title": "Raydium quote benchmark: independent replay (PR #239)",
+      "scope": "Independent reproduction of the Crust × Raydium quote-kernel comparison (PR #234).",
+      "contributor": "kevkaseeker-source",
+      "contributor_id": 239245394,
+      "contributor_x": "@KEBNH123",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": null,
+      "accepted_at": "2026-12-23",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Raydium replay (PR #239); also landed PRs #246-#249. Awaiting payout address via private DM."
+    },
+    {
+      "slot_id": "crust-235-2",
+      "issue": 235,
+      "title": "Raydium quote benchmark: 4-way order-invariance replay",
+      "scope": "Third slot: reversed/shuffled/chunked order-invariance replay plus negative controls and a planted-mismatch check.",
+      "contributor": "GalleylaCryptoCurrancy",
+      "contributor_id": 176512575,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": null,
+      "accepted_at": "2026-12-23T22:37:12Z",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "4-way order-invariance replay + negative controls; accepted 5:37 PM ET Dec 23. Awaiting payout address via private DM."
+    },
+    {
+      "slot_id": "crust-235-3",
+      "issue": 235,
+      "title": "Raydium quote benchmark: 300-case refusal-reason breakdown",
+      "scope": "Offline replay of the 44,636 pinned synthetic cases, with the 300 higher-CU cases broken out by refusal reason and input sets compared across builds.",
+      "contributor": "5200zlwz-droid",
+      "contributor_id": 231824345,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_report_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-23T22:15:21Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Confirmed 5:15 PM ET Dec 23 for 300-case refusal-reason breakdown; report not posted yet."
+    },
+    {
+      "slot_id": "crust-243-1",
+      "issue": 243,
+      "title": "Crust + @solana/web3.js v4: 3× Linux clean-room replay",
+      "scope": "Independent reproduction of the Crust + @solana/web3.js v4 (TransactionV2) adapter measurements (PR #241, #242).",
+      "contributor": "rjrajput-web3",
+      "contributor_id": 342037958,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": null,
+      "accepted_at": "2026-12-23T23:04:47Z",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "3x Linux clean-room web3.js v4 replay; accepted 6:05 PM ET Dec 23. Awaiting payout address via private DM."
+    },
+    {
+      "slot_id": "crust-244-1",
+      "issue": 244,
+      "title": "Percolator-Crust proofs and ABI fixtures",
+      "scope": "Independent verification of the Percolator-Crust AnTT proof suite and ABI-compatible fixtures at 7da923d.",
+      "contributor": "TranDuy-eth",
+      "contributor_id": 150023574,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": null,
+      "accepted_at": "2026-12-23T23:04:48Z",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "percolator-crust ABI/fixtures/15 negative controls + 6 discrepancies; accepted 6:05 PM ET Dec 23. Awaiting payout address via private DM."
+    },
+    {
+      "slot_id": "crust-243-2",
+      "issue": 243,
+      "title": "Crust + @solana/web3.js v4: native macOS arm64 replay",
+      "scope": "Second slot: native macOS arm64 replay, pre/post clean-tree provenance, per-lane CU overhead recomputation and a swapped-lane negative control.",
+      "contributor": "TANGJIE-0212",
+      "contributor_id": 199713513,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-23T23:04:47Z",
+      "accepted_at": "2026-12-23",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "2nd slot on #243 (native macOS arm64) accepted for TANGJIE-0212 7:14 PM ET Dec 23: 3 clean checkouts at 1a268b3, exact deterministic match, swapped-lane control (+150 / -150), isolated the workingTreeHasChanges cause. Awaiting payout address via private DM; payout by Dec 30, 2026.",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8014174820",
+      "submission_url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8012497128"
+    },
+    {
+      "slot_id": "crust-108-t1",
+      "issue": 108,
+      "title": "Tier 1: admission.crust refines OrderAdmission.lean (checked u64)",
+      "scope": "Refinement proof over all u64 inputs with explicit checked-u64 (Option) semantics: no checked op traps, admit matches refusal and every refusal code, post_* matches step. PR against clawd/private-perps-dark-proof-pilot (6fbabedb).",
+      "contributor": "creasylol",
+      "contributor_id": 286756444,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-23T23:11:03Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Tier 1 admission.crust -> OrderAdmission.lean refinement proof activated 6:11 PM ET Dec 23 on clawd/private-perps-dark-proof-pilot."
+    },
+    {
+      "slot_id": "crust-250-t2",
+      "issue": 250,
+      "title": "Tier 2: checked-u64 Lean codegen in compiler/codegen_lean.py",
+      "scope": "Extend compiler/codegen_lean.py to emit checked-u64 (Option) Lean for ceildiv, muldiv, U64_MAX and chained comparisons, with a regeneration test and a refinement theorem against generated Lean. PR against main (06263af4).",
+      "contributor": "chenyiheng162-byte",
+      "contributor_id": 310524974,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-23T23:14:27Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Tier 2 checked-u64 Lean codegen in compiler/codegen_lean.py on main (06263af4); activated 6:15 PM ET Dec 23."
+    },
+    {
+      "slot_id": "crust-251-1",
+      "issue": 251,
+      "title": "Launchpad: multi-network pq-verifier build (devnet + edgenet genesis)",
+      "scope": "Parameterize GENESIS in examples/launchpad/pq-verifier/src/lib.rs for edgenet, devnet and mainnet, keep the EdgeNet build byte-for-byte, record per-network build receipts, and add genesis-consistency tests with negative controls. PR against main (06263af4).",
+      "contributor": "rjrajput-web3",
+      "contributor_id": 342037958,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": null,
+      "accepted_at": "2026-12-23",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Accepted: PR #256 merged; EdgeNet byte-for-byte identical (4de4383e...26cf), devnet/mainnet receipts verified via local SBF rebuilds, 19/19 tests pass. Payout by Dec 30, 2026.",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/251#issuecomment-8014334938",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/256"
+    },
+    {
+      "slot_id": "crust-252-1",
+      "issue": 252,
+      "title": "Launchpad: Lean 4 checked-u64 proof of launchpad.crust curve & fee claims",
+      "scope": "Faithful checked-u64 Lean 4.36.0 model of launchpad.crust (buy, sell, claim_fees), proving no-trap, reserve/supply conservation, fee accounting bounds and no-stuck-funds invariants, with a differential check and negative controls. PR against main (06263af4).",
+      "contributor": "qhuynguyen0812-cyber",
+      "contributor_id": 240412591,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-24T00:17:42Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Lean 4 checked-u64 proof of launchpad.crust curve & fee claims; activated for qhuynguyen0812-cyber 7:17 PM ET Dec 23 (199/200 fee-split boundary check; AI-assisted Codex work welcome with disclosure); PR pending.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8014262312"
+    },
+    {
+      "slot_id": "crust-253-1",
+      "issue": 253,
+      "title": "Launchpad: Raydium CPMM graduation LiteSVM harness & invariant tests",
+      "scope": "Local synthetic-input LiteSVM harness for the Raydium CPMM graduation handoff: reserve seeding, LP burn/lock accounting, fee splits, post-graduation quote parity, plus adversarial negative controls. PR against main (06263af4).",
+      "contributor": "TANGJIE-0212",
+      "contributor_id": 199713513,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-24T00:17:43Z",
+      "accepted_at": "2026-12-23",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Accepted: PR #273 merged; local LiteSVM replay of launchpad graduate (6043 refusals, reserve seeding, fee splits, LP burn/lock + misdirected transfer, 12/12 quote parity), receipt matches byte-for-byte, 32+19 tests pass. Payout by Dec 30, 2026.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/253#issuecomment-8014262605",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/253#issuecomment-8014824249",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/273"
+    },
+    {
+      "slot_id": "crust-254-1",
+      "issue": 254,
+      "title": "Launchpad: independent replay & negative-control audit of examples/launchpad/check.sh",
+      "scope": "Clean-room independent reproduction of the launchpad verification suite (check.sh, launchpad_replay.py, launchpad_walk.py, tests/test_launchpad.py) with ELF/receipt hash checks and adversarial negative controls. Report on the issue. Pinned 06263af4.",
+      "contributor": "mrbuho-O",
+      "contributor_id": 355083923,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-23T23:37:14Z",
+      "accepted_at": "2026-12-23",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Accepted: native Windows 11 replay of 20k cases, 17/17 tests, 35-step walk, 83/83 Z3 rules, 32k-step independent Python model, full negative controls, plus unbounded target / can_graduate ceiling (~95.994 SOL) and stale proof.json compiler hash findings. Payout by Dec 30, 2026.",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014456992",
+      "report_comment_url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014353307"
+    },
+    {
+      "slot_id": "crust-258-1",
+      "issue": 258,
+      "title": "Claim verification gate for Crust bounties",
+      "scope": "Build a reusable claim-verification step that checks the claimant has a fork of Solizardking/Crust, their PR comes from that fork, a maintainer activated them for the slot, and every PR commit is signed off. Stars are not checked. PR from a fork against main (06263af4).",
+      "contributor": "TranDuy-eth",
+      "contributor_id": 150023574,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-24T00:17:43Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Claim verification gate for Crust bounties; activated for TranDuy-eth 7:17 PM ET Dec 23 under the revised zero-star-check scope (fork, PR from fork, maintainer activation, commit sign-off); PR from fork pending.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8014262915"
+    },
+    {
+      "slot_id": "crust-259-1",
+      "issue": 259,
+      "title": "Percolator Evidence Check: native macOS replay (for Toly, unendorsed)",
+      "scope": "Independent reproduction of Solizardking/percolator-crust Evidence Check at fceb99c, with timings, at least three deliberate breakages and a review of the nine SPEC.md rules. Report via a PR from a fork.",
+      "contributor": "TANGJIE-0212",
+      "contributor_id": 199713513,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "activated_report_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-23T23:33:54Z",
+      "accepted_at": "2026-12-23",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Independent reproduction bounty: Percolator Evidence Check (for Toly, unendorsed); activated for TANGJIE-0212 6:33 PM ET Dec 23 for a native Apple M1 Pro run; report pending.",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/259#issuecomment-8013491798",
+      "submission_url": "https://github.com/Solizardking/Crust/pull/263",
+      "notes": "Accepted (macOS arm64): PR #263 merged; 2 clean runs at fceb99c (6.56s cached), 4 controls caught R-6 spec-prose vs deadShares gap, proposed exact min(cap, pro_rata) rule. Payout by Dec 30, 2026."
+    },
+    {
+      "slot_id": "crust-259-2",
+      "issue": 259,
+      "title": "Percolator Evidence Check: native Windows 11 replay (for Toly, unendorsed)",
+      "scope": "Second slot: independent reproduction of Solizardking/percolator-crust Evidence Check at fceb99c on native Windows 11 x86-64. Report via a PR from a fork.",
+      "contributor": "mrbuho-O",
+      "contributor_id": 355083923,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-23T23:36:00Z",
+      "accepted_at": "2026-12-24T00:07:22Z",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Native Windows 11 replay (PR #268): found that all 7 replays fail on Windows and fixed it (percolator-crust#26), plus two uncaught edits and four extra theorems. Payout by email or the claim page, not X."
+    }
+  ],
+  "sync_source": "github:Solizardking/Crust"
+}

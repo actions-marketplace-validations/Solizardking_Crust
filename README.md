@@ -16,6 +16,7 @@
   · <a href="#benchmarks">Benchmarks</a>
   · <a href="docs/INDEX.md">Docs</a>
   · <a href="https://benchmarks.crust.trade">Live benchmarks</a>
+  · <a href="https://bounty.crust.trade"><strong>Bounties</strong></a> (<a href="BOUNTIES.md">board</a>)
   · <a href="https://crust.trade">Website</a>
   · <a href="https://discord.gg/GHHR4vXNk">Discord</a>
   · <a href="https://x.com/crustlanguage">X</a>
@@ -98,7 +99,7 @@ curl -fsSL https://crust.trade/install.sh | sh
 
 Or work from a checkout. Run these from the repository root. You need Python 3.10 or newer. No wallet or RPC endpoint is needed.
 
-**Write your own Solana program and prove its rules.** If this is your first one, follow [the five-minute guide](docs/FIVE-MINUTES.md), in the browser or on your machine. This needs the Z3 solver, not Lean. The starter is a spending limit for an AI agent. There are also escrows for [SOL](examples/programs/escrow.crust) and [tokens](examples/programs/token_escrow.crust), and a [token launchpad](examples/programs/launch_curve.crust):
+**Write your own Solana program and prove its rules.** If you have never written a Solana program, start with the [beginner's guide](docs/beginners-guide.md) and [Studio's beginner mode](https://studio.crust.trade/#beginner). If this is your first one, follow [the five-minute guide](docs/FIVE-MINUTES.md), in the browser or on your machine. This needs the Z3 solver, not Lean. The starter is a spending limit for an AI agent. There are also escrows for [SOL](examples/programs/escrow.crust) and [tokens](examples/programs/token_escrow.crust), and a [token launchpad](examples/programs/launch_curve.crust):
 
 ```bash
 python3 -m pip install z3-solver==5.5.0

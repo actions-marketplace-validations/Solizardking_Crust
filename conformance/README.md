@@ -6,6 +6,7 @@ This catalog invites compiler authors, runtime developers and protocol teams to 
 
 ## Collaboration spotlight
 
+- [Independent replay of Raydium PR #234](raydium-234-replay.md) by [kevkaseeker-source](https://github.com/kevkaseeker-source) matched all 44,636 cases and all four ELF hashes.
 - [Rootbit ABI v2 peer receipt (PR #193)](https://github.com/Solizardking/Crust/pull/193): the generated TypeScript client matched 32 input-only cases, including 41 instruction bytes per case, four ordered account metas and the custom error map. A second local run emitted identical JSON. Rust and external confirmation remain pending; no runtime outcome is claimed from this receipt.
 - [Rootbit upstream ABI discussion](https://github.com/SrMessiSOL/rootbit/issues/27#issuecomment-7972156207): compare the independently generated JSON before moving to runtime parity.
 - [Sub-100 CU challenge](https://benchmarks.crust.trade/#sub-100): frozen accepted-case means on two different synthetic workloads, not a full transaction fee or VM-speed claim.
@@ -25,6 +26,13 @@ Every row links a pinned source file. The machine-readable [catalog](catalog.jso
 | Runtime comparison | [local-agave](https://github.com/Solizardking/Crust/blob/1f26cd82cbea90116e5e2e5085d366efa83c770b/native/AGAVE.md) | Local validator replay methodology; not general validator proof. |
 | Protocol arithmetic | [raydium-quote](https://github.com/Solizardking/Crust/blob/1f26cd82cbea90116e5e2e5085d366efa83c770b/docs/raydium-quote.md) | Quote calculation model and replay; not full token transfer or custody. |
 | Research evidence | [research-baseline](https://github.com/Solizardking/Crust/blob/1f26cd82cbea90116e5e2e5085d366efa83c770b/research/baselines/2026-12-22/README.md) | Pinned reference catalog; not audit, independent replay or production readiness. |
+
+## Related contributor research
+
+Kevin Ehrentraut ([GitHub](https://github.com/kevkaseeker-source), [X @KEBNH123](https://x.com/KEBNH123)) reported two separate experiments. Neither is an upstream conformance result.
+
+- [Solana and peaq](solana-peaq-observations.md) covers an offline model and a local compiler extension tested on Solana devnet and in peaq agung simulations.
+- [Local Lean Prover 7B experiments](https://github.com/kevkaseeker-source/local-ai-lean-research/blob/c78182285e69d65b9c02952ea72d427e4b7ead9f/README.md) compare CPU proof generation with Q4 and Q8 quantization. The study distinguishes generated drafts from proofs accepted by Lean and records a parser correction. It did not replay the Crust Research Lab proofs.
 
 ## Proposed participation tracks
 

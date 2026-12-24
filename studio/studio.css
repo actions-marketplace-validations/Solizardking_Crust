@@ -316,3 +316,30 @@ main:has(#section-lab:not([hidden])) .intro{display:none}
 .rules-list li.reject{border-left-color:var(--coral)}
 .rules-list strong{font:600 12.5px var(--mono)}
 .rules-list p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+
+/* Beginner mode: one button, the piggy bank, and three plain steps. */
+.beginner-cta{font-size:15px;font-weight:650;padding:11px 18px;min-height:44px;border-radius:10px;box-shadow:0 0 0 1px var(--purple),0 6px 24px -10px var(--purple)}
+.beginner{margin:0 0 16px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);background-image:linear-gradient(135deg,rgba(153,69,255,.10),rgba(20,241,149,.08))}
+.beginner-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.beginner-top h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.beginner-top .muted{font-size:13px}
+.beginner-status{scroll-margin-top:150px;margin:8px 0 14px;font-size:15px;line-height:1.5}
+.beginner-status.good{color:var(--green)}
+.beginner-status.reject{color:var(--coral)}
+.beginner-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.beginner-step{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:8px;opacity:.62;transition:opacity .15s}
+.beginner-step.current,.beginner-step.done{opacity:1}
+.beginner-step.current{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple)}
+.beginner-step.done{border-color:var(--green)}
+.beginner-step h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
+.beginner-step p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted);flex:1}
+.step-no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:650 12px var(--mono);background:var(--raised);border:1px solid var(--line);color:var(--text)}
+.beginner-step.done .step-no{background:var(--green);border-color:var(--green);color:#04120b}
+.beginner-step button{align-self:flex-start}
+.beginner-actions{display:flex;gap:8px;flex-wrap:wrap}
+body.beginner-mode .studio-nav,body.beginner-mode #wallet-connect-btn,body.beginner-mode #runtime-mode,body.beginner-mode .start,
+body.beginner-mode .file-tabs-bar,body.beginner-mode #break-rule,body.beginner-mode #share,body.beginner-mode #download-source,body.beginner-mode details.more,
+body.beginner-mode details.demos,body.beginner-mode .home-section,body.beginner-mode .result-panel .tabs,body.beginner-mode #view-artifact > .action-row,
+body.beginner-mode #artifact-output,body.beginner-mode #evidence-cards,body.beginner-mode #evidence .hint,body.beginner-mode #evidence .evidence-top,body.beginner-mode #rules .action-row{display:none}
+body.beginner-mode .intro p{max-width:60ch}
+@media(max-width:800px){.beginner-steps{grid-template-columns:1fr}.beginner{padding:14px}.beginner-entry{width:100%}.beginner-cta{width:100%}}

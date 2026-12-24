@@ -1,0 +1,177 @@
+{
+  "conservation": {
+    "arithmetic": "non-negative integers only",
+    "cash": "cash == custody_cash + pool_cash + cost",
+    "completed_residual": "residual_* == custody_* after completion; residual_cash holds reserved fees plus rounding dust",
+    "failed_rollback": "custody holds the full opening inventory and cash; pool, residual and cost are zero",
+    "inventory": "inventory == custody_inventory + pool_inventory"
+  },
+  "label": "local synthetic accounting preview",
+  "network": "none",
+  "related_checked_evidence": {
+    "note": "Separate existing quote replay and proofs; this receipt does not extend them to graduation.",
+    "raydium_exact_in_quote": "docs/raydium-quote.md"
+  },
+  "scenarios": [
+    {
+      "detail": {
+        "buckets": {
+          "cost": 1234,
+          "custody_cash": 5073,
+          "custody_inventory": 3,
+          "pool_cash": 493700,
+          "pool_inventory": 1000000,
+          "residual_cash": 5073,
+          "residual_inventory": 3
+        },
+        "failure_reason": null,
+        "opening": {
+          "cash": 500007,
+          "inventory": 1000003,
+          "reserved_fees": 5000
+        },
+        "status": "completed",
+        "terms": {
+          "cash_unit": 100,
+          "graduation_cost": 1234,
+          "token_unit": 1000
+        }
+      },
+      "expected": "completed",
+      "name": "happy_path_pending_to_completed",
+      "observed": "completed",
+      "passed": true
+    },
+    {
+      "detail": {
+        "buckets": {
+          "cost": 0,
+          "custody_cash": 500007,
+          "custody_inventory": 1000003,
+          "pool_cash": 0,
+          "pool_inventory": 0,
+          "residual_cash": 0,
+          "residual_inventory": 0
+        },
+        "failure_reason": "synthetic mock pool refusal",
+        "opening": {
+          "cash": 500007,
+          "inventory": 1000003,
+          "reserved_fees": 5000
+        },
+        "status": "failed",
+        "terms": {
+          "cash_unit": 100,
+          "graduation_cost": 1234,
+          "token_unit": 1000
+        }
+      },
+      "expected": "failed",
+      "name": "failure_path_pending_to_failed",
+      "observed": "failed",
+      "passed": true
+    },
+    {
+      "expected": true,
+      "name": "failure_keeps_funds_in_custody",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "expected": "rejected: transition",
+      "name": "double_complete_rejected",
+      "observed": "rejected: transition",
+      "passed": true
+    },
+    {
+      "expected": "rejected: transition",
+      "name": "fail_after_complete_rejected",
+      "observed": "rejected: transition",
+      "passed": true
+    },
+    {
+      "expected": "rejected: transition",
+      "name": "complete_after_fail_rejected",
+      "observed": "rejected: transition",
+      "passed": true
+    },
+    {
+      "expected": "rejected: transition",
+      "name": "double_fail_rejected",
+      "observed": "rejected: transition",
+      "passed": true
+    },
+    {
+      "detail": {
+        "cost": 1234,
+        "pool_cash": 493700,
+        "pool_inventory": 1000000,
+        "residual_cash": 5073,
+        "residual_cash_reserved_fees": 5000,
+        "residual_cash_rounding_dust": 73,
+        "residual_inventory": 3
+      },
+      "expected": true,
+      "name": "rounding_dust_conservation",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "expected": "rejected: conservation",
+      "name": "tampered_completion_rejected",
+      "observed": "rejected: conservation",
+      "passed": true
+    },
+    {
+      "expected": "rejected: conservation",
+      "name": "negative_balance_rejected",
+      "observed": "rejected: conservation",
+      "passed": true
+    },
+    {
+      "expected": "rejected: conservation",
+      "name": "fees_exceed_cash_rejected",
+      "observed": "rejected: conservation",
+      "passed": true
+    },
+    {
+      "expected": "rejected: conservation",
+      "name": "cost_exceeds_free_cash_rejected",
+      "observed": "rejected: conservation",
+      "passed": true
+    },
+    {
+      "expected": "failed",
+      "name": "cost_exceeds_free_cash_can_fail_with_funds_intact",
+      "observed": "failed",
+      "passed": true
+    }
+  ],
+  "schema": "crust/launchpad-graduation-model/v1",
+  "scope": "Offline model of a proposed graduation state machine with synthetic balances and a mock pool. Not a live Raydium CPI or interoperability result, not an audit, and not reviewed or endorsed by Raydium.",
+  "sources": {
+    "graduation_model.py": "52b36456daadb497c8d15e8b9450f32a37a5c8cafc89dd4d248fdedda1d317b1",
+    "test_graduation_model.py": "d62d1d19656ecfc4ed4b884b477120aafbf7d21c43678eb4d39bc8f177c3fa81"
+  },
+  "state_machine": {
+    "allowed": [
+      "pending -> completed",
+      "pending -> failed"
+    ],
+    "at_most_once_completion": "any transition out of completed or failed is rejected",
+    "states": [
+      "pending",
+      "completed",
+      "failed"
+    ],
+    "terminal": [
+      "completed",
+      "failed"
+    ]
+  },
+  "summary": {
+    "all_passed": true,
+    "scenarios": 13,
+    "scenarios_passed": 13
+  }
+}

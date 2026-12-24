@@ -35,6 +35,62 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+# The pq-verifier network feature -> the GENESIS key in crustcli/solana_ops.py.
+PQ_NETWORKS = {"edgenet": "edgenet", "devnet": "devnet", "mainnet": "mainnet-beta"}
+
+
+def pq_verifier_network_state():
+    """(rust genesis by feature, Cargo features, build receipts, checked-in EdgeNet hash)."""
+    verifier = HERE / "pq-verifier"
+    rust = dict(re.findall(r'#\[cfg\(feature = "(\w+)"\)\]\s*pub const GENESIS: Address = '
+                           r'Address::from_str_const\("([1-9A-HJ-NP-Za-km-z]+)"\)',
+                           (verifier / "src/lib.rs").read_text(encoding="utf-8")))
+    cargo = (verifier / "Cargo.toml").read_text(encoding="utf-8")
+    section = re.split(r"(?m)^\[", cargo.split("[features]", 1)[1], maxsplit=1)[0]
+    features = set(re.findall(r"(?m)^(\w[\w-]*) =", section))
+    if not re.search(r'(?m)^default = \["edgenet"\]$', section):
+        features.discard("edgenet")  # a plain build must stay the EdgeNet build
+    receipts = {n: json.loads((verifier / f"receipts/{n}.json").read_text(encoding="utf-8"))
+                for n in PQ_NETWORKS}
+    return rust, features, receipts, (verifier / "program.so.sha256").read_text().split()[0]
+
+
+def pq_verifier_network_errors(rust, features, receipts, edgenet_hash):
+    """Every way the verifier source, build config, and receipts can disagree on a network."""
+    from crustcli.solana_ops import GENESIS
+    errors = []
+    if set(rust) != set(PQ_NETWORKS):
+        errors.append(f"verifier GENESIS features {sorted(rust)} != {sorted(PQ_NETWORKS)}")
+    if not set(PQ_NETWORKS) <= features:
+        errors.append(f"Cargo features {sorted(features)} miss a network")
+    if set(receipts) != set(PQ_NETWORKS):
+        errors.append(f"receipts {sorted(receipts)} != {sorted(PQ_NETWORKS)}")
+    hashes = {}
+    for network, key in PQ_NETWORKS.items():
+        if rust.get(network) != GENESIS[key]:
+            errors.append(f"{network}: verifier genesis {rust.get(network)} != GENESIS[{key!r}] {GENESIS[key]}")
+        receipt = receipts.get(network) or {}
+        if receipt.get("network") != network:
+            errors.append(f"{network}: receipt is labelled {receipt.get('network')!r}")
+        if receipt.get("genesis") != GENESIS[key]:
+            errors.append(f"{network}: receipt genesis {receipt.get('genesis')} != GENESIS[{key!r}] {GENESIS[key]}")
+        if not re.fullmatch(r"[0-9a-f]{64}", receipt.get("sha256") or ""):
+            errors.append(f"{network}: receipt sha256 {receipt.get('sha256')!r} is not a SHA-256")
+        hashes.setdefault(receipt.get("sha256"), []).append(network)
+        command = receipt.get("build_command") or ""
+        if network == "edgenet":
+            if "--features" in command:
+                errors.append("edgenet: receipt command selects a feature, but edgenet is the default")
+        elif f"--no-default-features --features {network}" not in command:
+            errors.append(f"{network}: receipt command does not select only the {network} feature")
+    for digest, networks in hashes.items():
+        if len(networks) > 1:
+            errors.append(f"networks {networks} share build hash {digest}")
+    if (receipts.get("edgenet") or {}).get("sha256") != edgenet_hash:
+        errors.append("edgenet: receipt hash != program.so.sha256, the EdgeNet build changed")
+    return errors
+
+
 class FeatureTest(unittest.TestCase):
     def refuse(self, source, message):
         with self.assertRaises(CompileError) as caught:
@@ -154,6 +210,42 @@ class LaunchpadTest(unittest.TestCase):
 
     def test_the_idl_covers_every_instruction(self):
         self.assertEqual(len(idl(parse_program(SOURCE))["instructions"]), 16)
+
+    def test_the_verifier_builds_for_each_network_with_that_networks_genesis(self):
+        self.assertEqual(pq_verifier_network_errors(*pq_verifier_network_state()), [])
+
+    def test_a_mismatched_genesis_or_receipt_is_refused(self):
+        # Negative controls: each mutation of the real state must be caught, so
+        # the consistency check above cannot pass on a wrong-network build.
+        import copy
+        rust, features, receipts, edgenet_hash = pq_verifier_network_state()
+
+        swapped = dict(rust, devnet=rust["edgenet"], edgenet=rust["devnet"])
+        self.assertTrue(pq_verifier_network_errors(swapped, features, receipts, edgenet_hash))
+
+        wrong_label = copy.deepcopy(receipts)
+        wrong_label["devnet"]["network"] = "edgenet"
+        self.assertTrue(pq_verifier_network_errors(rust, features, wrong_label, edgenet_hash))
+
+        wrong_genesis = copy.deepcopy(receipts)
+        wrong_genesis["mainnet"]["genesis"] = receipts["devnet"]["genesis"]
+        self.assertTrue(pq_verifier_network_errors(rust, features, wrong_genesis, edgenet_hash))
+
+        stale = copy.deepcopy(receipts)
+        stale["edgenet"]["sha256"] = receipts["devnet"]["sha256"]
+        self.assertTrue(pq_verifier_network_errors(rust, features, stale, edgenet_hash))
+
+        same_hash = copy.deepcopy(receipts)
+        same_hash["mainnet"]["sha256"] = receipts["devnet"]["sha256"]
+        self.assertTrue(pq_verifier_network_errors(rust, features, same_hash, edgenet_hash))
+
+        wrong_command = copy.deepcopy(receipts)
+        wrong_command["devnet"]["build_command"] = receipts["mainnet"]["build_command"]
+        self.assertTrue(pq_verifier_network_errors(rust, features, wrong_command, edgenet_hash))
+
+        self.assertTrue(pq_verifier_network_errors(rust, features - {"devnet"}, receipts, edgenet_hash))
+        missing = {n: r for n, r in receipts.items() if n != "mainnet"}
+        self.assertTrue(pq_verifier_network_errors(rust, features, missing, edgenet_hash))
 
     @unittest.skipUnless(HAS_VM, "needs solders")
     def test_it_trades_like_the_mainnet_program(self):

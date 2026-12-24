@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Claim a payout · Crust bounties</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="frame">
+    <header class="top">
+      <a class="brand" href="/" aria-label="Crust bounty board home">
+        <img src="/crust-logomark.svg" alt="" width="28" height="28">
+        <span>Crust <span class="brand-sub">bounty board</span></span>
+      </a>
+      <span class="account" id="account"></span>
+    </header>
+    <main class="claims">
+      <h1>Claim a payout</h1>
+      <p class="lede">For accepted bounties. We never ask for a seed phrase, wallet connection, signature, fee or deposit.</p>
+      <p class="message" id="message" role="status"></p>
+      <div id="content"><p>Loading…</p></div>
+    </main>
+  </div>
+  <script src="/private.js"></script>
+  <script src="/claim.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@ from .errors import CompileError
 from .program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, ERR_NO_MATCH, ERR_USED, MARK_RENT, SIGNS, SYSTEM_SIZES,
                       TOKEN_FIELDS, TOKEN_PROGRAM_BYTES, TOKENS, WRITES, Assign, Field, IfStmt, Mark, Require, Send,
                       authority_name, data_size, layouts, network_sizes, parse_program)
+from .program_opt import optimize_body
 from .sbpf_draft_amm import _emit_wide_product, emit_draft_divide
 from .sbpf_finance_amm import CallAsm
 from .sbpf_finance_wide import (ADD, ADDI, DIV, EXIT, JA, JEQI, JNE, JNEI, LDX, LDXB, MOD, MOV, MOVI, MUL, ST, STX,
@@ -46,7 +47,8 @@ class Build:
 
 
 class _Gen:
-    def __init__(self, program, sizes=SYSTEM_SIZES):
+    def __init__(self, program, sizes=SYSTEM_SIZES, optimize=False):
+        self.optimize = optimize
         self.program, self.asm, self.uses_divide = program, CallAsm(), False
         self.sizes = sizes
         self.errors = {}
@@ -121,10 +123,20 @@ class _Gen:
         self.account_checks(ins)
         env = {name: ("mem", 1, self.ix + ins.arg_offset(name)) for name, _ in ins.args}
         env.update({n: ("mem", 1, self.at[n] + 8) for n, kind, typ in ins.accounts if not typ and kind not in TOKENS})
+        start, labels = len(self.asm.rows), len(self.asm.labels)
         self.statements(ins.body, env)
+        if self.optimize and len(self.asm.labels) == labels:  # no label inside, so nothing jumps into it
+            self.shorten(start)
         self.op(MOVI, 0, i=0)
         self.op(EXIT)
         self.asm.label(other)
+
+    def shorten(self, start):
+        asm = self.asm
+        jumps = {k - start: name for k, name in asm.jumps if k >= start}
+        rows, jumps = optimize_body(asm.rows[start:], jumps, set(self.errors.values()))
+        asm.rows[start:] = rows
+        asm.jumps = [(k, name) for k, name in asm.jumps if k < start] + [(start + k, name) for k, name in jumps.items()]
 
     def account_checks(self, ins):
         bad, program_id = self.error(ERR_ACCOUNT), self.ix + ins.size
@@ -658,15 +670,16 @@ class _Gen:
         return Divider(entry, start, split, normal, done, overflow, (done + 1, overflow + 1))
 
 
-def compile_program(source, network="both"):
+def compile_program(source, network="both", optimize=False):
     """Compile checked source. Returns a ``Build`` with the ELF and hints for the prover.
 
     ``network`` is the compile-time target: "both" (the default) emits a layout
     for each System Program account size; "devnet" or "mainnet" emits only that
     network's layout, so the ELF is smaller and runs only there.
+    ``optimize`` keeps values in registers; see ``program_opt``.
     """
     program = parse_program(source)
-    gen = _Gen(program, network_sizes(network))
+    gen = _Gen(program, network_sizes(network), optimize)
     divider = gen.build()
     try:
         return Build(elf(gen.asm.code()), program, divider)

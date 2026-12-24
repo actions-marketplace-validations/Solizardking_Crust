@@ -49,8 +49,9 @@ interpreter and as generated Python, not in the native program.
 ## Cost
 
 The program uses 167 CU on average for everyday amounts (231 at most) and 279 for very large ones (374 at most).
-That covers the pricing and its input checks only. Raydium's program was not compiled for Solana here, so this is
-not a comparison.
+That covers the pricing and its input checks only. For a same-VM LiteSVM CU comparison against `raydium-cp-swap`
+`CurveCalculator::swap_base_input` (`3d69122`) and a stripped quote-only Rust `u128` baseline compiled to sBPF v3,
+see [`docs/raydium-same-vm-benchmark.md`](./raydium-same-vm-benchmark.md).
 
 ## The byte checker
 

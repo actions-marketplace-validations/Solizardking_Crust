@@ -1,0 +1,14 @@
+{
+  "name": "crust-bounty-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live Crust bounty board for bounty.crust.trade (backend + frontend)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

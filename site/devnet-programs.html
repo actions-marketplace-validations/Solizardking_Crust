@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crust Devnet Program Explorer</title>
+<style>body{background:#090a10;color:#f1f5f9;font:16px system-ui;margin:0;padding:24px}main{max-width:860px;margin:auto}h1{font-size:clamp(30px,5vw,52px);margin:12px 0}strong,.brand{color:#14f195}p{line-height:1.5;color:#bbc4d0}input{box-sizing:border-box;width:100%;padding:14px;color:white;background:#161923;border:1px solid #52556a;border-radius:10px;font:inherit}article{padding:20px;margin:16px 0;border:1px solid #9945ff;border-radius:12px;background:#14161e}code{overflow-wrap:anywhere}a{color:#14f195}small{color:#bbb}button{font:inherit}</style>
+<main><div class="brand">CRUST / DEVNET</div><h1>Program Explorer</h1>
+<p>Browse explicitly published deployment evidence. This preview does not scan the chain or establish source-language identity. A reported deployment is not a current-byte verification.</p>
+<label for="search">Search public catalog</label><input id="search" placeholder="Program name, status, public evidence...">
+<div id="records" aria-live="polite"></div><small>Read-only static catalog. No wallet or RPC connection. Not a security audit.</small>
+</main><script>
+"use strict";
+// Empty until publishers opt in and public evidence is reviewed.
+const records = [];
+const box=document.getElementById("records");
+const search=document.getElementById("search");
+function render(){
+  const query=search.value.trim().toLowerCase();
+  const matches=records.filter(r=>[r.name,r.status,r.evidence].join(" ").toLowerCase().includes(query));
+  box.replaceChildren();
+  if(!matches.length){const p=document.createElement("p");p.textContent=records.length?"No matching entries.":"No published entries yet. The catalog is ready for opt-in receipts.";box.append(p);return;}
+  for(const r of matches){const item=document.createElement("article");const title=document.createElement("h2");title.textContent=r.name;const status=document.createElement("p");status.textContent=r.status;const evidence=document.createElement("code");evidence.textContent=r.evidence;item.append(title,status,evidence);box.append(item);}
+}
+search.addEventListener("input",render);render();
+</script></html>
