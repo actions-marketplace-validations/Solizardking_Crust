@@ -22,7 +22,7 @@
   }
   function link(href, text, cls) {
     var a = el("a", cls, text);
-    a.href = href; a.rel = "noopener"; a.target = "_blank";
+    a.href = href; a.rel = "noopener noreferrer"; a.target = "_blank";
     return a;
   }
   function sol(x) { return (Math.round((Number(x) || 0) * 100) / 100).toFixed(2) + " SOL"; }
@@ -32,6 +32,28 @@
     var d = new Date(iso);
     if (isNaN(d)) return iso;
     return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  }
+
+  function pickSlotPr(s) {
+    var urls = [s.pr_url, s.submission_url];
+    for (var i = 0; i < urls.length; i++) {
+      if (urls[i] && typeof urls[i] === "string") {
+        var m = urls[i].match(/\/pull\/(\d+)/);
+        if (m) return Number(m[1]);
+      }
+    }
+    var g = s.github;
+    if (g && Array.isArray(g.linked_prs) && g.linked_prs.length) {
+      if (s.contributor) {
+        var who = s.contributor.toLowerCase();
+        for (var j = g.linked_prs.length - 1; j >= 0; j--) {
+          var lp = g.linked_prs[j];
+          if (lp && lp.number && lp.author && lp.author.toLowerCase() === who) return Number(lp.number);
+        }
+      }
+      return null;
+    }
+    return null;
   }
 
   function renderKpis(t) {
@@ -103,14 +125,39 @@
       c.appendChild(act);
     }
     if (s.note) c.appendChild(el("p", "note", s.note));
+
+    var actions = el("div", "card-actions");
+    var hasPrimary = false;
     if (s.status === "paid" && s.receipt_url) {
       var amt = s.paid_amount !== null && s.paid_amount !== undefined ? s.paid_amount + " " + (s.paid_asset || "SOL") + " · " : "";
-      c.appendChild(link(s.receipt_url, "✓ Paid " + amt + "view on Solscan ↗", "receipt"));
+      actions.appendChild(link(s.receipt_url, "✓ Paid " + amt + "view on Solscan ↗", "receipt"));
+      hasPrimary = true;
     } else if (s.status === "accepted" && state.data.claims_open) {
-      c.appendChild(link("/claim", "Claim your payout →", "cta"));
+      actions.appendChild(link("/claim", "Claim your payout →", "cta"));
+      hasPrimary = true;
     } else if (s.status === "open") {
-      c.appendChild(link(s.issue_url, "Request activation on GitHub →", "cta"));
+      actions.appendChild(link(s.issue_url, "Request activation on GitHub →", "cta"));
+      hasPrimary = true;
     }
+
+    var prNum = pickSlotPr(s);
+    if (prNum && $("verify-form")) {
+      var vbtn = el("button", "btn quiet btn-verify", "Verify PR #" + prNum);
+      vbtn.type = "button";
+      vbtn.addEventListener("click", function () {
+        $("v-target").value = s.slot_id;
+        $("v-pr").value = String(prNum);
+        $("v-user").value = s.contributor || "";
+        var sec = $("verify");
+        if (sec && typeof sec.scrollIntoView === "function") {
+          sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        runVerify();
+      });
+      actions.appendChild(vbtn);
+      hasPrimary = true;
+    }
+    if (hasPrimary) c.appendChild(actions);
     return c;
   }
 
@@ -139,6 +186,161 @@
     }).then(function (d) { state.data = d; render(); }).catch(function (e) {
       if (!state.data) $("cards").textContent = "";
       if (!state.data) $("cards").appendChild(el("p", "empty", "Could not load bounties: " + e.message));
+    });
+  }
+
+  // Four-gate claim eligibility verifier
+  function showErrors(lines) {
+    var box = $("v-errors");
+    if (!box) return;
+    box.textContent = "";
+    if (!lines || !lines.length) {
+      box.hidden = true;
+      return;
+    }
+    var ul = el("ul");
+    lines.forEach(function (msg) { ul.appendChild(el("li", null, msg)); });
+    box.appendChild(ul);
+    box.hidden = false;
+  }
+
+  function setGate(key, pillId, detailId, checks, details) {
+    var passed = checks && checks[key] === true;
+    var pill = $(pillId);
+    var detail = $(detailId);
+    if (!pill || !detail) return;
+    pill.textContent = passed ? "PASS" : "FAIL";
+    pill.dataset.state = passed ? "pass" : "fail";
+    detail.textContent = (details && details[key]) || (passed ? "verified" : "failed");
+  }
+
+  function renderVerifyResult(report, qs) {
+    var resultBox = $("v-result");
+    var badge = $("v-badge");
+    var summary = $("v-summary");
+    var checked = $("v-checked");
+    var linksBox = $("v-links");
+    var snippetWrap = $("v-snippet-wrap");
+    var snippet = $("v-snippet");
+
+    badge.src = "/api/verify-claim.svg?" + qs;
+    badge.alt = report.eligible ? "crust claim: eligible" : "crust claim: ineligible";
+
+    var checks = report.checks || {};
+    var passedCount = ["fork", "pr_from_fork", "activated", "signoff"].filter(function (k) { return checks[k] === true; }).length;
+    if (report.errors && report.errors.length) {
+      summary.textContent = "Verification incomplete (" + passedCount + "/4 gates passed) — fail-closed";
+      summary.dataset.state = "error";
+    } else if (report.eligible) {
+      summary.textContent = "Eligible for review (" + passedCount + "/4 gates passed)";
+      summary.dataset.state = "pass";
+    } else {
+      summary.textContent = "Ineligible (" + passedCount + "/4 gates passed)";
+      summary.dataset.state = "fail";
+    }
+    checked.textContent = report.checked_at ? "Checked " + when(report.checked_at) : "";
+
+    setGate("fork", "vg-fork-pill", "vg-fork-detail", checks, report.details);
+    setGate("pr_from_fork", "vg-pr-pill", "vg-pr-detail", checks, report.details);
+    setGate("activated", "vg-act-pill", "vg-act-detail", checks, report.details);
+    setGate("signoff", "vg-sign-pill", "vg-sign-detail", checks, report.details);
+
+    if (Array.isArray(report.unsigned_commits) && report.unsigned_commits.length) {
+      var listText = " Missing on: " + report.unsigned_commits.slice(0, 6).map(function (sha) { return String(sha).slice(0, 7); }).join(", ");
+      if (report.unsigned_commits.length > 6) listText += " (+" + (report.unsigned_commits.length - 6) + " more)";
+      $("vg-sign-detail").textContent += listText;
+    }
+
+    linksBox.textContent = "";
+    var anyLink = false;
+    if (report.fork_url) { linksBox.appendChild(link(report.fork_url, "Fork repository ↗", "v-ext-link")); anyLink = true; }
+    if (report.pr_url) { linksBox.appendChild(link(report.pr_url, "Pull request #" + report.pr + " ↗", "v-ext-link")); anyLink = true; }
+    if (report.activation_comment_url) { linksBox.appendChild(link(report.activation_comment_url, "Activation comment ↗", "v-ext-link")); anyLink = true; }
+    linksBox.hidden = !anyLink;
+
+    var origin = window.location.origin;
+    var badgeUrl = origin + "/api/verify-claim.svg?" + qs;
+    var jsonUrl = origin + "/api/verify-claim?" + qs;
+    snippet.value = "[![crust claim](" + badgeUrl + ")](" + jsonUrl + ")";
+    snippetWrap.hidden = false;
+
+    showErrors(report.errors || []);
+    resultBox.hidden = false;
+  }
+
+  function runVerify() {
+    var targetRaw = ($("v-target").value || "").trim().replace(/^#/, "");
+    var prRaw = ($("v-pr").value || "").trim().replace(/^#/, "");
+    var userRaw = ($("v-user").value || "").trim().replace(/^@/, "");
+    var btn = $("v-submit");
+
+    if (!targetRaw) {
+      $("v-result").hidden = true;
+      showErrors(["Enter a slot ID (e.g. crust-258-1) or issue number (e.g. 258)."]);
+      return;
+    }
+    if (!/^[1-9]\d{0,8}$/.test(prRaw)) {
+      $("v-result").hidden = true;
+      showErrors(["Enter a valid positive PR number."]);
+      return;
+    }
+
+    var params = new URLSearchParams();
+    if (/^[1-9]\d{0,8}$/.test(targetRaw)) params.set("issue", targetRaw);
+    else params.set("slot", targetRaw);
+    params.set("pr", prRaw);
+    if (userRaw) params.set("user", userRaw);
+
+    var qs = params.toString();
+    btn.disabled = true;
+    btn.textContent = "Checking…";
+    showErrors([]);
+
+    fetch("/api/verify-claim?" + qs, { cache: "no-cache" }).then(function (r) {
+      return r.json().then(function (body) { return { ok: r.ok, status: r.status, body: body }; });
+    }).then(function (res) {
+      if (!res.ok) {
+        $("v-result").hidden = true;
+        showErrors([res.body && res.body.error ? res.body.error : "HTTP " + res.status]);
+        return;
+      }
+      renderVerifyResult(res.body, qs);
+    }).catch(function (err) {
+      $("v-result").hidden = true;
+      showErrors(["Could not verify claim: " + err.message]);
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = "Verify claim";
+    });
+  }
+
+  var form = $("verify-form");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      runVerify();
+    });
+  }
+  var copyBtn = $("v-copy");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var input = $("v-snippet");
+      if (!input || !input.value) return;
+      var done = function () {
+        copyBtn.textContent = "Copied!";
+        setTimeout(function () { copyBtn.textContent = "Copy badge"; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(done).catch(function () {
+          input.select();
+          document.execCommand("copy");
+          done();
+        });
+      } else {
+        input.select();
+        document.execCommand("copy");
+        done();
+      }
     });
   }
 

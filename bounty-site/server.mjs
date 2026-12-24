@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createClaims } from "./claims.mjs";
+import { createClaimVerifier, parseClaimQuery, renderClaimBadgeSvg } from "./verify-claim.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(HERE, "public");
@@ -178,23 +179,47 @@ function sendJson(req, res, code, body, extra = {}) {
   res.end(req.method === "HEAD" ? undefined : text);
 }
 
+function sendSvg(req, res, code, svg, extra = {}) {
+  const etag = '"' + createHash("sha1").update(svg).digest("hex") + '"';
+  res.writeHead(code, { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "no-cache", ETag: etag, ...extra });
+  res.end(req.method === "HEAD" ? undefined : svg);
+}
+
+function clientIp(req) {
+  return (req.headers["x-forwarded-for"] || "").toString().split(",")[0].trim() || req.socket.remoteAddress || "?";
+}
+
 export function createServer(opts = {}) {
   const board = opts.board || createBoard(opts);
   const claims = opts.claims || createClaims({ board });
+  const token = opts.token ?? process.env.GITHUB_TOKEN ?? "";
+  const fetchImpl = opts.fetch || globalThis.fetch;
+  const claimVerifier =
+    opts.claimVerifier ||
+    createClaimVerifier({
+      fetch: fetchImpl,
+      token,
+      repo: board.repo || process.env.GITHUB_REPO || "Solizardking/Crust",
+      cacheTtlMs: opts.verifyCacheMs,
+      maintainers: opts.maintainers,
+    });
   const refreshLimit = Number(opts.refreshLimit ?? process.env.REFRESH_RATE_LIMIT ?? 6);
   const refreshWindowMs = Number(opts.refreshWindowMs ?? 60000);
+  const verifyLimit = Number(opts.verifyLimit ?? process.env.VERIFY_RATE_LIMIT ?? 15);
+  const verifyWindowMs = Number(opts.verifyWindowMs ?? 60000);
   const hits = new Map();
+  const verifyHits = new Map();
   const commentCache = new Map();
 
-  function rateLimited(ip) {
+  function checkRateLimit(bucket, ip, limit, windowMs) {
     const now = Date.now();
-    const arr = (hits.get(ip) || []).filter((t) => now - t < refreshWindowMs);
-    if (arr.length >= refreshLimit) {
-      hits.set(ip, arr);
+    const arr = (bucket.get(ip) || []).filter((t) => now - t < windowMs);
+    if (arr.length >= limit) {
+      bucket.set(ip, arr);
       return true;
     }
     arr.push(now);
-    hits.set(ip, arr);
+    bucket.set(ip, arr);
     return false;
   }
 
@@ -202,12 +227,11 @@ export function createServer(opts = {}) {
     const key = String(issue);
     const c = commentCache.get(key);
     if (c && Date.now() - c.at < 60000) return c.value;
-    const token = opts.token ?? process.env.GITHUB_TOKEN ?? "";
     const headers = { Accept: "application/vnd.github+json", "User-Agent": "crust-bounty-site" };
     if (token) headers.Authorization = "Bearer " + token;
     let value;
     try {
-      const res = await (opts.fetch || globalThis.fetch)(
+      const res = await fetchImpl(
         "https://api.github.com/repos/" + board.repo + "/issues/" + issue + "/comments?per_page=100",
         { headers, signal: AbortSignal.timeout(10000) }
       );
@@ -251,6 +275,39 @@ export function createServer(opts = {}) {
           slots: ok ? board.state.ledger.slots.length : 0,
           sse_clients: board.listeners.size,
         });
+      }
+
+      if ((p === "/api/verify-claim" || p === "/api/verify-claim.svg") && (req.method === "GET" || req.method === "HEAD")) {
+        const wantsSvg = p === "/api/verify-claim.svg" || (url.searchParams.get("format") || "").trim().toLowerCase() === "svg";
+        if (checkRateLimit(verifyHits, clientIp(req), verifyLimit, verifyWindowMs)) {
+          if (wantsSvg) {
+            return sendSvg(req, res, 429, renderClaimBadgeSvg({ errors: ["rate limited"] }), { "Retry-After": "60" });
+          }
+          return sendJson(req, res, 429, { error: "too many verification requests" }, { "Retry-After": "60" });
+        }
+        await board.ensure();
+        const parsed = parseClaimQuery(url.searchParams, board.state.ledger);
+        if (!parsed.ok) {
+          if (wantsSvg) {
+            return sendSvg(req, res, parsed.status, renderClaimBadgeSvg({ errors: [parsed.error] }));
+          }
+          const body = { error: parsed.error };
+          if (parsed.slot_id) body.slot_id = parsed.slot_id;
+          return sendJson(req, res, parsed.status, body);
+        }
+        const report = await claimVerifier.verify({
+          repo: board.repo || (board.state.ledger && board.state.ledger.repo) || "Solizardking/Crust",
+          pr: parsed.params.pr,
+          slot_id: parsed.params.slot_id,
+          issue: parsed.params.issue,
+          user: parsed.params.user,
+          ledger: board.state.ledger,
+          refresh: parsed.params.refresh,
+        });
+        if (wantsSvg) {
+          return sendSvg(req, res, 200, renderClaimBadgeSvg(report));
+        }
+        return sendJson(req, res, 200, report);
       }
 
       if (p === "/api/bounties" && (req.method === "GET" || req.method === "HEAD")) {
@@ -312,8 +369,9 @@ export function createServer(opts = {}) {
       }
 
       if (p === "/api/refresh" && req.method === "POST") {
-        const ip = (req.headers["x-forwarded-for"] || "").toString().split(",")[0].trim() || req.socket.remoteAddress || "?";
-        if (rateLimited(ip)) return sendJson(req, res, 429, { error: "too many refresh requests" }, { "Retry-After": "60" });
+        if (checkRateLimit(hits, clientIp(req), refreshLimit, refreshWindowMs)) {
+          return sendJson(req, res, 429, { error: "too many refresh requests" }, { "Retry-After": "60" });
+        }
         await board.refresh();
         return sendJson(req, res, 200, {
           status: board.state.ledger ? "ok" : "degraded",
@@ -357,6 +415,7 @@ export function createServer(opts = {}) {
 
   server.board = board;
   server.claims = claims;
+  server.claimVerifier = claimVerifier;
   return server;
 }
 

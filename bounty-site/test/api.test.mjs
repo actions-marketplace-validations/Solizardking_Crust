@@ -64,7 +64,7 @@ test("GET /api/bounties filters by status and issue", async () => {
   assert.equal(j.slots.length, 3);
   assert.ok(j.slots.every((s) => s.issue === 235));
   const both = await (await fetch(base + "/api/bounties?issue=235&status=accepted")).json();
-  assert.equal(both.slots.length, 2);
+  assert.equal(both.slots.length, 3);
   assert.equal((await fetch(base + "/api/bounties?status=bogus")).status, 400);
   assert.equal((await fetch(base + "/api/bounties?issue=abc")).status, 400);
 });

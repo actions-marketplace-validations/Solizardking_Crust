@@ -1,6 +1,8 @@
 (function () {
   "use strict";
   var c = window.claims, el = c.el;
+  var gate = { eligible: false };
+  var buttons = [];
 
   function summary(claim) {
     return c.details([["Address", claim.address], ["Paid in", claim.asset], ["Email", claim.email || "None"],
@@ -16,6 +18,8 @@
     function asset(name) {
       return el("label", {}, [el("input", { type: "radio", name: "asset", value: name, required: true, checked: old.asset === name }), " " + name]);
     }
+    var submit = el("button", { className: "btn", textContent: slot.claim ? "Update claim" : "Submit claim", disabled: !gate.eligible });
+    buttons.push(submit);
     var f = el("form", {}, [
       field("address", "Your Solana address", "text", old.address),
       field("address_again", "Paste it again", "text"),
@@ -24,10 +28,11 @@
       el("label", { className: "check" }, [el("input", { type: "checkbox", name: "public_receipt", checked: !!old.public_receipt }),
         " You may link the payment receipt from the GitHub issue"]),
       el("p", { className: "hint", textContent: "Payments on Solana are public. A linked receipt lets anyone connect your GitHub name to this wallet." }),
-      el("button", { className: "btn", textContent: slot.claim ? "Update claim" : "Submit claim" }),
+      submit,
     ]);
     f.onsubmit = function (e) {
       e.preventDefault();
+      if (!gate.eligible) return c.say("Please star and fork Solizardking/Crust on GitHub before claiming.");
       var d = new FormData(f);
       c.api("/api/claims/" + encodeURIComponent(slot.slot_id), {
         address: d.get("address").trim(), address_again: d.get("address_again").trim(), asset: d.get("asset"),
@@ -52,6 +57,53 @@
     return box;
   }
 
+  function item(ok, label, href, linkText) {
+    return el("li", { className: ok ? "done" : "todo" }, [
+      el("span", { className: "mark", textContent: ok ? "✅" : "⬜", ariaHidden: "true" }),
+      " " + label + " ",
+      el("a", { href: href, target: "_blank", rel: "noopener noreferrer", textContent: linkText }),
+      el("span", { className: "sr", textContent: ok ? " (done)" : " (not yet)" }),
+    ]);
+  }
+
+  var checklistBox = null;
+  function checklist(g) {
+    gate = g || { starred: false, forked: false, eligible: false };
+    var recheck = el("button", { className: "btn quiet", type: "button", textContent: "Re-check GitHub" });
+    recheck.onclick = function () {
+      recheck.disabled = true;
+      recheck.textContent = "Checking…";
+      c.api("/api/claims/me?refresh=1").then(function (me) {
+        renderChecklist(me.github_checks);
+        c.say(me.github_checks && me.github_checks.eligible ? "Thanks! Your star and fork are verified." : "Not verified yet. GitHub can take a few seconds to show a new star or fork.");
+      }).catch(function (e) { recheck.disabled = false; recheck.textContent = "Re-check GitHub"; c.say(e.message); });
+    };
+    return el("section", { className: "card checklist" }, [
+      el("h2", { textContent: "Before you claim" }),
+      el("p", { className: "hint", textContent: "Please star and fork Solizardking/Crust with this GitHub account." }),
+      el("ul", {}, [
+        item(!!gate.starred, "Star Solizardking/Crust", "https://github.com/Solizardking/Crust", "Open the repo"),
+        item(!!gate.forked, "Fork Solizardking/Crust", "https://github.com/Solizardking/Crust/fork", "Fork it"),
+      ]),
+      recheck,
+    ]);
+  }
+
+  function renderChecklist(g) {
+    var next = checklist(g);
+    if (checklistBox && checklistBox.parentNode) checklistBox.replaceWith(next);
+    checklistBox = next;
+    buttons.forEach(function (b) { b.disabled = !gate.eligible; });
+  }
+
+  function share(url) {
+    return el("section", { className: "card share" }, [
+      el("h2", { textContent: "Claim submitted" }),
+      el("p", { className: "hint", textContent: "Thanks! Share it on X if you like. The post never includes your wallet address." }),
+      el("a", { className: "cta share-btn", href: url, target: "_blank", rel: "noopener noreferrer", textContent: "Share on X" }),
+    ]);
+  }
+
   function load(message) {
     return c.api("/api/claims/me").then(function (me) {
       c.say(message);
@@ -60,8 +112,13 @@
         el("p", { textContent: "Sign in with the GitHub account your bounty was accepted for. We only see your public profile." }),
         el("a", { className: "cta", href: "/auth/login", textContent: "Sign in with GitHub" }));
       c.account(me.user.login);
-      var parts = me.slots.map(card);
-      if (!parts.length) parts.push(el("p", { textContent: "No bounty is assigned to this GitHub account." }));
+      buttons = [];
+      var parts = [];
+      if (me.share_url) parts.push(share(me.share_url));
+      var canClaim = me.slots.some(function (s) { return s.status === "accepted" && !(s.claim && s.claim.status === "approved"); });
+      if (canClaim) { checklistBox = checklist(me.github_checks); parts.push(checklistBox); }
+      parts = parts.concat(me.slots.map(card));
+      if (!me.slots.length) parts.push(el("p", { textContent: "No bounty is assigned to this GitHub account." }));
       if (me.contact_email) parts.push(el("p", { className: "hint" }, ["Questions about a claim: ", el("a", { href: "mailto:" + me.contact_email, textContent: me.contact_email })]));
       if (me.user.owner) parts.push(el("p", {}, [el("a", { href: "/review", textContent: "Review claims" })]));
       c.show.apply(null, parts);

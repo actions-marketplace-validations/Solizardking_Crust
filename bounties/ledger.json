@@ -6,7 +6,7 @@
   "payout_channel": "DM @crustlanguage on X",
   "reward_note": "Each slot pays 0.25 SOL or the USDC equivalent on Solana mainnet-beta. Payout addresses are shared privately and never posted publicly.",
   "updated_at": "2026-12-24T00:18:00Z",
-  "synced_at": "2026-12-24T00:39:33Z",
+  "synced_at": "2026-12-24T01:39:57Z",
   "issues": {
     "108": {
       "title": "Bounty: prove admission.crust refines OrderAdmission.lean (checked u64, PR #107)",
@@ -15,12 +15,12 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 3,
-      "updated_at": "2026-12-23T23:11:03Z",
+      "comments": 4,
+      "updated_at": "2026-12-24T00:58:02Z",
       "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-23T23:11:03Z",
-        "url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8012486391"
+        "author": "kevkaseeker-source",
+        "created_at": "2026-12-24T00:58:02Z",
+        "url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8015299538"
       },
       "linked_prs": [
         {
@@ -29,6 +29,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/257",
           "author": "Solizardking"
+        },
+        {
+          "number": 279,
+          "title": "Tier 1: admission.crust refines OrderAdmission.lean (#108)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/279",
+          "author": "creasylol"
         }
       ]
     },
@@ -37,12 +44,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/235",
       "state": "open",
       "labels": [],
-      "comments": 9,
-      "updated_at": "2026-12-24T00:05:38Z",
+      "comments": 10,
+      "updated_at": "2026-12-24T00:56:32Z",
       "last_comment": {
-        "author": "5200zlwz-droid",
-        "created_at": "2026-12-24T00:05:38Z",
-        "url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8013939371"
+        "author": "Solizardking",
+        "created_at": "2026-12-24T00:56:32Z",
+        "url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8015262238"
       },
       "linked_prs": [
         {
@@ -57,6 +64,20 @@
           "title": "Bounty board: living BOUNTIES.md, bounty.crust.trade site, guarded payout workflow",
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/257",
+          "author": "Solizardking"
+        },
+        {
+          "number": 277,
+          "title": "Bounty board: accept crust-235-3 and activate crust-254-2",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/277",
+          "author": "Solizardking"
+        },
+        {
+          "number": 278,
+          "title": "bounty-site: star + fork gate and Share on X on /claim",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/278",
           "author": "Solizardking"
         }
       ]
@@ -196,6 +217,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/270",
           "author": "Solizardking"
+        },
+        {
+          "number": 280,
+          "title": "Prove checked-u64 launchpad accounting and fee claims in Lean",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/280",
+          "author": "qhuynguyen0812-cyber"
         }
       ]
     },
@@ -205,7 +233,7 @@
       "state": "open",
       "labels": [],
       "comments": 9,
-      "updated_at": "2026-12-24T00:39:22Z",
+      "updated_at": "2026-12-24T00:42:37Z",
       "last_comment": {
         "author": "Solizardking",
         "created_at": "2026-12-24T00:39:22Z",
@@ -225,6 +253,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/273",
           "author": "TANGJIE-0212"
+        },
+        {
+          "number": 275,
+          "title": "Bounty board: accept crust-253-1 (TANGJIE-0212, #253 / PR #273)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/275",
+          "author": "Solizardking"
         }
       ]
     },
@@ -233,12 +268,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/254",
       "state": "open",
       "labels": [],
-      "comments": 12,
-      "updated_at": "2026-12-24T00:28:30Z",
+      "comments": 13,
+      "updated_at": "2026-12-24T01:07:13Z",
       "last_comment": {
-        "author": "mrbuho-O",
-        "created_at": "2026-12-24T00:28:30Z",
-        "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014544028"
+        "author": "Solizardking",
+        "created_at": "2026-12-24T00:56:33Z",
+        "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8015262538"
       },
       "linked_prs": [
         {
@@ -261,20 +296,27 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/274",
           "author": "mrbuho-O"
+        },
+        {
+          "number": 277,
+          "title": "Bounty board: accept crust-235-3 and activate crust-254-2",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/277",
+          "author": "Solizardking"
         }
       ]
     },
     "258": {
       "title": "Bounty: claim verification gate for Crust bounties (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/258",
-      "state": "open",
+      "state": "closed",
       "labels": [],
-      "comments": 9,
-      "updated_at": "2026-12-24T00:17:43Z",
+      "comments": 11,
+      "updated_at": "2026-12-24T01:39:46Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T00:17:43Z",
-        "url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8014262915"
+        "created_at": "2026-12-24T01:39:46Z",
+        "url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8016372856"
       },
       "linked_prs": [
         {
@@ -290,6 +332,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/270",
           "author": "Solizardking"
+        },
+        {
+          "number": 281,
+          "title": "bounty: add 4-gate claim verification CLI, workflow, API and badge (#258)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/281",
+          "author": "TranDuy-eth"
         }
       ]
     },
@@ -397,19 +446,21 @@
       "contributor": "5200zlwz-droid",
       "contributor_id": 231824345,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_report_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2026-12-30",
       "activated_at": "2026-12-23T22:15:21Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-24T00:56:00Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Confirmed 5:15 PM ET Dec 23 for 300-case refusal-reason breakdown; report not posted yet."
+      "note": "Accepted: offline replay of 44,636 synthetic cases, exact 4-ELF + JSON receipt match, independent Python oracle + 178,544 LiteSVM runs (0 diffs), and 300-case refusal breakdown (x==0, y==0, x+gross>u64::MAX, identical across all 3 Rust baselines). Submit address at bounty.crust.trade/claim.",
+      "report_comment_url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8013939371",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8015262238"
     },
     {
       "slot_id": "crust-243-1",
@@ -620,6 +671,28 @@
       "report_comment_url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014353307"
     },
     {
+      "slot_id": "crust-254-2",
+      "issue": 254,
+      "title": "Launchpad: target upper bound & follow-up security fix PR",
+      "scope": "Combined follow-up PR adding the target upper bound and private-advisory fix, regression tests, and regenerated proof/replay receipts.",
+      "contributor": "mrbuho-O",
+      "contributor_id": 355083923,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_report_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-30",
+      "activated_at": "2026-12-24T00:56:00Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Activated Dec 23 7:56 PM ET for combined launchpad follow-up fix PR (target upper bound + private security fix + regression tests + receipts)."
+    },
+    {
       "slot_id": "crust-258-1",
       "issue": 258,
       "title": "Claim verification gate for Crust bounties",
@@ -627,20 +700,22 @@
       "contributor": "TranDuy-eth",
       "contributor_id": 150023574,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_pr_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2026-12-30",
       "activated_at": "2026-12-24T00:17:43Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-24T01:40:00Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Claim verification gate for Crust bounties; activated for TranDuy-eth 7:17 PM ET Dec 23 under the revised zero-star-check scope (fork, PR from fork, maintainer activation, commit sign-off); PR from fork pending.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8014262915"
+      "note": "Accepted: PR #281 merged (4-gate claim verification CLI, workflow, board API/badge; 8/8 Python + 38/38 bounty-site Node tests passing). Submit address at bounty.crust.trade/claim.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8014262915",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8016372856",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/281"
     },
     {
       "slot_id": "crust-259-1",

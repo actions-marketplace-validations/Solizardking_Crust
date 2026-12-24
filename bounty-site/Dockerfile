@@ -13,7 +13,7 @@ COPY . /tmp/ctx
 RUN set -eu; \
     if [ -f /tmp/ctx/bounty-site/server.mjs ]; then SRC=/tmp/ctx/bounty-site; else SRC=/tmp/ctx; fi; \
     mkdir -p /srv/app /srv/bounties; \
-    cp -R "$SRC/server.mjs" "$SRC/claims.mjs" "$SRC/package.json" "$SRC/public" "$SRC/data" /srv/app/; \
+    cp -R "$SRC/server.mjs" "$SRC/claims.mjs" "$SRC/verify-claim.mjs" "$SRC/package.json" "$SRC/public" "$SRC/data" /srv/app/; \
     if [ -f /tmp/ctx/bounties/ledger.json ]; then cp /tmp/ctx/bounties/ledger.json /srv/bounties/ledger.json; \
     else cp "$SRC/data/ledger.json" /srv/bounties/ledger.json; fi; \
     rm -rf /tmp/ctx; \

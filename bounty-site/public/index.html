@@ -18,6 +18,7 @@
         <span>Crust <span class="brand-sub">bounty board</span></span>
       </a>
       <nav class="top-links">
+        <a href="#verify">Check claim</a>
         <a href="#how">How it works</a>
         <a href="https://github.com/Solizardking/Crust/blob/main/BOUNTIES.md" rel="noopener">BOUNTIES.md</a>
         <a href="https://github.com/Solizardking/Crust/issues?q=is%3Aissue+bounty" rel="noopener">GitHub issues</a>
@@ -52,7 +53,86 @@
     </section>
 
     <main id="cards" class="cards" aria-live="polite"><p class="empty">Loading bounties…</p></main>
-  <script src="/app.js"></script>
+
+    <section class="verify" id="verify" aria-labelledby="verify-heading">
+      <div class="verify-head">
+        <div>
+          <p class="eyebrow">Four-gate fail-closed check</p>
+          <h2 id="verify-heading">Check claim eligibility</h2>
+          <p class="verify-lede">Verifies a real fork, PR opened from that fork, authorized maintainer activation, and DCO commit sign-off across all PR commits.</p>
+        </div>
+        <a class="verify-api-link" href="/api/verify-claim?issue=258&amp;pr=275">JSON API</a>
+      </div>
+
+      <form id="verify-form" class="verify-form" novalidate>
+        <label class="v-field" for="v-target">
+          <span>Slot ID or Issue #</span>
+          <input id="v-target" name="target" type="text" placeholder="crust-258-1 or 258" autocomplete="off" required>
+        </label>
+        <label class="v-field" for="v-pr">
+          <span>PR #</span>
+          <input id="v-pr" name="pr" type="text" inputmode="numeric" placeholder="275" autocomplete="off" required>
+        </label>
+        <label class="v-field" for="v-user">
+          <span>GitHub username <em class="v-opt">(optional)</em></span>
+          <input id="v-user" name="user" type="text" placeholder="TranDuy-eth" autocomplete="off">
+        </label>
+        <button id="v-submit" class="btn v-submit" type="submit">Verify claim</button>
+      </form>
+
+      <div id="v-errors" class="verify-errors" role="alert" hidden></div>
+
+      <div id="v-result" class="verify-result" aria-live="polite" hidden>
+        <div class="verify-result-top">
+          <div class="verify-badge-wrap">
+            <img id="v-badge" alt="Claim verification badge" height="22">
+            <span id="v-summary" class="verify-summary"></span>
+          </div>
+          <span id="v-checked" class="verify-checked"></span>
+        </div>
+
+        <div id="v-gates" class="gate-grid">
+          <article class="gate-card" data-gate="fork">
+            <div class="gate-head">
+              <h3>Fork</h3>
+              <span class="gate-pill" id="vg-fork-pill">—</span>
+            </div>
+            <p class="gate-detail" id="vg-fork-detail"></p>
+          </article>
+          <article class="gate-card" data-gate="pr_from_fork">
+            <div class="gate-head">
+              <h3>PR from fork</h3>
+              <span class="gate-pill" id="vg-pr-pill">—</span>
+            </div>
+            <p class="gate-detail" id="vg-pr-detail"></p>
+          </article>
+          <article class="gate-card" data-gate="activated">
+            <div class="gate-head">
+              <h3>Maintainer activation</h3>
+              <span class="gate-pill" id="vg-act-pill">—</span>
+            </div>
+            <p class="gate-detail" id="vg-act-detail"></p>
+          </article>
+          <article class="gate-card" data-gate="signoff">
+            <div class="gate-head">
+              <h3>Commit sign-off</h3>
+              <span class="gate-pill" id="vg-sign-pill">—</span>
+            </div>
+            <p class="gate-detail" id="vg-sign-detail"></p>
+          </article>
+        </div>
+
+        <div id="v-links" class="verify-links" hidden></div>
+
+        <div id="v-snippet-wrap" class="verify-snippet" hidden>
+          <label class="v-snippet-label" for="v-snippet">Embeddable badge Markdown</label>
+          <div class="v-snippet-row">
+            <input id="v-snippet" type="text" readonly>
+            <button id="v-copy" class="btn quiet v-copy" type="button">Copy badge</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="how" id="how">
       <h2>How it works</h2>
@@ -70,5 +150,6 @@
       <span>Crust is an independent project. Not affiliated with or endorsed by Solana.</span>
     </footer>
   </div>
+  <script src="/app.js"></script>
 </body>
 </html>

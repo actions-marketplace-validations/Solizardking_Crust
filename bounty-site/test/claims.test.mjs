@@ -4,7 +4,31 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createServer } from "../server.mjs";
-import { createClaims, checkAddress } from "../claims.mjs";
+import { createClaims, checkAddress, shareText, shareUrl } from "../claims.mjs";
+import vm from "node:vm";
+
+// Fake GitHub for the star and fork checks. gh: { starred, forked, starStatus, forkStatus, renamedFork, calls }
+export function fakeGithub(url, opt, gh, who) {
+  (gh.calls ||= []).push(url);
+  const u = new URL(url);
+  if (u.pathname === "/user/starred/Solizardking/Crust") {
+    if (gh.starStatus) return new Response(null, { status: gh.starStatus });
+    return new Response(null, { status: gh.starred === false ? 404 : 204 });
+  }
+  if (u.pathname.startsWith("/users/")) {
+    const starred = gh.publicStarred ?? gh.starred !== false;
+    return Response.json(starred ? [{ full_name: "other/repo" }, { full_name: "Solizardking/Crust" }] : [{ full_name: "other/repo" }]);
+  }
+  if (/^\/repos\/[^/]+\/Crust$/.test(u.pathname) && !u.pathname.startsWith("/repos/Solizardking/")) {
+    if (gh.renamedFork || gh.forked === false) return Response.json({ message: "Not Found" }, { status: 404 });
+    if (gh.sameNameNotFork) return Response.json({ fork: false });
+    return Response.json({ fork: true, parent: { full_name: "solizardking/crust" } });
+  }
+  if (u.pathname === "/repos/Solizardking/Crust/forks") {
+    return Response.json(gh.renamedFork && gh.forked !== false ? [{ owner: { id: 99 } }, { owner: { id: who } }] : [{ owner: { id: 99 } }]);
+  }
+  throw new Error("unexpected GitHub call " + url);
+}
 
 // Public, well-known addresses. No real claimant data.
 const WALLET = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"; // devnet USDC mint, an ordinary key
@@ -15,7 +39,7 @@ function slot(id, status, contributor_id) {
   return { slot_id: id, issue: 9, title: "T " + id, status, contributor: "winner", contributor_id, reward_sol: 0.25, reward_label: "0.25 SOL" };
 }
 
-async function start(t, { slots, dir, time, source = "github:x@main" } = {}) {
+async function start(t, { slots, dir, time, source = "github:x@main", gh = {} } = {}) {
   dir ||= fs.mkdtempSync(path.join(os.tmpdir(), "claims-"));
   slots ||= [slot("a", "accepted", WINNER), slot("b", "active", WINNER), slot("c", "accepted", undefined)];
   const board = { state: { ledger: { slots }, source }, ensure: async () => {}, refresh: async () => {}, listeners: new Set() };
@@ -28,8 +52,10 @@ async function start(t, { slots, dir, time, source = "github:x@main" } = {}) {
       assert.ok(b.code_verifier && b.client_secret === "sec");
       return Response.json(b.code === "good" ? { access_token: "tok-secret" } : { error: "bad" });
     }
-    assert.equal(opt.headers.Authorization, "Bearer tok-secret");
-    return Response.json({ id: who, login: "user" + who });
+    if (!new URL(url).pathname.startsWith("/users/")) assert.equal(opt.headers.Authorization, "Bearer tok-secret");
+    else assert.equal(opt.headers.Authorization, undefined);
+    if (url === "https://api.github.com/user") return Response.json({ id: who, login: "user" + who });
+    return fakeGithub(url, opt, gh, who);
   };
   const clock = time || { now: Date.now() };
   const claims = createClaims({ board, env, fetch: github, now: () => clock.now });
@@ -174,4 +200,100 @@ test("a reassigned slot hides the old claim, and an old bundled ledger cannot be
   assert.equal((await (await s.go("/api/claims/me", { headers: { cookie: next } })).json()).slots[0].claim, null);
   s.board.state.source = "local:data/ledger.json";
   assert.equal((await s.post("/api/claims/a", next, good)).status, 503);
+});
+
+test("star and fork checks: both missing, star only, fork only, both present", async (t) => {
+  for (const [starred, forked] of [[false, false], [true, false], [false, true], [true, true]]) {
+    const s = await start(t, { gh: { starred, forked } });
+    const { cookie } = await s.signIn(WINNER);
+    const me = await (await s.go("/api/claims/me", { headers: { cookie } })).json();
+    assert.deepEqual([me.github_checks.starred, me.github_checks.forked, me.github_checks.eligible], [starred, forked, starred && forked]);
+    assert.ok(!Number.isNaN(Date.parse(me.github_checks.checked_at)));
+    assert.ok(!JSON.stringify(me).includes("tok-secret"));
+    const r = await s.post("/api/claims/a", cookie, good);
+    if (starred && forked) assert.equal(r.status, 200);
+    else {
+      assert.equal(r.status, 403);
+      const msg = (await r.json()).error;
+      assert.match(msg, /Solizardking\/Crust/);
+      assert.equal(/star/.test(msg), !starred);
+      assert.equal(/fork/.test(msg), !forked);
+    }
+  }
+});
+
+test("a renamed fork is found in the fork list, and a same-name repo that is not a fork does not count", async (t) => {
+  const s = await start(t, { gh: { renamedFork: true } });
+  const { cookie } = await s.signIn(WINNER);
+  assert.equal((await (await s.go("/api/claims/me", { headers: { cookie } })).json()).github_checks.forked, true);
+  const s2 = await start(t, { gh: { sameNameNotFork: true } });
+  const c2 = (await s2.signIn(WINNER)).cookie;
+  assert.equal((await (await s2.go("/api/claims/me", { headers: { cookie: c2 } })).json()).github_checks.forked, false);
+});
+
+test("when the star endpoint refuses the token, the public starred list is used", async (t) => {
+  const s = await start(t, { gh: { starStatus: 403, publicStarred: true } });
+  const { cookie } = await s.signIn(WINNER);
+  assert.equal((await (await s.go("/api/claims/me", { headers: { cookie } })).json()).github_checks.starred, true);
+});
+
+test("checks are cached briefly, and refresh=1 re-checks right away", async (t) => {
+  const gh = { starred: false, forked: true };
+  const s = await start(t, { gh });
+  const { cookie } = await s.signIn(WINNER);
+  const get = async (q = "") => (await (await s.go("/api/claims/me" + q, { headers: { cookie } })).json()).github_checks;
+  assert.equal((await get()).starred, false);
+  gh.starred = true;
+  assert.equal((await get()).starred, false);
+  assert.equal((await get("?refresh=1")).starred, true);
+  // A cached refusal does not block a claim once the user has starred and forked.
+  gh.starred = false;
+  s.clock.now += 31000;
+  await get();
+  gh.starred = true;
+  assert.equal((await s.post("/api/claims/a", cookie, good)).status, 200);
+});
+
+test("the session cookie holds the token encrypted and stays small", async (t) => {
+  const s = await start(t);
+  const { cookie } = await s.signIn(WINNER);
+  assert.ok(!cookie.includes("tok-secret"));
+  assert.ok(cookie.length < 1024, "cookie length " + cookie.length);
+});
+
+test("Share on X names the slots and reward, tags @crustlanguage, and never includes the address", async (t) => {
+  const one = shareText([{ issue: 235, reward_sol: 0.25, address: WALLET }]);
+  assert.equal(one, "Just claimed my @crustlanguage bounty on Crust (0.25 SOL — #235)! Verified Solana programs in Crust.\n\nhttps://bounty.crust.trade");
+  const many = shareText([{ issue: 235, reward_sol: 0.25 }, { issue: 243, reward_sol: 0.25 }]);
+  assert.match(many, /bounties on Crust \(0\.5 SOL — #235, #243\)/);
+  assert.ok(shareUrl([{ issue: 235, reward_sol: 0.25 }]).startsWith("https://x.com/intent/tweet?text="));
+
+  const s = await start(t, { slots: [
+    { slot_id: "a", issue: 235, title: "A", status: "accepted", contributor_id: WINNER, reward_sol: 0.25, reward_label: "0.25 SOL" },
+    { slot_id: "d", issue: 243, title: "D", status: "accepted", contributor_id: WINNER, reward_sol: 0.25, reward_label: "0.25 SOL" }] });
+  const { cookie } = await s.signIn(WINNER);
+  assert.equal((await (await s.go("/api/claims/me", { headers: { cookie } })).json()).share_url, null);
+  await s.post("/api/claims/a", cookie, { ...good, email: "w@example.com" });
+  let me = await (await s.go("/api/claims/me", { headers: { cookie } })).json();
+  let text = new URL(me.share_url).searchParams.get("text");
+  assert.match(text, /@crustlanguage/);
+  assert.match(text, /#235/);
+  assert.ok(!text.includes(WALLET) && !me.share_url.includes(WALLET) && !text.includes("example.com"));
+  await s.post("/api/claims/d", cookie, good);
+  me = await (await s.go("/api/claims/me", { headers: { cookie } })).json();
+  text = new URL(me.share_url).searchParams.get("text");
+  assert.match(text, /#235, #243/);
+  assert.ok(!text.includes(WALLET));
+});
+
+test("the claim page scripts have no inline handlers and link to X safely", async () => {
+  const js = fs.readFileSync(new URL("../public/claim.js", import.meta.url), "utf8");
+  const html = fs.readFileSync(new URL("../public/claim.html", import.meta.url), "utf8");
+  assert.match(js, /Re-check GitHub/);
+  assert.match(js, /\/api\/claims\/me\?refresh=1/);
+  assert.match(js, /Share on X/);
+  assert.match(js, /noopener noreferrer/);
+  assert.ok(!/\son[a-z]+=/i.test(html));
+  assert.ok(!/<script(?![^>]*src=)/i.test(html));
+  new vm.Script(js);
 });

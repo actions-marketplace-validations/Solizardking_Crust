@@ -11,6 +11,9 @@ const DAY = 86400000;
 const KEEP_AFTER_PAID = 30 * DAY;
 const SESSION_MS = 3600000;
 const LOGIN_MS = 600000;
+const REPO = "Solizardking/Crust";
+const CHECK_CACHE_MS = 30000;
+const MAX_PAGES = 5;
 const REQUIRED = ["SITE_URL", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "CLAIMS_KEY", "CLAIMS_OWNER_ID", "CLAIMS_DIR"];
 
 export class ClaimError extends Error {
@@ -85,6 +88,25 @@ function sealer(master, purpose) {
     },
   };
 }
+
+// ---- GitHub star and fork checks ----
+
+const ghHeaders = (token) => ({
+  Accept: "application/vnd.github+json", "User-Agent": "crust-bounty-site", "X-GitHub-Api-Version": "2022-11-28",
+  ...(token ? { Authorization: "Bearer " + token } : {}),
+});
+const lower = (x) => String(x || "").toLowerCase();
+
+/** Text for the winner's "Share on X" post. It names slots and rewards, never the payout address. */
+export function shareText(slots) {
+  const issues = [...new Set(slots.map((s) => "#" + s.issue))];
+  const sol = slots.reduce((sum, s) => sum + (Number(s.reward_sol) || 0), 0);
+  const amount = sol ? Math.round(sol * 1000) / 1000 + " SOL — " : "";
+  const many = slots.length > 1;
+  return "Just claimed my @crustlanguage " + (many ? "bounties" : "bounty") + " on Crust (" + amount + issues.join(", ") +
+    ")! Verified Solana programs in Crust.\n\nhttps://bounty.crust.trade";
+}
+export const shareUrl = (slots) => "https://x.com/intent/tweet?text=" + encodeURIComponent(shareText(slots));
 
 // ---- service ----
 
@@ -219,12 +241,74 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
         headers: { ...headers, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(10000) });
       const user = await u.json();
       if (!u.ok || !Number.isSafeInteger(user.id) || typeof user.login !== "string") throw new Error("no user");
-      // The token is dropped here. Only the account ID and name are kept, for an hour.
-      const session = sessions.seal({ id: user.id, login: user.login, exp: now() + SESSION_MS });
+      // The token is kept, encrypted, in the HttpOnly session cookie for an hour. It has no scopes (public data
+      // only) and is used to check that the account starred and forked Solizardking/Crust. It is never sent to the page.
+      const session = sessions.seal({ id: user.id, login: user.login, token: String(token), exp: now() + SESSION_MS });
       return redirect(res, pending.to, [clear, setCookie("session", session, SESSION_MS)]);
     } catch {
       return redirect(res, "/claim?error=signin", [clear]);
     }
+  }
+
+  const checks = new Map(); // user id -> { at, result }
+
+  async function gh(url, token) {
+    try {
+      return await fetch(url, { headers: ghHeaders(token), signal: AbortSignal.timeout(8000) });
+    } catch {
+      return null;
+    }
+  }
+
+  async function starred(user) {
+    if (user.token) {
+      const r = await gh("https://api.github.com/user/starred/" + REPO, user.token);
+      if (r && r.status === 204) return true;
+      if (r && r.status === 404) return false;
+    }
+    // Fallback: the public list of starred repositories (also for sessions made before the token was kept).
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const r = await gh("https://api.github.com/users/" + encodeURIComponent(user.login) + "/starred?per_page=100&page=" + page, null);
+      if (!r || !r.ok) return false;
+      const list = await r.json().catch(() => null);
+      if (!Array.isArray(list)) return false;
+      if (list.some((x) => lower(x?.full_name) === lower(REPO))) return true;
+      if (list.length < 100) return false;
+    }
+    return false;
+  }
+
+  async function forked(user) {
+    const r = await gh("https://api.github.com/repos/" + encodeURIComponent(user.login) + "/Crust", user.token);
+    if (r && r.ok) {
+      const repo = await r.json().catch(() => null);
+      if (repo?.fork === true && lower(repo.parent?.full_name) === lower(REPO)) return true;
+    }
+    // Fallback for a renamed fork: look through the forks of Solizardking/Crust for this account.
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const f = await gh("https://api.github.com/repos/" + REPO + "/forks?per_page=100&page=" + page, user.token);
+      if (!f || !f.ok) return false;
+      const list = await f.json().catch(() => null);
+      if (!Array.isArray(list)) return false;
+      if (list.some((x) => x?.owner?.id === user.id)) return true;
+      if (list.length < 100) return false;
+    }
+    return false;
+  }
+
+  async function githubChecks(user, refresh) {
+    const hit = checks.get(user.id);
+    if (!refresh && hit && now() - hit.at < CHECK_CACHE_MS) return hit.result;
+    const [star, fork] = await Promise.all([starred(user), forked(user)]);
+    const result = { starred: star, forked: fork, eligible: star && fork, checked_at: new Date(now()).toISOString() };
+    if (checks.size > 5000) checks.clear();
+    checks.set(user.id, { at: now(), result });
+    return result;
+  }
+
+  function gateMessage(g) {
+    const missing = [!g.starred && "star", !g.forked && "fork"].filter(Boolean).join(" and ");
+    return "Please " + missing + " " + REPO + " on GitHub before claiming, then press Re-check GitHub.";
   }
 
   const own = (slot, user) => Number.isSafeInteger(slot.contributor_id) && slot.contributor_id === user.id;
@@ -233,14 +317,17 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     return c && c.github_id === slot.contributor_id ? c : null;
   };
 
-  async function me(res, user) {
+  async function me(res, user, refresh) {
     if (!user) return json(res, 200, { open: true, user: null });
     const all = await slots();
     purge(all);
     const mine = all.filter((s) => own(s, user));
+    const claimed = mine.filter((s) => current(s));
     json(res, 200, {
       open: true,
       user: { login: user.login, owner: user.id === owner },
+      github_checks: await githubChecks(user, refresh),
+      share_url: claimed.length ? shareUrl(claimed) : null,
       contact_email: mine.some((s) => s.status === "accepted") ? env.CLAIMS_EMAIL || null : null,
       slots: mine.map((s) => ({
         slot_id: s.slot_id, issue: s.issue, title: s.title, status: s.status, reward: s.reward_label, claim: current(s) })),
@@ -253,6 +340,9 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     if (!slot || !own(slot, user)) throw new ClaimError(403, "This slot was not accepted for your GitHub account.");
     if (slot.status !== "accepted") throw new ClaimError(409, "This slot is not accepted and waiting for payment.");
     if (current(slot)?.status === "approved") throw new ClaimError(409, "This claim is already approved. Ask the maintainer to reopen it.");
+    const gate = await githubChecks(user, false);
+    const fresh = gate.eligible ? gate : await githubChecks(user, true);
+    if (!fresh.eligible) throw new ClaimError(403, gateMessage(fresh));
     const { address, ordinary_wallet } = checkAddress(body.address);
     if (body.address_again !== address) throw new ClaimError(400, "The two addresses do not match.");
     if (body.asset !== "SOL" && body.asset !== "USDC") throw new ClaimError(400, "Choose SOL or USDC.");
@@ -304,7 +394,7 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
       if (get && p === "/auth/login") return login(res, url), true;
       if (get && p === "/auth/callback") return await callback(req, res, url), true;
       const user = unseal(sessions, req, "session");
-      if (get && p === "/api/claims/me") return await me(res, user), true;
+      if (get && p === "/api/claims/me") return await me(res, user, url.searchParams.get("refresh") === "1"), true;
       // Another site cannot send this Origin, so it cannot act with a visitor's cookie.
       if (req.method === "POST" && req.headers.origin !== site) throw new ClaimError(403, "Wrong origin.");
       if (req.method === "POST" && p === "/auth/logout") return json(res, 200, {}, { "Set-Cookie": setCookie("session", "", 0) }), true;

@@ -19,6 +19,8 @@ npm test
 | `GET /api/health` | `status`, `last_sync`, `source`, slot count |
 | `GET /api/bounties` | Pool totals (total, available, active, accepted, paid), all slots with live GitHub issue metadata. Filters: `?status=open|active|accepted|paid`, `?issue=235` |
 | `GET /api/bounties/:slotId` | One slot plus a summary of recent issue comments (`?comments=0` skips the GitHub call) |
+| `GET /api/verify-claim` | Fail-closed 4-gate claim check (`fork`, `pr_from_fork`, `activated`, `signoff`) returning `crust/bounty-claim-verification/v1` JSON (or SVG with `?format=svg`). Requires `?pr=<num>` and `?slot=<id>` or `?issue=<num>`; optional `?user=<login>`, `?refresh=1`. Zero star checks. |
+| `GET /api/verify-claim.svg` | Same query parameters and 4-gate verification as `/api/verify-claim`, always returning an XML-escaped SVG badge (`image/svg+xml; charset=utf-8`). |
 | `GET /api/events` | Server-Sent Events stream: `hello` on connect, `update` when the board changes |
 | `POST /api/refresh` | Refresh now (rate-limited per client) |
 
@@ -34,6 +36,21 @@ npm test
 | `LEDGER_PATH` | auto | Explicit ledger file (`../bounties/ledger.json`, then `data/ledger.json`) |
 | `SYNC_INTERVAL_MS` | `60000` | Cache lifetime / refresh interval |
 | `REFRESH_RATE_LIMIT` | `6` | `POST /api/refresh` calls per client per minute |
+| `VERIFY_RATE_LIMIT` | `15` | `GET /api/verify-claim` and `.svg` calls per client per minute (separate bucket from `/api/refresh`) |
+
+## Claim verification gate
+
+`GET /api/verify-claim` and `GET /api/verify-claim.svg` run a fail-closed,
+zero-dependency check (`verify-claim.mjs`) across four gates only:
+
+1. `fork` — claimant owns a genuine fork of `Solizardking/Crust` (probes PR head repo, `/repos/{user}/Crust`, and paginated `/forks`).
+2. `pr_from_fork` — PR author matches claimant, base is `Solizardking/Crust`, head repo is a non-deleted fork owned by claimant whose parent is `Solizardking/Crust`.
+3. `activated` — an authorized maintainer (`OWNER`, `MEMBER`, or `COLLABORATOR`) posted a positive activation comment for `@claimant` on the issue (ignoring quoted/code blocks, wrong slot IDs, and refusal/redirect comments). Cross-checks `ledger.json` slot owner when a slot ID is provided.
+4. `signoff` — every commit across all paginated PR commit pages includes a valid `Signed-off-by: Name <email>` trailer.
+
+No repository star check is performed. Successful checks are cached in memory
+for 30 seconds (bounded to 500 entries; bypassed with `?refresh=1`). Reports
+with API or network errors are never cached and always return `eligible: false`.
 
 ## Claims
 
@@ -52,6 +69,13 @@ Winners of accepted bounties can claim at `/claim`, and the maintainer reviews c
 - A slot can be claimed only when it is `accepted` in the ledger on GitHub and its `contributor_id` equals the
   signed-in account's ID. Take the ID from the contributor's own comment on the issue (`user.id` in the GitHub API), so a
   renamed or reused username cannot claim.
+- Before claiming, the signed-in account must have starred and forked `Solizardking/Crust`. The server checks this
+  with GitHub (`/api/claims/me` returns `github_checks`; `?refresh=1` re-checks), and `POST /api/claims/...` answers 403
+  if either is missing. For this, the GitHub token (no scopes, public data only) is kept encrypted in the HttpOnly
+  session cookie for an hour and is never sent to the page. If the token cannot be used, the public starred list and
+  the repository's fork list are checked instead.
+- After a claim is submitted, `/claim` shows a **Share on X** link that tags @crustlanguage. It names the slots and
+  reward, never the payout address.
 - Claims are kept in one AES-256-GCM encrypted file and deleted 30 days after the slot is marked paid. Run one replica only.
 - If the file cannot be decrypted, the server stops instead of starting empty.
 - On Railway, a volume belongs to root and this image does not run as root, so set `RAILWAY_RUN_UID=0`.
