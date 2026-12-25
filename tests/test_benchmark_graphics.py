@@ -44,14 +44,17 @@ class Graphics(unittest.TestCase):
     def test_bonding_curve_claims_match_the_receipts(self):
         c = render.receipt("replay", "examples/launchpad/results")["compute_units"]
         c["entry"] = render.receipt("my-result", "examples/launchpad/entries/0sumTX")["compute_units"]["rust"]
+        leader = render.receipt("my-result", "examples/launchpad/entries/0sumTX-round2")["compute_units"]["rust"]
         both = lambda v: (v["median"], v["worst"])
         text = (ROOT / "examples/launchpad/CHALLENGE.md").read_text(encoding="utf-8")
-        for name, k, mark in (("**Crust, round 2**", "crust", "**"), ("@0sumTX, round 1 winner", "entry", "")):
-            (buy, worst_buy), (sell, worst_sell), claim = both(c[k]["buy"]), both(c[k]["sell"]), c[k]["claim_fees"]
+        for name, v, mark in (("**@0sumTX, round 2 leader**", leader, "**"), ("**Crust, round 2**", c["crust"], "**"),
+                              ("@0sumTX, round 1 winner", c["entry"], "")):
+            (buy, worst_buy), (sell, worst_sell), claim = both(v["buy"]), both(v["sell"]), v["claim_fees"]
             self.assertIn(f"| {name} | {mark}{buy}{mark} / {worst_buy} | {mark}{sell}{mark} / {worst_sell} | {mark}{claim}{mark} |", text)
         self.assertIn(f"Crust stands at {c['crust']['buy']['median'] + c['crust']['sell']['median'] + c['crust']['claim_fees']} ", text)
+        self.assertIn(f"@0sumTX stands at {leader['buy']['median'] + leader['sell']['median'] + leader['claim_fees']}.", text)
         site = (ROOT / "site/benchmarks.html").read_text(encoding="utf-8")
-        for k, v in c.items():  # "Crust is ahead again" and the art stop being true if any of these change
+        for k, v in c.items():  # the art, which shows the start of round 2, stops being true if any of these change
             self.assertIn(f"{10 ** 6 // v['buy']['median']:,}", site)
             if k != "crust":
                 self.assertTrue(all(c["crust"][op]["median"] < v[op]["median"] for op in ("buy", "sell"))

@@ -1,0 +1,67 @@
+C01: expected accepted, consensus accepted (None), relay True (None), pass=True
+C02: expected accepted, consensus accepted (None), relay True (None), pass=True
+C03: expected rejected, consensus rejected (Script evaluated without error but finished with a false/empty top stack element), relay False (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)), pass=True
+C04: expected accepted, consensus accepted (None), relay True (None), pass=True
+C05: expected accepted, consensus accepted (None), relay True (None), pass=True
+C06a: expected accepted, consensus accepted (None), relay True (None), pass=True
+C06b: expected accepted, consensus accepted (None), relay True (None), pass=True
+C07: expected accepted, consensus accepted (None), relay True (None), pass=True
+C08: expected rejected, consensus rejected (Script evaluated without error but finished with a false/empty top stack element), relay False (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)), pass=True
+C09: expected accepted, consensus accepted (None), relay True (None), pass=True
+C10: expected rejected, consensus rejected (Dummy CHECKMULTISIG argument must be zero), relay False (mempool-script-verify-flag-failed (Dummy CHECKMULTISIG argument must be zero)), pass=True
+C11: expected rejected, consensus rejected (Script evaluated without error but finished with a false/empty top stack element), relay False (mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)), pass=True
+C12: expected accepted, consensus accepted (None), relay False (mempool-script-verify-flag-failed (OP_IF/NOTIF argument must be minimal)), pass=True
+C13: expected accepted, consensus accepted (None), relay False (mempool-script-verify-flag-failed (OP_IF/NOTIF argument must be minimal)), pass=True
+C14: expected accepted, consensus accepted (None), relay False (mempool-script-verify-flag-failed (OP_IF/NOTIF argument must be minimal)), pass=True
+C15: expected accepted, consensus accepted (None), relay True (None), pass=True
+C16: expected accepted, consensus accepted (None), relay False (bad-witness-nonstandard), pass=True
+C17: expected rejected, consensus rejected (Push value size limit exceeded), relay False (bad-witness-nonstandard), pass=True
+C18: expected accepted, consensus accepted (None), relay True (None), pass=True
+C19: expected rejected, consensus rejected (bad-txns-nonfinal), relay False (non-BIP68-final), pass=True
+C20: expected accepted, consensus accepted (None), relay True (None), pass=True
+C21: expected rejected, consensus rejected (Locktime requirement not satisfied), relay False (mempool-script-verify-flag-failed (Locktime requirement not satisfied)), pass=True
+C22: expected rejected, consensus rejected (bad-txns-nonfinal), relay False (non-BIP68-final), pass=True
+C23: expected accepted, consensus accepted (None), relay True (None), pass=True
+C24: expected rejected, consensus rejected (bad-txns-nonfinal), relay False (non-BIP68-final), pass=True
+C25: expected rejected, consensus rejected (Locktime requirement not satisfied), relay False (mempool-script-verify-flag-failed (Locktime requirement not satisfied)), pass=True
+{
+  "max_script": 3600,
+  "max_ops": 201,
+  "largest_script_within_limits": 3581,
+  "largest_op_count_within_limits": 141,
+  "examples": [
+    {
+      "ways": 6,
+      "keys_per_way": 15,
+      "wait": 0,
+      "script_bytes": 3093,
+      "op_count": 111,
+      "within_limits": true
+    },
+    {
+      "ways": 7,
+      "keys_per_way": 15,
+      "wait": 0,
+      "script_bytes": 3609,
+      "op_count": 130,
+      "within_limits": false
+    },
+    {
+      "ways": 8,
+      "keys_per_way": 13,
+      "wait": 0,
+      "script_bytes": 3581,
+      "op_count": 133,
+      "within_limits": true
+    },
+    {
+      "ways": 8,
+      "keys_per_way": 15,
+      "wait": 65535,
+      "script_bytes": 4173,
+      "op_count": 165,
+      "within_limits": false
+    }
+  ]
+}
+26/26 cases as expected

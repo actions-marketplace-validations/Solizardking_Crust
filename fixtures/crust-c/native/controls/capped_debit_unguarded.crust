@@ -1,0 +1,28 @@
+// Negative control for ../capped_debit.crust: the debit with no
+// overdraft check, the native twin of
+// fixtures/crust-c/capped_debit/capped_debit_unguarded.c.
+//
+// The pipeline must refuse to verify this spec: refusal_unchanged
+// and matches_spec are false for it, and the counterexample
+// obligation below pins the failing input. In this unbounded model
+// the unguarded subtraction truncates, so the counterexample value
+// is 0; the C original wraps to 2^64 - 1. Both break the same rule:
+// a refused debit must return the balance unchanged.
+spec capped_debit_unguarded {
+  chain solana;
+  fn debit_unguarded(balance: u64, amount: u64) -> u64 { balance - amount }
+  obligation success_debits {
+    statement: "∀ (balance amount : Nat), amount ≤ balance → debit_unguarded balance amount + amount = balance";
+    proof: "by intro balance amount h; simp [debit_unguarded]; omega";
+  }
+  obligation refusal_unchanged {
+    statement: "∀ (balance amount : Nat), balance < amount → debit_unguarded balance amount = balance";
+  }
+  obligation matches_spec {
+    statement: "∀ (balance amount : Nat), debit_unguarded balance amount = (if amount > balance then balance else balance - amount)";
+  }
+  obligation counterexample {
+    statement: "debit_unguarded 1000 1001 = 0 ∧ debit_unguarded 1000 1001 ≠ 1000";
+    proof: "by decide";
+  }
+}

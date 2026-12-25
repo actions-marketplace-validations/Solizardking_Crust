@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "about": "MB-01 (#418, PR #446): the native Crust rescue refund program must prove, and each variant that breaks one refund mechanism must be refused. Declared for tools/negative_tests.py; supersedes the one-off docs/rescue-refund-check.py. See docs/RESCUE-REFUND.md and docs/negative-tests.md.",
+      "good": {
+        "path": "examples/programs/rescue_refund.crust"
+      },
+      "name": "rescue-refund",
+      "variants": [
+        {
+          "first_broken_contains": "refund: ensure clock.now >= old(position.deadline)",
+          "flaw": "refund does not wait for the deadline",
+          "path": "examples/rescue-refund/broken_early_refund.crust"
+        },
+        {
+          "first_broken_contains": "refund: ensure to.amount == old(to.amount) + old(position.collateral)",
+          "flaw": "refund pays one unit less than the collateral",
+          "path": "examples/rescue-refund/broken_wrong_amount.crust"
+        },
+        {
+          "first_broken_contains": "refund: ensure to.address == old(position.escrow)",
+          "flaw": "refund pays whatever account the caller passes",
+          "path": "examples/rescue-refund/broken_wrong_destination.crust"
+        },
+        {
+          "first_broken_contains": "refund: ensure old(position.refunded) == 0",
+          "flaw": "refund never checks it was not already refunded",
+          "path": "examples/rescue-refund/broken_double_refund.crust"
+        }
+      ]
+    }
+  ],
+  "schema": "crust/negative-tests/v1"
+}

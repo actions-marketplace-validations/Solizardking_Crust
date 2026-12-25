@@ -211,7 +211,9 @@ def load_spec(source, opcode=None):
             raw = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise AbiError(f"cannot read specification {path}: {exc}") from exc
-        if isinstance(raw, dict) and "kind" not in raw and raw.get("name") in (
+        # A bare name is shorthand for a built-in. Any other field means the
+        # document states its own predicates, whatever it is called.
+        if isinstance(raw, dict) and set(raw) <= {"schema", "name", "opcode"} and raw.get("name") in (
                 set(BUILTIN_SPECS) | {"finance", "finance-full"}):
             return load_spec(raw["name"], opcode=raw.get("opcode", opcode))
         return spec_from_dict(raw)

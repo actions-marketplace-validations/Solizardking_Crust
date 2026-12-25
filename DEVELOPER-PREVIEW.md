@@ -30,7 +30,7 @@ python3 preview_targets.py zcash.fixture
 On Solana, expect `accepted` followed by `already_consumed` for the example
 policy. The other targets expect `interface_only` and an unchanged state.
 Edit the lamport amount in a copy of `unlock.crust` to try another quote. Use
-[P0](P0.md) for the Lean toolchain and model-check steps. An abstract Lean
+[P0](docs/P0.md) for the Lean toolchain and model-check steps. An abstract Lean
 theorem does not establish compiler correctness or deployed behavior.
 
 | Target | Try today | Not provided |

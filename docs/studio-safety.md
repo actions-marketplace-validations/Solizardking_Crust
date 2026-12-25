@@ -28,4 +28,4 @@ Change the source and the panel says that it is out of date. A replay is a test,
 - The genesis check shows which network an endpoint claims to serve. A dishonest endpoint can still lie about balances.
 - Key detection knows common field names and the JSON array format. It does not recognise every way to paste a key.
 - Quotas are held in memory and restart with the server.
-- Any GitHub account can sign in, so sign-in limits abuse but does not end it. See the open items in [AUDIT.md](../AUDIT.md).
+- Any GitHub account can sign in, so sign-in limits abuse but does not end it. See the open items in the [audit guide](audit-guide.md).

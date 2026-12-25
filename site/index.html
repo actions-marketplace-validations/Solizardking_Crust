@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <title>Crust: Solana programs you can check</title>
-<meta name="description" content="Crust is a language for Solana programs whose rules you can check. Prove the rules in Lean 4, compile small programs, and compare them with devnet byte for byte.">
+<meta name="description" content="Crust is a language for Solana programs whose rules you can check. Write a program and its rules in one file, and Crust proves the rules on the compiled bytes.">
 <meta property="og:title" content="Write in Crust. Check what it does.">
-<meta property="og:description" content="A language for Solana programs whose rules you can check.">
+<meta property="og:description" content="Write a Solana program and its rules in one file. Crust proves the rules on the compiled bytes, or shows an input that breaks them.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crust">
 <meta property="og:url" content="https://crust.trade/">
@@ -23,37 +23,38 @@
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="clawd.css">
 <script src="home.js" defer></script>
+<script src="clawd.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar">
   <a class="brand" href="/" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
   <nav aria-label="Primary">
+    <a href="#program">Write</a>
     <a href="#install">Install</a>
-    <a href="#devnet">Devnet</a>
     <a href="#proofs">Proofs</a>
-    <a class="opt" href="#benchmarks">Benchmarks</a>
-    <a class="opt" href="launchpad.html">Launchpad</a>
-    <a href="#agents">Agents</a>
-    <a href="#apps">Apps</a>
+    <a href="#benchmarks">Benchmarks</a>
+    <a class="opt" href="#apps">Apps</a>
+    <a class="opt" href="/competition">Compete</a>
     <a class="opt" href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">Docs</a>
     <a href="https://bounty.crust.trade">Bounties</a>
-    <a href="https://github.com/Solizardking/Crust">GitHub</a>
-    <a class="opt" href="https://discord.gg/GHHR4vXNk">Discord</a>
   </nav>
-  <a class="btn small" href="https://studio.crust.trade">Open Studio</a>
+  <div class="acct"><button class="btn small wallet" type="button" id="wallet">Connect wallet</button><a class="btn small primary" id="signin" href="/terminal">Sign in</a></div>
+  <details class="menu" id="menu"><summary class="btn small">Menu</summary><nav aria-label="Menu"><button type="button" id="wallet-menu">Connect wallet</button><a href="/start">Start here</a><a href="/terminal">Terminal</a><a href="https://studio.crust.trade">Studio</a><a href="#program">Write</a><a href="#install">Install</a><a href="#proofs">Proofs</a><a href="#benchmarks">Benchmarks</a><a href="#pq">Post-quantum</a><a href="#agents">Agents</a><a href="#apps">Apps</a><a href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">Docs</a><a href="/competition">Beat this curve</a><a href="https://bounty.crust.trade">Bounties</a><a href="/contributors.html">Contributors</a><a href="https://github.com/Solizardking/Crust">GitHub</a><a href="#devnet">Devnet programs</a><a href="https://launch.crust.trade">Launchpad</a><a href="https://discord.gg/GHHR4vXNk">Discord</a></nav></details>
 </div></header>
 
 <main id="main">
 <div class="hero">
   <div class="pitch">
     <h1>Write in Crust. <span class="grad">Check what it does.</span></h1>
-    <p class="lede">Crust is a language for Solana programs whose rules you can check. Build a program here and compare it, byte for byte, with the copy running on devnet.</p>
+    <p class="lede">Write a Solana program and the rules it must keep in one file. Crust compiles it, then proves every rule on the compiled bytes or shows you an input that breaks one.</p>
     <div class="cmd"><code id="c-hero">curl -fsSL https://crust.trade/install.sh | sh</code><button class="btn small" type="button" data-copy="c-hero">Copy</button></div>
     <div class="cta">
       <a class="btn primary" href="https://studio.crust.trade/#program=agent_budget">Prove a program in your browser</a>
-      <a class="btn" href="https://github.com/Solizardking/Crust/blob/main/GETTING_STARTED.md">Read the quickstart</a>
+      <a class="btn" href="/start">New here? Start with this</a>
+      <a class="btn" href="https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO">Download the Crust Bot</a>
     </div>
     <p class="fine">Developer preview. Open source, unaudited, and not for real funds.</p>
   </div>
@@ -82,25 +83,96 @@
   </div>
 </div>
 
-<section class="try" id="studio" aria-labelledby="h-studio">
-  <div class="head"><h2 id="h-studio">Prove one now, without installing.</h2><p>Open a real program in Studio, build it, then break a rule and see the input that breaks it. No wallet or sign-up.</p></div>
+<section class="alt" id="program" aria-labelledby="h-program">
+  <div class="head"><h2 id="h-program">The rules live next to the code.</h2><p>This is a spending limit for an AI agent. <code>always</code> and <code>ensure</code> are the rules. The Z3 solver checks each one on the compiled program for every possible input, not a sample.</p></div>
+  <div class="split wide">
+    <div class="stack">
+      <span class="label">agent_budget.crust, in part</span>
+      <pre class="card term code" aria-label="Crust source"><b>account</b> Budget {
+    owner: key,
+    agent: key,
+    limit: u64,
+    spent: u64,
+
+    <s>// Rules that hold for every budget, forever.</s>
+    <b>always</b> spent &lt;= limit;
+    <b>always</b> owner == old(owner);
+}
+
+<b>instruction</b> spend(budget: mut Budget, agent: signer, amount: u64) {
+    <b>require</b> agent == budget.agent;
+    <b>require</b> amount &gt; 0;
+<mark>    <b>require</b> amount &lt;= budget.limit - budget.spent;</mark>
+    budget.spent = budget.spent + amount;
+    <b>ensure</b> budget.spent == old(budget.spent) + amount;
+    <b>ensure</b> budget.limit == old(budget.limit);
+}</pre>
+      <p class="fine">A proof covers the rules you wrote, not the ones you forgot. The compiler itself is not verified, and this is not an audit.</p>
+    </div>
+    <div class="stack">
+      <span class="label">Prove it</span>
+<pre class="out"><b>$ crust program my_program.crust --out-dir build</b>
+<i>proved</i>  the compiled bytes do what the source says
+<i>proved</i>  spend: always spent &lt;= limit
+<i>proved</i>  spend: always owner == old(owner)
+<span class="d">… 7 more</span>
+agent_budget: <i>PROVED</i>. 9 of 9 rules, 1744 bytes</pre>
+      <span class="label">Now delete the highlighted line</span>
+<pre class="out"><b>$ crust program broken.crust --out-dir build</b>
+<em>BROKEN</em>  spend: always spent &lt;= limit
+        there is an input that breaks it
+        values: amount = 1
+        before: limit = 0, spent = 0
+        after:  limit = 0, spent = 1
+agent_budget: <em>NOT PROVED</em>. 8 of 9 rules</pre>
+      <p class="fine">Shortened from real output. If a rule breaks, no program is written.</p>
+      <div class="cta"><a class="btn primary" href="https://studio.crust.trade/#program=agent_budget">Break it yourself in Studio</a><a class="btn" href="https://github.com/Solizardking/Crust/blob/main/docs/write-a-program.md">Learn to write one</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="terminal" aria-labelledby="h-terminal">
+  <div class="split">
+    <div class="stack">
+      <div class="head"><h2 id="h-terminal">A real terminal, with a lobster in it.</h2><p>Sign in with GitHub and write Crust beside Clawd. Clawd runs on Grok there and can check and prove code with the same tools you have. You can also start a Crust Computer: a throwaway Linux desktop for 15 minutes.</p></div>
+      <p class="fine">Sign-in reads your public GitHub profile and nothing else. No repository access, no wallet, and nothing that can sign or deploy.</p>
+      <div class="cta"><a class="btn primary" href="/terminal">Open the terminal</a><a class="btn" href="https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO" target="_blank" rel="noopener noreferrer">Get Crust Bot on Grok ↗</a><a class="btn" href="https://github.com/Solizardking/Crust/blob/main/SOUL.md">Read Clawd's SOUL.md</a></div>
+    </div>
+<pre class="card term" aria-label="Terminal example"><b>crust$</b> open agent_budget
+<b>crust$</b> program
+<span class="g">proved</span>      spend: always spent &lt;= limit
+<span class="d">…</span>
+agent_budget: <span class="g">PROVED</span>. 9 of 9 rules
+<b>crust$</b> add a daily limit and prove it
+<span class="p">🦞</span> <span class="d">Clawd edits, then runs the same prover</span>
+<b>crust$</b> computer
+<span class="d">Starting your Linux desktop</span></pre>
+  </div>
+</section>
+
+<section class="try alt" id="studio" aria-labelledby="h-studio">
+  <div class="head"><h2 id="h-studio">Start from a working program.</h2><p>Six open in Studio, in your browser, with no wallet or sign-up. The last two are source files to prove on your machine.</p></div>
   <div class="tries">
     <a class="card" href="https://studio.crust.trade/#program=agent_budget"><strong>Agent spending limit</strong><span>An AI agent can never spend past the limit its owner set.</span></a>
     <a class="card" href="https://studio.crust.trade/#program=escrow"><strong>SOL escrow</strong><span>A buyer's SOL goes to the seller or back to the buyer.</span></a>
     <a class="card" href="https://studio.crust.trade/#program=token_escrow"><strong>Token escrow</strong><span>The same for USDC and other SPL tokens.</span></a>
     <a class="card" href="https://studio.crust.trade/#program=key_vault"><strong>Post-quantum key record</strong><span>Rotate a wallet's key set. No epoch can be used twice.</span></a>
+    <a class="card" href="https://studio.crust.trade/#program=piggy_bank"><strong>Piggy bank</strong><span>New to Solana? Add coins, but never past the cap you chose.</span></a>
+    <a class="card" href="https://studio.crust.trade/#program=launch_curve"><strong>Bonding curve</strong><span>A small token launchpad. Read it in Studio, then prove it on your machine.</span></a>
+    <a class="card" href="https://github.com/Solizardking/Crust/blob/main/examples/programs/pay_once.crust"><strong>Pay once</strong><span>A fund that pays each invoice once, by random ID.</span></a>
+    <a class="card" href="https://github.com/Solizardking/Crust/blob/main/examples/programs/swap_pool.crust"><strong>Swap pool</strong><span>The accounting of a pool. It holds no tokens.</span></a>
   </div>
 </section>
 
 <section aria-labelledby="h-jobs">
-  <div class="head"><h2 id="h-jobs">Three jobs, kept separate.</h2><p>Proving a spec does not compile it, and compiling a program does not prove it. Each job writes a receipt that says what was checked.</p></div>
+  <div class="head"><h2 id="h-jobs">More in the toolchain.</h2><p><code>crust program</code> compiles and proves in one step. These commands are separate: proving a spec does not compile it, and compiling a fixed target does not prove it.</p></div>
   <div class="jobs">
-    <div><h3>Prove the rules</h3><p>State what must be true in a <code>.crust</code> spec. Lean 4 checks every statement.</p><span></span>
+    <div><h3>Prove a design first</h3><p>State what must be true in a <code>.crust</code> spec. Lean 4 checks every statement.</p><span></span>
 <pre class="out"><b>$ crust prove usdc_checkout.crust</b>
 wrong_mint_denied: <i>proved</i>
 quote_match: <i>proved</i>
 one_usdc_fixture: <i>proved</i></pre></div>
-    <div><h3>Build and check the bytes</h3><p>Compile one of 14 program shapes. Z3 then looks for any input where the binary and its spec disagree.</p><span></span>
+    <div><h3>Check a compiled program</h3><p>Compile one of 14 program shapes. Z3 then looks for any input where the binary and its spec disagree.</p><span></span>
 <pre class="out"><b>$ crust verify-artifact counter.so --abi counter</b>
 replay: <i>passed</i>
 symbolic: <i>proved</i>
@@ -111,14 +183,18 @@ wrote clients/rust/src/lib.rs
 wrote clients/cpi/src/lib.rs
 wrote clients/ts/client.ts</pre></div>
   </div>
+  <div class="quad">
+    <article class="card"><h3>Python and TypeScript SDK</h3><p>Prove a program, build unsigned instructions for your own wallet, and read its accounts. It never holds a key, signs or contacts a network. Not on PyPI or npm yet: use it from an install.</p><a href="https://github.com/Solizardking/Crust/blob/main/sdk/README.md">See the examples</a></article>
+    <article class="card"><h3>GitHub Action</h3><p>Check a spec on every pull request, or prove a built program. With no solver installed, a pass is not a proof, and the output says so.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/github-action.md">Add it to a repository</a></article>
+  </div>
 </section>
 
 <section class="alt" id="install" aria-labelledby="h-install">
   <div class="split">
     <div class="stack">
       <div class="head"><h2 id="h-install">Install in one line.</h2><p>For Linux and macOS with Python 3.10 or newer. It installs for your user only, under <code>~/.crust</code>, and never asks for sudo, a wallet or a key.</p></div>
-      <div class="opt"><span class="label">Check, compile and verify bytes</span><div class="cmd"><code id="c-one">curl -fsSL https://crust.trade/install.sh | sh</code><button class="btn small" type="button" data-copy="c-one">Copy</button></div></div>
-      <div class="opt"><span class="label">The same, plus Lean 4.36.0 for proofs</span><div class="cmd"><code id="c-lean">curl -fsSL https://crust.trade/install.sh | sh -s -- <span>--lean</span></code><button class="btn small" type="button" data-copy="c-lean">Copy</button></div></div>
+      <div class="opt"><span class="label">Write, compile and prove programs</span><div class="cmd"><code id="c-one">curl -fsSL https://crust.trade/install.sh | sh</code><button class="btn small" type="button" data-copy="c-one">Copy</button></div></div>
+      <div class="opt"><span class="label">The same, plus Lean 4.36.0 for separate specs</span><div class="cmd"><code id="c-lean">curl -fsSL https://crust.trade/install.sh | sh -s -- <span>--lean</span></code><button class="btn small" type="button" data-copy="c-lean">Copy</button></div></div>
       <p class="notice">Free to use under <a href="https://github.com/Solizardking/Crust/blob/main/LICENSING.md">Apache 2.0</a>. Unaudited, so not for real funds yet.</p>
       <p class="fine"><a href="/install.sh">Read the script</a> before you run it. To remove everything, add <code>-s -- --uninstall</code>.</p>
     </div>
@@ -132,7 +208,9 @@ wrote clients/ts/client.ts</pre></div>
 <span class="g"> ok </span> Installed ~/.crust/bin/crust
 
 Crust is ready.
-<span class="d">  crust check usdc_checkout.crust</span></pre>
+  crust new solana-program --out my_program.crust
+  crust program my_program.crust --out-dir build
+<span class="d">  crust studio my_program.crust</span></pre>
   </div>
 </section>
 
@@ -156,17 +234,24 @@ Crust is ready.
   <div class="scroll"><table id="proof">
     <thead><tr><th>Evidence</th><th>What it covers</th><th>What it does not cover</th></tr></thead>
     <tbody>
+      <tr><td><b>Program proof</b></td><td data-l="Covers">Z3 shows the compiled bytes match your source and every rule you wrote holds, for all inputs</td><td data-l="Not">Rules you did not write, compute units and the runtime</td></tr>
       <tr><td><b>Model proof</b></td><td data-l="Covers">Lean 4 checks statements about the spec</td><td data-l="Not">The compiled program</td></tr>
       <tr><td><b>C subset proof</b></td><td data-l="Covers">Lean 4 checks a C function in Crust's C11 model</td><td data-l="Not">Machine code from a C compiler</td></tr>
       <tr><td><b>Bytecode check</b></td><td data-l="Covers">Z3 finds no input where the program and its spec disagree</td><td data-l="Not">Compute units, the loader and the wider runtime</td></tr>
       <tr><td><b>Exact-binary proof</b></td><td data-l="Covers">Lean 4 checks one specific 880-byte transfer program</td><td data-l="Not">Any other program, or the sBPF rules it assumes</td></tr>
       <tr><td><b>Local measurement</b></td><td data-l="Covers">Compute units on listed inputs in a test VM</td><td data-l="Not">Other inputs, fees and live networks</td></tr>
     </tbody></table></div>
+  <h3 class="sub">Checked beside real protocols</h3>
+  <p class="fine subp">Every run is local. None of these teams has reviewed or endorsed the work.</p>
   <div class="quad">
     <article class="card"><h3>x402 escrow release</h3><p>Eight rules proved in Lean. Z3 matched the 6,776-byte program to them on all 59 paths. 22 local replay cases passed.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/x402-release.md">Run the preview</a></article>
     <article class="card"><h3>Token-2022 payout splitter</h3><p>Pays three people or no one. The check accepts exactly the right split, proved in Lean, and the binary matches its source on all 86 paths, except the 128-bit division, which is tested.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/token-2022-payout.md">See what is checked</a></article>
     <article class="card"><h3>Raydium exact-in quote</h3><p>Same answer as Raydium's own code on 44,136 swaps. The binary matches its source on all 293 paths, except the 128-bit division, which is tested.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/raydium-quote.md">See the replay</a></article>
     <article class="card"><h3>Metaplex agent permissions</h3><p>May this delegate act for this agent, right now? The rules are proved in Lean and the program matches them on all 21 paths. It adds an expiry, but Metaplex Core does not call it, so it cannot stop a delegate alone.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/agent-permit.md">See the limits</a></article>
+    <article class="card"><h3>Phoenix perp margin</h3><p>Five margin checks beside the Rust math in Phoenix's Rise SDK. Four gave the same answer on every case. The leverage check differed by one on 4 of 4,126.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/rise-margin.md">See the comparison</a></article>
+    <article class="card"><h3>Meteora quotes and swap routes</h3><p>Two pool quotes, a round trip that refuses to lose, and a settlement check for any swap. Compared with Meteora's published client, not its on-chain program.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/swap-route.md">See what was compared</a></article>
+    <article class="card"><h3>Percolator withdrawals</h3><p>Each withdrawal step runs through the Crust rules and two compiled Percolator programs, comparing every account byte. Tested, not proved, and vaults with open positions are not covered.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/solana-protocols.md#percolator-withdrawals">See the replay</a></article>
+    <article class="card"><h3>Bonding curve launchpad</h3><p>103 of 103 rules hold on the compiled bytes. Prices matched the mainnet curve on 20,000 random trades. The research program has only run on a test network, so do not fund it.</p><a href="/launchpad.html">See the launchpad results</a></article>
   </div>
 </section>
 
@@ -177,6 +262,10 @@ Crust is ready.
     <article class="card"><header><h3>14 finance operations</h3><p class="fine">140,000 accepted cases</p></header><dl class="bars"><div><dt>Crust</dt><dd>110.41 CU <small>· 9,952 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="c" width="78.94" height="10"/></svg></div><div><dt>Rootbit 3.5</dt><dd>139.86 CU <small>· 8,392 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="100.00" height="10"/></svg></div></dl><p class="fine">Rootbit is lower on five of the 14 operations, by 0.2 to 1.5 CU, and its binary is smaller. <a href="https://github.com/Solizardking/Crust/blob/main/native/receipts/finance-full-14-op-rematch.json">Receipt</a></p></article>
     <article class="card"><header><h3>Draft AMM</h3><p class="fine">802 swaps on the same VM</p></header><dl class="bars"><div><dt>Crust</dt><dd>109.09 CU <small>· 4,744 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="c" width="46.37" height="10"/></svg></div><div><dt>Rootbit 3.5 candidate</dt><dd>142.54 CU <small>· 2,392 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="60.59" height="10"/></svg></div><div><dt>Rattle 0.4.0</dt><dd>235.24 CU <small>· 6,904 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="100.00" height="10"/></svg></div></dl><p class="fine">Rootbit's binary is about half the size. <a href="https://github.com/Solizardking/Crust/blob/main/native/receipts/draft-amm-same-vm.json">Receipt</a></p></article>
   </div>
+  <div class="bench two">
+    <article class="card"><header><h3>Counter: add one</h3><p class="fine">200 inputs, logs removed from every version</p></header><dl class="bars"><div><dt>Crust</dt><dd>35 CU <small>· 464 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="c" width="2.93" height="10"/></svg></div><div><dt>Pinocchio</dt><dd>36 CU <small>· 10,040 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="3.01" height="10"/></svg></div><div><dt>Native Rust</dt><dd>402 CU <small>· 29,864 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="33.61" height="10"/></svg></div><div><dt>Anchor</dt><dd>1,196 CU <small>· 119,368 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="100.00" height="10"/></svg></div></dl><p class="fine">The Rust versions are the Solana Foundation's own examples. Crust and careful Pinocchio are about even. <a href="https://github.com/Solizardking/Crust/blob/main/benchmarks/program-examples/README.md">Method</a></p></article>
+    <article class="card"><header><h3>Send SOL from a wallet</h3><p class="fine">200 inputs, logs removed from the Anchor version</p></header><dl class="bars"><div><dt>Hand-written assembly</dt><dd>1,206 CU <small>· 1,152 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="45.46" height="10"/></svg></div><div><dt>Crust</dt><dd>1,215 CU <small>· 2,104 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="c" width="45.80" height="10"/></svg></div><div><dt>Pinocchio</dt><dd>1,218 CU <small>· 10,728 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="45.91" height="10"/></svg></div><div><dt>Native Rust</dt><dd>2,604 CU <small>· 59,816 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="98.15" height="10"/></svg></div><div><dt>Anchor</dt><dd>2,653 CU <small>· 95,456 B</small></dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="10"/><rect class="r" width="100.00" height="10"/></svg></div></dl><p class="fine">Hand-written assembly beats Crust here. <a href="https://github.com/Solizardking/Crust/blob/main/benchmarks/program-examples/README.md">Method</a></p></article>
+  </div>
   <div class="shots">
     <figure><a href="benchmarks/crust-per-operation.webp"><img loading="lazy" src="benchmarks/crust-per-operation.webp" width="2000" height="1675" alt="Mean compute units for each of 14 finance operations, Crust and Rootbit 3.5. Crust is lower on eight, tied on Vault Coverage, and higher by up to 1.5 CU on five."></a><figcaption>All 14 finance operations, including the five where Rootbit leads</figcaption></figure>
     <figure><a href="benchmarks/crust-amm.webp"><img loading="lazy" src="benchmarks/crust-amm.webp" width="2000" height="1675" alt="Mean compute units per swap at eight pool sizes. Crust 73 to 173.95, Rootbit 3.5 121 to 180.16, Rattle 202.5 to 292.95."></a><figcaption>One swap program, three compilers, eight pool sizes</figcaption></figure>
@@ -184,6 +273,16 @@ Crust is ready.
     <figure><a href="benchmarks/crust-progress.webp"><img loading="lazy" src="benchmarks/crust-progress.webp" width="2000" height="1375" alt="Finance program before and after one compiler change: mean 154.55 to 110.48 compute units."></a><figcaption>What one compiler change did to the finance program</figcaption></figure>
   </div>
   <div class="under"><p class="fine">A loop replays fresh transactions every six hours. It fails on a wrong result, a larger program or a higher cost.</p><a class="btn" href="https://benchmarks.crust.trade">See live benchmarks</a></div>
+</section>
+
+<section id="pq" aria-labelledby="h-pq">
+  <div class="head"><h2 id="h-pq">Getting ready for post-quantum.</h2><p>Research you can run on your own machine. Solana transactions still rely on Ed25519, so nothing here makes a wallet quantum-safe.</p></div>
+  <div class="quad">
+    <article class="card"><h3>Post-quantum authorization gate</h3><p>After a fixed slot, a request needs an ML-DSA-44 signature. The gate's 18 paths match its rules and 44 local cases passed. The verifier uses up to 96% of a transaction's compute limit.</p><a href="https://github.com/Solizardking/Crust/blob/main/examples/pq-registry-gate/README.md">Read svm-000003</a></article>
+    <article class="card"><h3>Which signatures fit?</h3><p>An ML-DSA-44 signature is 2,420 bytes. By size alone, it is too big for a 1,232-byte transaction but not for the 4,096-byte v1 format. SLH-DSA-SHA2-128s, at 7,856 bytes, fits in neither.</p><a href="https://github.com/Solizardking/Crust/blob/main/svm-notes/notes/svmn-0002-pq-signature-sizes/README.md">Read SVMN-0002</a></article>
+    <article class="card"><h3>One-time keys, never reused</h3><p>In some hash-based schemes, such as the draft SHRINCS, reusing a one-time key can let others forge signatures. A Lean model proves an index is never reused after a crash or a detected restore. It covers one signer and no cryptography.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/pq-crust.md#stateful-signer-model-research-only">Read the model's limits</a></article>
+    <article class="card"><h3>Signature conformance</h3><p>ML-DSA, SLH-DSA and Falcon checks against pinned test vectors, kept apart from any claim about a program or a wallet.</p><a href="https://github.com/Solizardking/Crust/blob/main/docs/pq-conformance.md">See the results</a></article>
+  </div>
 </section>
 
 <section class="alt" id="agents" aria-labelledby="h-agents">
@@ -221,13 +320,18 @@ Crust is ready.
 
 <section class="alt" id="bounties" aria-labelledby="h-bounties">
   <div class="head"><h2 id="h-bounties">Bounties and research.</h2><p>Crust pays for independent replays, reviews and offline research. The live board at <a href="https://bounty.crust.trade">bounty.crust.trade</a> shows every slot, who holds it and whether it has been paid.</p></div>
-  <div class="tries">
-    <a class="card" href="https://bounty.crust.trade"><strong>Bounty board</strong><span>34 slots worth 8.50 SOL, at 0.25 SOL (or the USDC equivalent) each. 2 are open for activation, <code>R3-01</code> and <code>R3-03</code>. 12 are active and 20 are accepted, awaiting payout. Counts as of 24 December 2026.</span><code>bounty.crust.trade</code></a>
+  <p class="fine" id="slots-count" aria-live="polite">Loading the newest slots.</p>
+  <ul class="slots" id="slots" style="margin-top:14px"></ul>
+  <div class="tries apps">
+    <a class="card" href="https://bounty.crust.trade"><strong>Bounty board</strong><span>See the live board for current commitments, open slots, accepted work and confirmed payout receipts.</span><code>bounty.crust.trade</code></a>
     <a class="card" href="https://github.com/Solizardking/crust-svm"><strong>crust-svm</strong><span>A research toolchain for native Crust-to-Solana sBPF compilation, with evidence anyone can check on their own.</span><code>Solizardking/crust-svm</code></a>
     <a class="card" href="https://github.com/Solizardking/percolator-crust"><strong>percolator-crust</strong><span>Percolator perps protocol specs and user-promise proofs, and a baseline for the Round 3 Percolator and Lean-SVM slots.</span><code>Solizardking/percolator-crust</code></a>
+    <a class="card" href="/c"><strong>Crust-C research</strong><span>C11 arithmetic, scoped proof receipts and the independent-checker roadmap.</span><code>crust.trade/c</code></a>
+    <a class="card" href="/research.html"><strong>Research library</strong><span>SVM notes, each with its evidence, review status and open questions.</span><code>crust.trade/research</code></a>
+    <a class="card" href="/contributors.html"><strong>Contributors</strong><span>The people behind the replays, proofs and reviews, with links to their public work.</span><code>crust.trade/contributors</code></a>
     <a class="card" href="https://github.com/Solizardking/crypto-notes"><strong>crypto-notes</strong><span>Cryptography research notes, including SVM notes on post-quantum authorization and the draft SIMD 0772 note on post-quantum finality evidence.</span><code>Solizardking/crypto-notes</code></a>
   </div>
-  <div class="under"><p class="fine">To take a slot, comment on its issue with your plan and wait for a maintainer to activate you. You also need to star and fork <a href="https://github.com/Solizardking/Crust">Solizardking/Crust</a>: the claim page checks both before it takes your payout address. A merged PR is not by itself a payout, and there is no escrow.</p><a class="btn" href="https://bounty.crust.trade">Open the bounty board</a></div>
+  <div class="under"><p class="fine">To take a slot, comment on its issue with your plan and wait for a maintainer to activate you. Follow the original requirements published for your slot. Star and fork <a href="https://github.com/Solizardking/Crust">Solizardking/Crust</a> to support open source. <a href="https://crust.trade/claim">Claim accepted rewards</a> through the secure bounty portal. A merged PR is not by itself a payout, and there is no escrow.</p><a class="btn primary" href="https://bounty.crust.trade/contribute">Start contributing</a><a class="btn" href="https://bounty.crust.trade">Open the bounty board</a></div>
 </section>
 
 <section class="pre-studio" aria-label="More"><div class="head"><h2>Rules for more than Solana.</h2><p>Specs can also model Bitcoin, Ethereum, Zcash and Cardano. Those four are models only: Crust builds native programs for Solana alone. <a href="institutional.html">Read the finance brief</a> or <a href="https://github.com/Solizardking/Crust/blob/main/docs/COMING-FROM.md">start from the chain you know</a>.</p></div></section>
@@ -246,12 +350,19 @@ Crust is ready.
 <footer>
   <div class="fcols">
     <div><strong>Crust</strong><p>A language for Solana programs whose rules you can check.</p></div>
-    <div><span class="label">Build</span><ul><li><a href="#install">Install</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/language.md">Language guide</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">All docs</a></li></ul></div>
-    <div><span class="label">Evidence</span><ul><li><a href="#devnet">Devnet programs</a></li><li><a href="evidence.html">Evidence and research</a></li><li><a href="compiler.html">Recorded playground</a></li></ul></div>
-    <div><span class="label">Apps</span><ul><li><a href="https://studio.crust.trade">Studio</a></li><li><a href="https://launch.crust.trade">Launchpad</a></li><li><a href="https://bounty.crust.trade">Bounties</a></li><li><a href="https://anton.crust.trade">Anton</a></li><li><a href="https://percolator.crust.trade">Percolator</a></li><li><a href="https://benchmarks.crust.trade">Live benchmarks</a></li></ul></div>
-    <div><span class="label">Project</span><ul><li><a href="https://github.com/Solizardking/Crust">GitHub</a></li><li><a href="https://discord.gg/GHHR4vXNk">Discord</a></li><li><a href="https://x.com/crustlanguage">X</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue</a></li><li><a href="brand.html">Brand</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a></li></ul></div>
+    <div><span class="label">Build</span><ul><li><a href="/start">Start here</a></li><li><a href="#install">Install</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/write-a-program.md">Write a program</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/sdk/README.md">SDK</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/language.md">Language guide</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">All docs</a></li></ul></div>
+    <div><span class="label">Evidence</span><ul><li><a href="#devnet">Devnet programs</a></li><li><a href="evidence.html">Evidence and research</a></li><li><a href="/research.html">Research library</a></li><li><a href="/c">Crust-C research</a></li><li><a href="compiler.html">Recorded playground</a></li></ul></div>
+    <div><span class="label">Apps</span><ul><li><a href="https://studio.crust.trade">Studio</a></li><li><a href="https://launch.crust.trade">Launchpad</a></li><li><a href="/competition">Beat this curve</a></li><li><a href="https://bounty.crust.trade">Bounties</a></li><li><a href="https://anton.crust.trade">Anton</a></li><li><a href="https://percolator.crust.trade">Percolator</a></li><li><a href="https://benchmarks.crust.trade">Live benchmarks</a></li></ul></div>
+    <div><span class="label">Project</span><ul><li><a href="https://github.com/Solizardking/Crust">GitHub</a></li><li><a href="https://discord.gg/GHHR4vXNk">Discord</a></li><li><a href="https://x.com/crustlanguage">X</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue</a></li><li><a href="/contributors.html">Contributors</a></li><li><a href="brand.html">Brand</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a></li></ul></div>
   </div>
   <p class="legal">© 2026 Solana Clawd. The Crust language and tools are <a href="https://github.com/Solizardking/Crust/blob/main/LICENSING.md">open source under Apache 2.0</a>. This site, Crust and the Crust logo are not licensed for reuse. Crust is independent of the Solana Foundation and Solana Labs.</p>
 </footer>
+<dialog class="sheet" id="wallet-sheet" aria-labelledby="h-wallet"><div>
+  <h2 id="h-wallet">Your wallet</h2>
+  <p class="fine">Crust reads your public address and SOL balance. This page never asks you to sign or send anything.</p>
+  <div id="wallet-body" class="stack"></div>
+  <button class="btn" type="button" data-close>Close</button>
+</div></dialog>
+<button class="clawd-open" id="clawd-open" type="button" hidden><i aria-hidden="true">🦞</i>Ask Clawd</button>
 </body>
 </html>

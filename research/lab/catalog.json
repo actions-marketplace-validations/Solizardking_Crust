@@ -26,11 +26,13 @@
       ],
       "limits": [
         "Whether a signature is valid is an input to the rule.",
-        "PqShield.lean is a policy model with no cryptography in it."
+        "PqShield.lean is a policy model with no cryptography in it.",
+        "ShrincsState.lean is a signer-state model with no cryptography in it."
       ],
       "match": [
         "examples/crypto-notes/svm-hybrid-pq-authorization/*",
-        "PqShield.lean"
+        "PqShield.lean",
+        "ShrincsState.lean"
       ]
     },
     {

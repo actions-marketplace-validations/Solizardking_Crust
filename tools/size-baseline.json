@@ -128,6 +128,27 @@
     },
     {
       "artifact": "elf",
+      "id": "program:shrincs_signer",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/shrincs_signer.crust",
+      "targets": {
+        "both": {
+          "sha256": "342a5220d4970e0c19e9d792062d551cd8988e0d9bb6d576e0eac07216bc5ae4",
+          "size": 6008
+        },
+        "devnet": {
+          "sha256": "342a5220d4970e0c19e9d792062d551cd8988e0d9bb6d576e0eac07216bc5ae4",
+          "size": 6008
+        },
+        "mainnet": {
+          "sha256": "342a5220d4970e0c19e9d792062d551cd8988e0d9bb6d576e0eac07216bc5ae4",
+          "size": 6008
+        }
+      }
+    },
+    {
+      "artifact": "elf",
       "id": "program:swap_pool",
       "kind": "program",
       "network_scoped": true,

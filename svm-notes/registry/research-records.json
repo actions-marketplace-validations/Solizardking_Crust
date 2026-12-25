@@ -1,0 +1,291 @@
+{
+  "schema": "crust/ecosystem-research-sources/v1",
+  "records": [
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 354,
+      "title": "svm-notes(SVMN-0007): bounded numerical equivalence note for SVMN-B05 (#336)",
+      "contributor": "TranDuy-eth",
+      "revision": "2a324ff9aa9e1783231acfd35b3f0b366bf761f3",
+      "record_status": "submitted",
+      "track": "SVM Notes",
+      "slot_id": "SVMN-B05",
+      "scope": "Accepted scoped numerical model; document PR remains open."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 355,
+      "title": "SVMN-B02: Check exact fee rounding, conservation and unallocated units",
+      "contributor": "chen1220502052",
+      "revision": "f332c64d5d91ffe71df496b890279e86a91561c6",
+      "record_status": "merged_reference",
+      "track": "SVM Notes",
+      "slot_id": "SVMN-B02",
+      "scope": "Exact rounding model; independent receipt recorded."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 356,
+      "title": "SVMN-0332: distinguish source identity from host object identity",
+      "contributor": "zhang228837505-dev",
+      "revision": "b9ff69c24f08aba5b0566f00f9eb98382f81fe08",
+      "record_status": "merged_reference",
+      "track": "SVM Notes",
+      "slot_id": "SVMN-B01",
+      "scope": "Host provenance; partial independent check, exact host replay pending."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 360,
+      "title": "docs: Bitcoin Script correspondence spec — policy constructs to stack semantics, with regtest gates",
+      "contributor": "Solizardking",
+      "revision": "b76e0a7bd7d90813c85d989c30867f63a5f26acc",
+      "record_status": "merged_reference",
+      "track": "Bitcoin / Clarity",
+      "slot_id": null,
+      "scope": "Correspondence specification, not full target assurance."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 370,
+      "title": "Add an abstract signer-state model for stateful hash-based signing",
+      "contributor": "Solizardking",
+      "revision": "9582b20b601ef917eee1964c1d6b2b353d72ed35",
+      "record_status": "merged_reference",
+      "track": "Post-quantum",
+      "slot_id": null,
+      "scope": "Historical abstract signer-state reference only."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 376,
+      "title": "PQ-01: native Crust SHRINCS signer-state program, separate reserve and save (#339)",
+      "contributor": "rjrajput-web3",
+      "revision": "e02b32f6187d95921729ae21e80aa3898549216a",
+      "record_status": "merged_reference",
+      "track": "Post-quantum",
+      "slot_id": "PQ-01",
+      "scope": "Merged supporting reference; native deliverable tracked separately."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 383,
+      "title": "Review of the Bitcoin policy model against Bitcoin Core and BIPs 68, 112, 143, 147 (#372)",
+      "contributor": "Rahulboss7788",
+      "revision": "a4a197007a8b66dff9666981bc5eec5f57313743",
+      "record_status": "merged_reference",
+      "track": "Bitcoin / Clarity",
+      "slot_id": "BTC-REVIEW-01",
+      "scope": "Accepted scoped independent review; not a full audit."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 384,
+      "title": "Extend the SHRINCS signer-state model: clones, silent rollback, named assumptions",
+      "contributor": "Solizardking",
+      "revision": "8cc839c04d5fa6307a6750c67e3b39dd60f7de76",
+      "record_status": "merged_reference",
+      "track": "Post-quantum",
+      "slot_id": null,
+      "scope": "Abstract state model; named assumptions."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 392,
+      "title": "CI: axioms gate for standalone Lean models + svm-hybrid PQ build coverage",
+      "contributor": "Solizardking",
+      "revision": "ba5cbf580050d58bb67e40b348608f4ae2989821",
+      "record_status": "merged_reference",
+      "track": "Verification infrastructure",
+      "slot_id": null,
+      "scope": "Legacy model hygiene gate; CI results separate."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 394,
+      "title": "Bitcoin policy: model BIP 143 sighash scope (addresses #383 sighash item, #386 scope docs)",
+      "contributor": "Solizardking",
+      "revision": "523624f32a19437cf1a02a308775adec5dfc7abc",
+      "record_status": "merged_reference",
+      "track": "Bitcoin / Clarity",
+      "slot_id": null,
+      "scope": "Historical model additions; fresh Core replay not recorded."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 396,
+      "title": "ShrincsState: monotonic-counter attestation variant (attested restores + clones sharing one counter)",
+      "contributor": "Solizardking",
+      "revision": "ef732fdeed64a5a06a3dc92e7c7fc2357e4511a8",
+      "record_status": "merged_reference",
+      "track": "Post-quantum",
+      "slot_id": null,
+      "scope": "Abstract monotonic-counter model; hardware assurance not established."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 398,
+      "title": "Bitcoin research: preserve pinned reference and add native Crust evidence review",
+      "contributor": "Solizardking",
+      "revision": "18d5da63b3ad2727578598fb6607074e7321ef0e",
+      "record_status": "merged_reference",
+      "track": "Bitcoin / Clarity",
+      "slot_id": null,
+      "scope": "Native evidence-review example; no Bitcoin signature verification."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 399,
+      "title": "PQ-01: native Crust SHRINCS signer-state program, separate reserve and save (#339)",
+      "contributor": "rjrajput-web3",
+      "revision": "088da74e1e8291b9271053477fc74c01b2880463",
+      "record_status": "merged_reference",
+      "track": "Post-quantum",
+      "slot_id": "PQ-01",
+      "scope": "Accepted native signer model, rerun by the maintainer; no cryptography."
+    },
+    {
+      "repository": "Solizardking/percolator-crust",
+      "pr": 31,
+      "title": "research(r3-02): withdrawal and reward accounting reference model, Z3 proofs, and deterministic receipt",
+      "contributor": "TranDuy-eth",
+      "revision": "ca8f031f8cbef465ba139d56cb383130ff2b6b9a",
+      "record_status": "merged_reference",
+      "track": "Percolator",
+      "slot_id": "R3-02",
+      "scope": "Accepted scoped reference accounting model."
+    },
+    {
+      "repository": "Solizardking/percolator-crust",
+      "pr": 32,
+      "title": "R3-04: handler migration performance, separate vs dispatch",
+      "contributor": "rjrajput-web3",
+      "revision": "802df0464d7c91a50570d89a3a3960da93547520",
+      "record_status": "merged_reference",
+      "track": "Percolator",
+      "slot_id": "R3-04",
+      "scope": "Accepted scoped migration benchmark."
+    },
+    {
+      "repository": "Solizardking/percolator-crust",
+      "pr": 33,
+      "title": "research(r3-03): compiler artifact reproducibility manifest, 4-env matrix, and deterministic receipt",
+      "contributor": "s10822981-pixel",
+      "revision": "87f1a3f906c36c4254f844bce7ed19db30c5e0d9",
+      "record_status": "submitted",
+      "track": "Percolator",
+      "slot_id": "R3-03",
+      "scope": "Submitted; review pending."
+    },
+    {
+      "repository": "Solizardking/percolator-crust",
+      "pr": 34,
+      "title": "research(r3-01): clean-room reproduction, G1/G2 guard fixes, adversarial negative suite, and Lean 4.36.0 proof",
+      "contributor": "devtino2605",
+      "revision": "0dd4cd53705a0ed653c06e92363f8cd4aba62105",
+      "record_status": "submitted",
+      "track": "Percolator",
+      "slot_id": "R3-01",
+      "scope": "Submitted; review pending."
+    },
+    {
+      "repository": "Solizardking/pqai",
+      "pr": 37,
+      "title": "Research: SHRINCS feasibility and evidence boundaries",
+      "contributor": "Solizardking",
+      "revision": "179a05dbb95cf200324e98e26c0fc028c3ec4346",
+      "record_status": "merged_reference",
+      "track": "Post-quantum",
+      "slot_id": null,
+      "scope": "Draft-scheme feasibility research; no cryptographic assurance."
+    },
+    {
+      "repository": "Solizardking/pqai",
+      "pr": 39,
+      "title": "Check the SHRINCS sizes and record what they mean for Solana",
+      "contributor": "Solizardking",
+      "revision": "669404f43b7e111a843834ee0b445a557caae9e4",
+      "record_status": "submitted",
+      "track": "Post-quantum",
+      "slot_id": null,
+      "scope": "Size research submission; review pending."
+    },
+    {
+      "repository": "Solizardking/pqai",
+      "pr": 40,
+      "title": "Add SHRINCS evidence matrix and the draft's stated limits",
+      "contributor": "Solizardking",
+      "revision": "35b60b9e524e06b27a2f38c90e108c3ad4d39299",
+      "record_status": "merged_reference",
+      "track": "Post-quantum",
+      "slot_id": null,
+      "scope": "Evidence matrix; independent review tracked under PQ-02."
+    },
+    {
+      "repository": "Solizardking/pqai",
+      "pr": 41,
+      "title": "PQ-02: independent review of the SHRINCS notes",
+      "contributor": "kevkaseeker-source",
+      "revision": "13949e834871f99402aeacb9936970684cfc5cdb",
+      "record_status": "submitted",
+      "track": "Post-quantum",
+      "slot_id": "PQ-02",
+      "scope": "Accepted independent source and arithmetic review."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 342,
+      "title": "Prototype: compile spending policies to proved Bitcoin scripts, and prove the Clarity counter",
+      "contributor": "Solizardking",
+      "revision": "588602f982c368f76d7573661412d83fd40696c6",
+      "record_status": "merged_reference",
+      "track": "Bitcoin / Clarity",
+      "slot_id": "BTC-CLARITY-R01",
+      "scope": "Prototype evidence, independent bounty still open."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 362,
+      "title": "Organize CUDA × Crust as a pinned GPU research lane",
+      "contributor": "Solizardking",
+      "revision": "88d2c505ca0c672e4d45126c438b0dbd735a5cd4",
+      "record_status": "merged_reference",
+      "track": "CUDA",
+      "slot_id": null,
+      "scope": "Pinned GPU research lane; no general GPU compiler claim."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 325,
+      "title": "Integrate crust-svm, crypto-notes (SIMD 0772) and percolator-crust (Round 3) research snapshots",
+      "contributor": "Solizardking",
+      "revision": "400ae5603fc82c7f0fd1032c25186314aab6bb7b",
+      "record_status": "merged_reference",
+      "track": "Research infrastructure",
+      "slot_id": null,
+      "scope": "Pinned snapshots, not new verification."
+    },
+    {
+      "repository": "Solizardking/Crust",
+      "pr": 346,
+      "title": "feat(launchpad): add 0sumTX round 2 entry (120 buy / 142 sell / 79 claim CU, proved)",
+      "contributor": "0sumTX",
+      "revision": "d41dfc3fb57fe83ab9dc2ecc6efbf83580973973",
+      "record_status": "merged_reference",
+      "track": "Launchpad",
+      "slot_id": null,
+      "scope": "Community local benchmark, not production assurance."
+    },
+    {
+      "repository": "Solizardking/crypto-notes",
+      "pr": 11,
+      "title": "Independent review of the SIMD 0772 evidence draft (Crust R3-05)",
+      "contributor": "chenyiheng162-byte",
+      "revision": "e18f8bc4e86996198b6c29c506c01d670d7eaa56",
+      "record_status": "submitted",
+      "track": "Post-quantum",
+      "slot_id": "R3-05",
+      "scope": "Accepted scoped abstract-model review; nine artifact hashes matched; contributor CI passes. PR remains open."
+    }
+  ]
+}

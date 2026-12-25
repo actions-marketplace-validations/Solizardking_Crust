@@ -1,0 +1,79 @@
+{
+  "schema": "crust/bitcoin-core-comparison/v1",
+  "network": "regtest",
+  "bitcoin_core": "/Satoshi:32.1.0/",
+  "bitcoind_sha256": "580ac61190154da31aac3f82d13c4254ef453d70e1bf2c39d338dac5129c92ac",
+  "lean": "4.36.0",
+  "theory_sha256": "63bfaa5453f6db090ecb6668fb63b9877b48f314794d3c579d1b19ecbea93224",
+  "vault": [
+    {
+      "spend": "owner, at once",
+      "core": "accepted"
+    },
+    {
+      "spend": "backup, at once",
+      "core": "rejected"
+    },
+    {
+      "spend": "backup, at once, without claiming an age",
+      "core": "rejected"
+    },
+    {
+      "spend": "backup, posing as the owner",
+      "core": "rejected"
+    },
+    {
+      "spend": "backup, at once, from the script without the wait",
+      "core": "accepted"
+    },
+    {
+      "spend": "backup, one block too early",
+      "core": "rejected"
+    },
+    {
+      "spend": "backup, after 144 blocks",
+      "core": "accepted"
+    },
+    {
+      "spend": "backup, after 144 blocks, with a version 1 transaction",
+      "core": "rejected"
+    },
+    {
+      "spend": "owner, after 144 blocks",
+      "core": "accepted"
+    },
+    {
+      "spend": "owner, after the backup took the coin",
+      "core": "rejected"
+    }
+  ],
+  "vault_address": "bcrt1q9gdfhv64ag5np9p2qvqlhx059aylr5qa79cf9ccv02xvnde9f7pqyne3vw",
+  "waits_read_back": [
+    1,
+    16,
+    17,
+    127,
+    128,
+    255,
+    256,
+    32767,
+    32768,
+    65535
+  ],
+  "seed": 1,
+  "policies": 31,
+  "cases": 1550,
+  "accepted": 412,
+  "rejected": 1138,
+  "mismatches": 0,
+  "core_reasons": {
+    "Dummy CHECKMULTISIG argument must be zero": 216,
+    "Locktime requirement not satisfied": 349,
+    "Non-canonical DER signature": 250,
+    "Operation not valid with the current stack size": 184,
+    "Script evaluated without error but finished with a false/empty top stack element": 67,
+    "Stack size must be exactly one after execution": 72,
+    "accepted": 412
+  },
+  "cases_sha256": "c1170931ca2e2c34e766438e4c8f90a5caacf95052b78928f825b875c1dc475d"
+}

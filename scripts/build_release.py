@@ -18,6 +18,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--target", required=True)
     p.add_argument("--out", type=Path, default=ROOT / "release-out")
+    p.add_argument("--with-z3", action="store_true", help="include the solver, so `crust program` can prove")
     args = p.parse_args()
     arch = {"amd64": "x64", "x86_64": "x64", "aarch64": "arm64",
             "arm64": "arm64"}.get(platform.machine().lower())
@@ -35,8 +36,11 @@ def main():
             "--add-data", f"{ROOT / 'stdlib'}{sep}stdlib",
             "--add-data", f"{ROOT / 'chains/starter'}{sep}chains/starter",
             "--add-data", f"{ROOT / 'native/examples'}{sep}native/examples",
+            "--add-data", f"{ROOT / 'examples/programs'}{sep}examples/programs",
             "--add-data", f"{ROOT / 'unlock.crust'}{sep}.",
         ]
+        if args.with_z3:            # a much larger file that can also run `crust program`
+            add_data += ["--collect-all", "z3"]
         subprocess.run([sys.executable, "-m", "PyInstaller", "--clean", "--onefile",
                         "--name", "crust", "--paths", str(ROOT),
                         "--distpath", str(job / "dist"), "--workpath", str(job / "work"),
@@ -79,12 +83,25 @@ def main():
             if fixture.is_file():
                 subprocess.run([cli, "compile", str(fixture), "--target", f"sbpf-{name}",
                                 "--out", str(job / f"{name}.so")], cwd=job, check=True)
+        if args.with_z3:
+            starter = job / "starter.crust"
+            subprocess.run([cli, "new", "solana-program", "--out", str(starter)], cwd=job, check=True)
+            subprocess.run([cli, "program", str(starter), "--out-dir", str(job / "proved")], cwd=job, check=True)
+            limit = "    require amount <= budget.limit - budget.spent;\n"
+            source = starter.read_text(encoding="utf-8")
+            if source.count(limit) != 1:
+                raise RuntimeError("the starter changed; update this check")
+            starter.write_text(source.replace(limit, ""), encoding="utf-8")
+            broken = subprocess.run([cli, "program", str(starter), "--out-dir", str(job / "broken")],
+                                    cwd=job, capture_output=True)
+            if broken.returncode == 0 or b"NOT PROVED" not in broken.stdout:
+                raise RuntimeError("binary proved a program with a missing check")
         malformed = job / "invalid.crust"
         malformed.write_text("spec bad { chain nonsense; }", encoding="utf-8")
         bad = subprocess.run([cli, "check", str(malformed)], cwd=job, capture_output=True)
         if bad.returncode != 2 or b"unknown chain" not in bad.stderr:
             raise RuntimeError("binary did not reject malformed source")
-        archive = out / ("crust-" + args.target + (".zip" if os.name == "nt" else ".tar.gz"))
+        archive = out / ("crust-" + args.target + ("-z3" if args.with_z3 else "") + (".zip" if os.name == "nt" else ".tar.gz"))
         if os.name == "nt":
             with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as dest:
                 for path in sorted(stage.rglob("*")):

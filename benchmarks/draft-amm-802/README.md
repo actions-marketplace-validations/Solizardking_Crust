@@ -82,3 +82,20 @@ python3 benchmarks/draft-amm-802/same_vm.py /path/to/rootbit-amm-replay RUN
 The two AMM sources and the patches belong to their authors and are not
 copied here. Receipt:
 [`native/receipts/draft-amm-same-vm.json`](../../native/receipts/draft-amm-same-vm.json).
+
+## Results by pool size
+
+Each size has 100 swaps. Two extra boundary swaps, at 2^32 − 1 and 2^32, bring the receipt to 802. They cost 72 and 80 CU, against 118 for Rootbit and 201 for Rattle on both.
+
+| Pool, each side | Crust mean CU | Rootbit mean CU | Rattle mean CU | Crust vs Rootbit: lower / equal / higher |
+| --- | ---: | ---: | ---: | ---: |
+| 500K | 73.00 | 121.00 | 202.50 | 100 / 0 / 0 |
+| 5M | 73.00 | 121.00 | 202.50 | 100 / 0 / 0 |
+| 50M | 73.00 | 121.00 | 202.50 | 100 / 0 / 0 |
+| 500M | 73.00 | 121.00 | 202.50 | 100 / 0 / 0 |
+| 5B | 78.04 | 121.00 | 202.50 | 100 / 0 / 0 |
+| 50B | 158.35 | 176.25 | 286.58 | 100 / 0 / 0 |
+| 500B | 171.01 | 179.37 | 290.56 | 91 / 9 / 0 |
+| 5T | 173.95 | 180.16 | 292.95 | 80 / 20 / 0 |
+
+Crust ELF SHA-256: `c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c`.

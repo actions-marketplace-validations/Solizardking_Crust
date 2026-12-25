@@ -1,0 +1,39 @@
+{
+  "schema": "crust/clarity-counter-comparison/v1",
+  "calls": 2000,
+  "accepted": 670,
+  "refused": 1330,
+  "sent_to_crust": 1606,
+  "above_64_bits": 394,
+  "mismatches": 0,
+  "seeds": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "epoch": [
+    "4.1"
+  ],
+  "outcomes_sha256": "a9964d0aec7a639ee5c85f5e18eafda144e01f30aa454e019f149d359c870653",
+  "contract_sha256": "ec77806f331b43252f869d35af518f9f070ebb6baed73c53af53293427162c0a",
+  "crust": {
+    "source_sha256": "e7d2d2b437a1d190371c30fa5f2c1dfb8e0480ee43f9fb880da5375ab27b4c59",
+    "elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+    "elf_bytes": 840,
+    "bytes_proof": {
+      "status": "proved",
+      "paths": 39,
+      "queries": 394
+    },
+    "rules_proved": [
+      "open: always saved <= cap (piggy: Piggy)",
+      "save: always saved <= cap (piggy: Piggy)"
+    ],
+    "toolchain": {
+      "crust": "0.1.0",
+      "compiler_sha256": "a78b3f6178cb32434c0d3bc37f6d977c895c6ab1c0b648e938eb2707ec8c749a",
+      "z3": "5.5.0"
+    }
+  }
+}

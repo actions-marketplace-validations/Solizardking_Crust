@@ -42,13 +42,13 @@ jobs:
       - name: Commit only when the board changed
         run: |
           set -euo pipefail
-          if git diff --quiet -- bounties/ledger.json BOUNTIES.md bounty-site/data/ledger.json; then
+          if git diff --quiet -- bounties/ledger.json BOUNTIES.md bounty-site/data/ledger.json site/contributors.html site/contributors.json site/research.html site/research-catalog.json; then
             echo "Board unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bounties/ledger.json BOUNTIES.md bounty-site/data/ledger.json
+          git add bounties/ledger.json BOUNTIES.md bounty-site/data/ledger.json site/contributors.html site/contributors.json site/research.html site/research-catalog.json
           git commit -m "bounty board: sync live GitHub state [skip ci]"
           for attempt in 1 2 3; do
             if git push origin "HEAD:${{ github.event.repository.default_branch }}"; then

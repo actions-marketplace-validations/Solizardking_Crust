@@ -54,14 +54,45 @@ class Expressions:
     def __init__(self, asm, functions):
         self.asm, self.functions = asm, functions
         self.depth = 3  # ABI scratch at -8, -16, -24
-        self.r0_name = None
+        self.r0_loc = None  # the scope location whose value r0 holds
         self.live = {}  # register -> ("mem", base, offset)
+        self.clobbering = {}  # function name -> whether it may overwrite r3-r9
+        self.arrivals = {}  # label -> cache states recorded at jumps to it
 
     def slot(self):
         self.depth += 1
         if self.depth > 64:
             raise CompileError("draft AMM expression exceeds stack budget")
         return -8 * self.depth
+
+    def spill(self, offset):
+        """Store r0 in a frame slot. Slots are reused, so drop stale copies."""
+        self.asm.op(STX, 10, 0, offset)
+        want = ("mem", 10, offset)
+        for reg, held in list(self.live.items()):
+            if held == want:
+                self.live.pop(reg)
+        if self.r0_loc == (10, offset):
+            self.r0_loc = None
+
+    def branch(self, code, dst, src, label, imm=0):
+        """Emit a jump and record what the registers hold when it is taken."""
+        self.asm.jmp(code, dst, src, label, imm)
+        self.arrivals.setdefault(label, []).append((dict(self.live), self.r0_loc))
+
+    def land(self, label, falls_through=True):
+        """Place a label, keeping only cache facts true on every path to it."""
+        states = self.arrivals.pop(label, [])
+        if falls_through:
+            states.append((self.live, self.r0_loc))
+        self.asm.label(label)
+        if not states:
+            self.forget()
+            return
+        first, r0_loc = states[0]
+        self.live = {reg: held for reg, held in first.items()
+                     if all(live.get(reg) == held for live, _ in states)}
+        self.r0_loc = r0_loc if all(loc == r0_loc for _, loc in states) else None
 
     def fail(self, node):
         raise CompileError("unsupported draft AMM expression", node.line, node.col)
@@ -70,12 +101,12 @@ class Expressions:
         """Drop cached locations for written registers. No args clears all."""
         if not regs:
             self.live.clear()
-            self.r0_name = None
+            self.r0_loc = None
             return
         for reg in regs:
             self.live.pop(reg, None)
             if reg == 0:
-                self.r0_name = None
+                self.r0_loc = None
 
     def remember(self, reg, base, off):
         loc = ("mem", base, off)
@@ -94,12 +125,12 @@ class Expressions:
                 if other != reg:
                     self.asm.op(MOV, reg, other)
                     if reg == 0:
-                        self.r0_name = None
+                        self.r0_loc = None
                     self.live[reg] = want
                 return
         self.asm.op(LDX, reg, base, off)
         if reg == 0:
-            self.r0_name = None
+            self.r0_loc = None
         self.remember(reg, base, off)
 
     def live_reg(self, loc):
@@ -111,6 +142,38 @@ class Expressions:
             if held == want:
                 return reg
         return None
+
+    def clobbers(self, node):
+        """Whether evaluating ``node`` may overwrite r3-r9, helpers included."""
+        if isinstance(node, A.Call):
+            if node.name == "muldiv" or any(self.clobbers(arg) for arg in node.args):
+                return True
+            return node.name in self.functions and self.function_clobbers(node.name)
+        if isinstance(node, A.BinOp):
+            return node.op == "*" or self.clobbers(node.left) or self.clobbers(node.right)
+        if isinstance(node, A.Compare):
+            return self.clobbers(node.first) or any(self.clobbers(r) for _, r in node.ops)
+        if isinstance(node, A.If):
+            return (self.clobbers(node.cond) or self.clobbers(node.then.tail)
+                    or (isinstance(node.otherwise, A.Block) and self.clobbers(node.otherwise.tail)))
+        return False
+
+    def function_clobbers(self, name):
+        if name not in self.clobbering:
+            self.clobbering[name] = True  # a recursive call is refused later
+            body = self.functions[name].body
+            self.clobbering[name] = self.clobbers(body.tail) or any(
+                self.clobbers(stmt.expr) for stmt in body.stmts if isinstance(stmt, A.Let))
+        return self.clobbering[name]
+
+    def keep(self, reg, *later):
+        """Hold r0 for later kernels: in ``reg``, or on the stack if they use it."""
+        if any(self.function_clobbers(name) for name in later):
+            loc = (10, self.slot())
+            self.spill(loc[1])
+            return loc
+        self.asm.op(MOV, reg, 0)
+        return ("reg", reg)
 
     def call(self, name, args, scope, active=()):
         a = self.asm
@@ -142,43 +205,12 @@ class Expressions:
                 a.label(done)
                 self.forget()
                 return
-            def has_muldiv(node):
-                if isinstance(node, A.Call) and node.name == "muldiv":
-                    return True
-                if isinstance(node, A.Call):
-                    return any(has_muldiv(arg) for arg in node.args)
-                if isinstance(node, A.BinOp):
-                    return has_muldiv(node.left) or has_muldiv(node.right)
-                if isinstance(node, A.Compare):
-                    return has_muldiv(node.first) or any(has_muldiv(r) for _, r in node.ops)
-                if isinstance(node, A.If):
-                    return (has_muldiv(node.cond) or has_muldiv(node.then.tail)
-                            or has_muldiv(node.otherwise.tail))
-                return False
-
-            def clobbers_muldiv_regs(node):
-                if isinstance(node, A.Call) and node.name == "muldiv":
-                    return True
-                if isinstance(node, A.BinOp) and node.op == "*":
-                    return True
-                if isinstance(node, A.Call):
-                    return any(clobbers_muldiv_regs(arg) for arg in node.args)
-                if isinstance(node, A.BinOp):
-                    return clobbers_muldiv_regs(node.left) or clobbers_muldiv_regs(node.right)
-                if isinstance(node, A.Compare):
-                    return (clobbers_muldiv_regs(node.first)
-                            or any(clobbers_muldiv_regs(r) for _, r in node.ops))
-                if isinstance(node, A.If):
-                    return (clobbers_muldiv_regs(node.cond) or clobbers_muldiv_regs(node.then.tail)
-                            or clobbers_muldiv_regs(node.otherwise.tail))
-                return False
-
-            if not any(clobbers_muldiv_regs(arg) for arg in args):
+            if not any(self.clobbers(arg) for arg in args):
                 # Evaluate straight-line args into r6/r7/r8 with no stack traffic.
                 # A later `*` lowers through those registers, so such args spill.
                 for reg, arg in zip((6, 7, 8), args):
                     if isinstance(arg, A.Ident) and arg.name in scope:
-                        if self.r0_name == arg.name:
+                        if self.r0_loc == scope[arg.name]:
                             a.op(MOV, reg, 0)
                         else:
                             loc = scope[arg.name]
@@ -208,7 +240,7 @@ class Expressions:
                     else:
                         self.expr(arg, scope, active)
                         slots.append((10, self.slot()))
-                        a.op(STX, 10, 0, slots[-1][1])
+                        self.spill(slots[-1][1])
                 for reg, loc in zip((6, 7, 8), slots):
                     if loc[0] == "reg":
                         if loc[1] != reg:
@@ -280,31 +312,35 @@ class Expressions:
             else:
                 self.expr(arg, scope, active)
                 local[param] = (10, self.slot())
-                a.op(STX, 10, 0, local[param][1])
+                self.spill(local[param][1])
         active = (*active, name)
-        for stmt in fn.body.stmts:
+        self.lets(fn.body.stmts, local, active)
+        self.expr(fn.body.tail, local, active)
+
+    def lets(self, stmts, scope, active):
+        """Evaluate let statements in order, extending ``scope`` in place."""
+        for stmt in stmts:
             if not isinstance(stmt, A.Let):
                 self.fail(stmt)
-            self.expr(stmt.expr, local, active)
-            local[stmt.name] = (10, self.slot())
-            a.op(STX, 10, 0, local[stmt.name][1])
-            self.r0_name = stmt.name
-        self.expr(fn.body.tail, local, active)
+            self.expr(stmt.expr, scope, active)
+            scope[stmt.name] = (10, self.slot())
+            self.spill(scope[stmt.name][1])
+            self.r0_loc = scope[stmt.name]
 
     def expr(self, e, scope, active):
         depth = self.depth
         self.lower(e, scope, active)
         self.depth = depth
-        if isinstance(e, A.Ident):
-            self.r0_name = e.name
+        if isinstance(e, A.Ident) and e.name in scope:
+            self.r0_loc = scope[e.name]
         else:
-            self.r0_name = None
+            self.r0_loc = None
 
     def lower(self, e, scope, active):
         a, error = self.asm, "arithmetic_error"
         if isinstance(e, A.Ident):
             if e.name in scope:
-                if self.r0_name == e.name:
+                if self.r0_loc == scope[e.name]:
                     return
                 loc = scope[e.name]
                 if loc[0] == "reg":
@@ -333,9 +369,9 @@ class Expressions:
         elif isinstance(e, A.BinOp) and e.op in ("&&", "||"):
             done = a.fresh("logic.done")
             self.expr(e.left, scope, active)
-            a.jmp(JEQI if e.op == "&&" else JNEI, 0, 0, done, 0)
+            self.branch(JEQI if e.op == "&&" else JNEI, 0, 0, done)
             self.expr(e.right, scope, active)
-            a.label(done)
+            self.land(done)
             self.forget(0)
         elif isinstance(e, A.If) and isinstance(e.otherwise, A.Block):
             no, done = a.fresh("if.no"), a.fresh("if.done")
@@ -345,8 +381,8 @@ class Expressions:
                     self.fail(block)
                 self.expr(block.tail, scope, active)
                 if label == no:
-                    a.jmp(JA, 0, 0, done)
-                a.label(label)
+                    self.branch(JA, 0, 0, done)
+                self.land(label, falls_through=label == done)
             self.forget()
         elif isinstance(e, A.Compare) and len(e.ops) == 1:
             op, right = e.ops[0]
@@ -387,20 +423,20 @@ class Expressions:
             done = a.fresh("or.done")
             self.jump_true(e.left, scope, active, done)
             self.jump_false(e.right, scope, active, label)
-            a.label(done)
+            self.land(done)
         elif isinstance(e, A.Compare) and len(e.ops) == 1:
             op, right = e.ops[0]
             if op in ("==", "!=") and isinstance(right, A.IntLit) and right.value <= 0x7fffffff:
                 reg = self._imm_compare_reg(e.first, scope, active)
-                a.jmp(JNEI if op == "==" else JEQI, reg, 0, label, right.value)
+                self.branch(JNEI if op == "==" else JEQI, reg, 0, label, right.value)
             else:
                 depth = self.depth
                 left_reg = self._compare_left_reg(e.first, right, scope, active)
-                a.jmp({"==": JNE, "!=": JEQ, "<": JGE, "<=": JGT, ">": JLE, ">=": JLT}[op], left_reg, 0, label)
+                self.branch({"==": JNE, "!=": JEQ, "<": JGE, "<=": JGT, ">": JLE, ">=": JLT}[op], left_reg, 0, label)
                 self.depth = depth
         else:
             self.expr(e, scope, active)
-            a.jmp(JEQI, 0, 0, label, 0)
+            self.branch(JEQI, 0, 0, label, 0)
 
     def jump_true(self, e, scope, active, label):
         a = self.asm
@@ -408,7 +444,7 @@ class Expressions:
             skip = a.fresh("and.skip")
             self.jump_false(e.left, scope, active, skip)
             self.jump_true(e.right, scope, active, label)
-            a.label(skip)
+            self.land(skip)
         elif isinstance(e, A.BinOp) and e.op == "||":
             self.jump_true(e.left, scope, active, label)
             self.jump_true(e.right, scope, active, label)
@@ -416,15 +452,15 @@ class Expressions:
             op, right = e.ops[0]
             if op in ("==", "!=") and isinstance(right, A.IntLit) and right.value <= 0x7fffffff:
                 reg = self._imm_compare_reg(e.first, scope, active)
-                a.jmp(JEQI if op == "==" else JNEI, reg, 0, label, right.value)
+                self.branch(JEQI if op == "==" else JNEI, reg, 0, label, right.value)
             else:
                 depth = self.depth
                 left_reg = self._compare_left_reg(e.first, right, scope, active)
-                a.jmp({"==": JEQ, "!=": JNE, "<": JLT, "<=": JLE, ">": JGT, ">=": JGE}[op], left_reg, 0, label)
+                self.branch({"==": JEQ, "!=": JNE, "<": JLT, "<=": JLE, ">": JGT, ">=": JGE}[op], left_reg, 0, label)
                 self.depth = depth
         else:
             self.expr(e, scope, active)
-            a.jmp(JNEI, 0, 0, label, 0)
+            self.branch(JNEI, 0, 0, label, 0)
 
     def _imm_compare_reg(self, first, scope, active):
         if isinstance(first, A.Ident) and first.name in scope:
@@ -434,7 +470,7 @@ class Expressions:
                 return held
             if loc[0] != "reg":
                 self.load(0, loc[0], loc[1])
-                self.r0_name = first.name
+                self.r0_loc = loc
                 return 0
             return loc[1]
         self.expr(first, scope, active)
@@ -453,7 +489,7 @@ class Expressions:
         if left_reg is None and not (isinstance(left, A.Ident) and left.name in scope):
             self.expr(left, scope, active)
             slot = self.slot()
-            self.asm.op(STX, 10, 0, slot)
+            self.spill(slot)
             self.expr(right, scope, active)
             self.asm.op(LDX, 2, 10, slot)
             self.forget(2)
@@ -484,27 +520,36 @@ class Expressions:
         if fn.body.tail is None or len(locations) != len(fn.params):
             self.fail(fn)
         scope = {param: loc for (param, _), loc in zip(fn.params, locations)}
-        self.guard_expr(fn.body.tail, scope)
+        depth = self.depth
+        self.lets(fn.body.stmts, scope, (name,))
+        self.guard_expr(fn.body.tail, scope, (name,))
+        self.depth = depth
 
-    def guard_expr(self, e, scope):
-        a = self.asm
+    def guard_expr(self, e, scope, active):
+        """Emit the guard and return whether it can succeed."""
         if isinstance(e, A.If) and isinstance(e.otherwise, A.Block):
-            if e.then.stmts or e.then.tail is None or e.otherwise.stmts:
-                self.fail(e)
-            otherwise = a.fresh("guard.else")
-            self.jump_false(e.cond, scope, (), otherwise)
-            # The error arm is skipped on the success path; keep that path's
-            # live registers so later kernels can reuse them.
-            saved_live, saved_name = dict(self.live), self.r0_name
-            self.guard_expr(e.then.tail, scope)
-            self.live, self.r0_name = saved_live, saved_name
-            a.label(otherwise)
-            self.guard_expr(e.otherwise.tail, scope)
-            return
-        if isinstance(e, (A.IntLit, A.BoolLit)) and int(e.value) == 0:
-            return
-        self.expr(e, scope, ())
-        a.jmp(JNEI, 0, 0, "ret", 0)
+            for block in (e.then, e.otherwise):
+                if block.stmts or block.tail is None:
+                    self.fail(e)
+            otherwise = self.asm.fresh("guard.else")
+            self.jump_false(e.cond, scope, active, otherwise)
+            then_succeeds = self.guard_expr(e.then.tail, scope, active)
+            if not then_succeeds:
+                # Every path through the then arm has left for ``ret``.
+                self.land(otherwise, falls_through=False)
+                return self.guard_expr(e.otherwise.tail, scope, active)
+            success = self.asm.fresh("guard.success")
+            self.branch(JA, 0, 0, success)
+            self.land(otherwise, falls_through=False)
+            else_succeeds = self.guard_expr(e.otherwise.tail, scope, active)
+            self.land(success, falls_through=else_succeeds)
+            return True
+        literal = isinstance(e, (A.IntLit, A.BoolLit))
+        if literal and int(e.value) == 0:
+            return True
+        self.expr(e, scope, active)
+        self.asm.jmp(JNEI, 0, 0, "ret", 0)
+        return not literal
 
     def _sub_into_r0(self, left, right, scope, active):
         """Subtract when the subtrahend already lives in a nonzero register.
@@ -555,7 +600,7 @@ class Expressions:
             return
         self.expr(left, scope, active)
         slot = self.slot()
-        self.asm.op(STX, 10, 0, slot)
+        self.spill(slot)
         self.expr(right, scope, active)
         self.asm.op(LDX, 2, 10, slot)
         self.forget(2)
@@ -729,16 +774,18 @@ def _image(functions):
         swap.guard("swap_pre_error", abi(KIND, ARG1))
         swap.call("quote", [A.Ident(name="a0"), A.Ident(name="a1"), A.Ident(name="a2")],
                   {"a0": (1, rin), "a1": (1, rout), "a2": (1, ARG1)})
-        op(MOV, 9, 0)
+        quoted = swap.keep(9, "swap_quote_error", "next_in", "next_out")
         swap.forget()
-        swap.guard("swap_quote_error", [("reg", 9), (1, rout), (1, ARG2)])
+        swap.guard("swap_quote_error", [quoted, (1, rout), (1, ARG2)])
         swap.forget()
         swap.call("next_in", [A.Ident(name="a0"), A.Ident(name="a1")],
                   {"a0": (1, rin), "a1": (1, ARG1)})
-        op(MOV, 8, 0)
+        new_in = swap.keep(8, "next_out")
         swap.forget()
         swap.call("next_out", [A.Ident(name="a0"), A.Ident(name="a1")],
-                  {"a0": (1, rout), "a1": ("reg", 9)})
+                  {"a0": (1, rout), "a1": quoted})
+        if new_in[0] != "reg":
+            op(LDX, 8, *new_in)
         op(STX, 1, 8, rin); op(STX, 1, 0, rout)
         op(MOVI, 0, i=0); op(EXIT)
 

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Start here: your first checked Solana program | Crust</title>
+<meta name="description" content="Prove a Solana program in your browser, have GitHub check it on every push, then take on a bounty. No wallet or SOL needed to start.">
+<meta property="og:title" content="Your first checked Solana program.">
+<meta property="og:description" content="Prove it in your browser. Check it on GitHub. No wallet or SOL needed to start.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crust">
+<meta property="og:url" content="https://crust.trade/start">
+<meta property="og:image" content="https://crust.trade/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@crustlanguage">
+<link rel="canonical" href="https://crust.trade/start">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="launchpad.css">
+<link rel="stylesheet" href="start.css">
+<script src="start.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+  <a class="brand" href="https://crust.trade/" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
+  <nav aria-label="Primary">
+    <a href="#prove">Prove</a>
+    <a href="#github">GitHub</a>
+    <a href="#report">Report</a>
+    <a href="#bounty">Bounty</a>
+    <a class="opt" href="https://github.com/Solizardking/Crust/blob/main/docs/write-a-program.md">Write your own</a>
+  </nav>
+  <a class="btn small primary" href="https://studio.crust.trade/#program=agent_budget">Open Studio</a>
+</div></header>
+
+<main id="main">
+<div class="hero start-hero">
+  <div class="pitch">
+    <h1>Your first <span class="grad">checked program.</span></h1>
+    <p class="lede">Prove a Solana program in your browser. Then have GitHub prove it again on every push.</p>
+    <div class="cta"><a class="btn primary" href="#prove">Start</a><a class="btn" href="https://github.com/Solizardking/Crust/blob/main/docs/FIVE-MINUTES.md">Use the command line</a></div>
+    <p class="fine">You don't need a wallet, SOL or anything installed. Crust is a developer preview, unaudited, and not for real funds.</p>
+  </div>
+  <ol class="card path" aria-label="The four steps">
+    <li><a href="#prove"><b>Prove a program</b><span>In your browser</span></a></li>
+    <li><a href="#github"><b>Check it on GitHub</b><span>Free account needed</span></a></li>
+    <li><a href="#report"><b>Tell us how it went</b><span>Where you got stuck helps most</span></a></li>
+    <li><a href="#bounty"><b>Take on a bounty</b><span>When you want more</span></a></li>
+  </ol>
+</div>
+
+<section class="alt" id="prove" aria-labelledby="h-prove">
+  <div class="head"><h2 id="h-prove">1. Prove a program.</h2><p>The starter is a spending limit for an AI agent. The owner sets it, and no sequence of calls can push spending past it.</p></div>
+  <ol class="do">
+    <li><div><h3>Open the starter</h3><p>Select <b>Build and prove</b>. You should see <b>9 of 9 proved</b>.</p></div><a class="btn primary" href="https://studio.crust.trade/#program=agent_budget" target="_blank" rel="noopener">Open it in Studio</a></li>
+    <li><div><h3>Break it on purpose</h3><p>Select <b>Break a rule</b>. Studio opens a copy without the line that checks the limit, and shows an input that overspends.</p></div></li>
+    <li><div><h3>Keep the receipt</h3><p>Go back to the <b>agent_budget.crust</b> tab and build it again. Then select <b>Download receipt</b>. Anyone with the source can check it.</p></div></li>
+  </ol>
+</section>
+
+<section id="github" aria-labelledby="h-github">
+  <div class="head"><h2 id="h-github">2. Check it on GitHub.</h2><p>Two files in a repository of yours. GitHub then proves your program on every push, with no wallet, key or RPC.</p></div>
+  <ol class="do">
+    <li><div><h3>Make a repository</h3><p>Public or private, and empty is fine.</p></div><a class="btn" href="https://github.com/new?name=my-first-crust-program" target="_blank" rel="noopener">New repository</a></li>
+    <li><div><h3>Enter its name here</h3><p id="repo-help">The buttons below then open your repository with each file filled in. The name stays in this page.</p>
+      <div class="field"><label class="vh" for="repo">Your repository</label><input id="repo" type="text" placeholder="your-name/my-first-crust-program" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-describedby="repo-help repo-said"></div>
+      <p class="fine" id="repo-said" role="status"></p></div></li>
+    <li><div><h3>Add the program</h3><p>Select <b>Commit changes</b> when GitHub opens. The file goes at the top of the repository.</p>
+      <details><summary>agent_budget.crust</summary><div class="code"><pre tabindex="0"><code id="c-prog">// A spending limit for an AI agent. The owner sets it, the agent records what it
+// spends, and no sequence of calls can push spending past the limit.
+// This program keeps the record. It does not move money itself.
+program agent_budget;
+
+account Budget {
+    owner: key,
+    agent: key,
+    limit: u64,
+    spent: u64,
+
+    // Rules that hold for every budget, forever.
+    always spent &lt;= limit;
+    always owner == old(owner);
+}
+
+instruction open(budget: new Budget, owner: signer, agent: key, limit: u64) {
+    budget.owner = owner;
+    budget.agent = agent;
+    budget.limit = limit;
+    ensure budget.spent == 0;
+}
+
+instruction spend(budget: mut Budget, agent: signer, amount: u64) {
+    require agent == budget.agent;
+    require amount &gt; 0;
+    require amount &lt;= budget.limit - budget.spent;
+    budget.spent = budget.spent + amount;
+    ensure budget.spent == old(budget.spent) + amount;
+    ensure budget.limit == old(budget.limit);
+}
+
+instruction set_limit(budget: mut Budget, owner: signer, limit: u64) {
+    require owner == budget.owner;
+    require limit &gt;= budget.spent;
+    budget.limit = limit;
+    ensure budget.spent == old(budget.spent);
+}
+</code></pre><button class="btn small" type="button" data-copy="c-prog">Copy</button></div></details></div><a class="btn" id="add-prog" target="_blank" rel="noopener" hidden>Add on GitHub</a></li>
+    <li><div><h3>Add the check</h3><p>Commit this one too. It covers every <code>.crust</code> file next to the first one.</p>
+      <details><summary>.github/workflows/crust.yml</summary><div class="code"><pre tabindex="0"><code id="c-flow">name: Crust
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: Solizardking/Crust
+          ref: cfdfa3b928a639d0c1dc462dd656dcd9d3a228b0
+          path: .crust
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: pip install z3-solver==5.5.0
+      - name: Compile and prove every program
+        run: for f in *.crust; do python .crust/crust program "$f" --out-dir target/deploy; done
+      - uses: Solizardking/Crust@cfdfa3b928a639d0c1dc462dd656dcd9d3a228b0
+        with:
+          mode: receipt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crust
+          path: |
+            target/deploy
+            ${{ runner.temp }}/crust-build-receipt.json
+</code></pre><button class="btn small" type="button" data-copy="c-flow">Copy</button></div></details></div><a class="btn" id="add-flow" target="_blank" rel="noopener" hidden>Add on GitHub</a></li>
+    <li><div><h3>See the result</h3><p>Open the <b>Actions</b> tab and wait for the run. Green means every rule was proved. The run page shows your program's size and hash, and the <b>crust</b> download has its receipts.</p></div><a class="btn" id="see-run" target="_blank" rel="noopener" hidden>Open Actions</a></li>
+  </ol>
+  <p class="fine note">Already have a Solana project in Rust or Anchor? <a href="https://github.com/Solizardking/Crust/blob/main/docs/build-receipt.md">Record its builds with one step</a>. That records what was built and proves nothing about it.</p>
+</section>
+
+<section class="alt" id="report" aria-labelledby="h-report">
+  <div class="head"><h2 id="h-report">3. Tell us how it went.</h2><p>It takes a minute, and it's how we find what's confusing. "I got stuck at step 2" is a great report.</p></div>
+  <div class="cta"><a class="btn primary" href="https://github.com/Solizardking/Crust/issues/new?template=first-program.yml">Send a first program report</a><a class="btn" href="https://discord.gg/GHHR4vXNk">Ask in Discord</a></div>
+  <p class="fine note">Reports are public. Never post a key, a seed phrase or private code.</p>
+</section>
+
+<section id="bounty" aria-labelledby="h-bounty">
+  <div class="head"><h2 id="h-bounty">4. Take on a bounty.</h2><p>Bounties pay for independent checks, reviews and offline research. New contributors go first.</p></div>
+  <ol class="do">
+    <li><div><h3>Pick an open slot</h3><p>Read the terms on its issue. Some also ask you to star and fork Crust.</p></div><a class="btn" href="https://bounty.crust.trade/contribute">See open slots</a></li>
+    <li><div><h3>Ask first</h3><p>Comment with your plan and wait for a maintainer to activate you. Work started before that doesn't count toward payment.</p></div></li>
+    <li><div><h3>Send your evidence</h3><p>Once you're activated, you're listed in the contributor directory. Accepted means approved, not yet paid.</p></div><a class="btn" href="contributors.html">Meet the contributors</a></li>
+  </ol>
+  <p class="fine note">We never ask for a seed phrase, a wallet connection, a fee or a deposit.</p>
+</section>
+
+<section class="alt" id="limits" aria-labelledby="h-limits">
+  <div class="head"><h2 id="h-limits">What a proof covers.</h2></div>
+  <ul class="gaps">
+    <li><b>The rules you wrote.</b> They are checked on the compiled bytes, for every possible input. A rule you didn't write isn't checked.</li>
+    <li><b>It isn't an audit.</b> Crust itself is unaudited, so don't use it with real funds yet.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <div class="fcols">
+    <div><strong>Crust</strong><p>A language for Solana programs whose rules you can check.</p></div>
+    <div><span class="label">Build</span><ul><li><a href="https://studio.crust.trade">Studio</a></li><li><a href="https://crust.trade/#install">Install</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/language.md">Language guide</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/docs/INDEX.md">All docs</a></li></ul></div>
+    <div><span class="label">Evidence</span><ul><li><a href="https://crust.trade/#devnet">Devnet programs</a></li><li><a href="https://crust.trade/evidence.html">Evidence and research</a></li><li><a href="https://benchmarks.crust.trade">Live benchmarks</a></li><li><a href="https://crust.trade/compiler.html">Recorded playground</a></li></ul></div>
+    <div><span class="label">Project</span><ul><li><a href="https://github.com/Solizardking/Crust">GitHub</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue</a></li><li><a href="https://crust.trade/brand.html">Brand</a></li><li><a href="https://github.com/Solizardking/Crust/blob/main/LICENSE">License</a></li></ul></div>
+  </div>
+  <p class="legal">© 2026 Solana Clawd. The Crust language and tools are <a href="https://github.com/Solizardking/Crust/blob/main/LICENSING.md">open source under Apache 2.0</a>. This site, Crust and the Crust logo are not licensed for reuse. Crust is independent of the Solana Foundation and Solana Labs.</p>
+</footer>
+</body>
+</html>

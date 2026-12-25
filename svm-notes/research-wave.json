@@ -12,9 +12,10 @@
       "contributor": "zhang228837505-dev",
       "activation_url": "https://github.com/Solizardking/Crust/issues/332#issuecomment-8042575341",
       "activation_status": "conditional_activation_posted",
-      "review_status": "review_pending_matching_host",
+      "review_status": "accepted_scoped_host_provenance",
       "reward_sol": 0.25,
-      "receipt_status": "not_recorded"
+      "receipt_status": "archive_and_qualitative_replay",
+      "acceptance_url": "https://github.com/Solizardking/Crust/issues/332#issuecomment-8043650022"
     },
     {
       "slot_id": "SVMN-B02",
@@ -61,9 +62,10 @@
       "contributor": "TranDuy-eth",
       "activation_url": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8042578018",
       "activation_status": "conditional_activation_posted",
-      "review_status": "review_pending_determinism",
+      "review_status": "accepted_scoped_model",
       "reward_sol": 0.25,
-      "receipt_status": "not_recorded"
+      "receipt_status": "independent_replay_matched",
+      "acceptance_url": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8044235501"
     }
   ],
   "note": "Public maintainer activation records; each assignment is subject to one-active-slot confirmation. Independent review and acceptance are still required. No payment is implied."

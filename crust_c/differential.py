@@ -12,6 +12,9 @@ Three separate questions, kept separate in the receipt:
   implementation-defined in C and UBSan does not report it.
 * refused: sources outside the subset must raise CError.
 
+The first failing functions, up to three, also get a `smallest` entry: a simpler function and
+arguments that fail in the same build in the same way (see `crust_c.shrink`).
+
 Two controls run the same comparison with deliberately wrong arithmetic. The
 run fails unless both are caught. This is testing on generated inputs, not a
 proof, and it says nothing about code from any other compiler.
@@ -20,13 +23,14 @@ proof, and it says nothing about code from any other compiler.
 import argparse
 import json
 import random
+import re
 import subprocess
 import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
 
-from . import semantics
+from . import semantics, shrink
 from .canon import sha256_text
 from .errors import CError
 from .frontend import lower_text
@@ -37,6 +41,9 @@ TYPES = ("uint8", "uint16", "uint32", "uint64", "int32", "int64")
 RETURNS = ("uint32", "uint64", "int32", "int64")
 HEADER = "#include <stdint.h>\n"
 SANITIZE = ["-fsanitize=undefined", "-fno-sanitize-recover=undefined"]
+BUILDS = {"O0": ["-O0"], "O2": ["-O2"], "ubsan": ["-O0", *SANITIZE]}
+REPORT_LIMIT = 20
+SHRINK_LIMIT = 3
 
 # (name, source, words expected in the diagnostic)
 REFUSED = [
@@ -217,6 +224,49 @@ def check_defined(kernels, defined, outputs):
             if case[2] != got]
 
 
+def _failure_kind(done, want):
+    """None if one case agrees, else what went wrong, without its numbers and types."""
+    if done.returncode or done.stderr:
+        message = done.stderr.partition("runtime error: ")[2].partition("\n")[0]
+        return "stopped: " + (re.sub(r"'[^']*'|-?\d+", "_", message) or f"exit {done.returncode}")
+    return None if done.stdout.split() == [str(want)] else "value"
+
+
+def _shrink_failure(gcc, root, failure):
+    """A simpler source and arguments with the same failure, or None if it needs the other cases."""
+    flags = BUILDS[failure["build"]]
+    answers = {}
+
+    def usable(case):
+        source, args = shrink.render(case)
+        try:
+            ir = lower_text(HEADER + source + "\n")
+            want = semantics.evaluate(ir, "f", args) % (1 << 64)
+        except (CError, semantics.Undefined):
+            return False
+        answers[case] = {"source": source, "params": case[1]}, args, want
+        return True
+
+    def kinds(cases):
+        rows = [answers[case] for case in cases]
+        text = _program([row[0] for row in rows], [(n, args, want) for n, (_, args, want) in enumerate(rows)])
+        try:
+            binary = _build(gcc, root, "shrink", text, flags)
+        except DifferentialError:                   # GCC refuses one of them: ask one at a time
+            return [None] if len(cases) == 1 else [kinds([case])[0] for case in cases]
+        return [_failure_kind(_run(binary, n, n + 1), row[2]) for n, row in enumerate(rows)]
+
+    start = shrink.parse(failure["source"], failure["args"])
+    kind = kinds([start])[0] if usable(start) else None
+    if kind is None:
+        return None
+    case = shrink.shrink(start, usable, lambda cases: [k == kind for k in kinds(cases)])
+    if case is None:
+        return None
+    _, args, want = answers[case]
+    return {"source": shrink.render(case)[0], "args": args, "interpreter": want, "failure": kind}
+
+
 def _controls(kernels, outputs, defined):
     """Wrong arithmetic must be noticed on the same cases."""
     positions = {(i, json.dumps(a, sort_keys=True)): v
@@ -267,7 +317,7 @@ def run(seed=1, functions=1500, undefined_sample=300):
         root = Path(tmp)
         text = _program(kernels, defined)
         outputs = None
-        for name, flags in (("O0", ["-O0"]), ("O2", ["-O2"]), ("ubsan", ["-O0", *SANITIZE])):
+        for name, flags in BUILDS.items():
             done = _run(_build(gcc, root, name, text, flags), 0, len(defined))
             got = [int(line) for line in done.stdout.split()]
             if done.returncode or done.stderr or len(got) != len(defined):
@@ -277,6 +327,12 @@ def run(seed=1, functions=1500, undefined_sample=300):
                 continue
             failures += [{"build": name, **row} for row in check_defined(kernels, defined, got)]
             outputs = outputs or got
+        first = {}                                  # one failure per function
+        for failure in failures[:REPORT_LIMIT]:
+            if "build" in failure:
+                first.setdefault(failure["source"], failure)
+        for failure in list(first.values())[:SHRINK_LIMIT]:
+            failure["smallest"] = _shrink_failure(gcc, root, failure)
         controls = _controls(kernels, outputs, defined) if outputs else {}
 
         sample = random.Random(seed).sample(undefined, min(undefined_sample, len(undefined)))
@@ -311,7 +367,7 @@ def run(seed=1, functions=1500, undefined_sample=300):
             },
             "refused": {"cases": len(REFUSED), "as_expected": refused},
             "controls_caught": controls,
-            "failures": failures[:20],
+            "failures": failures[:REPORT_LIMIT],
             "failure_count": len(failures),
             "passed": not failures,
         },

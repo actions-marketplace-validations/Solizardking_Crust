@@ -18,8 +18,8 @@
     function asset(name) {
       return el("label", {}, [el("input", { type: "radio", name: "asset", value: name, required: true, checked: old.asset === name }), " " + name]);
     }
-    var submit = el("button", { className: "btn", textContent: slot.claim ? "Update claim" : "Submit claim", disabled: !gate.eligible });
-    buttons.push(submit);
+    var submit = el("button", { className: "btn", textContent: slot.claim ? "Update claim" : "Submit claim", disabled: slot.requires_repo_support !== false && !gate.eligible });
+    buttons.push({ button: submit, required: slot.requires_repo_support !== false });
     var f = el("form", {}, [
       field("address", "Your Solana address", "text", old.address),
       field("address_again", "Paste it again", "text"),
@@ -32,7 +32,7 @@
     ]);
     f.onsubmit = function (e) {
       e.preventDefault();
-      if (!gate.eligible) return c.say("Please star and fork Solizardking/Crust on GitHub before claiming.");
+      if (slot.requires_repo_support !== false && !gate.eligible) return c.say("Please star and fork Solizardking/Crust on GitHub before claiming.");
       var d = new FormData(f);
       c.api("/api/claims/" + encodeURIComponent(slot.slot_id), {
         address: d.get("address").trim(), address_again: d.get("address_again").trim(), asset: d.get("asset"),
@@ -80,7 +80,7 @@
     };
     return el("section", { className: "card checklist" }, [
       el("h2", { textContent: "Before you claim" }),
-      el("p", { className: "hint", textContent: "Please star and fork Solizardking/Crust with this GitHub account." }),
+      el("p", { className: "hint", textContent: "For slots whose published terms require it, star and fork Solizardking/Crust with this GitHub account. Other slots retain their original terms." }),
       el("ul", {}, [
         item(!!gate.starred, "Star Solizardking/Crust", "https://github.com/Solizardking/Crust", "Open the repo"),
         item(!!gate.forked, "Fork Solizardking/Crust", "https://github.com/Solizardking/Crust/fork", "Fork it"),
@@ -93,7 +93,7 @@
     var next = checklist(g);
     if (checklistBox && checklistBox.parentNode) checklistBox.replaceWith(next);
     checklistBox = next;
-    buttons.forEach(function (b) { b.disabled = !gate.eligible; });
+    buttons.forEach(function (b) { b.button.disabled = b.required && !gate.eligible; });
   }
 
   function share(url) {
@@ -115,7 +115,7 @@
       buttons = [];
       var parts = [];
       if (me.share_url) parts.push(share(me.share_url));
-      var canClaim = me.slots.some(function (s) { return s.status === "accepted" && !(s.claim && s.claim.status === "approved"); });
+      var canClaim = me.slots.some(function (s) { return s.requires_repo_support !== false && s.status === "accepted" && !(s.claim && s.claim.status === "approved"); });
       if (canClaim) { checklistBox = checklist(me.github_checks); parts.push(checklistBox); }
       parts = parts.concat(me.slots.map(card));
       if (!me.slots.length) parts.push(el("p", { textContent: "No bounty is assigned to this GitHub account." }));

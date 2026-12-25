@@ -1,0 +1,1113 @@
+{
+  "schema": "crust/evidence-catalog/v1",
+  "url": "https://crust.trade/evidence-catalog.json",
+  "version": 1,
+  "date": "2026-12-25",
+  "records_sha256": "9cf39026ce7e360955ec6df2823420261659eb419136ca6fdb8e7765676c9eb4",
+  "change": "First version",
+  "levels": {
+    "reproduced": {
+      "label": "Reproduced",
+      "meaning": "Someone other than the author reran it and got the same result.",
+      "count": 23
+    },
+    "reviewed": {
+      "label": "Reviewed",
+      "meaning": "Someone else reviewed it or reran part of it, but nobody has repeated the whole result.",
+      "count": 5
+    },
+    "recorded": {
+      "label": "Author's run only",
+      "meaning": "The author pinned a receipt. Nobody else has recorded a rerun.",
+      "count": 9
+    },
+    "prototype": {
+      "label": "Prototype",
+      "meaning": "Designs, drafts and work waiting for review. Don't rely on these.",
+      "count": 9
+    }
+  },
+  "records": [
+    {
+      "id": "EV-0001",
+      "title": "C debit with a cap",
+      "track": "Crust-C",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "A successful debit leaves the exact balance, and a refused one changes nothing.",
+      "result": "3 of 3 obligations proved with Lean 4.36.0, plus 7 GCC test values.",
+      "repository": "Solizardking/Crust",
+      "revision": "e02b32f6187d95921729ae21e80aa3898549216a",
+      "source": "https://github.com/Solizardking/Crust/tree/e02b32f6187d95921729ae21e80aa3898549216a/fixtures/crust-c/capped_debit",
+      "receipts": [
+        {
+          "path": "fixtures/crust-c/receipts/v1/capped-debit-proved.json",
+          "sha256": "172e67cc9de591fc0aa161d94fac2f4b1343444027c7cb0b2f4d091c82c8772c"
+        }
+      ],
+      "checks": [],
+      "limit": "A model of a small C11 subset. It isn't a proof about a compiled C binary.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0002",
+      "title": "C swap quote that breaks its rule",
+      "track": "Crust-C",
+      "kind": "counterexample",
+      "author": "Solizardking",
+      "claim": "The first version of this swap quote matches its specification.",
+      "result": "Refuted. The arithmetic wraps, and the receipt has an input that shows it.",
+      "repository": "Solizardking/Crust",
+      "revision": "e02b32f6187d95921729ae21e80aa3898549216a",
+      "source": "https://github.com/Solizardking/Crust/tree/e02b32f6187d95921729ae21e80aa3898549216a/fixtures/crust-c/swap_quote",
+      "receipts": [
+        {
+          "path": "fixtures/crust-c/receipts/v1/quote-refuted.json",
+          "sha256": "7ce3efb6a3a900ad61045b6de46e3dd20db608ef5485a3691fe68417ba60b0be"
+        }
+      ],
+      "checks": [],
+      "limit": "A made-up teaching example. It isn't a bug report about a live program.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0003",
+      "title": "Native Crust versions of both C programs",
+      "track": "Crust-C",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "The debit and the repaired swap quote, rewritten in Crust, keep the same rules.",
+      "result": "3 of 3 and 4 of 4 obligations proved. 1,693 generated inputs agreed with the C code.",
+      "repository": "Solizardking/Crust",
+      "revision": "9923c0d467611d1a023cd132b62d2054b0e2400f",
+      "source": "https://github.com/Solizardking/Crust/tree/9923c0d467611d1a023cd132b62d2054b0e2400f/fixtures/crust-c/native",
+      "receipts": [
+        {
+          "path": "fixtures/crust-c/receipts/v1/capped-debit-crust.json",
+          "sha256": "e097f66dc96bdfd7abc9242327986893c25ec14567781c83832a8b43630643b9"
+        },
+        {
+          "path": "fixtures/crust-c/receipts/v1/quote-crust.json",
+          "sha256": "74cb2938a4c7ba3cea1daf3fda29ffd08459a798829e874d1be0088e89b3a1bc"
+        },
+        {
+          "path": "fixtures/crust-c/native/differential-result.json",
+          "sha256": "4e39312601d8ab5f5e3c1c5e8c0180cf42b3197c179f61995def3d279ae4bdf6"
+        }
+      ],
+      "checks": [],
+      "limit": "The proof is about the model. Agreement with the C code was tested, not proved.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0004",
+      "title": "Two backends compared at the edges",
+      "track": "Crust-C",
+      "kind": "test",
+      "author": "Rahulboss7788",
+      "claim": "The C model and the native Crust backend agree at every combination of boundary values.",
+      "result": "65,536 small inputs, 784 debit cases and 20,566 quote cases, with 0 disagreements.",
+      "repository": "Solizardking/Crust",
+      "revision": "c84c9cf8f413067b8aa9c05fca80ca75f1111cae",
+      "source": "https://github.com/Solizardking/Crust/pull/410",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "Every pinned count matched, and all planted faults were caught.",
+          "url": "https://github.com/Solizardking/Crust/pull/410"
+        }
+      ],
+      "limit": "Testing, not a proof.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0005",
+      "title": "Evidence before assurance",
+      "track": "SVM Notes",
+      "kind": "design",
+      "author": "Solizardking",
+      "claim": "How a note should separate evidence from assurance.",
+      "result": "A written guide with references.",
+      "repository": "Solizardking/Crust",
+      "revision": "4056fca86b2b4eec3fa06daf40b34d0c0de42a72",
+      "source": "https://github.com/Solizardking/Crust/tree/4056fca86b2b4eec3fa06daf40b34d0c0de42a72/svm-notes/notes/svmn-0001-evidence-before-assurance",
+      "receipts": [],
+      "checks": [],
+      "limit": "It has no proof or measured result.",
+      "level": "prototype"
+    },
+    {
+      "id": "EV-0006",
+      "title": "Which post-quantum signatures fit in a transaction",
+      "track": "SVM Notes",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "Which signature sizes fit in one Solana transaction.",
+      "result": "2 model proofs and 7 computed sizes.",
+      "repository": "Solizardking/Crust",
+      "revision": "4056fca86b2b4eec3fa06daf40b34d0c0de42a72",
+      "source": "https://github.com/Solizardking/Crust/tree/4056fca86b2b4eec3fa06daf40b34d0c0de42a72/svm-notes/notes/svmn-0002-pq-signature-sizes",
+      "receipts": [
+        {
+          "path": "svm-notes/notes/svmn-0002-pq-signature-sizes/results/receipt.json",
+          "sha256": "0c868651923655537c9eb8a0df8475ae35996122c255170f14f99e6cace57f3d"
+        }
+      ],
+      "checks": [],
+      "limit": "It counts bytes. It says nothing about how secure a signature is.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0007",
+      "title": "Same object file from different source",
+      "track": "SVM Notes",
+      "kind": "test",
+      "author": "zhang228837505-dev",
+      "claim": "Two different C sources can compile to the same object file.",
+      "result": "Shown with Apple clang on macOS.",
+      "repository": "Solizardking/Crust",
+      "revision": "b9ff69c24f08aba5b0566f00f9eb98382f81fe08",
+      "source": "https://github.com/Solizardking/Crust/pull/356",
+      "receipts": [
+        {
+          "path": "svm-notes/notes/svmn-0332-host-provenance/EVIDENCE.json",
+          "sha256": "e7ffc9073afa36d0337f7c73a4d98264db78a2b4e4373668e2daaa40fb4dda73"
+        }
+      ],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "partial",
+          "found": "Four hashes and nine parser tests matched, and GCC on Linux showed the same effect.",
+          "url": "https://github.com/Solizardking/Crust/issues/332#issuecomment-8043650022"
+        }
+      ],
+      "limit": "Local object files only. The exact macOS receipt hasn't been rerun by anyone else.",
+      "level": "reviewed"
+    },
+    {
+      "id": "EV-0008",
+      "title": "Exact fee rounding",
+      "track": "SVM Notes",
+      "kind": "proof",
+      "author": "chen1220502052",
+      "claim": "Splitting a fee by basis points loses no units when the remainder is recorded.",
+      "result": "4 of 4 solver obligations proved.",
+      "repository": "Solizardking/Crust",
+      "revision": "f332c64d5d91ffe71df496b890279e86a91561c6",
+      "source": "https://github.com/Solizardking/Crust/pull/355",
+      "receipts": [
+        {
+          "path": "svm-notes/notes/svmn-0333-exact-fee-rounding/EVIDENCE.json",
+          "sha256": "3200f63de308268f0d0677e27253120c73c6b7ef2a76c27ea43dc4b5dcd6614c"
+        }
+      ],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "All five artifact hashes and both receipts matched byte for byte.",
+          "url": "https://github.com/Solizardking/Crust/issues/333#issuecomment-8043397678"
+        }
+      ],
+      "limit": "A model with unlimited integers. It isn't about a compiled program.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0009",
+      "title": "Error bounds for a small numeric kernel",
+      "track": "SVM Notes",
+      "kind": "proof",
+      "author": "TranDuy-eth",
+      "claim": "A small fixed-point calculation stays within stated error bounds.",
+      "result": "8 of 8 bounds proved.",
+      "repository": "Solizardking/Crust",
+      "revision": "2a324ff9aa9e1783231acfd35b3f0b366bf761f3",
+      "source": "https://github.com/Solizardking/Crust/pull/354",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "Both hashes matched, and the receipt was byte-identical with Z3 5.5.0.",
+          "url": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8044235501"
+        }
+      ],
+      "limit": "A made-up kernel and a scoped mathematical model.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0010",
+      "title": "Launchpad replay against the mainnet program",
+      "track": "Launchpad",
+      "kind": "test",
+      "author": "Solizardking",
+      "claim": "The Crust launchpad gives the same answers as the earlier mainnet curve on random trades.",
+      "result": "20,000 trades replayed, and 83 of 83 rules proved.",
+      "repository": "Solizardking/Crust",
+      "revision": "06263af48d13fd6f039760dfb5ad749e8a5d3564",
+      "source": "https://github.com/Solizardking/Crust/tree/06263af48d13fd6f039760dfb5ad749e8a5d3564/examples/launchpad",
+      "receipts": [
+        {
+          "path": "examples/launchpad/results/replay.json",
+          "sha256": "dfeac0cf45226b3ba227a74727dff8a113a8612c655b4319d318bfade105d723"
+        },
+        {
+          "path": "examples/launchpad/results/proof.json",
+          "sha256": "e42b48b47e08eacfba26a22c06affce8267cd4956819620108026b096336b53d"
+        }
+      ],
+      "checks": [
+        {
+          "by": "mrbuho-O",
+          "outcome": "same_result",
+          "found": "Same counts, hashes and compute units on Windows 11. Also found that some curves could never graduate.",
+          "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014353307"
+        }
+      ],
+      "limit": "An older version, before the graduation target was capped. Local VM and synthetic keys.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0011",
+      "title": "Launchpad with a capped target",
+      "track": "Launchpad",
+      "kind": "proof",
+      "author": "mrbuho-O",
+      "claim": "Every curve that can be launched can also graduate.",
+      "result": "103 of 103 rules proved on the compiled program.",
+      "repository": "Solizardking/Crust",
+      "revision": "81843905c8e375709a5eb621da1b59fd3a9b5450",
+      "source": "https://github.com/Solizardking/Crust/pull/284",
+      "receipts": [
+        {
+          "path": "examples/launchpad/results/proof.json",
+          "sha256": "8978fbc6086a80a9ddc2d0502eac5becba6e5c41b3677fda58433042b9205779"
+        }
+      ],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "103 of 103 rules proved again, and the 4 new tests passed.",
+          "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8016960196"
+        }
+      ],
+      "limit": "Covers the rules as written. The launchpad is unaudited and not ready for real funds.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0012",
+      "title": "Launchpad accounting in Lean",
+      "track": "Launchpad",
+      "kind": "proof",
+      "author": "qhuynguyen0812-cyber",
+      "claim": "Buying, selling and claiming fees never overflow or lose funds in the model.",
+      "result": "37 Lean theorems, and 45,202 comparisons with 0 mismatches.",
+      "repository": "Solizardking/Crust",
+      "revision": "8c26e7629437e23dc49a51c31dcf34e8a2e4a534",
+      "source": "https://github.com/Solizardking/Crust/pull/280",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "All 37 theorems checked again, and 8 of 8 planted faults caught.",
+          "url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8016629486"
+        }
+      ],
+      "limit": "A Lean model of the source, not of the compiled bytes.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0013",
+      "title": "Graduation to a Raydium pool",
+      "track": "Launchpad",
+      "kind": "test",
+      "author": "TANGJIE-0212",
+      "claim": "Graduating a curve seeds the pool and splits fees as designed.",
+      "result": "12 of 12 quotes matched in a local Solana VM.",
+      "repository": "Solizardking/Crust",
+      "revision": "785cb55d3a6687cfde81269b0530c089965defc7",
+      "source": "https://github.com/Solizardking/Crust/pull/273",
+      "receipts": [
+        {
+          "path": "examples/launchpad/research/graduation_litesvm_receipt.json",
+          "sha256": "f649b63204a31677ed5bd03fbd0a191168c28df9863d2731beab3d73daab1bcd"
+        }
+      ],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "The receipt matched byte for byte.",
+          "url": "https://github.com/Solizardking/Crust/issues/253#issuecomment-8014824249"
+        }
+      ],
+      "limit": "Local VM with synthetic accounts.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0014",
+      "title": "Verifier builds for three networks",
+      "track": "Launchpad",
+      "kind": "build",
+      "author": "rjrajput-web3",
+      "claim": "One source builds the signature verifier for EdgeNet, devnet and mainnet.",
+      "result": "The EdgeNet build is unchanged byte for byte, and 19 of 19 tests pass.",
+      "repository": "Solizardking/Crust",
+      "revision": "d4d9c33ab18c42e8b8d56aeb1949d8b65d8e4673",
+      "source": "https://github.com/Solizardking/Crust/pull/256",
+      "receipts": [
+        {
+          "path": "examples/launchpad/pq-verifier/receipts/edgenet.json",
+          "sha256": "6bd605a336ac49bc533ef9e26d37fa642914ac9e4060ed0bc1ab8ede5f916dd9"
+        },
+        {
+          "path": "examples/launchpad/pq-verifier/receipts/devnet.json",
+          "sha256": "08dad9247fe7bacd5734ec9375e8a3837dbae97cd797b1cae0b468fe0db25cf7"
+        }
+      ],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "Rebuilt locally with matching receipts.",
+          "url": "https://github.com/Solizardking/Crust/issues/251#issuecomment-8014334938"
+        }
+      ],
+      "limit": "Checks builds only. Nothing was deployed.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0015",
+      "title": "0sumTX's round 2 curve",
+      "track": "Launchpad",
+      "kind": "benchmark",
+      "author": "0sumTX",
+      "claim": "A handwritten curve uses fewer compute units than Crust's.",
+      "result": "Median buy 120, sell 142 and claim 79 compute units, with a proof of its own.",
+      "repository": "Solizardking/Crust",
+      "revision": "d41dfc3fb57fe83ab9dc2ecc6efbf83580973973",
+      "source": "https://github.com/Solizardking/Crust/pull/346",
+      "receipts": [
+        {
+          "path": "examples/launchpad/entries/0sumTX-round2/my-result.json",
+          "sha256": "8d79021af4ae2cf618ed4b478c6e9645494b9b255db3c6c7935728d3052e984a"
+        },
+        {
+          "path": "examples/launchpad/entries/0sumTX-round2/proof.json",
+          "sha256": "21f294c0bac5e5c341515a2339b399474b82edd3f8d3be9a57644734bb78a716"
+        }
+      ],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "Same program bytes, and 20,000 trades reproduced byte for byte.",
+          "url": "https://github.com/Solizardking/Crust/pull/346#issuecomment-8044068115"
+        }
+      ],
+      "limit": "Three instructions in a local VM.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0016",
+      "title": "Raydium swap quote, Crust against Rust",
+      "track": "Benchmarks",
+      "kind": "benchmark",
+      "author": "Solizardking",
+      "claim": "A Crust swap quote and three Rust builds give the same answers, with compute units measured in one VM.",
+      "result": "44,636 synthetic cases.",
+      "repository": "Solizardking/Crust",
+      "revision": "e0ac0f5e4090f86ec205e8c630c3aff26a29eb2a",
+      "source": "https://github.com/Solizardking/Crust/pull/234",
+      "receipts": [
+        {
+          "path": "native/receipts/raydium-cp-swap-same-vm.json",
+          "sha256": "2494df89c54f122c47a7615964e97d6b0f49ce04cac7705bbe0b8acc6cbb4925"
+        }
+      ],
+      "checks": [
+        {
+          "by": "kevkaseeker-source",
+          "outcome": "same_result",
+          "found": "Three runs matched the receipt byte for byte.",
+          "url": "https://github.com/Solizardking/Crust/pull/239"
+        },
+        {
+          "by": "GalleylaCryptoCurrancy",
+          "outcome": "same_result",
+          "found": "178,544 runs in four orders, with 0 differences.",
+          "url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8011545821"
+        },
+        {
+          "by": "5200zlwz-droid",
+          "outcome": "same_result",
+          "found": "All four programs and the receipt matched. Explained the 300 refused cases.",
+          "url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8013939371"
+        }
+      ],
+      "limit": "The quote only, not a whole swap program.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0017",
+      "title": "web3.js v4 client overhead",
+      "track": "Benchmarks",
+      "kind": "benchmark",
+      "author": "Solizardking",
+      "claim": "The web3.js v4 adapter works with a Crust program, with its size and compute overhead measured.",
+      "result": "9 of 9 rules, 12 of 12 adapter tests and 73 program compute units in every lane.",
+      "repository": "Solizardking/Crust",
+      "revision": "1a268b3f943ccaa91804e0ec528f9934c35918ec",
+      "source": "https://github.com/Solizardking/Crust/pull/242",
+      "receipts": [
+        {
+          "path": "sdk/web3-experimental/receipts/reproduce/reproduce-web3-v4.json",
+          "sha256": "50cc8d6cae20f79cac891961e42b5c419e9067bcdb2325e8ff1cec654bc01903"
+        }
+      ],
+      "checks": [
+        {
+          "by": "rjrajput-web3",
+          "outcome": "same_result",
+          "found": "Three clean Linux runs matched.",
+          "url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8012310403"
+        },
+        {
+          "by": "TANGJIE-0212",
+          "outcome": "same_result",
+          "found": "Three clean macOS runs matched, and a swapped result was caught.",
+          "url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8012497128"
+        }
+      ],
+      "limit": "An experimental client library and one small program.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0018",
+      "title": "Checked 64-bit arithmetic in Lean",
+      "track": "Compiler",
+      "kind": "proof",
+      "author": "chenyiheng162-byte",
+      "claim": "Crust's Lean output keeps its overflow checks.",
+      "result": "17 theorems on the generated module and 960 random programs compared.",
+      "repository": "Solizardking/Crust",
+      "revision": "f2ca4eb0c0bb8a806f65e431b9caac285cc3fe91",
+      "source": "https://github.com/Solizardking/Crust/pull/302",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "All 17 theorems checked again, and 14 of 14 tests passed.",
+          "url": "https://github.com/Solizardking/Crust/issues/250#issuecomment-8019665044"
+        }
+      ],
+      "limit": "Covers the Lean output, not the compiled program.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0019",
+      "title": "Elaborator audit of crust-svm",
+      "track": "Compiler",
+      "kind": "review",
+      "author": "devtino2605",
+      "claim": "Two trusted files in crust-svm were searched for soundness bugs.",
+      "result": "5 bugs found and fixed, with 126 of 126 tests passing.",
+      "repository": "Solizardking/crust-svm",
+      "revision": "84ed3a740a61221d23dbaee4940d7f109395cf58",
+      "source": "https://github.com/Solizardking/crust-svm/pull/16",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "All 5 bugs reproduced before the fix and gone after it.",
+          "url": "https://github.com/Solizardking/crust-svm/issues/4#issuecomment-8039517311"
+        }
+      ],
+      "limit": "Finding five bugs doesn't mean there are no more.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0020",
+      "title": "Inventory program with proved rules",
+      "track": "Compiler",
+      "kind": "proof",
+      "author": "TANGJIE-0212",
+      "claim": "Stock reservations, partial shipments and cancellations keep their totals right.",
+      "result": "14 of 14 obligations proved, and 640 replays with 0 mismatches.",
+      "repository": "Solizardking/crust-svm",
+      "revision": "aee567edc8ec128a1bda0f46ed5de93c28bb94d1",
+      "source": "https://github.com/Solizardking/crust-svm/pull/17",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "Same proofs, program hash and replays.",
+          "url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8040750865"
+        }
+      ],
+      "limit": "An example program, unaudited.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0021",
+      "title": "Rootbit manifest checks",
+      "track": "Compiler",
+      "kind": "test",
+      "author": "TranDuy-eth",
+      "claim": "Crust and Rootbit accept and refuse the same program manifests.",
+      "result": "35 invalid manifests, with the same decision on each.",
+      "repository": "Solizardking/Crust",
+      "revision": "42008e254b89d785bfced718db6d29a7ae1d7c19",
+      "source": "https://github.com/Solizardking/Crust/pull/313",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "7 of 7 parity tests passed against pinned Rootbit tools.",
+          "url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8037140618"
+        }
+      ],
+      "limit": "Covers this set of manifests, not every possible one.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0022",
+      "title": "Order admission matches its Lean model",
+      "track": "Private perps",
+      "kind": "proof",
+      "author": "creasylol",
+      "claim": "The order check in Crust gives the same result as its Lean model for every 64-bit input.",
+      "result": "18 theorems, plus 8,345 replayed steps.",
+      "repository": "Solizardking/Crust",
+      "revision": "bea6307759f89814364505fdd364a5df3afe28b4",
+      "source": "https://github.com/Solizardking/Crust/pull/279",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "All 18 theorems checked again, and 6 of 6 planted faults refused.",
+          "url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8017397338"
+        }
+      ],
+      "limit": "A research pilot on a side branch.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0023",
+      "title": "Replay adapter matches its Lean model",
+      "track": "Private perps",
+      "kind": "proof",
+      "author": "kevkaseeker-source",
+      "claim": "The Python replay adapter updates state the way the Lean model does.",
+      "result": "5 theorems and 107,520 checks.",
+      "repository": "Solizardking/Crust",
+      "revision": "138635aa165c6e350269c092db3ea09df0f65067",
+      "source": "https://github.com/Solizardking/Crust/pull/289",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "All checks passed again, and 4 of 4 planted faults were refused.",
+          "url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8018133900"
+        }
+      ],
+      "limit": "A research pilot on a side branch.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0024",
+      "title": "Signer that never reuses a counter",
+      "track": "Post-quantum",
+      "kind": "proof",
+      "author": "rjrajput-web3",
+      "claim": "A SHRINCS signer that saves its counter first never uses the same value twice.",
+      "result": "46 of 46 rules proved on the compiled program.",
+      "repository": "Solizardking/Crust",
+      "revision": "088da74e1e8291b9271053477fc74c01b2880463",
+      "source": "https://github.com/Solizardking/Crust/pull/399",
+      "receipts": [
+        {
+          "path": "examples/programs/shrincs_signer.crust",
+          "sha256": "4a42dceb8c06087b4ea2fef073c03477c7124ee50c285aebec057d4a458004cc"
+        }
+      ],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "46 of 46 rules and the same program hash, and all 5 broken signers were refused.",
+          "url": "https://github.com/Solizardking/Crust/pull/399#issuecomment-8047137056"
+        }
+      ],
+      "limit": "Models the counter only. It contains no cryptography and protects no wallet.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0025",
+      "title": "bitSOL lint is exact",
+      "track": "Post-quantum",
+      "kind": "proof",
+      "author": "rjrajput-web3",
+      "claim": "The bitSOL lint reports a classical-only spend exactly when there is one.",
+      "result": "67 theorems, and 1,198 comparisons with the Python version.",
+      "repository": "Solizardking/pqai",
+      "revision": "0deac4fdc4720525294618475ee807947354234a",
+      "source": "https://github.com/Solizardking/pqai/pull/35",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "All 67 theorems checked again.",
+          "url": "https://github.com/Solizardking/Crust/issues/297#issuecomment-8035737686"
+        }
+      ],
+      "limit": "Covers version 1 of the policy language.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0026",
+      "title": "Key registry against a real Solana VM",
+      "track": "Post-quantum",
+      "kind": "test",
+      "author": "rjrajput-web3",
+      "claim": "Where the registry's Lean model and the Solana runtime agree and differ.",
+      "result": "46 matches and 26 differences recorded.",
+      "repository": "Solizardking/pqai",
+      "revision": "4b21567b00151d40d66ba5a6076554f692f14fe7",
+      "source": "https://github.com/Solizardking/pqai/pull/36",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "16 of 16 comparison tests gave the same outcomes.",
+          "url": "https://github.com/Solizardking/Crust/issues/296#issuecomment-8035738089"
+        }
+      ],
+      "limit": "The model leaves out runtime rules such as rent. The differences are listed, not fixed.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0027",
+      "title": "SHRINCS notes and evidence matrix",
+      "track": "Post-quantum",
+      "kind": "review",
+      "author": "Solizardking",
+      "claim": "What the SHRINCS draft would and wouldn't give Solana.",
+      "result": "Written notes, sizes and an evidence matrix.",
+      "repository": "Solizardking/pqai",
+      "revision": "35b60b9e524e06b27a2f38c90e108c3ad4d39299",
+      "source": "https://github.com/Solizardking/pqai/pull/40",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "kevkaseeker-source",
+          "outcome": "review",
+          "found": "Found 4 wrong statements, 5 imprecise ones and 6 missing points.",
+          "url": "https://github.com/Solizardking/pqai/pull/41"
+        }
+      ],
+      "limit": "The review below found mistakes, so read the two together.",
+      "level": "reviewed"
+    },
+    {
+      "id": "EV-0028",
+      "title": "SIMD 0772 finality evidence",
+      "track": "Post-quantum",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "Weighted votes and epoch changes behave as stated in an abstract finality model.",
+      "result": "Offline model proofs and synthetic fixtures.",
+      "repository": "Solizardking/crypto-notes",
+      "revision": "0a48c5bb0e06e9c346c5635406d912532f75fbc8",
+      "source": "https://github.com/Solizardking/crypto-notes/pull/10",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "chenyiheng162-byte",
+          "outcome": "review",
+          "found": "Reviewed scope, assumptions and sources. Nine artifact hashes matched.",
+          "url": "https://github.com/Solizardking/crypto-notes/pull/11"
+        }
+      ],
+      "limit": "An abstract model. It gives no assurance about Solana consensus.",
+      "level": "reviewed"
+    },
+    {
+      "id": "EV-0029",
+      "title": "SHRINCS signer model in Lean",
+      "track": "Post-quantum",
+      "kind": "design",
+      "author": "Solizardking",
+      "claim": "How cloned or restored signers could reuse a counter.",
+      "result": "An abstract Lean model with named assumptions.",
+      "repository": "Solizardking/Crust",
+      "revision": "ef732fdeed64a5a06a3dc92e7c7fc2357e4511a8",
+      "source": "https://github.com/Solizardking/Crust/pull/396",
+      "receipts": [],
+      "checks": [],
+      "limit": "No outside check is recorded. It assumes hardware it doesn't test.",
+      "level": "prototype"
+    },
+    {
+      "id": "EV-0030",
+      "title": "SHRINCS sizes on Solana",
+      "track": "Post-quantum",
+      "kind": "design",
+      "author": "Solizardking",
+      "claim": "What SHRINCS signature sizes mean for Solana.",
+      "result": "Draft notes.",
+      "repository": "Solizardking/pqai",
+      "revision": "669404f43b7e111a843834ee0b445a557caae9e4",
+      "source": "https://github.com/Solizardking/pqai/pull/39",
+      "receipts": [],
+      "checks": [],
+      "limit": "A draft that hasn't been reviewed.",
+      "level": "prototype"
+    },
+    {
+      "id": "EV-0031",
+      "title": "Post-quantum gate with a real signature",
+      "track": "Post-quantum",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "A Solana program can authorize a request from a key record and an ML-DSA-44 signature.",
+      "result": "The model and program rules were checked, and 44 cases ran through three programs in a local VM.",
+      "repository": "Solizardking/Crust",
+      "revision": "81843905c8e375709a5eb621da1b59fd3a9b5450",
+      "source": "https://github.com/Solizardking/Crust/blob/81843905c8e375709a5eb621da1b59fd3a9b5450/evidence/records/pq-registry-gate.json",
+      "receipts": [
+        {
+          "path": "evidence/records/pq-registry-gate.json",
+          "sha256": "fb571442a00b820f269545e31dcb9fe07b873b2ad15d13d31fa3b09c4246ebd9"
+        }
+      ],
+      "checks": [],
+      "limit": "Local only. The signature library isn't independently audited, and a verdict can be reused until it expires.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0032",
+      "title": "Signature test vectors",
+      "track": "Post-quantum",
+      "kind": "test",
+      "author": "Solizardking",
+      "claim": "Which post-quantum signature formats Crust's code agrees with.",
+      "result": "Saved runs passed the vendored NIST cases they could run for ML-DSA and SLH-DSA.",
+      "repository": "Solizardking/Crust",
+      "revision": "81843905c8e375709a5eb621da1b59fd3a9b5450",
+      "source": "https://github.com/Solizardking/Crust/blob/81843905c8e375709a5eb621da1b59fd3a9b5450/evidence/records/pq-signature-conformance.json",
+      "receipts": [
+        {
+          "path": "evidence/records/pq-signature-conformance.json",
+          "sha256": "ec9368cc61c425ae939dbea33541b816d045e59dc8e6b0682f4c7165e274ab7e"
+        }
+      ],
+      "checks": [],
+      "limit": "A subset of the official vectors. Passing them doesn't prove security.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0033",
+      "title": "How the post-quantum parts connect",
+      "track": "Post-quantum",
+      "kind": "test",
+      "author": "Solizardking",
+      "claim": "How far the gate, key registry and signature results fit together.",
+      "result": "The gate matches a 512-row Lean table. It isn't linked to a deployed registry.",
+      "repository": "Solizardking/Crust",
+      "revision": "81843905c8e375709a5eb621da1b59fd3a9b5450",
+      "source": "https://github.com/Solizardking/Crust/blob/81843905c8e375709a5eb621da1b59fd3a9b5450/evidence/records/pq-stack-link.json",
+      "receipts": [
+        {
+          "path": "evidence/records/pq-stack-link.json",
+          "sha256": "9f7fc6a1361f250196e8c636cb7d69fdc65ed4d1c62cfa6e12886a5e5f010448"
+        }
+      ],
+      "checks": [],
+      "limit": "It doesn't show post-quantum authorization working end to end.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0034",
+      "title": "Solana and Zcash bridge model",
+      "track": "Bridges",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "The bridge model never mints or releases more than was locked.",
+      "result": "Proved in Lean for honest attesters.",
+      "repository": "Solizardking/Crust",
+      "revision": "81843905c8e375709a5eb621da1b59fd3a9b5450",
+      "source": "https://github.com/Solizardking/Crust/blob/81843905c8e375709a5eb621da1b59fd3a9b5450/evidence/records/solana-zcash-bridge-model.json",
+      "receipts": [
+        {
+          "path": "evidence/records/solana-zcash-bridge-model.json",
+          "sha256": "bcff819c54bc57d6a2a7246254a660f3928885dfbc3508787df4052d627cd52a"
+        }
+      ],
+      "checks": [],
+      "limit": "A model with no bridge behind it. Dishonest attesters can release the whole escrow.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0035",
+      "title": "Bridge model with reorgs and refunds",
+      "track": "Bridges",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "The bridge model's escrow covers every claim, and stuck locks can be refunded.",
+      "result": "Proved in Lean under stated limits on reorgs and faulty attesters.",
+      "repository": "Solizardking/Crust",
+      "revision": "81843905c8e375709a5eb621da1b59fd3a9b5450",
+      "source": "https://github.com/Solizardking/Crust/blob/81843905c8e375709a5eb621da1b59fd3a9b5450/evidence/records/solana-zcash-bridge-model-v2.json",
+      "receipts": [
+        {
+          "path": "evidence/records/solana-zcash-bridge-model-v2.json",
+          "sha256": "62f10b4c860a6ef62c540131e87aa694f4570182ad9b90c95f8d8fddae9cd493"
+        }
+      ],
+      "checks": [],
+      "limit": "A model with no bridge behind it. A refund is possible, not guaranteed.",
+      "level": "recorded"
+    },
+    {
+      "id": "EV-0036",
+      "title": "Spending policies as Bitcoin scripts",
+      "track": "Bitcoin and Clarity",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "A small policy language compiles to Bitcoin scripts that follow the policy.",
+      "result": "Proved in a Lean model and compared with Bitcoin Core on a private test network.",
+      "repository": "Solizardking/Crust",
+      "revision": "588602f982c368f76d7573661412d83fd40696c6",
+      "source": "https://github.com/Solizardking/Crust/pull/342",
+      "receipts": [
+        {
+          "path": "bitcoin/core-comparison.json",
+          "sha256": "77497ae0e30da8a74fad369121771f727382e8c3efffdbe20222996d4e2147d8"
+        }
+      ],
+      "checks": [
+        {
+          "by": "Rahulboss7788",
+          "outcome": "review",
+          "found": "Reviewed against Bitcoin Core and four BIPs, with 26 test cases. We haven't rerun them.",
+          "url": "https://github.com/Solizardking/Crust/issues/372#issuecomment-8046080356"
+        }
+      ],
+      "limit": "A prototype. The reviewer listed gaps in the model, and it isn't for real coins.",
+      "level": "reviewed"
+    },
+    {
+      "id": "EV-0037",
+      "title": "What a Bitcoin signature covers",
+      "track": "Bitcoin and Clarity",
+      "kind": "design",
+      "author": "Solizardking",
+      "claim": "The policy model follows the BIP 143 rules on what a signature covers.",
+      "result": "Added to the Lean model.",
+      "repository": "Solizardking/Crust",
+      "revision": "523624f32a19437cf1a02a308775adec5dfc7abc",
+      "source": "https://github.com/Solizardking/Crust/pull/394",
+      "receipts": [],
+      "checks": [],
+      "limit": "No new comparison with Bitcoin Core is recorded.",
+      "level": "prototype"
+    },
+    {
+      "id": "EV-0038",
+      "title": "Bitcoin Script correspondence plan",
+      "track": "Bitcoin and Clarity",
+      "kind": "design",
+      "author": "Solizardking",
+      "claim": "How each policy step should map to Bitcoin Script.",
+      "result": "A specification with planned test gates.",
+      "repository": "Solizardking/Crust",
+      "revision": "b76e0a7bd7d90813c85d989c30867f63a5f26acc",
+      "source": "https://github.com/Solizardking/Crust/pull/360",
+      "receipts": [],
+      "checks": [],
+      "limit": "A plan, not a result.",
+      "level": "prototype"
+    },
+    {
+      "id": "EV-0039",
+      "title": "Bitcoin evidence review example",
+      "track": "Bitcoin and Clarity",
+      "kind": "design",
+      "author": "Solizardking",
+      "claim": "How Crust could record a review of Bitcoin evidence.",
+      "result": "A small Crust example.",
+      "repository": "Solizardking/Crust",
+      "revision": "18d5da63b3ad2727578598fb6607074e7321ef0e",
+      "source": "https://github.com/Solizardking/Crust/pull/398",
+      "receipts": [],
+      "checks": [],
+      "limit": "It checks no Bitcoin signature.",
+      "level": "prototype"
+    },
+    {
+      "id": "EV-0040",
+      "title": "Percolator evidence check",
+      "track": "Percolator",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "Nine stated vault rules are checked by proofs and replays.",
+      "result": "9 rules proved, 7 receipts replayed and 1,800 cases compared.",
+      "repository": "Solizardking/percolator-crust",
+      "revision": "fceb99c1284a0ecb1b16f02372f13e649ba22f12",
+      "source": "https://github.com/Solizardking/percolator-crust/tree/fceb99c1284a0ecb1b16f02372f13e649ba22f12",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "TANGJIE-0212",
+          "outcome": "same_result",
+          "found": "Two clean macOS runs matched. Editing the wording of rule 6 went unnoticed.",
+          "url": "https://github.com/Solizardking/Crust/pull/263"
+        },
+        {
+          "by": "mrbuho-O",
+          "outcome": "partial",
+          "found": "All 7 replays failed on Windows until fixed there. Also found two faults that weren't caught.",
+          "url": "https://github.com/Solizardking/Crust/pull/268"
+        }
+      ],
+      "limit": "Not an official Percolator product. A rule's wording can drift from its proof unnoticed.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0041",
+      "title": "Percolator proofs and fixtures",
+      "track": "Percolator",
+      "kind": "proof",
+      "author": "Solizardking",
+      "claim": "The first Percolator proofs and their data fixtures hold together.",
+      "result": "Proofs and matching data fixtures.",
+      "repository": "Solizardking/percolator-crust",
+      "revision": "7da923d90b90f5f88b22db00044c1fce9f4c806b",
+      "source": "https://github.com/Solizardking/percolator-crust/tree/7da923d90b90f5f88b22db00044c1fce9f4c806b",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "TranDuy-eth",
+          "outcome": "partial",
+          "found": "Fixtures and digests matched, and 6 discrepancies were found. The proof checker couldn't run on Windows.",
+          "url": "https://github.com/Solizardking/Crust/issues/244#issuecomment-8011765463"
+        }
+      ],
+      "limit": "Nobody else has rerun the proofs on this version.",
+      "level": "reviewed"
+    },
+    {
+      "id": "EV-0042",
+      "title": "Withdrawal and reward accounting",
+      "track": "Percolator",
+      "kind": "proof",
+      "author": "TranDuy-eth",
+      "claim": "A reference model of withdrawals and rewards conserves funds.",
+      "result": "13 of 13 and 10 of 10 obligations proved.",
+      "repository": "Solizardking/percolator-crust",
+      "revision": "ca8f031f8cbef465ba139d56cb383130ff2b6b9a",
+      "source": "https://github.com/Solizardking/percolator-crust/pull/31",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "The receipt was byte-identical, and three planted faults were caught.",
+          "url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040749810"
+        }
+      ],
+      "limit": "Fictional participants. It isn't a claim about the live protocol.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0043",
+      "title": "Handler migration cost",
+      "track": "Percolator",
+      "kind": "benchmark",
+      "author": "rjrajput-web3",
+      "claim": "Two ways to write the same counter, as separate instructions or one, compared.",
+      "result": "74 cases replayed, with sizes and compute units recorded.",
+      "repository": "Solizardking/percolator-crust",
+      "revision": "802df0464d7c91a50570d89a3a3960da93547520",
+      "source": "https://github.com/Solizardking/percolator-crust/pull/32",
+      "receipts": [],
+      "checks": [
+        {
+          "by": "Solizardking",
+          "outcome": "same_result",
+          "found": "Program hashes, proofs, compute units and all 74 cases matched.",
+          "url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750191"
+        }
+      ],
+      "limit": "Small example programs in a local VM.",
+      "level": "reproduced"
+    },
+    {
+      "id": "EV-0044",
+      "title": "Clean-room Percolator reproduction",
+      "track": "Percolator",
+      "kind": "proof",
+      "author": "devtino2605",
+      "claim": "Two guard fixes and a set of attacks on the Percolator example.",
+      "result": "Submitted.",
+      "repository": "Solizardking/percolator-crust",
+      "revision": "0dd4cd53705a0ed653c06e92363f8cd4aba62105",
+      "source": "https://github.com/Solizardking/percolator-crust/pull/34",
+      "receipts": [],
+      "checks": [],
+      "limit": "Not reviewed yet.",
+      "level": "prototype"
+    },
+    {
+      "id": "EV-0045",
+      "title": "Reproducible compiler output",
+      "track": "Percolator",
+      "kind": "build",
+      "author": "s10822981-pixel",
+      "claim": "The same source gives the same program on four setups.",
+      "result": "Submitted.",
+      "repository": "Solizardking/percolator-crust",
+      "revision": "87f1a3f906c36c4254f844bce7ed19db30c5e0d9",
+      "source": "https://github.com/Solizardking/percolator-crust/pull/33",
+      "receipts": [],
+      "checks": [],
+      "limit": "Not reviewed yet.",
+      "level": "prototype"
+    },
+    {
+      "id": "EV-0046",
+      "title": "GPU research lane",
+      "track": "GPU",
+      "kind": "design",
+      "author": "Solizardking",
+      "claim": "Where Crust could help check GPU code.",
+      "result": "Pinned examples and a plan.",
+      "repository": "Solizardking/Crust",
+      "revision": "88d2c505ca0c672e4d45126c438b0dbd735a5cd4",
+      "source": "https://github.com/Solizardking/Crust/pull/362",
+      "receipts": [],
+      "checks": [],
+      "limit": "Crust doesn't compile general GPU programs.",
+      "level": "prototype"
+    }
+  ],
+  "limits": [
+    "A level says who checked a result. It is not an audit, and it does not make a program safe to use.",
+    "Each result holds only for its pinned revision and stated limit.",
+    "Some reruns were done by the Crust maintainer. Each check names who did it."
+  ]
+}

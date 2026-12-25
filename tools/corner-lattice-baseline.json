@@ -1,0 +1,61 @@
+{
+  "counts": {
+    "capped_debit": {
+      "boundary_values_per_input": 28,
+      "cases": 784,
+      "disagreements": {
+        "O0": 0,
+        "O0+ubsan": 0,
+        "O2": 0,
+        "interpreter": 0
+      },
+      "exact_balance_cases": 28,
+      "refusal_cases": 378
+    },
+    "constant_product_quote": {
+      "boundary_values_per_input": {
+        "amount_in": 36,
+        "reserve_in": 24,
+        "reserve_out": 26
+      },
+      "cases": 22464,
+      "disagreements": {
+        "O0": 0,
+        "O0+ubsan": 0,
+        "O2": 0,
+        "interpreter": 0
+      },
+      "excluded": {
+        "fee_product_wraps": 1872,
+        "zero_denominator": 26
+      },
+      "in_domain_cases": 20566,
+      "product_at_or_past_2_64": 9024,
+      "sum_at_or_past_2_64": 1638
+    },
+    "controls_caught": {
+      "debit_refuses_exact_balance": 27,
+      "debit_unguarded_wrapping": 378,
+      "quote_fee_rounded_up": 6326,
+      "quote_fee_rounded_up_undefined": 26,
+      "quote_narrow_uint64": 9747,
+      "quote_narrow_uint64_undefined": 52
+    },
+    "corpus_sha256": "fb19ce9d773f940a2a4549146fa959bbb79f5c18fd66d4e3694ed02ee514ac08",
+    "fixtures_sha256": {
+      "capped-debit": "f9b04653a68918ecbf06378fa7f0f34bc00a0ee246bcfa7d498126c6406d4112",
+      "constant-product-quote": "f6f9f51fee66f7ae8832e549526cbddedc5045291c42f4b1fce5771a8d841225"
+    },
+    "small_domain_sweep": {
+      "cases": 65536,
+      "disagreements": 0
+    }
+  },
+  "note": "Pinned receipt for the Crust-C corner-lattice differential corpus (crust_c.corner_lattice): per-profile case, exclusion and disagreement counts, measured by running the corpus. The gate re-runs the corpus and fails on any drift, so the excluded wrap / zero-denominator counts are tracked over time instead of living only in PR bodies. Regenerate with: python3 tools/corner_lattice_gate.py --write. Scope: C-model differential testing evidence on a defined corpus -- testing, not a proof.",
+  "schema": "crust/corner-lattice-baseline/v1",
+  "source": {
+    "head_sha": "d05abb20b79bec15b0b84f2c8c8c30efdc3eda8e",
+    "runner": "python3 -m crust_c.corner_lattice",
+    "runner_schema": "crust/c-corner-lattice/v1"
+  }
+}

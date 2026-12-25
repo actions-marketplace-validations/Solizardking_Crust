@@ -207,4 +207,4 @@ Las ideas y los informes de errores son bienvenidos en [issues](https://github.c
 
 Copyright © 2026 Solana Clawd. El lenguaje y las herramientas están bajo [Apache 2.0](../../LICENSING.md); el nombre, el logotipo, los sitios web y Studio no. Crust es independiente de Solana Foundation y Solana Labs.
 
-**Otros idiomas:** [English](../../README.md) · [Deutsch](../../README.de.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md). Esta página es una traducción y puede ir por detrás de la versión inglesa. Si hay diferencias, prevalece la versión inglesa.
+**Otros idiomas:** [English](../../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md). Esta página es una traducción y puede ir por detrás de la versión inglesa. Si hay diferencias, prevalece la versión inglesa.

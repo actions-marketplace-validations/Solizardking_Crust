@@ -143,6 +143,12 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     return { open: false, handle: async () => false };
   }
   const site = new URL(env.SITE_URL).origin;
+  // A second address for the same service. GitHub refuses a callback on it until the OAuth app's callback URL
+  // is https://crust.trade/auth/callback, so sign-in stays on SITE_URL until CONTRIBUTE_LOGIN=1 says that is done.
+  const contribute = "https://contribute.crust.trade";
+  const onContribute = (req) => (req.headers.host || "").toLowerCase() === new URL(contribute).host;
+  const native = env.CONTRIBUTE_LOGIN === "1";
+  const originOf = (req) => (native && onContribute(req) ? contribute : site);
   const secure = site.startsWith("https://");
   if (!secure && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(site)) throw new Error("SITE_URL must be https");
   if (!/^\d+$/.test(env.CLAIMS_OWNER_ID)) throw new Error("CLAIMS_OWNER_ID must be a numeric GitHub account ID");
@@ -211,12 +217,14 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     res.end(JSON.stringify(body));
   };
 
-  function login(res, url) {
-    const to = url.searchParams.get("to") === "review" ? "/review" : "/claim";
+  function login(req, res, url) {
+    const want = url.searchParams.get("to");
+    const to = want === "review" || want === "contribute" ? "/" + want : "/claim";
+    if (onContribute(req) && !native) return redirect(res, site + "/auth/login?to=" + to.slice(1));
     const state = randomBytes(24).toString("base64url");
     const verifier = randomBytes(32).toString("base64url");
     const q = new URLSearchParams({
-      client_id: env.GITHUB_CLIENT_ID, redirect_uri: site + "/auth/callback", state,
+      client_id: env.GITHUB_CLIENT_ID, redirect_uri: originOf(req) + "/auth/callback", state,
       code_challenge: sha(verifier), code_challenge_method: "S256",
     });
     redirect(res, "https://github.com/login/oauth/authorize?" + q, [
@@ -227,13 +235,14 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     const pending = unseal(logins, req, "login");
     const clear = setCookie("login", "", 0);
     const code = url.searchParams.get("code");
-    if (!pending || !code || url.searchParams.get("state") !== pending.state) return redirect(res, "/claim?error=signin", [clear]);
+    const failed = (pending?.to === "/contribute" ? pending.to : "/claim") + "?error=signin";
+    if (!pending || !code || url.searchParams.get("state") !== pending.state) return redirect(res, failed, [clear]);
     try {
       const headers = { Accept: "application/json", "User-Agent": "crust-bounty-site" };
       const t = await fetch("https://github.com/login/oauth/access_token", {
         method: "POST", headers: { ...headers, "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
         body: JSON.stringify({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, code,
-          redirect_uri: site + "/auth/callback", code_verifier: pending.verifier }),
+          redirect_uri: originOf(req) + "/auth/callback", code_verifier: pending.verifier }),
       });
       const { access_token: token } = await t.json();
       if (!token) throw new Error("no token");
@@ -246,7 +255,7 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
       const session = sessions.seal({ id: user.id, login: user.login, token: String(token), exp: now() + SESSION_MS });
       return redirect(res, pending.to, [clear, setCookie("session", session, SESSION_MS)]);
     } catch {
-      return redirect(res, "/claim?error=signin", [clear]);
+      return redirect(res, failed, [clear]);
     }
   }
 
@@ -311,6 +320,7 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     return "Please " + missing + " " + REPO + " on GitHub before claiming, then press Re-check GitHub.";
   }
 
+  const requiresRepoSupport = (slot) => slot.claim_require_star_and_fork !== false;
   const own = (slot, user) => Number.isSafeInteger(slot.contributor_id) && slot.contributor_id === user.id;
   const current = (slot) => {
     const c = claims[slot.slot_id];
@@ -330,7 +340,7 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
       share_url: claimed.length ? shareUrl(claimed) : null,
       contact_email: mine.some((s) => s.status === "accepted") ? env.CLAIMS_EMAIL || null : null,
       slots: mine.map((s) => ({
-        slot_id: s.slot_id, issue: s.issue, title: s.title, status: s.status, reward: s.reward_label, claim: current(s) })),
+        slot_id: s.slot_id, issue: s.issue, title: s.title, status: s.status, reward: s.reward_label, requires_repo_support: requiresRepoSupport(s), claim: current(s) })),
     });
   }
 
@@ -340,9 +350,11 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     if (!slot || !own(slot, user)) throw new ClaimError(403, "This slot was not accepted for your GitHub account.");
     if (slot.status !== "accepted") throw new ClaimError(409, "This slot is not accepted and waiting for payment.");
     if (current(slot)?.status === "approved") throw new ClaimError(409, "This claim is already approved. Ask the maintainer to reopen it.");
-    const gate = await githubChecks(user, false);
-    const fresh = gate.eligible ? gate : await githubChecks(user, true);
-    if (!fresh.eligible) throw new ClaimError(403, gateMessage(fresh));
+    if (requiresRepoSupport(slot)) {
+      const gate = await githubChecks(user, false);
+      const fresh = gate.eligible ? gate : await githubChecks(user, true);
+      if (!fresh.eligible) throw new ClaimError(403, gateMessage(fresh));
+    }
     const { address, ordinary_wallet } = checkAddress(body.address);
     if (body.address_again !== address) throw new ClaimError(400, "The two addresses do not match.");
     if (body.asset !== "SOL" && body.asset !== "USDC") throw new ClaimError(400, "Choose SOL or USDC.");
@@ -391,12 +403,12 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     if (!p.startsWith("/auth/") && !p.startsWith("/api/claims/") && !p.startsWith("/api/review/")) return false;
     try {
       const get = req.method === "GET";
-      if (get && p === "/auth/login") return login(res, url), true;
+      if (get && p === "/auth/login") return login(req, res, url), true;
       if (get && p === "/auth/callback") return await callback(req, res, url), true;
       const user = unseal(sessions, req, "session");
       if (get && p === "/api/claims/me") return await me(res, user, url.searchParams.get("refresh") === "1"), true;
       // Another site cannot send this Origin, so it cannot act with a visitor's cookie.
-      if (req.method === "POST" && req.headers.origin !== site) throw new ClaimError(403, "Wrong origin.");
+      if (req.method === "POST" && req.headers.origin !== originOf(req)) throw new ClaimError(403, "Wrong origin.");
       if (req.method === "POST" && p === "/auth/logout") return json(res, 200, {}, { "Set-Cookie": setCookie("session", "", 0) }), true;
       if (!user) throw new ClaimError(401, "Sign in with GitHub first.");
       const claimed = p.match(/^\/api\/claims\/([A-Za-z0-9._-]{1,80})$/);

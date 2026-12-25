@@ -18,10 +18,42 @@ def _workspace_file(workspace, relative, suffixes, label):
     return source
 
 
+def _lines(value):
+    return [line.strip() for line in value.splitlines() if line.strip()]
+
+
+def _receipt(env):
+    """Record a build. The caller's checks run in its own environment, with the job's own time limit."""
+    import build_receipt
+    for name in ("SPEC", "CHAIN", "ARTIFACT", "ABI", "VECTORS", "OPCODE"):
+        if env.get(f"CRUST_ACTION_{name}"):
+            raise ValueError(f"{name.lower()} is not used in receipt mode")
+    receipt = build_receipt.create(env["GITHUB_WORKSPACE"], _lines(env.get("CRUST_ACTION_PROGRAMS", "")),
+                                   _lines(env.get("CRUST_ACTION_CHECKS", "")),
+                                   _lines(env.get("CRUST_ACTION_FILES", "")), env)
+    data = build_receipt.encode(receipt)
+    path = Path(env["RUNNER_TEMP"]) / "crust-build-receipt.json"
+    path.write_bytes(data)
+    digest = build_receipt.sha256(data)
+    print(f"receipt digest {digest}")
+    with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+        out.write(f"fidelity=build-record-only\npackage-dir=\nreceipt={path}\ndigest={digest}\n")
+    if env.get("GITHUB_STEP_SUMMARY"):
+        with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+            out.write(build_receipt.summary(receipt, digest))
+    # The receipt is written even when a check fails, so the failure is on record.
+    return 1 if any(c["exit_code"] for c in receipt["checks"]) else 0
+
+
 def main():
     mode = os.environ.get("CRUST_ACTION_MODE", "check")
+    if mode == "receipt":
+        return _receipt(os.environ)
     if mode not in {"check", "compile", "gate", "verify-artifact"}:
-        raise ValueError("mode must be check, compile, gate, or verify-artifact")
+        raise ValueError("mode must be check, compile, gate, verify-artifact, or receipt")
+    for name in ("PROGRAMS", "CHECKS", "FILES"):
+        if os.environ.get(f"CRUST_ACTION_{name}"):
+            raise ValueError(f"{name.lower()} is only used in receipt mode")
     root = Path(__file__).resolve().parents[1]
     env = dict(os.environ)
     for name in ("CRUST_PROVER_URL", "CRUST_PROVER_API_KEY", "CRUST_ARISTOTLE_LIVE",

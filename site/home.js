@@ -190,6 +190,12 @@
   build.addEventListener("click", go);
   src.addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } });
 
+  /* small-screen menu */
+  var menu = $("menu");
+  menu.addEventListener("click", function (e) { if (e.target.closest("a,button")) menu.open = false; });
+  document.addEventListener("click", function (e) { if (!menu.contains(e.target)) menu.open = false; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
+
   /* devnet table */
   function check(row) {
     var cell = row.lastElementChild, name = row.dataset.program;

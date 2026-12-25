@@ -6,7 +6,7 @@ branding:
   color: purple
 inputs:
   mode:
-    description: check, compile, gate, or verify-artifact. Gate runs only the action's bundled examples. verify-artifact is opt-in and checks an sBPF ELF.
+    description: check, compile, gate, verify-artifact, or receipt. Gate runs only the action's bundled examples. verify-artifact is opt-in and checks an sBPF ELF. receipt records what any Solana repository built, with no wallet or network.
     default: check
   spec:
     description: Workspace-relative Crust file for check or compile. Optional Crust profile hint for verify-artifact.
@@ -29,6 +29,15 @@ inputs:
   require-proved:
     description: If true, verify-artifact fails unless the symbolic verdict is proved. Needs z3-solver installed in an earlier step.
     default: 'false'
+  programs:
+    description: Program files for receipt mode, one per line. Leave empty for every target/deploy/*.so.
+    default: ''
+  checks:
+    description: Optional commands for receipt mode to run first, one per line. Their text is stored in the receipt, so never put a secret in one.
+    default: ''
+  files:
+    description: Optional extra workspace-relative files to hash in receipt mode, one per line. Root lock and toolchain files are always included.
+    default: ''
 outputs:
   fidelity:
     description: Evidence category for the selected mode. See the receipt for artifact scope.
@@ -37,8 +46,11 @@ outputs:
     description: Temporary verification-package directory from compile mode.
     value: ${{ steps.run.outputs.package-dir }}
   receipt:
-    description: Path to the verify-artifact JSON receipt, when that mode ran.
+    description: Path to the JSON receipt from verify-artifact or receipt mode.
     value: ${{ steps.run.outputs.receipt }}
+  digest:
+    description: SHA-256 of the receipt file, when receipt mode ran.
+    value: ${{ steps.run.outputs.digest }}
 runs:
   using: composite
   steps:
@@ -53,5 +65,8 @@ runs:
         CRUST_ACTION_VECTORS: ${{ inputs.vectors }}
         CRUST_ACTION_OPCODE: ${{ inputs.opcode }}
         CRUST_ACTION_REQUIRE_PROVED: ${{ inputs.require-proved }}
+        CRUST_ACTION_PROGRAMS: ${{ inputs.programs }}
+        CRUST_ACTION_CHECKS: ${{ inputs.checks }}
+        CRUST_ACTION_FILES: ${{ inputs.files }}
         PYTHONUTF8: '1'
       run: python "$GITHUB_ACTION_PATH/scripts/action_check.py"

@@ -7,7 +7,8 @@
   any other host                 Crust Studio, as before
 
 The other hosts expose no Studio API. Only POST /mcp and
-GET /api/health pass through.
+GET /api/health pass through, and crust.trade has its own few
+routes for sign-in, Clawd and the terminal (site_app.py).
 """
 from __future__ import annotations
 
@@ -96,7 +97,8 @@ def _csp(path: str) -> str:
     connect = "'self'"
     if path in GITHUB_DATA_PAGES:
         connect += " https://api.github.com https://raw.githubusercontent.com"
-    return (f"default-src 'none'; script-src {script}; style-src 'self' 'unsafe-inline'; "
+    frame = "frame-src https://*.e2b.app https://*.e2b.dev; " if path == "/terminal.html" else ""
+    return (f"default-src 'none'; {frame}script-src {script}; style-src 'self' 'unsafe-inline'; "
             f"connect-src {connect}; img-src 'self' data:; font-src 'self'; "
             "base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
 
@@ -114,6 +116,8 @@ def respond(site: str, path: str, etag: str | None = None):
                 ("Content-Type", TYPES[".txt"])]
     if site == "benchmarks" and path == "/":
         path = "/benchmarks.html"
+    if site == "landing" and path in ("/claim", "/claim/"):
+        return 302, b"", [("Location", "https://bounty.crust.trade/claim"), ("Cache-Control", "no-store")]
     if path in REDIRECTS:
         return 302, b"", [("Location", REDIRECTS[path])]
     path = ALIASES.get(path, path)

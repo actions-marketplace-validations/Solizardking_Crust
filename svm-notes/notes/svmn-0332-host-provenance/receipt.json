@@ -1,0 +1,53 @@
+{
+  "builds": {
+    "comment": {
+      "object": {
+        "bytes": 400,
+        "sha256": "af25c23b54b9298ca7b85b8e749e796ff7141ee4daf5d24a6fe4ecf3a43f5b0f"
+      },
+      "source": {
+        "bytes": 297,
+        "sha256": "20ff529270ca69f5edad666b6a0a0e8df1059a1e7bdb667c59ff3a1021eff67a"
+      }
+    },
+    "first": {
+      "object": {
+        "bytes": 400,
+        "sha256": "af25c23b54b9298ca7b85b8e749e796ff7141ee4daf5d24a6fe4ecf3a43f5b0f"
+      },
+      "source": {
+        "bytes": 253,
+        "sha256": "1de9158160f239a1919e7d3de8808612450a5514d18332c5bd26b9bbfc39a868"
+      }
+    },
+    "repeat": {
+      "object": {
+        "bytes": 400,
+        "sha256": "af25c23b54b9298ca7b85b8e749e796ff7141ee4daf5d24a6fe4ecf3a43f5b0f"
+      },
+      "source": {
+        "bytes": 253,
+        "sha256": "1de9158160f239a1919e7d3de8808612450a5514d18332c5bd26b9bbfc39a868"
+      }
+    }
+  },
+  "schema": "crust/host-object-receipt/v1",
+  "source_commit": "fdb778de1e2d1905089df0dc237ad356e0ca0c80",
+  "toolchain": {
+    "arguments": [
+      "-std=c11",
+      "-O2",
+      "-g0",
+      "-ffreestanding",
+      "-fno-ident",
+      "-fno-lto",
+      "-c",
+      "cartons.c",
+      "-o",
+      "cartons.o"
+    ],
+    "compiler_sha256": "f30550eab15fdf5ab8c0dc54c52679711241e5d4b636b027e18c09fef531775d",
+    "target": "arm64-apple-darwin25.4.0",
+    "version": "Apple clang version 21.0.0 (clang-2100.1.1.101)"
+  }
+}

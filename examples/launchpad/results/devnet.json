@@ -1,0 +1,36 @@
+{
+  "schema": "crust/launchpad-devnet-preflight/v1",
+  "network": "solana-devnet",
+  "read_only": true,
+  "deployed": false,
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "slot": 536709583,
+  "version": "4.5.0",
+  "source_sha256": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
+  "ready": true,
+  "checks": {
+    "sBPF v3 programs can be deployed and run": true,
+    "the SPL Token program has the size the compiler relies on": true,
+    "the system program has a size the compiler knows": true,
+    "the reserve the program keeps covers the cluster's rent": true
+  },
+  "transaction_v1_active": true,
+  "rent": {
+    "Curve": {
+      "program_keeps": 2951040,
+      "cluster_needs": 1091800
+    },
+    "Position": {
+      "program_keeps": 1447680,
+      "cluster_needs": 535600
+    },
+    "Allowance": {
+      "program_keeps": 1614720,
+      "cluster_needs": 597400
+    },
+    "Pool": {
+      "program_keeps": 1726080,
+      "cluster_needs": 638600
+    }
+  }
+}

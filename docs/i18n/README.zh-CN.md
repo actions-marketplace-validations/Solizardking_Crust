@@ -207,4 +207,4 @@ CI 还会运行[金融回归](https://github.com/Solizardking/Crust/actions/work
 
 Copyright © 2026 Solana Clawd。语言和工具采用 [Apache 2.0](../../LICENSING.md) 许可；名称、标志、网站和 Studio 除外。Crust 独立于 Solana Foundation 和 Solana Labs。
 
-**其他语言：** [English](../../README.md) · [Deutsch](../../README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [한국어](README.ko.md)。本页为译文，可能落后于英文版。如有出入，以英文版为准。
+**其他语言：** [English](../../README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [한국어](README.ko.md)。本页为译文，可能落后于英文版。如有出入，以英文版为准。

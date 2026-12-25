@@ -1,0 +1,43 @@
+/* The competition page. Shared pieces come from home.css and launchpad.css. */
+.race-card{gap:18px}
+.race-card h2.label{margin:0}
+.race-card .lane{gap:7px}
+.race-card .lane p{font-size:15px}
+.race-card .lane b{font-size:16px}
+.race-card .lane i{height:14px}
+.race-card .lane.gold i{background:var(--gold)}
+.race-card .lane.crust i{background:linear-gradient(90deg,var(--purple),var(--green))}
+.race-card .lane:is(.gold,.crust) p{color:var(--fg)}
+.race-card .lane.lead{gap:9px}
+.race-card .lane.lead b{font-size:24px;line-height:1;color:var(--ok)}
+.race-card .lane.lead i{height:24px}
+.scores{display:grid;gap:20px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.score{padding:24px;display:grid;gap:8px;align-content:start}
+.score .big{font:700 clamp(48px,5.4vw,68px)/1 var(--mono);letter-spacing:-.05em;color:var(--fg);font-variant-numeric:tabular-nums}
+.score p{font-size:15px}
+.record{list-style:none;margin:0 0 36px;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(8px,2vw,28px);max-width:860px}
+.record li{display:grid;grid-template-rows:auto 220px auto auto auto auto;gap:4px;align-content:start;justify-items:center;text-align:center}
+.record b{font:700 clamp(18px,2.6vw,28px) var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+.record i{align-self:end;width:100%;max-width:96px;border-radius:4px 4px 0 0}
+.record .gold i{background:var(--gold)}
+.record .crust i{background:linear-gradient(0deg,var(--purple),var(--green))}
+.record strong{margin-top:8px;font-size:15px;color:var(--fg)}
+.record span{font-size:13.5px;line-height:1.4;color:var(--muted)}
+.record em{font:600 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--dim)}
+.record u{text-decoration:none;font:600 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.chip.won{color:var(--gold);border-color:rgba(251,191,36,.4)}
+#scores td small{color:var(--dim);font-size:12.5px}
+#scores td.num{white-space:nowrap}
+#scores td a{color:inherit}
+#scores tr.lead td{background:rgba(20,241,149,.06)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);counter-reset:step}
+.steps li{padding:22px;display:grid;gap:12px;align-content:start;counter-increment:step}
+.steps h3::before{content:counter(step) ". "}
+.steps p{color:var(--muted);font-size:15px}
+.steps .cmd{align-items:flex-start}
+h3.sub{margin:48px 0 12px}
+@media(max-width:1020px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.scores{gap:12px}.score{padding:16px}.score .big{font-size:42px}
+ .record li{grid-template-rows:auto 150px auto auto auto auto}.record strong{font-size:13px}.record span{font-size:12px}.record em,.record u{font-size:10px;letter-spacing:.02em}
+ #scores :is(th,td){padding:12px 9px}#scores :is(th,td):first-child{display:none}#scores :is(th,td):nth-child(2){padding-left:14px}
+ #scores td:nth-child(2){min-width:124px;max-width:124px}#scores td.num small{display:block}#scores td.num small::first-letter{font-size:0}}

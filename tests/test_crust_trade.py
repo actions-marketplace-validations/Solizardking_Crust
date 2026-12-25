@@ -3,16 +3,18 @@ import base64
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
 from unittest.mock import patch
 
-from studio import gateway, hub, toolchain
+from studio import gateway, hub, site_app, toolchain
 from studio.__main__ import LocalHandler
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,13 +112,48 @@ class SiteFileTests(unittest.TestCase):
                 if isinstance(value, dict) and "cu" in value:
                     self.assertIn(f'{value["cu"]:g} CU <small>· {value["bytes"]:,} B', page)
 
+    def test_home_page_program_matches_the_example(self):
+        import html
+        page = (SITE / "index.html").read_text(encoding="utf-8")
+        section = page.split('<section class="alt" id="program"')[1].split("</section>")[0]
+        shown = html.unescape(re.sub(r"<[^>]+>", "", section.split('aria-label="Crust source">')[1].split("</pre>")[0]))
+        source = (ROOT / "examples/programs/agent_budget.crust").read_text(encoding="utf-8")
+        for part in shown.split("\n\ninstruction"):
+            self.assertIn(part.strip(), source)
+        try:
+            import z3  # noqa: F401
+        except ImportError:
+            self.skipTest("z3-solver is not installed")
+        limit = "    require amount <= budget.limit - budget.spent;\n"
+        self.assertEqual(source.count(limit), 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            for text, code, wanted in ((source, 0, "PROVED. 9 of 9 rules, 1744 bytes"),
+                                       (source.replace(limit, ""), 1, "NOT PROVED. 8 of 9 rules")):
+                spec = Path(tmp) / "p.crust"
+                spec.write_text(text, encoding="utf-8")
+                run = subprocess.run([sys.executable, "-m", "crustcli", "program", str(spec), "--out-dir", tmp + "/out"],
+                                     cwd=ROOT, capture_output=True, text=True)
+                self.assertEqual(run.returncode, code, run.stdout + run.stderr)
+                self.assertIn(wanted, run.stdout)
+                self.assertIn(wanted, re.sub(r"<[^>]+>", "", section))
+
+    def test_home_page_example_benchmarks_match_the_method_page(self):
+        page = (SITE / "index.html").read_text(encoding="utf-8").split('<div class="bench two">')[1].split('<div class="shots">')[0]
+        table = (ROOT / "benchmarks/program-examples/README.md").read_text(encoding="utf-8")
+        found = re.findall(r"<dd>([\d,]+) CU <small>· ([\d,]+) B", page)
+        self.assertEqual(len(found), 9)
+        for cu, size in found:
+            self.assertIn(f"| {cu} | {size} |", table)
+
     def test_local_links_resolve(self):
         for page in SITE.glob("*.html"):
             text = page.read_text(encoding="utf-8")
             for link in re.findall(r'(?:href|src)="([^"#:$+\']+)(?:#[^"]*)?"', text):
                 path = "/" + link.lstrip("/")
                 with self.subTest(page=page.name, link=link):
-                    self.assertTrue(gateway.ALIASES.get(path, path) in gateway.files(), "broken link")
+                    path = gateway.ALIASES.get(path, path)
+                    self.assertTrue(path in gateway.files() or path + ".html" in gateway.files()
+                                    or path in site_app.ROUTES_GET, "broken link")
 
     def test_skill_lists_every_toolchain_tool(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -183,9 +220,16 @@ class HostRoutingTests(unittest.TestCase):
         for host in ("studio.crust.trade", "crust-computer.onrender.com", "crust.trade.evil.example"):
             self.assertIn(b"Crust Studio", self.call(host, "/")[1])
 
+    def test_claim_redirect(self):
+        for host in ("crust.trade", "www.crust.trade"):
+            for path in ("/claim", "/claim/"):
+                status, body, headers = self.call(host, path)
+                self.assertEqual((status, body), (302, b""))
+                self.assertEqual(headers["Location"], "https://bounty.crust.trade/claim")
+
     def test_public_files(self):
         for path in ("/SKILL.md", "/skill.md", "/CRUST.md", "/llms.txt", "/robots.txt", "/sitemap.xml",
-                     "/.well-known/mcp.json", "/install.sh", "/evidence", "/fonts/inter.woff2"):
+                     "/.well-known/mcp.json", "/install.sh", "/evidence", "/start", "/start.js", "/competition", "/competition.png", "/fonts/inter.woff2"):
             with self.subTest(path=path):
                 self.assertEqual(self.call("crust.trade", path)[0], 200)
         self.assertEqual(self.call("studio.crust.trade", "/fonts/inter.woff2")[0], 200)
@@ -193,6 +237,14 @@ class HostRoutingTests(unittest.TestCase):
             self.assertEqual(self.call("crust.trade", path)[0], 404)
         etag = self.call("crust.trade", "/")[2]["ETag"]
         self.assertEqual(self.call("crust.trade", "/", **{"If-None-Match": etag})[:2], (304, b""))
+
+    def test_start_page_matches_the_guide_and_the_starter(self):
+        page = (SITE / "start.html").read_text(encoding="utf-8")
+        shown = {k: html.unescape(v) for k, v in re.findall(r'<code id="(c-\w+)">(.*?)</code>', page, re.S)}
+        self.assertEqual(shown["c-prog"], (ROOT / "examples/programs/agent_budget.crust").read_text(encoding="utf-8"))
+        guide = (ROOT / "docs/FIVE-MINUTES.md").read_text(encoding="utf-8")
+        self.assertIn("```yaml\n" + shown["c-flow"] + "```", guide)
+        self.assertEqual(len(set(re.findall(r"(?:Solizardking/Crust@|ref: )(\w+)", shown["c-flow"]))), 1)
 
     def test_head_has_no_body(self):
         for host in ("crust.trade", "install.crust.trade", "studio.crust.trade"):

@@ -233,6 +233,122 @@ class DifferentialTests(unittest.TestCase):
             result = differential.run(seed=7, functions=200, undefined_sample=0)["result"]
         self.assertFalse(result["passed"])
         self.assertIn("source", result["failures"][0])
+        # The planted bug adds one to small products, so nothing but a product should be left.
+        self.assertEqual(result["failures"][0]["smallest"],
+                         {"source": "uint64_t f(void) { return 0 * 0; }", "args": {},
+                          "interpreter": 1, "failure": "value"})
+
+    def test_shrinking_finds_the_edge_of_a_planted_bug(self):
+        from unittest import mock
+
+        from crust_c import differential, semantics
+        original = semantics.Interpreter._binop
+
+        def wrong_when_large(self, fn, expr, env, depth):
+            value = original(self, fn, expr, env, depth)
+            return value ^ 1 if expr["op"] == "xor" and value > 777777 else value
+
+        failure = {"build": "O2", "args": {"a": 9, "b": 1 << 40, "c": 5},
+                   "source": "uint64_t f(uint8_t a, uint64_t b, uint32_t c) "
+                             "{ if ((a > 3)) { return ((b + 1) ^ (c * 2)); } return c; }"}
+        gcc = find_gcc()
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(semantics.Interpreter, "_binop", wrong_when_large):
+                small = differential._shrink_failure(gcc, Path(tmp), failure)
+                again = differential._shrink_failure(gcc, Path(tmp), failure)
+            healthy = differential._shrink_failure(gcc, Path(tmp), failure)
+        self.assertEqual(small, again)
+        self.assertEqual(small["interpreter"], 777778 ^ 1)  # the first value the bug touches
+        self.assertIn("^", small["source"])
+        self.assertLess(len(small["source"]), 50)
+        self.assertIsNone(healthy)                  # nothing to shrink without the bug
+
+    def test_shrinking_keeps_the_same_sanitizer_error(self):
+        from unittest import mock
+
+        from crust_c import differential, semantics
+
+        # An interpreter that calls signed overflow defined: UBSan then stops the kernel.
+        failure = {"build": "ubsan", "args": {"a": 2147483000, "b": 5000, "c": 0},
+                   "source": "int64_t f(int32_t a, int32_t b, int32_t c) { return ((a + b) / (c + 1)); }"}
+        with mock.patch.object(semantics, "evaluate", lambda ir, name, args: 0), \
+                tempfile.TemporaryDirectory() as tmp:
+            small = differential._shrink_failure(find_gcc(), Path(tmp), failure)
+        self.assertIn("signed integer overflow", small["failure"])
+        self.assertNotIn("/", small["source"])
+
+
+class ShrinkTests(unittest.TestCase):
+    CASE = ("uint64_t f(uint8_t a, uint64_t b, uint32_t c) { uint64_t t = (a + b); return (t * c); }",
+            {"a": 200, "b": 1 << 63, "c": 7})
+
+    def test_round_trip(self):
+        from crust_c import shrink
+        for source, args in (self.CASE, ("uint64_t f(void) { return 0; }", {})):
+            self.assertEqual(shrink.render(shrink.parse(source, args)), (source, args))
+
+    def test_every_candidate_is_simpler(self):
+        from crust_c import shrink
+        case = shrink.parse(*self.CASE)
+        found = shrink.candidates(case)
+        self.assertTrue(found)
+        self.assertTrue(all(shrink._rank(c) < shrink._rank(case) for c in found))
+        self.assertEqual(found, shrink.candidates(case))
+
+    def test_unusable_candidates_are_never_tried(self):
+        from crust_c import shrink
+        case = shrink.parse(*self.CASE)
+        usable = lambda c: "t" in c[2]
+        tried = []
+
+        def failing(cases):
+            tried.extend(cases)
+            return [True] * len(cases)
+
+        small = shrink.shrink(case, usable, failing)
+        self.assertTrue(all(map(usable, tried)))
+        self.assertLess(shrink._rank(small), shrink._rank(case))
+        self.assertIsNone(shrink.shrink(case, usable, lambda cases: [False] * len(cases)))
+
+
+@unittest.skipUnless(find_gcc(), "gcc required")
+class CornerLatticeTests(unittest.TestCase):
+    def test_corner_lattice_passes_and_is_deterministic(self):
+        from crust_c.corner_lattice import run
+        first = run()
+        self.assertEqual(first, run())
+        result = first["result"]
+        self.assertTrue(result["passed"], result["failures"])
+        self.assertEqual(result["small_domain_sweep"],
+                         {"cases": 65536, "disagreements": 0})
+        for profile in ("capped_debit", "constant_product_quote"):
+            self.assertTrue(all(count == 0 for count in
+                                result[profile]["disagreements"].values()), profile)
+        quote = result["constant_product_quote"]
+        self.assertEqual(quote["cases"],
+                         quote["in_domain_cases"] + sum(quote["excluded"].values()))
+        self.assertGreater(quote["product_at_or_past_2_64"], 0)
+        self.assertGreater(quote["sum_at_or_past_2_64"], 0)
+        for name, count in result["controls_caught"].items():
+            if not name.endswith("_undefined"):
+                self.assertGreater(count, 0, name)
+
+    def test_lattice_crosses_each_wrap_point_exactly(self):
+        from crust_c import corner_lattice as lattice
+        quote = lattice.quote_cases()
+        in_domain = [case for case in quote
+                     if lattice._quote_exclusion(case[0], case[1]) is None]
+        self.assertTrue(any(amount * 3 == (1 << 64) - 1 for amount, _, _ in quote))
+        self.assertTrue(any(amount * 3 == (1 << 64) + 2 for amount, _, _ in quote))
+        self.assertTrue(any(lattice._net(a) * rout == 1 << 64
+                            for a, _, rout in in_domain))
+        for delta in (-1, 0, 1):
+            self.assertTrue(any(rin + lattice._net(a) == (1 << 64) + delta
+                                for a, rin, _ in in_domain), delta)
+        debit = lattice.debit_cases()
+        self.assertTrue(any(balance == amount == (1 << 64) - 1
+                            for balance, amount in debit))
+        self.assertTrue(any(amount == balance + 1 for balance, amount in debit))
 
 
 @unittest.skipUnless(find_lean() and find_gcc(), "lean and gcc required")

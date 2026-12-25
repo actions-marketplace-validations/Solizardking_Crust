@@ -27,7 +27,7 @@ from studio.playground import crust_reference, studio_health
 from studio.sandbox import SandboxBusy
 from studio.service import dispatch, examples
 from studio.workbench import load_benchmarks
-from studio import gateway, hub, lab
+from studio import gateway, hub, lab, site_agent, site_app
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
@@ -265,6 +265,8 @@ class LocalHandler(BaseHTTPRequestHandler):
             return self._mcp_get(site)
         if site != "studio" and path == "/api/health":
             return self.json(200, {"status": "ok", "service": f"crust-{site}"})
+        if site == "landing" and path in site_app.ROUTES_GET:
+            return self._site_get(path, parse_qs(parsed_req.query))
         if site != "studio":
             return self._public_site(site, path)
         if path in hub.GET_ROUTES:
@@ -362,6 +364,8 @@ class LocalHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         site = self._site()
+        if site == "landing" and path in site_app.ROUTES_POST:
+            return self._site_post(path)
         if site in ("install", "benchmarks") or (site in ("landing", "mcp") and path != "/mcp"):
             return self.json(404, {"error": "Unknown route."})
         is_webhook = path == "/api/github/webhook"
@@ -463,6 +467,117 @@ class LocalHandler(BaseHTTPRequestHandler):
         except Exception:
             return self.json(500, {"error": "Studio operation failed; no verdict produced."})
         self.json(200, result, uid_headers)
+
+    # ---- crust.trade: sign-in, wallet balance, Clawd and the terminal. See site_app.py.
+
+    def _site_cookie(self, name: str) -> str:
+        """With this prefix a browser accepts the cookie only over HTTPS and only from this exact host."""
+        return ("__Host-" if self._public_mode() else "") + name
+
+    def _set(self, name: str, value: str, seconds: int) -> str:
+        return (f"{self._site_cookie(name)}={value}; HttpOnly; SameSite=Lax; Path=/; Max-Age={seconds}"
+                + ("; Secure" if self._public_mode() else ""))
+
+    def _client(self) -> str:
+        return gateway.client_key(self.headers, self.client_address[0] if self.client_address else "local")
+
+    def _site_error(self, exc):
+        if isinstance(exc, site_app.SignIn):
+            return self.json(401, {"error": str(exc), "sign_in": True})
+        if isinstance(exc, hub.HubRateLimitError):
+            return self.json(429, {"error": "That is a lot of requests. Try again in a while.", "retry_after": exc.retry_after},
+                             [("Retry-After", str(exc.retry_after))])
+        if isinstance(exc, site_agent.Unavailable):
+            return self.json(503, {"error": str(exc)})
+        if isinstance(exc, SandboxBusy):
+            return self.json(429, {"error": str(exc)}, [("Retry-After", "5")])
+        if isinstance(exc, (ValueError, NotImplementedError, RecursionError)):
+            return self.json(422, {"error": str(exc)})
+        return self.json(502, {"error": "That did not work. Try again."})
+
+    def _site_get(self, path: str, query: dict):
+        try:
+            if path == "/oauth/login":
+                home = urlparse(site_app.redirect_uri())
+                if self._public_mode() and (self.headers.get("Host") or "").lower() != home.netloc:
+                    return self._redirect(f"{home.scheme}://{home.netloc}/oauth/login")
+                url, state = site_app.login_url()
+                return self._redirect(url, [self._set("crust_state", state, site_app.STATE_SECONDS)])
+            if path == "/oauth/redirect":
+                sid = site_app.finish_login((query.get("code") or [""])[0], (query.get("state") or [""])[0],
+                                            self._cookie(self._site_cookie("crust_state")))
+                return self._redirect("/terminal", [self._set("crust_site", sid, site_app.SESSION_SECONDS),
+                                                    self._set("crust_state", "", 0)])
+            if path == "/api/site/me":
+                user = site_app.person(self._cookie(self._site_cookie("crust_site")))
+                return self.json(200, {"login": user["login"] if user else None, "sign_in_ready": site_app.sign_in_ready(),
+                                       "features": site_agent.features()})
+            site_app.READ_LIMIT.check(self._client())
+            if path == "/api/site/bounties":
+                return self.json(200, site_agent.bounties())
+            return self.json(200, site_app.balance((query.get("address") or [""])[0]))
+        except Exception as exc:
+            if path.startswith("/oauth/"):
+                return self._redirect("/terminal?sign-in=" + ("off" if isinstance(exc, site_agent.Unavailable) else "failed"))
+            return self._site_error(exc)
+
+    def _site_post(self, path: str):
+        if not self.allowed() or not self._same_origin_ok():
+            return self.json(403, {"error": "Use this from crust.trade."})
+        if (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower() != "application/json" \
+                or self.headers.get("Transfer-Encoding"):
+            return self.json(415, {"error": "Expected JSON."})
+        length = self.headers.get("Content-Length", "")
+        if not length.isascii() or not length.isdecimal() or len(length) > 6 or not 1 <= int(length) <= 80_000:
+            return self.json(413, {"error": "That is too long."})
+        sid = self._cookie(self._site_cookie("crust_site"))
+        try:
+            body = json.loads(self.rfile.read(int(length)))
+            if not isinstance(body, dict):
+                raise ValueError("Expected a JSON object.")
+            if path == "/api/site/logout":
+                site_app.sign_out(sid)
+                return self.json(200, {"login": None}, [("Set-Cookie", self._set("crust_site", "", 0))])
+            if path == "/api/site/ask":
+                return self._stream(site_agent.free_reply(body.get("messages"), self._client()))
+            who = site_app.need(site_app.person(sid))       # everything below this line needs GitHub
+            if path == "/api/site/run":
+                return self.json(200, site_app.run(body, who))
+            if path == "/api/site/computer":
+                return self.json(200, site_app.computer(body, who))
+            return self._stream(site_app.clawd(body, who))
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except Exception as exc:
+            return self._site_error(exc)
+
+    def _stream(self, events):
+        """One JSON object per line, sent as they come. Errors before the first one get a normal status."""
+        first = next(events)
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Accel-Buffering", "no")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            while True:
+                self.wfile.write(json.dumps(first).encode() + b"\n")
+                self.wfile.flush()
+                first = next(events)
+        except StopIteration:
+            return
+        except OSError:                                     # the person closed the page
+            return
+        except Exception:
+            try:
+                self.wfile.write(b'{"error": "Clawd stopped early. Ask again."}\n')
+            except OSError:
+                pass
+        finally:
+            events.close()
 
     def _mcp(self, message, token=None, client="local"):
         try:

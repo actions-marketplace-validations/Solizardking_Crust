@@ -33,7 +33,7 @@ You don't need permission or a written agreement to change the open source part.
 
 1. Fork the repository and use a branch. For a large change, open an issue first so we can agree on the approach.
 2. Read [language semantics](docs/language.md), [interop boundaries](INTEROP.md),
-   [P0](P0.md), and [P1](P1.md).
+   [P0](docs/P0.md), and [P1](docs/P1.md).
 3. Start with a minimal synthetic fixture and explain the expected behavior.
 4. Preserve exact protection requirements, amount units, evidence categories,
    deterministic semantics, and the independent checker boundary.
@@ -54,10 +54,17 @@ To run what CI runs, in one command, see the [acceptance checks](RELEASE-CHECKLI
 
 For the PQ lane, install the pinned dependency in an isolated environment and
 run the Shield tests and detached demo in DEVELOPER-PREVIEW.md. For proof
-changes, replay the exact pinned Lean toolchain using P0.md and P1.md, audit
+changes, replay the exact pinned Lean toolchain using docs/P0.md and docs/P1.md, audit
 axioms, and retain the relevant logs/digests for review.
 
 ## Contribution priorities
+
+For new Crust research and bounty implementations, make the primary deliverable native `.crust`
+source with reproducible Crust compiler/checker receipts appropriate to that target. An existing
+Lean model may serve as a clearly labeled reference or independent checker; it is not a substitute
+for the requested native artifact. Do not treat a model-level result as a Bitcoin, Solana or other
+chain execution guarantee. Existing accepted work and explicitly scoped independent-checker tasks
+retain their original terms.
 
 - Compiler diagnostics, documentation, accessibility, and examples.
 - Typed language/stdlib conformance cases and deterministic receipt replay.

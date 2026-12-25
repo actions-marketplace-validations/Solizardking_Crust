@@ -67,3 +67,28 @@ curl -fsS https://crust.trade/mcp -H 'content-type: application/json' \
 - Check, compile and compare share a limit of 60 calls a minute for each caller. Behind Render the caller comes from `CF-Connecting-IP`, and behind Railway from `X-Real-IP`.
 - `crust_devnet_compare` reads six fixed addresses from the public devnet RPC and keeps each answer for two minutes.
 - MCP cannot sign, deploy, or run uploaded Python, Lean or native code.
+
+## Sign-in, Clawd and the terminal on crust.trade
+
+These run on the service that serves `crust.trade`. Each part stays off until its variable is set, and the page says so.
+
+| Variable | What it turns on |
+| --- | --- |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub sign-in. Use a separate OAuth app with the callback URL `https://crust.trade/oauth/redirect`. It reads the public profile only. |
+| `OPENROUTER_API_KEY`, `FREE_MODEL` | Clawd, the free helper on the home page. It has no tools and needs no sign-in. |
+| `XAI_API_KEY`, `XAI_MODEL` | Clawd in the terminal, on Grok. |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | Takes over in the terminal when Grok does not answer. |
+| `E2B_API_KEY`, `CRUST_COMPUTER_TEMPLATE` | Crust Computers. See [`e2b_runtime`](../e2b_runtime/README.md). |
+| `BROWSERUSE_API_KEY` | Lets the terminal's Clawd read public web pages. |
+| `HELIUS_RPC_URL`, `HELIUS_API_KEY` | Reads a connected wallet's SOL balance. The address of the RPC never reaches the browser. |
+
+Any GitHub account can sign in, so limits cap the cost. They are kept in memory and start again after a restart.
+
+| | One person | Whole site |
+| --- | --- | --- |
+| Free helper | 6 a minute, 40 a day | 900 a day |
+| Terminal questions | 8 a minute, 60 a day | 600 a day |
+| Crust Computers | 3 a day, 15 minutes each | 40 a day, 10 at once |
+| Web browsing | 3 a day, $0.25 each | 40 a day |
+
+Clawd follows [`SOUL.md`](../SOUL.md) and answers from the documents in this repository. Set a spending limit at each provider as well.

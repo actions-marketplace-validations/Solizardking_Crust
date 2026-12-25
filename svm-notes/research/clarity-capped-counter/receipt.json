@@ -1,0 +1,54 @@
+{
+  "cases": 8,
+  "matches": 8,
+  "rules_proved": 2,
+  "elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+  "elf_bytes": 840,
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "a78b3f6178cb32434c0d3bc37f6d977c895c6ab1c0b648e938eb2707ec8c749a",
+    "z3": "5.5.0"
+  },
+  "rows": [
+    {
+      "amount": "0",
+      "ok": true,
+      "saved": "0"
+    },
+    {
+      "amount": "1",
+      "ok": true,
+      "saved": "1"
+    },
+    {
+      "amount": "39",
+      "ok": true,
+      "saved": "40"
+    },
+    {
+      "amount": "60",
+      "ok": true,
+      "saved": "100"
+    },
+    {
+      "amount": "1",
+      "ok": false,
+      "saved": "100"
+    },
+    {
+      "amount": "0",
+      "ok": true,
+      "saved": "100"
+    },
+    {
+      "amount": "18446744073709551615",
+      "ok": false,
+      "saved": "100"
+    },
+    {
+      "amount": "0",
+      "ok": true,
+      "saved": "100"
+    }
+  ]
+}

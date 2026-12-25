@@ -5,7 +5,7 @@
   "payout_deadline": "2026-12-30",
   "payout_channel": "DM @crustlanguage on X",
   "reward_note": "Each slot pays 0.25 SOL or the USDC equivalent on Solana mainnet-beta. Payout addresses are shared privately and never posted publicly.",
-  "updated_at": "2026-12-24T19:27:30Z",
+  "updated_at": "2026-12-25T02:03:38Z",
   "synced_at": "2026-12-24T16:30:17Z",
   "issues": {
     "108": {
@@ -805,8 +805,8 @@
       "url": "https://github.com/Solizardking/Crust/issues/363",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-24T19:27:04Z",
+      "comments": 8,
+      "updated_at": "2026-12-24T19:59:20Z",
       "last_comment": null,
       "linked_prs": []
     },
@@ -815,8 +815,8 @@
       "url": "https://github.com/Solizardking/Crust/issues/364",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-24T19:27:05Z",
+      "comments": 7,
+      "updated_at": "2026-12-24T19:59:20Z",
       "last_comment": null,
       "linked_prs": []
     },
@@ -835,8 +835,20 @@
       "url": "https://github.com/Solizardking/Crust/issues/366",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-24T19:27:11Z",
+      "comments": 8,
+      "updated_at": "2026-12-24T19:59:20Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "372": {
+      "title": "Bounty: independent expert review of the Bitcoin policy prototype (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/372",
+      "state": "open",
+      "labels": [
+        "help wanted"
+      ],
+      "comments": 5,
+      "updated_at": "2026-12-24T19:58:08Z",
       "last_comment": null,
       "linked_prs": []
     },
@@ -1016,7 +1028,8 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Raydium replay (PR #239); also landed PRs #246-#249. Awaiting payout address via private DM."
+      "note": "Raydium replay (PR #239); also landed PRs #246-#249. Awaiting payout address via private DM.",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-235-2",
@@ -1038,7 +1051,8 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "4-way order-invariance replay + negative controls; accepted 5:37 PM ET Dec 23. Awaiting payout address via private DM."
+      "note": "4-way order-invariance replay + negative controls; accepted 5:37 PM ET Dec 23. Awaiting payout address via private DM.",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-235-3",
@@ -1062,7 +1076,8 @@
       "paid_amount": null,
       "note": "Accepted: offline replay of 44,636 synthetic cases, exact 4-ELF + JSON receipt match, independent Python oracle + 178,544 LiteSVM runs (0 diffs), and 300-case refusal breakdown (x==0, y==0, x+gross>u64::MAX, identical across all 3 Rust baselines). Submit address at bounty.crust.trade/claim. Accepted before the star and fork rule, which does not apply to this slot.",
       "report_comment_url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8013939371",
-      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8015262238"
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8015262238",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-243-1",
@@ -1084,7 +1099,8 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "3x Linux clean-room web3.js v4 replay; accepted 6:05 PM ET Dec 23. Awaiting payout address via private DM."
+      "note": "3x Linux clean-room web3.js v4 replay; accepted 6:05 PM ET Dec 23. Awaiting payout address via private DM.",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-244-1",
@@ -1106,7 +1122,8 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "percolator-crust ABI/fixtures/15 negative controls + 6 discrepancies; accepted 6:05 PM ET Dec 23. Awaiting payout address via private DM."
+      "note": "percolator-crust ABI/fixtures/15 negative controls + 6 discrepancies; accepted 6:05 PM ET Dec 23. Awaiting payout address via private DM.",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-243-2",
@@ -1130,7 +1147,8 @@
       "paid_amount": null,
       "note": "2nd slot on #243 (native macOS arm64) accepted for TANGJIE-0212 7:14 PM ET Dec 23: 3 clean checkouts at 1a268b3, exact deterministic match, swapped-lane control (+150 / -150), isolated the workingTreeHasChanges cause. Awaiting payout address via private DM; payout by Dec 30, 2026.",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8014174820",
-      "submission_url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8012497128"
+      "submission_url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8012497128",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-108-t1",
@@ -1154,7 +1172,8 @@
       "paid_amount": null,
       "note": "Accepted: PR #279 merged into clawd/private-perps-dark-proof-pilot (merge commit bea6307759f89814364505fdd364a5df3afe28b4). Verified locally with Lean 4.36.0 (leanchecker, leanchecker --fresh and leanchecker-paranoid passed; 18 theorems, standard axioms only), replay.py (768 matched), admission_replay.py (8,345 steps, 6/6 negative controls rejected), and a 319,600-case differential check against compiler/interp.py (100% match). Submit address at bounty.crust.trade/claim.",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8017397338",
-      "pr_url": "https://github.com/Solizardking/Crust/pull/279"
+      "pr_url": "https://github.com/Solizardking/Crust/pull/279",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-108-t3",
@@ -1178,7 +1197,8 @@
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/108#issuecomment-8018133900",
       "pr_url": "https://github.com/Solizardking/Crust/pull/289",
       "note": "Accepted: PR #289 merged into clawd/private-perps-dark-proof-pilot (merge commit 138635aa165c6e350269c092db3ea09df0f65067). Verified locally with Lean 4.36.0 (leanchecker passed; 5 theorems, standard axioms only), and adapter_check.py (107,520/107,520 checks passed, 4/4 negative controls rejected). Submit address at bounty.crust.trade/claim.",
-      "deadline": "2026-12-30"
+      "deadline": "2026-12-30",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-250-t2",
@@ -1202,7 +1222,8 @@
       "paid_amount": null,
       "note": "Accepted: PR #302 merged into main (merge commit f2ca4eb0c0bb8a806f65e431b9caac285cc3fe91). Verified locally with Lean 4.36.0 (tools/checked_u64.py: 17 theorems on the regenerated module, leanchecker kernel replay, standard axioms only), tests.test_codegen_lean_checked (14/14, including 960 random-program differential checks against compiler/interp.py), existing Nat translation unchanged, reuse lint 1357/1357. Submit address at bounty.crust.trade/claim.",
       "pr_url": "https://github.com/Solizardking/Crust/pull/302",
-      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/250#issuecomment-8019665044"
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/250#issuecomment-8019665044",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-251-1",
@@ -1226,7 +1247,8 @@
       "paid_amount": null,
       "note": "Accepted: PR #256 merged; EdgeNet byte-for-byte identical (4de4383e...26cf), devnet/mainnet receipts verified via local SBF rebuilds, 19/19 tests pass. Payout by Dec 30, 2026.",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/251#issuecomment-8014334938",
-      "pr_url": "https://github.com/Solizardking/Crust/pull/256"
+      "pr_url": "https://github.com/Solizardking/Crust/pull/256",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-252-1",
@@ -1251,7 +1273,8 @@
       "note": "Accepted: PR #280 merged (37 Lean 4.36.0 theorems verified by leanchecker-paranoid, 45,202 differential comparisons, 0 mismatches, 8/8 mutations caught, exact SHA-256 match). Submit address at bounty.crust.trade/claim.",
       "activation_comment_url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8014262312",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8016629486",
-      "pr_url": "https://github.com/Solizardking/Crust/pull/280"
+      "pr_url": "https://github.com/Solizardking/Crust/pull/280",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-253-1",
@@ -1276,7 +1299,8 @@
       "note": "Accepted: PR #273 merged; local LiteSVM replay of launchpad graduate (6043 refusals, reserve seeding, fee splits, LP burn/lock + misdirected transfer, 12/12 quote parity), receipt matches byte-for-byte, 32+19 tests pass. Payout by Dec 30, 2026.",
       "activation_comment_url": "https://github.com/Solizardking/Crust/issues/253#issuecomment-8014262605",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/253#issuecomment-8014824249",
-      "pr_url": "https://github.com/Solizardking/Crust/pull/273"
+      "pr_url": "https://github.com/Solizardking/Crust/pull/273",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-254-1",
@@ -1300,7 +1324,8 @@
       "paid_amount": null,
       "note": "Accepted: native Windows 11 replay of 20k cases, 17/17 tests, 35-step walk, 83/83 Z3 rules, 32k-step independent Python model, full negative controls, plus unbounded target / can_graduate ceiling (~95.994 SOL) and stale proof.json compiler hash findings. Payout by Dec 30, 2026.",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014456992",
-      "report_comment_url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014353307"
+      "report_comment_url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8014353307",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-254-2",
@@ -1324,7 +1349,8 @@
       "paid_amount": null,
       "note": "Accepted: PR #284 verified locally (103/103 Z3 rules, 8/8 size gate, 4/4 new regression tests, partial receipts match). Holding merge for maintainer receipt refresh. Submit address at bounty.crust.trade/claim.",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8016960196",
-      "pr_url": "https://github.com/Solizardking/Crust/pull/284"
+      "pr_url": "https://github.com/Solizardking/Crust/pull/284",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-258-1",
@@ -1349,7 +1375,8 @@
       "note": "Accepted: PR #281 merged (4-gate claim verification CLI, workflow, board API/badge; 8/8 Python + 38/38 bounty-site Node tests passing). Submit address at bounty.crust.trade/claim.",
       "activation_comment_url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8014262915",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/258#issuecomment-8016372856",
-      "pr_url": "https://github.com/Solizardking/Crust/pull/281"
+      "pr_url": "https://github.com/Solizardking/Crust/pull/281",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-259-1",
@@ -1374,7 +1401,8 @@
       "note": "Independent reproduction bounty: Percolator Evidence Check (for Toly, unendorsed); activated for TANGJIE-0212 6:33 PM ET Dec 23 for a native Apple M1 Pro run; report pending.",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/259#issuecomment-8013491798",
       "submission_url": "https://github.com/Solizardking/Crust/pull/263",
-      "notes": "Accepted (macOS arm64): PR #263 merged; 2 clean runs at fceb99c (6.56s cached), 4 controls caught R-6 spec-prose vs deadShares gap, proposed exact min(cap, pro_rata) rule. Payout by Dec 30, 2026."
+      "notes": "Accepted (macOS arm64): PR #263 merged; 2 clean runs at fceb99c (6.56s cached), 4 controls caught R-6 spec-prose vs deadShares gap, proposed exact min(cap, pro_rata) rule. Payout by Dec 30, 2026.",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-259-2",
@@ -1396,7 +1424,8 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Native Windows 11 replay (PR #268): found that all 7 replays fail on Windows and fixed it (percolator-crust#26), plus two uncaught edits and four extra theorems. Payout by email or the claim page, not X."
+      "note": "Native Windows 11 replay (PR #268): found that all 7 replays fail on Windows and fixed it (percolator-crust#26), plus two uncaught edits and four extra theorems. Payout by email or the claim page, not X.",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-295-1",
@@ -1407,21 +1436,22 @@
       "contributor": "rumangsanya",
       "contributor_id": 357031352,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_report_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2026-12-30",
       "activated_at": "2026-12-24T03:18:53Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-25T02:03:38Z",
       "payout_due": "2026-12-30",
       "activation_comment_url": "https://github.com/Solizardking/Crust/issues/295#issuecomment-8018855828",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "pqai formal-verification bounty pinned to Solizardking/pqai f22365f; activated for rumangsanya 10:18 PM ET Dec 23. Report pending."
+      "note": "Accepted written review of the registry's Lean theorems at pqai f22365f (REVIEW-295.md, posted on #295): theorem-by-theorem claim-vs-statement table for all 25 theorems in Theorems.lean, the Env.derive soundness assessment, and strengthened statements/counterexamples where a name over-claims (only_owner_changes_record, remove_refunds_exactly_deposit, register_rent_exempt). The proposed Lean snippets are the contributor's own and were not compiled or replayed by the maintainer. Payout pending; original slot terms apply.",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-298-1",
@@ -1432,21 +1462,22 @@
       "contributor": "BobAshfordWorks",
       "contributor_id": 372936638,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_report_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2026-12-30",
       "activated_at": "2026-12-24T03:18:09Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-25T01:56:32Z",
       "payout_due": "2026-12-30",
       "activation_comment_url": "https://github.com/Solizardking/Crust/issues/298#issuecomment-8018837944",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "pqai formal-verification bounty pinned to Solizardking/pqai f22365f; activated for BobAshfordWorks 10:18 PM ET Dec 23. Report pending."
+      "note": "Accepted independent replay of the PQ registry conformance and rebuild claims at pqai f22365f (report posted on #298). Maintainer independently reproduced the Lean build, the Python/Rust/v1-compat suites, the byte-identical devnet ELF (b8630c65…) and the negative controls, and confirmed Finding 1 (no scripts/reproduce_mainnet_registry.py at f22365f). Finding 2 was corrected by the contributor after a direct re-run: conformance exits 1 on failure. Replay evidence only; no new proofs. Payout pending; original slot terms apply.",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-296-1",
@@ -1473,7 +1504,8 @@
       "paid_amount": null,
       "note": "Accepted: Solizardking/pqai PR #36 merged into pqai main (merge commit 4b21567b00151d40d66ba5a6076554f692f14fe7). Verified locally in real LiteSVM 0.18.3 (16/16 differential tests and 3/3 existing LiteSVM tests passed; 46 MATCH / 26 DIVERGE across D1-D9, including rent findings D8/D9; Rust Model.step checked line by line and mutation-tested). Submit address at bounty.crust.trade/claim.",
       "pr_url": "https://github.com/Solizardking/pqai/pull/36",
-      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/296#issuecomment-8035738089"
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/296#issuecomment-8035738089",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-297-1",
@@ -1500,7 +1532,8 @@
       "paid_amount": null,
       "note": "Accepted: Solizardking/pqai PR #35 merged into pqai main (merge commit 0deac4fdc4720525294618475ee807947354234a). Verified locally on Lean 4.36.0 (lake build 36 jobs; 67/67 theorems kernel-checked, standard axioms only; mutation checks caught; 1,198 Lean-vs-Python conformance checks; Python and Rust tests passed). Submit address at bounty.crust.trade/claim.",
       "pr_url": "https://github.com/Solizardking/pqai/pull/35",
-      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/297#issuecomment-8035737686"
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/297#issuecomment-8035737686",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-svm-1",
@@ -1526,7 +1559,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9); activated for 1032311094 9:57 AM ET Dec 24. PR pending. Deadline 2027-01-06.",
-      "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/3#issuecomment-8037015233"
+      "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/3#issuecomment-8037015233",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-svm-2",
@@ -1555,7 +1589,8 @@
       "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/4#issuecomment-8037015565",
       "pr_url": "https://github.com/Solizardking/crust-svm/pull/16",
       "acceptance_comment_url": "https://github.com/Solizardking/crust-svm/issues/4#issuecomment-8039517311",
-      "payout_due": "2026-12-30"
+      "payout_due": "2026-12-30",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-svm-3",
@@ -1583,7 +1618,8 @@
       "note": "Accepted: Solizardking/crust-svm PR #17 at 86c636a. Checked on 227bdf9 and on main 84ed3a7: 14/14 obligations proved with no extra axioms, ELF hash matches, 640 replay vectors with 0 mismatches. PR not merged yet. Submit address at bounty.crust.trade/claim.",
       "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8037015914",
       "pr_url": "https://github.com/Solizardking/crust-svm/pull/17",
-      "acceptance_comment_url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8040750865"
+      "acceptance_comment_url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8040750865",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-svm-4",
@@ -1609,7 +1645,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9); activated for zxc583700871 9:57 AM ET Dec 24. PR pending. Deadline 2027-01-06.",
-      "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/6#issuecomment-8037016231"
+      "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/6#issuecomment-8037016231",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-svm-5",
@@ -1635,7 +1672,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9); activated for armigv 11:11 PM ET Dec 23 on the optimizer validation speedup option: cut build/validation time on pool and vault by at least 50% with reproducible before/after timings, optimizer output still validated on every build, check_sound and verified_on_chain unweakened, standard axioms only, byte-identical ELFs for unchanged examples. PR pending. Deadline 2027-01-06.",
-      "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/7#issuecomment-8020099641"
+      "activation_comment_url": "https://github.com/Solizardking/crust-svm/issues/7#issuecomment-8020099641",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-305-1",
@@ -1659,7 +1697,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Rootbit × Crust collab slot pinned to Solizardking/Crust 53ea682 and Rootbit 4.0.0 (SrMessiSOL/rootbit-tools 20ccc26, rootbit-abi-1 1.0); activated for rumangsanya 8:30 AM ET Dec 24. PR pending. Deadline 2027-01-06.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8034517376"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8034517376",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-305-2",
@@ -1686,7 +1725,8 @@
       "paid_amount": null,
       "note": "Accepted: Solizardking/Crust PR #313 merged into main (merge commit 42008e254b89d785bfced718db6d29a7ae1d7c19). Verified locally after the LF SHA-256 fix (4036d83): pinned digests match the canonical LF hashes, parity suite 7/7 against pinned rootbit-tools@20ccc26, merges cleanly into main. Submit address at bounty.crust.trade/claim.",
       "pr_url": "https://github.com/Solizardking/Crust/pull/313",
-      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8037140618"
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8037140618",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "crust-305-3",
@@ -1710,7 +1750,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Rootbit × Crust collab slot pinned to Solizardking/Crust 53ea682 and Rootbit 4.0.0 (SrMessiSOL/rootbit-tools 20ccc26, rootbit-abi-1 1.0); activated for aaa264 8:30 AM ET Dec 24. PR pending. Deadline 2027-01-06.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8034517376"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8034517376",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "R3-01",
@@ -1735,7 +1776,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Round 3 slot R3-01. Activated for devtino2605; submit PR against Solizardking/percolator-crust `crust` branch (baseline 661d3f2). PR pending. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline synthetic research only. Deadline 2027-01-06.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750537"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750537",
+      "claim_require_star_and_fork": true
     },
     {
       "slot_id": "R3-02",
@@ -1762,7 +1804,8 @@
       "note": "Accepted: Solizardking/percolator-crust PR #31 at fbe330a. Rerun from a clean checkout: receipt byte-identical, 13/13 and 10/10 obligations proved, three planted faults caught. PR not merged yet. Submit address at bounty.crust.trade/claim.",
       "activation_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8039061506",
       "pr_url": "https://github.com/Solizardking/percolator-crust/pull/31",
-      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040749810"
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040749810",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "R3-03",
@@ -1787,7 +1830,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Round 3 slot R3-03. Activated for s10822981-pixel; submit PR against Solizardking/percolator-crust `crust` branch (baseline 661d3f2). PR pending. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline synthetic research only. Deadline 2027-01-06.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750537"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750537",
+      "claim_require_star_and_fork": true
     },
     {
       "slot_id": "R3-04",
@@ -1814,7 +1858,8 @@
       "note": "Accepted: Solizardking/percolator-crust PR #32 at 56fe55e. Rerun at Crust c8009ac: ELF hashes, proof counts, compute units and all 74 replayed cases match the receipt. PR not merged yet. Submit address at bounty.crust.trade/claim.",
       "activation_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8039061506",
       "pr_url": "https://github.com/Solizardking/percolator-crust/pull/32",
-      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750191"
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750191",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "R3-05",
@@ -1826,20 +1871,23 @@
       "contributor": "chenyiheng162-byte",
       "contributor_id": 310524974,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_pr_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
       "activated_at": "2026-12-24T16:12:37Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-24T22:43:05Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Round 3 slot R3-05. Activated for chenyiheng162-byte 11:12 AM ET Dec 24; submit PR against Solizardking/crypto-notes `main` branch (baseline 0a48c5b). PR pending. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline synthetic research only. Deadline 2027-01-06.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8039061506"
+      "note": "Accepted scoped abstract-model review. Nine receipt-linked artifact hashes matched; contributor Linux two-run CI passed. Maintainer proof replay not performed. No consensus or production assurance. Original claim terms apply.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8039061506",
+      "claim_require_star_and_fork": true,
+      "pr_url": "https://github.com/Solizardking/crypto-notes/pull/11",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8048512021"
     },
     {
       "slot_id": "SVMN-B01",
@@ -1864,7 +1912,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Maintainer acceptance: https://github.com/Solizardking/Crust/issues/332#issuecomment-8043650022. Scoped host-provenance note PR #356; four matching artifact hashes, nine parser tests and qualitative Linux/GCC reproduction. Exact macOS receipt author-reported. No payment; stars/social posts optional.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/332#issuecomment-8042575341"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/332#issuecomment-8042575341",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "SVMN-B02",
@@ -1889,7 +1938,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Maintainer acceptance: https://github.com/Solizardking/Crust/issues/333#issuecomment-8043397678. PR #355 independently reproduced on pinned Z3 4.13.4.0; all five artifact hashes and both receipts match. Scoped mathematical model only; payout pending. No stars/social posts required.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/333#issuecomment-8042575992"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/333#issuecomment-8042575992",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "SVMN-B03",
@@ -1914,7 +1964,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Maintainer activation posted; conditional on contributor confirming no other active slot; work must wait. Existing 0.25 SOL commitment, no new award or payout. No stars or social posts required.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/334#issuecomment-8042576580"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/334#issuecomment-8042576580",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "SVMN-B04",
@@ -1939,7 +1990,8 @@
       "paid_asset": null,
       "paid_amount": null,
       "note": "Maintainer activation posted; conditional on contributor confirming no other active slot; work must wait. Existing 0.25 SOL commitment, no new award or payout. No stars or social posts required.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/335#issuecomment-8042577286"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/335#issuecomment-8042577286",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "SVMN-B05",
@@ -1951,20 +2003,23 @@
       "contributor": "TranDuy-eth",
       "contributor_id": 150023574,
       "contributor_x": null,
-      "status": "active",
-      "stage": "report_submitted",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
       "activated_at": "2026-12-24T18:27:59Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-24T19:36:37Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Maintainer activation posted; contributor confirmed no other active slot, PR #354 awaits independent review. Existing 0.25 SOL commitment, no new award or payout. No stars or social posts required.",
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8042578018"
+      "note": "Accepted after independent replay of updated revision. Both artifact hashes match, all eight scoped numerical bounds pass, byte-identical receipt under pinned Z3 5.5.0. Payout pending; no stars/social posts required.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8042578018",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8044235501",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/354",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "PQ-01",
@@ -1973,22 +2028,25 @@
       "round": 3,
       "title": "PqAI: SHRINCS signer-state model",
       "scope": "Model a SHRINCS signer's counter in Crust with fictional records and no cryptography. Prove that no counter value is used twice and that a signer with a lost or uncertain counter can only take the stateless path, and show that at least three broken signers are caught.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "rjrajput-web3",
+      "contributor_id": 342037958,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
-      "activated_at": null,
-      "accepted_at": null,
+      "activated_at": "2026-12-24T19:53:39Z",
+      "accepted_at": "2026-12-24T21:17:13Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "PqAI slot PQ-01. Open for activation: comment on #339 naming the slot and wait for maintainer activation before starting. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only. Deadline 2027-01-06."
+      "note": "Accepted native Crust signer model (#399, merged), with the Lean model (#376, merged) as supporting reference. Maintainer rerun: 46 of 46 rules proved, ELF hash matches, all five broken signers refused. Model-level only; no cryptography. Payout pending; original slot terms apply.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/339#issuecomment-8044628040",
+      "claim_require_star_and_fork": true,
+      "pr_url": "https://github.com/Solizardking/Crust/pull/399"
     },
     {
       "slot_id": "PQ-02",
@@ -1997,22 +2055,26 @@
       "round": 3,
       "title": "PqAI: SHRINCS independent evidence review",
       "scope": "Independently recheck the pinned SHRINCS revision, license and sizes, compare the scheme with ML-DSA-44 and SLH-DSA-SHA2-128s, and list what a signer must show about its saved state. Submit to Solizardking/pqai.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "kevkaseeker-source",
+      "contributor_id": 239245394,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
-      "activated_at": null,
-      "accepted_at": null,
+      "activated_at": "2026-12-24T19:53:39Z",
+      "accepted_at": "2026-12-25T00:21:01Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "PqAI slot PQ-02. Open for activation: comment on #339 naming the slot and wait for maintainer activation before starting. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only. Deadline 2027-01-06."
+      "note": "Accepted independent review of the SHRINCS notes (Solizardking/pqai#41), the activated PQ-02 deliverable: the review found 4 wrong statements, 5 imprecise statements and 6 missing points in the SHRINCS notes. PR #399 (rjrajput-web3, SHRINCS signer program) is separate work, credited under PQ-01; it is not this slot’s acceptance. No maintainer proof replay performed. Payout pending; original slot terms apply.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/339#issuecomment-8044628040",
+      "claim_require_star_and_fork": true,
+      "pr_url": "https://github.com/Solizardking/pqai/pull/41",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/339#issuecomment-8044628040"
     },
     {
       "slot_id": "BTC-CLARITY-R01",
@@ -2021,22 +2083,52 @@
       "round": 3,
       "title": "Bitcoin policy and Clarity counter: independent reproduction",
       "scope": "Reproduce PR #342's scoped Bitcoin private-regtest and Clarity capped-counter evidence using the pinned benign local research corpus. Report proof and runtime results separately, with honest limitations.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "SimonIsAG",
+      "contributor_id": 360823213,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-25T00:32:47Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL independent reproduction bounty. Request explicit activation on #348; submission deadline 2027-01-06. Private regtest/local fixtures only. Payment after review and acceptance; stars and social posts optional."
+      "note": "Owner-approved 0.25 SOL independent reproduction bounty. Request explicit activation on #348; submission deadline 2027-01-06. Private regtest/local fixtures only. Payment after review and acceptance; stars and social posts optional. Activated conditional on confirmation of no other active assignment; original terms unchanged.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/348#issuecomment-8050935152"
+    },
+    {
+      "slot_id": "BTC-REVIEW-01",
+      "issue": 372,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/372",
+      "round": 3,
+      "title": "Bitcoin policy prototype: independent expert review",
+      "scope": "Review the Bitcoin policy model against Bitcoin Core and BIPs 68, 112, 143 and 147, say what its theorems state, add at least 10 uncovered cases on a private test network, and point out claims that go too far. Pinned to Crust 9c5feca676225b57d58d315d35b11b52c693aaa1.",
+      "contributor": "Rahulboss7788",
+      "contributor_id": 355886118,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-24T19:58:08Z",
+      "accepted_at": "2026-12-24T20:54:06Z",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Accepted scoped independent expert review (#383, merged). Submitted records agree on 26 private-regtest cases; author confirmed byte-identical replay. No maintainer rerun or full audit. Scope follow-up #386. Payout pending; original slot terms apply.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/372#issuecomment-8044729941",
+      "claim_require_star_and_fork": true,
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/372#issuecomment-8046080356",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/383"
     },
     {
       "slot_id": "CUDA-01",
@@ -2045,22 +2137,24 @@
       "round": 3,
       "title": "GPU integer kernel parity",
       "scope": "Synthetic vector addition or bounded reduction, exact overflow-avoiding integer inputs, independent CPU oracle, repeatable pinned environment. Device execution optional; label it not run if unavailable.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "flowval",
+      "contributor_id": 107187688,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-24T19:59:20Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved CUDA × Crust research slot; request maintainer activation. Payment follows review; no stars/social posts required. No GPU rental required."
+      "note": "Owner-approved CUDA × Crust research slot; activated for flowval, PR pending. Payment follows review; no stars/social posts required. No GPU rental required.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/363#issuecomment-8044755384",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "CUDA-02",
@@ -2069,22 +2163,24 @@
       "round": 3,
       "title": "Bounded numerical equivalence",
       "scope": "Small synthetic numerical kernel with declared domain, checker-backed rational error bounds, independent exact oracle; distinguish sampled results and model proofs from GPU machine-code behavior.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "5200zlwz-droid",
+      "contributor_id": 231824345,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-24T19:59:20Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved CUDA × Crust research slot; request maintainer activation. Payment follows review; no stars/social posts required. No GPU rental required."
+      "note": "Owner-approved CUDA × Crust research slot; activated for 5200zlwz-droid, PR pending. Payment follows review; no stars/social posts required. No GPU rental required.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/364#issuecomment-8044755924",
+      "claim_require_star_and_fork": false
     },
     {
       "slot_id": "CUDA-03",
@@ -2093,22 +2189,24 @@
       "round": 3,
       "title": "Reproducible PTX artifact provenance",
       "scope": "Minimal benign CUDA Rust kernel build on pinned tools, source and artifact SHA-256, two clean same-host builds, explicit target and environment. Distinguish source, artifact and runtime evidence.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "0xlawal",
+      "contributor_id": 311427768,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-25T00:32:47Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved CUDA × Crust research slot; request maintainer activation. Payment follows review; no stars/social posts required. No GPU rental required."
+      "note": "Owner-approved CUDA × Crust research slot; request maintainer activation. Payment follows review; no stars/social posts required. No GPU rental required. Activated conditional on confirmation of no other active assignment; original terms unchanged.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/365#issuecomment-8050935408"
     },
     {
       "slot_id": "CUDA-04",
@@ -2117,6 +2215,341 @@
       "round": 3,
       "title": "Crust-to-GPU research bridge",
       "scope": "Small typed bounded arithmetic model with documented correspondence to a benign GPU kernel representation, independent reference oracle, narrow scope, and no claim of general native Crust GPU compilation.",
+      "contributor": "TranDuy-eth",
+      "contributor_id": 150023574,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-24T19:59:20Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved CUDA × Crust research slot; activated for TranDuy-eth, PR pending. Payment follows review; no stars/social posts required. No GPU rental required.",
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/366#issuecomment-8044756472",
+      "claim_require_star_and_fork": false
+    },
+    {
+      "slot_id": "CC-01",
+      "issue": 404,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/404",
+      "round": 4,
+      "title": "Crust-C: add a third prove-c profile — saturating fee-split",
+      "scope": "Add a third prove-c profile end-to-end: a saturating fee-split C fixture whose two outputs must sum exactly to the input, with a proved receipt for the correct version and a refuted receipt for a broken variant, wired into the Crust-C baseline. C-model evidence only.",
+      "contributor": "chenyiheng162-byte",
+      "contributor_id": 310524974,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-31",
+      "activated_at": "2026-12-25T00:32:48Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Surprise Round 4 (Crust-C) slot CC-01. Posted 2026-12-24; activation on request. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only. Deadline 2026-12-31. Activated conditional on confirmation of no other active assignment; original terms unchanged.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/404#issuecomment-8050935635"
+    },
+    {
+      "slot_id": "CC-02",
+      "issue": 405,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/405",
+      "round": 4,
+      "title": "Crust-C: two new C-model fixtures — clamp and round-up mul-div",
+      "scope": "Two new Crust-C fixtures from the supported matrix (a uint64 clamp and a round-up mul-div with a widened product), each proved against its spec with one deliberately broken variant refuted by a concrete counterexample. C-model evidence only.",
+      "contributor": "fir09",
+      "contributor_id": 132732361,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-31",
+      "activated_at": "2026-12-25T00:32:49Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Surprise Round 4 (Crust-C) slot CC-02. Posted 2026-12-24; activation on request. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only. Deadline 2026-12-31. Activated conditional on confirmation of no other active assignment; original terms unchanged.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/405#issuecomment-8050936026"
+    },
+    {
+      "slot_id": "CC-03",
+      "issue": 406,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/406",
+      "round": 4,
+      "title": "Crust-C: widen the backend differential to the full corner lattice",
+      "scope": "Extend the Crust-C backend comparison for both existing profiles from 65,536 small-domain cases plus 49 boundary pairs to the full corner lattice of boundary values for every input; report zero disagreements with counts, or file a reproduced disagreement as a counterexample. Testing, not a proof.",
+      "contributor": "Rahulboss7788",
+      "contributor_id": 355886118,
+      "contributor_x": null,
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-31",
+      "activated_at": "2026-12-24T22:43:05Z",
+      "accepted_at": "2026-12-25T00:16:47Z",
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Accepted corner-lattice comparison (#410, merged). Maintainer rerun on main matched every pinned count: 65,536 small-domain, 784 debit and 20,566 in-domain quote cases, 0 disagreements, all negative controls caught. Testing, not a proof. Payout pending; original slot terms apply.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/406#issuecomment-8048513926",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/410"
+    },
+    {
+      "slot_id": "CC-04",
+      "issue": 407,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/407",
+      "round": 4,
+      "title": "Crust-C adversarial: find a wrong verdict in the supported matrix",
+      "scope": "Find a C program inside the Crust-C supported matrix whose verdict is wrong (a spec-violating program proved, or a spec-meeting program refuted), with a minimal reproduction and a mechanism explanation. The report is the deliverable; no fix in the same PR.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2026-12-31",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Surprise Round 4 (Crust-C) slot CC-04. Posted 2026-12-24; activation on request. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only. Deadline 2026-12-31.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "CC-05",
+      "issue": 430,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/430",
+      "round": 4,
+      "title": "Crust-C: independent shrinker reproducibility review",
+      "scope": "Independent offline review of receipt preservation and deterministic reporting on benign synthetic arithmetic fixtures; report exact tool versions, reproducibility and limitations.",
+      "contributor": "kevkaseeker-source",
+      "contributor_id": 239245394,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_report_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-25T02:02:12Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; no funds escrowed or paid. Request explicit maintainer activation; offline benign toy fixtures only. Activated for kevkaseeker-source: first eligible in the queue order posted on #430 — the two earlier requesters currently hold active slots elsewhere (MB-01, SVMN-B03) and keep their queue places. Original terms unchanged.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/430#issuecomment-8052873503"
+    },
+    {
+      "slot_id": "RERUN-01",
+      "issue": 444,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/444",
+      "round": 4,
+      "title": "Rerun three Crust results: C programs",
+      "scope": "Rerun EV-0001, EV-0002 and EV-0003 from the evidence catalog at their pinned commits, compare with the saved receipts, and show that each check fails after one deliberate break. Report the machine, tool versions, exit codes and any difference.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; no funds escrowed or paid. Ask for a slot on #444 and wait for activation. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Local runs only.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "RERUN-02",
+      "issue": 444,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/444",
+      "round": 4,
+      "title": "Rerun three Crust results: post-quantum programs",
+      "scope": "Rerun EV-0031, EV-0032 and EV-0033 from the evidence catalog at their pinned commits, compare with the saved receipts, and show that each check fails after one deliberate break. Report the machine, tool versions, exit codes and any difference.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; no funds escrowed or paid. Ask for a slot on #444 and wait for activation. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Local runs only.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "RERUN-03",
+      "issue": 444,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/444",
+      "round": 4,
+      "title": "Rerun three Crust results: models",
+      "scope": "Rerun EV-0006, EV-0034 and EV-0035 from the evidence catalog at their pinned commits, compare with the saved receipts, and show that each check fails after one deliberate break. Report the machine, tool versions, exit codes and any difference.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; no funds escrowed or paid. Ask for a slot on #444 and wait for activation. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Local runs only.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "MB-01",
+      "issue": 418,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/418",
+      "round": 5,
+      "title": "MagicBlock: native Crust proof of the refund rules",
+      "scope": "Can the refund rules be written and proved in Crust itself? A native `.crust` program for a synthetic refund: not before the deadline, exact collateral, only to the owner's escrow, at most once. Include checker receipts, and a broken version of each rule that the checker rejects.",
+      "contributor": "rjrajput-web3",
+      "contributor_id": 342037958,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-25T01:06:54Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "MagicBlock round slot MB-01. Not sponsored by MagicBlock. Activated, conditional on no other active slot. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/418#issuecomment-8051696329"
+    },
+    {
+      "slot_id": "MB-02",
+      "issue": 419,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/419",
+      "round": 5,
+      "title": "MagicBlock: check compiled settlements against the ledger",
+      "scope": "Does the compiled program pay a win or a loss as the ledger model says? A LiteSVM test that runs `settle_position` from the compiled program with made-up accounts. Cover a win, a capped win, a loss with no payout, break-even, the escrow path, and a repeat after each. Compare every balance and counter with a separately written calculation.",
+      "contributor": "Sa7cez",
+      "contributor_id": 6422381,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-25T01:06:53Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "MagicBlock round slot MB-02. Not sponsored by MagicBlock. Activated, conditional on no other active slot. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/419#issuecomment-8051695913"
+    },
+    {
+      "slot_id": "MB-03",
+      "issue": 420,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/420",
+      "round": 5,
+      "title": "MagicBlock: fairness of liquidity share pricing",
+      "scope": "Is liquidity share pricing fair to the depositors already in the pool? A model of deposits and withdrawals with their rounding. Prove that a deposit followed by a withdrawal can't take value from the other depositors, or give the smallest counterexample. The report has no proof here today.",
+      "contributor": "Rahulboss7788",
+      "contributor_id": 355886118,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-25T01:06:55Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "MagicBlock round slot MB-03. Not sponsored by MagicBlock. Activated, conditional on no other active slot. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/420#issuecomment-8051696738"
+    },
+    {
+      "slot_id": "MB-04",
+      "issue": 421,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/421",
+      "round": 5,
+      "title": "MagicBlock: what happens when scheduler runs are missed",
+      "scope": "When does a position close, if some scheduler runs are missed? A model of the timeline: open, expiry, 25 tries, refund window, rescue. State which patterns of missed runs end in a settlement, a scheduler refund, or only a rescue. List every assumption about the scheduler, the clock and the rollup.",
+      "contributor": "oppo2357",
+      "contributor_id": 96087282,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-25T01:06:52Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "MagicBlock round slot MB-04. Not sponsored by MagicBlock. Activated, conditional on no other active slot. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/421#issuecomment-8051695452"
+    },
+    {
+      "slot_id": "MB-05",
+      "issue": 422,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/422",
+      "round": 5,
+      "title": "MagicBlock: adversarial search for a model mismatch",
+      "scope": "Where do the model and the compiled program disagree? An adversarial search over opens, settlements, refunds and rescues with synthetic accounts. Deliver either a minimal, repeatable mismatch, or the generator, seeds, coverage and limits of a search that found none.",
       "contributor": null,
       "contributor_id": null,
       "contributor_x": null,
@@ -2132,7 +2565,8 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved CUDA × Crust research slot; request maintainer activation. Payment follows review; no stars/social posts required. No GPU rental required."
+      "note": "MagicBlock round slot MB-05. Not sponsored by MagicBlock. Activation on request; new contributors first, then first come, first served. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Offline research only.",
+      "claim_require_star_and_fork": true
     }
   ],
   "sync_source": "github:Solizardking/Crust"

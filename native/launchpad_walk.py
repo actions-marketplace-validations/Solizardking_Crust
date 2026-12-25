@@ -35,6 +35,8 @@ def require_codes(program):
 
 class World(Vm):
     can_plant = True
+    genesis = EDGENET_GENESIS         # the network the post-quantum requests are signed for
+    target, fill = 85 * 10**9, 90 * 10**9  # SOL raised at graduation, and the buy that gets there
 
     def __init__(self, verifier=None, source=None):
         self.build = compile_program(source or SOURCE.read_text(encoding="utf-8"), optimize=True)
@@ -122,7 +124,7 @@ class World(Vm):
         from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
         from solders.pubkey import Pubkey
         body = subject + value + struct.pack("<QQ", kind, epoch)
-        genesis = genesis or bytes(Pubkey.from_string(EDGENET_GENESIS))
+        genesis = genesis or bytes(Pubkey.from_string(self.genesis))
         blob = pq.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw) + pq.sign(domain + genesis + self.verifier_id + body)
         me = bytes(self.payer.pubkey())
         stage, create = self.account(STAGE_LEN, self.verifier_id)
@@ -172,7 +174,7 @@ def walk(verifier=None, world=None):
         pair, create = w.new("Curve")
         w.must(w.send([w.transfer_from(w.payer, w.of(me(pair)), 10**6)]))
         vault = w.tokens(coin, w.of(me(pair)))
-        go = w.call("launch", dict(curve=me(pair), creator=me(creator), coin=coin, from_wallet=held, vault=vault), protocol, 85 * 10**9)
+        go = w.call("launch", dict(curve=me(pair), creator=me(creator), coin=coin, from_wallet=held, vault=vault), protocol, w.target)
         return pair, vault, [create, go]
     coin, held = mint(w, creator, revoke=False)
     pair, _, steps = launch(coin, held)
@@ -255,7 +257,7 @@ def walk(verifier=None, world=None):
     redeem_to = w.tokens(coin, me(alice))
     redeem = lambda who, pos, n, to=redeem_to: [w.call("redeem", dict(curve=curve, position=pos, owner=me(who), vault=vault, to=to), n)]
     w.step("refused: redeem before graduation", redeem(alice, hers, 1), [alice], "curve.stage == 2")
-    w.step("fill the curve", buy(alice, hers, 90 * 10**9), [alice])
+    w.step("fill the curve", buy(alice, hers, w.fill), [alice])
     w.step("refused: buy from a full curve", buy(thief, his, 10**9), [thief], "curve.stage == 0")
     full, last = w.state("Curve", curve), w.get(me(crank))[1]
     w.step("graduate", [pool_create, *graduate], [pool, crank])
@@ -332,13 +334,13 @@ def post_quantum(w, curve, creator, thief, pq, bad):
            "verdict.agent_key == curve.agent_key")
 
 
-def run(verifier=None):
-    w = walk(verifier)
+def run(verifier=None, world=None, source=None):
+    w = walk(verifier, world)
     return {"schema": "crust/launchpad-walk/v1", "runtime": w.runtime, "network": "local", "deployed": False,
-            "source_sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
+            "source_sha256": hashlib.sha256(source.encode() if source else SOURCE.read_bytes()).hexdigest(),
             "elf_sha256": hashlib.sha256(w.build.elf).hexdigest(),
             "verifier_sha256": hashlib.sha256(verifier).hexdigest() if verifier else None,
-            "signed_for_genesis": EDGENET_GENESIS if verifier else None,
+            "signed_for_genesis": w.genesis if verifier else None,
             "passed": sum(not r["step"].startswith("refused") for r in w.rows),
             "refused": sum(r["step"].startswith("refused") for r in w.rows), "steps": w.rows}
 

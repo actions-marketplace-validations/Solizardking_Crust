@@ -16,7 +16,7 @@ Create a small original Crust program with a meaningful, purely local arithmetic
 
 The maintainer must independently reproduce all stated results. A source-model proof is not a proof of an emitted program; distinguish the evidence categories explicitly. Proofs and receipts are not a security audit.
 
-Submissions must comply with [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSING.md](LICENSING.md). Sensitive findings use [SECURITY.md](SECURITY.md); exploitation, third-party testing, live deployments and funds are outside scope.
+Submissions must comply with [CONTRIBUTING.md](../../CONTRIBUTING.md) and [LICENSING.md](../../LICENSING.md). Sensitive findings use [SECURITY.md](../../SECURITY.md); exploitation, third-party testing, live deployments and funds are outside scope.
 
 ## Prize and status
 
@@ -32,7 +32,7 @@ Submissions must comply with [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSING.m
 | Opening and deadline (UTC) | Pending |
 | Submission contact | Pending |
 
-This is separate from [CRUST-REPLAY-01](BOUNTY.md). The First Claw Challenge is **not open for submissions or deposits**. It is not funded or escrowed by this file. The sponsor must independently verify funding, approve dates and contact, and confirm release CI before announcing that claims are open. Do not post payment addresses, personal information, or credentials in public comments.
+This is separate from [CRUST-REPLAY-01](replay-01-bounty-draft.md). The First Claw Challenge is **not open for submissions or deposits**. It is not funded or escrowed by this file. The sponsor must independently verify funding, approve dates and contact, and confirm release CI before announcing that claims are open. Do not post payment addresses, personal information, or credentials in public comments.
 
 ## Review and award
 

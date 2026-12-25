@@ -56,6 +56,36 @@
     },
     {
       "artifact_sha256": {
+        "EVIDENCE.json": "e7ffc9073afa36d0337f7c73a4d98264db78a2b4e4373668e2daaa40fb4dda73",
+        "README.md": "e3ebe63bdfbb68f05a16d7a4d31aedf9af30b45afef3fe5a473304b60c6fcea4",
+        "cartons.c": "1de9158160f239a1919e7d3de8808612450a5514d18332c5bd26b9bbfc39a868",
+        "receipt.json": "dc81a3df27db8ebe56ad443739e280e213a1229913dd3b79f2de60c2ac78487b",
+        "replay.py": "976f8c847c601699c9f5c02c37be5716022dc217b35dac25b5faf823ca584089",
+        "test_replay.py": "0295dfbbef190ff470d1b05dd5c6d4dd0bb7f3d37bd8f1c83ec6d12d02386c41"
+      },
+      "directory": "svmn-0332-host-provenance",
+      "evidence_format": "crust/svm-note-evidence/v1",
+      "id": "SVMN-0332",
+      "independent_review": {
+        "status": "pending"
+      },
+      "limitations": [
+        "Local host object files only. No compiler correctness, Solana program or on-chain claim.",
+        "Accepted for SVMN-B01 after a partial independent check: archive hashes, nine parser tests and the same qualitative result with GCC on Linux. The exact Apple clang receipt has not been replayed by anyone else, so the review stays pending here."
+      ],
+      "receipt": {
+        "path": "EVIDENCE.json",
+        "recorded_summary": {
+          "reproduction": "passed"
+        },
+        "recorded_verdict": "author_reported"
+      },
+      "source_commit": "b9ff69c24f08aba5b0566f00f9eb98382f81fe08",
+      "title": "Can identical host objects come from different source bytes?",
+      "verification_status": "committed_receipt_not_replayed"
+    },
+    {
+      "artifact_sha256": {
         "EVIDENCE.json": "3200f63de308268f0d0677e27253120c73c6b7ef2a76c27ea43dc4b5dcd6614c",
         "README.md": "d4025c5db9fe72ff9194659e88972f6d6f21c756ba4d538009c9027786ea7444",
         "fixture-results.json": "d662757821b89fbf25c1e834361964679d0213e222d963b131ad307c8c8a82f5",

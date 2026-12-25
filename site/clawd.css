@@ -1,0 +1,41 @@
+/* Account buttons, wallet list and the Clawd helper. Tokens come from tokens.css. */
+.acct{display:flex;gap:10px;align-items:center}
+.sheet{width:min(420px,calc(100vw - 32px));padding:0;border:1px solid var(--line-strong);border-radius:16px;background:var(--panel);color:var(--text)}
+.sheet::backdrop{background:rgba(0,0,0,.7)}
+.sheet>div{display:grid;gap:14px;padding:22px}
+.sheet h2{font-size:22px;letter-spacing:-.02em}
+.sheet ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sheet .btn{width:100%;justify-content:space-between}
+.sheet .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.sheet .row b{font:600 14px var(--mono);color:var(--fg)}
+.sheet .addr{font:13px var(--mono);overflow-wrap:anywhere}
+.clawd-open{position:fixed;right:20px;bottom:20px;z-index:8;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 20px 8px 14px;border:0;border-radius:999px;background:var(--primary);color:#fff;font:600 15px var(--font);cursor:pointer;box-shadow:0 10px 34px rgba(153,69,255,.4)}
+.clawd-open:hover{filter:brightness(1.1)}
+.clawd-open i{font-style:normal;font-size:24px;line-height:1}
+.clawd{padding:0;position:fixed;right:20px;bottom:20px;z-index:9;display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100dvh - 40px));border:1px solid var(--line-strong);border-radius:16px;background:var(--panel);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.clawd header{all:unset;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.clawd header i{font-style:normal;font-size:26px}
+.clawd header p{font-size:12.5px;color:var(--dim);line-height:1.4}
+.clawd header strong{color:var(--fg)}
+.clawd header button{margin-left:auto}
+.log{overflow-y:auto;padding:16px;display:grid;gap:12px;align-content:start;overscroll-behavior:contain}
+.say{max-width:92%;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere;background:var(--raised);justify-self:start}
+.say.me{justify-self:end;background:var(--primary-deep);color:#fff}
+.say.bad{background:none;border:1px solid var(--warn)}
+.say p+p,.say pre,.say ul,.say ol{margin-top:8px}
+.say ul,.say ol{margin-bottom:0;padding-left:20px}
+.say pre{margin-bottom:0;padding:10px 12px;border-radius:8px;background:#000;overflow-x:auto;font-size:12.5px;line-height:1.6}
+.say pre+*{margin-top:8px}
+.starts{display:flex;flex-wrap:wrap;gap:8px}
+.starts .btn{white-space:normal;text-align:left;font-weight:500}
+.ask{display:grid;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.ask>div{display:flex;gap:8px;align-items:flex-end}
+.ask textarea{flex:1;min-width:0;height:44px;max-height:130px;resize:none;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:#000;color:var(--fg);font:16px/1.4 var(--font)}
+.ask .fine{font-size:11.5px}
+.dots::after{content:"…";animation:dots 1.2s steps(3) infinite}
+@keyframes dots{50%{opacity:.3}}
+.slots{display:grid;gap:10px;margin:0 0 26px;padding:0;list-style:none}
+.slots li{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.slots strong{color:var(--fg)}.slots small{display:block;color:var(--dim);font:12px var(--mono)}
+@media(max-width:640px){.clawd{right:0;bottom:0;width:100vw;height:min(86dvh,640px);border-radius:16px 16px 0 0;border-width:1px 0 0}.clawd-open{right:14px;bottom:14px}.acct .btn{padding:5px 10px}.acct .wallet{display:none}}
+@media(prefers-reduced-motion:reduce){.dots::after{animation:none}}

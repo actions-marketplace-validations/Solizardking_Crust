@@ -2,9 +2,14 @@
 
 Round 1 lasted less than a day. [@0sumTX](https://github.com/0sumTX) beat Crust on every instruction, in plain Rust
 ([#308](https://github.com/Solizardking/Crust/pull/308)). Their entry showed us where our compiler wasted compute, so we
-fixed the compiler. Crust is ahead again, and every rule is still proved. **Your turn.**
+fixed the compiler and went ahead again. **Then @0sumTX came back and took every column of round 2, with a proof.** Round 2 is
+still open. **Your turn.**
+
+The scoreboard is also at [crust.trade/competition](https://crust.trade/competition).
 
 ![Five programs climb one bonding curve; Crust gets the furthest on the same compute, then the round 1 winner](../../marketing/crust-curve-race.png)
+
+*The race at the start of round 2, before @0sumTX's second entry.*
 
 ## Numbers to beat
 
@@ -12,6 +17,7 @@ Compute units per instruction. Buys and sells are medians over the accepted trad
 
 | | Buy | Sell | Claim fees |
 | --- | --- | --- | --- |
+| **@0sumTX, round 2 leader** | **120** / 153 | **142** / 142 | **79** |
 | **Crust, round 2** | **142** / 206 | **156** / 156 | **88** |
 | @0sumTX, round 1 winner | 166 / 390 | 246 / 271 | 92 |
 | Crust, round 1 | 230 / 454 | 317 / 336 | 129 |
@@ -21,7 +27,7 @@ Compute units per instruction. Buys and sells are medians over the accepted trad
 - **Speed.** Any language, any tricks. Beat the median in any one column and you lead that column.
 - **Proved.** The same numbers, plus a machine-checked proof about the compiled bytes: for every input, the program gives the
   same answer as [`launchpad.crust`](launchpad.crust), or an equally strong statement. Use any prover. The lowest
-  buy + sell + claim leads. Crust stands at 386 and is the only entry so far.
+  buy + sell + claim leads. @0sumTX stands at 341. Crust stands at 386 and is second.
 
 A faster Crust compiler counts on both boards, as long as `launchpad.crust` is still proved.
 
@@ -60,10 +66,17 @@ We rebuild it, run it again, and list it here, win or lose. If you think the tes
 
 | Round | Entry | Buy | Sell | Claim fees | ELF bytes | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2 | [@0sumTX](https://github.com/0sumTX) ([#346](https://github.com/Solizardking/Crust/pull/346), [`entries/0sumTX-round2`](entries/0sumTX-round2)) | 120 / 153 | 142 / 142 | 79 | 7,240 | **Leads both boards** |
 | 2 | **Crust** (target, proved) | 142 / 206 | 156 / 156 | 88 | 37,504 | |
 | 1 | [@0sumTX](https://github.com/0sumTX) ([#308](https://github.com/Solizardking/Crust/pull/308), [`entries/0sumTX`](entries/0sumTX)) | 166 / 390 | 246 / 271 | 92 | 9,096 | **Won all three columns of round 1** |
 
-**@0sumTX.** Zero-dependency `#![no_std]` Rust, licensed MIT OR Apache-2.0. It rebuilds to SHA-256
+**@0sumTX, round 2.** Hand-written sBPF v3, emitted by a Python script with no dependencies, licensed Apache-2.0. We read it and
+rebuilt it to SHA-256 `014f162b9ba38573db71e74510cf3373788702dc5f9ba1ec2d838bcb075b0b2a`. It gives the same answer on all
+20,000 trades, on 20,000 more with another seed, and refuses all 52 bad calls. Its Z3 proof covers every input to the three
+instructions. We ran it again with the same result, and it refused two faults that we planted. The program returns an error for
+the launchpad's other instructions, which the challenge does not ask for, so its size is not comparable with Crust's.
+
+**@0sumTX, round 1.** Zero-dependency `#![no_std]` Rust, licensed MIT OR Apache-2.0. It rebuilds to SHA-256
 `ea548e2791b2d73bd36fc7cd429a782f4a0188db80741c1432015c6ec7ae4254` with
 `cargo-build-sbf --arch v3 --tools-version v1.57 -- --locked`, gives the same answer on all 20,000 trades, and refuses all 52
 bad calls that round 2 added.

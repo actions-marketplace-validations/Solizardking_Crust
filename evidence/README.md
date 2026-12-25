@@ -1,5 +1,8 @@
 # Evidence records
 
+To see every result and who checked it, start with the [evidence catalog](catalog/README.md). This page is about the
+file format for a single record.
+
 One format for Crust and PQai: [`evidence-v1.schema.json`](evidence-v1.schema.json),
 `solana-evidence/v1`. Crust keeps a byte-identical copy.
 

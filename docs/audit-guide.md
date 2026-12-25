@@ -7,7 +7,7 @@ This guide is for an outside security reviewer. It covers:
 - how to build and test the code;
 - what the owner's self-review found before the audit.
 
-Crust is [part open source, part proprietary](LICENSING.md). The owner grants a named auditor the rights needed to review, build and test this repository for the engagement. Agree any publication of findings with the owner first. See [SECURITY.md](SECURITY.md) for how to report findings.
+Crust is [part open source, part proprietary](../LICENSING.md). The owner grants a named auditor the rights needed to review, build and test this repository for the engagement. Agree any publication of findings with the owner first. See [SECURITY.md](../SECURITY.md) for how to report findings.
 
 ## Revision
 

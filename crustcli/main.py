@@ -342,6 +342,55 @@ def _cmd_program(args) -> int:
     return 0 if proved else 1
 
 
+def _cmd_bitcoin(args) -> int:
+    """Compile a spending policy to a Bitcoin script, prove it, and write the results only if the proof holds."""
+    from bitcoin.prove import prove
+    from prover.engine import find_lean
+    keys = {}
+    for item in args.key:
+        name, _, value = item.partition("=")
+        if not value or name in keys:
+            print("crust: give each key once, as --key NAME=PUBLIC_KEY", file=sys.stderr)
+            return 2
+        keys[name] = value
+    lean = find_lean()
+    if not lean:
+        print("crust: this needs Lean. Set CRUST_LEAN or install elan (https://elan.lean-lang.org)", file=sys.stderr)
+        return 3
+    try:
+        artifact, receipt = prove(args.source.read_text(encoding="utf-8"), keys, args.network, lean)
+    except CompileError as exc:
+        print(exc.format(str(args.source)), file=sys.stderr)
+        return 2
+    except (OSError, UnicodeError) as exc:
+        print(f"crust: cannot read {args.source}: {exc}", file=sys.stderr)
+        return 3
+    name, proved = artifact["policy"], receipt["status"] == "proved"
+    if args.out_dir:
+        files = {f"{name}.bitcoin.json": artifact, f"{name}.proof.json": receipt}
+        try:
+            args.out_dir.mkdir(parents=True, exist_ok=True)
+            for file, data in files.items():
+                (args.out_dir / file).unlink(missing_ok=True)
+                if proved or data is receipt:
+                    (args.out_dir / file).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        except OSError as exc:
+            print(f"crust: {exc}", file=sys.stderr)
+            return 3
+    if args.json:
+        print(json.dumps({"artifact": artifact if proved else None, "proof": receipt}, indent=2))
+    elif proved:
+        print(f"{name}: PROVED. {artifact['witness_script_bytes']}-byte Bitcoin script, for {args.network} only")
+        for s in artifact["spends"]:
+            who = f"{s['signatures']} of {', '.join(s['keys'])}" if len(s["keys"]) > 1 else s["keys"][0]
+            wait = f", once the coin is {s['after_blocks']} blocks old" if s["after_blocks"] else ""
+            print(f"  {s['name']}: signed by {who}{wait}")
+        print(f"  nobody else can spend it\n  address {artifact['address']}")
+    else:
+        print(f"{name}: NOT PROVED: {receipt['reason']}", file=sys.stderr)
+    return 0 if proved else 1
+
+
 def _cmd_compile(args) -> int:
     from .sbpf_targets import SBPF_TARGET_NAMES
     if args.target in SBPF_TARGET_NAMES or args.target in ("sbpf-schedule-b", "sbpf-x402-release",
@@ -1094,6 +1143,13 @@ def main(argv=None) -> int:
     p.add_argument("--optimize", action="store_true",
                    help="keep values in registers for fewer compute units; the proof covers the optimized bytes")
     p.set_defaults(func=_cmd_program)
+    p = sub.add_parser("bitcoin", help="compile a spending policy to a Bitcoin script and prove it (prototype, test network only)")
+    p.add_argument("source", type=Path)
+    p.add_argument("--key", action="append", default=[], metavar="NAME=PUBLIC_KEY", help="the public key for each key in the policy")
+    p.add_argument("--network", choices=["regtest"], required=True, help="only Bitcoin's local test network for now")
+    p.add_argument("--out-dir", type=Path, help="write the script, address and proof receipt here")
+    p.add_argument("--json", action="store_true", help="print the artifact and the proof receipt")
+    p.set_defaults(func=_cmd_bitcoin)
     p = sub.add_parser(
         "build",
         help="build a native sBPF v3 ELF; list targets with --list-targets",

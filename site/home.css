@@ -22,6 +22,9 @@ header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.86);border-bottom:
 header nav{display:flex;gap:24px;margin-left:auto}
 header nav a{color:var(--muted);font-size:14px;text-decoration:none;white-space:nowrap}
 header nav a:hover{color:var(--fg)}
+.menu{display:none;position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+.menu nav{display:grid;gap:0;position:absolute;right:0;top:calc(100% + 10px);width:min(260px,80vw);max-height:75vh;overflow:auto;padding:8px;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel)}
+.menu nav :is(a,button){padding:11px 12px;font-size:15px;border-radius:8px;border:0;background:none;color:inherit;font-family:var(--font);text-align:left;cursor:pointer}.menu nav :is(a,button):hover{background:var(--raised)}
 
 /* shared pieces */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 20px;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--fg);font:600 14px var(--font);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s,filter .15s}
@@ -90,6 +93,7 @@ section.alt{background:var(--panel)}
 .jobs>div:first-child{border-left:0}
 .jobs p{color:var(--muted);font-size:15px}
 .out{margin:6px 0 0;padding:14px;white-space:pre-wrap;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--code-text);font-size:12px;line-height:1.75;overflow-x:auto}
+.out em{font-style:normal;color:var(--bad)}.out .d{color:var(--dim)}
 .out b{color:var(--fg);font-weight:600}.out i{font-style:normal;color:var(--ok)}
 
 /* install */
@@ -161,7 +165,7 @@ footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--fg);
 .legal{font-size:12.5px;line-height:1.65;max-width:80em}
 
 @media(max-width:1020px){.hero,.split{grid-template-columns:minmax(0,1fr)}.jobs,.quad,.bench,.shots{grid-template-columns:minmax(0,1fr)}.jobs>div{border-left:0;border-top:1px solid var(--line)}.jobs>div:first-child{border-top:0}.fcols{grid-template-columns:1fr 1fr}header nav a.opt{display:none}}
-@media(max-width:640px){body{border:0}.bar{gap:16px}header nav{display:none}.bar>.btn{margin-left:auto}h1{font-size:38px}.tools li{grid-template-columns:1fr}.studio{grid-template-columns:1fr}.labbar{flex-direction:column;align-items:stretch}.cta .btn{flex:1 1 100%}
+@media(max-width:640px){body{border:0}.bar{gap:16px}.bar>nav{display:none}.bar>.btn{margin-left:auto}.menu{display:block}.acct{margin-left:auto}h1{font-size:38px}.tools li{grid-template-columns:1fr}.studio{grid-template-columns:1fr}.labbar{flex-direction:column;align-items:stretch}.cta .btn{flex:1 1 100%}
  #live thead,#proof thead{display:none}
  #live tr,#proof tr{display:grid;padding:16px 18px;gap:6px;border-top:1px solid var(--line)}
  #live tbody tr:first-child,#proof tbody tr:first-child{border-top:0}
@@ -178,3 +182,12 @@ footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--fg);
 .join{display:flex;flex-wrap:wrap;gap:24px;align-items:end;justify-content:space-between}.join .head{margin:0}
 @media(max-width:900px){.tries.apps,.tries{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.tries.apps,.tries{grid-template-columns:1fr}}
+/* program section */
+.code b{color:var(--lav);font-weight:500}.code s{color:var(--dim);text-decoration:none}
+.code mark{background:rgba(251,191,36,.16);color:inherit;box-shadow:-20px 0 0 rgba(251,191,36,.16),20px 0 0 rgba(251,191,36,.16)}
+.stack>.label+.out,.stack>.label+.code{margin-top:-8px}
+.term b{color:var(--fg);font-weight:600}
+.code b{color:var(--lav)}
+.sub{margin-top:44px}.subp{margin-top:6px}
+.bench.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+@media(max-width:1020px){.bench.two{grid-template-columns:minmax(0,1fr)}}

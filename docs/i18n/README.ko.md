@@ -207,4 +207,4 @@ CI는 [금융 회귀](https://github.com/Solizardking/Crust/actions/workflows/fi
 
 Copyright © 2026 Solana Clawd. 언어와 도구는 [Apache 2.0](../../LICENSING.md)으로 제공됩니다. 이름, 로고, 웹사이트, Studio는 제외됩니다. Crust는 Solana Foundation 및 Solana Labs와 독립적입니다.
 
-**다른 언어:** [English](../../README.md) · [Deutsch](../../README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md). 이 페이지는 번역본이며 영어판보다 오래되었을 수 있습니다. 내용이 다르면 영어판이 우선합니다.
+**다른 언어:** [English](../../README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md). 이 페이지는 번역본이며 영어판보다 오래되었을 수 있습니다. 내용이 다르면 영어판이 우선합니다.

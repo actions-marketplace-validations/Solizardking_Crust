@@ -144,6 +144,7 @@ These tools read a snapshot bundled with the server. They replay no proof, activ
 
 | Tool | What it does |
 | --- | --- |
+| `crust_evidence` | Lists results by who checked them: reproduced, reviewed, author's run only, or prototype. Filter by `level` or `track`, or give a `record_id` |
 | `crust_research_list` | Lists the research notes, with what was verified for each |
 | `crust_research_search` | Searches the notes by title or ID |
 | `crust_research_get` | Returns a pinned reference to one note's paper |

@@ -1,0 +1,157 @@
+// BROKEN VARIANT, negative control only: sign releases a merely reserved
+// value, before any save. Same rules as examples/programs/shrincs_signer.crust; the prover
+// must refuse it. Do not deploy.
+// PQ-01 (#339): a SHRINCS-style signer counter, modelled in Crust.
+// Fictional records only. No keys, no signatures, no cryptography: "sign"
+// here only records that a counter value was released, and "stateless_sign"
+// only records that the larger recovery path was taken.
+//
+// One Durable account is the saved counter both copies of the signer race
+// on. Each Copy account is one running copy of the signer. A copy first
+// reserves the value it wants, then saves it: saving is a compare-and-swap
+// that only succeeds while the durable counter still holds that value, and
+// moves the counter past it. A copy may release a value only after its own
+// save moved the counter past it, so the losing copy can never release the
+// same value: its save fails, because the counter has already moved.
+//
+// Releases happen in increasing counter order: released_below is the
+// durable record that every value below it is spent, whether released or
+// burned. A copy that saved a value but is overtaken by a later release
+// can no longer release its own; it must abandon it (crash) or go
+// uncertain. That ordering is what `once value per durable` counts on.
+//
+// A copy that crashes without knowing whether its save landed, restores an
+// old backup, or loses its counter becomes uncertain (state 3). An
+// uncertain copy cannot reserve, save or release a counter value; it can
+// only take the stateless path.
+//
+// States: 0 idle, 1 reserved (not saved), 2 saved (may release), 3 uncertain.
+program shrincs_signer;
+
+account Durable {
+    owner: key,
+    next: u64,
+    cap: u64,
+    released_below: u64,
+
+    always next <= cap;
+    always next >= old(next);
+    always released_below <= next;
+    always released_below >= old(released_below);
+    always owner == old(owner);
+}
+
+account Copy {
+    owner: key,
+    state: u64,
+    reserved: u64,
+    released: u64,
+    stateless: u64,
+
+    always state <= 3;
+    always owner == old(owner);
+}
+
+instruction open_durable(durable: new Durable, owner: signer, cap: u64) {
+    durable.owner = owner;
+    durable.cap = cap;
+    ensure durable.next == 0;
+}
+
+instruction open_copy(copy: new Copy, owner: signer) {
+    copy.owner = owner;
+    ensure copy.state == 0;
+}
+
+// Reserve the value the durable counter currently holds. Two copies can
+// reserve the same value; reserving alone releases nothing.
+instruction reserve(durable: Durable, copy: mut Copy, owner: signer) {
+    require owner == copy.owner;
+    require owner == durable.owner;
+    require copy.state == 0;
+    require durable.next < durable.cap;
+    copy.reserved = durable.next;
+    copy.state = 1;
+    ensure old(copy.state) == 0;
+    ensure copy.reserved == durable.next;
+    ensure copy.state == 1;
+}
+
+// Save is a compare-and-swap: it succeeds only while the durable counter
+// still holds the reserved value, and moves the counter past it. The copy
+// that loses the race fails here and must start again or go uncertain.
+instruction save(durable: mut Durable, copy: mut Copy, owner: signer) {
+    require owner == copy.owner;
+    require owner == durable.owner;
+    require copy.state == 1;
+    require copy.reserved == durable.next;
+    require durable.next < durable.cap;
+    durable.next = durable.next + 1;
+    copy.state = 2;
+    ensure durable.next == old(durable.next) + 1;
+    ensure copy.reserved < durable.next;
+    ensure copy.state == 2;
+}
+
+// Release the saved value. Only a copy whose own save moved the counter
+// past the value (state 2) can do this, and each value is released once
+// per durable counter, however the two copies interleave.
+instruction sign(durable: mut Durable, copy: mut Copy, owner: signer, value: u64) {
+    require owner == copy.owner;
+    require owner == durable.owner;
+    require copy.state >= 1;
+    require value == copy.reserved;
+    require value < durable.cap;
+    require value >= durable.released_below;
+    durable.released_below = value + 1;
+    copy.state = 0;
+    copy.released = copy.released + 1;
+    once value per durable;
+    ensure old(copy.state) == 2;
+    ensure copy.state == 0;
+}
+
+// Crash and lose volatile state. A reserved value was never released, so
+// it may be reserved again; a saved value is burned, because the durable
+// counter already moved past it. Either way the copy returns to idle and
+// must reserve afresh. A crash that leaves the copy unsure whether its
+// save landed is crash_uncertain below, not this.
+instruction crash(copy: mut Copy, owner: signer) {
+    require owner == copy.owner;
+    require copy.state <= 2;
+    copy.state = 0;
+    ensure copy.state == 0;
+}
+
+// Crash without knowing whether the save landed: the copy is uncertain.
+instruction crash_uncertain(copy: mut Copy, owner: signer) {
+    require owner == copy.owner;
+    copy.state = 3;
+    ensure copy.state == 3;
+}
+
+// Restore an old backup. The backup's counter value is recorded for the
+// record, but it is never trusted: the copy becomes uncertain.
+instruction restore_backup(copy: mut Copy, owner: signer, backup_next: u64) {
+    require owner == copy.owner;
+    copy.reserved = backup_next;
+    copy.state = 3;
+    ensure copy.state == 3;
+}
+
+// Lose the counter entirely: uncertain.
+instruction lose_counter(copy: mut Copy, owner: signer) {
+    require owner == copy.owner;
+    copy.state = 3;
+    ensure copy.state == 3;
+}
+
+// The only path left to an uncertain copy: the stateless recovery
+// signature, which uses no counter value at all.
+instruction stateless_sign(copy: mut Copy, owner: signer) {
+    require owner == copy.owner;
+    require copy.state == 3;
+    copy.stateless = copy.stateless + 1;
+    ensure old(copy.state) == 3;
+    ensure copy.state == 3;
+}

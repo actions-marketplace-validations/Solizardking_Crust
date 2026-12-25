@@ -101,6 +101,60 @@ Inventory categories are defensive planning roles, not proof of a capability
 on a network. A valid detached signature cannot migrate an account, change
 protocol finality, revoke a key, or establish historical confidentiality.
 
+## Stateful signer model (research only)
+
+`ShrincsState.lean` belongs to CLAWD SHRINCS Research. It models only the
+signer state of a stateful hash-based path, with no hash, key, signature or
+wire format, and nothing in Crust calls it. Under any interleaving of reserve,
+release, crash and restore events it proves that:
+
+- released one-time indices strictly increase, so none is reused, and all stay
+  inside the budget;
+- the durable counter has moved past an index before that index is released;
+- an exhausted counter refuses;
+- after any restore, whatever counter it brings back, the stateful path
+  releases nothing.
+
+Two negative controls show that trusting a restored counter, or releasing
+before persisting, does reuse an index.
+
+The restore result assumes the signer can tell that a restore happened.
+That assumption is now named in the model: `RestoreDetected` is a property
+of the step function, and `never_reuse_checked` restates the no-reuse
+result with it as a hypothesis. The cases the assumption excludes are
+modelled as negative results. A silent rollback — `stepSilent`, whose
+restore does not disable the signer — releases an index twice, as does a
+pair of clones of one signer (`ClonePair`): both clones inherit the same
+counter and release the same index on a machine-checked trace. The second
+assumption is named too: a clone trace that delivers every event to one
+clone (`SingleLive`) is safe again (`clones_single_live_no_reuse`). A
+stateful design therefore has to enforce restore detection and a single
+live instance — or an equivalent mechanism — for the one-time-index
+guarantee; the model itself provides neither. None of this is evidence
+about SHRINCS or BIP-363 security, or about any hardware's rollback
+resistance.
+
+The model also contains that equivalent mechanism: a trusted monotonic
+counter that lives outside the backed-up state and that a restore cannot
+set (`stepAttOn`). A restore is honoured only when the counter value it
+presents has caught up with the trusted counter, and a signer whose
+local counter lags the trusted one cannot reserve until it catches up.
+Under that check the silent rollback is rejected
+(`silent_rollback_rejected`), an attested restore can keep signing
+without reuse (`attested_restore_continues`, `attested_never_reuse`),
+and two clones sharing one trusted counter cannot release the same
+index on any trace (`attested_clones_no_reuse`) — no restore-detection
+or single-live assumption. The same construction with the counter
+present but never consulted reuses an index in both settings
+(`unattested_rollback_reuses`, `unattested_clones_reuse`). Whether any
+real counter has the modelled property — never decreasing, never set by
+a restore — is a hardware assumption the model states but does not
+discharge.
+
+```sh
+lean ShrincsState.lean
+```
+
 ## Local reproduction
 
 Use Python 3.10+ and the existing optional pinned provider, in a venv:

@@ -6,7 +6,7 @@
 
 This page uses short sentences. The full page is [README.md](README.md).
 
-It is also translated: [Deutsch](README.de.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md)
+It is also translated: [Deutsch](docs/i18n/README.de.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/GETTING_STARTED.ja.md) · [한국어](docs/i18n/README.ko.md)
 
 > [!IMPORTANT]
 > The Crust language and tools are free to use under [Apache 2.0](LICENSING.md), including commercially. Crust is unaudited, so do not trust it with real funds yet.

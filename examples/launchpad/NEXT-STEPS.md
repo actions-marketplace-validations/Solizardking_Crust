@@ -14,18 +14,9 @@ Planning only. Nothing here is built, deployed or signed. The launchpad is exper
 
 ## Devnet readiness
 
-1. Pick the devnet genesis hash from `GENESIS["devnet"]` in `crustcli/solana_ops.py` and build the verifier
-   with that value in `GENESIS`. Keep the EdgeNet build and its hash (`pq-verifier/program.so.sha256`) as they are.
-2. Deploy the verifier to devnet under a new program key that the owner keeps. This is a devnet transaction and
-   needs the owner's approval and signature.
-3. Point `account Verdict from` at the new verifier address and rebuild the launchpad. The compiled bytes change,
-   so every receipt in `results/` has to be made again: the proof, the replay, the walk and a new devnet run.
-4. Run `tests/test_launchpad.py`, which checks that the verifier source, the launchpad and the receipts agree on
-   the network and the verifier.
-5. Deploy the launchpad to devnet. Again the owner approves and signs.
-
-A small improvement that would make step 1 less error-prone: pass the genesis hash to the verifier build as a
-feature or build-time constant, and record which network each build is for in its hash file.
+Devnet has what the launchpad needs, the verifier has a pinned Devnet build, and the whole walk passes in a local VM with
+it. [DEVNET.md](DEVNET.md) has the results and the exact steps left, including the ones only the owner can do: making the
+keys, deploying and running the walk.
 
 ## Reach for graduated tokens
 

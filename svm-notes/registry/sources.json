@@ -24,6 +24,18 @@
       ]
     },
     {
+      "id": "SVMN-0332",
+      "directory": "svmn-0332-host-provenance",
+      "title": "Can identical host objects come from different source bytes?",
+      "source_commit": "b9ff69c24f08aba5b0566f00f9eb98382f81fe08",
+      "author_source_commit": "fdb778de1e2d1905089df0dc237ad356e0ca0c80",
+      "evidence_format": "crust/svm-note-evidence/v1",
+      "limitations": [
+        "Local host object files only. No compiler correctness, Solana program or on-chain claim.",
+        "Accepted for SVMN-B01 after a partial independent check: archive hashes, nine parser tests and the same qualitative result with GCC on Linux. The exact Apple clang receipt has not been replayed by anyone else, so the review stays pending here."
+      ]
+    },
+    {
       "id": "SVMN-0333",
       "directory": "svmn-0333-exact-fee-rounding",
       "title": "Exact fee rounding, conservation and unallocated units",

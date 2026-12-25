@@ -1,0 +1,72 @@
+{
+  "schema": "crust/svm-note-evidence/v1",
+  "note_id": "SVMN-0332",
+  "source_commit": "fdb778de1e2d1905089df0dc237ad356e0ca0c80",
+  "toolchain": {
+    "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+    "prover": null,
+    "vm": null,
+    "python": "CPython 3.13.18",
+    "target": "arm64-apple-darwin25.4.0"
+  },
+  "claims": [
+    {
+      "category": "fixture",
+      "statement": "The two clean builds of identical input produced byte-identical host objects.",
+      "result": "observed"
+    },
+    {
+      "category": "fixture",
+      "statement": "Appending the specified comment changed the source bytes but left this host object byte-identical.",
+      "result": "observed"
+    },
+    {
+      "category": "parser_test",
+      "statement": "The reader rejected duplicate keys including nested and escaped duplicates.",
+      "result": "observed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "cartons.c",
+      "sha256": "1de9158160f239a1919e7d3de8808612450a5514d18332c5bd26b9bbfc39a868"
+    },
+    {
+      "path": "replay.py",
+      "sha256": "976f8c847c601699c9f5c02c37be5716022dc217b35dac25b5faf823ca584089"
+    },
+    {
+      "path": "test_replay.py",
+      "sha256": "0295dfbbef190ff470d1b05dd5c6d4dd0bb7f3d37bd8f1c83ec6d12d02386c41"
+    },
+    {
+      "path": "receipt.json",
+      "sha256": "dc81a3df27db8ebe56ad443739e280e213a1229913dd3b79f2de60c2ac78487b"
+    }
+  ],
+  "reproduction": {
+    "commands": [
+      "cd svm-notes/notes/svmn-0332-host-provenance",
+      "python3.13 -B -m unittest -v test_replay",
+      "python3.13 -IB replay.py --archive",
+      "python3.13 -IB replay.py --cc \"$(xcrun --find clang)\""
+    ],
+    "corpus": "cartons.c, an identical copy, a comment-only variant, and the nine deterministic reader tests. Counts refer to the nine test methods.",
+    "seed": null,
+    "status": "passed",
+    "passed": 9,
+    "total": 9
+  },
+  "independent_review": {
+    "status": "pending",
+    "reviewer": null
+  },
+  "limitations": [
+    "Local host object observations only. No arithmetic, compiler correctness or VM theorem.",
+    "The reproduction status, byte counts and digests describe the author's local Apple clang run. Independent review and maintainer acceptance remain pending.",
+    "At 6ca00eca0084f392d5071da968d0ccdee07bc007 the reviewer confirmed the four archived hashes, nine tests and archive validation. Report: https://github.com/Solizardking/Crust/pull/356#issuecomment-8043407701",
+    "Linux/GCC independently reproduced only the qualitative comparison: changing the comment changed source bytes while object bytes stayed equal within that host. No cross-host byte equality, Linux object size or digest is inferred.",
+    "Independent exact replay of the recorded Apple clang 21.0.0 arm64 macOS toolchain and all three object records is pending.",
+    "The compiler digest identifies the driver executable, not the entire host environment."
+  ]
+}

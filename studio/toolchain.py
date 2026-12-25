@@ -71,6 +71,7 @@ def example(target: str) -> dict:
 def check(source) -> dict:
     from compiler.errors import CompileError
     from compiler.parser import parse_source
+    from compiler.program import is_program, parse_program
     from compiler.spec import check_spec, is_spec_source, parse_spec_source
     from compiler.typecheck import check_module
     source = _source(source)
@@ -80,6 +81,9 @@ def check(source) -> dict:
         if is_spec_source(source):
             kind = "chain-spec"
             check_spec(parse_spec_source(source))
+        elif is_program(source):
+            kind = "program"
+            parse_program(source)
         else:
             check_module(parse_source(source))
     except CompileError as exc:
@@ -142,7 +146,8 @@ _CACHE_LOCK = threading.Lock()
 
 def _rpc(method: str, params: list):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
-    req = urllib.request.Request(DEVNET_RPC, data=body, headers={
+    from studio.site_app import helius_url
+    req = urllib.request.Request(helius_url("devnet") or DEVNET_RPC, data=body, headers={
         "Content-Type": "application/json", "User-Agent": "crust-devnet-compare"})
     with urllib.request.urlopen(req, timeout=RPC_TIMEOUT) as resp:
         raw = resp.read(RPC_MAX_BYTES + 1)
@@ -220,6 +225,11 @@ def _tool(name, description, properties=None, required=(), open_world=False):
 
 _NOTE_ID = {"type": "string", "pattern": "^SVMN-[0-9]{4,}$"}
 TOOLS = [
+    _tool("crust_evidence", "List Crust's tested and proved results by who checked them: reproduced, reviewed, recorded (the author's run only) "
+          "or prototype. Never present a recorded or prototype result as independently checked. Give record_id for the full record.",
+          {"level": {"type": "string", "enum": ["reproduced", "reviewed", "recorded", "prototype"]},
+           "track": {"type": "string", "minLength": 1, "maxLength": 64, "description": "A track name from the result, such as Crust-C."},
+           "record_id": {"type": "string", "pattern": "^EV-[0-9]{4}$"}}),
     _tool("crust_research_list", "List curated research notes with scoped verification metadata."),
     _tool("crust_research_search", "Search research note titles or IDs.", {"query": {"type": "string", "minLength": 1, "maxLength": 128}}, ("query",)),
     _tool("crust_research_get", "Return a pinned research paper reference.", {"note_id": _NOTE_ID}, ("note_id",)),
@@ -256,6 +266,9 @@ def call_tool(name: str, args: dict) -> dict:
     spec = next(t for t in TOOLS if t["name"] == name)["inputSchema"]
     if set(args) - set(spec["properties"]) or set(spec["required"]) - set(args):
         raise ValueError("Unexpected or missing arguments for " + name + ".")
+    if name == "crust_evidence":
+        from studio import research_registry
+        return research_registry.evidence(args)
     if name.startswith("crust_research_"):
         from studio import research_registry
         return research_registry.call(name, args)

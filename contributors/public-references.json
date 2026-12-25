@@ -1,0 +1,25 @@
+{
+  "schema": "crust/contributor-references/v1",
+  "bounty_receipts": {
+    "crust-235-1": "https://github.com/Solizardking/Crust/pull/239",
+    "crust-235-2": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8011545821",
+    "crust-243-1": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8012310403",
+    "crust-244-1": "https://github.com/Solizardking/Crust/issues/244#issuecomment-8012310713",
+    "crust-259-2": "https://github.com/Solizardking/Crust/issues/259#issuecomment-8013985760",
+    "SVMN-B01": "https://github.com/Solizardking/Crust/issues/332#issuecomment-8043650022",
+    "SVMN-B02": "https://github.com/Solizardking/Crust/issues/333#issuecomment-8043397678",
+    "SVMN-B05": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8044235501",
+    "PQ-01": "https://github.com/Solizardking/Crust/pull/399#issuecomment-8047137056",
+    "PQ-02": "https://github.com/Solizardking/pqai/pull/41",
+    "R3-01": "https://github.com/Solizardking/percolator-crust/pull/34",
+    "R3-03": "https://github.com/Solizardking/percolator-crust/pull/33"
+  },
+  "community_entries": [
+    {
+      "github": "0sumTX",
+      "title": "Round 1 and Round 2 bonding-curve challenge leader",
+      "receipt": "https://github.com/Solizardking/Crust/pull/346#issuecomment-8044068115",
+      "status": "community_challenge_no_prize"
+    }
+  ]
+}

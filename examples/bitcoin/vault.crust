@@ -1,0 +1,14 @@
+// The owner can spend at any time. The backup key can spend once the coin is 144 blocks old, about a day.
+bitcoin policy vault;
+
+key owner;
+key backup;
+
+spend now {
+    signed by owner;
+}
+
+spend recover {
+    signed by backup;
+    after 144 blocks;
+}

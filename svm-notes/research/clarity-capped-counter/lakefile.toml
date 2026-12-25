@@ -1,0 +1,18 @@
+name = "capped-counter"
+defaultTargets = ["CappedCounter"]
+
+[[require]]
+name = "lean-clarity"
+git = "https://github.com/jakob-btc/lean-clarity"
+rev = "f4f01b410cbc3572e0e991d2dff43357bb061458"
+
+# Rebuild the proof when the contract changes.
+[[input_dir]]
+name = "contracts"
+path = "."
+text = true
+filter.extension = ["clar"]
+
+[[lean_lib]]
+name = "CappedCounter"
+needs = ["contracts"]

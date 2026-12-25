@@ -6,9 +6,18 @@
 - [Agent runbook](https://crust.trade/CRUST.md): the longer, pinned workflow
 - [MCP server](https://crust.trade/mcp): Streamable HTTP, POST only, no key
 - [Installer](https://crust.trade/install.sh): a shell script for Linux and macOS
+- [Start here](https://crust.trade/start): for people new to Crust. Prove a program in a browser, check it on GitHub, send a report, then ask for a bounty
 - [Studio](https://studio.crust.trade): write and prove a program in a browser. `/#program=` opens an example: agent_budget, escrow, token_escrow, key_vault or launch_curve
+- [Terminal](https://crust.trade/terminal): the same check and prove in a terminal, with an AI helper and an optional 15-minute Linux desktop. For people; it needs a GitHub sign-in. Agents should use the MCP server
+- [Write a program](https://github.com/Solizardking/Crust/blob/main/docs/write-a-program.md): the program language, its rules and what a proof covers
+- [SDK](https://github.com/Solizardking/Crust/blob/main/sdk/README.md): Python and TypeScript. Returns unsigned instructions and never holds a key
+- [Solana protocols in Crust](https://github.com/Solizardking/Crust/blob/main/docs/solana-protocols.md): Percolator, Raydium, Token-2022 and Metaplex replays, with what is proved and what is only tested
+- [Post-quantum work](https://github.com/Solizardking/Crust/blob/main/docs/pq-crust.md): local research. It does not make a wallet quantum-safe
+- [Evidence catalog](https://crust.trade/evidence-catalog.json): every recorded result as versioned JSON, with who checked it. `reproduced` means someone other than the author got the same result. Don't cite `recorded` or `prototype` results as independently checked. Also at https://crust.trade/evidence, https://crust.trade/research.html and in the MCP tool `crust_evidence`
+- [Bounties](https://bounty.crust.trade): open slots. Wait for maintainer activation before starting
 - [Language guide](https://github.com/Solizardking/Crust/blob/main/docs/language.md)
 - [Launchpad](https://crust.trade/launchpad): a bonding curve in Crust, replayed against a live mainnet program. Has only run on EdgeNet, a test network
+- [Beat this curve](https://crust.trade/competition): an open compute competition on that curve, in any language. No prize. Rules and entries are in [CHALLENGE.md](https://github.com/Solizardking/Crust/blob/main/examples/launchpad/CHALLENGE.md)
 - [Live benchmarks](https://benchmarks.crust.trade): results of every loop run on main
 - [Benchmark feed](https://raw.githubusercontent.com/Solizardking/Crust/benchmark-data/latest.json): the newest run as JSON
 - [Benchmarks and limits](https://github.com/Solizardking/Crust/blob/main/BENCHMARK.md)

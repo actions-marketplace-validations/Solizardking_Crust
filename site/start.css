@@ -1,0 +1,25 @@
+/* The start page. Shared pieces come from home.css and launchpad.css. */
+.path{list-style:none;margin:0;padding:8px 24px;counter-reset:step}
+.path li{counter-increment:step;border-top:1px solid var(--line-soft)}
+.path li:first-child{border-top:0}
+.path a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 16px;align-items:center;padding:18px 0;color:inherit;text-decoration:none}
+.path a::before{content:counter(step);grid-row:span 2;display:grid;place-items:center;height:44px;border:1px solid var(--line-strong);border-radius:999px;font:600 16px var(--mono);color:var(--ok)}
+.path a:hover::before{border-color:var(--ok)}
+.path b{font-size:18px;color:var(--fg)}
+.path span{font-size:14.5px;color:var(--muted)}
+.do{list-style:none;margin:0;padding:0;max-width:60em}
+.do>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 32px;align-items:start;padding:24px 0;border-top:1px solid var(--line)}
+.do>li>div{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.do p{color:var(--muted);max-width:42em}
+.do p b{color:var(--fg);font-weight:600}
+.do .btn{min-width:172px}
+.do .field{max-width:30em;margin-top:6px}
+.do .field input[aria-invalid=true]{border-color:var(--bad)}
+.do details{margin-top:4px}
+.do summary{cursor:pointer;font:14px var(--mono);color:var(--link);padding:8px 0;overflow-wrap:anywhere}
+.code{position:relative;border:1px solid var(--line-strong);border-radius:10px;background:#000}
+.code pre{margin:0;padding:16px;max-height:340px;overflow:auto;font-size:13px;line-height:1.6;color:var(--code-text)}
+.do .code .btn{position:absolute;top:8px;right:16px;min-width:0;background:var(--raised)}
+.note{margin-top:24px;max-width:60em}
+@media(max-width:860px){.start-hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.do>li{grid-template-columns:minmax(0,1fr)}.do>li>.btn{width:100%}.path{padding:4px 18px}}

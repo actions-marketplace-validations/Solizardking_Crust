@@ -1,0 +1,16 @@
+// Two of three people can spend at any time. After about 90 days, one key kept elsewhere is enough.
+bitcoin policy family;
+
+key ana;
+key ben;
+key cal;
+key safe_deposit;
+
+spend together {
+    signed by 2 of (ana, ben, cal);
+}
+
+spend recover {
+    signed by safe_deposit;
+    after 12960 blocks;
+}

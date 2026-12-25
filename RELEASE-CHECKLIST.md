@@ -57,4 +57,4 @@ Only the owner publishes a release.
 
 - **Packages on PyPI and npm.** The SDK runs from an install or a checkout.
 - **Single-file binaries and the VS Code package.** They have [their own gate and license](release/PUBLISH.md).
-- **Mainnet or real funds.** That waits for an [independent review](AUDIT.md). A proof covers the rules written in a program, under the assumptions in its receipt.
+- **Mainnet or real funds.** That waits for an [independent review](docs/audit-guide.md). A proof covers the rules written in a program, under the assumptions in its receipt.

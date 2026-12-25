@@ -1,0 +1,35 @@
+// Negative control for ../swap_quote.crust: the wrapping uint64
+// quote, the native twin of
+// fixtures/crust-c/swap_quote/swap_quote_buggy.c. wrap64 is reduction
+// modulo 2^64 (written as a product of two 2^32 literals, since a
+// 2^64 literal is out of u64 range). On the spec's domain the fee
+// product amount_in * 3 fits in 64 bits, so the shared net_in here is
+// exactly the C kernel's net_in there; the wrap that separates the
+// two is in the product and the sum, as in the C original.
+//
+// The pipeline must refuse to verify this spec: matches_spec is
+// false for it, and the counterexample obligation below pins the
+// refutation witness from the C lane, where this variant returns
+// 680608899 and the spec returns 9088422971. The safe-region
+// obligation does prove: the wrapping variant agrees with the spec
+// exactly where nothing wraps, which is what makes it a faithful
+// control rather than a straw man.
+spec swap_quote_wrapping {
+  chain solana;
+  fn wrap64(x: u64) -> u64 { x % (4294967296 * 4294967296) }
+  fn net_in(amount_in: u64) -> u64 { amount_in - amount_in * 3 / 1000 }
+  fn quote_wrapping(amount_in: u64, reserve_in: u64, reserve_out: u64) -> u64 {
+    wrap64(net_in(amount_in) * reserve_out) / wrap64(reserve_in + net_in(amount_in))
+  }
+  obligation matches_spec {
+    statement: "∀ (amount_in reserve_in reserve_out : Nat), amount_in < 2 ^ 64 → reserve_in < 2 ^ 64 → reserve_out < 2 ^ 64 → amount_in * 3 < 2 ^ 64 → reserve_in + net_in amount_in ≠ 0 → quote_wrapping amount_in reserve_in reserve_out = (amount_in - amount_in * 3 / 1000) * reserve_out / (reserve_in + (amount_in - amount_in * 3 / 1000))";
+  }
+  obligation counterexample {
+    statement: "quote_wrapping 10000000000 1000000000 10000000000 = 680608899 ∧ quote_wrapping 10000000000 1000000000 10000000000 ≠ 9088422971";
+    proof: "by decide";
+  }
+  obligation agrees_on_safe_region {
+    statement: "∀ (amount_in reserve_in reserve_out : Nat), amount_in < 2 ^ 64 → reserve_in < 2 ^ 64 → reserve_out < 2 ^ 64 → amount_in * 3 < 2 ^ 64 → net_in amount_in * reserve_out < 2 ^ 64 → reserve_in + net_in amount_in < 2 ^ 64 → reserve_in + net_in amount_in ≠ 0 → quote_wrapping amount_in reserve_in reserve_out = (amount_in - amount_in * 3 / 1000) * reserve_out / (reserve_in + (amount_in - amount_in * 3 / 1000))";
+    proof: "by intro a ri ro _ _ _ _ hp hs _; simp only [quote_wrapping, wrap64]; rw [show (4294967296 * 4294967296 : Nat) = 2 ^ 64 from by decide]; rw [Nat.mod_eq_of_lt hp, Nat.mod_eq_of_lt hs]; simp [net_in]";
+  }
+}

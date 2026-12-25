@@ -9,7 +9,8 @@ function filter() {
     card.hidden = !card.textContent.toLowerCase().includes(query);
     if (!card.hidden) count++;
   }
-  status.textContent = count + " matching research records";
+  for (const level of document.querySelectorAll(".level")) level.hidden = !level.querySelector(".searchable:not([hidden])");
+  status.textContent = query ? count + (count === 1 ? " match" : " matches") : "";
 }
 input.addEventListener("input", filter);
 filter();

@@ -30,6 +30,8 @@ background-size:32px 32px,32px 32px,auto,auto}
 h1{margin:0;font-size:clamp(36px,5.6vw,64px);line-height:1.05;letter-spacing:-.04em;font-weight:700}
 .grad{background:linear-gradient(90deg,#9945FF,#14F195);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{max-width:640px;color:var(--muted);margin:16px 0 8px}
+.claim-rule{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:16px 0 8px}
+.claim-rule span{color:var(--muted)}
 .meta{margin:0;font:12px/1.5 var(--mono);color:var(--faint)}
 .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:24px 32px}
 .kpi{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--bg)}

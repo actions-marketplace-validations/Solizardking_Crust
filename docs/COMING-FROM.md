@@ -73,8 +73,12 @@ prove bitcoin_payment bitcoin
 cat chains/examples/bitcoin_spend.crust     # value conservation + missing-input rejection
 ```
 
-**Not yet:** Script or Taproot emission, real header/UTXO validation, PSBT,
-settlement. Results are about the Lean model in `chains/bitcoin.py`.
+There is also a prototype that compiles spending policies, such as an owner key with a
+delayed backup key, to real Bitcoin scripts and proves their bytes. It is for the local
+test network only: see [bitcoin/README.md](../bitcoin/README.md).
+
+**Not yet:** Taproot, real header/UTXO validation, PSBT, settlement or mainnet. The two
+specs above are about the Lean model in `chains/bitcoin.py`, not about Script.
 
 ## From Ethereum (Solidity, Vyper, Foundry)
 
@@ -116,5 +120,5 @@ We'd rather you trust a smaller true claim than a bigger false one.
 
 ## Where to go next
 
-- [Language guide](language.md) · [Toolchain](crust-toolchain.md) · [Notebook](../notebook.md)
+- [Language guide](language.md) · [Toolchain](crust-toolchain.md) · [Notebook](notebook.md)
 - [Starters](../chains/starter/README.md) · [Native token](crust-token-native.md)

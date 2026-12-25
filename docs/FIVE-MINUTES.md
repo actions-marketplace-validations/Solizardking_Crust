@@ -4,6 +4,10 @@ You will compile a Solana program, prove its rules, break one on purpose, and ke
 
 The program is a spending limit for an AI agent: the owner sets it, and no sequence of calls can push spending past it.
 
+This guide is also a page, with the steps after it: [crust.trade/start](https://crust.trade/start).
+
+Also in [日本語](i18n/FIVE-MINUTES.ja.md).
+
 ## In the browser
 
 1. [Open the starter in Studio](https://studio.crust.trade/#program=agent_budget). `agent_budget.crust` is in the editor.
@@ -40,6 +44,51 @@ Wrote agent_budget.idl.json, agent_budget.proof.json, agent_budget.so to build
 ```
 
 Now delete the line `require amount <= budget.limit - budget.spent;` and run the second command again. Crust prints `BROKEN` with an input that overspends, and does not write a program.
+
+## Prove it on GitHub
+
+GitHub can prove your programs again on every push, with no wallet, key or RPC. Put `agent_budget.crust` at the top of a
+repository, then add this file as `.github/workflows/crust.yml`. [The start page](https://crust.trade/start#github) opens
+both files on GitHub for you, already filled in.
+
+```yaml
+name: Crust
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: Solizardking/Crust
+          ref: cfdfa3b928a639d0c1dc462dd656dcd9d3a228b0
+          path: .crust
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: pip install z3-solver==5.5.0
+      - name: Compile and prove every program
+        run: for f in *.crust; do python .crust/crust program "$f" --out-dir target/deploy; done
+      - uses: Solizardking/Crust@cfdfa3b928a639d0c1dc462dd656dcd9d3a228b0
+        with:
+          mode: receipt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crust
+          path: |
+            target/deploy
+            ${{ runner.temp }}/crust-build-receipt.json
+```
+
+The run fails if any rule can be broken. If every rule holds, the run page shows each program's size and hash, and the
+`crust` download has the program, its proof receipt and a [build receipt](build-receipt.md). It covers every `.crust` file
+at the top of the repository, so you can add your own programs without changing it. Crust is pinned to one commit.
 
 ## Check a receipt
 

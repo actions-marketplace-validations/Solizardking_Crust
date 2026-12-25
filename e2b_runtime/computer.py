@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 from dataclasses import dataclass, field
 import os
+import re
 import shlex
 import time
 
@@ -70,7 +71,10 @@ def launch_crust_computer(
 
     from e2b_desktop import Sandbox
 
-    sb = Sandbox.create(resolution=resolution, dpi=dpi, timeout=timeout)
+    template = os.environ.get("CRUST_COMPUTER_TEMPLATE", "").strip()     # built by build_computer.py, with crust on it
+    if template and not re.fullmatch(r"[A-Za-z0-9/_:.-]{2,128}", template):
+        raise ValueError("Invalid CRUST_COMPUTER_TEMPLATE.")
+    sb = Sandbox.create(resolution=resolution, dpi=dpi, timeout=timeout, **({"template": template} if template else {}))
     try:
         sb.stream.start(require_auth=True)
         auth_key = sb.stream.get_auth_key()
@@ -78,9 +82,12 @@ def launch_crust_computer(
         view_only_url = sb.stream.get_url(auto_connect=True, view_only=True, auth_key=auth_key, resize="scale")
 
         setup_parts = ["mkdir -p /home/user/crust-workspace"]
-        if bootstrap_crust:
+        if bootstrap_crust and not template:
             setup_parts.append(
-                "(test -d /home/user/crust || git clone --depth 1 https://github.com/Solizardking/Crust.git /home/user/crust) >/tmp/crust-setup.log 2>&1 &"
+                "(curl -fsSL https://crust.trade/install.sh | sh; "
+                "sudo ln -sf /home/user/.crust/bin/crust /usr/local/bin/crust; "
+                "test -d /home/user/crust || git clone --depth 1 https://github.com/Solizardking/Crust.git /home/user/crust"
+                ") >/tmp/crust-setup.log 2>&1 &"
             )
         sb.commands.run(" && ".join(setup_parts), timeout=20)
         sys_info = _probe_system_info(sb)

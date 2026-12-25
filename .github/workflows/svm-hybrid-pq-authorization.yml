@@ -1,0 +1,46 @@
+name: SVM hybrid PQ authorization (Lean)
+# Builds the Lean project in examples/crypto-notes/svm-hybrid-pq-authorization/
+# so it cannot silently rot. The project pins a lean-toolchain but has
+# no lakefile, so — the PR #361 pattern adapted to a lake-less project,
+# following nat-equality-model.yml — its standalone files are compiled
+# directly with the pinned toolchain (the project's pin is the same
+# v4.36.0 as the repo root's), and its theorems are then axiom-checked
+# with the repo's axioms gate. Local replay only: no secret, no RPC,
+# no deployment.
+on:
+  pull_request:
+    paths: &paths
+      - 'examples/crypto-notes/svm-hybrid-pq-authorization/**'
+      - 'tools/lean_axioms_gate.py'
+      - '.github/workflows/svm-hybrid-pq-authorization.yml'
+  push:
+    branches: [main]
+    paths: *paths
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install the project's pinned Lean toolchain
+        run: |
+          elan toolchain install "$(cat examples/crypto-notes/svm-hybrid-pq-authorization/lean/lean-toolchain)"
+          lean --version
+      - name: Build the model files (errors fail)
+        run: |
+          lean examples/crypto-notes/svm-hybrid-pq-authorization/lean/SvmHybrid.lean
+          lean examples/crypto-notes/svm-hybrid-pq-authorization/lean/SvmPqGate.lean
+      - name: Axioms gate for these files (no sorryAx)
+        run: >-
+          python3 tools/lean_axioms_gate.py
+          examples/crypto-notes/svm-hybrid-pq-authorization/lean/SvmHybrid.lean
+          examples/crypto-notes/svm-hybrid-pq-authorization/lean/SvmPqGate.lean

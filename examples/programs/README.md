@@ -12,5 +12,6 @@ Each file holds a Solana program and the rules it must keep. Open one in Studio 
 | [swap_pool](swap_pool.crust) | The accounting of a swap pool. It holds no tokens | Prove it on your machine |
 | [launch_curve](launch_curve.crust) | A token launchpad with a bonding curve | [Open](https://studio.crust.trade/#program=launch_curve), and prove it on your machine |
 | [pay_once](pay_once.crust) | A fund that pays each invoice once, by random ID | Prove it on your machine |
+| [shrincs_signer](shrincs_signer.crust) | A stateful signer counter two copies race on; no value is released twice, and an uncertain copy can only take the stateless path | Prove it on your machine |
 
 To write your own, see [Write a program](../../docs/write-a-program.md). These examples are unaudited, so don't use them with real funds.

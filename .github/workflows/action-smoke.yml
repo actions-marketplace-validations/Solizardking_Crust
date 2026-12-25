@@ -4,6 +4,7 @@ on:
     paths:
       - action.yml
       - scripts/action_check.py
+      - scripts/build_receipt.py
       - verify/abi.py
       - verify/artifact.py
       - verify/profiles.py
@@ -62,3 +63,30 @@ jobs:
             *) echo "unexpected fidelity $FIDELITY"; exit 1 ;;
           esac
           python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['schema']=='crust/verify-artifact/v1'; assert r['on_chain_verified'] is False" "$RECEIPT"
+      - uses: ./
+        id: build
+        with:
+          mode: receipt
+          programs: counter.so
+          checks: python crust check native/examples/counter.crust
+      - name: Put the program where Solana tools build it
+        run: mkdir -p target/deploy && cp counter.so target/deploy/
+      - uses: ./
+        id: found
+        with:
+          mode: receipt
+      - name: Check that the default finds built programs
+        env:
+          RECEIPT: ${{ steps.found.outputs.receipt }}
+        run: python -c "import json,sys; assert [p['path'] for p in json.load(open(sys.argv[1]))['programs']]==['target/deploy/counter.so']" "$RECEIPT"
+      - name: Verify the build receipt and reject a changed program
+        shell: bash
+        env:
+          FIDELITY: ${{ steps.build.outputs.fidelity }}
+          RECEIPT: ${{ steps.build.outputs.receipt }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          test "$FIDELITY" = build-record-only
+          python scripts/build_receipt.py verify "$RECEIPT" --digest "$DIGEST" --dump counter.so
+          printf x >> counter.so
+          if python scripts/build_receipt.py verify "$RECEIPT"; then exit 1; fi

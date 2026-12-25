@@ -440,6 +440,17 @@ class PageTest(unittest.TestCase):
         self.assertTrue(check(text.replace(">142<", ">141<"), receipts()))
         self.assertNotIn("@", re.sub(r"https?://\S+", "", text.split("<main")[1].split("</main>")[0]))
 
+    def test_the_competition_page_matches_its_receipts(self):
+        from scripts.competition_page import PAGE, PROGRAMS, fill, numbers
+        text, n = PAGE.read_text(encoding="utf-8"), numbers()
+        self.assertEqual(text, fill(text), "run python3 scripts/competition_page.py")
+        self.assertNotEqual(text.replace(">120<", ">119<"), fill(text.replace(">120<", ">119<")))
+        for name in PROGRAMS:  # every program is on the scoreboard, and 0sumTX holds every record
+            for op in ("buy", "sell", "claim_fees", "total"):
+                self.assertIn(f'data-cu="{name}.{op}"', text)
+                self.assertTrue(name == "r2.entry" or n[f"r2.entry.{op}"] < n[f"{name}.{op}"], (name, op))
+        self.assertNotIn("@", re.sub(r"https?://\S+", "", text.split("<main")[1].split("</main>")[0]))
+
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_the_practice_curve_uses_the_same_arithmetic(self):
         """Random trades through the page's JavaScript and a Python copy of the program's formulas."""

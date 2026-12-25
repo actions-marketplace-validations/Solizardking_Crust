@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createClaims } from "./claims.mjs";
+import { listContributors, renderBoardSvg } from "./contributors.mjs";
 import { createClaimVerifier, parseClaimQuery, renderClaimBadgeSvg } from "./verify-claim.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -199,6 +200,9 @@ function sendSvg(req, res, code, svg, extra = {}) {
   res.end(req.method === "HEAD" ? undefined : svg);
 }
 
+const CONTRIBUTE_HOST = "contribute.crust.trade";
+const isContributeHost = (req) => (req.headers.host || "").split(":")[0].toLowerCase() === CONTRIBUTE_HOST;
+
 function clientIp(req) {
   return (req.headers["x-forwarded-for"] || "").toString().split(",")[0].trim() || req.socket.remoteAddress || "?";
 }
@@ -353,6 +357,20 @@ export function createServer(opts = {}) {
         });
       }
 
+      if (p === "/api/contributors" && (req.method === "GET" || req.method === "HEAD")) {
+        await board.ensure();
+        const contributors = listContributors(board.state.ledger);
+        return sendJson(req, res, 200, { last_sync: board.state.lastSync, source: board.state.source, count: contributors.length, contributors });
+      }
+
+      // The README embeds this. GitHub's image proxy keeps a copy unless it is told not to.
+      if (p === "/api/board.svg" && (req.method === "GET" || req.method === "HEAD")) {
+        await board.ensure();
+        const { ledger, source, lastSync } = board.state;
+        const svg = renderBoardSvg({ ledger, totals: computeTotals(ledger.slots), lastSync, live: String(source).startsWith("github:") });
+        return sendSvg(req, res, 200, svg, { "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate" });
+      }
+
       const m = p.match(/^\/api\/bounties\/([A-Za-z0-9._-]{1,80})$/);
       if (m && (req.method === "GET" || req.method === "HEAD")) {
         await board.ensure();
@@ -403,7 +421,8 @@ export function createServer(opts = {}) {
         return res.end();
       }
       let rel = decodeURIComponent(p);
-      if (rel === "/claim" || rel === "/review") rel += ".html";
+      if (rel === "/" && isContributeHost(req)) rel = "/contribute";
+      if (rel === "/claim" || rel === "/review" || rel === "/contribute") rel += ".html";
       if (rel === "/" || !path.extname(rel)) rel = "/index.html";
       const file = path.normalize(path.join(PUBLIC_DIR, rel));
       if (!file.startsWith(PUBLIC_DIR + path.sep)) {

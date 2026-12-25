@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Contribute to Crust</title>
+<meta name="description" content="Sign in with GitHub to see your Crust bounties, find an open slot and follow the live board.">
+<meta property="og:title" content="Contribute to Crust">
+<meta property="og:description" content="Open bounties, who is working on what, and your own slots.">
+<link rel="canonical" href="https://bounty.crust.trade/contribute">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/contribute.css">
+<script src="/private.js" defer></script>
+<script src="/contribute.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+  <a class="brand" href="https://crust.trade" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
+  <nav aria-label="Primary">
+    <a href="#open">Open slots</a>
+    <a href="#people">Contributors</a>
+    <a href="#how">How it works</a>
+    <a class="opt" href="https://bounty.crust.trade">Full board</a>
+    <a class="opt" href="https://github.com/Solizardking/Crust">GitHub</a>
+  </nav>
+  <span class="account" id="account"><a class="btn small" href="/auth/login?to=contribute">Sign in</a></span>
+</div></header>
+
+<main id="main">
+<div class="hero">
+  <div class="pitch">
+    <h1>Check the work. <span class="grad">Get credit for it.</span></h1>
+    <p class="lede">Crust pays bounties for independent replays, reviews and offline research. Pick an open slot, get activated, and send your evidence.</p>
+    <div class="cta">
+      <a class="btn primary" href="#open">Find an open slot</a>
+      <a class="btn" href="https://github.com/Solizardking/Crust/blob/main/CONTRIBUTING.md">Read the contributing guide</a>
+    </div>
+    <p class="fine">Accepted means approved, not yet paid. There is no escrow. We never ask for a seed phrase, wallet connection, fee or deposit.</p>
+  </div>
+  <section class="card you" aria-labelledby="h-you">
+    <h2 class="label" id="h-you">Your contributions</h2>
+    <p class="message" id="message" role="status"></p>
+    <div id="content"><p class="fine">Loading…</p></div>
+  </section>
+</div>
+
+<section class="alt" aria-label="Bounty totals">
+  <div class="kpis">
+    <div class="card"><span class="label">Open to claim</span><strong id="k-open">–</strong><span class="fine" id="k-open-sol"></span></div>
+    <div class="card"><span class="label">Active</span><strong id="k-active">–</strong><span class="fine" id="k-active-sol"></span></div>
+    <div class="card"><span class="label">Accepted, not yet paid</span><strong id="k-accepted">–</strong><span class="fine" id="k-accepted-sol"></span></div>
+    <div class="card"><span class="label">Paid</span><strong id="k-paid">–</strong><span class="fine" id="k-paid-sol"></span></div>
+  </div>
+  <p class="under"><span class="chip" id="live" data-state="wait"><i></i><span id="live-text">Connecting</span></span><span class="fine" id="synced"></span></p>
+</section>
+
+<section id="open" aria-labelledby="h-open">
+  <div class="head"><h2 id="h-open">Open slots.</h2><p>Comment on the issue with your plan and wait for a maintainer to activate you. Work started before that does not count toward payment.</p></div>
+  <div class="grid" id="open-list"><p class="fine">Loading…</p></div>
+</section>
+
+<section class="alt" id="people" aria-labelledby="h-people">
+  <div class="head"><h2 id="h-people">Crustaceans.</h2><p>GitHub accounts holding a bounty slot now, or with accepted work. The <a href="https://crust.trade/contributors.html">contributor directory</a> links the public record for each one.</p></div>
+  <ul class="people" id="people-list"></ul>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+  <div class="head"><h2 id="h-how">How it works.</h2></div>
+  <ol class="jobs">
+    <li><h3>Ask first</h3><p>Read the terms on the bounty issue, then comment with your plan. Some slots also ask you to star and fork <a href="https://github.com/Solizardking/Crust">Solizardking/Crust</a>.</p></li>
+    <li><h3>Send evidence</h3><p>Once activated, post your report or open a PR from your fork. Include exact commits, commands, hashes and limits. Sign off each commit.</p></li>
+    <li><h3>Get reviewed</h3><p>A maintainer posts acceptance on the issue. After that, sign in here to submit your payout address privately. A merged PR is not by itself a payout.</p></li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <p class="links"><a href="https://crust.trade">crust.trade</a><a href="https://bounty.crust.trade">Bounty board</a><a href="https://studio.crust.trade">Studio</a><a href="https://discord.gg/GHHR4vXNk">Discord</a><a href="https://x.com/crustlanguage">X</a><a href="https://github.com/Solizardking/Crust/blob/main/SECURITY.md">Report a security issue</a></p>
+  <p class="fine">© 2026 Solana Clawd. The Crust language and tools are <a href="https://github.com/Solizardking/Crust/blob/main/LICENSING.md">open source under Apache 2.0</a>. This site, Crust and the Crust logo are not licensed for reuse. Crust is independent of the Solana Foundation and Solana Labs.</p>
+</footer>
+</body>
+</html>

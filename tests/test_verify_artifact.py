@@ -141,6 +141,41 @@ class ModelLayoutTests(unittest.TestCase):
         self.assertFalse(ok)
 
 
+class SpecFileTests(unittest.TestCase):
+    """A specification file means what it says, whatever it is named."""
+
+    def load(self, document):
+        from verify.profiles import load_spec
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "spec.json"
+            path.write_text(json.dumps(document), encoding="utf-8")
+            return load_spec(str(path))
+
+    def test_bare_name_selects_the_builtin(self):
+        from verify.profiles import counter_spec
+        self.assertIs(self.load({"schema": "crust/artifact-spec/v1", "name": "counter"}), counter_spec)
+
+    def test_predicates_under_a_builtin_name_are_kept(self):
+        from verify.profiles import BUILTIN_SPECS
+        for name in (*BUILTIN_SPECS, "finance"):
+            with self.subTest(name=name):
+                spec = self.load({"schema": "crust/artifact-spec/v1", "name": name, "accept": False})
+                self.assertEqual(spec.__qualname__, "spec_from_dict.<locals>.spec")
+
+    def test_a_misspelled_predicate_is_refused(self):
+        from verify.abi import AbiError
+        with self.assertRaises(AbiError):
+            self.load({"schema": "crust/artifact-spec/v1", "name": "counter", "acept": False})
+
+    @unittest.skipUnless(z3, "needs z3-solver")
+    def test_reject_all_named_counter_is_not_proved(self):
+        from verify.abi import counter_layout
+        from verify.sbpf import prove_layout
+        spec = self.load({"schema": "crust/artifact-spec/v1", "name": "counter", "accept": False})
+        result = prove_layout(compile_counter(), counter_layout(), spec, timeout_ms=30_000)
+        self.assertEqual(result["status"], "counterexample", result)
+
+
 @unittest.skipUnless(z3, "needs z3-solver")
 class SymbolicArtifactTests(unittest.TestCase):
     def test_counter_is_proved_for_every_u64(self):

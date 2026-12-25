@@ -1,0 +1,42 @@
+name: Clarity capped counter (Lean)
+# Builds the Lean proof in svm-notes/research/clarity-capped-counter/ so it
+# cannot silently rot. Local replay only: no secret, no RPC, no deployment.
+on:
+  pull_request:
+    paths: &paths
+      - 'svm-notes/research/clarity-capped-counter/**'
+      - '.github/workflows/clarity-capped-counter.yml'
+  push:
+    branches: [main]
+    paths: *paths
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: svm-notes/research/clarity-capped-counter
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install the pinned Lean toolchain
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            svm-notes/research/clarity-capped-counter/.lake
+          key: clarity-capped-counter-${{ runner.os }}-${{ hashFiles('svm-notes/research/clarity-capped-counter/lean-toolchain', 'svm-notes/research/clarity-capped-counter/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            clarity-capped-counter-${{ runner.os }}-${{ hashFiles('svm-notes/research/clarity-capped-counter/lean-toolchain', 'svm-notes/research/clarity-capped-counter/lake-manifest.json') }}-
+      - name: Build the proof (warnings fail)
+        run: lake build --wfail

@@ -1,0 +1,40 @@
+// Native Crust port of the FIXED constant-product quote in
+// fixtures/crust-c/swap_quote/swap_quote_fixed.c: a 0.3% input fee,
+// floor division, and a product that does not wrap. The C fix widens
+// to unsigned __int128; this port states the same mathematics, and
+// the obligations pin it to the spec in
+// fixtures/crust-c/swap_quote/spec.json on that spec's domain (each
+// argument a uint64 value, amount_in * 3 < 2^64, and
+// reserve_in + net_in nonzero).
+//
+// On the refutation witness (10000000000, 1000000000, 10000000000)
+// this port returns the spec value 9088422971, not the wrapping
+// uint64 kernel's 680608899; witness_value proves that here, and
+// controls/swap_quote_wrapping.crust keeps the wrapping variant as a
+// negative control.
+//
+// This is a model-level spec: the kernel checks are evidence about
+// this Crust model, not about the C source or compiled machine code.
+spec swap_quote {
+  chain solana;
+  fn net_in(amount_in: u64) -> u64 { amount_in - amount_in * 3 / 1000 }
+  fn quote(amount_in: u64, reserve_in: u64, reserve_out: u64) -> u64 {
+    net_in(amount_in) * reserve_out / (reserve_in + net_in(amount_in))
+  }
+  obligation matches_spec {
+    statement: "∀ (amount_in reserve_in reserve_out : Nat), amount_in < 2 ^ 64 → reserve_in < 2 ^ 64 → reserve_out < 2 ^ 64 → amount_in * 3 < 2 ^ 64 → reserve_in + net_in amount_in ≠ 0 → quote amount_in reserve_in reserve_out = (amount_in - amount_in * 3 / 1000) * reserve_out / (reserve_in + (amount_in - amount_in * 3 / 1000))";
+    proof: "by intro a ri ro _ _ _ _ _; simp [quote, net_in]";
+  }
+  obligation witness_value {
+    statement: "quote 10000000000 1000000000 10000000000 = 9088422971";
+    proof: "by decide";
+  }
+  obligation quote_le_reserve_out {
+    statement: "∀ (amount_in reserve_in reserve_out : Nat), quote amount_in reserve_in reserve_out ≤ reserve_out";
+    proof: "by intro a ri ro; unfold quote; exact Nat.div_le_of_le_mul (Nat.mul_le_mul_right ro (Nat.le_add_left (net_in a) ri))";
+  }
+  obligation agrees_on_safe_region {
+    statement: "∀ (amount_in reserve_in reserve_out : Nat), amount_in < 2 ^ 64 → reserve_in < 2 ^ 64 → reserve_out < 2 ^ 64 → amount_in * 3 < 2 ^ 64 → net_in amount_in * reserve_out < 2 ^ 64 → reserve_in + net_in amount_in < 2 ^ 64 → reserve_in + net_in amount_in ≠ 0 → quote amount_in reserve_in reserve_out = (net_in amount_in * reserve_out) % 2 ^ 64 / ((reserve_in + net_in amount_in) % 2 ^ 64)";
+    proof: "by intro a ri ro _ _ _ _ hp hs _; unfold quote; rw [Nat.mod_eq_of_lt hp, Nat.mod_eq_of_lt hs]";
+  }
+}

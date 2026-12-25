@@ -1,0 +1,19 @@
+// Native Crust research example. This records a review verdict only.
+// Its input flags are supplied facts, not proof of a Bitcoin signature.
+// No funds, wallet, signature parsing, Bitcoin execution or network access.
+program scope_review;
+
+account Review {
+    decision: u64,
+    always decision <= 1;
+}
+
+instruction open(review: new Review) {
+    ensure review.decision == 0;
+}
+
+instruction assess(review: mut Review, scope_confirmed: u64, evidence_current: u64) {
+    review.decision = if scope_confirmed == 1 && evidence_current == 1 { 1 } else { 0 };
+    ensure review.decision == 1 || review.decision == 0;
+    ensure (review.decision == 1) == (scope_confirmed == 1 && evidence_current == 1);
+}

@@ -1,0 +1,31 @@
+// Native Crust port of fixtures/crust-c/capped_debit/capped_debit.c.
+//
+// The C function returns the balance after the call: an amount above
+// the balance is refused and the balance is returned unchanged, an
+// exact-balance debit succeeds, and any other debit reduces the
+// balance by exactly the amount. The obligations below are the three
+// claims the C receipt proves about the C model (success_debits,
+// refusal_unchanged, matches_spec), restated over this port. The spec
+// rule in matches_spec is the rule in
+// fixtures/crust-c/capped_debit/spec.json.
+//
+// This is a model-level spec: the kernel checks are evidence about
+// this Crust model, not about the C source or compiled machine code.
+spec capped_debit {
+  chain solana;
+  fn debit(balance: u64, amount: u64) -> u64 {
+    if amount > balance { balance } else { balance - amount }
+  }
+  obligation success_debits {
+    statement: "∀ (balance amount : Nat), amount ≤ balance → debit balance amount + amount = balance";
+    proof: "by intro balance amount h; by_cases hc : amount > balance <;> simp [debit, hc] <;> omega";
+  }
+  obligation refusal_unchanged {
+    statement: "∀ (balance amount : Nat), balance < amount → debit balance amount = balance";
+    proof: "by intro balance amount h; simp [debit, h]";
+  }
+  obligation matches_spec {
+    statement: "∀ (balance amount : Nat), debit balance amount = (if amount > balance then balance else balance - amount)";
+    proof: "by intro balance amount; by_cases hc : amount > balance <;> simp [debit, hc]";
+  }
+}

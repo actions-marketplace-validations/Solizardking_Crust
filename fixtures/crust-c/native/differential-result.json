@@ -1,0 +1,36 @@
+{
+  "schema": "crust-c/native-differential/v1",
+  "seed": 20261224,
+  "fidelity": "model-level",
+  "note": "Testing on generated inputs, not a proof. The buggy C kernel's disagreement with the spec is by design; the spec, never the buggy output, is the ground truth.",
+  "capped_debit": {
+    "function": "capped_debit",
+    "cases": 469,
+    "disagreements": 0,
+    "first_disagreement": null
+  },
+  "swap_quote": {
+    "function": "swap_quote",
+    "cases": 1224,
+    "disagreements": 0,
+    "first_disagreement": null
+  },
+  "swap_quote_widened_cases": 680,
+  "control": {
+    "function": "swap_quote_buggy (control)",
+    "cases": 1216,
+    "excluded_wrapped_denominator_zero": 8,
+    "disagreements_with_spec": 722,
+    "witness": {
+      "inputs": [
+        10000000000,
+        1000000000,
+        10000000000
+      ],
+      "c_output": 680608899,
+      "spec_output": 9088422971,
+      "port_output": 9088422971
+    }
+  },
+  "passed": true
+}
