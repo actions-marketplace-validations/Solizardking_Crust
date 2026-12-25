@@ -15,6 +15,8 @@ on:
       - 'examples/launchpad/**'
       - 'native/launchpad_*.py'
       - 'site/launchpad.*'
+      - 'site/competition.*'
+      - 'scripts/*_page.py'
       - 'fixtures/programs/**'
       - 'tests/test_program*.py'
       - 'tests/test_launchpad.py'
@@ -43,7 +45,7 @@ jobs:
           ./crust new solana-program --out "$RUNNER_TEMP/my_program.crust"
           ./crust program "$RUNNER_TEMP/my_program.crust" --out-dir "$RUNNER_TEMP/build"
       - name: Language, compiler and prover tests
-        run: python -m unittest -v tests.test_program tests.test_program_proofs tests.test_program_opt tests.test_program_fast
+        run: python -m unittest -v tests.test_program tests.test_program_proofs tests.test_program_opt tests.test_program_fast tests.test_program_tight
       - name: The launchpad against the mainnet curve
         run: python -m unittest -v tests.test_launchpad
       - name: Prove the launchpad

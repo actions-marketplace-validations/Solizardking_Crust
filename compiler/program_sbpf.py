@@ -13,6 +13,7 @@ from .errors import CompileError
 from .program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, ERR_NO_MATCH, ERR_USED, MARK_RENT, SIGNS, SYSTEM_SIZES,
                       TOKEN_FIELDS, TOKEN_PROGRAM_BYTES, TOKENS, WRITES, Assign, Field, IfStmt, Mark, Require, Send,
                       authority_name, data_size, layouts, network_sizes, parse_program)
+from . import program_tight
 from .program_fast import SMALL, WIDE, Leave, Plan, dispatch, emit_core
 from .program_opt import optimize_body
 from .sbpf_draft_amm import _emit_wide_product, emit_draft_divide
@@ -102,13 +103,21 @@ class _Gen:
         return self.divide_routine() if self.uses_divide else None
 
     def fast_paths(self):
-        plans, slow = [], self.asm.fresh("slow")
+        plans, slow, payers = [], self.asm.fresh("slow"), set()
         for ins in self.program.instructions:
             for layout in layouts(ins, self.sizes) if ins.fast else ():
-                try:
-                    plans.append(Plan(self, layout, slow))
-                except Leave:
-                    pass
+                at = 8
+                for _, kind, typ in layout.accounts:
+                    payers |= {at} if kind == "payer" else set()
+                    at += HEADER + (data_size(layout, kind, typ) + 7 & ~7) + SPARE
+        for ins in self.program.instructions:
+            for layout in layouts(ins, self.sizes) if ins.fast else ():
+                for pass_ in (program_tight.Plan, Plan):
+                    try:
+                        plans.append(pass_(self, layout, slow, payers))
+                        break
+                    except Leave:
+                        pass
         if plans:
             dispatch(self, plans, 0, slow)
             self.asm.label(slow)

@@ -37,6 +37,10 @@ class Unproved(Exception):
     """The program left the model, or a goal could not be established."""
 
 
+class Impossible(Exception):
+    """No input takes this path: one of its choices contradicts what was known before it."""
+
+
 # --- polynomials ---------------------------------------------------------
 # {sorted tuple of unknown names: coefficient}; () is the constant term.
 
@@ -78,19 +82,36 @@ def _tight(p):
 
 
 _CONSTRAINTS = {}  # Z3 terms are the same on every path, and building them dominates replay
+_NAMES = {}
+
+
+def named(kind, *definition):
+    """One name per definition, so that a fact about a derived unknown means the same on every path."""
+    return f"{kind}{_NAMES.setdefault((kind, *definition), len(_NAMES))}"
 
 
 class Path:
-    """One line of execution: the facts known on it and the choices made."""
+    """One line of execution: the facts known on it and the choices made.
 
-    def __init__(self, prefix=(), timeout_ms=20_000):
-        self.prefix, self.taken, self.todo = list(prefix), [], []
+    ``region`` says which inputs this path is about: facts that hold for them, each as the terms of a sum that is not
+    negative. When a question comes up that the region answers, that is the answer. A new question that has two possible
+    answers is followed with one, and the region with the other goes to ``todo``. So the regions always cover every input,
+    in whatever order the questions come.
+
+    A ``light`` path leaves out the slow last resorts and has a short time limit. It then follows a case that more effort
+    could have ruled out, and notes that choice in ``doubts``. With full effort those choices are checked again.
+    """
+
+    def __init__(self, region=(), doubts=(), light=False):
+        self.region, self.taken, self.todo = frozenset(region), [], []
+        self.light, self.doubts, self.gave_up = light, set(doubts), False
         self.solver = z3.SolverFor("QF_LRA")
-        self.solver.set("timeout", timeout_ms)
+        self.solver.set("timeout", 1_500 if light else 20_000)
         self.vars, self.facts, self.floors = {}, [], {}
         self.names, self.meaning = set(), {}  # meaning: how each derived unknown is computed
         self.linear, self.products, self.queries = {}, {}, 0
         self.known = set()  # facts already established, to answer a repeated question at once
+        self.curved = set()  # unknowns that depend on a product of others
 
     # unknowns are non-negative integers
     def fresh(self, name, below=W):
@@ -136,7 +157,9 @@ class Path:
         if c is not None:
             return c < 0
         self.queries += 1
-        return self.solver.check(self._holds(p)) == z3.unsat
+        answer = self.solver.check(self._holds(p))
+        self.gave_up |= answer == z3.unknown
+        return answer == z3.unsat
 
     def _relevant(self, p):
         """Linear facts connected to an unknown that occurs in a product, if ``p`` is too."""
@@ -185,10 +208,19 @@ class Path:
             self.solver.pop()
             self.vars = known
 
+    def _deep(self, p):
+        """Could a product of facts say anything about p?"""
+        return any(len(m) > 1 or any(a in self.curved for a in m) for m in p)
+
     def refuted(self, p):
         if self._refuted(p) or (self._saturate(p) and self._refuted(p)):
             return True
-        return _const(p) is None and self._refuted_with_products(p)
+        if _const(p) is not None:
+            return False
+        if self.light and not self._deep(p):
+            self.gave_up = True
+            return False
+        return self._refuted_with_products(p)
 
     def nonneg(self, p):
         """Decide p >= 0, exploring both answers when both remain possible."""
@@ -196,21 +228,30 @@ class Path:
         if c is not None:
             return c >= 0
         no = _padd({(): -1}, p, -1)  # p <= -1
-        if frozenset(_tight(p).items()) in self.known:
+        yes_key, no_key = (frozenset(_tight(q).items()) for q in (p, no))
+        if yes_key in self.known:
             return True
-        if frozenset(_tight(no).items()) in self.known:
+        if no_key in self.known:
             return False
-        k = len(self.taken)
-        if k < len(self.prefix):
-            answer = self.prefix[k]
+        self.gave_up = False
+        if yes_key in self.region or no_key in self.region:
+            answer = yes_key in self.region
+            if not self.light and (yes_key if answer else no_key) in self.doubts and self.refuted(p if answer else no):
+                raise Impossible
+        elif self._refuted(p):  # the cheap question for both answers, before the expensive one for either
+            answer = False
+        elif self._refuted(no):
+            answer = True
         elif self.refuted(p):
             answer = False
         elif self.refuted(no):
             answer = True
         else:
             answer = True
-            self.todo.append(self.taken + [False])
-        self.taken.append(answer)
+            if self.gave_up:
+                self.doubts |= {yes_key, no_key}
+            self.todo.append((self.region.union(self.taken, (no_key,)), frozenset(self.doubts)))
+        self.taken.append(yes_key if answer else no_key)
         self.assume(p if answer else no)
         return answer
 
@@ -244,9 +285,11 @@ class Path:
             if one and self.refuted(_padd(a, d, -2)):  # a < 2d
                 self.floors[key] = {(): 1}
                 return {(): 1}
-            name = f"q{len(self.floors)}"
+            name = named("q", *key)
             q = self.fresh(name, None).p
             self.meaning[name] = "floor", a, d
+            if not cd or self._deep(a):
+                self.curved.add(name)
             rest = _padd(a, _pmul(q, d), -1)
             self.assume(rest)
             self.assume(_padd(_padd(d, rest, -1), above))
@@ -350,7 +393,7 @@ class Sym:
 
 ALU = {0x0f: "add", 0x1f: "sub", 0x2f: "mul", 0x3f: "div", 0x4f: "or", 0x5f: "and",
        0x6f: "lsh", 0x7f: "rsh", 0x9f: "mod"}
-JMP = {0x1d: "eq", 0x5d: "ne", 0x2d: "gt", 0x3d: "ge", 0xad: "lt", 0xbd: "le", 0xcd: "slt"}
+JMP = {0x1d: "eq", 0x5d: "ne", 0x2d: "gt", 0x3d: "ge", 0xad: "lt", 0xbd: "le", 0xcd: "slt", 0x7d: "sge"}
 
 
 def _twos(p):
@@ -372,7 +415,9 @@ def _or(a, b):
     for hi, lo in ((a, b), (b, a)):  # no shared bits: or is addition
         if path.refuted(_padd(_poly(lo), {(): -(1 << _twos(_poly(hi)))})):
             return a + b
-    name = f"or{len(path.names)}"
+    name = named("or", frozenset(frozenset(_poly(x).items()) for x in (a, b)))
+    if name in path.names:
+        return Sym(path, {(name,): 1})
     o = path.fresh(name)  # max(a, b) <= a | b <= a + b
     path.meaning[name] = "or", _poly(a), _poly(b)
     for p in (_padd(o.p, _poly(a), -1), _padd(o.p, _poly(b), -1), _padd(_poly(a + b), o.p, -1)):
@@ -392,7 +437,8 @@ def alu(op, a, b):
     if op == "sub":
         return a - b if a >= b else a - b + W
     if op == "mul":
-        return (a * b) % W
+        r = a * b  # a case of its own if it fits, since the program may check afterwards that it did
+        return r if r < W else r % W
     if op == "div":
         return a // b
     if op == "mod":
@@ -407,10 +453,9 @@ def alu(op, a, b):
 
 
 def compare(op, a, b):
-    if op == "slt":
-        if b != 0:
-            raise Unproved("signed comparison with a value other than zero")
-        return bool(a >= 1 << 63)
+    if op in ("slt", "sge"):  # the top bit counts as minus 2^63
+        a, b = (v - W if v >= 1 << 63 else v for v in (a, b))
+        return bool(a < b) == (op == "slt")
     return bool({"eq": lambda: a == b, "ne": lambda: a != b, "gt": lambda: a > b,
                  "ge": lambda: a >= b, "lt": lambda: a < b, "le": lambda: a <= b}[op]())
 
@@ -418,8 +463,9 @@ def compare(op, a, b):
 class Input:
     """Program input whose every 8-byte word is an arbitrary unknown."""
 
-    def __init__(self, path):
-        self.path, self.first, self.derived = path, {}, {}
+    def __init__(self, path, cases=None):
+        """``cases`` maps an offset to values worth a case of their own once someone asks for a byte there."""
+        self.path, self.first, self.derived, self.cases = path, {}, {}, dict(cases or {})
 
     def word(self, off):
         if off % 8 or not 0 <= off < 1 << 20:
@@ -432,19 +478,22 @@ class Input:
         """The address and bump derived from a list of seeds: unknown, but the same every time."""
         key = str([[sorted(_poly(w).items()) for w in part] for part in (*seed, program)])
         if key not in self.derived:
-            n = len(self.derived)
-            self.derived[key] = [self.path.fresh(f"pda{n}_{k}", 256 if k == 4 else W) for k in range(5)]
+            self.derived[key] = [self.path.fresh(f"{named('pda', key)}_{k}", 256 if k == 4 else W) for k in range(5)]
         return self.derived[key]
 
     def split(self, off, values):
-        """Case split: on some paths the word is one of ``values`` and becomes that constant."""
+        """Case split: on some paths the word is one of ``values`` and becomes that constant. Where it is not, the code that
+        compares whole words is about to give up, so the words after it need no split."""
         word = self.word(off)
         for v in values:
             if word == v:
                 self.first[off] = v
                 return
+        if values:
+            self.cases.clear()
 
     def byte(self, off):
+        self.split(off & ~7, self.cases.pop(off & ~7, ()))
         return (self.word(off & ~7) // (1 << 8 * (off & 7))) % 256
 
 
@@ -475,6 +524,10 @@ class Machine:
                 if off % 8 or off in self.stores:
                     raise Unproved("only the first half-word of an input word is modelled")
                 return self.input.byte(off) + 256 * _flag(self.input.byte(off + 1))
+            if size == 4:
+                if off % 8 > 4:
+                    raise Unproved("only four bytes inside one input word are modelled")
+                return self.final(off & ~7) // (1 << 8 * (off % 8)) % (1 << 32)
             return self.final(off)
         if size == 8 and addr in self.stack:
             return self.stack[addr]
@@ -698,8 +751,8 @@ class Machine:
                 R[d] = imm & MAX
             elif op == 0xbf:
                 R[d] = R[s]
-            elif op in (0x79, 0x71, 0x69):
-                R[d] = self._read(R[s] + off, {0x79: 8, 0x71: 1, 0x69: 2}[op])
+            elif op in (0x79, 0x71, 0x69, 0x61):
+                R[d] = self._read(R[s] + off, {0x79: 8, 0x71: 1, 0x69: 2, 0x61: 4}[op])
             elif op in (0x7b, 0x7a):
                 self._write(R[d] + off, R[s] if op == 0x7b else imm & MAX)
             elif op == 0x05:
@@ -736,12 +789,37 @@ def load(elf):
     return [struct.unpack_from("<BBhi", text, i) for i in range(0, len(text), 8)], entry, rodata
 
 
-def explore(check, limit=20_000):
-    """Run ``check(path)`` on every path. Returns statistics, or raises ``Unproved``."""
-    todo, paths, queries = [[]], 0, 0
+def compared_words(elf):
+    """{input offset: constants} for words that the code reads whole and compares at once. A hint: any answer is sound."""
+    code, found = Machine(elf, None).code, {}
+    for (op, regs, off, _), (then, against, _, value) in zip(code, code[1:]):
+        if op == 0x79 and regs >> 4 == 1 and then == 0x55 and against & 15 == regs & 15 and value & 0xff == 0xff:
+            found.setdefault(off, set()).add(value)
+    return {off: tuple(sorted(v)) for off, v in found.items()}
+
+
+def explore(check, limit=20_000, light=False):
+    """Run ``check(path)`` on every path. Returns statistics, or raises ``Unproved``.
+
+    ``light`` tries each path with little effort first, and with full effort only if that proves nothing.
+    """
+    todo, paths, queries = [((), ())], 0, 0
     while todo:
-        path = Path(todo.pop())
-        check(path)
+        region, doubts = todo.pop()
+        path = Path(region, doubts, light)
+        try:
+            check(path)
+        except Impossible:
+            pass  # but the other answers on the way there still count
+        except Unproved:
+            if not light:
+                raise
+            queries += path.queries
+            path = Path(region, doubts)
+            try:
+                check(path)
+            except Impossible:
+                pass
         todo += path.todo
         paths, queries = paths + 1, queries + path.queries
         if paths > limit:

@@ -9,7 +9,7 @@ except ImportError:
     raise unittest.SkipTest("needs z3-solver")
 
 from compiler.errors import CompileError
-from compiler.program_fast import SMALL, WIDE
+from compiler.program_fast import SMALL, WIDE, Core
 from compiler.program_sbpf import compile_program
 from verify.exact import MAX, Machine, Unproved
 from verify.program import Bytes, Meaning, complete, meaning, prove_bytes
@@ -142,7 +142,7 @@ class FastTest(unittest.TestCase):
             "the guess uses other bits": (core.start + 1, lambda r: (*r[:3], r[3] - 1)),
             "the correction is not added": (core.end - 1, lambda r: (0xbf, r[1] & 15 | (r[1] & 15) << 4, 0, 0)),
             "a wrong range before the division": (next(k for k in range(core.start, 0, -1) if code[k][0] == 0) , lambda r: (*r[:3], r[3] << 4)),
-            "the account flags are not checked": (4, lambda r: (0xbf, 0x22, 0, 0)),
+            "the account flags are not checked": (next(k for k, r in enumerate(code) if r[0] == 0x55 and r[3] == 0x100ff), lambda r: (0xbf, 0x22, 0, 0)),
             "a store goes to another field": (next(k for k in range(core.end, ends) if code[k][0] == 0x7b and code[k][1] & 15 == 1),
                                               lambda r: (*r[:2], r[2] + 8, r[3])),
             "a comparison is off by one": (next(k for k in range(core.end, ends) if code[k][0] in (0x3d, 0x2d, 0xad)),
@@ -157,7 +157,9 @@ class FastTest(unittest.TestCase):
 
     def test_the_short_division_at_the_edges(self):
         build, rng = compile_program(TRADE, optimize=True), random.Random(7)
-        for core in build.cores:
+        cores = [c for c in build.cores if isinstance(c, Core)]  # the other kind is in test_program_tight
+        self.assertEqual(len(cores), 2)
+        for core in cores:
             for n in range(4000):
                 small, wide = (lambda top: rng.choice((1, 2, top - 1, rng.randrange(1, top), 1 << rng.randrange(top.bit_length() - 1))))(SMALL), \
                     rng.choice((1, WIDE - 1, rng.randrange(1, WIDE), 1 << rng.randrange(50), (1 << 23) - 1))

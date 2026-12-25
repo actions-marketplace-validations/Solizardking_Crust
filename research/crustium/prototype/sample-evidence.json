@@ -1,0 +1,17 @@
+{
+  "schema": "crustium/demo-finding/v0",
+  "record_id": "DEMO-001",
+  "title": "Checked counter",
+  "source": "synthetic illustration",
+  "evidence_status": "illustrative_only",
+  "proof_execution": "not_run",
+  "independent_review": "pending",
+  "network_activity": false,
+  "browser_session": false,
+  "provider_cost": "not_measured",
+  "limitations": [
+    "Not a proof receipt",
+    "Not a live browser or E2B template",
+    "No publication, signing or wallet actions"
+  ]
+}

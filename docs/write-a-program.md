@@ -62,9 +62,10 @@ fast instruction buy(curve: mut Curve, position: mut Position, buyer: signer, pa
 ```
 
 With `--optimize` it gets a second, shorter copy at the start of the program. Fast instructions share their account layout
-checks, keep values in registers, and use a short exact division for `muldiv` when the numbers allow it. Anything unusual
-starts over in the ordinary code, so results and error codes stay the same, and the proof covers both copies. On the
-[launchpad](../examples/launchpad/README.md) a buy went from 230 to 142 compute units.
+checks. For the rest, the compiler lists your conditions and the final values, then searches for the shortest code: one test can
+cover several overflow checks, `muldiv` becomes a short exact division, and almost nothing is copied or read twice. Anything
+unusual starts over in the ordinary code, so results and error codes stay the same, and the proof covers both copies. On the
+[launchpad](../examples/launchpad/README.md) a buy went from 230 to 117 compute units.
 
 It handles program accounts (`mut`, or read-only), signers and wallets. The body may use `let`, `require` with `&&`, sums,
 differences, division by a constant, `muldiv`, functions without branches, `send` from a program account, and one `if`

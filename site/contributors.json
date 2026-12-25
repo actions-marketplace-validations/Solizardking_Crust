@@ -1,6 +1,6 @@
 {
   "schema": "crust/contributor-directory/v1",
-  "snapshot": "2026-12-25T02:03:38Z",
+  "snapshot": "2026-12-25T02:49:53Z",
   "contributors": [
     {
       "github": "0sumTX",
@@ -115,6 +115,16 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/298#issuecomment-8018837944"
+          ]
+        },
+        {
+          "slot_id": "MB-05",
+          "title": "MagicBlock: adversarial search for a model mismatch",
+          "issue": "https://github.com/Solizardking/Crust/issues/422",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/422#issuecomment-8053729394"
           ]
         }
       ],
@@ -431,9 +441,10 @@
           "slot_id": "MB-03",
           "title": "MagicBlock: fairness of liquidity share pricing",
           "issue": "https://github.com/Solizardking/Crust/issues/420",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/issues/420#issuecomment-8053878441",
             "https://github.com/Solizardking/Crust/issues/420#issuecomment-8051696738"
           ]
         }
@@ -516,9 +527,10 @@
           "slot_id": "MB-01",
           "title": "MagicBlock: native Crust proof of the refund rules",
           "issue": "https://github.com/Solizardking/Crust/issues/418",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/issues/418#issuecomment-8053778173",
             "https://github.com/Solizardking/Crust/issues/418#issuecomment-8051696329"
           ]
         }

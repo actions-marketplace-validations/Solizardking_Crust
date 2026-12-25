@@ -23,7 +23,8 @@ changes and the cards do not.
 | [Programs](../../marketing/crust-programs.png) | Every program in the newest of those runs |
 | [Sub-100](../../marketing/crust-sub-100.png) | The frozen challenge targets |
 | [Runs art](../../marketing/crust-runs-art.png) | One ray per run: length is load, colour is finance mean compute |
-| [Launchpad and Rust](../../marketing/crust-rust-launchpad.png) | A bonding curve in Crust, two Rust versions and the live mainnet program |
+| [Launchpad, every version](../../marketing/crust-rust-launchpad.png) | One bonding curve in Crust, sBPF by hand, three Rust versions and the earlier mainnet program |
+| [Beat this curve](../../marketing/crust-curve-race.png) | The round 3 race: trail length is buys per compute unit |
 | [Rust examples](../../marketing/crust-rust-examples.png) | Crust beside the Solana Foundation's counter and SOL transfer |
 | [Crust, meet Rust](../../marketing/crust-rust-art.png) | Artwork, not data. Drawn by formula in `rust_art` |
 

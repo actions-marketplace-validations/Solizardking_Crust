@@ -19,6 +19,7 @@ PROGRAMS = {
     "r1.entry": ("entries/0sumTX/my-result.json", "rust"),
     "r2.crust": ("entries/0sumTX-round2/my-result.json", "crust"),
     "r2.entry": ("entries/0sumTX-round2/my-result.json", "rust"),
+    "r3.crust": ("results/round-3.json", "crust"),
     "rust_tuned": ("results/replay.json", "rust_tuned"),
     "rust": ("results/replay.json", "rust"),
     "mainnet": ("results/replay.json", "mainnet"),
@@ -38,6 +39,11 @@ def numbers():
             out[f"{name}.{op}"], out[f"{name}.{op}.worst"] = cu[op]["median"], cu[op]["worst"]
         out |= {f"{name}.claim_fees": claim, f"{name}.total": cu["buy"]["median"] + cu["sell"]["median"] + claim,
                 f"{name}.per_million": 10 ** 6 // cu["buy"]["median"], f"{name}.bytes": r["programs"][key]["elf_bytes"]}
+    for op in ("buy", "sell", "claim_fees"):
+        out[f"lead.{op}"] = out[f"r2.entry.{op}"] - out[f"r3.crust.{op}"]
+    for name, key in (("r3.crust", "crust"), ("r2.entry", "rust")):
+        more = receipt("results/round-3.json")["more_compute_units"][key]
+        out |= {f"{name}.ordinary": more["buys_from_0.001_sol"]["median"], f"{name}.refused_buys": more["refused_buys"]["median"]}
     replay = receipt("results/replay.json")
     proved = lambda path: sum(rule["status"] == "proved" for rule in receipt(path)["rules"])
     return out | {"facts.cases": replay["parity"]["cases"], "facts.disagreements": replay["parity"]["disagreements"],

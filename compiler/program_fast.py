@@ -19,7 +19,7 @@ from . import ast_nodes as A
 from .program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, SIGNS, WRITES, Assign, Field, IfStmt, Require, Send, data_size)
 from .sbpf_finance_wide import ADD, ADDI, DIV, EXIT, JNE, JNEI, LDX, LDXB, MOD, MOV, MOVI, MUL, ST, STX, SUB
 
-LDXH, AND, LDDW, RSH, LSH, DIVI, MODI = 0x69, 0x57, 0x18, 0x77, 0x67, 0x37, 0x97
+LDXH, LDDW, RSH, LSH, DIVI, MODI = 0x69, 0x18, 0x77, 0x67, 0x37, 0x97
 JUMP = {"==": 0x1d, "!=": 0x5d, ">": 0x2d, ">=": 0x3d, "<": 0xad, "<=": 0xbd}
 NOT = {"==": "!=", "!=": "==", ">": "<=", "<=": ">", "<": ">=", ">=": "<"}
 FLIP = {"==": "==", "!=": "!=", ">": "<", "<": ">", ">=": "<=", "<=": ">="}
@@ -73,15 +73,20 @@ def emit_core(asm, wide, a, b, c, x, z):
 
 # --- which instruction is this? ------------------------------------------
 
-def header(ins):
-    """[(code to load r2, expected value)] in the order that never reads past an account that was not checked."""
+def header(ins, writable_signers=frozenset()):
+    """[(code to load r2, expected value)] in the order that never reads past an account that was not checked.
+
+    The flags are compared as one word, so an account with unusual ones, such as a program, takes the ordinary code.
+    ``writable_signers``: offsets where a signer is expected to be writable too, to share the test with another instruction."""
     tests, at = [(((LDX, 2, 1, 0, 0),), len(ins.accounts))], 8
     for _, kind, typ in ins.accounts:
         size = data_size(ins, kind, typ)
-        if kind in SIGNS:  # not a duplicate, and signed
+        if kind == "payer" or kind == "signer" and at in writable_signers:
+            tests.append((((LDX, 2, 1, at, 0),), 0x101ff))  # not a duplicate, signed and writable
+        elif kind in SIGNS:
             tests.append((((LDXH, 2, 1, at, 0),), 0x1ff))
-        elif kind in WRITES:  # not a duplicate, and writable
-            tests.append((((LDX, 2, 1, at, 0), (AND, 2, 0, 0, 0xff00ff)), 0x100ff))
+        elif kind in WRITES:
+            tests.append((((LDX, 2, 1, at, 0),), 0x100ff))
         else:
             tests.append((((LDXB, 2, 1, at, 0),), 255))
         tests.append((((LDX, 2, 1, at + 80, 0),), size))
@@ -105,7 +110,9 @@ def dispatch(gen, plans, depth, fail):
         after = asm.fresh("other") if n + 1 < len(groups) else fail
         for row in load:
             asm.op(row[0], row[1], row[2], row[3], row[4])
-        values = list(dict.fromkeys(p.tests[depth][1] for p in members))
+        # The larger group has more questions to come, so it can afford to be asked about last.
+        values = [p.tests[depth][1] for p in members]
+        values = sorted(dict.fromkeys(values), key=values.count)
         for k, value in enumerate(values):
             miss = asm.fresh("differs") if k + 1 < len(values) else after
             if imm(value):
@@ -127,8 +134,8 @@ def dispatch(gen, plans, depth, fail):
 # --- the body, first as values and then as registers ---------------------
 
 class Plan:
-    def __init__(self, gen, ins, slow):
-        self.gen, self.ins, self.slow, self.tests = gen, ins, slow, header(ins)
+    def __init__(self, gen, ins, slow, writable_signers=frozenset()):
+        self.gen, self.ins, self.slow, self.tests = gen, ins, slow, header(ins, writable_signers)
         self.nodes, self.known, self.steps = [], {}, []
         self.memory, self.version, self.stored = {}, 0, False
         self.high, self.low, self.sums, self.at_least = {}, {}, [], set()
@@ -366,7 +373,6 @@ class Plan:
         for name, kind, typ in self.ins.accounts:
             at = self.at[name]
             if kind == "payer":
-                self.steps.append(("writable", at + 2, bad))
                 for k in range(0, 32, 8):
                     self.check("!=", self.load(at + 40 + k), zero, bad)
         typed = [(self.at[n], t) for n, _, t in self.ins.accounts if t]
@@ -581,11 +587,6 @@ class Plan:
                     asm.op(STX, 1, bring(v, i, {v}), off)
                 overwritten.add(off)  # so the old value can no longer be read back
                 release(self.uses(step), i)
-            else:  # writable
-                reg = take(i)
-                asm.op(LDXB, reg, 1, step[1])
-                asm.jmp(JNEI, reg, 0, step[2], 1)
-                free.insert(0, reg)
         if 0 in used:
             asm.op(MOVI, 0, i=0)
         asm.op(EXIT)

@@ -10,8 +10,8 @@
       "elf_bytes": 43384
     },
     "crust": {
-      "elf_sha256": "0ced918478b7578aa60a3cb727d441dc154877bc35281195b658bf135f8fa111",
-      "elf_bytes": 37504
+      "elf_sha256": "68620429657a35b72690c367733e3d878a7fce9237e57a2b3607c2e1ab3ea46a",
+      "elf_bytes": 37608
     },
     "rust": {
       "elf_sha256": "76516050f2cd5f7688928b291213e233f93eb47c794b23209c11e57b16af7bc4",
@@ -41,6 +41,11 @@
     "rust": 52,
     "rust_tuned": 52
   },
+  "left_to_solana": {
+    "crust": [],
+    "rust": [],
+    "rust_tuned": []
+  },
   "compute_units": {
     "mainnet": {
       "buy": {
@@ -57,16 +62,16 @@
     },
     "crust": {
       "buy": {
-        "median": 142,
-        "worst": 206,
+        "median": 117,
+        "worst": 147,
         "trades": 7121
       },
       "sell": {
-        "median": 156,
-        "worst": 156,
+        "median": 138,
+        "worst": 140,
         "trades": 3948
       },
-      "claim_fees": 88
+      "claim_fees": 78
     },
     "rust": {
       "buy": {
@@ -93,6 +98,76 @@
         "trades": 3948
       },
       "claim_fees": 264
+    }
+  },
+  "more_compute_units": {
+    "mainnet": {
+      "buys_from_0.001_sol": {
+        "median": 1543,
+        "worst": 2600,
+        "trades": 2981
+      },
+      "refused_buys": {
+        "median": 1408,
+        "worst": 2602,
+        "trades": 2948
+      },
+      "refused_sells": {
+        "median": 1309,
+        "worst": 1473,
+        "trades": 5983
+      }
+    },
+    "crust": {
+      "buys_from_0.001_sol": {
+        "median": 128,
+        "worst": 147,
+        "trades": 2981
+      },
+      "refused_buys": {
+        "median": 270,
+        "worst": 558,
+        "trades": 2948
+      },
+      "refused_sells": {
+        "median": 329,
+        "worst": 407,
+        "trades": 5983
+      }
+    },
+    "rust": {
+      "buys_from_0.001_sol": {
+        "median": 782,
+        "worst": 1234,
+        "trades": 2981
+      },
+      "refused_buys": {
+        "median": 436,
+        "worst": 1229,
+        "trades": 2948
+      },
+      "refused_sells": {
+        "median": 448,
+        "worst": 718,
+        "trades": 5983
+      }
+    },
+    "rust_tuned": {
+      "buys_from_0.001_sol": {
+        "median": 508,
+        "worst": 700,
+        "trades": 2981
+      },
+      "refused_buys": {
+        "median": 311,
+        "worst": 705,
+        "trades": 2948
+      },
+      "refused_sells": {
+        "median": 321,
+        "worst": 444,
+        "trades": 5983
+      }
     }
   }
 }

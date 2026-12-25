@@ -3,41 +3,45 @@
   "program": "launchpad",
   "network": "both",
   "source_sha256": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
-  "elf_sha256": "0ced918478b7578aa60a3cb727d441dc154877bc35281195b658bf135f8fa111",
-  "elf_bytes": 37504,
+  "elf_sha256": "68620429657a35b72690c367733e3d878a7fce9237e57a2b3607c2e1ab3ea46a",
+  "elf_bytes": 37608,
   "toolchain": {
     "crust": "0.1.0",
-    "compiler_sha256": "a78b3f6178cb32434c0d3bc37f6d977c895c6ab1c0b648e938eb2707ec8c749a",
+    "compiler_sha256": "f9ef37227143f10508c03384b0e5c53a73ae6c1fc527ba34dd3841debbf8c57e",
     "z3": "5.5.0"
   },
   "bytes": {
     "status": "proved",
-    "paths": 2651,
-    "queries": 93761,
+    "paths": 9545,
+    "queries": 281406,
     "lemmas": {
       "normalized division": {
         "paths": 98,
-        "queries": 4925
+        "queries": 4710
       },
       "128/64 division": {
         "paths": 35,
-        "queries": 1258
+        "queries": 1392
       },
       "128-bit product": {
-        "paths": 1,
-        "queries": 53
+        "paths": 2,
+        "queries": 100
       },
       "short division 1": {
         "paths": 1,
-        "queries": 31
+        "queries": 34
       },
       "short division 2": {
         "paths": 1,
-        "queries": 31
+        "queries": 34
       },
       "short division 3": {
         "paths": 1,
-        "queries": 47
+        "queries": 34
+      },
+      "short division 4": {
+        "paths": 1,
+        "queries": 46
       }
     }
   },
@@ -701,5 +705,5 @@
   ],
   "optimize": true,
   "status": "proved",
-  "seconds": 491.7
+  "seconds": 1489.9
 }

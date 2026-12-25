@@ -42,19 +42,28 @@ class Graphics(unittest.TestCase):
         self.assertEqual(loop["lanes"]["finance-full"]["elf_sha256"], sha)
 
     def test_bonding_curve_claims_match_the_receipts(self):
-        c = render.receipt("replay", "examples/launchpad/results")["compute_units"]
-        c["entry"] = render.receipt("my-result", "examples/launchpad/entries/0sumTX")["compute_units"]["rust"]
-        leader = render.receipt("my-result", "examples/launchpad/entries/0sumTX-round2")["compute_units"]["rust"]
+        folder = "examples/launchpad"
+        c = render.receipt("replay", f"{folder}/results")["compute_units"]
+        rounds = {n: render.receipt("my-result", f"{folder}/entries/{e}")["compute_units"] for n, e in ((1, "0sumTX"), (2, "0sumTX-round2"))}
+        latest = render.receipt("round-3", f"{folder}/results")
+        self.assertEqual((latest["compute_units"]["crust"], latest["compute_units"]["rust"]), (c["crust"], rounds[2]["rust"]))
         both = lambda v: (v["median"], v["worst"])
-        text = (ROOT / "examples/launchpad/CHALLENGE.md").read_text(encoding="utf-8")
-        for name, v, mark in (("**@0sumTX, round 2 leader**", leader, "**"), ("**Crust, round 2**", c["crust"], "**"),
-                              ("@0sumTX, round 1 winner", c["entry"], "")):
+        size = {n: {k: v["elf_bytes"] for k, v in render.receipt("my-result", f"{folder}/entries/{e}")["programs"].items()} for n, e in ((1, "0sumTX"), (2, "0sumTX-round2"))}
+        text = (ROOT / folder / "CHALLENGE.md").read_text(encoding="utf-8")
+        for number, name, v, weight in ((3, "**Crust**", c["crust"], latest["programs"]["crust"]["elf_bytes"]), (2, "[@0sumTX]", rounds[2]["rust"], size[2]["rust"]),
+                                        (2, "**Crust**", rounds[2]["crust"], size[2]["crust"]), (1, "[@0sumTX]", rounds[1]["rust"], size[1]["rust"]),
+                                        (1, "**Crust**", rounds[1]["crust"], size[1]["crust"])):
             (buy, worst_buy), (sell, worst_sell), claim = both(v["buy"]), both(v["sell"]), v["claim_fees"]
-            self.assertIn(f"| {name} | {mark}{buy}{mark} / {worst_buy} | {mark}{sell}{mark} / {worst_sell} | {mark}{claim}{mark} |", text)
-        self.assertIn(f"Crust stands at {c['crust']['buy']['median'] + c['crust']['sell']['median'] + c['crust']['claim_fees']} ", text)
-        self.assertIn(f"@0sumTX stands at {leader['buy']['median'] + leader['sell']['median'] + leader['claim_fees']}.", text)
+            row = f"| {buy} / {worst_buy} | {sell} / {worst_sell} | {claim} | {weight:,} |"
+            self.assertTrue(any(line.startswith(f"| {number} | {name}") and row in line for line in text.splitlines()), (number, name))
+        best = c["crust"]
+        self.assertIn("a buy takes **{}** compute units, a sell **{}** and a claim **{}**".format(best["buy"]["median"], best["sell"]["median"], best["claim_fees"]), text)
+        more = latest["more_compute_units"]
+        for key, line in (("buys_from_0.001_sol", "the medians are {} for Crust and {} for @0sumTX"), ("refused_buys", "{} against {} for a buy"),
+                          ("refused_sells", "{} against {} for a sell")):
+            self.assertIn(line.format(more["crust"][key]["median"], more["rust"][key]["median"]), text)
         site = (ROOT / "site/benchmarks.html").read_text(encoding="utf-8")
-        for k, v in c.items():  # the art, which shows the start of round 2, stops being true if any of these change
+        for k, v in {**c, "hand": rounds[2]["rust"]}.items():  # "ahead in every column" and the art stop being true if any of these change
             self.assertIn(f"{10 ** 6 // v['buy']['median']:,}", site)
             if k != "crust":
                 self.assertTrue(all(c["crust"][op]["median"] < v[op]["median"] for op in ("buy", "sell"))

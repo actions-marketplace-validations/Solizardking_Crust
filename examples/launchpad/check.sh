@@ -21,6 +21,11 @@ cd "$root"
 python3 -m native.launchpad_replay --cases 20000 --rust "$out/plain/launchpad_rust.so" \
   --rust-tuned "$out/tuned/launchpad_rust.so" --out "$out/replay.json" > /dev/null
 cmp "$out/replay.json" "$here/results/replay.json"
+# Beat this curve: Crust beside the best entry so far, which needs only Python to build.
+python3 "$here/entries/0sumTX-round2/build.py" --out "$out/entry.so" > /dev/null
+python3 -m native.launchpad_replay --cases 20000 --rust "$out/entry.so" --out "$out/round-3.json" > /dev/null
+cmp "$out/round-3.json" "$here/results/round-3.json"
+python3 scripts/launchpad_page.py && python3 scripts/competition_page.py --check
 python3 -m native.launchpad_walk --verifier "$out/verifier/crust_launch_verifier.so" --out "$out/walk.json" > /dev/null
 cmp "$out/walk.json" "$here/results/walk.json"
 python3 -m native.launchpad_devnet --verifier "$out/verifier-devnet/crust_launch_verifier.so" --out-dir "$out/devnet" > /dev/null

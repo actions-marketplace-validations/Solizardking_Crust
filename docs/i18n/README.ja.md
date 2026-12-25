@@ -212,7 +212,7 @@ jobs:
 
 [`examples/launchpad/`](../../examples/launchpad/README.md) は、Crust で書かれた実験的なボンディングカーブです。[書かれた 103 件のルールのうち 103 件](../../examples/launchpad/results/proof.json)がコンパイル後のバイト列で成り立つことを、Z3 が示しています。**監査は受けておらず、Mainnet での使用は厳禁です。** 資金を入れないでください。[launch.crust.trade](https://launch.crust.trade) は Devnet 専用です。
 
-[Beat this curve](https://crust.trade/competition) は、同じ 20,000 回の取引でコンピュートユニットを競う公開コンペティションです([ルールと応募作品](../../examples/launchpad/CHALLENGE.md))。第 1 ラウンドは @0sumTX が優勝しました。開催中の第 2 ラウンドでも首位です。
+[Beat this curve](https://crust.trade/competition) は、同じ 20,000 回の取引でコンピュートユニットを競う公開コンペティションです([ルールと応募作品](../../examples/launchpad/CHALLENGE.md))。第 1・第 2 ラウンドは @0sumTX が優勝しました。第 3 ラウンドは Crust が首位で、誰でも再現できるように結果を固定しています。次の目標は、買いを 100 CU 未満にすることです。
 
 ## デプロイ
 

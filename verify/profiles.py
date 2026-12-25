@@ -4,6 +4,12 @@ A profile names a layout and, when one exists, a specification the symbolic
 engine can check.  JSON profiles may embed a restricted predicate language
 over instruction words and pre-state account words.  Unknown names fail
 closed; they never invent a proof obligation.
+
+Receipt names record provenance: ``resolve_profile`` reports a built-in
+specification as ``builtin:<name>`` and a specification stated by a
+caller-supplied document as ``file:<name>``.  A document may call itself
+``counter``; the prefix is what keeps its receipt from reading as the
+built-in ``counter`` rule.
 """
 from __future__ import annotations
 
@@ -48,6 +54,7 @@ def finance_spec_for(opcode):
 
     spec.opcode = opcode
     spec.name = f"finance-opcode-{opcode if opcode is not None else 'unknown'}"
+    spec.origin = "builtin"
     return spec
 
 
@@ -178,6 +185,7 @@ def spec_from_dict(raw):
         return accept, post
 
     spec.name = raw.get("name") or "predicate"
+    spec.origin = "file"
     return spec
 
 
@@ -197,6 +205,7 @@ def load_spec(source, opcode=None):
         if spec is None:
             return None
         spec.name = text
+        spec.origin = "builtin"
         return spec
     path = Path(text)
     if path.suffix == ".crust":
@@ -247,6 +256,13 @@ def resolve_profile(abi, spec=None, opcode=None, crust_spec=None):
         spec_name = None if spec is None else str(spec)
     else:
         spec_name = getattr(spec_fn, "name", None) or (str(spec) if spec is not None else layout.name)
+        origin = getattr(spec_fn, "origin", None)
+        if origin is None and any(spec_fn is fn for fn in BUILTIN_SPECS.values() if fn is not None):
+            # A built-in passed directly as a callable never went through
+            # load_spec, so it carries no tag; its identity is the tag.
+            origin = "builtin"
+        if origin is not None:
+            spec_name = f"{origin}:{spec_name}"
     return layout, spec_fn, spec_name
 
 

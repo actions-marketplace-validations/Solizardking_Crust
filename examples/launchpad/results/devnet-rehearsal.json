@@ -4,7 +4,7 @@
  "network": "local",
  "deployed": false,
  "source_sha256": "9b5aa946d9e5cecce7742b86f94de629c274e21edc747d5822519038a6d102fe",
- "elf_sha256": "7ad5315b4d3acbf8779bf71cd87751917d25e69f9508f6fb5dcab8b22253e27e",
+ "elf_sha256": "58f3411c427fbdc7250103362f0f12c41fba12dba36c90b00792f0ed8ce451e4",
  "verifier_sha256": "299abcc936e21c757abf4a84577dd1c53ece375ccd1a4bd7e028852d9c09213b",
  "signed_for_genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
  "passed": 18,
@@ -38,37 +38,37 @@
   {
    "step": "refused: buy with a minimum one token unit too high",
    "result": 6008,
-   "compute_units": 259
+   "compute_units": 499
   },
   {
    "step": "buy for 1 SOL",
    "result": 0,
-   "compute_units": 292
+   "compute_units": 278
   },
   {
    "step": "refused: buy without paying",
    "result": 6009,
-   "compute_units": 124
+   "compute_units": 263
   },
   {
    "step": "refused: sell someone else's position",
    "result": 6013,
-   "compute_units": 78
+   "compute_units": 180
   },
   {
    "step": "refused: sell tokens the position does not hold",
    "result": 2,
-   "compute_units": 129
+   "compute_units": 376
   },
   {
    "step": "sell a tenth",
    "result": 0,
-   "compute_units": 156
+   "compute_units": 138
   },
   {
    "step": "give an agent 2 SOL to spend",
    "result": 0,
-   "compute_units": 441
+   "compute_units": 438
   },
   {
    "step": "the agent buys for its owner",
@@ -103,12 +103,12 @@
   {
    "step": "refused: claim the fees to another wallet",
    "result": 6017,
-   "compute_units": 43
+   "compute_units": 106
   },
   {
    "step": "claim the fees",
    "result": 0,
-   "compute_units": 88
+   "compute_units": 78
   },
   {
    "step": "lock the fee wallet to a post-quantum key",
@@ -143,47 +143,47 @@
   {
    "step": "refused: a thief with the Ed25519 key and their own post-quantum key",
    "result": 6029,
-   "compute_units": 126
+   "compute_units": 124
   },
   {
    "step": "refused: the post-quantum signature without the creator",
    "result": 6027,
-   "compute_units": 112
+   "compute_units": 110
   },
   {
    "step": "refused: a fee-wallet signature used to replace the key",
    "result": 6038,
-   "compute_units": 168
+   "compute_units": 166
   },
   {
    "step": "refused: a copy of the verdict made by another program",
    "result": 1,
-   "compute_units": 97
+   "compute_units": 95
   },
   {
    "step": "refused: a signature for another curve",
    "result": 6030,
-   "compute_units": 138
+   "compute_units": 136
   },
   {
    "step": "move the fee wallet with both signatures",
    "result": 0,
-   "compute_units": 171
+   "compute_units": 169
   },
   {
    "step": "refused: the same signature again",
    "result": 6033,
-   "compute_units": 158
+   "compute_units": 156
   },
   {
    "step": "replace the post-quantum key",
    "result": 0,
-   "compute_units": 185
+   "compute_units": 183
   },
   {
    "step": "refused: the old post-quantum key after it was replaced",
    "result": 6029,
-   "compute_units": 126
+   "compute_units": 124
   },
   {
    "step": "refused: graduate too early",
@@ -198,12 +198,12 @@
   {
    "step": "fill the curve",
    "result": 0,
-   "compute_units": 356
+   "compute_units": 297
   },
   {
    "step": "refused: buy from a full curve",
    "result": 6005,
-   "compute_units": 201
+   "compute_units": 261
   },
   {
    "step": "graduate",
@@ -251,7 +251,7 @@
  "rehearsal_address": true,
  "target_lamports": 6100000000,
  "program_bytes": {
-  "launchpad": 37504,
+  "launchpad": 37608,
   "verifier": 283392
  }
 }

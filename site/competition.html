@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <title>Beat this curve: the Crust compute competition</title>
-<meta name="description" content="One Solana bonding curve, any language, and the fewest compute units wins. See the numbers to beat and how to enter.">
+<meta name="description" content="One Solana bonding curve, any language, and the fewest compute units wins. Round 3 is frozen. The next goal is a buy under 100.">
 <meta property="og:title" content="Beat this curve.">
 <meta property="og:description" content="One Solana bonding curve. Any language. The fewest compute units wins.">
 <meta property="og:type" content="website">
@@ -33,7 +33,8 @@
   <a class="brand" href="https://crust.trade/" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
   <nav aria-label="Primary">
     <a href="#beat">Numbers to beat</a>
-    <a href="#record">The record</a>
+    <a href="#goal">Next goal</a>
+    <a class="opt" href="#record">The record</a>
     <a href="#scores">Scoreboard</a>
     <a class="opt" href="#limits">Limits</a>
     <a class="opt" href="launchpad.html">Launchpad</a>
@@ -46,47 +47,78 @@
 <div class="hero lp-hero">
   <div class="pitch">
     <h1>Beat this <span class="grad">curve.</span></h1>
-    <p class="lede">One Solana bonding curve. Any language. The fewest compute units wins. 0sumTX holds every record right now. Your turn.</p>
-    <div class="lp-chips"><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 11V1.5h6.5L7.8 4l1.7 2.5H3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Round 2 open</span><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-cu="facts.cases">20,000</span> trades, <span data-cu="facts.disagreements">0</span> differences</span><span class="chip warn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 11 10.5H1ZM6 5v2.6M6 8.9v.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Local test VM</span></div>
+    <p class="lede">One Solana bonding curve. Any language. The fewest compute units wins. 0sumTX won the first two rounds. Crust leads round 3. Next goal: a buy under 100.</p>
+    <div class="lp-chips"><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 11V1.5h6.5L7.8 4l1.7 2.5H3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Next: a buy under 100</span><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-cu="facts.rules">103</span> rules proved</span><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-cu="facts.cases">20,000</span> trades, <span data-cu="facts.disagreements">0</span> differences</span><span class="chip warn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 11 10.5H1ZM6 5v2.6M6 8.9v.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Local test VM</span></div>
     <div class="cta"><a class="btn primary" href="#enter">Enter the competition</a><a class="btn" href="https://github.com/Solizardking/Crust/blob/main/examples/launchpad/CHALLENGE.md">Read the rules</a></div>
     <p class="fine">There is no prize. The curve is experimental and unaudited, so don't fund it.</p>
   </div>
 
   <div class="card desk race-card" id="race">
     <div class="top"><h2 class="label">Buys per million compute units</h2><button class="btn small" type="button" id="again" hidden>Race again</button></div>
-    <div class="lane lead gold"><p>0sumTX, sBPF by hand <b data-cu="r2.entry.per_million">8,333</b></p><i data-bar="r2.entry.per_million" style="width:100.00%"></i></div>
-    <div class="lane crust"><p>Crust <b data-cu="r2.crust.per_million">7,042</b></p><i data-bar="r2.crust.per_million" style="width:84.51%"></i></div>
-    <div class="lane gold"><p>0sumTX, plain Rust <b data-cu="r1.entry.per_million">6,024</b></p><i data-bar="r1.entry.per_million" style="width:72.29%"></i></div>
-    <div class="lane"><p>Rust, tuned division <b data-cu="rust_tuned.per_million">2,475</b></p><i data-bar="rust_tuned.per_million" style="width:29.70%"></i></div>
-    <div class="lane"><p>Rust, idiomatic <b data-cu="rust.per_million">1,897</b></p><i data-bar="rust.per_million" style="width:22.76%"></i></div>
-    <div class="lane"><p>Lean, the earlier mainnet curve <b data-cu="mainnet.per_million">686</b></p><i data-bar="mainnet.per_million" style="width:8.23%"></i></div>
+    <div class="lane lead crust"><p>Crust <b data-cu="r3.crust.per_million">8,547</b></p><i data-bar="r3.crust.per_million" style="width:100.00%"></i></div>
+    <div class="lane gold"><p>0sumTX, sBPF by hand <b data-cu="r2.entry.per_million">8,333</b></p><i data-bar="r2.entry.per_million" style="width:97.50%"></i></div>
+    <div class="lane gold"><p>0sumTX, plain Rust <b data-cu="r1.entry.per_million">6,024</b></p><i data-bar="r1.entry.per_million" style="width:70.48%"></i></div>
+    <div class="lane"><p>Rust, tuned division <b data-cu="rust_tuned.per_million">2,475</b></p><i data-bar="rust_tuned.per_million" style="width:28.96%"></i></div>
+    <div class="lane"><p>Rust, idiomatic <b data-cu="rust.per_million">1,897</b></p><i data-bar="rust.per_million" style="width:22.19%"></i></div>
+    <div class="lane"><p>Lean, the earlier mainnet curve <b data-cu="mainnet.per_million">686</b></p><i data-bar="mainnet.per_million" style="width:8.03%"></i></div>
     <p class="fine">Worked out from the recorded median buys, not run in your browser.</p>
   </div>
 </div>
 
 <section class="alt" id="beat" aria-labelledby="h-beat">
-  <div class="head"><h2 id="h-beat">The numbers to beat.</h2><p>Compute units per call, as the median over accepted trades. Beat any one and you lead that column.</p></div>
+  <div class="head"><h2 id="h-beat">The numbers to beat.</h2><p>Compute units per call, as the median over accepted trades. Round 3 is frozen in <a href="https://github.com/Solizardking/Crust/blob/main/examples/launchpad/RELEASE-curve-benchmark-v3.md">one set of release notes</a>, so anyone can rebuild it, run it and get the same numbers.</p></div>
   <div class="scores">
-    <div class="card score"><span class="label">Buy</span><b class="big" data-cu="r2.entry.buy">120</b><p>Held by 0sumTX</p><p class="fine">Crust takes <span data-cu="r2.crust.buy">142</span></p></div>
-    <div class="card score"><span class="label">Sell</span><b class="big" data-cu="r2.entry.sell">142</b><p>Held by 0sumTX</p><p class="fine">Crust takes <span data-cu="r2.crust.sell">156</span></p></div>
-    <div class="card score"><span class="label">Claim fees</span><b class="big" data-cu="r2.entry.claim_fees">79</b><p>Held by 0sumTX</p><p class="fine">Crust takes <span data-cu="r2.crust.claim_fees">88</span></p></div>
-    <div class="card score"><span class="label">All three, with a proof</span><b class="big" data-cu="r2.entry.total">341</b><p>Held by 0sumTX</p><p class="fine">Crust takes <span data-cu="r2.crust.total">386</span></p></div>
+    <div class="card score"><span class="label">Buy</span><b class="big" data-cu="r3.crust.buy">117</b><p>Held by Crust</p><p class="fine">0sumTX takes <span data-cu="r2.entry.buy">120</span></p></div>
+    <div class="card score"><span class="label">Sell</span><b class="big" data-cu="r3.crust.sell">138</b><p>Held by Crust</p><p class="fine">0sumTX takes <span data-cu="r2.entry.sell">142</span></p></div>
+    <div class="card score"><span class="label">Claim fees</span><b class="big" data-cu="r3.crust.claim_fees">78</b><p>Held by Crust</p><p class="fine">0sumTX takes <span data-cu="r2.entry.claim_fees">79</span></p></div>
+    <div class="card score"><span class="label">All three, with a proof</span><b class="big" data-cu="r3.crust.total">333</b><p>Held by Crust</p><p class="fine">0sumTX takes <span data-cu="r2.entry.total">341</span></p></div>
   </div>
   <p class="fine" style="margin-top:20px;max-width:60em">The last one is for entries with a machine-checked proof that the compiled program gives the right answer for every input. Any prover counts.</p>
 </section>
 
-<section id="record" aria-labelledby="h-record">
-  <div class="head"><h2 id="h-record">The record keeps falling.</h2><p>Median buy, in compute units. Every step came from someone beating the last one.</p></div>
+<section id="goal" aria-labelledby="h-goal">
+  <div class="head"><h2 id="h-goal">Next goal: a buy under 100.</h2><p>Same curve, same trades, same refusals. Nobody has entered one yet. This is where the <span data-cu="r3.crust.buy">117</span> of our median buy go.</p></div>
+  <div class="card map">
+    <div class="stack" aria-hidden="true"><i style="flex:20">20</i><i style="flex:20">20</i><i style="flex:8">8</i><i style="flex:24">24</i><i class="trade" style="flex:45">45</i><u style="left:85.47%">100</u></div>
+    <ul>
+      <li><b data-part="layout">20</b><span>Which instruction it is, and the number, size and flags of the accounts</span></li>
+      <li><b data-part="ours">20</b><span>Both accounts belong to this program</span></li>
+      <li><b data-part="type">8</b><span>Both are of the right type, and the curve is still trading</span></li>
+      <li><b data-part="belongs">24</b><span>The position belongs to this curve and this buyer</span></li>
+      <li class="trade"><b data-part="trade">45</b><span>The trade: fee, price, limits, and saving the result</span></li>
+    </ul>
+  </div>
+  <div class="trio">
+    <div class="card"><h3>Solana may do a check for you</h3><p>It stops any program that changes an account it doesn't own. So an owner check can go if every accepted buy changes that account. List what you leave to Solana, and why it always works.</p></div>
+    <div class="card"><h3>It looks possible</h3><p>A scratch copy of our program without the two owner checks takes 97, and every bad call still fails. We haven't proved that version, so it doesn't count. The spot is open.</p></div>
+    <div class="card"><h3>Two titles</h3><p><b>Fast</b> goes to the lowest median buy. <b>Proved</b> goes to the lowest one with a machine-checked proof for every input. <a href="https://github.com/Solizardking/Crust/blob/main/examples/launchpad/CHALLENGE.md#2-get-a-buy-under-100">Read the exact goal</a>.</p></div>
+  </div>
+</section>
+
+<section class="alt" id="record" aria-labelledby="h-record">
+  <div class="head"><h2 id="h-record">The record keeps falling.</h2><p>Median buy, in compute units. Every step came from someone beating the last one. Crust's own program hasn't changed since round 2. Only the compiler has.</p></div>
   <ol class="record">
     <li class="crust"><b data-cu="r1.crust.buy">230</b><i data-tall="r1.crust.buy" style="height:100.00%"></i><strong>Crust</strong><span>First compiler</span><em>Round 1</em></li>
     <li class="gold"><b data-cu="r1.entry.buy">166</b><i data-tall="r1.entry.buy" style="height:72.17%"></i><strong>0sumTX</strong><span>Plain Rust</span><em>Round 1</em><u>Won</u></li>
     <li class="crust"><b data-cu="r2.crust.buy">142</b><i data-tall="r2.crust.buy" style="height:61.74%"></i><strong>Crust</strong><span>Fast instructions</span><em>Round 2</em></li>
-    <li class="gold"><b data-cu="r2.entry.buy">120</b><i data-tall="r2.entry.buy" style="height:52.17%"></i><strong>0sumTX</strong><span>sBPF by hand</span><em>Round 2</em><u>Leads</u></li>
+    <li class="gold"><b data-cu="r2.entry.buy">120</b><i data-tall="r2.entry.buy" style="height:52.17%"></i><strong>0sumTX</strong><span>sBPF by hand</span><em>Round 2</em><u>Won</u></li>
+    <li class="crust"><b data-cu="r3.crust.buy">117</b><i data-tall="r3.crust.buy" style="height:50.87%"></i><strong>Crust</strong><span>New planner</span><em>Round 3</em><u>Leads</u></li>
   </ol>
   <div class="trio">
-    <div class="card"><h3>Round 1 went to 0sumTX</h3><p>A Rust program with no dependencies beat Crust in all three columns in less than a day. It showed us where our compiler wasted compute.</p></div>
-    <div class="card"><h3>Crust came back faster</h3><p>The compiler learned to write a fast copy of a busy instruction and to prove it. Crust led again, but not for long.</p></div>
-    <div class="card"><h3>Then 0sumTX went lower</h3><p>This time in sBPF written by hand, instruction by instruction, with a proof of its own. It took every column.</p></div>
+    <div class="card"><h3>Round 1: 0sumTX</h3><p>A Rust program with no dependencies beat Crust in all three columns in less than a day. It showed us where our compiler wasted compute.</p></div>
+    <div class="card"><h3>Round 2: 0sumTX again</h3><p>We fixed the compiler and went ahead. The answer was sBPF written by hand, instruction by instruction, with a proof of its own. It took every column.</p></div>
+    <div class="card"><h3>Round 3: Crust, for now</h3><p>Same source file, better compiler. Crust is ahead of the handwritten entry by <span data-cu="lead.buy">3</span> on buys, <span data-cu="lead.sell">4</span> on sells and <span data-cu="lead.claim_fees">1</span> on claims.</p></div>
+  </div>
+  <figure class="poster"><a href="https://github.com/Solizardking/Crust/blob/main/marketing/crust-curve-race.png"><img loading="lazy" src="benchmarks/crust-curve-race.webp" width="2000" height="1125" alt="Round three. Beat this curve. Five programs race up a bonding curve, and Crust crosses the line just ahead of 0sumTX: 8,547 buys per million compute units against 8,333"></a><figcaption>Share it. <a href="https://raw.githubusercontent.com/Solizardking/Crust/main/marketing/crust-curve-race.png">Open the full-size PNG</a></figcaption></figure>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+  <div class="head"><h2 id="h-how">How a compiler beat handwritten code.</h2><p>All of it is general compiler work, on with <code>--optimize</code>. Nothing in it knows about this curve.</p></div>
+  <div class="quad4">
+    <div class="card"><h3>Fewer checks</h3><p>One test can cover several overflow checks. A check that another one already settles is left out.</p></div>
+    <div class="card"><h3>Cheaper division</h3><p>A small product is divided directly. A large one is guessed from its top bits and corrected once, exactly.</p></div>
+    <div class="card"><h3>No wasted moves</h3><p>A search orders the steps so that almost nothing is copied or read twice.</p></div>
+    <div class="card"><h3>And then a proof</h3><p>Z3 checks the finished bytes against the source for every input. An early version of this planner had bugs that thousands of random trades missed.</p></div>
   </div>
 </section>
 
@@ -95,8 +127,9 @@
   <div class="scroll" tabindex="0" role="region" aria-labelledby="h-scores"><table>
     <thead><tr><th>Round</th><th>Program</th><th class="num">Buy</th><th class="num">Sell</th><th class="num">Claim</th><th class="num">Total</th><th class="num">Bytes</th><th>Proof</th><th>Result</th></tr></thead>
     <tbody>
-      <tr class="lead"><td>2</td><td><b><a href="https://github.com/Solizardking/Crust/pull/346">0sumTX</a></b><br><small>sBPF by hand</small></td><td class="num"><b data-cu="r2.entry.buy">120</b> <small>/ <span data-cu="r2.entry.buy.worst">153</span></small></td><td class="num"><b data-cu="r2.entry.sell">142</b> <small>/ <span data-cu="r2.entry.sell.worst">142</span></small></td><td class="num"><b data-cu="r2.entry.claim_fees">79</b></td><td class="num"><b data-cu="r2.entry.total">341</b></td><td class="num"><span data-cu="r2.entry.bytes">7,240</span></td><td><span data-cu="r2.entry.rules">24</span> rules</td><td><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 11V1.5h6.5L7.8 4l1.7 2.5H3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Leads</span></td></tr>
-      <tr><td>2</td><td><b>Crust</b><br><small>Compiled from launchpad.crust</small></td><td class="num"><b data-cu="r2.crust.buy">142</b> <small>/ <span data-cu="r2.crust.buy.worst">206</span></small></td><td class="num"><b data-cu="r2.crust.sell">156</b> <small>/ <span data-cu="r2.crust.sell.worst">156</span></small></td><td class="num"><b data-cu="r2.crust.claim_fees">88</b></td><td class="num"><b data-cu="r2.crust.total">386</b></td><td class="num"><span data-cu="r2.crust.bytes">37,504</span></td><td><span data-cu="facts.rules">103</span> rules</td><td></td></tr>
+      <tr class="lead"><td>3</td><td><b>Crust</b><br><small>Compiled from launchpad.crust</small></td><td class="num"><b data-cu="r3.crust.buy">117</b> <small>/ <span data-cu="r3.crust.buy.worst">147</span></small></td><td class="num"><b data-cu="r3.crust.sell">138</b> <small>/ <span data-cu="r3.crust.sell.worst">140</span></small></td><td class="num"><b data-cu="r3.crust.claim_fees">78</b></td><td class="num"><b data-cu="r3.crust.total">333</b></td><td class="num"><span data-cu="r3.crust.bytes">37,608</span></td><td><span data-cu="facts.rules">103</span> rules</td><td><span class="chip ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 11V1.5h6.5L7.8 4l1.7 2.5H3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Leads</span></td></tr>
+      <tr><td>2</td><td><b><a href="https://github.com/Solizardking/Crust/pull/346">0sumTX</a></b><br><small>sBPF by hand</small></td><td class="num"><b data-cu="r2.entry.buy">120</b> <small>/ <span data-cu="r2.entry.buy.worst">153</span></small></td><td class="num"><b data-cu="r2.entry.sell">142</b> <small>/ <span data-cu="r2.entry.sell.worst">142</span></small></td><td class="num"><b data-cu="r2.entry.claim_fees">79</b></td><td class="num"><b data-cu="r2.entry.total">341</b></td><td class="num"><span data-cu="r2.entry.bytes">7,240</span></td><td><span data-cu="r2.entry.rules">24</span> rules</td><td><span class="chip won"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 11V1.5h6.5L7.8 4l1.7 2.5H3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Won round 2</span></td></tr>
+      <tr><td>2</td><td><b>Crust</b><br><small>Same source, older compiler</small></td><td class="num"><b data-cu="r2.crust.buy">142</b> <small>/ <span data-cu="r2.crust.buy.worst">206</span></small></td><td class="num"><b data-cu="r2.crust.sell">156</b> <small>/ <span data-cu="r2.crust.sell.worst">156</span></small></td><td class="num"><b data-cu="r2.crust.claim_fees">88</b></td><td class="num"><b data-cu="r2.crust.total">386</b></td><td class="num"><span data-cu="r2.crust.bytes">37,504</span></td><td><span data-cu="facts.rules">103</span> rules</td><td></td></tr>
       <tr><td>1</td><td><b><a href="https://github.com/Solizardking/Crust/pull/308">0sumTX</a></b><br><small>Plain Rust</small></td><td class="num"><b data-cu="r1.entry.buy">166</b> <small>/ <span data-cu="r1.entry.buy.worst">390</span></small></td><td class="num"><b data-cu="r1.entry.sell">246</b> <small>/ <span data-cu="r1.entry.sell.worst">271</span></small></td><td class="num"><b data-cu="r1.entry.claim_fees">92</b></td><td class="num"><b data-cu="r1.entry.total">504</b></td><td class="num"><span data-cu="r1.entry.bytes">9,096</span></td><td>None</td><td><span class="chip won"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 11V1.5h6.5L7.8 4l1.7 2.5H3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Won round 1</span></td></tr>
       <tr><td>1</td><td><b>Crust</b><br><small>Older source and compiler</small></td><td class="num"><b data-cu="r1.crust.buy">230</b> <small>/ <span data-cu="r1.crust.buy.worst">454</span></small></td><td class="num"><b data-cu="r1.crust.sell">317</b> <small>/ <span data-cu="r1.crust.sell.worst">336</span></small></td><td class="num"><b data-cu="r1.crust.claim_fees">129</b></td><td class="num"><b data-cu="r1.crust.total">676</b></td><td class="num"><span data-cu="r1.crust.bytes">34,048</span></td><td>Proved</td><td></td></tr>
       <tr><td></td><td><b>Rust, tuned division</b><br><small>Written by us</small></td><td class="num"><b data-cu="rust_tuned.buy">404</b> <small>/ <span data-cu="rust_tuned.buy.worst">700</span></small></td><td class="num"><b data-cu="rust_tuned.sell">497</b> <small>/ <span data-cu="rust_tuned.sell.worst">509</span></small></td><td class="num"><b data-cu="rust_tuned.claim_fees">264</b></td><td class="num"><b data-cu="rust_tuned.total">1,165</b></td><td class="num"><span data-cu="rust_tuned.bytes">10,984</span></td><td>None</td><td></td></tr>
@@ -119,7 +152,7 @@
   <h3 class="sub">Four rules</h3>
   <ul class="gaps">
     <li><b>Same answers.</b> All <span data-cu="facts.cases">20,000</span> trades match, with the default seed.</li>
-    <li><b>Same checks.</b> All <span data-cu="facts.bad_calls">52</span> bad calls are refused, and every check in the source is there. We also read each entry, because <span data-cu="facts.bad_calls">52</span> calls can't cover everything.</li>
+    <li><b>Same refusals.</b> All <span data-cu="facts.bad_calls">52</span> bad calls fail, and so does everything else the source refuses. We also read each entry, because <span data-cu="facts.bad_calls">52</span> calls can't cover everything.</li>
     <li><b>General code.</b> No special cases for the test's seed, keys or amounts.</li>
     <li><b>Anyone can rebuild it.</b> Include the source, a lock file, the build command with tool versions, and the program's SHA-256.</li>
   </ul>
@@ -129,6 +162,8 @@
   <div class="head"><h2 id="h-limits">What this does and doesn't show.</h2></div>
   <ul class="gaps">
     <li><b>It is one program.</b> Three instructions, in a local VM. A win here, ours or yours, says nothing about every program.</li>
+    <li><b>Our lead is small.</b> Most of the test's buys are tiny. On buys of 0.001 SOL or more, Crust takes <span data-cu="r3.crust.ordinary">128</span> and 0sumTX <span data-cu="r2.entry.ordinary">130</span>.</li>
+    <li><b>Refused trades cost Crust more.</b> A refused buy takes <span data-cu="r3.crust.refused_buys">270</span>, against <span data-cu="r2.entry.refused_buys">97</span> for 0sumTX. The fast code hands anything unusual to the ordinary code, which starts over.</li>
     <li><b>We wrote the test.</b> If you think it's unfair, <a href="https://github.com/Solizardking/Crust/issues">open an issue</a>.</li>
     <li><b>None of it is ready for money.</b> The launchpad is experimental, unaudited and <a href="launchpad.html#status">NO-GO for mainnet</a>.</li>
   </ul>

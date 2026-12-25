@@ -240,6 +240,7 @@ def compare(sides, vm, cases, rng_seed=20261223):
     rng = random.Random(rng_seed)
     counts = {"buy": [0, 0], "sell": [0, 0]}
     filled, units = 0, {side.name: {"buy": [], "sell": []} for side in sides}
+    more = {side.name: {"buys_from_0.001_sol": [], "refused_buys": [], "refused_sells": []} for side in sides}
     for n in range(cases):
         s = draw_state(rng)
         op, amount, minimum = draw_trade(rng, s)
@@ -254,12 +255,17 @@ def compare(sides, vm, cases, rng_seed=20261223):
             filled += rows[0][2]["full"]
             for side, row in zip(sides, rows):
                 units[side.name][op].append(row[1])
+                if op == "buy" and amount >= 10**6:
+                    more[side.name]["buys_from_0.001_sol"].append(row[1])
         elif rows[0][2] != {**s, "full": 0, "cash": s["sol"] + s["creator_fees"] + s["protocol_fees"]}:
             raise Failed(f"case {n}: a refused trade changed something")
+        else:
+            for side, row in zip(sides, rows):
+                more[side.name][f"refused_{op}s"].append(row[1])
     if not (filled and all(min(c) > cases // 50 for c in counts.values())):
         raise Failed(f"the sample is too one-sided: {counts}, {filled} filled")
     return {"cases": cases, "seed": rng_seed, "disagreements": 0, "filled_the_curve": filled,
-            **{op: {"accepted": c[1], "refused": c[0]} for op, c in counts.items()}}, units
+            **{op: {"accepted": c[1], "refused": c[0]} for op, c in counts.items()}}, units, more
 
 
 def claims(sides, vm):
@@ -349,25 +355,45 @@ def bad_calls(vm, side):
     return out
 
 
+# What Solana answers when a program said yes and then broke one of Solana's own rules about accounts.
+SOLANA_RULES = ("ExternalAccountDataModified", "ReadonlyDataModified", "ExternalAccountLamportSpend", "ReadonlyLamportChange")
+
+
 def refusals(vm, side):
-    """Send every bad call. Returns how many there were, or fails on the first one that goes through."""
+    """Send every bad call. Returns (how many there were, which ones Solana refused instead of the program). Fails on the
+    first one that goes through.
+
+    A buy goes out twice. A wallet pays in the same transaction, which makes the buyer's account writable, and a program may
+    have a faster way through for that. So the second time it is writable here too."""
+    from solders.instruction import AccountMeta, Instruction
     rows = bad_calls(vm, side)
+
+    def paying(ix):
+        return Instruction(ix.program_id, bytes(ix.data), [AccountMeta(m.pubkey, m.is_signer, m.is_writable or i == 2) for i, m in enumerate(ix.accounts)])
+
+    def ways(op):
+        return (lambda ix: ix, paying) if op == "buy" else (lambda ix: ix,)
     for op in ("buy", "sell", "claim_fees"):  # the same calls without the change do work
-        rows[0][1]()
-        ix = side.claim() if op == "claim_fees" else side.trade(op, 10**9 if op == "buy" else 10**12, 0)
-        code, _ = vm.send([ix], [vm.trader] if op != "claim_fees" else [])
-        if code:
-            raise Failed(f"{side.name}: a valid {op} was refused with {code}")
+        for way in ways(op):
+            rows[0][1]()
+            ix = way(side.claim() if op == "claim_fees" else side.trade(op, 10**9 if op == "buy" else 10**12, 0))
+            code, _ = vm.send([ix], [vm.trader] if op != "claim_fees" else [])
+            if code:
+                raise Failed(f"{side.name}: a valid {op} was refused with {code}")
+    left = []
     for what, reset, plant, call in rows:
-        reset()
-        plant()
-        ix = call()
-        code, _ = vm.send([ix], [vm.trader] if any(m.is_signer for m in ix.accounts) else [])
-        if code == 0:
-            raise Failed(f"{side.name} accepted a call it has to refuse: {what}")
-        if isinstance(code, str) and "InstructionError" not in code:
-            raise Failed(f"{side.name}: this call never reached the program: {what}: {code}")
-    return len(rows)
+        for way in ways(what.split(":")[0]):
+            reset()
+            plant()
+            ix = way(call())
+            code, _ = vm.send([ix], [vm.trader] if any(m.is_signer for m in ix.accounts) else [])
+            if code == 0:
+                raise Failed(f"{side.name} accepted a call it has to refuse: {what}")
+            if isinstance(code, str) and "InstructionError" not in code:
+                raise Failed(f"{side.name}: this call never reached the program: {what}: {code}")
+            if isinstance(code, str) and any(rule in code for rule in SOLANA_RULES) and what not in left:
+                left.append(what)
+    return len(rows), left
 
 
 def middle(rows):
@@ -380,15 +406,17 @@ def run(cases=2000, rust=None, rust_tuned=None):
     programs = {"mainnet": mainnet_elf(), "crust": build.elf, **{n: Path(p).read_bytes() for n, p in (("rust", rust), ("rust_tuned", rust_tuned)) if p}}
     vm = Vm(programs)
     sides = [Mainnet(vm), *(Crust(vm, build.program, n) for n in programs if n != "mainnet")]
-    parity, units = compare(sides, vm, cases)
+    parity, units, more = compare(sides, vm, cases)
     claim = claims(sides, vm)
     refused = {side.name: refusals(vm, side) for side in sides if side.name != "mainnet"}
     return {"schema": "crust/launchpad-replay/v1", "runtime": vm.runtime, "network": "local", "deployed": False,
             "source_sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
             "programs": {n: {"elf_sha256": hashlib.sha256(e).hexdigest(), "elf_bytes": len(e)} for n, e in programs.items()},
-            "parity": parity, "bad_calls_refused": refused,
+            "parity": parity, "bad_calls_refused": {n: count for n, (count, _) in refused.items()},
+            "left_to_solana": {n: left for n, (_, left) in refused.items()},
             "compute_units": {n: {"buy": middle(u["buy"]), "sell": middle(u["sell"]), "claim_fees": claim[n]}
-                              for n, u in units.items()}}
+                              for n, u in units.items()},
+            "more_compute_units": {n: {k: middle(rows) for k, rows in m.items()} for n, m in more.items()}}
 
 
 def main():

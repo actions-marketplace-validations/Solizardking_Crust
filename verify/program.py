@@ -26,9 +26,10 @@ from compiler.program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, ERR_NO_MAT
                               SYSTEM_SIZES, TOKEN_FIELDS, TOKENS, WRITES, Assign, Field, IfStmt, Instruction, Mark,
                               Require, Send, authority_name, data_size, layouts, network_sizes)
 from compiler.program_sbpf import compile_program
+from compiler.program_order import Short
 from compiler.version import toolchain
 
-from .exact import MAX, TOKEN_PROGRAM, W, Input, Machine, Path, Unproved, _poly, explore
+from .exact import MAX, TOKEN_PROGRAM, W, Input, Machine, Sym, Unproved, _poly, compared_words, explore, named
 from .programs import (LIMITS, Accept, Account, Divider, Reject, _is_floor, _lemma, _need, amm_lemmas, compare, same32)
 
 
@@ -379,6 +380,7 @@ def _check_divide_shell(build):
 
 
 SMALL, WIDE, CUT = 1 << 37, 1 << 50, 23  # as in compiler/program_fast.py
+SHARE = 24  # the bits that a ``Short`` division leaves out of its guess
 
 
 def _in_range(path, core, a, b, c):
@@ -449,6 +451,89 @@ def _core_step(core):
     return step
 
 
+def _short_ranges(core, a, b, c, x, z):
+    """What has to hold before a ``Short`` division (compiler/program_order.py): each of these is at least zero."""
+    top = 1 << SHARE
+    out = [c - 1, b - x * top, x * top + top - 1 - b, *(most - v for most, v in zip(core.most, (a, b, c)))]
+    return out + ([c - b, z * top - c - 1, c + 2 * top - z * top] if core.wide else [c - a])
+
+
+def _short_lemma(build, core):
+    """``core`` leaves floor(a * b / c) in the register of a, if x = floor(b / 2^24), and changes only x and z.
+
+    With b = 2^24 * x + b0 the guess q is floor(a * x / c) * 2^24, or floor(a * x / z) if it is wide. It is never too
+    large, and a * b - q * c fits 64 bits, so one more division settles the rest.
+    """
+    ra, rb, rc, rx, rz = core.regs
+    code, top, most_a = Machine(build.elf, None).code, 1 << SHARE, core.most[0]
+    if [code[core.wrap + i] for i in range(4)] != [(0x2f, ra | rb << 4, 0, 0), (0xbf, rz | rx << 4, 0, 0),
+                                                   (0x2f, rz | rc << 4, 0, 0), (0x1f, ra | rz << 4, 0, 0)]:
+        raise Unproved("a short division does not have the expected shape")
+    if len({*core.regs, 1, 10}) != 7:
+        raise Unproved("a short division uses a register twice")
+
+    def both(path, u, v):
+        """Two numbers shown not to be negative: neither is their product."""
+        _need(path.refuted(_poly(-1 - u)) and path.refuted(_poly(-1 - v)), "a step of the argument fails")
+        path.assume(_poly(u * v))
+
+    def setup(path, R):
+        a, x, b0, c = path.fresh("a"), path.fresh("x"), path.fresh("b0", top), path.fresh("c")
+        b = x * top + b0
+        z = path.fresh("z") if core.wide else None
+        for p in _short_ranges(core, a, b, c, x, z):
+            path.assume(_poly(p))
+        both(path, most_a - a, x)
+        both(path, a, top - 1 - b0)
+        both(path, a, b0)
+        R[ra], R[rb], R[rc], R[rx], R[rz] = a, b, c, x, z
+        return a, b, c, x, b0, z
+
+    def goal(path, R, pc, ghost):
+        a, b, c, *_ = ghost
+        _need(_is_floor(path, R[ra], a * b, c), "wrong quotient")
+        _need(path.equal(R[rb], b) and path.equal(R[rc], c), "an operand changed")
+
+    def cuts(path):
+        def wrap(m):
+            R = m.reg
+            a, b, c, q, z = R[ra], R[rb], R[rc], R[rx], R[rz]
+            if core.wide:
+                x = b // top  # the same x as before
+                both(path, a, z - x)
+                _need(path.refuted(_poly(q - a - 1)), "the guess is too large")
+                path.assume(_poly(a - q))
+                both(path, q, z * top - c)
+                both(path, q, c + 2 * top - z * top)
+            rest = a * b - q * c
+            _need(path.refuted(_poly(-1 - rest)) and path.refuted(_poly(rest - W)), "the remainder does not fit")
+            R[ra], R[rz] = rest, None
+            return core.wrap + 4
+        return {core.wrap: wrap}
+    return _lemma(build.elf, core.start, (core.end,), setup, goal, cuts)
+
+
+def _short_step(core):
+    """Use the lemma about a ``Short`` division instead of running it again."""
+    ra, rb, rc, rx, rz = core.regs
+
+    def step(m):
+        R, path = m.reg, m.input.path
+        a, b, c = R[ra], R[rb], R[rc]
+        nonzero, *ranges = _short_ranges(core, a, b, c, R[rx], R[rz])
+        for divisor in (nonzero, R[rz] - 1) if core.wide else (nonzero,):
+            _need(path.refuted(_poly(-1 - divisor)), "a short division by zero")
+        # The program may check a range afterwards. Until then a result outside the ranges could be any number.
+        if all(p >= 0 for p in ranges):
+            R[ra] = a * b // c
+        else:
+            name = named("any", core.start, *(frozenset(_poly(R[r]).items()) for r in core.regs))
+            R[ra] = Sym(path, {(name,): 1}) if name in path.names else path.fresh(name)
+        R[rx] = R[rz] = None
+        return core.end
+    return step
+
+
 def prove_bytes(build, sizes=SYSTEM_SIZES):
     cuts, lemmas = {}, {}
     if build.divider:
@@ -457,14 +542,17 @@ def prove_bytes(build, sizes=SYSTEM_SIZES):
         lemmas = amm_lemmas(build.elf, Divider(None, d.start, d.split, d.normal, d.done, d.overflow))
         cuts = {d.entry: _divide_step(d)}
     for i, core in enumerate(build.cores):
-        lemmas[f"short division {i + 1}"] = _core_lemma(build, core)
-        cuts[core.start] = _core_step(core)
+        lemma, step = (_short_lemma, _short_step) if isinstance(core, Short) else (_core_lemma, _core_step)
+        lemmas[f"short division {i + 1}"] = lemma(build, core)
+        cuts[core.start] = step(core)
+
+    cases = compared_words(build.elf)  # account flags: byte by byte in the source, all at once in fast instructions
 
     def check(path):
-        machine = Machine(build.elf, Input(path))
+        machine = Machine(build.elf, Input(path, cases))
         want = meaning(build.program, machine.input, sizes)
         compare(path, machine, machine.run(cuts=cuts), want)
-    return {**explore(check), **({"lemmas": lemmas} if lemmas else {})}
+    return {**explore(check, light=True), **({"lemmas": lemmas} if lemmas else {})}
 
 
 # --- step 2: the rules ---------------------------------------------------
@@ -513,6 +601,7 @@ def _prove_rule(build, ins, check):
     broken, succeeded = [], []
 
     def visit(path):
+        broken.clear()
         m = Meaning(build.program, ins, Input(path))
         if _run_with_assumptions(m):
             succeeded.append(1)
@@ -520,7 +609,7 @@ def _prove_rule(build, ins, check):
                 broken.append(path)
                 raise Unproved("broken")
     try:
-        explore(visit)
+        explore(visit, light=True)
         # A rule about an instruction that always fails would hold for the wrong reason.
         return None if succeeded else ("this instruction can never succeed", None)
     except Unproved as error:

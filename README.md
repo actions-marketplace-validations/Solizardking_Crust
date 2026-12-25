@@ -202,7 +202,7 @@ Code is welcome without a bounty too: [CONTRIBUTING.md](CONTRIBUTING.md) has the
 
 [`examples/launchpad/`](examples/launchpad/README.md) is an experimental bonding curve written in Crust. Z3 shows that [103 of 103 written rules](examples/launchpad/results/proof.json) hold on its compiled bytes. **It is unaudited and strictly NO-GO for mainnet.** Do not fund it. [launch.crust.trade](https://launch.crust.trade) is devnet only.
 
-[Beat this curve](https://crust.trade/competition) is an open competition on compute units, over the same 20,000 trades ([rules and entries](examples/launchpad/CHALLENGE.md)). @0sumTX won round 1 and leads round 2, which is open.
+[Beat this curve](https://crust.trade/competition) is an open competition on compute units, over the same 20,000 trades ([rules and entries](examples/launchpad/CHALLENGE.md)). @0sumTX won rounds 1 and 2. Crust leads round 3, and its results are frozen so that anyone can reproduce them. The next goal is a buy under 100.
 
 ## Deployment
 

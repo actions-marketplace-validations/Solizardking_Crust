@@ -243,9 +243,24 @@ class LaunchpadTest(unittest.TestCase):
         self.assertEqual(edgenet["elf_sha256"], sha(compile_program(SOURCE).elf))  # EdgeNet runs the ordinary build
         self.assertTrue(proof["optimize"])
         self.assertEqual(replay["bad_calls_refused"], dict.fromkeys(("crust", "rust", "rust_tuned"), 52))
+        self.assertEqual(replay["left_to_solana"], dict.fromkeys(("crust", "rust", "rust_tuned"), []))
         self.assertEqual(walk["verifier_sha256"], (HERE / "pq-verifier/program.so.sha256").read_text().split()[0])
         rust = (HERE / "rust/program.so.sha256").read_text().split()[::2]
         self.assertEqual(rust, [replay["programs"][n]["elf_sha256"] for n in ("rust", "rust_tuned")])
+
+    def test_the_frozen_round_has_the_right_checksums(self):
+        """What `shasum -c` compares after the commands in CHALLENGE.md."""
+        latest = receipt("round-3")
+        self.assertEqual(latest["left_to_solana"], {"crust": [], "rust": []})
+        listed = [line.split("  ") for line in (HERE / "results/round-3.sha256").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(listed, [[sha(SOURCE.encode()), "examples/launchpad/launchpad.crust"],
+                                  [latest["programs"]["crust"]["elf_sha256"], "out/launchpad.so"],
+                                  [latest["programs"]["rust"]["elf_sha256"], "entry.so"],
+                                  [sha((HERE / "results/round-3.json").read_bytes()), "mine.json"]])
+        text = (HERE / "CHALLENGE.md").read_text(encoding="utf-8")
+        for wanted in (*(row[0] for row in listed[:3]), latest["programs"]["mainnet"]["elf_sha256"],
+                       "--out-dir out\n", "--out entry.so\n", "--out mine.json ", "-c examples/launchpad/results/round-3.sha256\n"):
+            self.assertTrue(wanted in text, wanted)
 
     def test_the_live_run_used_these_programs(self):
         live, walk, verdict = receipt("live"), receipt("walk"), parse_program(SOURCE).accounts["Verdict"]
@@ -331,6 +346,68 @@ class LaunchpadTest(unittest.TestCase):
             vm = R.Vm({"mainnet": R.mainnet_elf(), "crust": build.elf})
             with self.assertRaises(R.Failed):
                 R.compare([R.Mainnet(vm), R.Crust(vm, build.program)], vm, 300)
+
+    @unittest.skipUnless(HAS_Z3 and HAS_VM, "needs z3-solver and solders")
+    def test_the_map_of_a_buy_is_true_and_a_lost_check_is_noticed(self):
+        """CHALLENGE.md says where the median buy spends its compute. When a check on that path is gone, the replay stops, or
+        it reports that Solana refused the call instead of the program."""
+        import native.launchpad_replay as R
+        from verify.exact import Machine
+        from verify.program import Bytes, Meaning, complete
+        build = compile_program(SOURCE, optimize=True)
+        types, ins = build.program.accounts, next(i for i in build.program.instructions if i.name == "buy")
+        m, words = Meaning(build.program, ins, Bytes({})), complete(build.program, ins, {})
+        curve, position, buyer = (m.at[n] for n in ("curve", "position", "buyer"))
+        paid, at = 15000, lambda account, typ, name: account.data + types[typ].offset(name)
+        for name, value in (("sol", 10**10), ("coins", 7 * 10**14), ("target", 85 * SOL)):
+            words[at(curve, "Curve", name)] = value
+        for k in range(0, 32, 8):
+            words[at(position, "Position", "curve") + k] = words.get(curve.key() + k, 0)
+            words[at(position, "Position", "owner") + k] = words.get(buyer.key() + k, 0)
+        words |= {curve.at + 72: 10**10 + paid + types["Curve"].reserve, buyer.at: 0x101ff, m.ix + 16: paid}
+
+        class Seen(list):
+            def __getitem__(self, k):
+                if not seen or seen[-1] != k:
+                    seen.append(k)
+                return list.__getitem__(self, k)
+        machine, seen = Machine(build.elf, Bytes(words)), []
+        code, machine.code = machine.code, Seen(machine.code)
+        machine.run()
+        self.assertEqual(machine.reg[0], 0)
+        key = lambda start: set(range(start, start + 32, 8))
+        parts = {"layout": {0, m.ix, m.ix + 8, *(a.at + k for a in (curve, position, buyer) for k in (0, 80))},
+                 "ours": key(curve.owner()) | key(position.owner()) | key(m.ix + 8 + ins.size),
+                 "type": {curve.data, position.data, at(curve, "Curve", "stage")},
+                 "belongs": key(curve.key()) | key(buyer.key()) | key(at(position, "Position", "curve")) | key(at(position, "Position", "owner"))}
+        spent, rows, part = dict.fromkeys([*parts, "numbers", "sums", "exit"], 0), {name: [] for name in parts}, None
+        for k in seen:
+            op, _, off, _ = code[k]
+            if op == 0:  # the second half of a constant
+                continue
+            read, written = op in (0x61, 0x69, 0x71, 0x79), op in (0x7a, 0x7b)
+            if read:
+                part = next((name for name, words in parts.items() if off in words), None)
+            spent["exit" if op == 0x95 else part or ("numbers" if read or written else "sums")] += 1
+            if part and op & 7 == 5:
+                rows[part].append(k)
+        text = (HERE / "CHALLENGE.md").read_text(encoding="utf-8")
+        table = text.split("| Part | Compute units |")[1].split("\n\n")[0]
+        self.assertEqual([int(n) for n in re.findall(r"\| (\d+) \|", table)], list(spent.values()))
+        self.assertEqual(sum(spent.values()), receipt("round-3")["compute_units"]["crust"]["buy"]["median"])
+
+        start = build.elf.index(b"".join(struct.pack("<BBhi", *row) for row in code))
+        def refusals(without):
+            elf = bytearray(build.elf)
+            for k in without:  # copy a register onto itself instead of comparing
+                elf[start + 8 * k:start + 8 * k + 8] = struct.pack("<BBhi", 0xbf, 0x22, 0, 0)
+            vm = R.Vm({"mainnet": R.mainnet_elf(), "crust": bytes(elf)})
+            return R.refusals(vm, R.Crust(vm, build.program))
+        self.assertEqual(refusals([]), (52, []))
+        self.assertEqual(refusals(rows["ours"]), (52, [f"buy: a {a} that belongs to another program" for a in ("curve", "position")]))
+        for part in ("type", "belongs"):
+            with self.assertRaises(R.Failed, msg=part):
+                refusals(rows[part])
 
     @unittest.skipUnless(HAS_VM, "needs solders")
     def test_a_token_from_mint_to_pool(self):
@@ -437,18 +514,27 @@ class PageTest(unittest.TestCase):
         from scripts.launchpad_page import PAGE, check, receipts
         text = PAGE.read_text(encoding="utf-8")
         self.assertEqual(check(text, receipts()), [])
-        self.assertTrue(check(text.replace(">142<", ">141<"), receipts()))
+        self.assertTrue(check(text.replace(">117<", ">116<"), receipts()))
         self.assertNotIn("@", re.sub(r"https?://\S+", "", text.split("<main")[1].split("</main>")[0]))
 
     def test_the_competition_page_matches_its_receipts(self):
         from scripts.competition_page import PAGE, PROGRAMS, fill, numbers
         text, n = PAGE.read_text(encoding="utf-8"), numbers()
         self.assertEqual(text, fill(text), "run python3 scripts/competition_page.py")
-        self.assertNotEqual(text.replace(">120<", ">119<"), fill(text.replace(">120<", ">119<")))
-        for name in PROGRAMS:  # every program is on the scoreboard, and 0sumTX holds every record
+        self.assertNotEqual(text.replace(">117<", ">116<"), fill(text.replace(">117<", ">116<")))
+        for name in PROGRAMS:  # every program is on the scoreboard, and Crust holds every record
             for op in ("buy", "sell", "claim_fees", "total"):
                 self.assertIn(f'data-cu="{name}.{op}"', text)
-                self.assertTrue(name == "r2.entry" or n[f"r2.entry.{op}"] < n[f"{name}.{op}"], (name, op))
+                self.assertTrue(name == "r3.crust" or n[f"r3.crust.{op}"] < n[f"{name}.{op}"], (name, op))
+        table = (HERE / "CHALLENGE.md").read_text(encoding="utf-8").split("| Part | Compute units |")[1].split("\n\n")[0]
+        parts = [int(k) for k in re.findall(r"\| (\d+) \|", table)]  # where a buy goes; the page adds the last three up
+        shown = [*parts[:4], sum(parts[4:])]
+        self.assertEqual([int(k) for k in re.findall(r'data-part="\w+">(\d+)<', text)], shown)
+        self.assertEqual([(int(a), int(b)) for a, b in re.findall(r'style="flex:(\d+)">(\d+)<', text)], [(k, k) for k in shown])
+        self.assertEqual(sum(shown), n["r3.crust.buy"])
+        self.assertIn(f'style="left:{100 * 100 / sum(shown):.2f}%"', text)
+        for key in ("r3.crust", "r2.entry"):  # the picture's text has the same numbers
+            self.assertIn(f"{n[key + '.per_million']:,}", text.split('<figure class="poster">')[1].split("</figure>")[0])
         self.assertNotIn("@", re.sub(r"https?://\S+", "", text.split("<main")[1].split("</main>")[0]))
 
     @unittest.skipUnless(shutil.which("node"), "needs node")
