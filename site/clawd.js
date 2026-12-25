@@ -32,7 +32,7 @@
       else {
         var url = (m[4] || m[5]).replace(/[.,;:]+$/, ""), tail = (m[4] || m[5]).slice(url.length), host = "";
         try { host = new URL(url).hostname + new URL(url).pathname.toLowerCase(); } catch (e) { host = ""; }
-        if (/^([a-z]+\.)?crust\.trade\/|^github\.com\/solizardking\/|^discord\.gg\/ghhr4vxnk$|^x\.com\/crustlanguage$/.test(host)) {
+        if (/^([a-z]+\.)?crust\.trade\/|^github\.com\/solizardking\/|^discord\.gg\/ghhr4vxnk$|^x\.com\/crustlanguage$|^(x|twitter)\.com\/[a-z0-9_]{1,15}\/status\/\d{1,20}$/.test(host)) {
           var a = el("a", "", m[3] || url.replace("https://", "")); a.href = url; a.target = "_blank"; a.rel = "noopener"; node.appendChild(a);
         } else node.appendChild(document.createTextNode(m[3] ? m[3] + " (" + url + ")" : url));
         node.appendChild(document.createTextNode(tail));
@@ -86,8 +86,9 @@
       box.appendChild(el("p", "addr", wallet.address));
       ["mainnet", "devnet"].forEach(function (n) {
         var row = el("div", "row"); row.appendChild(el("span", "", n[0].toUpperCase() + n.slice(1)));
-        row.appendChild(el("b", "", !wallet.balance ? "Reading…" : wallet.balance[n] == null ? "Not available" : wallet.balance[n] + " SOL")); box.appendChild(row);
+        row.appendChild(el("b", "", wallet.locked ? "–" : !wallet.balance ? "Reading…" : wallet.balance[n] == null ? "Not available" : wallet.balance[n] + " SOL")); box.appendChild(row);
       });
+      if (wallet.locked) { var go = el("a", "btn primary", "Sign in with GitHub to see your balance"); go.href = "/oauth/login"; box.appendChild(go); }
       var off = el("button", "btn", "Disconnect"); off.type = "button";
       off.onclick = function () { Promise.resolve(wallet.stop()).catch(function () {}); wallet = null; button.textContent = "Connect wallet"; draw(); };
       box.appendChild(off); return;
@@ -99,7 +100,7 @@
         w.go().then(function (address) {
           if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) throw Error();
           wallet = { address: address, stop: w.stop }; button.textContent = short(address); draw();
-          return api("/api/site/balance?address=" + address).then(function (d) { if (wallet && wallet.address === address) { wallet.balance = d; draw(); } }, function () { if (wallet) { wallet.balance = {}; draw(); } });
+          return api("/api/site/balance?address=" + address).then(function (d) { if (wallet && wallet.address === address) { wallet.balance = d; draw(); } }, function (e) { if (wallet && wallet.address === address) { wallet.balance = {}; wallet.locked = e.status === 401; draw(); } });
         }).catch(function () { draw("The wallet did not connect."); });
       };
     });

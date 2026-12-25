@@ -1,5 +1,21 @@
+<h1 align="center">Crust</h1>
+
+<p align="center"><strong>Un lenguaje para programas de Solana cuyas reglas puedes comprobar.</strong></p>
+
 <p align="center">
-  <img src="../assets/readme-hero.svg" alt="Crust. Escriba la especificación. Compruebe la evidencia. La especificación usdc_checkout tiene 3 de 3 obligaciones demostradas a nivel de modelo." width="100%">
+  <a href="https://studio.crust.trade/#program=agent_budget"><strong>Pruébalo en tu navegador</strong></a>
+  · <a href="#quickstart"><strong>Inicio rápido</strong></a>
+  · <a href="../INDEX.md">Documentación</a>
+  · <a href="#benchmarks">Mediciones</a>
+  · <a href="https://bounty.crust.trade/contribute"><strong>Contribuir</strong></a>
+  · <a href="https://crust.trade">Sitio web</a>
+  · <a href="https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO"><strong>Obtén Crust Bot en Grok</strong></a>
+  · <a href="https://discord.gg/GHHR4vXNk">Discord</a>
+  · <a href="https://x.com/crustlanguage">X</a>
+</p>
+
+<p align="center">
+  <a href="https://bounty.crust.trade/contribute"><img src="https://bounty.crust.trade/api/board.svg" alt="Tablero de recompensas de Crust en vivo: espacios abiertos, activos, aceptados y pagados, y las cuentas de GitHub que trabajan en ellos. Los mismos datos están en BOUNTIES.md." width="100%"></a>
 </p>
 
 <p align="center">
@@ -8,50 +24,36 @@
   <a href="https://github.com/Solizardking/Crust/actions/workflows/ctc1-developer-preview.yml"><img src="https://github.com/Solizardking/Crust/actions/workflows/ctc1-developer-preview.yml/badge.svg" alt="CTC1 developer preview"></a>
 </p>
 
-<p align="center">
-  <a href="#quickstart"><strong>Inicio rápido</strong></a>
-  · <a href="#what-is-proved">Qué está demostrado</a>
-  · <a href="#benchmarks">Mediciones</a>
-  · <a href="../INDEX.md">Documentación</a>
-  · <a href="https://crust.trade">Sitio web</a>
-</p>
-
-# Crust
-
-Crust es un lenguaje y un conjunto de herramientas para programas de Solana cuyas reglas se pueden comprobar. Escriba las reglas en un archivo `.crust` y Lean 4 las demuestra. Por separado, compile los programas admitidos a binarios sBPF v3 pequeños, compruebe esos binarios y genere clientes en Rust y TypeScript.
-
-Cada resultado incluye un recibo que indica qué se comprobó y qué no.
+Escribe un programa y sus reglas en un solo archivo `.crust`. Crust lo compila a sBPF v3 y demuestra las reglas sobre los bytes compilados con el solucionador Z3. Cada resultado viene con un recibo que dice qué se comprobó y qué no.
 
 > [!IMPORTANT]
-> Crust es una vista previa para desarrolladores. El lenguaje y las herramientas son de código abierto bajo [Apache 2.0](../../LICENSING.md) (en inglés), también para uso comercial. No ha tenido una auditoría independiente, así que no le confíes fondos reales todavía.
+> Crust es una vista previa para desarrolladores. Es código abierto bajo [Apache 2.0](../../LICENSING.md), también para uso comercial. No ha sido auditado de forma independiente, así que no confíes en él con fondos reales todavía.
 
-## Un ejemplo
+## Véalo en acción
 
-Según esta regla de pago, un pedido solo se da por cumplido cuando el pago es final, coinciden el mint, el comerciante y la referencia, y el importe es exacto:
+Un límite de gasto para un agente de IA. [Ábrelo en Studio](https://studio.crust.trade/#program=agent_budget), demuéstralo y luego rompe una regla:
 
 ```crust
-spec usdc_checkout {
-  chain solana;
-  fn fulfill(finalized: bool, mintOk: bool, merchantOk: bool, referenceOk: bool,
-             paid: u64, due: u64) -> bool {
-    finalized && mintOk && merchantOk && referenceOk && due > 0 && paid == due
-  }
-  obligation wrong_mint_denied {
-    statement: "∀ (f m r : Bool) (paid due : Nat), fulfill f false m r paid due = false";
-    proof: "by intros; simp [fulfill]";
-  }
-  // two more obligations in chains/demos/usdc_checkout.crust
+account Budget {
+    owner: key,
+    agent: key,
+    limit: u64,
+    spent: u64,
+
+    always spent <= limit;
+    always owner == old(owner);
+}
+
+instruction spend(budget: mut Budget, agent: signer, amount: u64) {
+    require agent == budget.agent;
+    require amount > 0;
+    require amount <= budget.limit - budget.spent;
+    budget.spent = budget.spent + amount;
+    ensure budget.spent == old(budget.spent) + amount;
 }
 ```
 
-```console
-$ ./crust prove chains/demos/usdc_checkout.crust --out /tmp/usdc.json
-wrong_mint_denied: proved via lean-local
-quote_match: proved via lean-local
-one_usdc_fixture: proved via lean-local
-receipt -> /tmp/usdc.json
-VERIFIED: 3/3 obligations proved (model-level)
-```
+`crust program` demuestra cada `always` y cada `ensure` para todas las entradas posibles, o te muestra una entrada que rompe alguno. Esto forma parte del [programa de inicio](../../examples/programs/agent_budget.crust).
 
 <a id="crust-for-solanasvm-developers"></a>
 
@@ -59,71 +61,107 @@ VERIFIED: 3/3 obligations proved (model-level)
 
 ## Inicio rápido
 
-Ejecute estos comandos desde la raíz del repositorio. Necesita Python 3.10 o posterior. No hace falta una cartera ni un punto de acceso RPC.
-
-**1. Compruebe una especificación.** Solo usa la biblioteca estándar de Python.
+Linux o macOS, Python 3.10 o más reciente. No se necesita monedero ni endpoint RPC.
 
 ```bash
-./crust check chains/demos/usdc_checkout.crust
+curl -fsSL https://crust.trade/install.sh | sh
+crust new solana-program --out my_program.crust
+crust program my_program.crust --out-dir build
 ```
 
-**2. Demuéstrela.** Instale Lean 4.36.0, la versión indicada en [`lean-toolchain`](../../lean-toolchain), y después:
+Obtienes el programa, su IDL y un recibo de la demostración. [`install.sh`](../../install.sh) instala solo para el usuario actual y nunca usa sudo. Añade `-s -- --lean` para las especificaciones Lean, o `-s -- --uninstall` para eliminarlo.
+
+Desde una copia del repositorio, usa `./crust` e instala el solucionador tú mismo:
 
 ```bash
-./crust prove chains/demos/usdc_checkout.crust --out /tmp/usdc.json
-./crust verify /tmp/usdc.json
-```
-
-**3. Compile un programa y compruebe sus bytes.** Necesita la máquina virtual de pruebas de Solana y el solucionador Z3:
-
-```bash
-python3 -m pip install --only-binary=:all: -r native/requirements-replay.txt
 python3 -m pip install z3-solver==5.5.0
-./crust compile native/examples/counter.crust --target sbpf-counter --out /tmp/counter.so
-./crust verify-artifact /tmp/counter.so --abi counter --spec counter.crust --out /tmp/counter.json
+./crust new solana-program --out my_program.crust
+./crust program my_program.crust --out-dir build
 ```
 
-**4. Genere clientes** a partir de una ABI de Crust, una IDL de Anchor o un manifiesto de Rootbit:
+| Siguiente paso | Guía |
+| --- | --- |
+| Nuevo en Solana | [Empieza aquí](https://crust.trade/start), [guía para principiantes](../beginners-guide.md), [guía de cinco minutos](../FIVE-MINUTES.md), [inicio rápido en inglés sencillo](../../GETTING_STARTED.md) |
+| Vienes de otra cadena | [Empieza desde la cadena que conoces](../COMING-FROM.md) |
+| Construir una aplicación | [SDK de Python y TypeScript](../../sdk/README.md) |
+| Trabajar con un agente de IA | [Runbook](../../CRUST.md), [archivo de skill](../../SKILL.md), o el servidor MCP en `https://crust.trade/mcp` |
 
-```bash
-./crust client-gen sdk/x402-settlement/abi.json --out-dir /tmp/x402-clients
-```
-
-También hay una [guía rápida en inglés sencillo](../../GETTING_STARTED.md) y una [guía para agentes de IA](../../CRUST.md).
-
-## Cómo encaja todo
-
-<p align="center">
-  <img src="../assets/readme-lanes.svg" alt="Tres flujos separados. Demostrar el modelo: especificación, prove, recibo, verify. Compilar y comprobar el programa: kernel, compile, verify-artifact, bench. Generar clientes: ABI o IDL, idl-export, client-gen." width="100%">
-</p>
-
-Son flujos separados. Demostrar una especificación no la compila, y compilar un programa no lo demuestra. La compilación nativa acepta [14 formas concretas de programa](../language.md), no cualquier código Crust. Para verlas, ejecute `./crust build --list-targets`.
+## Qué puede hacer
 
 | Quiero | Comando | Guía |
 | --- | --- | --- |
-| Demostrar las reglas de una especificación | `crust prove`, `crust verify` | [Herramientas](../crust-toolchain.md) |
-| Encontrar o descartar un error en una función C | `crust prove-c`, `crust verify-c` | [Ejemplo de Crust-C](../../fixtures/crust-c/swap_quote/README.md) |
-| Compilar un programa sBPF v3 | `crust compile` | [Lenguaje y destinos](../language.md) |
+| Escribir un programa de Solana y demostrar sus reglas | `crust program` | [Escribir un programa](../write-a-program.md) |
+| Demostrar un diseño en Lean 4 antes de escribirlo | `crust prove`, `crust verify` | [Toolchain](../crust-toolchain.md) |
+| Encontrar o descartar un error en una función de C | `crust prove-c`, `crust verify-c` | [Ejemplo de Crust-C](../../fixtures/crust-c/swap_quote/README.md) |
+| Compilar uno de los 14 destinos nativos sBPF v3 | `crust compile` | [Lenguaje y destinos](../language.md) |
 | Comprobar un `.so` compilado | `crust verify-artifact` | [Verificar un artefacto](../verify-artifact.md) |
-| Ver en qué se gastan las unidades de cómputo | `crust cu-report`, `crust bench` | [Informe de CU](../cu-report.md), [bench](../crust-bench.md) |
+| Ver a dónde van las unidades de cómputo | `crust cu-report`, `crust bench` | [Informe de CU](../cu-report.md), [bench](../crust-bench.md) |
 | Convertir IDL y generar clientes | `crust idl-import`, `idl-export`, `client-gen` | [IDL](../anchor-idl.md), [clientes](../client-gen.md) |
-| Trabajar con programas de Rootbit | `crust rootbit-compile`, `rootbit-audit` | [Puente con Rootbit](../rootbit-bridge.md) |
+| Trabajar con programas Rootbit | `crust rootbit-compile`, `rootbit-audit` | [Puente Rootbit](../rootbit-bridge.md) |
+
+`crust program` compila y demuestra en un solo paso. Los demás comandos son independientes: demostrar una especificación no la compila, y `crust compile` no demuestra nada.
+
+<details>
+<summary><strong>Cómo encajan los flujos separados</strong></summary>
+
+<p align="center">
+  <img src="../assets/readme-lanes.svg" alt="Tres flujos separados. Demostrar el modelo: especificación, prove, recibo, verify. Construir y comprobar el programa: kernel, compile, verify-artifact, bench. Generar clientes: ABI o IDL, idl-export, client-gen." width="100%">
+  <img src="../assets/readme-hero.svg" alt="La especificación usdc_checkout tiene 3 de 3 obligaciones demostradas a nivel de modelo." width="100%">
+</p>
+
+La segunda imagen es [`usdc_checkout.crust`](../../chains/demos/usdc_checkout.crust), una especificación sin programa detrás, comprobada por Lean.
+
+</details>
+
+## Crust Model Check
+
+Ejecuta [Crust Model Check](https://github.com/marketplace/actions/crust-model-check) en cada pull request. Guarda esto como `.github/workflows/crust.yml` y apunta `spec` a tu archivo:
+
+```yaml
+name: Crust Model Check
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: Solizardking/Crust@1ff00474c9c938ec1839e149b9ee8eb79171d806
+        id: crust
+        with:
+          mode: check
+          spec: specs/payment.crust
+      - run: echo "Evidence = ${{ steps.crust.outputs.fidelity }}"
+```
+
+El ejemplo fija la acción a un commit concreto. Un `check` correcto informa de `source-check-only` y no ejecuta Lean. La acción también puede compilar especificaciones y demostrar un programa compilado. Para las demostraciones, instala `z3-solver` y establece `require-proved: 'true'`; sin ambas cosas, un resultado positivo no es una demostración. Consulta [la guía de la acción](../github-action.md).
+
+**¿Sin código Crust en tu proyecto?** `mode: receipt` funciona en cualquier repositorio de Solana. Registra lo que construyó cada ejecución y no necesita monedero, clave ni RPC. [Añádelo en un paso](../build-receipt.md#add-it-to-your-repository).
 
 <a id="what-is-proved"></a>
 
 ## Qué está demostrado
 
-Una demostración solo cubre lo que nombra. Estos son los tipos de evidencia de este repositorio y el límite de cada uno.
+Una demostración cubre solo aquello que nombra. Estos son los tipos de evidencia de este repositorio, y dónde se detiene cada uno.
 
 | Evidencia | Qué cubre | Qué no cubre | Ejemplo |
 | --- | --- | --- | --- |
-| **Demostración del modelo** | Lean 4 comprueba afirmaciones sobre la especificación | El programa compilado | [Liquidación x402](../x402-settlement.md): 19 de 19 obligaciones |
-| **Demostración del subconjunto de C** | Lean 4 comprueba una función C en el modelo C11 de Crust | El código máquina de un compilador de C | [`swap_quote`](../../fixtures/crust-c/swap_quote/README.md): encuentra un error de desbordamiento y demuestra la corrección |
-| **Comprobación del bytecode** | Z3 no encuentra ninguna entrada en la que el ELF y su especificación difieran | Unidades de cómputo, llamadas al sistema, CPI, el entorno de ejecución | Counter y [dos operaciones financieras](../../verify/receipts/finance-proofs.json), además de los opcodes desconocidos |
-| **Demostración de un ELF exacto** | Lean 4 comprueba un programa de transferencia concreto de 880 bytes | El cargador y las reglas de sBPF que da por supuestas | [Transferencia CTC1](../crust-token-native.md) |
-| **Medición local** | Unidades de cómputo con las entradas indicadas en una máquina virtual de pruebas | Otras entradas, comisiones, comportamiento en la red real | [Mediciones](#benchmarks) |
+| **Demostración de programa** | Z3 muestra que los bytes compilados coinciden con tu fuente y que cada regla que escribiste se cumple para todas las entradas | Reglas que no escribiste, unidades de cómputo, el entorno de ejecución | [Escribir un programa](../write-a-program.md#what-is-proved) |
+| **Demostración de modelo** | Lean 4 comprueba afirmaciones sobre la especificación | El programa compilado | [Liquidación x402](../x402-settlement.md): 19 de 19 obligaciones |
+| **Demostración del subconjunto de C** | Lean 4 comprueba una función de C en el modelo C11 de Crust | El código máquina de un compilador de C | [`swap_quote`](../../fixtures/crust-c/swap_quote/README.md): encuentra un error de desbordamiento y demuestra la corrección |
+| **Comprobación de bytecode** | Z3 no encuentra ninguna entrada en la que el ELF y su especificación difieran | Unidades de cómputo, syscalls, CPI, el entorno de ejecución | Counter, y [dos operaciones financieras](../../verify/receipts/finance-proofs.json) más opcodes desconocidos |
+| **Demostración de un ELF exacto** | Lean 4 comprueba un programa de transferencia concreto de 880 bytes | El cargador y las reglas de sBPF que presupone | [Transferencia CTC1](../crust-token-native.md) |
+| **Medición local** | Unidades de cómputo con entradas enumeradas en una VM de prueba | Cualquier otra entrada, comisiones, comportamiento en la red real | [Mediciones](#benchmarks) |
 
-El compilador en sí no está verificado y nada de esto es una auditoría de seguridad.
+El compilador en sí no está verificado, y nada de esto es una auditoría de seguridad.
+
+Para verlo en protocolos reales, lee [Protocolos de Solana en Crust](../solana-protocols.md): Percolator, Raydium, Token-2022 y Metaplex, cada uno reproducido junto al código propio del protocolo.
 
 <a id="native-solana-compute"></a>
 
@@ -132,63 +170,49 @@ El compilador en sí no está verificado y nada de esto es una auditoría de seg
 ## Mediciones
 
 <p align="center">
-  <img src="../assets/readme-bench.svg" alt="Media de unidades de cómputo, menos es mejor. Transferencia de token: Crust 95, Pinocchio 127. Finanzas: Crust 110.4, Rootbit 139.9. Draft AMM con pool de 500K: Crust 73, Rootbit 121." width="100%">
+  <img src="../assets/readme-bench.svg" alt="Unidades de cómputo medias, cuanto menos mejor. Transferencia de token: Crust 95, Pinocchio 127. Finanzas: Crust 110.4, Rootbit 139.9. AMM borrador con pool de 500K: Crust 73, Rootbit 121." width="100%">
 </p>
 
-Media de unidades de cómputo en las transferencias de token aceptadas, en todos los casos financieros y en los swaps del AMM. Cada fila es un programa distinto con sus propias pruebas, así que no compare unas filas con otras.
+Unidades de cómputo medias en transferencias de token aceptadas, en todos los casos financieros y en swaps de AMM. Cada fila es un programa distinto con su propio conjunto de pruebas, así que no compares las filas entre sí.
 
 | Programa | Crust | Comparado con | Resultado | Evidencia |
 | --- | ---: | ---: | --- | --- |
 | Transferencia de token | **95 CU**, 880 B | Pinocchio 0.10.2: 127 CU, 1,688 B | 147 casos por compilación | [Método](../../benchmarks/ctc1-pinocchio/README.md) |
-| 14 operaciones financieras | **110.4 CU**, 9,952 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | Menor en los 140,000 casos | [Recibo](../../native/receipts/finance-full-14-op.json) |
-| Draft AMM, pools de 500K a 5T | **73.0 a 174.0 CU**, 4,744 B | Rootbit v3.5 candidate: 121.0 a 180.2 CU | 771 menores, 29 iguales, 0 mayores | [Recibo](../../native/receipts/draft-amm-802.json) |
+| 14 operaciones financieras | **110.4 CU**, 9,952 B | Rootbit 3.5: 139.9 CU, **8,392 B** | Media más baja; 70,267 más bajas, 30,401 iguales, 39,332 más altas | [Recibo](../../native/receipts/finance-full-14-op-rematch.json) |
+| AMM borrador, pools de 500K a 5T | **73.0 a 174.0 CU**, 4,744 B | Rootbit v3.5 candidate: 121.0 a 180.2 CU | 771 más bajas, 29 iguales, 0 más altas | [Recibo](../../native/receipts/draft-amm-802.json) |
+| AMM borrador, los mismos 800 swaps | **73.0 a 174.0 CU**, 4,744 B | Rattle v0.4.0: 202.5 a 293.0 CU, 6,904 B | Más bajo en los 800 swaps | [Recibo](../../native/receipts/draft-amm-same-vm.json) |
 
-Tenga en cuenta estos límites al citar las cifras:
+Antes de citar una cifra:
 
-- **La comparación del AMM usa dos versiones de la máquina virtual.** Crust se ejecutó en solders 0.29.0. Las cifras de Rootbit proceden de un [conjunto de datos de 0sumTX](https://github.com/0sumTX/rootbit-amm-replay/blob/443a66affb037ba8a357e188c9227373f999d4f2/results/pool-sizes.csv) publicado y medido con LiteSVM 0.13.1.
-- **La comparación financiera es con un Rootbit anterior.** No se midieron versiones posteriores.
-- **La transferencia de token es un solo programa muy concreto,** no una comparación de frameworks completos.
+- **Son mediciones locales de programas individuales,** no comparaciones de lenguajes o frameworks completos.
+- **El resultado financiero es una media, no una victoria total.** Crust es más bajo en 8 de 14 operaciones y empata en una. Rootbit 3.5 es más bajo por 0.2 a 1.5 CU en las otras cinco y tiene el binario más pequeño. Consulta [`BENCHMARK.md`](../../BENCHMARK.md#all-14-finance-operations).
+- **La prueba del AMM se ejecutó en un solo cliente,** LiteSVM 0.13.1. [0sumTX](https://github.com/0sumTX/rootbit-amm-replay) adaptó los AMM de Rattle y Rootbit a ese cliente, y nuestras lecturas coinciden con las suyas. El binario de Rootbit es más pequeño: 2,392 bytes frente a 4,744.
 
-<details>
-<summary><strong>Resultados de Draft AMM por tamaño de pool</strong></summary>
+[Resultados por tamaño de pool](../../benchmarks/draft-amm-802/README.md#results-by-pool-size) · [Mediciones en vivo](https://benchmarks.crust.trade)
 
-Cada tamaño tiene 100 swaps. Con dos swaps límite adicionales, en 2^32 − 1 y 2^32, el recibo llega a 802. Cuestan 72 y 80 CU, frente a 118 de Rootbit en ambos.
+## Contribuir
 
-| Pool, cada lado | CU media de Crust | CU media de Rootbit | Menor / igual / mayor |
-| --- | ---: | ---: | ---: |
-| 500K | 73.00 | 121.00 | 100 / 0 / 0 |
-| 5M | 73.00 | 121.00 | 100 / 0 / 0 |
-| 50M | 73.00 | 121.00 | 100 / 0 / 0 |
-| 500M | 73.00 | 121.00 | 100 / 0 / 0 |
-| 5B | 78.04 | 121.00 | 100 / 0 / 0 |
-| 50B | 158.35 | 176.25 | 100 / 0 / 0 |
-| 500B | 171.01 | 179.37 | 91 / 9 / 0 |
-| 5T | 173.95 | 180.16 | 80 / 20 / 0 |
+Las recompensas pagan por reproducciones independientes, revisiones e investigación fuera de línea. La tarjeta del principio está en vivo. [La página de contribución](https://bounty.crust.trade/contribute) muestra los espacios abiertos y, una vez que inicias sesión con GitHub, los tuyos. [BOUNTIES.md](../../BOUNTIES.md) es la copia en este repositorio, y el [directorio de contribuidores](https://crust.trade/contributors.html) enlaza el trabajo público de todos.
 
-SHA-256 del ELF: `c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c`. [Reproduzca la ejecución](../../benchmarks/draft-amm-802/README.md) o repita el conjunto menor del repositorio con `./crust bench draft-amm`.
+1. **Pregunta primero.** Lee los términos en el issue de la recompensa y comenta con el espacio y tu plan. Algunos espacios también piden que des una estrella a este repositorio y hagas un fork. Espera a que un mantenedor te active. El trabajo empezado antes de la activación no cuenta para el pago.
+2. **Envía evidencia.** Un mantenedor la revisa y publica la aceptación en el issue.
+3. **Reclama.** Tras la aceptación, envía tu dirección de pago a través de la [página de reclamación](https://bounty.crust.trade/claim) o un DM a @crustlanguage en X. Nunca publiques direcciones de monedero, claves o frases semilla en público.
 
-</details>
+Aceptado significa aprobado, no pagado. Un PR fusionado no es por sí solo un pago, y no hay depósito en garantía. Las entregas de la ronda 3 vencen el **2027-01-06**.
 
-## Qué hay en el repositorio
+El código también es bienvenido sin recompensa: [CONTRIBUTING.md](../../CONTRIBUTING.md) contiene los términos.
 
-| Ruta | Contenido |
-| --- | --- |
-| [`crustcli/`](../../crustcli/), [`compiler/`](../../compiler/) | El comando `crust`, el analizador sintáctico, el verificador de tipos y los generadores sBPF |
-| [`chains/`](../../chains/) | Especificaciones para Solana, Bitcoin, Ethereum, Zcash y Cardano. Las cuatro distintas de Solana son solo modelos |
-| [`native/`](../../native/) | Fuentes de ejemplo sBPF, modelos de Lean y recibos de mediciones |
-| [`verify/`](../../verify/) | El verificador de bytecode |
-| [`crust_c/`](../../crust_c/) | El analizador y demostrador del subconjunto de C11 |
-| [`sdk/`](../../sdk/) | Clientes generados para la liquidación x402 y el token CTC1 |
-| [`fixtures/rootbit-abi-1/`](../../fixtures/rootbit-abi-1/) | Datos de prueba de Rootbit: [v1](../../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md) para el adaptador y [v2](../../fixtures/rootbit-abi-1/v2/README.md) exportado por el compilador de Rootbit |
-| [`studio/`](../../studio/), [`editors/vscode/`](../../editors/vscode/README.md) | Un editor local en el navegador y compatibilidad con VS Code |
+<a id="crust-launchpad"></a>
 
-¿Viene de otra cadena? Empiece por [esta guía](../COMING-FROM.md). Todo lo demás está en el [índice de la documentación](../INDEX.md).
+## Launchpad
+
+[`examples/launchpad/`](../../examples/launchpad/README.md) es una curva de vinculación experimental escrita en Crust. Z3 muestra que [103 de 103 reglas escritas](../../examples/launchpad/results/proof.json) se cumplen en sus bytes compilados. **No está auditada y es estrictamente NO-GO para mainnet.** No la financies. [launch.crust.trade](https://launch.crust.trade) es solo devnet.
+
+[Beat this curve](https://crust.trade/competition) es una competición abierta de unidades de cómputo, sobre las mismas 20,000 operaciones ([reglas y participaciones](../../examples/launchpad/CHALLENGE.md)). @0sumTX ganó las rondas 1 y 2. Crust lidera la ronda 3, y sus resultados están congelados para que cualquiera pueda reproducirlos. El siguiente objetivo es una compra por debajo de 100.
 
 ## Despliegue
 
-Los comandos para demostrar, compilar, comprobar y medir se ejecutan en local y nunca firman ni envían una transacción.
-
-`crust solana` es la excepción. Puede crear un par de claves, pedir SOL de prueba y desplegar un programa compilado en EdgeNet, Devnet o Mainnet. Los despliegues en Mainnet exigen `--confirm-mainnet`. Los destinos nativos son experimentales y no están auditados, así que no ponga fondos reales en ellos.
+Los comandos de demostración, compilación, comprobación y medición se ejecutan localmente y nunca firman ni envían una transacción. `crust solana` es la excepción: puede crear un par de claves, solicitar SOL de prueba y desplegar en EdgeNet, Devnet o Mainnet. Los despliegues en Mainnet requieren `--confirm-mainnet`. Los destinos nativos son experimentales y no están auditados, así que no pongas fondos reales detrás de ellos.
 
 <a id="ci-workflows"></a>
 
@@ -199,12 +223,12 @@ python3 -m unittest -q
 python3 -m unittest discover -s conformance/tests -p 'check_*.py' -q
 ```
 
-La integración continua también ejecuta comprobaciones de [regresión financiera](https://github.com/Solizardking/Crust/actions/workflows/finance-regression.yml), [rendimiento nativo](https://github.com/Solizardking/Crust/actions/workflows/native-performance.yml) y [preparación para Solana](https://github.com/Solizardking/Crust/actions/workflows/solana-readiness.yml). Algunas solo se ejecutan cuando cambian archivos relacionados.
+Consulta [tests/README.md](../../tests/README.md) para la estructura y las dependencias opcionales, y el [mapa del repositorio](../repository-map.md) para saber qué contiene cada carpeta. CI también ejecuta comprobaciones de [regresión financiera](https://github.com/Solizardking/Crust/actions/workflows/finance-regression.yml), [rendimiento nativo](https://github.com/Solizardking/Crust/actions/workflows/native-performance.yml) y [preparación para Solana](https://github.com/Solizardking/Crust/actions/workflows/solana-readiness.yml) cuando cambian los archivos relacionados.
 
-## Comentarios, seguridad y licencia
+## Seguridad y licencia
 
-Las ideas y los informes de errores son bienvenidos en [issues](https://github.com/Solizardking/Crust/issues). Las contribuciones de código requieren antes un acuerdo por escrito, como explica [CONTRIBUTING.md](../../CONTRIBUTING.md). Comunique los problemas de seguridad en privado mediante [SECURITY.md](../../SECURITY.md).
+Informa de los problemas de seguridad en privado a través de [SECURITY.md](../../SECURITY.md). Quienes revisen pueden empezar por la [guía de auditoría](../audit-guide.md).
 
-Copyright © 2026 Solana Clawd. El lenguaje y las herramientas están bajo [Apache 2.0](../../LICENSING.md); el nombre, el logotipo, los sitios web y Studio no. Crust es independiente de Solana Foundation y Solana Labs.
+Copyright © 2026 Solana Clawd. El lenguaje y las herramientas tienen licencia [Apache 2.0](../../LICENSES/Apache-2.0.txt). El nombre Crust, el logotipo, los sitios web y el Studio alojado no. [LICENSING.md](../../LICENSING.md) explica la división. Crust es independiente de la Solana Foundation y de Solana Labs.
 
-**Otros idiomas:** [English](../../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md). Esta página es una traducción y puede ir por detrás de la versión inglesa. Si hay diferencias, prevalece la versión inglesa.
+**Otros idiomas:** [English](../../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md). Las traducciones pueden ir por detrás de esta página.

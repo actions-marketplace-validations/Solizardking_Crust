@@ -37,7 +37,8 @@ class Case(unittest.TestCase):
         wide = lambda: hub.SlidingWindowLimiter(1000, 60.0)
         for patcher in (patch.dict(os.environ, KEYS), patch.object(site_agent, "bounties", lambda: OPEN),
                         *(patch.object(site_agent, n, (wide(),)) for n in ("FREE_LIMITS", "TERMINAL_LIMITS")),
-                        *(patch.object(site_agent, n, wide()) for n in ("FREE_TOTAL", "TERMINAL_TOTAL", "BROWSER_LIMIT", "BROWSER_TOTAL")),
+                        *(patch.object(site_agent, n, wide()) for n in ("FREE_TOTAL", "TERMINAL_TOTAL", "BROWSER_LIMIT", "BROWSER_TOTAL", "X_LIMIT", "X_TOTAL")),
+                        patch.object(site_agent, "X_SPEND", site_agent.Spend()),
                         *(patch.object(site_app, n, wide()) for n in ("RUN_LIMIT", "READ_LIMIT", "COMPUTER_LIMIT", "COMPUTER_TOTAL", "EXEC_LIMIT")),
                         patch.object(site_app, "_SESSIONS", {})):
             patcher.start()
@@ -138,6 +139,60 @@ class AgentTests(Case):
             with self.assertRaises(ValueError):
                 site_agent.browse("Find the price", bad, "a", post)
 
+    def found(self, posts=19, people=1, **usage):
+        text = "Someone said hi [[1]](https://x.com/a/status/1)"
+        return io.BytesIO(json.dumps({"output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}], "usage": usage or {
+            "server_side_tool_usage_details": {"x_posts_fetched": posts, "x_users_fetched": people}}}).encode())
+
+    def test_x_search_sends_a_narrow_request_and_reports_what_it_read(self):
+        sent = []
+
+        def post(url, body, headers, *rest):
+            sent.append((url, body))
+            return self.found()
+        text = site_agent.x_search("What is new?", "a", "@crustlanguage, solana", "2026-12-01", "2026-12-20", post)
+        self.assertEqual(sent[0][0], site_agent.XAI_URL)
+        self.assertEqual(sent[0][1]["tools"], [{"type": "x_search", "allowed_x_handles": ["crustlanguage", "solana"],
+                                               "from_date": "2026-12-01", "to_date": "2026-12-20"}])
+        self.assertEqual((sent[0][1]["max_turns"], sent[0][1]["store"]), (2, False))
+        self.assertIn("[post 1](https://x.com/a/status/1)", text)
+        self.assertIn("Posts read: 19. Profiles read: 1. Search fee: about $0.1", text)
+        self.assertAlmostEqual(site_agent.X_SPEND.rows[0][1], 0.105)
+        self.clean(text)
+        for bad in (("hi", ""), ("What is new?", "not a handle!"), ("What is new?", "", "12/01/2026"), ("What is new?", "", "2026-02-31"),
+                    ("What is new?", "", "2026-12-02", "2026-12-02"), ("key " + "xai-" + "a" * 30, "")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                site_agent.x_search(bad[0], "a", *bad[1:], post=lambda *a: self.fail("sent"))
+
+    def test_x_search_stops_at_the_daily_budget(self):
+        never = lambda *a: self.fail("sent")
+        with patch.dict(os.environ, {"X_SEARCH_DAILY_USD": "0.5"}):
+            site_agent.x_search("What is new?", "a", post=lambda *a: self.found(60, 0))
+            with self.assertRaisesRegex(site_agent.Unavailable, "budget"):
+                site_agent.x_search("What is new?", "b", post=never)
+        for off in ("0", "nan", "lots", "-1"):
+            with patch.dict(os.environ, {"X_SEARCH_DAILY_USD": off}), self.assertRaises(site_agent.Unavailable):
+                site_agent.x_search("What is new?", "c", post=never)
+
+    def test_x_search_charges_for_a_search_it_cannot_count(self):
+        def fail(error):
+            def post(*a):
+                raise error
+            return post
+        refused = urllib.error.HTTPError("u", 400, "bad xai-secret-2", {}, None)
+        for post, cost in ((fail(refused), 0), (fail(TimeoutError()), 0.25), (lambda *a: io.BytesIO(b"{}x"), 0.25)):
+            with patch.object(site_agent, "X_SPEND", site_agent.Spend()):
+                with self.assertRaises(site_agent.Unavailable) as caught:
+                    site_agent.x_search("What is new?", "a", post=post)
+                self.assertEqual(site_agent.X_SPEND.rows[0][1], cost)
+                self.clean(caught.exception)
+        self.assertIn("no count", site_agent.x_search("What is new?", "a", post=lambda *a: self.found(other=1)))
+        self.assertEqual(site_agent.X_SPEND.rows[-1][1], 0.25)
+        with patch.object(site_agent, "X_LIMIT", hub.SlidingWindowLimiter(1, 60.0)):
+            site_agent.x_search("What is new?", "a", post=lambda *a: self.found())
+            with self.assertRaises(hub.HubRateLimitError):
+                site_agent.x_search("What is new?", "a", post=lambda *a: self.fail("sent"))
+
     def test_owner_documents_stay_out_of_answers(self):
         for query in ("payout wallet setup", "bounty payout workflow secret", "ip protection trademark"):
             for row in site_agent.search_docs(query, 20):
@@ -184,11 +239,32 @@ class RouteTests(Case):
 
     def test_paid_routes_need_github(self):
         for path, body in (("/api/site/clawd", {"messages": ASK}), ("/api/site/run", {"op": "check", "source": GOOD}),
+                           ("/api/site/run", {"op": "x", "query": "What is new?"}),
                            ("/api/site/computer", {"action": "start"})):
             for headers in ({}, {"Cookie": "__Host-crust_site=wrong"}, {"Cookie": "crust_site=sid7"}):
                 self.signed_in()
                 status, reply, _ = self.call("crust.trade", path, "POST", body, Origin="https://crust.trade", **headers)
                 self.assertEqual((status, json.loads(reply)["sign_in"]), (401, True))
+
+    def test_only_the_free_helper_answers_without_sign_in(self):
+        """A new POST route fails here until someone decides who may use it."""
+        for path in site_app.ROUTES_POST - {"/api/site/ask", "/api/site/logout"}:
+            self.assertEqual(self.call("crust.trade", path, "POST", {}, Origin="https://crust.trade")[0], 401, path)
+        with patch.dict(os.environ, {"FREE_MODEL": "x-ai/grok-4.7"}), patch.object(site_agent, "_free_stream", lambda *a: self.fail("sent")):
+            self.assertEqual(self.call("crust.trade", "/api/site/ask", "POST", {"messages": ASK}, Origin="https://crust.trade")[0], 401)
+
+    def test_balance_needs_github(self):
+        path = "/api/site/balance?address=" + "1" * 32
+        with patch.object(site_app, "_balance", lambda *a: self.fail("asked Helius")):
+            self.assertEqual(self.call("crust.trade", path)[0], 401)
+        with patch.object(site_app, "_balance", lambda *a: 5 * 10**9):
+            self.assertEqual(json.loads(self.call("crust.trade", path, Cookie=self.signed_in()["Cookie"])[1])["mainnet"], "5")
+
+    def test_signed_in_x_search(self):
+        with patch.object(site_agent.x_search, "__defaults__", ("", "", "", lambda *a: io.BytesIO(b'{"output": []}'))):
+            status, reply, _ = self.call("crust.trade", "/api/site/run", "POST", {"op": "x", "query": "What is new?"}, **self.signed_in())
+        self.assertEqual(status, 200, reply)
+        self.assertIn("found nothing", json.loads(reply)["output"])
 
     def test_signed_in_program(self):
         status, reply, _ = self.call("crust.trade", "/api/site/run", "POST", {"op": "program", "source": GOOD}, **self.signed_in())

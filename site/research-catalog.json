@@ -517,6 +517,56 @@
       "title": "MagicBlock: adversarial search for a model mismatch"
     },
     {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/471",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PL-01",
+      "stage": "open",
+      "status": "open",
+      "title": "Percolator-Lean × Crust: Crust Oracle freshness reference model"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/471",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PL-02",
+      "stage": "open",
+      "status": "open",
+      "title": "Percolator-Lean × Crust: Abstract cumulative funding accounting"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/471",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PL-03",
+      "stage": "open",
+      "status": "open",
+      "title": "Percolator-Lean × Crust: Market liveness and keeper assumptions"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/471",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PL-04",
+      "stage": "open",
+      "status": "open",
+      "title": "Percolator-Lean × Crust: Reproducible toy kernel CU measurement"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/471",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PL-05",
+      "stage": "open",
+      "status": "open",
+      "title": "Percolator-Lean × Crust: PropAMM pricing arithmetic comparison"
+    },
+    {
       "contributor": "rjrajput-web3",
       "issue_url": "https://github.com/Solizardking/Crust/issues/339",
       "references": [
@@ -1083,5 +1133,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-25T02:49:53Z"
+  "snapshot": "2026-12-25T04:35:12Z"
 }

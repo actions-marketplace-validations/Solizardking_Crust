@@ -511,10 +511,11 @@ class LocalHandler(BaseHTTPRequestHandler):
             if path == "/api/site/me":
                 user = site_app.person(self._cookie(self._site_cookie("crust_site")))
                 return self.json(200, {"login": user["login"] if user else None, "sign_in_ready": site_app.sign_in_ready(),
-                                       "features": site_agent.features()})
+                                       "features": site_agent.features(), "limits": site_app.limits()})
             site_app.READ_LIMIT.check(self._client())
             if path == "/api/site/bounties":
                 return self.json(200, site_agent.bounties())
+            site_app.need(site_app.person(self._cookie(self._site_cookie("crust_site"))))    # Helius is a paid service
             return self.json(200, site_app.balance((query.get("address") or [""])[0]))
         except Exception as exc:
             if path.startswith("/oauth/"):
@@ -539,6 +540,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                 site_app.sign_out(sid)
                 return self.json(200, {"login": None}, [("Set-Cookie", self._set("crust_site", "", 0))])
             if path == "/api/site/ask":
+                if not site_agent.free_model_costs_nothing():
+                    site_app.need(site_app.person(sid))
                 return self._stream(site_agent.free_reply(body.get("messages"), self._client()))
             who = site_app.need(site_app.person(sid))       # everything below this line needs GitHub
             if path == "/api/site/run":

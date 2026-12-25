@@ -1,0 +1,45 @@
+/* bounty.crust.trade/claim. Load after contribute.css, which holds the tokens and shared pieces. */
+[hidden]{display:none!important}
+.claim-hero{display:block;padding-block:clamp(40px,5vw,64px)}.claim-hero h1 span{display:inline}.claim-hero .pitch{gap:16px}
+.desk{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:clamp(24px,3vw,40px);align-items:start;padding:clamp(28px,4vw,48px) var(--pad) clamp(48px,6vw,84px);border-top:1px solid var(--line)}
+.work{min-width:0}.message{margin:0 0 16px;padding:12px 16px;border:1px solid rgba(251,191,36,.4);border-radius:10px}
+.message[data-kind=ok]{color:var(--ok);border-color:rgba(20,241,149,.4)}
+#content{margin:0;gap:16px;justify-items:stretch}
+.panel{display:grid;gap:18px;padding:clamp(18px,2.4vw,28px)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.panel>.btn,.panel>.chip,.panel form>.btn{justify-self:start}
+.panel h2:not(.label){font-size:24px;letter-spacing:-.02em}
+.panel-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between}
+.panel-head>div{display:grid;gap:4px;min-width:0;flex:1 1 260px;overflow-wrap:anywhere}
+.panel-head .reward{font:600 20px/1.3 var(--mono)}
+.track{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.track li{padding-top:10px;border-top:3px solid var(--line-strong);color:var(--dim);font-size:13px;line-height:1.4}
+.track li[data-state=done]{border-color:var(--ok);color:var(--fg)}
+.track li[data-state=now]{border-color:var(--primary);color:var(--fg);font-weight:600}
+form{display:grid;gap:18px;padding-top:18px;border-top:1px solid var(--line)}
+.field{display:grid;gap:6px;font-weight:600;font-size:14px}.field .fine{font-weight:400}
+.field input{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--fg);font:15px var(--mono)}
+.field input[aria-invalid=true]{border-color:#f87171}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;margin-bottom:8px;font-weight:600;font-size:14px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices label{display:flex;gap:10px;align-items:center;min-height:46px;padding:10px 14px;border:1px solid var(--line-strong);border-radius:8px;font:600 14px var(--mono);cursor:pointer}
+.choices label:has(:checked){border-color:var(--primary);background:var(--panel)}
+.tick{display:flex;gap:12px;align-items:flex-start;font-size:14.5px}
+input[type=radio],input[type=checkbox]{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--primary)}
+.error{color:#f87171;font-size:14px}.error:empty{display:none}
+.warn{color:var(--warn);font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 16px;margin:0;font-size:14px}
+dt{color:var(--dim)}dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+.todo{list-style:none;padding:0;border:1px solid var(--line);border-radius:10px}
+.todo li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 16px}.todo li+li{border-top:1px solid var(--line)}
+.todo li a{margin-left:auto}
+.chip[data-kind=todo]{color:var(--warn);border-color:rgba(251,191,36,.4)}
+aside{display:grid;gap:16px;position:sticky;top:88px}
+.side{display:grid;gap:14px;padding:22px;font-size:14.5px}
+.steps{padding:0;list-style:none;display:grid;gap:14px;counter-reset:n}
+.steps li{counter-increment:n;display:grid;padding-left:34px;position:relative;color:var(--dim);font-size:14px;line-height:1.5}
+.steps li::before{content:counter(n);position:absolute;left:0;top:1px;width:22px;height:22px;border:1px solid var(--line-strong);border-radius:50%;font:600 11px/20px var(--mono);text-align:center;color:var(--fg)}
+.steps strong{color:var(--fg)}
+@media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}.track{gap:5px}.track li{font-size:11.5px}}

@@ -3,8 +3,8 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); }, C = window.Crust, el = C.el;
   var log = $("log"), cmd = $("cmd"), code = $("code"), name = $("name");
-  var turns = [], past = [], at = 0, busy = false, machine = { on: false }, clock = 0;
-  var HELP = "examples            list the programs you can open\nopen NAME           open one in the editor\ncheck               type-check the editor\nprogram             compile it and prove every rule\nbounties            open bounty slots\ncomputer            start your Linux desktop (15 minutes)\n! COMMAND           run a command on that computer\npush                copy the editor's file to that computer\nstop                turn the computer off\nwhoami, clear, logout\n\nAnything else goes to Clawd. Clawd can see the file in the editor.";
+  var turns = [], past = [], at = 0, busy = false, lines = 0, machine = { on: false }, clock = 0;
+  var HELP = "examples            list the programs you can open\nopen NAME           open one in the editor\ncheck               type-check the editor\nprogram             compile it and prove every rule\nbounties            open bounty slots\nxsearch QUESTION    search public posts on X. Add from:handle to read one account\ncomputer            start your Linux desktop (15 minutes)\n! COMMAND           run a command on that computer\npush                copy the editor's file to that computer\nstop                turn the computer off\nwhoami, clear, logout\n\nAnything else goes to Clawd. Clawd can see the file in the editor.";
   var EXAMPLES = ["agent_budget", "escrow", "token_escrow", "key_vault", "piggy_bank", "launch_curve", "pay_once", "swap_pool"];
 
   function down() { log.scrollTop = log.scrollHeight; }
@@ -21,10 +21,29 @@
   }
   function work(p) { busy = true; $("run").disabled = true; return p.catch(fail).then(function () { busy = false; $("run").disabled = false; cmd.focus({ preventScroll: true }); }); }
   function save() { try { sessionStorage.setItem("crust-terminal", JSON.stringify([name.value, code.value])); } catch (e) { /* private mode */ } }
-  function open(id) { return C.api("/api/site/run", { op: "example", name: id }).then(function (d) { code.value = d.output; name.value = id + ".crust"; save(); out("Opened " + id + ".crust in the editor.", "dim"); }); }
+  function verdict(text, cls) { $("verdict").textContent = text; $("verdict").className = "chip " + (cls || ""); }
+  function where() {
+    var before = code.value.slice(0, code.selectionStart).split("\n");
+    $("pos").textContent = "Line " + before.length + ", column " + (before[before.length - 1].length + 1);
+  }
+  /* Call after the editor's text changes. A verdict only ever describes the text that was sent. */
+  function changed() {
+    var n = code.value.split("\n").length, all = [];
+    if (n !== lines) { lines = n; for (var i = 1; i <= n; i++) all.push(i); $("gutter").textContent = all.join("\n"); }
+    $("gutter").scrollTop = code.scrollTop;
+    $("size").textContent = code.value.length.toLocaleString("en") + " of 16,384 characters";
+    verdict("Not proved"); where(); save();
+  }
+  function open(id) { return C.api("/api/site/run", { op: "example", name: id }).then(function (d) { code.value = d.output; name.value = id + ".crust"; changed(); out("Opened " + id + ".crust in the editor.", "dim"); }); }
   function prove(op) {
     var wait = out(op === "check" ? "Checking" : "Compiling and proving", "dim dots");
-    return C.api("/api/site/run", { op: op, source: code.value }).then(function (d) { wait.remove(); op === "check" ? out(d.output, /^OK/.test(d.output) ? "good" : "err") : proof(d.output); }, function (e) { wait.remove(); throw e; });
+    var sent = code.value;
+    return C.api("/api/site/run", { op: op, source: sent }).then(function (d) {
+      wait.remove(); var ok = op === "check" ? /^OK/.test(d.output) : /: PROVED\./.test(d.output);
+      if (op === "check") out(d.output, ok ? "" : "err"); else proof(d.output);
+      if (code.value !== sent) return;
+      if (op === "check") verdict(ok ? "Types fit, not proved" : "Check failed", ok ? "" : "bad"); else verdict(ok ? "Proved" : "Not proved", ok ? "ok" : "bad");
+    }, function (e) { wait.remove(); if (code.value === sent && e.status === 422) verdict("Check failed", "bad"); throw e; });
   }
 
   /* ---- computer */
@@ -45,11 +64,11 @@
     function code_button(node, src) {
       if (!/^\s*(\/\/[^\n]*\n\s*)*program\s+\w+;/.test(src)) return;
       var b = el("button", "btn small", "Put this in the editor"); b.type = "button";
-      b.onclick = function () { code.value = src; name.value = /program\s+(\w+)/.exec(src)[1].toLowerCase() + ".crust"; save(); out("Replaced the editor's text. Type program to prove it.", "dim"); }; node.appendChild(b);
+      b.onclick = function () { code.value = src; name.value = /program\s+(\w+)/.exec(src)[1].toLowerCase() + ".crust"; changed(); out("Replaced the editor's text. Type program to prove it.", "dim"); }; node.appendChild(b);
     }
     return C.stream("/api/site/clawd", { messages: turns.slice(-8), source: code.value.trim() ? code.value : "" }, function (e) {
       wait.remove();
-      if (e.text) { if (!box) { box = el("div", "say clawd-say"); log.appendChild(box); all = ""; } all += e.text; said += e.text; C.render(box, all, code_button); }
+      if (e.text) { if (!box) { box = el("div", "say clawd-say"); box.dataset.from = "Clawd"; log.appendChild(box); all = ""; } all += e.text; said += e.text; C.render(box, all, code_button); }
       if (e.tool) {
         box = null; if (said) said += "\n\n";
         if (e.running) { step = el("details", "step"); step.appendChild(el("summary", "", e.tool + (e.input ? ": " + e.input : ""))); log.appendChild(step); }
@@ -60,6 +79,15 @@
     }).catch(function (e) { if (e.status === 401) { turns.pop(); throw e; } failed = e.message; }).then(function () {
       wait.remove(); if (said.trim()) turns.push({ role: "assistant", text: said.trim().slice(0, 7000) }); else turns.pop();
       if (failed) out(failed, "err");
+    }, function (e) { wait.remove(); throw e; });
+  }
+
+  function xsearch(text) {
+    var from = [], query = text.replace(/(^|\s)from:@?(\w{1,15})\b/gi, function (all, gap, handle) { from.push(handle); return " "; }).trim();
+    if (!query) return Promise.reject(Error("Say what to look for, such as: xsearch what is new from:crustlanguage"));
+    var wait = out("Searching X", "dim dots");
+    return C.api("/api/site/run", { op: "x", query: query, handles: from.join(",") }).then(function (d) {
+      wait.remove(); var box = el("div", "say clawd-say"); box.dataset.from = "X Search"; log.appendChild(box); C.render(box, d.output); down();
     }, function (e) { wait.remove(); throw e; });
   }
 
@@ -75,6 +103,7 @@
     if (one && k === "clear") { log.textContent = ""; turns = []; return; }
     if (one && (k === "examples" || k === "ls")) return out(EXAMPLES.join("\n"));
     if (k === "open" && w.length === 2) return work(open(w[1].replace(/\.crust$/, "")));
+    if (k === "xsearch") return work(xsearch(w.slice(1).join(" ")));
     if (one && k === "check") return work(prove("check"));
     if (one && (k === "program" || k === "prove")) return work(prove("program"));
     if (one && k === "whoami") return out($("who").textContent);
@@ -92,22 +121,33 @@
     else if (e.key === "ArrowDown" && !/\n/.test(cmd.value) && at < past.length) { e.preventDefault(); cmd.value = past[++at] || ""; }
   });
   cmd.addEventListener("input", function () { cmd.style.height = ""; cmd.style.height = Math.min(140, cmd.scrollHeight) + "px"; });
-  code.addEventListener("input", save); name.addEventListener("input", save);
+  code.addEventListener("input", changed); code.addEventListener("scroll", function () { $("gutter").scrollTop = code.scrollTop; });
+  ["keyup", "click", "focus"].forEach(function (k) { code.addEventListener(k, where); });
+  [].forEach.call(document.querySelectorAll("[data-run],[data-fill]"), function (b) {
+    b.onclick = function () { if (b.dataset.run) return run(b.dataset.run); cmd.value = b.dataset.fill; cmd.focus(); };
+  });
+  name.addEventListener("input", save);
   $("b-check").onclick = function () { run("check"); }; $("b-prove").onclick = function () { run("program"); }; $("stop").onclick = function () { run("stop"); };
   $("signout").onclick = function () { (machine.on ? computer("stop").catch(function () {}) : Promise.resolve()).then(function () { return C.api("/api/site/logout", {}); }).then(function () { try { sessionStorage.removeItem("crust-terminal"); } catch (e) { /* none */ } location.href = "/"; }).catch(fail); };
 
   C.me.then(function (d) {
+    var f = d.features || {}, most = d.limits || {};
+    [].forEach.call(document.querySelectorAll("#unlock [data-feature]"), function (row) {
+      row.querySelector(".much").textContent = !f[row.dataset.feature] ? "Off right now" : most[row.dataset.limit] ? most[row.dataset.limit] + " a day" : "";
+    });
+    if (most.computer_minutes) $("minutes").textContent = "A disposable Linux desktop, " + most.computer_minutes + " minutes each";
+    [].forEach.call(document.querySelectorAll("[data-needs]"), function (b) { b.hidden = !f[b.dataset.needs]; });
     var how = new URLSearchParams(location.search).get("sign-in");
     if (!d.login) {
       $("gate-cta").hidden = false; $("gate-go").hidden = !d.sign_in_ready;
-      $("gate-text").textContent = !d.sign_in_ready ? "GitHub sign-in is not switched on yet. Studio works without it." : how === "failed" ? "That sign-in did not finish. Try once more." : "Write a program, prove its rules, and get help from Clawd. Sign in with GitHub to start.";
+      $("gate-text").textContent = !d.sign_in_ready ? "GitHub sign-in is not switched on yet. Studio works without it." : how === "failed" ? "That sign-in did not finish. Try once more." : "An editor, a prover and an AI assistant for Solana programs. Sign in with GitHub to start.";
       return;
     }
-    $("gate").hidden = true; $("gate").style.display = "none"; $("desk").hidden = false; $("who").textContent = d.login; $("signout").hidden = false;
-    out("Crust terminal. Signed in as " + d.login + ".\nDeveloper preview: unaudited, and nothing here can sign or deploy.", "dim");
-    out("Type program to prove the file on the left, help for commands, or just ask Clawd." + (d.features.terminal_agent ? "\nQuestions and the file in the editor go to xAI, or to OpenAI if xAI is down. Don't paste keys or private work." : "\nClawd is not switched on here yet, but every command works."), "");
+    $("gate").hidden = true; $("gate").style.display = "none"; $("desk").hidden = false; $("who").textContent = d.login; $("who").hidden = false; $("signout").hidden = false;
+    out("Signed in as " + d.login + ".", "dim");
+    out("Type program to prove the file on the left, help for commands, or just ask Clawd." + (d.features.terminal_agent ? "\nQuestions, X searches and the file in the editor go to xAI. If xAI is down, questions go to OpenAI. Don't paste keys or private work." : "\nClawd is not switched on here yet, but every command works."), "");
     var kept = null; try { kept = JSON.parse(sessionStorage.getItem("crust-terminal")); } catch (e) { kept = null; }
-    if (kept && kept[1]) { name.value = kept[0]; code.value = kept[1]; } else work(open("agent_budget"));
+    if (kept && kept[1]) { name.value = kept[0]; code.value = kept[1]; changed(); } else work(open("agent_budget"));
     if (d.features.computer) computer("status").then(show).catch(function () {});
     cmd.focus({ preventScroll: true });
   });

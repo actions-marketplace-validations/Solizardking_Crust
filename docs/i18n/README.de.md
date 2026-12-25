@@ -1,5 +1,21 @@
+<h1 align="center">Crust</h1>
+
+<p align="center"><strong>Eine Sprache für Solana-Programme, deren Regeln Sie prüfen können.</strong></p>
+
 <p align="center">
-  <img src="../assets/readme-hero.svg" alt="Crust. Schreibe die Spec. Prüfe die Belege. Für die Spec usdc_checkout sind 3 von 3 Obligationen auf Modellebene bewiesen." width="100%">
+  <a href="https://studio.crust.trade/#program=agent_budget"><strong>Im Browser ausprobieren</strong></a>
+  · <a href="#quickstart"><strong>Schnellstart</strong></a>
+  · <a href="../INDEX.md">Dokumentation</a>
+  · <a href="#benchmarks">Benchmarks</a>
+  · <a href="https://bounty.crust.trade/contribute"><strong>Mitwirken</strong></a>
+  · <a href="https://crust.trade">Website</a>
+  · <a href="https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO"><strong>Crust Bot auf Grok holen</strong></a>
+  · <a href="https://discord.gg/GHHR4vXNk">Discord</a>
+  · <a href="https://x.com/crustlanguage">X</a>
+</p>
+
+<p align="center">
+  <a href="https://bounty.crust.trade/contribute"><img src="https://bounty.crust.trade/api/board.svg" alt="Live-Bounty-Board von Crust: offene, aktive, akzeptierte und ausgezahlte Slots und die GitHub-Konten, die daran arbeiten. Dieselben Daten stehen in BOUNTIES.md." width="100%"></a>
 </p>
 
 <p align="center">
@@ -8,50 +24,36 @@
   <a href="https://github.com/Solizardking/Crust/actions/workflows/ctc1-developer-preview.yml"><img src="https://github.com/Solizardking/Crust/actions/workflows/ctc1-developer-preview.yml/badge.svg" alt="CTC1 developer preview"></a>
 </p>
 
-<p align="center">
-  <a href="#quickstart"><strong>Schnellstart</strong></a>
-  · <a href="#what-is-proved">Was bewiesen ist</a>
-  · <a href="#benchmarks">Benchmarks</a>
-  · <a href="../INDEX.md">Dokumentation</a>
-  · <a href="https://crust.trade">Website</a>
-</p>
-
-# Crust
-
-Crust ist eine Sprache und Toolchain für Solana-Programme, deren Regeln sich prüfen lassen. Schreiben Sie die Regeln in eine `.crust`-Datei, und Lean 4 beweist sie. Davon getrennt kompilieren Sie unterstützte Programme zu kleinen sBPF-v3-Binärdateien, prüfen diese Binärdateien und erzeugen Rust- und TypeScript-Clients.
-
-Zu jedem Ergebnis gehört ein Receipt, der festhält, was geprüft wurde und was nicht.
+Schreiben Sie ein Programm und seine Regeln in eine einzige `.crust`-Datei. Crust kompiliert sie zu sBPF v3 und beweist die Regeln auf den kompilierten Bytes mit dem Z3-Solver. Zu jedem Ergebnis gehört ein Receipt, der festhält, was geprüft wurde und was nicht.
 
 > [!IMPORTANT]
-> Crust ist eine Entwicklervorschau. Sprache und Werkzeuge sind Open Source unter [Apache 2.0](../../LICENSING.md) (Englisch), auch für kommerzielle Nutzung. Crust wurde nicht unabhängig geprüft, also vertraue ihm noch keine echten Vermögenswerte an.
+> Crust ist eine Entwicklervorschau. Es ist Open Source unter [Apache 2.0](../../LICENSING.md), auch für kommerzielle Nutzung. Es wurde nicht unabhängig geprüft, also vertrauen Sie ihm noch keine echten Vermögenswerte an.
 
-## Ein Beispiel
+## In Aktion sehen
 
-Nach dieser Checkout-Regel gilt eine Bestellung nur dann als erfüllt, wenn die Zahlung final ist, Mint, Händler und Referenz stimmen und der Betrag exakt passt:
+Ein Ausgabelimit für einen KI-Agenten. [Öffnen Sie es in Studio](https://studio.crust.trade/#program=agent_budget), beweisen Sie es und brechen Sie dann eine Regel:
 
 ```crust
-spec usdc_checkout {
-  chain solana;
-  fn fulfill(finalized: bool, mintOk: bool, merchantOk: bool, referenceOk: bool,
-             paid: u64, due: u64) -> bool {
-    finalized && mintOk && merchantOk && referenceOk && due > 0 && paid == due
-  }
-  obligation wrong_mint_denied {
-    statement: "∀ (f m r : Bool) (paid due : Nat), fulfill f false m r paid due = false";
-    proof: "by intros; simp [fulfill]";
-  }
-  // two more obligations in chains/demos/usdc_checkout.crust
+account Budget {
+    owner: key,
+    agent: key,
+    limit: u64,
+    spent: u64,
+
+    always spent <= limit;
+    always owner == old(owner);
+}
+
+instruction spend(budget: mut Budget, agent: signer, amount: u64) {
+    require agent == budget.agent;
+    require amount > 0;
+    require amount <= budget.limit - budget.spent;
+    budget.spent = budget.spent + amount;
+    ensure budget.spent == old(budget.spent) + amount;
 }
 ```
 
-```console
-$ ./crust prove chains/demos/usdc_checkout.crust --out /tmp/usdc.json
-wrong_mint_denied: proved via lean-local
-quote_match: proved via lean-local
-one_usdc_fixture: proved via lean-local
-receipt -> /tmp/usdc.json
-VERIFIED: 3/3 obligations proved (model-level)
-```
+`crust program` beweist jedes `always` und `ensure` für alle möglichen Eingaben oder zeigt Ihnen eine Eingabe, die eines davon bricht. Dies ist Teil des [Starterprogramms](../../examples/programs/agent_budget.crust).
 
 <a id="crust-for-solanasvm-developers"></a>
 
@@ -59,55 +61,88 @@ VERIFIED: 3/3 obligations proved (model-level)
 
 ## Schnellstart
 
-Führen Sie die Befehle im Wurzelverzeichnis des Repositorys aus. Sie brauchen Python 3.10 oder neuer. Eine Wallet oder ein RPC-Endpunkt ist nicht nötig.
-
-**1. Eine Spec prüfen.** Dafür genügt die Python-Standardbibliothek.
+Linux oder macOS, Python 3.10 oder neuer. Keine Wallet und kein RPC-Endpunkt nötig.
 
 ```bash
-./crust check chains/demos/usdc_checkout.crust
+curl -fsSL https://crust.trade/install.sh | sh
+crust new solana-program --out my_program.crust
+crust program my_program.crust --out-dir build
 ```
 
-**2. Die Spec beweisen.** Installieren Sie Lean 4.36.0, die Version aus [`lean-toolchain`](../../lean-toolchain), und dann:
+Sie erhalten das Programm, seine IDL und einen Beweis-Receipt. [`install.sh`](../../install.sh) installiert nur für den aktuellen Benutzer und nutzt nie sudo. Fügen Sie `-s -- --lean` für Lean-Specs hinzu oder `-s -- --uninstall`, um es zu entfernen.
+
+Aus einem Checkout verwenden Sie `./crust` und installieren den Solver selbst:
 
 ```bash
-./crust prove chains/demos/usdc_checkout.crust --out /tmp/usdc.json
-./crust verify /tmp/usdc.json
-```
-
-**3. Ein Programm bauen und seine Bytes prüfen.** Dafür brauchen Sie die Solana-Test-VM und den Solver Z3:
-
-```bash
-python3 -m pip install --only-binary=:all: -r native/requirements-replay.txt
 python3 -m pip install z3-solver==5.5.0
-./crust compile native/examples/counter.crust --target sbpf-counter --out /tmp/counter.so
-./crust verify-artifact /tmp/counter.so --abi counter --spec counter.crust --out /tmp/counter.json
+./crust new solana-program --out my_program.crust
+./crust program my_program.crust --out-dir build
 ```
 
-**4. Clients erzeugen** aus einer Crust-ABI, einer Anchor-IDL oder einem Rootbit-Manifest:
+| Nächster Schritt | Anleitung |
+| --- | --- |
+| Neu bei Solana | [Hier starten](https://crust.trade/start), [Anfängeranleitung](../beginners-guide.md), [Fünf-Minuten-Anleitung](../FIVE-MINUTES.md), [Schnellstart in einfachem Englisch](../../GETTING_STARTED.md) |
+| Von einer anderen Chain kommend | [Starten Sie von der Chain, die Sie kennen](../COMING-FROM.md) |
+| Eine App bauen | [Python- und TypeScript-SDK](../../sdk/README.md) |
+| Mit einem KI-Agenten arbeiten | [Runbook](../../CRUST.md), [Skill-Datei](../../SKILL.md) oder der MCP-Server unter `https://crust.trade/mcp` |
 
-```bash
-./crust client-gen sdk/x402-settlement/abi.json --out-dir /tmp/x402-clients
-```
-
-Es gibt außerdem einen [Schnellstart in einfachem Englisch](../../GETTING_STARTED.md) und eine [Anleitung für KI-Agenten](../../CRUST.md).
-
-## Wie alles zusammenhängt
-
-<p align="center">
-  <img src="../assets/readme-lanes.svg" alt="Drei getrennte Abläufe. Modell beweisen: Spec, prove, Receipt, verify. Programm bauen und prüfen: Kernel, compile, verify-artifact, bench. Clients erzeugen: ABI oder IDL, idl-export, client-gen." width="100%">
-</p>
-
-Diese Abläufe sind getrennt. Wer eine Spec beweist, kompiliert sie nicht, und wer ein Programm kompiliert, beweist es nicht. Die native Kompilierung akzeptiert [14 bestimmte Programmformen](../language.md), nicht beliebigen Crust-Code. `./crust build --list-targets` listet sie auf.
+## Was Sie tun können
 
 | Ich möchte | Befehl | Anleitung |
 | --- | --- | --- |
-| Die Regeln einer Spec beweisen | `crust prove`, `crust verify` | [Toolchain](../crust-toolchain.md) |
+| Ein Solana-Programm schreiben und seine Regeln beweisen | `crust program` | [Ein Programm schreiben](../write-a-program.md) |
+| Ein Design in Lean 4 beweisen, bevor ich es schreibe | `crust prove`, `crust verify` | [Toolchain](../crust-toolchain.md) |
 | Einen Fehler in einer C-Funktion finden oder ausschließen | `crust prove-c`, `crust verify-c` | [Crust-C-Beispiel](../../fixtures/crust-c/swap_quote/README.md) |
-| Ein sBPF-v3-Programm bauen | `crust compile` | [Sprache und Targets](../language.md) |
-| Eine kompilierte `.so` prüfen | `crust verify-artifact` | [Artefakt prüfen](../verify-artifact.md) |
-| Sehen, wo Compute Units verbraucht werden | `crust cu-report`, `crust bench` | [CU-Bericht](../cu-report.md), [bench](../crust-bench.md) |
+| Eines der 14 nativen sBPF-v3-Targets bauen | `crust compile` | [Sprache und Targets](../language.md) |
+| Eine kompilierte `.so` prüfen | `crust verify-artifact` | [Ein Artefakt prüfen](../verify-artifact.md) |
+| Sehen, wohin Compute Units gehen | `crust cu-report`, `crust bench` | [CU-Bericht](../cu-report.md), [bench](../crust-bench.md) |
 | IDLs umwandeln und Clients erzeugen | `crust idl-import`, `idl-export`, `client-gen` | [IDL](../anchor-idl.md), [Clients](../client-gen.md) |
 | Mit Rootbit-Programmen arbeiten | `crust rootbit-compile`, `rootbit-audit` | [Rootbit-Brücke](../rootbit-bridge.md) |
+
+`crust program` kompiliert und beweist in einem Schritt. Die anderen Befehle sind getrennt: Eine Spec zu beweisen kompiliert sie nicht, und `crust compile` beweist nichts.
+
+<details>
+<summary><strong>Wie die getrennten Abläufe zusammenhängen</strong></summary>
+
+<p align="center">
+  <img src="../assets/readme-lanes.svg" alt="Drei getrennte Abläufe. Modell beweisen: Spec, prove, Receipt, verify. Programm bauen und prüfen: Kernel, compile, verify-artifact, bench. Clients erzeugen: ABI oder IDL, idl-export, client-gen." width="100%">
+  <img src="../assets/readme-hero.svg" alt="Für die Spec usdc_checkout sind 3 von 3 Obligationen auf Modellebene bewiesen." width="100%">
+</p>
+
+Das zweite Bild ist [`usdc_checkout.crust`](../../chains/demos/usdc_checkout.crust), eine Spec ohne Programm dahinter, geprüft von Lean.
+
+</details>
+
+## Crust Model Check
+
+Führen Sie [Crust Model Check](https://github.com/marketplace/actions/crust-model-check) bei jedem Pull Request aus. Speichern Sie dies als `.github/workflows/crust.yml` und lassen Sie `spec` auf Ihre Datei zeigen:
+
+```yaml
+name: Crust Model Check
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: Solizardking/Crust@1ff00474c9c938ec1839e149b9ee8eb79171d806
+        id: crust
+        with:
+          mode: check
+          spec: specs/payment.crust
+      - run: echo "Evidence = ${{ steps.crust.outputs.fidelity }}"
+```
+
+Das Beispiel pinnt die Action auf einen bestimmten Commit. Ein erfolgreicher `check` meldet `source-check-only` und führt Lean nicht aus. Die Action kann Specs auch kompilieren und ein gebautes Programm beweisen. Für Beweise installieren Sie `z3-solver` und setzen `require-proved: 'true'`; ohne beides ist ein Bestehen kein Beweis. Siehe [die Anleitung zur Action](../github-action.md).
+
+**Kein Crust-Code in Ihrem Projekt?** `mode: receipt` funktioniert in jedem Solana-Repository. Es hält fest, was jeder Lauf gebaut hat, und braucht keine Wallet, keinen Schlüssel und kein RPC. [In einem Schritt hinzufügen](../build-receipt.md#add-it-to-your-repository).
 
 <a id="what-is-proved"></a>
 
@@ -117,6 +152,7 @@ Ein Beweis gilt nur für das, was er benennt. Diese Arten von Belegen gibt es in
 
 | Beleg | Was er abdeckt | Was er nicht abdeckt | Beispiel |
 | --- | --- | --- | --- |
+| **Programmbeweis** | Z3 zeigt, dass die kompilierten Bytes mit Ihrer Quelle übereinstimmen und jede geschriebene Regel für alle Eingaben gilt | Regeln, die Sie nicht geschrieben haben, Compute Units, die Laufzeitumgebung | [Ein Programm schreiben](../write-a-program.md#what-is-proved) |
 | **Modellbeweis** | Lean 4 prüft Aussagen über die Spec | Das kompilierte Programm | [x402-Settlement](../x402-settlement.md): 19 von 19 Obligationen |
 | **Beweis für die C-Teilmenge** | Lean 4 prüft eine C-Funktion in Crusts C11-Modell | Maschinencode eines C-Compilers | [`swap_quote`](../../fixtures/crust-c/swap_quote/README.md): findet einen Überlauffehler und beweist die Korrektur |
 | **Bytecode-Prüfung** | Z3 findet keine Eingabe, bei der ELF und Spec voneinander abweichen | Compute Units, Syscalls, CPI, die Laufzeitumgebung | Counter und [zwei Finanzoperationen](../../verify/receipts/finance-proofs.json) sowie unbekannte Opcodes |
@@ -124,6 +160,8 @@ Ein Beweis gilt nur für das, was er benennt. Diese Arten von Belegen gibt es in
 | **Lokale Messung** | Compute Units für aufgeführte Eingaben in einer Test-VM | Andere Eingaben, Gebühren, Verhalten im Live-Netz | [Benchmarks](#benchmarks) |
 
 Der Compiler selbst ist nicht verifiziert, und nichts davon ist ein Sicherheitsaudit.
+
+Wie das an echten Protokollen aussieht, lesen Sie in [Solana-Protokolle in Crust](../solana-protocols.md): Percolator, Raydium, Token-2022 und Metaplex, jedes neben dem eigenen Code des Protokolls erneut abgespielt.
 
 <a id="native-solana-compute"></a>
 
@@ -140,55 +178,41 @@ Mittlere Compute Units für akzeptierte Token-Transfers, für alle Finanzfälle 
 | Programm | Crust | Verglichen mit | Ergebnis | Beleg |
 | --- | ---: | ---: | --- | --- |
 | Token-Transfer | **95 CU**, 880 B | Pinocchio 0.10.2: 127 CU, 1,688 B | 147 Fälle je Build | [Methode](../../benchmarks/ctc1-pinocchio/README.md) |
-| 14 Finanzoperationen | **110.4 CU**, 9,952 B | Rootbit v2.5.0: 237.2 CU, 10,248 B | Niedriger in allen 140,000 Fällen | [Receipt](../../native/receipts/finance-full-14-op.json) |
+| 14 Finanzoperationen | **110.4 CU**, 9,952 B | Rootbit 3.5: 139.9 CU, **8,392 B** | Niedriger im Mittel; 70,267 niedriger, 30,401 gleich, 39,332 höher | [Receipt](../../native/receipts/finance-full-14-op-rematch.json) |
 | Draft AMM, Pools von 500K bis 5T | **73.0 bis 174.0 CU**, 4,744 B | Rootbit v3.5 candidate: 121.0 bis 180.2 CU | 771 niedriger, 29 gleich, 0 höher | [Receipt](../../native/receipts/draft-amm-802.json) |
+| Draft AMM, dieselben 800 Swaps | **73.0 bis 174.0 CU**, 4,744 B | Rattle v0.4.0: 202.5 bis 293.0 CU, 6,904 B | Bei allen 800 Swaps niedriger | [Receipt](../../native/receipts/draft-amm-same-vm.json) |
 
-Diese Einschränkungen gehören dazu, wenn Sie die Zahlen zitieren:
+Bevor Sie eine Zahl zitieren:
 
-- **Der AMM-Vergleich nutzt zwei VM-Versionen.** Crust lief auf solders 0.29.0. Die Rootbit-Werte stammen aus einem veröffentlichten [0sumTX-Datensatz](https://github.com/0sumTX/rootbit-amm-replay/blob/443a66affb037ba8a357e188c9227373f999d4f2/results/pool-sizes.csv), gemessen mit LiteSVM 0.13.1.
-- **Der Finanzvergleich gilt für ein älteres Rootbit.** Spätere Versionen wurden nicht gemessen.
-- **Der Token-Transfer ist ein einzelnes, eng gefasstes Programm,** kein Vergleich ganzer Frameworks.
+- **Dies sind lokale Messungen einzelner Programme,** keine Vergleiche ganzer Sprachen oder Frameworks.
+- **Das Finanzergebnis ist ein Mittelwert, kein klarer Sieg.** Crust liegt bei 8 von 14 Operationen niedriger und einmal gleichauf. Bei den anderen fünf liegt Rootbit 3.5 um 0.2 bis 1.5 CU niedriger und hat die kleinere Binärdatei. Siehe [`BENCHMARK.md`](../../BENCHMARK.md#all-14-finance-operations).
+- **Der AMM-Test lief auf einem Client,** LiteSVM 0.13.1. [0sumTX](https://github.com/0sumTX/rootbit-amm-replay) hat die AMMs von Rattle und Rootbit dafür angepasst, und unsere Werte stimmen mit deren überein. Rootbits Binärdatei ist kleiner: 2,392 Byte gegenüber 4,744.
 
-<details>
-<summary><strong>Draft-AMM-Ergebnisse nach Pool-Größe</strong></summary>
+[Ergebnisse nach Pool-Größe](../../benchmarks/draft-amm-802/README.md#results-by-pool-size) · [Live-Benchmarks](https://benchmarks.crust.trade)
 
-Jede Größe umfasst 100 Swaps. Zwei zusätzliche Grenzfälle bei 2^32 − 1 und 2^32 ergeben zusammen die 802 des Receipts. Sie kosten 72 und 80 CU, Rootbit braucht in beiden Fällen 118.
+## Mitwirken
 
-| Pool, je Seite | Crust, mittlere CU | Rootbit, mittlere CU | Niedriger / gleich / höher |
-| --- | ---: | ---: | ---: |
-| 500K | 73.00 | 121.00 | 100 / 0 / 0 |
-| 5M | 73.00 | 121.00 | 100 / 0 / 0 |
-| 50M | 73.00 | 121.00 | 100 / 0 / 0 |
-| 500M | 73.00 | 121.00 | 100 / 0 / 0 |
-| 5B | 78.04 | 121.00 | 100 / 0 / 0 |
-| 50B | 158.35 | 176.25 | 100 / 0 / 0 |
-| 500B | 171.01 | 179.37 | 91 / 9 / 0 |
-| 5T | 173.95 | 180.16 | 80 / 20 / 0 |
+Bounties zahlen für unabhängige Wiederholungen, Reviews und Offline-Forschung. Die Karte oben ist live. [Die Mitwirkungsseite](https://bounty.crust.trade/contribute) zeigt offene Slots und, sobald Sie sich mit GitHub anmelden, Ihre eigenen. [BOUNTIES.md](../../BOUNTIES.md) ist die Kopie in diesem Repository, und das [Verzeichnis der Beitragenden](https://crust.trade/contributors.html) verlinkt die öffentliche Arbeit aller.
 
-ELF-SHA-256: `c30498e7d726846a1e931466e968a7621089cec0ffe44e4b5df8890a5612f56c`. [Lauf reproduzieren](../../benchmarks/draft-amm-802/README.md) oder den kleineren Satz aus dem Repository mit `./crust bench draft-amm` abspielen.
+1. **Fragen Sie zuerst.** Lesen Sie die Bedingungen auf dem Bounty-Issue und kommentieren Sie dann mit dem Slot und Ihrem Plan. Manche Slots bitten außerdem darum, dieses Repository zu sternen und zu forken. Warten Sie, bis ein Maintainer Sie aktiviert. Arbeit, die vor der Aktivierung begonnen wurde, zählt nicht für die Zahlung.
+2. **Reichen Sie Belege ein.** Ein Maintainer prüft sie und postet die Annahme auf dem Issue.
+3. **Fordern Sie die Zahlung an.** Senden Sie nach der Annahme Ihre Auszahlungsadresse über die [Claim-Seite](https://bounty.crust.trade/claim) oder per DM an @crustlanguage auf X. Posten Sie Wallet-Adressen, Schlüssel oder Seed-Phrasen niemals öffentlich.
 
-</details>
+Akzeptiert heißt genehmigt, nicht ausgezahlt. Ein gemergter PR ist für sich allein keine Auszahlung, und es gibt kein Escrow. Einreichungen für Runde 3 sind bis **2027-01-06** fällig.
 
-## Was im Repository liegt
+Code ist auch ohne Bounty willkommen: [CONTRIBUTING.md](../../CONTRIBUTING.md) enthält die Bedingungen.
 
-| Pfad | Inhalt |
-| --- | --- |
-| [`crustcli/`](../../crustcli/), [`compiler/`](../../compiler/) | Der Befehl `crust`, Parser, Typprüfer und sBPF-Backends |
-| [`chains/`](../../chains/) | Specs für Solana, Bitcoin, Ethereum, Zcash und Cardano. Die vier außer Solana sind reine Modelle |
-| [`native/`](../../native/) | sBPF-Beispielquellen, Lean-Modelle und Benchmark-Receipts |
-| [`verify/`](../../verify/) | Der Bytecode-Prüfer |
-| [`crust_c/`](../../crust_c/) | Analyse und Beweis für die C11-Teilmenge |
-| [`sdk/`](../../sdk/) | Erzeugte Clients für das x402-Settlement und das CTC1-Token |
-| [`fixtures/rootbit-abi-1/`](../../fixtures/rootbit-abi-1/) | Rootbit-Testfixtures: [v1](../../fixtures/rootbit-abi-1/v1/ABI-SUBSET.md) für den Adapter, [v2](../../fixtures/rootbit-abi-1/v2/README.md) vom Rootbit-Compiler exportiert |
-| [`studio/`](../../studio/), [`editors/vscode/`](../../editors/vscode/README.md) | Ein lokaler Browser-Editor und VS-Code-Unterstützung |
+<a id="crust-launchpad"></a>
 
-Sie kommen von einer anderen Chain? Beginnen Sie mit [dieser Anleitung](../COMING-FROM.md). Alles Weitere steht im [Dokumentationsindex](../INDEX.md).
+## Launchpad
+
+[`examples/launchpad/`](../../examples/launchpad/README.md) ist eine experimentelle Bonding Curve, geschrieben in Crust. Z3 zeigt, dass [103 von 103 geschriebenen Regeln](../../examples/launchpad/results/proof.json) auf ihren kompilierten Bytes gelten. **Sie ist nicht auditiert und für Mainnet strikt NO-GO.** Stecken Sie kein Geld hinein. [launch.crust.trade](https://launch.crust.trade) ist nur Devnet.
+
+[Beat this curve](https://crust.trade/competition) ist ein offener Wettbewerb um Compute Units über dieselben 20,000 Trades ([Regeln und Einreichungen](../../examples/launchpad/CHALLENGE.md)). @0sumTX hat Runde 1 und 2 gewonnen. Crust führt in Runde 3, und seine Ergebnisse sind eingefroren, damit jede und jeder sie reproduzieren kann. Das nächste Ziel ist ein Kauf unter 100.
 
 ## Deployment
 
-Die Befehle zum Beweisen, Kompilieren, Prüfen und Messen laufen lokal und signieren oder senden nie eine Transaktion.
-
-`crust solana` ist die Ausnahme. Der Befehl kann ein Schlüsselpaar erzeugen, Test-SOL anfordern und ein kompiliertes Programm auf EdgeNet, Devnet oder Mainnet deployen. Mainnet-Deployments verlangen `--confirm-mainnet`. Die nativen Targets sind experimentell und nicht auditiert, setzen Sie also kein echtes Geld darauf.
+Die Befehle zum Beweisen, Kompilieren, Prüfen und Messen laufen lokal und signieren oder senden nie eine Transaktion. `crust solana` ist die Ausnahme: Es kann ein Schlüsselpaar erzeugen, Test-SOL anfordern und auf EdgeNet, Devnet oder Mainnet deployen. Mainnet-Deployments verlangen `--confirm-mainnet`. Die nativen Targets sind experimentell und nicht auditiert, setzen Sie also kein echtes Geld darauf.
 
 <a id="ci-workflows"></a>
 
@@ -199,12 +223,12 @@ python3 -m unittest -q
 python3 -m unittest discover -s conformance/tests -p 'check_*.py' -q
 ```
 
-Die CI führt außerdem Prüfungen für [Finanzregression](https://github.com/Solizardking/Crust/actions/workflows/finance-regression.yml), [native Leistung](https://github.com/Solizardking/Crust/actions/workflows/native-performance.yml) und [Solana-Bereitschaft](https://github.com/Solizardking/Crust/actions/workflows/solana-readiness.yml) aus. Manche laufen nur, wenn sich zugehörige Dateien ändern.
+Siehe [tests/README.md](../../tests/README.md) für die Gliederung und optionale Abhängigkeiten und die [Repository-Karte](../repository-map.md) dafür, was jeder Ordner enthält. Die CI führt außerdem Prüfungen für [Finanzregression](https://github.com/Solizardking/Crust/actions/workflows/finance-regression.yml), [native Leistung](https://github.com/Solizardking/Crust/actions/workflows/native-performance.yml) und [Solana-Bereitschaft](https://github.com/Solizardking/Crust/actions/workflows/solana-readiness.yml) aus, wenn sich zugehörige Dateien ändern.
 
-## Feedback, Sicherheit und Lizenz
+## Sicherheit und Lizenz
 
-Ideen und Fehlerberichte sind in den [Issues](https://github.com/Solizardking/Crust/issues) willkommen. Codebeiträge brauchen vorher eine schriftliche Vereinbarung, siehe [CONTRIBUTING.md](../../CONTRIBUTING.md). Melden Sie Sicherheitsprobleme vertraulich über [SECURITY.md](../../SECURITY.md).
+Melden Sie Sicherheitsprobleme vertraulich über [SECURITY.md](../../SECURITY.md). Reviewer können mit dem [Audit-Leitfaden](../audit-guide.md) beginnen.
 
-Copyright © 2026 Solana Clawd. Sprache und Werkzeuge stehen unter [Apache 2.0](../../LICENSING.md); Name, Logo, Websites und Studio nicht. Crust ist unabhängig von der Solana Foundation und Solana Labs.
+Copyright © 2026 Solana Clawd. Die Sprache und die Werkzeuge stehen unter [Apache 2.0](../../LICENSES/Apache-2.0.txt). Der Crust-Name, das Logo, die Websites und das gehostete Studio nicht. [LICENSING.md](../../LICENSING.md) erklärt die Aufteilung. Crust ist unabhängig von der Solana Foundation und Solana Labs.
 
-**Andere Sprachen:** [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md). Diese Seite ist eine Übersetzung und kann hinter der englischen Fassung zurückliegen. Bei Abweichungen gilt die englische Fassung.
+**Andere Sprachen:** [English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md). Übersetzungen können hinter dieser Seite zurückliegen.

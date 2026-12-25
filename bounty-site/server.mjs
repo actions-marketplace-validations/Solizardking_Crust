@@ -420,6 +420,11 @@ export function createServer(opts = {}) {
         res.writeHead(405, { Allow: "GET, HEAD" });
         return res.end();
       }
+      // The terminal's sign-in cookie belongs to crust.trade, so it can only run there.
+      if (p === "/terminal" || p === "/terminal/") {
+        res.writeHead(302, { Location: "https://crust.trade/terminal", "Cache-Control": "no-cache" });
+        return res.end();
+      }
       let rel = decodeURIComponent(p);
       if (rel === "/" && isContributeHost(req)) rel = "/contribute";
       if (rel === "/claim" || rel === "/review" || rel === "/contribute") rel += ".html";

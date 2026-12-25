@@ -142,7 +142,11 @@ test("frontend and static assets", async () => {
   const html = await r.text();
   assert.match(html, /Available to earn/);
   assert.match(html, /How it works/);
-  for (const p of ["/styles.css", "/app.js", "/favicon.svg", "/crust-logomark.svg", "/fonts/inter.woff2"]) {
+  for (const p of ["/terminal", "/terminal/"]) {
+    const r = await fetch(base + p, { redirect: "manual" });
+    assert.deepEqual([r.status, r.headers.get("location")], [302, "https://crust.trade/terminal"]);
+  }
+  for (const p of ["/claim.css", "/styles.css", "/app.js", "/favicon.svg", "/crust-logomark.svg", "/fonts/inter.woff2"]) {
     assert.equal((await fetch(base + p)).status, 200, p);
   }
   assert.equal((await fetch(base + "/api/nope")).status, 404);

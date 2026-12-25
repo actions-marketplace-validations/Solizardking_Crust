@@ -12,13 +12,13 @@ Last GitHub sync: 2026-12-24T16:30:17Z
 
 | Metric | Slots | Amount |
 | --- | ---: | ---: |
-| **Total pool** | 60 | **15.00 SOL** |
-| Available to earn (open, unclaimed) | 4 | 1.00 SOL |
+| **Total pool** | 65 | **16.25 SOL** |
+| Available to earn (open, unclaimed) | 9 | 2.25 SOL |
 | Claimed / active (in progress or awaiting review) | 20 | 5.00 SOL |
 | Accepted, awaiting payout | 36 | 9.00 SOL |
 | Paid out | 0 | 0.00 SOL |
 
-Every slot pays **0.25 SOL or the USDC equivalent** on Solana mainnet-beta. 15.00 SOL is still committed and unpaid.
+Every slot pays **0.25 SOL or the USDC equivalent** on Solana mainnet-beta. 16.25 SOL is still committed and unpaid.
 
 ## Slots
 
@@ -84,6 +84,11 @@ Every slot pays **0.25 SOL or the USDC equivalent** on Solana mainnet-beta. 15.0
 | `RERUN-01` | [#444](https://github.com/Solizardking/Crust/issues/444) | Rerun three Crust results: C programs | — (unclaimed) | 0.25 SOL | 🟢 Open<br><sub>open for activation</sub> | — |
 | `RERUN-02` | [#444](https://github.com/Solizardking/Crust/issues/444) | Rerun three Crust results: post-quantum programs | — (unclaimed) | 0.25 SOL | 🟢 Open<br><sub>open for activation</sub> | — |
 | `RERUN-03` | [#444](https://github.com/Solizardking/Crust/issues/444) | Rerun three Crust results: models | — (unclaimed) | 0.25 SOL | 🟢 Open<br><sub>open for activation</sub> | — |
+| `PL-01` | [#471](https://github.com/Solizardking/Crust/issues/471) | Percolator-Lean × Crust: Crust Oracle freshness reference model | — (unclaimed) | 0.25 SOL (or USDC equivalent) | 🟢 Open<br><sub>open</sub> | — |
+| `PL-02` | [#471](https://github.com/Solizardking/Crust/issues/471) | Percolator-Lean × Crust: Abstract cumulative funding accounting | — (unclaimed) | 0.25 SOL (or USDC equivalent) | 🟢 Open<br><sub>open</sub> | — |
+| `PL-03` | [#471](https://github.com/Solizardking/Crust/issues/471) | Percolator-Lean × Crust: Market liveness and keeper assumptions | — (unclaimed) | 0.25 SOL (or USDC equivalent) | 🟢 Open<br><sub>open</sub> | — |
+| `PL-04` | [#471](https://github.com/Solizardking/Crust/issues/471) | Percolator-Lean × Crust: Reproducible toy kernel CU measurement | — (unclaimed) | 0.25 SOL (or USDC equivalent) | 🟢 Open<br><sub>open</sub> | — |
+| `PL-05` | [#471](https://github.com/Solizardking/Crust/issues/471) | Percolator-Lean × Crust: PropAMM pricing arithmetic comparison | — (unclaimed) | 0.25 SOL (or USDC equivalent) | 🟢 Open<br><sub>open</sub> | — |
 
 ## Live GitHub activity
 
@@ -118,6 +123,7 @@ Every slot pays **0.25 SOL or the USDC equivalent** on Solana mainnet-beta. 15.0
 | [#365 [CUDA × Crust bounty] CUDA-03: Reproducible PTX artifact provenance (0.25 SOL)](https://github.com/Solizardking/Crust/issues/365) | open | 0 | — | — |
 | [#366 [CUDA × Crust bounty] CUDA-04: Crust-to-GPU research bridge (0.25 SOL)](https://github.com/Solizardking/Crust/issues/366) | open | 8 | — | — |
 | [#372 Bounty: independent expert review of the Bitcoin policy prototype (0.25 SOL)](https://github.com/Solizardking/Crust/issues/372) | open | 5 | — | — |
+| [#471 [Bounty] Percolator-Lean × Crust research wave (5 slots × 0.25 SOL)](https://github.com/Solizardking/Crust/issues/471) | open | 0 | — | — |
 | [crust-svm#3 [Bounty][Round 2] Cross-platform reproduction & leanchecker audit (0.25 SOL)](https://github.com/Solizardking/crust-svm/issues/3) | open | 14 | [@1032311094](https://github.com/Solizardking/crust-svm/issues/3#issuecomment-8038231353) · 2026-12-24T15:41:34Z | [#9](https://github.com/Solizardking/crust-svm/pull/9) (open, @kevkaseeker-source), [#11](https://github.com/Solizardking/crust-svm/pull/11) (open, @boopy253), [#15](https://github.com/Solizardking/crust-svm/pull/15) (open, @1032311094) |
 | [crust-svm#4 [Bounty][Round 2] TCB audit of CrustSVM/Core.lean & CrustSVM/Frontend/Elab.lean (0.25 SOL)](https://github.com/Solizardking/crust-svm/issues/4) | closed | 12 | [@Solizardking](https://github.com/Solizardking/crust-svm/issues/4#issuecomment-8039517311) · 2026-12-24T16:29:42Z | [#10](https://github.com/Solizardking/crust-svm/pull/10) (open, @kevkaseeker-source), [#14](https://github.com/Solizardking/crust-svm/pull/14) (closed, @devtino2605), [#16](https://github.com/Solizardking/crust-svm/pull/16) (merged, @devtino2605) |
 | [crust-svm#5 [Bounty][Round 2] New real-world .crust program with proved ensures & LiteSVM replay (0.25 SOL)](https://github.com/Solizardking/crust-svm/issues/5) | open | 11 | [@TANGJIE-0212](https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8039247088) · 2026-12-24T16:19:29Z | [#12](https://github.com/Solizardking/crust-svm/pull/12) (open, @boopy253), [#17](https://github.com/Solizardking/crust-svm/pull/17) (open, @TANGJIE-0212) |
@@ -183,6 +189,11 @@ Linked PRs are pull requests that GitHub shows as cross-referenced from the issu
 - `RERUN-01` (#444): Owner-approved 0.25 SOL commitment; no funds escrowed or paid. Ask for a slot on #444 and wait for activation. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Local runs only.
 - `RERUN-02` (#444): Owner-approved 0.25 SOL commitment; no funds escrowed or paid. Ask for a slot on #444 and wait for activation. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Local runs only.
 - `RERUN-03` (#444): Owner-approved 0.25 SOL commitment; no funds escrowed or paid. Ask for a slot on #444 and wait for activation. Star and fork Solizardking/Crust to claim payout at bounty.crust.trade/claim. Local runs only.
+- `PL-01` (#471): Owner-approved independent research commitment; not sponsored or endorsed by Toly or Percolator. Inspired by the Percolator bounty earned by @0rdlibrary. Offline synthetic research only; one active slot per contributor.
+- `PL-02` (#471): Owner-approved independent research commitment; not sponsored or endorsed by Toly or Percolator. Inspired by the Percolator bounty earned by @0rdlibrary. Offline synthetic research only; one active slot per contributor.
+- `PL-03` (#471): Owner-approved independent research commitment; not sponsored or endorsed by Toly or Percolator. Inspired by the Percolator bounty earned by @0rdlibrary. Offline synthetic research only; one active slot per contributor.
+- `PL-04` (#471): Owner-approved independent research commitment; not sponsored or endorsed by Toly or Percolator. Inspired by the Percolator bounty earned by @0rdlibrary. Offline synthetic research only; one active slot per contributor.
+- `PL-05` (#471): Owner-approved independent research commitment; not sponsored or endorsed by Toly or Percolator. Inspired by the Percolator bounty earned by @0rdlibrary. Offline synthetic research only; one active slot per contributor.
 - `crust-svm-1` (crust-svm#3): Round 2 (crust-svm) slot based on crust-svm PR #2 (merged at 227bdf9); activated for 1032311094 9:57 AM ET Dec 24. PR pending. Deadline 2027-01-06.
 - `crust-svm-2` (crust-svm#4): Accepted: Solizardking/crust-svm PR #16 (commit e8641a3) squash-merged into main (merge commit 84ed3a740a61221d23dbaee4940d7f109395cf58). Independently verified: all 5 elaborator bugs reproduced on 227bdf9 and fixed on e8641a3, lake test 126/126, 1,700/1,700 LiteSVM replay vectors, all four example .so SHA-256 hashes match 227bdf9, CrustSVM.Audit and leanchecker clean (no new axioms, no sorry). Submit address at bounty.crust.trade/claim.
 - `crust-svm-3` (crust-svm#5): Accepted: Solizardking/crust-svm PR #17 at 86c636a. Checked on 227bdf9 and on main 84ed3a7: 14/14 obligations proved with no extra axioms, ELF hash matches, 640 replay vectors with 0 mismatches. PR not merged yet. Submit address at bounty.crust.trade/claim.

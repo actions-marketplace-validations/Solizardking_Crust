@@ -26,6 +26,8 @@ npm test
 | `GET /api/events` | Server-Sent Events stream: `hello` on connect, `update` when the board changes |
 | `POST /api/refresh` | Refresh now (rate-limited per client) |
 
+`GET /terminal` redirects to <https://crust.trade/terminal>, where the terminal and its GitHub session live.
+
 ## Configuration
 
 | Variable | Default | Meaning |

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <title>Crust terminal</title>
-<meta name="description" content="Write and prove Crust programs in your browser, with Clawd beside you. Needs a GitHub sign-in.">
+<meta name="description" content="Write and prove Crust programs in your browser, with an AI assistant, X search and a disposable Linux desktop. Needs a GitHub sign-in.">
 <link rel="canonical" href="https://crust.trade/terminal">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tokens.css">
@@ -20,22 +20,39 @@
 <header><div class="bar">
   <a class="brand" href="/" aria-label="Crust home"><svg class="logo-lockup" viewBox="0 0 324 60" height="22" width="119" role="img" aria-label="Crust"><title>Crust</title><defs><linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="54"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><g transform="translate(0 3)" fill="url(#cl)"><path d="M0 14L14 0H34L48 14Z"/><path d="M0 34L14 20H34L48 34Z"/><path d="M0 54L14 40H34L48 54Z"/></g><g fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M44 6H16L6 16V44L16 54H44" transform="translate(72 0)"/><path d="M6 54V16L16 6H28L38 16V24L28 32H6M24 32L38 54" transform="translate(124 0)"/><path d="M6 6V44L16 54H28L38 44V6" transform="translate(176 0)"/><path d="M38 22V16L28 6H16L6 16V22L16 30H28L38 38V44L28 54H16L6 44V38" transform="translate(228 0)"/><path d="M0 6H44M22 6V54" transform="translate(280 0)"/></g></svg></a>
   <span class="label">Terminal</span>
-  <div class="acct"><span class="fine" id="who"></span><button class="btn small" type="button" id="signout" hidden>Sign out</button></div>
+  <nav aria-label="Primary"><a href="/start">Start here</a><a href="https://studio.crust.trade">Studio</a><a href="https://bounty.crust.trade">Bounties</a><a href="https://github.com/Solizardking/Crust">GitHub</a></nav>
+  <div class="acct"><span class="chip" id="who" hidden></span><button class="btn small" type="button" id="signout" hidden>Sign out</button></div>
 </div></header>
 <main id="gate" class="gate">
-  <h1>The Crust <span class="grad">terminal</span></h1>
-  <p class="lede" id="gate-text">Checking your sign-in.</p>
-  <div class="cta" id="gate-cta" hidden><a class="btn primary" id="gate-go" href="/oauth/login">Sign in with GitHub</a><a class="btn" href="https://studio.crust.trade">Use Studio without signing in</a></div>
-  <p class="fine" id="gate-fine">Crust reads your public GitHub profile and nothing else.</p>
+  <div class="pitch">
+    <h1>Write it. Prove it. <span class="grad">In one place.</span></h1>
+    <p class="lede" id="gate-text" role="status">Checking your sign-in.</p>
+    <div class="cta" id="gate-cta" hidden><a class="btn primary" id="gate-go" href="/oauth/login">Sign in with GitHub</a><a class="btn" href="https://studio.crust.trade">Use Studio without signing in</a></div>
+    <p class="fine">Crust reads your public GitHub profile and nothing else. No repository access and no wallet.</p>
+  </div>
+  <section class="card unlock" aria-labelledby="h-unlock">
+    <h2 class="label" id="h-unlock">Included with sign-in</h2>
+    <dl id="unlock">
+      <div><dt>Compile and prove</dt><dd>Checks every rule you wrote against the compiled bytes</dd><dd class="much">20 a minute</dd></div>
+      <div data-feature="terminal_agent" data-limit="questions_a_day"><dt>Ask Clawd</dt><dd>AI help that can see your open file</dd><dd class="much"></dd></div>
+      <div data-feature="x_search" data-limit="x_searches_a_day"><dt>Search X</dt><dd>Recent public posts, with links</dd><dd class="much"></dd></div>
+      <div data-feature="computer" data-limit="computers_a_day"><dt>Crust Computer</dt><dd id="minutes">A disposable Linux desktop</dd><dd class="much"></dd></div>
+      <div data-feature="browser" data-limit="web_visits_a_day"><dt>Read the web</dt><dd>Clawd can open public pages for you</dd><dd class="much"></dd></div>
+    </dl>
+    <p class="fine">These run on services Crust pays for, so each account has a limit.</p>
+  </section>
 </main>
 <main id="desk" class="desk" hidden>
   <section class="pane" id="edit" aria-label="Editor">
     <div class="pbar"><input id="name" value="my_program.crust" spellcheck="false" aria-label="File name"><button class="btn small" type="button" id="b-check">Check</button><button class="btn small primary" type="button" id="b-prove">Prove</button></div>
-    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="16384" aria-label="Crust source"></textarea>
+    <div class="editor"><pre id="gutter" aria-hidden="true">1</pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="16384" wrap="off" aria-label="Crust source"></textarea></div>
+    <div class="status"><span class="chip" id="verdict" role="status">Not proved</span><span id="pos">Line 1, column 1</span><span id="size"></span></div>
   </section>
   <section class="pane" id="shell" aria-label="Terminal">
+    <div class="pbar quick" role="group" aria-label="Shortcuts"><button class="btn small" type="button" data-run="examples">Examples</button><button class="btn small" type="button" data-run="bounties">Bounties</button><button class="btn small" type="button" data-fill="xsearch " data-needs="x_search">Search X</button><button class="btn small" type="button" data-run="computer" data-needs="computer">Computer</button><button class="btn small" type="button" data-run="help">Help</button></div>
     <div class="out-log" id="log" role="log" aria-live="polite" tabindex="0"></div>
-    <form id="line"><label for="cmd">crust$</label><textarea id="cmd" rows="1" maxlength="6000" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="help, or ask Clawd anything"></textarea><button class="btn small" id="run">Run</button></form>
+    <form id="line"><label for="cmd">crust$</label><textarea id="cmd" rows="1" maxlength="6000" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Type a command, or ask Clawd"></textarea><button class="btn small" id="run">Run</button></form>
+    <div class="status"><span>Developer preview, unaudited. Nothing here can sign or deploy.</span></div>
   </section>
   <section class="pane" id="screen" aria-label="Crust Computer" hidden>
     <div class="pbar"><strong>Your Crust Computer</strong><span class="fine" id="left"></span><button class="btn small" type="button" id="stop">Turn off</button></div>

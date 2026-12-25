@@ -75,12 +75,13 @@ These run on the service that serves `crust.trade`. Each part stays off until it
 | Variable | What it turns on |
 | --- | --- |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub sign-in. Use a separate OAuth app with the callback URL `https://crust.trade/oauth/redirect`. It reads the public profile only. |
-| `OPENROUTER_API_KEY`, `FREE_MODEL` | Clawd, the free helper on the home page. It has no tools and needs no sign-in. |
-| `XAI_API_KEY`, `XAI_MODEL` | Clawd in the terminal, on Grok. |
+| `OPENROUTER_API_KEY`, `FREE_MODEL` | Clawd, the free helper on the home page. It has no tools. It needs no sign-in while `FREE_MODEL` ends in `:free`. Any other model is billed, so it then needs GitHub sign-in. |
+| `XAI_API_KEY`, `XAI_MODEL` | Clawd in the terminal, on Grok, and X Search. |
+| `X_SEARCH_DAILY_USD` | The most X Search may cost the site in a day, in search fees. `5` if unset, `0` switches it off. |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Takes over in the terminal when Grok does not answer. |
 | `E2B_API_KEY`, `CRUST_COMPUTER_TEMPLATE` | Crust Computers. See [`e2b_runtime`](../e2b_runtime/README.md). |
 | `BROWSERUSE_API_KEY` | Lets the terminal's Clawd read public web pages. |
-| `HELIUS_RPC_URL`, `HELIUS_API_KEY` | Reads a connected wallet's SOL balance. The address of the RPC never reaches the browser. |
+| `HELIUS_RPC_URL`, `HELIUS_API_KEY` | Reads a connected wallet's SOL balance, after GitHub sign-in. The address of the RPC never reaches the browser. |
 
 Any GitHub account can sign in, so limits cap the cost. They are kept in memory and start again after a restart.
 
@@ -89,6 +90,11 @@ Any GitHub account can sign in, so limits cap the cost. They are kept in memory 
 | Free helper | 6 a minute, 40 a day | 900 a day |
 | Terminal questions | 8 a minute, 60 a day | 600 a day |
 | Crust Computers | 3 a day, 15 minutes each | 40 a day, 10 at once |
+| X Search | 5 a day | 100 a day, and `X_SEARCH_DAILY_USD` |
 | Web browsing | 3 a day, $0.25 each | 40 a day |
+
+Every route that uses a paid key checks the GitHub session on the server, not only in the page.
+
+X Search is billed for what it fetches: $5 per 1,000 posts and $10 per 1,000 profiles, plus tokens. Each search is held to two rounds. The server reads the real counts from xAI's reply and adds them to the day's total. A search that ends without a count is charged $0.25. The cap covers search fees, not tokens, and one search can go past it.
 
 Clawd follows [`SOUL.md`](../SOUL.md) and answers from the documents in this repository. Set a spending limit at each provider as well.

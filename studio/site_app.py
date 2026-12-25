@@ -3,7 +3,8 @@
 Signing in asks GitHub for a public profile and nothing else. The GitHub token is used once to read the
 login and is then dropped. Sessions live in memory, so a restart signs people out.
 
-Everything that costs money or runs code for a person, apart from the free helper, needs that sign-in.
+Everything that costs money or runs code for a person needs that sign-in. The helper on the home page is
+open to anyone only while its model costs nothing.
 """
 from __future__ import annotations
 
@@ -22,11 +23,11 @@ from studio import hub, site_agent
 ROUTES_GET = frozenset({"/oauth/login", "/oauth/redirect", "/api/site/me", "/api/site/bounties", "/api/site/balance"})
 ROUTES_POST = frozenset({"/api/site/ask", "/api/site/clawd", "/api/site/run", "/api/site/computer", "/api/site/logout"})
 SESSION_SECONDS, STATE_SECONDS, MAX_SESSIONS = 12 * 3600, 600, 20_000
-COMPUTER_SECONDS, MAX_COMPUTERS = 900, 10
+COMPUTER_SECONDS, MAX_COMPUTERS, COMPUTERS_A_DAY = 900, 10, 3
 
 RUN_LIMIT = hub.SlidingWindowLimiter(20, 60.0)
 READ_LIMIT = hub.SlidingWindowLimiter(60, 60.0)
-COMPUTER_LIMIT, COMPUTER_TOTAL = hub.SlidingWindowLimiter(3, 86400.0), hub.SlidingWindowLimiter(40, 86400.0)
+COMPUTER_LIMIT, COMPUTER_TOTAL = hub.SlidingWindowLimiter(COMPUTERS_A_DAY, 86400.0), hub.SlidingWindowLimiter(40, 86400.0)
 EXEC_LIMIT = hub.SlidingWindowLimiter(30, 60.0)
 
 _SESSIONS: dict = {}
@@ -104,7 +105,7 @@ def sign_out(sid: str | None) -> None:
 def need(user: dict | None) -> str:
     """A stable name for limits and machines: the account number, because a login can be renamed and reused."""
     if not user:
-        raise SignIn("Sign in with GitHub to use the terminal.")
+        raise SignIn("Sign in with GitHub to use this.")
     return f"github:{user['id']}"
 
 
@@ -148,10 +149,19 @@ def _balance(url: str, address: str) -> int:
 
 # ------------------------------------------------------------------ the terminal
 
+def limits() -> dict:
+    """What one signed-in person can use, for the page to show."""
+    return {"questions_a_day": site_agent.TERMINAL_A_DAY, "x_searches_a_day": site_agent.X_PERSON_A_DAY,
+            "computers_a_day": COMPUTERS_A_DAY, "computer_minutes": COMPUTER_SECONDS // 60, "web_visits_a_day": site_agent.BROWSER_A_DAY}
+
+
 def run(body: dict, who: str) -> dict:
     op = body.get("op")
     if op == "example":
         return {"output": site_agent.example(str(body.get("name")))}
+    if op == "x":
+        RUN_LIMIT.check(who)
+        return {"output": site_agent.x_search(body.get("query"), who, body.get("handles"))}
     if op not in ("check", "program"):
         raise ValueError("Unknown command.")
     RUN_LIMIT.check(who)
