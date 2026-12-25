@@ -1,0 +1,116 @@
+// Broken variant for MB-01 (#418): refund pays whatever account the
+// caller passes. Same stated rules; the checker must refuse this.
+// MB-01 (#418): the refund rules, written and proved in Crust itself.
+// Synthetic and offline: made-up accounts and values, no real wallets,
+// keys, funds, markets or deployment.
+//
+// The shape follows Lever's rescue_position at revision
+// 18d3d8dfddd5ce41c7e147033d9b953b9cdd6132 (still under review, not
+// deployed): anyone may refund a position once its deadline has passed,
+// the exact collateral goes only to the position owner's payout escrow,
+// and the position can be refunded at most once. In Lever the deadline
+// is expires_at + 60 seconds (RESCUE_DELAY_SECONDS) and refunding
+// removes the position, so a second refund finds nothing to refund.
+//
+// Crust has no clock, so time here is a Clock account that only the
+// named scheduler can move, and only forwards. That is an assumption,
+// not a proof: nothing here shows the scheduler's time is true, that
+// it ticks on time, or that anyone calls refund. The oracle, token
+// custody, the delegated runtime and the scheduler are all outside
+// every proof in this file. The escrow address and its owner recorded
+// at open are likewise assumed to be the owner's payout escrow, the
+// way Lever derives that account; this program pins the refund to
+// exactly that recorded account and never to one the caller picks.
+
+program rescue_refund;
+
+account Clock {
+    scheduler: key,
+    now: u64,
+
+    always now >= old(now);
+    always scheduler == old(scheduler);
+}
+
+account Position {
+    owner: key,
+    escrow: key,
+    escrow_owner: key,
+    vault: key,
+    mint: key,
+    collateral: u64,
+    deadline: u64,
+    refunded: u64,
+    paid: u64,
+
+    always refunded <= 1;
+    always refunded >= old(refunded);
+    always paid == refunded * collateral;
+    always owner == old(owner) && escrow == old(escrow)
+        && escrow_owner == old(escrow_owner) && vault == old(vault)
+        && mint == old(mint) && collateral == old(collateral)
+        && deadline == old(deadline);
+}
+
+instruction open_clock(clock: new Clock, scheduler: signer, start: u64) {
+    clock.scheduler = scheduler;
+    clock.now = start;
+    ensure clock.now == start;
+}
+
+// Only the scheduler moves time, and never backwards.
+instruction tick(clock: mut Clock, scheduler: signer, now: u64) {
+    require scheduler == clock.scheduler;
+    require now >= clock.now;
+    clock.now = now;
+    ensure clock.now == now;
+    ensure clock.now >= old(clock.now);
+}
+
+// Open a synthetic position: the owner pays the exact collateral into
+// the position's vault, and the refund deadline and the owner's payout
+// escrow are recorded once, here, and never change afterwards.
+instruction open_position(position: new Position, owner: signer,
+                          escrow: key, escrow_owner: key,
+                          expires_at: u64, collateral: u64,
+                          pays: mut tokens of owner,
+                          vault: mut tokens of position) {
+    require collateral > 0;
+    require escrow != vault.address;
+    position.owner = owner;
+    position.escrow = escrow;
+    position.escrow_owner = escrow_owner;
+    position.vault = vault.address;
+    position.mint = vault.mint;
+    position.collateral = collateral;
+    position.deadline = expires_at + 60;
+    send collateral from pays to vault;
+    ensure position.deadline == expires_at + 60;
+    ensure vault.amount == old(vault.amount) + collateral;
+    ensure pays.amount == old(pays.amount) - collateral;
+    ensure position.refunded == 0;
+    ensure position.paid == 0;
+}
+
+// Anyone can call this, as in Lever. It succeeds only at or after the
+// deadline, only once, and it pays the exact collateral from the
+// position's vault to the recorded owner escrow and nowhere else.
+instruction refund(position: mut Position, clock: Clock,
+                   vault: mut tokens of position, to: mut tokens) {
+    require clock.now >= position.deadline;
+    require position.refunded == 0;
+    require vault.address == position.vault;
+    require vault.mint == position.mint;
+    require to.mint == position.mint;
+    send position.collateral from vault to to;
+    position.refunded = 1;
+    position.paid = position.paid + position.collateral;
+    ensure clock.now >= old(position.deadline);
+    ensure to.address == old(position.escrow);
+    ensure to.owner == old(position.escrow_owner);
+    ensure to.amount == old(to.amount) + old(position.collateral);
+    ensure vault.amount == old(vault.amount) - old(position.collateral);
+    ensure old(position.refunded) == 0;
+    ensure position.refunded == 1;
+    ensure position.paid == old(position.collateral);
+}

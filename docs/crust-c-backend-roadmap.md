@@ -2,7 +2,7 @@
 
 Status: research proposal; no existing backend or receipt semantics changed.
 
-The current `prove-c` and `verify-c` supported profiles are capped debit and constant-product quote. Both use the Lean C integer model. The native Crust program prover uses Z3, but has a different source language and semantics. In particular, C unsigned arithmetic wraps and Crust checked arithmetic traps. They cannot be substituted without a correspondence argument.
+The current `prove-c` and `verify-c` supported profiles are capped debit, constant-product quote and saturating fee split. All use the Lean C integer model. The native Crust program prover uses Z3, but has a different source language and semantics. In particular, C unsigned arithmetic wraps and Crust checked arithmetic traps. They cannot be substituted without a correspondence argument.
 
 ## First isolated comparison
 
@@ -10,7 +10,7 @@ The capped debit reference returns the original balance if amount exceeds balanc
 
 ## Corner-lattice comparison
 
-The comparison now covers both profiles on the full corner lattice, run by `python3 -m crust_c.corner_lattice`. The corpus is every combination of derived boundary values per input -- 0, 1, the fee and rounding edges, the exact-balance diagonal, values at and just past the 2^64 wrap point of each intermediate product and sum, and 2^64 - 1 -- not a sample. The small-domain sweep above is rerun unchanged inside the same run: all 65,536 pairs of 8-bit capped-debit inputs, zero disagreements.
+The comparison now covers the capped debit and the quote on the full corner lattice, run by `python3 -m crust_c.corner_lattice`. The corpus is every combination of derived boundary values per input -- 0, 1, the fee and rounding edges, the exact-balance diagonal, values at and just past the 2^64 wrap point of each intermediate product and sum, and 2^64 - 1 -- not a sample. The small-domain sweep above is rerun unchanged inside the same run: all 65,536 pairs of 8-bit capped-debit inputs, zero disagreements.
 
 Capped debit takes 28 boundary values for each of balance and amount, 784 cases in all, including 28 exact-balance cases and 378 refusals. The constant-product quote takes 36 values of `amount_in`, 24 of `reserve_in` and 26 of `reserve_out`, 22,464 cases in all. Of those, 20,566 are inside the profile domain; 1,872 are excluded because `amount_in * 3` reaches 2^64 and 26 because the denominator is zero, and excluded cases are counted, not compared -- the proof makes no claim there. Among the in-domain cases, 9,024 put `net_in * reserve_out` at or past 2^64 and 1,638 put `reserve_in + net_in` at or past 2^64, so the widened arithmetic is exercised across both wrap points, including cases exactly at them.
 

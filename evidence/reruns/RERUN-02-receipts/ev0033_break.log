@@ -1,0 +1,41 @@
+[model_proofs]
+  policy-spec (crust-spec): failed - an obligation failed
+  policy-lean (lean-file): proved
+  pq-shield-lean (lean-file): proved
+  pq-gate-spec (crust-spec): proved
+  pq-gate-lean (lean-file): proved
+[signature_conformance]
+  pq-shield-policy (pq-shield-policy): checked
+  pq-shield-detached (pq-shield-detached): tested
+  registry-v1 (registry-v1-commitments): conformant
+  registry-intents (registry-intent-vectors): fail-closed - some vectors were not replayed or were refused for another reason
+[executable]
+  gate-elf (sbpf-build): measured
+  gate-matches-source (sbpf-wide-expr-proof): symbolic-checked
+  pq-gate-elf (sbpf-build): measured
+  pq-gate-matches-source (sbpf-pq-gate-proof): symbolic-checked
+  pq-gate-litesvm (sbpf-litesvm-cases): replayed
+  pq-gate-correspondence (sbpf-lean-correspondence): symbolic-checked
+  hybrid-inline-exceeds-packet (size-budget): computed
+  mldsa-key-exceeds-packet (size-budget): computed
+  intent-binding-fits (size-budget): computed
+  hybrid-pair-fits-v1 (size-budget): computed
+  fn-dsa-pair-exceeds-packet (size-budget): computed
+  fn-dsa-signature-fits (size-budget): computed
+  registry-mainnet (onchain-program): not_run - needs --online (reads a public RPC)
+C1 [model_proofs]: failed
+C2 [model_proofs]: supported
+C3 [model_proofs]: supported
+C4 [signature_conformance]: supported
+C5 [signature_conformance]: supported
+C6 [signature_conformance]: partial
+C7 [executable]: supported
+C8 [executable]: supported
+C9 [model_proofs]: supported
+C10 [model_proofs]: supported
+C11 [executable]: supported
+C12 [executable]: supported
+C13 [executable]: incomplete
+receipt -> results/receipt.json
+verdict: fail (full)
+EXIT=2

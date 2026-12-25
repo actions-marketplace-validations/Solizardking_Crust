@@ -1,7 +1,8 @@
 """Tests for the Crust C11 subset analyzer (crust_c/).
 
 Covers deterministic IR, fail-closed rejection, the swap_quote
-counterexample and verified fix, the capped debit profile, receipt tamper detection, and the
+counterexample and verified fix, the capped debit and fee-split profiles, receipt tamper
+detection, and the
 crust/c-obligations/v1 manifest.
 """
 
@@ -30,6 +31,7 @@ BUGGY = FIXTURE / "swap_quote_buggy.c"
 FIXED = FIXTURE / "swap_quote_fixed.c"
 SPEC = FIXTURE / "spec.json"
 DEBIT = ROOT / "fixtures" / "crust-c" / "capped_debit"
+FEE = ROOT / "fixtures" / "crust-c" / "fee_split"
 
 WITNESS = {
     "amount_in": 10000000000,  # pragma: allowlist secret
@@ -594,6 +596,222 @@ class DebitProofTests(unittest.TestCase):
                 self.assertEqual((code, text, out.exists()), (2, "", False), err)
 
 
+MAX = 2**64 - 1
+
+
+def _fee(edit=None, change=None, name="fee_split"):
+    """The profile chosen for a fee-split fixture after an edit to its text or its spec."""
+    from crust_c import profiles
+    from crust_c.spec import spec_from_object
+    spec, text = json.loads((FEE / "spec.json").read_text()), (FEE / f"{name}.c").read_text()
+    if change:
+        change(spec)
+    if edit:
+        assert text.count(edit[0]), edit
+        text = text.replace(*edit)
+    return profiles.match(lower_text(text), spec_from_object(spec))
+
+
+class FeeProfileTests(unittest.TestCase):
+    def test_accepts_the_two_known_forms(self):
+        good, broken = _fee(), _fee(name="fee_split_floors_both")
+        self.assertEqual((good["name"], good["refutes"]), ("saturating-fee-split", False))
+        self.assertEqual((broken["name"], broken["refutes"]), ("saturating-fee-split", True))
+        # Same lowered arithmetic: other local names, and a cast C would insert anyway.
+        self.assertFalse(_fee(("share", "part"))["refutes"])
+        self.assertFalse(_fee(("* bps", "* (unsigned __int128)bps"))["refutes"])
+
+    def test_refuses_every_near_miss(self):
+        for edit in (
+            ("bps > 10000u", "bps >= 10000u"),                              # equivalent, but not the proved text
+            ("bps > 10000u", "bps < 10000u"),
+            ("bps > 10000u", "bps > 9999u"),
+            ("bps > 10000u", "bps > 10001u"),
+            ("bps > 10000u", "amount > 10000u"),
+            ("    if (bps > 10000u) {\n        return (unsigned __int128)amount << 64;\n    }\n", ""),
+            ("return (unsigned __int128)amount << 64;", "return amount;"),
+            ("return (unsigned __int128)amount << 64;", "return (unsigned __int128)bps << 64;"),
+            ("return (unsigned __int128)amount << 64;\n    }", "return (unsigned __int128)amount << 64;\n    } else { return amount; }"),
+            ("(unsigned __int128)amount * bps", "amount * bps"),            # the product wraps
+            ("(unsigned __int128)amount * bps", "(unsigned __int128)(amount * bps)"),
+            ("(unsigned __int128)amount * bps", "(unsigned __int128)amount + bps"),
+            ("(unsigned __int128)amount * bps", "(unsigned __int128)bps * amount"),
+            ("bps / 10000u", "bps / 1000u"),
+            ("bps / 10000u", "bps % 10000u"),
+            ("bps / 10000u", "(bps / 10000u)"),
+            ("amount - share", "share - amount"),
+            ("amount - share", "amount - bps"),
+            ("amount - share", "amount - share - 1u"),
+            ("amount - share", "amount"),
+            ("<< 64) | rest", "<< 63) | rest"),
+            ("<< 64) | rest", "<< 64) ^ rest"),
+            ("<< 64) | rest", "<< 64) | share"),
+            ("<< 64) | rest", ") | rest"),
+            ("    uint64_t rest", "    share = share + 1u;\n    uint64_t rest"),
+            ("    return ((unsigned __int128)share", "    if (rest > 9u) { return 0u; }\n    return ((unsigned __int128)share"),
+            ("uint64_t share", "uint32_t share"),
+            ("uint64_t rest", "unsigned __int128 rest"),
+            ("unsigned __int128 fee_split", "uint64_t fee_split"),
+            ("uint64_t amount, uint64_t bps", "uint64_t bps, uint64_t amount"),
+            ("uint64_t amount, uint64_t bps", "uint32_t amount, uint64_t bps"),
+            ("uint64_t amount, uint64_t bps", "uint64_t amount, uint32_t bps"),
+            ("uint64_t amount, uint64_t bps", "uint64_t amount, uint64_t bps, uint64_t cap"),
+        ):
+            with self.subTest(edit=edit):
+                self.assertIsNone(_fee(edit))
+        for edit in (("10000u - bps", "9999u - bps"), ("10000u - bps", "bps - 10000u"),
+                     ("(10000u - bps) / 10000u", "(10000u - bps) / 1000u"), ("rest = (uint64_t)", "rest = amount - (uint64_t)")):
+            with self.subTest(edit=edit):
+                self.assertIsNone(_fee(edit, name="fee_split_floors_both"))
+
+    def test_accepts_only_the_exact_spec(self):
+        def put(key, value):
+            return lambda spec: spec.__setitem__(key, value)
+        for change in (
+            lambda spec: spec.pop("refusal"),
+            put("refusal", {"when": "bps >= 10000", "result": "amount * 2^64"}),
+            put("refusal", {"when": "bps > 10000", "result": "amount"}),
+            put("result", "amount * bps / 10000 * 2^64"),
+            put("result", "amount * bps / 10000 * 2^63 + (amount - amount * bps / 10000)"),
+            put("result", "amount * bps / 10000 * 2^64 + (amount - amount * bps / 10000 - 1)"),
+            put("preconditions", ["bps <= 10000"]),
+            put("safe_region", ["amount * bps < 2^64"]),
+        ):
+            self.assertIsNone(_fee(change=change))
+
+    def test_model_matches_unbounded_integers_at_the_edges(self):
+        good, broken = (lower_text((FEE / f"{n}.c").read_text()) for n in ("fee_split", "fee_split_floors_both"))
+        for amount in (0, 1, 9999, 10000, 10001, 2**63, MAX - 1, MAX):
+            for bps in (0, 1, 9999, 10000, 10001, 2**63, MAX):
+                share = min(amount, amount * bps // 10000)
+                args = {"amount": amount, "bps": bps}
+                self.assertEqual(divmod(evaluate(good, "fee_split", args), 2**64), (share, amount - share), args)
+                lost = int(bps < 10000 and amount * bps % 10000 != 0)
+                self.assertEqual(divmod(evaluate(broken, "fee_split", args), 2**64), (share, amount - share - lost), args)
+
+    @unittest.skipUnless(find_gcc(), "gcc required")
+    def test_compiled_c_matches_unbounded_integers(self):
+        import importlib.util
+        found = importlib.util.spec_from_file_location("fee_split_differential", FEE / "differential.py")
+        runner = importlib.util.module_from_spec(found)
+        found.loader.exec_module(runner)
+        first = runner.run()
+        self.assertTrue(first["result"]["passed"], first)
+        self.assertEqual(set(first["result"]["disagreements"]), {"interpreter", "O0", "O2", "O0+ubsan"})
+        self.assertGreater(first["result"]["product_at_or_past_2_64"], 0)
+        self.assertEqual(first, runner.run())
+
+
+@unittest.skipUnless(find_lean() and find_gcc(), "lean and gcc required")
+class FeeProofTests(unittest.TestCase):
+    def _rejects(self, receipt, changes):
+        from unittest import mock
+        from crust_c import verify
+        prove, done = verify.prove_text, {}
+
+        def once(text, spec, path, environ, on_replay):       # prove each source and spec once
+            key = canonical_bytes([text, spec])
+            if key not in done:
+                done[key] = prove(text, spec, path, environ)
+            on_replay(done[key]["receipt"]["witnesses"])
+            return done[key]
+
+        with mock.patch.object(verify, "prove_text", once):
+            self.assertFalse(verify.check_receipt(receipt)["rejected"])
+            for number, change in enumerate(changes):
+                edited = json.loads(json.dumps(receipt))
+                change(edited)
+                with self.subTest(change=number):
+                    self.assertNotEqual(edited, receipt)
+                    self.assertTrue(verify.check_receipt(edited)["rejected"])
+
+    def test_proves_the_split_and_rejects_edited_receipts(self):
+        receipt = prove_file(FEE / "fee_split.c", FEE / "spec.json")["receipt"]
+        self.assertEqual(receipt["verdict"], "verified")
+        self.assertEqual([(o["name"], o["verdict"]) for o in receipt["obligations"]],
+                         [(name, "proved") for name in ("product_fits", "share_capped", "exact_sum", "matches_spec")])
+        got = {tuple(w["inputs"].values()): divmod(w["c_output"], 2**64) for w in receipt["witnesses"]}
+        for amount, bps, share in ((1000, 0, 0), (1, 5000, 0), (1001, 2500, 250), (1000, 10000, 1000), (1000, 10001, 1000),
+                                   (0, 2500, 0), (MAX, 1, MAX // 10000), (MAX, 10000, MAX), (MAX, MAX, MAX)):
+            self.assertEqual(got[amount, bps], (share, amount - share))
+        self.assertTrue(all(w["matches_spec"] and w["ubsan_silent"] for w in receipt["witnesses"]))
+        self.assertEqual(verify_receipt(receipt)[0], 0)
+        broken = (FEE / "fee_split_floors_both.c").read_text()
+        self._rejects(receipt, (
+            lambda r: r.update(source_text=broken),
+            lambda r: r["roles"].update(amount="bps", bps="amount"),
+            lambda r: r.update(profile="capped-debit"),
+            lambda r: r["spec"]["refusal"].update(result="0"),
+            lambda r: r["obligations"][2].update(claim=": True"),
+            lambda r: r["obligations"].pop(2),
+            lambda r: r["witnesses"][1].update(c_output=0),
+            lambda r: r["witnesses"].pop(),
+            lambda r: r["checker"].update(version="4.36.1"),
+        ))
+
+    def test_refutes_the_lossy_split_and_rejects_edited_receipts(self):
+        receipt = prove_file(FEE / "fee_split_floors_both.c", FEE / "spec.json")["receipt"]
+        self.assertEqual((receipt["verdict"], receipt["summary"]["proved"]), ("refuted", 0))
+        self.assertEqual([(o["name"], o["verdict"]) for o in receipt["obligations"]],
+                         [("exact_sum", "refuted"), ("matches_spec", "refuted")])
+        for obligation in receipt["obligations"]:
+            witness = obligation["witness"]
+            self.assertEqual((witness["inputs"], witness["c_output"], witness["spec_output"]),
+                             ({"amount": 1, "bps": 5000}, 0, 1))
+            self.assertTrue(witness["ubsan_silent"])
+        self.assertEqual(verify_receipt(receipt)[0], 2)
+        self._rejects(receipt, (
+            lambda r: r.update(verdict="verified"),
+            lambda r: r["obligations"][0].update(verdict="proved"),
+            lambda r: r["obligations"][0]["witness"]["inputs"].update(amount=2),
+            lambda r: r["summary"].update(refuted=0),
+        ))
+
+    def test_check_c_names_the_obligations_each_receipt_has(self):
+        for name in ("fee_split", "fee_split_floors_both"):
+            code, out, _ = run_cli(["check-c", "--json", str(FEE / f"{name}.c"), "--spec", str(FEE / "spec.json")])
+            report = json.loads(out)
+            saved = json.loads((RECEIPTS / f"fee-split-{'proved' if name == 'fee_split' else 'refuted'}.json").read_text())
+            self.assertEqual((code, report["proof_profile"]), (0, "saturating-fee-split"))
+            self.assertEqual(report["spec_obligations"], [o["name"] for o in saved["obligations"]])
+
+    def test_parameter_names_never_reach_lean(self):
+        rename = lambda s: s.replace("amount", "theorem").replace("bps", "wrapSub")
+        with tempfile.TemporaryDirectory() as tmp:
+            source, spec = Path(tmp) / "a.c", Path(tmp) / "a.json"
+            source.write_text(rename((FEE / "fee_split.c").read_text()))
+            spec.write_text(rename((FEE / "spec.json").read_text()))
+            receipt = prove_file(source, spec)["receipt"]
+        self.assertEqual(receipt["verdict"], "verified")
+        self.assertEqual(receipt["roles"], {"amount": "theorem", "bps": "wrapSub"})
+
+    def test_missing_boundary_or_broken_proof_makes_no_claim(self):
+        from unittest import mock
+        from crust_c import fee
+        with tempfile.TemporaryDirectory() as tmp:
+            out, short = Path(tmp) / "receipt.json", Path(tmp) / "short.json"
+            argv = ["prove-c", str(FEE / "fee_split.c"), "--out", str(out), "--spec"]
+            spec = json.loads((FEE / "spec.json").read_text())
+            for keep, needle in ((lambda w: w["bps"] != 10001, "10001 basis points"), (lambda w: w["bps"] != 10000, "10000 basis points"),
+                                 (lambda w: w["amount"] * w["bps"] % 10000 == 0 or w["bps"] > 10000, "rounds down")):
+                short.write_text(json.dumps({**spec, "witnesses": [w for w in spec["witnesses"] if keep(w)]}))
+                code, text, err = run_cli([*argv, str(short)])
+                self.assertEqual((code, text, out.exists()), (2, "", False))
+                self.assertIn(needle, err)
+            good = fee._proofs()
+            for old, new in (("theorem fee_exact_sum", "theorem renamed"), ("exact fee_high amount _ha", "rfl"),
+                             ("exact fee_high amount _ha", "sorry")):
+                broken = good.replace(old, new)
+                self.assertNotEqual(broken, good)
+                with mock.patch.object(fee, "_proofs", lambda: broken):
+                    code, text, err = run_cli([*argv, str(FEE / "spec.json")])
+                self.assertEqual((code, text, out.exists()), (2, "", False), err)
+            # The same proofs must fail for the lossy remainder.
+            with mock.patch.dict(fee._REST, remainder=fee._REST["floors_both"]):
+                code, text, err = run_cli([*argv, str(FEE / "spec.json")])
+            self.assertEqual((code, text, out.exists()), (2, "", False), err)
+
+
 RECEIPTS = ROOT / "fixtures" / "crust-c" / "receipts" / "v1"
 KERNEL = "#include <stdint.h>\nuint64_t f(uint64_t a) { return a; }\n"
 
@@ -688,6 +906,8 @@ class ReceiptCheckTests(unittest.TestCase):
         for name, status, model, code in (
             ("capped-debit-proved", "proved", "C model checked", 0),
             ("quote-refuted", "refuted", "Refuted in the C model", 2),
+            ("fee-split-proved", "proved", "C model checked", 0),
+            ("fee-split-refuted", "refuted", "Refuted in the C model", 2),
         ):
             got, out, _ = run_cli(["verify-c", "--json", str(RECEIPTS / f"{name}.json")])
             report = json.loads(out)

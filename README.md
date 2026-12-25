@@ -3,6 +3,11 @@
 <p align="center"><strong>A language for Solana programs whose rules you can check.</strong></p>
 
 <p align="center">
+  <a href="https://bounty.crust.trade/contribute"><img src="https://bounty.crust.trade/api/board.svg" alt="Live Crust bounty board: open, active, accepted and paid slots, and the GitHub accounts working on them. The same data is in BOUNTIES.md." width="100%"></a>
+</p>
+<p align="center"> <a href="https://bounty.crust.trade">Open the live board</a> · <a href="BOUNTIES.md">Repository snapshot</a> · <a href="https://crust.trade/bounty.md">Agent quickstart</a> </p>
+
+<p align="center">
   <a href="https://studio.crust.trade/#program=agent_budget"><strong>Try it in your browser</strong></a>
   · <a href="#quickstart"><strong>Quickstart</strong></a>
   · <a href="docs/INDEX.md">Docs</a>
@@ -14,9 +19,7 @@
   · <a href="https://x.com/crustlanguage">X</a>
 </p>
 
-<p align="center">
-  <a href="https://bounty.crust.trade/contribute"><img src="https://bounty.crust.trade/api/board.svg" alt="Live Crust bounty board: open, active, accepted and paid slots, and the GitHub accounts working on them. The same data is in BOUNTIES.md." width="100%"></a>
-</p>
+
 
 <p align="center">
   <a href="https://github.com/Solizardking/Crust/actions/workflows/preview-check.yml"><img src="https://github.com/Solizardking/Crust/actions/workflows/preview-check.yml/badge.svg" alt="Preview checks"></a>
@@ -186,13 +189,13 @@ Before you quote a number:
 
 ## Contribute
 
-Bounties pay for independent replays, reviews and offline research. The card at the top is live. [The contribute page](https://bounty.crust.trade/contribute) shows open slots and, once you sign in with GitHub, your own. [BOUNTIES.md](BOUNTIES.md) is the copy in this repository, and the [contributor directory](https://crust.trade/contributors.html) links everyone's public work.
+Bounties pay for independent replays, reviews and offline research. The card at the top reads the public board; GitHub may cache the image. The linked board and API are the current source, with freshness timestamps. [The contribute page](https://bounty.crust.trade/contribute) shows open slots and, once you sign in with GitHub, your own. [BOUNTIES.md](BOUNTIES.md) is the copy in this repository, and the [contributor directory](https://crust.trade/contributors.html) links everyone's public work.
 
-1. **Ask first.** Read the terms on the bounty issue, then comment with the slot and your plan. Some slots also ask you to star and fork this repository. Wait for a maintainer to activate you. Work started before activation does not count toward payment.
+1. **Ask first.** Read the terms on the bounty issue, then comment with the slot and your plan. Some slots also ask you to star and fork this repository. Wait for a maintainer to activate you. Only one active slot per GitHub account; finish and receive acceptance before requesting another. Work started before activation does not count toward payment.
 2. **Submit evidence.** A maintainer reviews it and posts acceptance on the issue.
 3. **Claim.** After acceptance, send your payout address through the [claim page](https://bounty.crust.trade/claim) or a DM to @crustlanguage on X. Never post wallet addresses, keys or seed phrases publicly.
 
-Accepted means approved, not paid. A merged PR is not by itself a payout, and there is no escrow. Round 3 submissions are due by **2027-01-06**.
+Accepted means approved, not paid. A merged PR is not by itself a payout, and there is no escrow. Check each slot’s deadline and original terms.
 
 Code is welcome without a bounty too: [CONTRIBUTING.md](CONTRIBUTING.md) has the terms.
 
@@ -200,9 +203,9 @@ Code is welcome without a bounty too: [CONTRIBUTING.md](CONTRIBUTING.md) has the
 
 ## Launchpad
 
-[`examples/launchpad/`](examples/launchpad/README.md) is an experimental bonding curve written in Crust. Z3 shows that [103 of 103 written rules](examples/launchpad/results/proof.json) hold on its compiled bytes. **It is unaudited and strictly NO-GO for mainnet.** Do not fund it. [launch.crust.trade](https://launch.crust.trade) is devnet only.
+[`examples/launchpad/`](examples/launchpad/README.md) is an experimental bonding curve written in Crust. The [103/103 rule receipt](examples/launchpad/results/proof.json) is scoped to its pinned compiled artifact; independent reproduction of the Round 3 proof is tracked in [Round 4](https://github.com/Solizardking/Crust/issues/465). **It is unaudited and strictly NO-GO for mainnet.** Do not fund it. [launch.crust.trade](https://launch.crust.trade) is devnet only.
 
-[Beat this curve](https://crust.trade/competition) is an open competition on compute units, over the same 20,000 trades ([rules and entries](examples/launchpad/CHALLENGE.md)). @0sumTX won rounds 1 and 2. Crust leads round 3, and its results are frozen so that anyone can reproduce them. The next goal is a buy under 100.
+[Beat this curve](https://crust.trade/competition) is an open competition on compute units, over the same 20,000 trades ([rules and entries](examples/launchpad/CHALLENGE.md)). @0sumTX won rounds 1 and 2. Crust leads the frozen Round 3 local replay; [Round 4](https://github.com/Solizardking/Crust/issues/465) targets a sub-100 CU median buy while preserving checks.
 
 ## Deployment
 

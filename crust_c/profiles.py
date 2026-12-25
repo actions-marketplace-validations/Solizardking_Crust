@@ -4,7 +4,7 @@
 accepted for a shape that ``prove-c`` would emit itself.
 """
 
-from . import debit, lean_emit
+from . import debit, fee, lean_emit
 from .errors import CError
 
 QUOTE_OBLIGATIONS = ("division_defined", "matches_spec", "safe_region_equiv")
@@ -22,20 +22,27 @@ def match(ir: dict, spec: dict):
     if pattern is not None and debit.spec_matches_debit(spec, pattern):
         return {"name": "capped-debit", "pattern": pattern,
                 "refutes": pattern["form"] != "guarded"}
+    pattern = fee.match_fee(ir, spec["function"])
+    if pattern is not None and fee.spec_matches_fee(spec, pattern):
+        return {"name": "saturating-fee-split", "pattern": pattern,
+                "refutes": pattern["form"] != "remainder"}
     return None
 
 
 def check_witnesses(profile: dict, inputs: list) -> None:
-    """Capped debit receipts must replay the three boundary cases."""
-    if profile["name"] == "capped-debit":
-        missing = debit.missing_boundaries(profile["pattern"], inputs)
+    """Capped debit and fee-split receipts must replay their three boundary cases."""
+    module = {"capped-debit": debit, "saturating-fee-split": fee}.get(profile["name"])
+    if module is not None:
+        missing = module.missing_boundaries(profile["pattern"], inputs)
         if missing:
-            raise CError("the capped-debit profile needs a witness for " + ", ".join(missing), 1, 1)
+            raise CError(f"the {profile['name']} profile needs a witness for " + ", ".join(missing), 1, 1)
 
 
 def obligation_names(profile) -> list:
     if profile is None:
         return []
+    if profile["name"] == "saturating-fee-split":
+        return list(fee.OBLIGATIONS[profile["pattern"]["form"]])
     if profile["refutes"]:
         return ["matches_spec"]
     if profile["name"] == "capped-debit":
@@ -46,6 +53,8 @@ def obligation_names(profile) -> list:
 def build(profile: dict, counter=None) -> tuple[str, list]:
     if profile["name"] == "capped-debit":
         return debit.build_debit(profile["pattern"], counter)
+    if profile["name"] == "saturating-fee-split":
+        return fee.build_fee(profile["pattern"], counter)
     return lean_emit.build_artifact(profile["pattern"], profile["pattern"]["form"], counter)
 
 
@@ -54,6 +63,8 @@ def domain(profile: dict) -> list:
     p = profile["pattern"]
     if profile["name"] == "capped-debit":
         return [f"every uint64_t {p['balance']} and {p['amount']}"]
+    if profile["name"] == "saturating-fee-split":
+        return [f"every uint64_t {p['amount']} and {p['bps']}"]
     a, num, den = p["amount"], p["num"], p["den"]
     return [f"every uint64_t {a}, {p['rin']} and {p['rout']}", f"{a} * {num} < 2^64",
             f"{p['rin']} + ({a} - {a} * {num} / {den}) != 0"]
@@ -61,7 +72,7 @@ def domain(profile: dict) -> list:
 
 def receipt_fields(profile: dict) -> dict:
     """Extra receipt fields. Quote receipts keep the bytes they had before profiles."""
-    if profile["name"] != "capped-debit":
+    roles = {"capped-debit": ("balance", "amount"), "saturating-fee-split": ("amount", "bps")}.get(profile["name"])
+    if roles is None:
         return {}
-    p = profile["pattern"]
-    return {"profile": profile["name"], "roles": {"balance": p["balance"], "amount": p["amount"]}}
+    return {"profile": profile["name"], "roles": {role: profile["pattern"][role] for role in roles}}

@@ -1,0 +1,41 @@
+   Compiling five8_core v1.0.0
+   Compiling solana-define-syscall v5.4.0
+   Compiling solana-program-error v3.0.1
+   Compiling solana-sanitize v3.0.1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling solana-define-syscall v4.0.1
+   Compiling bs58 v0.5.1
+   Compiling solana-shake v0.1.1
+   Compiling solana-hash v4.7.0
+   Compiling five8 v1.0.0
+   Compiling five8_const v1.0.0
+   Compiling solana-ml-dsa v0.1.0
+   Compiling solana-program-memory v3.1.0
+   Compiling solana-sha256-hasher v3.1.0
+   Compiling solana-address v2.10.0
+   Compiling solana-sdk-ids v3.1.0
+   Compiling solana-pubkey v4.4.0
+   Compiling solana-get-sysvar v1.0.0
+   Compiling solana-account-info v3.2.0
+   Compiling solana-sysvar-id v3.1.0
+   Compiling solana-program-entrypoint v3.1.1
+   Compiling syn v2.0.119
+   Compiling solana-sdk-macro v3.0.1
+   Compiling solana-clock v4.0.0
+   Compiling crust-pq-verifier v0.1.0 (/root/crust_pq/examples/pq-registry-gate/verifier)
+    Finished `release` profile [optimized] target(s) in 10.52s
+crust_pq_verifier.so: OK
+/root/crust_pq/examples/pq-registry-gate/program.crust: ok
+classical_alone_denied: proved via lean-local
+unregistered_denied: proved via lean-local
+accepted_iff: failed — local kernel refused every attempt; provided proof: CrustAuditSubject.lean:85:412: error: omega could not prove the goal:
+hybrid_before_cutover: proved via lean-local
+pq_only_after_cutover: failed — local kernel refused every attempt; provided proof: CrustAuditSubject.lean:85:131: error: unsolved goals
+expired_denied: proved via lean-local
+key_set_after_cutover_denied: proved via lean-local
+bindings_required: proved via lean-local
+receipt -> /tmp/tmp.gaqyme10Dr/receipt.json
+NOT VERIFIED: 6/8 proved, 2 failed, 0 not attempted (model-level)
+EXIT=3

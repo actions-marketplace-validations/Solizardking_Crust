@@ -1,0 +1,21 @@
+{
+  "schema": "crust/c-spec/v1",
+  "function": "fee_split",
+  "description": "Split an amount by basis points. The result is share * 2^64 + remainder. The share is rounded down, the remainder is the rest of the amount, and above 10000 basis points the share is the whole amount. Spec arithmetic is mathematical, not C wrapping.",
+  "domain": "Each argument is a uint64_t value: an integer in 0 .. 2^64-1.",
+  "preconditions": [],
+  "refusal": { "when": "bps > 10000", "result": "amount * 2^64" },
+  "result": "amount * bps / 10000 * 2^64 + (amount - amount * bps / 10000)",
+  "witnesses": [
+    { "amount": 1000, "bps": 0, "note": "no share" },
+    { "amount": 1, "bps": 5000, "note": "half a unit rounds down to a share of 0, remainder 1" },
+    { "amount": 1001, "bps": 2500, "note": "share 250, remainder 751" },
+    { "amount": 1000, "bps": 10000, "note": "the whole amount" },
+    { "amount": 1000, "bps": 10001, "note": "one above the cap" },
+    { "amount": 0, "bps": 2500, "note": "amount zero" },
+    { "amount": 18446744073709551615, "bps": 1, "note": "largest amount, smallest share" },
+    { "amount": 18446744073709551615, "bps": 9999, "note": "the product is above 2^64" },
+    { "amount": 18446744073709551615, "bps": 10000, "note": "largest amount at the cap" },
+    { "amount": 18446744073709551615, "bps": 18446744073709551615, "note": "largest inputs" }
+  ]
+}

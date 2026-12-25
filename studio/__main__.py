@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -583,11 +584,18 @@ class LocalHandler(BaseHTTPRequestHandler):
             events.close()
 
     def _mcp(self, message, token=None, client="local"):
+        started = time.monotonic()
         try:
             status, payload = hub.mcp_handle(message, token=token, client=client)
         except Exception:
             status, payload = 500, {"jsonrpc": "2.0", "id": None,
                                     "error": {"code": -32603, "message": "Internal error."}}
+        if self._site() == "landing":
+            from studio import axiom_mcp
+            method = message.get("method") if isinstance(message, dict) else "other"
+            failed = status >= 400 or isinstance(payload, dict) and ("error" in payload or
+                isinstance(payload.get("result"), dict) and payload["result"].get("isError") is True)
+            axiom_mcp.record(method, (time.monotonic() - started) * 1000, failed)
         if payload is None:
             self.send_response(status)
             self.send_header("Content-Length", "0")
@@ -606,6 +614,12 @@ class LocalHandler(BaseHTTPRequestHandler):
         return
 
 
+class StudioServer(ThreadingHTTPServer):
+    # Windows lets two programs share a port when address reuse is on, so a second Studio would start
+    # instead of being told that the port is taken.
+    allow_reuse_address = os.name != "nt"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     default_port = int(os.environ.get("PORT", "8040"))
@@ -619,7 +633,7 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
-    with ThreadingHTTPServer((args.host, args.port), LocalHandler) as server:
+    with StudioServer((args.host, args.port), LocalHandler) as server:
         server.public_mode = bool(args.public)
         server.site = args.site
         mode = "public cloud" if server.public_mode else "local loopback"

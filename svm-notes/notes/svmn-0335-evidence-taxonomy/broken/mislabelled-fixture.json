@@ -1,0 +1,53 @@
+{
+  "schema": "crust/svm-claim-index/v1",
+  "note_id": "SVMN-0335",
+  "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+  "generated_from": "Deliberately broken fixture: C05 is relabelled compiled-program while source.kind stays fixture-result.",
+  "claims": [
+    {
+      "id": "SVMN-0335-C05",
+      "statement": "SVMN-0333 fixtures pass locally: 6 named fixtures, 50,733 generated cases, 11 invalid inputs rejected, and 2 conserving errors rejected, matching fixture-results.json byte-for-byte.",
+      "evidence_class": "compiled-program",
+      "scope": {
+        "includes": "Local stdlib replay of svm-notes/notes/svmn-0333-exact-fee-rounding/fixtures.py on CPython 3.12.3 against the committed fixture-results.json.",
+        "does_not_establish": "Formal proof of unbounded or fixed-width arithmetic, executable correspondence beyond tested inputs, VM behavior, or independent third-party review."
+      },
+      "source": {
+        "kind": "fixture-result",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "svm-notes/notes/svmn-0333-exact-fee-rounding/fixture-results.json",
+        "sha256": "d662757821b89fbf25c1e834361964679d0213e222d963b131ad307c8c8a82f5",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": ""
+        },
+        "expected": {
+          "conserving_errors_rejected": 2,
+          "fixtures_passed": [
+            "zero balance",
+            "one recipient",
+            "exact split with zero weight",
+            "largest possible individual remainder",
+            "three recipients leave two units",
+            "products beyond 64 bits"
+          ],
+          "generated_cases_passed": 50733,
+          "invalid_inputs_rejected": 11,
+          "status": "pass"
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "replayed_pass",
+        "replay_command": "python3 -I ../svmn-0333-exact-fee-rounding/fixtures.py | cmp - ../svmn-0333-exact-fee-rounding/fixture-results.json",
+        "checker": null,
+        "checker_result": null
+      },
+      "limitations": [
+        "Author replay on CPython 3.12.3, not an independent review.",
+        "Tests synthetic unbounded Python integers only; does not prove unenumerated inputs or compiled-program behavior."
+      ]
+    }
+  ],
+  "unresolved": []
+}

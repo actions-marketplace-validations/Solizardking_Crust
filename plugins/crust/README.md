@@ -13,6 +13,7 @@
   | `crust_devnet_programs` | Lists the six Crust programs on Solana devnet |
   | `crust_devnet_compare` | Builds one of them now and compares every byte with devnet |
   | `crust_benchmarks` | Returns recorded compute-unit results, including the ones Crust loses |
+  | `crust_compute_profile` | Compile a fixed hosted example and report static instruction bounds and artifact hash; not measured CU or proof |
   | `crust_farm_discover` | Lists provider documentation and educational resources, not live farms |
   | `crust_farm_permissions` | Returns a manual permission-review checklist, not on-chain inspection |
   | `crust_farm_evidence` | Lists relevant research evidence and its limitations |
@@ -23,10 +24,10 @@
   | `crust_research_get` | Returns a pinned reference to one note's paper |
   | `crust_research_evidence` | Returns a note's committed receipts and artifact hashes, without running the proof again |
   | `crust_research_status` | Returns a note's recorded verification and independent review status |
-  | `crust_bounty_list` | Lists the open bounties in the snapshot |
-  | `crust_bounty_status` | Returns recorded progress on the SVM Notes bounties |
+  | `crust_bounty_list` | Lists current open bounties, with source and freshness |
+  | `crust_bounty_status` | Returns a slot by ID, or the SVM Notes snapshot without an ID |
   | `crust_svm_research_wave` | Lists the five conditional SVM Notes assignments and public evidence links |
-  | `crust_bounties` | Lists open bounty slots in the bundled public ledger snapshot |
+  | `crust_bounties` | Lists current open slots or labeled fallback |
   | `crust_contributor_guide` | Returns contributor onboarding, public links and optional human-controlled local wallet guidance |
   | `crust_install_guide` | Returns the pinned installer source and documentation; it never runs an installer |
 - Reconcile every snapshot against the live [bounty board](https://bounty.crust.trade) and individual issue. Human maintainers activate, accept and coordinate payouts; agents cannot reserve slots or submit claims through this MCP.

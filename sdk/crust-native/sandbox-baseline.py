@@ -68,4 +68,5 @@ if __name__ == "__main__":
         raise SystemExit("run without -O")
     if len(sys.argv) != 1:
         raise SystemExit("no arguments accepted")
+    sys.stdout.reconfigure(newline="\n")  # the same bytes on Windows as in the committed receipt
     print(json.dumps(replay(), sort_keys=True, indent=2))

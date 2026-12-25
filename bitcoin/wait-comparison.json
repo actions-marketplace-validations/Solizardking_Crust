@@ -1,0 +1,899 @@
+{
+ "schema": "crust/bitcoin-wait-comparison/v1",
+ "network": "regtest",
+ "bitcoin_core": "/Satoshi:32.1.0/",
+ "bitcoind_sha256": "580ac61190154da31aac3f82d13c4254ef453d70e1bf2c39d338dac5129c92ac",
+ "lean": "4.36.0",
+ "theory_sha256": "63bfaa5453f6db090ecb6668fb63b9877b48f314794d3c579d1b19ecbea93224",
+ "blocks": 65646,
+ "spends": 83,
+ "policies": [
+  {
+   "name": "wait 1",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 1 blocks; }\n",
+   "wait": 1,
+   "witness_script": "51b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "190ddf6ce975f8274c0c462d86fd5fb47095527bacdd1f031df30716ef4466db",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "claims one block less",
+     "age": 1,
+     "version": 2,
+     "sequence": 0,
+     "txid": "8d20b7fdd1586dd81ac3f1f0314d9d3c81cedddee242768232804929d9c91b5d",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 1,
+     "version": 2,
+     "sequence": 2147483649,
+     "txid": "193ae727a67ef737c43f904720107267bd7e44897d56d66d5e069726f7572791",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 1,
+     "version": 2,
+     "sequence": 4194305,
+     "txid": "29ce0ff5c6ebf0e80506b37e9e3539ac27f57305119b6fed3fe0dd88a1166f1f",
+     "core": "non-BIP68-final",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 1,
+     "version": 1,
+     "sequence": 1,
+     "txid": "853ba7277da6a57b0cca0a90eaa1eedda8310649c86d193ab322c7224eafbddc",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 1,
+     "version": 2,
+     "sequence": 1,
+     "txid": "57b66363bea72da31d8deb6d943334fd80cf606dcd14fc7308a346fd87c02a51",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 2",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 2 blocks; }\n",
+   "wait": 2,
+   "witness_script": "52b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "1dedba7895ab8248c177db8fadc11776da490ea75aeecc72f387883bdd6f88b0",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 1,
+     "version": 2,
+     "sequence": 2,
+     "txid": "300fa3105038d0fcc08400c3b2bd393d4bc6cbaa88200a82868906bb6d371937",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 2,
+     "version": 2,
+     "sequence": 1,
+     "txid": "3b3c8efc5e9757948b3703ee55665028fe6ec7cc604771457cb44c96ba734db0",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 2,
+     "version": 2,
+     "sequence": 2147483650,
+     "txid": "b13bf96e61b621bb98ecd62c0a75a7fd1045a7d3387a08682d617fc56eb620bf",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 2,
+     "version": 2,
+     "sequence": 4194306,
+     "txid": "8277bf739f5d0e6835fe6f8164b7e7ba94d9b4b82d819da24a4e66c7aa76a6e0",
+     "core": "non-BIP68-final",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 2,
+     "version": 1,
+     "sequence": 2,
+     "txid": "4a50ea3735dba4802ba5853d2939c165abdc6134a6fc32b34e805a1a6321ddcb",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 2,
+     "version": 2,
+     "sequence": 2,
+     "txid": "300fa3105038d0fcc08400c3b2bd393d4bc6cbaa88200a82868906bb6d371937",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 16",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 16 blocks; }\n",
+   "wait": 16,
+   "witness_script": "60b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "e08a9e40cc3d6493b75c6860fb7cce71c2149ad761b552238b6276e7dde02f27",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 15,
+     "version": 2,
+     "sequence": 16,
+     "txid": "99b851f32745e4eff24a7fec8623dfe7d571428205e1752bb91934660043e06e",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 16,
+     "version": 2,
+     "sequence": 15,
+     "txid": "884195d3abfa1dc23236b983408e8eefc298cba0024ad6873dcc43a837d50552",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 16,
+     "version": 2,
+     "sequence": 2147483664,
+     "txid": "d23994961fb0bba274460438bcb8378d2eaf98643d7c17d14d28f382778de73c",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 16,
+     "version": 2,
+     "sequence": 4194320,
+     "txid": "3f99d99f75be54bbc4031d20c7c7717d40e80ed670de29b8eedf241e637e8dec",
+     "core": "non-BIP68-final",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 16,
+     "version": 1,
+     "sequence": 16,
+     "txid": "41bf7e1971a7e6b56b2d639bd6ee2b8bb846bd47b8092d57d47a59686a06559a",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 16,
+     "version": 2,
+     "sequence": 16,
+     "txid": "99b851f32745e4eff24a7fec8623dfe7d571428205e1752bb91934660043e06e",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 17",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 17 blocks; }\n",
+   "wait": 17,
+   "witness_script": "0111b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "accfa519658d9b9d18f62ea68730e2ecd19862873ead9e002a440c8755f06e67",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 16,
+     "version": 2,
+     "sequence": 17,
+     "txid": "38bf3b416f1420cb5c6ca8383376a7ca40dbd514505e7c7f6d269babec6313eb",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 17,
+     "version": 2,
+     "sequence": 16,
+     "txid": "5b5c61615c07c30a23e9f714409515e34792ae99529162f7f8aa8e52e223ee1c",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 17,
+     "version": 2,
+     "sequence": 2147483665,
+     "txid": "c6242bb9be672ce3fc813cb8d5219c3831ac5a570763631d2c48b973e6e3b4ec",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 17,
+     "version": 2,
+     "sequence": 4194321,
+     "txid": "48748f931423dfaf2ab5d33f0e4dec6fcb11fb7dfbe6bfcb40ac04a6f32212a6",
+     "core": "non-BIP68-final",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 17,
+     "version": 1,
+     "sequence": 17,
+     "txid": "595ad1c56f5e1bd4a189969f8c2bded19e0f78a937ef136158afb1788a0558a6",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 17,
+     "version": 2,
+     "sequence": 17,
+     "txid": "38bf3b416f1420cb5c6ca8383376a7ca40dbd514505e7c7f6d269babec6313eb",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 127",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 127 blocks; }\n",
+   "wait": 127,
+   "witness_script": "017fb27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "4733b4a1ba145c8835ba17683a88af19e4147c21ec4f8d134522ecb3c149cf81",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 126,
+     "version": 2,
+     "sequence": 127,
+     "txid": "86d44c12ec8bf4f4e15b00b5da47628baecadb305ed018ce9fc8f5983c421a34",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 127,
+     "version": 2,
+     "sequence": 126,
+     "txid": "b6e13ddc0d9ea812faa00d17d753a0a740a19e1ad5f0618950c8c504166e146d",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 127,
+     "version": 2,
+     "sequence": 2147483775,
+     "txid": "7d79a0920a8e1d0a5d787df9df9b5aa4144f7f9b552c14103c73f294ef88702b",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 127,
+     "version": 2,
+     "sequence": 4194431,
+     "txid": "895ad915f6b9c1e4aa2168934f512b09cd676ae3c544973ff16d1440b303f56b",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 127,
+     "version": 1,
+     "sequence": 127,
+     "txid": "aafa8ccae872e263d0e1b1bc4feb267ee4fc7cb1b4ec082d0612a091d8afcacf",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 127,
+     "version": 2,
+     "sequence": 127,
+     "txid": "86d44c12ec8bf4f4e15b00b5da47628baecadb305ed018ce9fc8f5983c421a34",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 128",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 128 blocks; }\n",
+   "wait": 128,
+   "witness_script": "028000b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "579561b752f7fd524c6640664117e6025894a6ad44e08b38d8ce2f3b4990bd24",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 127,
+     "version": 2,
+     "sequence": 128,
+     "txid": "e7df77ff81581505d81655ffe1ccf563a314e51f224abdc781d64fa6ce974201",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 128,
+     "version": 2,
+     "sequence": 127,
+     "txid": "b70cdc58e087f852d6fee6e99567dcc18e8176219469e88a125bd5b1b2b7ba82",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 128,
+     "version": 2,
+     "sequence": 2147483776,
+     "txid": "dd54a9d69d63d97a0fe27dc1b253eec713d4006e1bded086ee6023f622f12157",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 128,
+     "version": 2,
+     "sequence": 4194432,
+     "txid": "96e86b9789ec4528d06336bacf3cdcfb2883ea69aa5df7d09446e568bfdf74c8",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 128,
+     "version": 1,
+     "sequence": 128,
+     "txid": "72e1ffa07fa11206d9fd8ae9c750372beeca7dddb349d2300a45fa86eb183931",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 128,
+     "version": 2,
+     "sequence": 128,
+     "txid": "e7df77ff81581505d81655ffe1ccf563a314e51f224abdc781d64fa6ce974201",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 255",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 255 blocks; }\n",
+   "wait": 255,
+   "witness_script": "02ff00b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "e86dd2487d8c3cb563bffef01136df9f83fb698ae61ddc1bfd979fb9a6715862",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 254,
+     "version": 2,
+     "sequence": 255,
+     "txid": "abd645671b897c7a8ba53eb546b889dcbe8b4054275a579a0e766605d17f7a30",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 255,
+     "version": 2,
+     "sequence": 254,
+     "txid": "912485e20823cb7edad087c9bff6eea3519c192fb3b3e69f3ea8fe6eec033796",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 255,
+     "version": 2,
+     "sequence": 2147483903,
+     "txid": "2e3dc49bed9dd324c5c6a28b274ba6e1d4b222d2fa4e86411a83dacd48f6b68b",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 255,
+     "version": 2,
+     "sequence": 4194559,
+     "txid": "6a5e9003de358fcb13a5d42e3e05931be1219ca9b702d6dd4385af188279816b",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 255,
+     "version": 1,
+     "sequence": 255,
+     "txid": "3f2023f858bcf0660e124aaaab4dd8f0af023437a42ccb0731c4dd52d80092b1",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 255,
+     "version": 2,
+     "sequence": 255,
+     "txid": "abd645671b897c7a8ba53eb546b889dcbe8b4054275a579a0e766605d17f7a30",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 256",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 256 blocks; }\n",
+   "wait": 256,
+   "witness_script": "020001b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "c3cab2eab16120f034615aabb7c8c1815b57e727f2bb38514bc336b848b2ba65",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 255,
+     "version": 2,
+     "sequence": 256,
+     "txid": "3271090ed81f6cb04789c4214122ad86c52139340b608de56a82a5db9e5cc092",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 256,
+     "version": 2,
+     "sequence": 255,
+     "txid": "190205ae1c6f47189175ec768d9ba2f3ba0f6b37f4fd546648b819b84581f5dc",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 256,
+     "version": 2,
+     "sequence": 2147483904,
+     "txid": "1e8ebf3fbf451242095159f8c7b21dd6450640fe86db74b1f83870ecdc0c12df",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 256,
+     "version": 2,
+     "sequence": 4194560,
+     "txid": "4789247848ef3a5a4c6315d0e62362d69ec4f7fd96925d3fd5a06330efd6e8cc",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 256,
+     "version": 1,
+     "sequence": 256,
+     "txid": "1ebf81e0d65defd21cca406cf68c1fe6504b667a45053a8a800deb5f8f41687d",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 256,
+     "version": 2,
+     "sequence": 256,
+     "txid": "3271090ed81f6cb04789c4214122ad86c52139340b608de56a82a5db9e5cc092",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 257",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 257 blocks; }\n",
+   "wait": 257,
+   "witness_script": "020101b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "275d54108cf7d1dccb9829f4bfb6f884e478b02e294e81e04c4bdc0a2ae2a729",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 256,
+     "version": 2,
+     "sequence": 257,
+     "txid": "16fb5bec88840ad1603d4391e28fb17888800ae2510df0b2f6d731a256107df8",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 257,
+     "version": 2,
+     "sequence": 256,
+     "txid": "4f54d15dddfe1eb561cd0e8517d69127ad6536d7c9c9dbf08de87e2446f6560c",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 257,
+     "version": 2,
+     "sequence": 2147483905,
+     "txid": "32cc0158a8412e54137045baa3ca605016e5c0bbccfcf633ca7fbb3b0cb172de",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 257,
+     "version": 2,
+     "sequence": 4194561,
+     "txid": "91efb8eee3a1fcf2500ac44ef81aed7f470cf6e97c6789aac89e65301bcdd3f9",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 257,
+     "version": 1,
+     "sequence": 257,
+     "txid": "0b470c5885da0999c3d6e0926ca07b4a273051165d2d1e8979e70f55a26f8015",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 257,
+     "version": 2,
+     "sequence": 257,
+     "txid": "16fb5bec88840ad1603d4391e28fb17888800ae2510df0b2f6d731a256107df8",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 1000",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 1000 blocks; }\n",
+   "wait": 1000,
+   "witness_script": "02e803b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "98dd2bd9425c45034ca0d42883bf22755ca46aceff08b08e512736c8e018ecbc",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 999,
+     "version": 2,
+     "sequence": 1000,
+     "txid": "fff1399123683ac1f52534f2e7d24e4a2754653d2f0bde6473a0603841cb43ad",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 1000,
+     "version": 2,
+     "sequence": 999,
+     "txid": "4fc42ff41af229278c438e39fc2906d4182862cf79de02025559ea5aa582d099",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 1000,
+     "version": 2,
+     "sequence": 2147484648,
+     "txid": "a6d7e74263284f1dd6dc148d18b6d7e606def57d56486bddabc73215bf661488",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 1000,
+     "version": 2,
+     "sequence": 4195304,
+     "txid": "f465dcab1931efa3c63b86e6da6c1c1a6147db0e029271792cf4143a206f2e5e",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 1000,
+     "version": 1,
+     "sequence": 1000,
+     "txid": "340d244281fe0ab13c9e0458bd4d44af615cba5a829109c0e9017ab4ba226106",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 1000,
+     "version": 2,
+     "sequence": 1000,
+     "txid": "fff1399123683ac1f52534f2e7d24e4a2754653d2f0bde6473a0603841cb43ad",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 32767",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 32767 blocks; }\n",
+   "wait": 32767,
+   "witness_script": "02ff7fb27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "0f5c6c545b4431dcf6f170fbb0d1dcee05f3374654d5edfa5c0f12e187f4af5d",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 32766,
+     "version": 2,
+     "sequence": 32767,
+     "txid": "4ed4117aff9f3209eca219a4fc318ea3fd568110ba79c5ee184056b02b33f5f3",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 32767,
+     "version": 2,
+     "sequence": 32766,
+     "txid": "30b7486b6b7f0cef4b37c066175c365611bd65d7fa029e900724c6ee895c11bf",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 32767,
+     "version": 2,
+     "sequence": 2147516415,
+     "txid": "6ca03b3c809781ddb6e4f6a5dd20ffab282ecd51237f39aa0fbd69260c4cc4fb",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 32767,
+     "version": 2,
+     "sequence": 4227071,
+     "txid": "0598cb971420cdb10fe226c105167257925cd02406032d22069543ff8663ac55",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 32767,
+     "version": 1,
+     "sequence": 32767,
+     "txid": "d6769618826d0a5637bdcc3e8bc42c1039649b544267119d711086e8a74e17c7",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 32767,
+     "version": 2,
+     "sequence": 32767,
+     "txid": "4ed4117aff9f3209eca219a4fc318ea3fd568110ba79c5ee184056b02b33f5f3",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 32768",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 32768 blocks; }\n",
+   "wait": 32768,
+   "witness_script": "03008000b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "9814913b51e7e60796a9bb5f233c364712e0487958efab617465c98a630249e3",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 32767,
+     "version": 2,
+     "sequence": 32768,
+     "txid": "deba4c7ab8367ed185e7e475504ca005ff5367e6b51b34ec17ea755fecf74557",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 32768,
+     "version": 2,
+     "sequence": 32767,
+     "txid": "89d08fd9b756aa79c85bd9abf62758ba8a668cc1baacc91528635765380bfb4a",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 32768,
+     "version": 2,
+     "sequence": 2147516416,
+     "txid": "192e489aa52c6e6d1873a67e56fe1e8810e79a7a2fe31a9fbe832ac1664ece87",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 32768,
+     "version": 2,
+     "sequence": 4227072,
+     "txid": "42cd123047814e81a0eb8fe7520ca17a2212c8f42a27b5f2bc1601cbfd2676f8",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 32768,
+     "version": 1,
+     "sequence": 32768,
+     "txid": "ead7e3ff37fd51e7421d7af2582125809882421a7dd782f745e302c4b68107ee",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 32768,
+     "version": 2,
+     "sequence": 32768,
+     "txid": "deba4c7ab8367ed185e7e475504ca005ff5367e6b51b34ec17ea755fecf74557",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "wait 65535",
+   "source": "bitcoin policy wait;\nkey k;\nspend later { signed by k; after 65535 blocks; }\n",
+   "wait": 65535,
+   "witness_script": "03ffff00b27521021de09e803a6612cffa6a321b32d84bb0db3befd930fe2388eea914c593362b37ac",
+   "witness_script_sha256": "54407d7cd8ad78142778724210a839498bb7db792ed59981237a63add33d9b0a",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 65534,
+     "version": 2,
+     "sequence": 65535,
+     "txid": "65f7b22351eab3c96a8699b5fe2e5bf29b87432e9bd7ce88a03dc33cb6ec27d8",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 65535,
+     "version": 2,
+     "sequence": 65534,
+     "txid": "e3d6a64457c7b7ddcba0b9cf220dd104b44eebefd8d4aed9ef731daa95350853",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 65535,
+     "version": 2,
+     "sequence": 2147549183,
+     "txid": "4565f2fea661e52488a431b4056fe3d696e9ea9f2dd6015b3abf6fa50a9bdafd",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 65535,
+     "version": 2,
+     "sequence": 4259839,
+     "txid": "795df9e66886c9f193e52736937104d585bef23f7092b440592e4e491d7adb29",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 65535,
+     "version": 1,
+     "sequence": 65535,
+     "txid": "b141ea8d26edf8c7b5316e5ad8ae6f790e67fa38725ddd711014bf4c618762a4",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 65535,
+     "version": 2,
+     "sequence": 65535,
+     "txid": "65f7b22351eab3c96a8699b5fe2e5bf29b87432e9bd7ce88a03dc33cb6ec27d8",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  },
+  {
+   "name": "family.crust",
+   "source": "// Two of three people can spend at any time. After about 90 days, one key kept elsewhere is enough.\nbitcoin policy family;\n\nkey ana;\nkey ben;\nkey cal;\nkey safe_deposit;\n\nspend together {\n    signed by 2 of (ana, ben, cal);\n}\n\nspend recover {\n    signed by safe_deposit;\n    after 12960 blocks;\n}\n",
+   "wait": 12960,
+   "witness_script": "63522102470c8a38d1f03cc8ab24d4985b32fbf26e26f7e8368bec166b1b845684263a6421031d2777ad459b67273763a687f4bb113b68c35900880d76864876df3d36dd35172103e7afd4da2969a254fd62a789dea6dde339f0428f26d1ec6aadb6fa01683cc17d53ae6702a032b2752102897f630a648f609d759d3120a688160bfe438e42c05aed00ac61043c13ce9239ac68",
+   "witness_script_sha256": "6820184f002f190443ddb11a65a9e4a39f546cd3631b4e53518d48ba48b89afb",
+   "funding_txid": "8abb0442425b0ec54bc779d5c187ebb89b30801f10e941eec58e89c3afae58fe",
+   "spends": [
+    {
+     "name": "one block early",
+     "age": 12959,
+     "version": 2,
+     "sequence": 12960,
+     "txid": "bbc97a2cef505f53d7d06a4fff072212f0be9d9d37d691436dc0de10594f3544",
+     "core": "non-BIP68-final",
+     "lean": "accepted"
+    },
+    {
+     "name": "claims one block less",
+     "age": 12960,
+     "version": 2,
+     "sequence": 12959,
+     "txid": "4e196a2014a1c5414bae77ebe474c3181f51dfb2094959d344f48522d7f67585",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "disable bit set",
+     "age": 12960,
+     "version": 2,
+     "sequence": 2147496608,
+     "txid": "82a57bbb499acf17dcc432df472bc3a70fad5a64e26231ed5489a05c40c28ff4",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "time unit instead of blocks",
+     "age": 12960,
+     "version": 2,
+     "sequence": 4207264,
+     "txid": "6c38c03aa78c0bd46761d50331033cbbb7364a67482649d1997529291afe346b",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "transaction version 1",
+     "age": 12960,
+     "version": 1,
+     "sequence": 12960,
+     "txid": "29a9ac2528da6141290acc794cee96f55ab2c4b3dba32a1aaeb4e2fc22597b20",
+     "core": "Locktime requirement not satisfied",
+     "lean": "rejected"
+    },
+    {
+     "name": "on time",
+     "age": 12960,
+     "version": 2,
+     "sequence": 12960,
+     "txid": "bbc97a2cef505f53d7d06a4fff072212f0be9d9d37d691436dc0de10594f3544",
+     "core": "accepted",
+     "lean": "accepted"
+    }
+   ]
+  }
+ ]
+}

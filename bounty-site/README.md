@@ -20,7 +20,7 @@ npm test
 | `GET /api/bounties` | Pool totals (total, available, active, accepted, paid), all slots with live GitHub issue metadata. Filters: `?status=open|active|accepted|paid`, `?issue=235` |
 | `GET /api/bounties/:slotId` | One slot plus a summary of recent issue comments (`?comments=0` skips the GitHub call) |
 | `GET /api/contributors` | GitHub accounts holding a slot, with paid, accepted, active and requested counts. Same rules as `scripts/build_contributors.py`. |
-| `GET /api/board.svg` | The live card at the top of the main README. Sent with `no-store`, so GitHub fetches it again on each page load. Says `CACHED` when GitHub could not be read. |
+| `GET /api/board.svg` | The live card at the top of the main README. Origin is served with `no-store`; GitHub’s image proxy can still cache it. The card says `CACHED` when GitHub could not be read, and shows the ledger timestamp. The website and JSON are the authoritative live views. |
 | `GET /api/verify-claim` | Fail-closed 4-gate claim check (`fork`, `pr_from_fork`, `activated`, `signoff`) returning `crust/bounty-claim-verification/v1` JSON (or SVG with `?format=svg`). Requires `?pr=<num>` and `?slot=<id>` or `?issue=<num>`; optional `?user=<login>`, `?refresh=1`. Zero star checks. |
 | `GET /api/verify-claim.svg` | Same query parameters and 4-gate verification as `/api/verify-claim`, always returning an XML-escaped SVG badge (`image/svg+xml; charset=utf-8`). |
 | `GET /api/events` | Server-Sent Events stream: `hello` on connect, `update` when the board changes |

@@ -102,8 +102,8 @@ The theorems are statements about the Lean model. Reading them as statements abo
 
 Not in the language or the model: Taproot, hash locks, absolute locktimes and fixed dates, time-based
 (BIP 68 type-flag) waits, limits on where coins go, multi-input policies as one statement, signature-scope
-requirements in a policy (see above), and any claim about mainnet, real keys or real coins. Waits in the
-published Core comparison were aged only to 256 blocks; the independent review aged 1,000.
+requirements in a policy (see above), and any claim about mainnet, real keys or real coins. The random
+spends in the Core comparison use waits up to 256 blocks; `wait_check.py` goes to 65,535.
 
 ## Compared with Bitcoin Core
 
@@ -115,13 +115,31 @@ With the official Bitcoin Core 32.1:
   at 144. A script compiled without the wait lets the backup key take the coin at once, and Lean refuses that script.
 - 4,650 good and altered spends of 93 policies (three runs, most policies random): Core and the Lean model agree on
   every one. Core accepted 1,229 and rejected 3,421. [core-comparison.json](core-comparison.json) is the first run.
-- Waits in those spends go up to 256 blocks. For longer ones we checked only that Core reads the number correctly.
+- Waits in those spends go up to 256 blocks, and the random coins are older than every wait.
 
 ```sh
 python3 -m bitcoin.core_check --bitcoind /path/to/bitcoind --policies 30 --cases 50 --seed 1
 ```
 
 The same seed and the same Core version give the same file. The other two runs used seeds 2 and 3.
+
+`wait_check.py` tests the waits themselves, on coins of an exact age: 13 waits from 1 to 65,535 blocks, and the 12,960 blocks
+of `family.crust`.
+
+- Each coin is spent on time, in a block that the node keeps. Every one except the wait of 1 is also refused one block early:
+  for a wait of 1, that would be the coin's own block.
+- At the right age, Core still refuses a spend that claims one block less, sets the disable bit, counts in time instead of
+  blocks, or uses transaction version 1.
+- Lean's model accepts the script of the early spend, because it does not know the coin's age. Only BIP 68 stops that spend,
+  which is the assumption named above.
+
+[wait-comparison.json](wait-comparison.json) has all 83 spends. They follow the G-CSV shapes of the
+[correspondence spec](../docs/bitcoin-script-correspondence.md), but they are evidence for this prototype and do not pass
+that gate for a supported target.
+
+```sh
+python3 -m bitcoin.wait_check --bitcoind /path/to/bitcoind
+```
 
 ## Where this stands
 

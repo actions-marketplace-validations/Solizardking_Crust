@@ -5,6 +5,7 @@ from http.server import ThreadingHTTPServer
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -168,12 +169,18 @@ class SiteFileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home:
             (Path(home) / "mine").mkdir()
             (Path(home) / "mine/keep.txt").write_text("x")
-            (Path(home) / "link").symlink_to(Path(home) / "mine")
+            refused = []
+            try:
+                (Path(home) / "link").symlink_to(Path(home) / "mine")
+                refused.append(["--prefix", home + "/link"])
+            except OSError:  # a normal Windows account may not create links
+                if os.name != "nt":
+                    raise
             env = {"HOME": home, "PATH": "/usr/local/bin:/usr/bin:/bin"}
             for args in (["--prefix", home], ["--prefix", "relative"], ["--prefix", home + "/mine"],
                          ["--prefix", home + "/mine", "--uninstall"], ["--ref", "$(id)"], ["--ref", "--x"],
-                         ["--prefix", home + "/a/../mine"], ["--prefix", "/"], ["--prefix", home + "/link"],
-                         ["--nope"]):
+                         ["--prefix", home + "/a/../mine"], ["--prefix", "/"], ["--nope"],
+                         *refused):
                 with self.subTest(args=args):
                     run = subprocess.run(["sh", script, *args], env=env, capture_output=True, text=True)
                     self.assertEqual(run.returncode, 1, run.stdout + run.stderr)

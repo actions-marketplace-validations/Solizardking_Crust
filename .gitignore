@@ -64,3 +64,4 @@ conformance/pq/vectors/.cache/
 
 # Local release builds: scripts/make_release.py
 release-out/
+evidence/mb-02-settle-position-litesvm/target/

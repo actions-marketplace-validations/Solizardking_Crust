@@ -193,9 +193,9 @@ def prove_text(text: str, spec: dict, source_path: str, environ=None, on_replay=
     profile = profiles.match(ir, spec)
     if profile is None:
         raise CError(
-            "prove-c discharges the uint64 constant-product quote pattern "
-            "and the uint64 capped debit only; this function or spec is "
-            "outside both",
+            "prove-c discharges the uint64 constant-product quote pattern, "
+            "the uint64 capped debit and the saturating fee split only; this "
+            "function or spec is outside all three",
             1, 1)
     with tempfile.TemporaryDirectory(prefix="crust-c-source-") as tmp:
         # gcc compiles the text that was lowered, not whatever the path holds now.
@@ -215,7 +215,7 @@ def prove_text(text: str, spec: dict, source_path: str, environ=None, on_replay=
         chosen = disagree[0]
         counter = (chosen["inputs"], chosen["c_output"], chosen["spec_output"])
         artifact, records = profiles.build(profile, counter)
-        verdict_for = {"matches_spec": "refuted"}
+        verdict_for = {item["name"]: "refuted" for item in records}
     else:
         if disagree:
             raise ReplayError(

@@ -1,0 +1,167 @@
+{
+  "address": "",
+  "metadata": {
+    "name": "stake_model",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "open",
+      "discriminator": [
+        228,
+        220,
+        155,
+        71,
+        199,
+        189,
+        60,
+        45
+      ],
+      "accounts": [
+        {
+          "name": "record",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "total",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "delegate_units",
+      "discriminator": [
+        238,
+        16,
+        54,
+        17,
+        129,
+        124,
+        124,
+        44
+      ],
+      "accounts": [
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "units",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "release_units",
+      "discriminator": [
+        113,
+        198,
+        0,
+        232,
+        231,
+        65,
+        3,
+        169
+      ],
+      "accounts": [
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "units",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "StakeRecord",
+      "discriminator": [
+        174,
+        163,
+        11,
+        208,
+        150,
+        236,
+        11,
+        205
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "StakeRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "delegated",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Require6000",
+      "msg": "required: owner == record.owner"
+    },
+    {
+      "code": 6001,
+      "name": "Require6001",
+      "msg": "required: units > 0"
+    },
+    {
+      "code": 6002,
+      "name": "Require6002",
+      "msg": "required: units <= record.total - record.delegated"
+    },
+    {
+      "code": 6003,
+      "name": "Require6003",
+      "msg": "required: owner == record.owner"
+    },
+    {
+      "code": 6004,
+      "name": "Require6004",
+      "msg": "required: units > 0"
+    },
+    {
+      "code": 6005,
+      "name": "Require6005",
+      "msg": "required: units <= record.delegated"
+    }
+  ]
+}

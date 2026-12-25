@@ -4,6 +4,13 @@ from studio import contributor_preview, toolchain
 
 
 class ResearchWaveTests(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(contributor_preview._CACHE.update, at=0.0, data=None)
+        contributor_preview._CACHE.update(at=0.0, data=None)
+        patcher = patch.object(contributor_preview, "_fetch", side_effect=OSError("offline test"))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_conditional_snapshot(self):
         result = toolchain.call_tool("crust_svm_research_wave", {})
         self.assertEqual(result["status"], "snapshot")

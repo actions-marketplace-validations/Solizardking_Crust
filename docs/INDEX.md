@@ -74,6 +74,7 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 | [crust-c.md](crust-c.md) | Crust-C support matrix, differential runner, and what each result means |
 | [../fixtures/crust-c/swap_quote/README.md](../fixtures/crust-c/swap_quote/README.md) | `crust check-c` / `prove-c` / `verify-c`: C11 subset analyzer and Lean prover |
 | [../fixtures/crust-c/capped_debit/README.md](../fixtures/crust-c/capped_debit/README.md) | Capped debit proof: exact post-balance, unchanged on refusal, and two refuted mistakes |
+| [../fixtures/crust-c/fee_split/README.md](../fixtures/crust-c/fee_split/README.md) | Saturating fee split proof: two outputs that sum exactly to the input, and one refuted rounding mistake |
 | [COMING-FROM.md](COMING-FROM.md) | Ten-minute paths from Solana, Bitcoin, Ethereum, and Zcash |
 | [PUBLIC-QUICKSTART.md](PUBLIC-QUICKSTART.md) | Local Studio policy lab |
 | [crust-workbench.md](crust-workbench.md) | Compact source and model coverage while editing |

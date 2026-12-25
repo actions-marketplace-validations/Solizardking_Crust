@@ -1,0 +1,101 @@
+{
+  "bootstrap_signature_baseline": {
+    "eligible": 0,
+    "revision": "536132a9d874bcff088758ba33cb90bf0bb7a5b8",
+    "selected": 12
+  },
+  "counts": {
+    "active": 480,
+    "blocked": 468,
+    "executable": 12,
+    "formally_proved": 0,
+    "generated": 12,
+    "runtime_tested": 12,
+    "type_checked": 12
+  },
+  "crust": "4f6951de8a3c79d874650bf3645bac8346b1a854",
+  "differential": {
+    "abi_traps": {
+      "count_transitions": 1,
+      "flip_horizontal": 5,
+      "flip_horizontal_mut": 5,
+      "flip_vertical": 5,
+      "flip_vertical_mut": 5,
+      "min_shift": 1,
+      "rotate180": 5,
+      "rotate180_mut": 5,
+      "rotate270": 5,
+      "rotate90": 5,
+      "threshold": 5,
+      "threshold_mut": 5
+    },
+    "input_sha256": "4926edfd74fa2e036735b3fc2c0326c4f6c795312726f7c2e80ac249de133a22",
+    "matched": {
+      "count_transitions": 256,
+      "flip_horizontal": 194,
+      "flip_horizontal_mut": 194,
+      "flip_vertical": 194,
+      "flip_vertical_mut": 194,
+      "min_shift": 256,
+      "rotate180": 194,
+      "rotate180_mut": 194,
+      "rotate270": 194,
+      "rotate90": 194,
+      "threshold": 42585,
+      "threshold_mut": 42585
+    },
+    "mismatches": 0,
+    "rust_output_sha256": "754bb10dbba02fa57a31ed03aeb19762770d32c97e7058e97d639ddf864fe6e5",
+    "total": 87234,
+    "trap_total": 52
+  },
+  "reasons": {
+    "blocked": {
+      "impl_method": 170,
+      "macro_expansion": 36,
+      "outside_selected_grammars": 36,
+      "outside_selected_modules": 226
+    },
+    "generated": {
+      "byte_fold": 1,
+      "byte_xor_popcount": 1,
+      "clone_call": 4,
+      "pointwise_match": 1,
+      "symbolic_permutation": 5
+    }
+  },
+  "rust": {
+    "bootstrap": "imageproc (rustc dumps only)",
+    "commits": {
+      "cargo": "f2d3ce0bd7f24a49f8f72d9000448f8838c4e850",
+      "rustc": "59807616e1fa2540724bfbac14d7976d7e4a3860"
+    },
+    "debug": 0,
+    "dependencies": 30,
+    "features": [],
+    "imageproc": "f28465ed1dcf35c55f9a7ebf2b22033bed168354",
+    "inputs_sha256": {
+      "Cargo.lock": "2c28be97b675d7b297aac353adc4755e5a463d628a39ebfa8b22b94ea48686b8",
+      "Cargo.toml": "eb545db537be73ca2999c21e6fc39756a65290d36d82a0d20eb7553d6cefd77a",
+      "LICENSE": "5bffc7c9c5b2b2d31391f9022d5b744c17eedb8ef983aac5a5b72c0d9aeca6b5",
+      "README.md": "75b3fd04a2e2cfb0633ff6ad2a1014555eb736ac30a763a1aa1631f35c723803",
+      "deps.json": "c8b243313fa418f00e0ec8cc0a58db455819e42f24c613783073596aa882ed69",
+      "src": "f69986d7f0db99194135f10d0b2d37d26172d3f0b302f1c6b23a838fb26deaba"
+    },
+    "opt_level": 0,
+    "oracle_rs_sha256": "5ab8a26e86fd589902807faa16f35626769eca7f68fad815fe4377817be416be",
+    "overflow_checks": true,
+    "profile": "dev",
+    "target": "x86_64-unknown-linux-gnu",
+    "toolchain": "1.95.0"
+  },
+  "schema": "crust-anything/imageproc/v1",
+  "sha256": {
+    "compiler_inputs": "4cd1671ebc896ce3556a081d81ef7ae40e95f6dec68efe416b1b5aaaf32ee178",
+    "imageproc.crust": "fd1382223ac91adf909c6a5a913cfa8ad96bee71d462b93aef5f4c00158dc2db",
+    "inventory.tsv": "8637ea1e9f1f55b1f7f3b14561ec51f1b61d495b32e1a6e3c9a16e4f541d90fb",
+    "python_backend": "b070f570082b865d899e7fda31fe339d51d8f243393b9897575d9f05f9e2a79b",
+    "typed_ir": "df3bf13fe52d55738c6cc17fb5f1af9aec3a874eadaf471c594178e1a217ef13"
+  },
+  "shapes": 37
+}

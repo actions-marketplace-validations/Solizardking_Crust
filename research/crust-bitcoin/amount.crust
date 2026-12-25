@@ -1,0 +1,18 @@
+// Pure educational amount arithmetic in satoshis. No transaction or wallet operations.
+fn valid_amount(sats: u64) -> bool {
+    sats <= 2100000000000000
+}
+fn sum_fits(left: u64, right: u64) -> bool {
+    if left <= 2100000000000000 {
+        right <= 2100000000000000 - left
+    } else {
+        false
+    }
+}
+fn subtract_fits(total: u64, part: u64) -> bool {
+    if total <= 2100000000000000 {
+        part <= total
+    } else {
+        false
+    }
+}

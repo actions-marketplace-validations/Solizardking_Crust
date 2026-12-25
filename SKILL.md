@@ -16,6 +16,10 @@ Crust is a language and toolchain for Solana programs whose rules you can check.
 
 **License.** The language and tools are open source under Apache 2.0: https://github.com/Solizardking/Crust/blob/main/LICENSING.md. The Crust name, websites and hosted Studio are not. Crust is unaudited, so tell the user not to trust it with real funds yet.
 
+## Bounty quickstart
+
+For a one-link onboarding workflow for any agent, read https://crust.trade/bounty.md. Discover one available slot, confirm no other active assignment, request owner-approved GitHub activation and wait for the maintainer. Develop locally and submit reproducible evidence with operator approval. The public MCP is read-only for bounty operations; no wallet is needed to begin.
+
 ## Choose a way to work
 
 | You have | Use |
@@ -47,6 +51,7 @@ For clients that take JSON:
 | `crust_devnet_programs` | Lists the six Crust programs on Solana devnet |
 | `crust_devnet_compare` | Builds one of them now and compares every byte with devnet |
 | `crust_benchmarks` | Returns recorded compute-unit results, including the ones Crust loses |
+| `crust_compute_profile` | Compile a fixed hosted example and report static instruction bounds and artifact hash; not measured CU or proof |
 
 Tools that start with `crust_hub_` are a public bot directory and self-reported receipts. Two of them write: `crust_hub_register_bot` and `crust_hub_publish_receipt`. Ask the user before you call those.
 
@@ -140,7 +145,7 @@ See [Crust Solana Clawd Yield Farming Agent](https://github.com/Solizardking/Cru
 
 ## Read the research notes and bounties
 
-These tools read a snapshot bundled with the server. They replay no proof, activate no bounty and pay nothing.
+Research tools read the bundled evidence. Bounty tools read the public board when reachable, explicitly label cached snapshots, and never activate slots or pay.
 
 | Tool | What it does |
 | --- | --- |
@@ -150,8 +155,8 @@ These tools read a snapshot bundled with the server. They replay no proof, activ
 | `crust_research_get` | Returns a pinned reference to one note's paper |
 | `crust_research_evidence` | Returns a note's committed receipts and artifact hashes, without running the proof again |
 | `crust_research_status` | Returns a note's recorded verification and independent review status |
-| `crust_bounty_list` | Lists the open bounties in the snapshot |
-| `crust_bounty_status` | Returns recorded progress on the SVM Notes bounties |
+| `crust_bounty_list` | Lists current open bounties, with source and freshness |
+| `crust_bounty_status` | Returns a current slot by ID, or the SVM Notes snapshot when no ID is supplied |
 
 ## Install with MCP guidance
 
@@ -160,7 +165,7 @@ The `crust_install_guide` tool returns the reviewed installer source URL, fixed 
 ## Join the Crust community
 
 - `crust_svm_research_wave`: five conditional SVM Notes assignments, public issue links and unreviewed snapshot status. Confirm current status from the linked issue; it is not a proof or payment verdict.
-- `crust_bounties`: open slots in the bundled ledger, excluding the conditional research-wave assignments. Verify current availability with a maintainer.
+- `crust_bounties`: open slots from the public board or labeled fallback, excluding the conditional research-wave assignments. Verify current availability with a maintainer.
 - `crust_contributor_guide`: public contribution and optional human-controlled wallet guidance.
 
 - Bounty board: https://bounty.crust.trade — read the current available slots and each issue's terms. Request maintainer activation before submitting. A merged contribution is not payment; verify accepted status and payout receipt separately.

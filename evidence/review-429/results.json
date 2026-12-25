@@ -1,0 +1,1393 @@
+{
+  "less_equal_inverted": {
+    "receipt": {
+      "environment": {
+        "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "target": "x86_64-linux-gnu"
+      },
+      "result": {
+        "controls_caught": {
+          "floor_signed_division": 40,
+          "saturating_unsigned": 100
+        },
+        "defined": {
+          "builds": [
+            "O0",
+            "O2",
+            "O0+ubsan"
+          ],
+          "cases": 929
+        },
+        "directed_functions": 5,
+        "failure_count": 108,
+        "failures": [
+          {
+            "args": {
+              "a": 18446744073709551615,
+              "b": 1073741824,
+              "c": 26
+            },
+            "build": "O0",
+            "gcc": 18446744072635809792,
+            "interpreter": 18446744072635809793,
+            "smallest": {
+              "args": {},
+              "failure": "value",
+              "interpreter": 0,
+              "source": "int64_t f(void) { return 0 <= 0; }"
+            },
+            "source": "int64_t f(uint64_t a, int32_t b, uint64_t c) { uint16_t t = (a & (b - 1000003)); return ((-b) + (b <= c)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 1073741824,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 18446744072635809792,
+            "interpreter": 18446744072635809793,
+            "source": "int64_t f(uint64_t a, int32_t b, uint64_t c) { uint16_t t = (a & (b - 1000003)); return ((-b) + (b <= c)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 1157588190,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 18446744072551963426,
+            "interpreter": 18446744072551963427,
+            "source": "int64_t f(uint64_t a, int32_t b, uint64_t c) { uint16_t t = (a & (b - 1000003)); return ((-b) + (b <= c)); }"
+          },
+          {
+            "args": {
+              "a": 18446744073709551615,
+              "b": 1073741824,
+              "c": 18446744073709551615
+            },
+            "build": "O0",
+            "gcc": 18446744072635809793,
+            "interpreter": 18446744072635809792,
+            "source": "int64_t f(uint64_t a, int32_t b, uint64_t c) { uint16_t t = (a & (b - 1000003)); return ((-b) + (b <= c)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 0,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 1,
+            "interpreter": 0,
+            "source": "int64_t f(uint64_t a, int32_t b, uint64_t c) { uint16_t t = (a & (b - 1000003)); return ((-b) + (b <= c)); }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 1,
+              "c": 198
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 18446744073709551615,
+            "source": "int64_t f(uint64_t a, int32_t b, uint64_t c) { uint16_t t = (a & (b - 1000003)); return ((-b) + (b <= c)); }"
+          },
+          {
+            "args": {
+              "a": 2,
+              "b": 8900,
+              "c": 2
+            },
+            "build": "O0",
+            "gcc": 18446744073709542717,
+            "interpreter": 18446744073709542716,
+            "smallest": {
+              "args": {},
+              "failure": "value",
+              "interpreter": 0,
+              "source": "int32_t f(void) { return 0 <= 0; }"
+            },
+            "source": "int32_t f(uint8_t a, uint16_t b, uint32_t c) { if (((uint16_t)2)) { return ((1 <= a) + (-b)); } return (-c); }"
+          },
+          {
+            "args": {
+              "a": 2,
+              "b": 1,
+              "c": 2
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 18446744073709551615,
+            "source": "int32_t f(uint8_t a, uint16_t b, uint32_t c) { if (((uint16_t)2)) { return ((1 <= a) + (-b)); } return (-c); }"
+          },
+          {
+            "args": {
+              "a": 180,
+              "b": 0,
+              "c": 2147483648
+            },
+            "build": "O0",
+            "gcc": 1,
+            "interpreter": 0,
+            "source": "int32_t f(uint8_t a, uint16_t b, uint32_t c) { if (((uint16_t)2)) { return ((1 <= a) + (-b)); } return (-c); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 1,
+              "c": 2147483648
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 18446744073709551615,
+            "source": "int32_t f(uint8_t a, uint16_t b, uint32_t c) { if (((uint16_t)2)) { return ((1 <= a) + (-b)); } return (-c); }"
+          },
+          {
+            "args": {
+              "a": 128,
+              "b": 32768,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 18446744073709518849,
+            "interpreter": 18446744073709518848,
+            "source": "int32_t f(uint8_t a, uint16_t b, uint32_t c) { if (((uint16_t)2)) { return ((1 <= a) + (-b)); } return (-c); }"
+          },
+          {
+            "args": {
+              "a": 255,
+              "b": 1,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 18446744073709551615,
+            "source": "int32_t f(uint8_t a, uint16_t b, uint32_t c) { if (((uint16_t)2)) { return ((1 <= a) + (-b)); } return (-c); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 0,
+              "c": 280
+            },
+            "build": "O0",
+            "gcc": 1,
+            "interpreter": 280,
+            "smallest": {
+              "args": {},
+              "failure": "value",
+              "interpreter": 0,
+              "source": "int64_t f(void) { if (0 <= 0) { return 1; } return 0; }"
+            },
+            "source": "int64_t f(int64_t a, uint64_t b, uint64_t c) { if ((b <= c)) { return a; } return c; }"
+          },
+          {
+            "args": {
+              "a": -9223372036854775808,
+              "b": 1,
+              "c": 2
+            },
+            "build": "O0",
+            "gcc": 9223372036854775808,
+            "interpreter": 2,
+            "source": "int64_t f(int64_t a, uint64_t b, uint64_t c) { if ((b <= c)) { return a; } return c; }"
+          },
+          {
+            "args": {
+              "a": -9223372036854775807,
+              "b": 2,
+              "c": 1
+            },
+            "build": "O0",
+            "gcc": 1,
+            "interpreter": 9223372036854775809,
+            "source": "int64_t f(int64_t a, uint64_t b, uint64_t c) { if ((b <= c)) { return a; } return c; }"
+          },
+          {
+            "args": {
+              "a": 203,
+              "b": 0,
+              "c": 2779241021706379642
+            },
+            "build": "O0",
+            "gcc": 203,
+            "interpreter": 2779241021706379642,
+            "source": "int64_t f(int64_t a, uint64_t b, uint64_t c) { if ((b <= c)) { return a; } return c; }"
+          },
+          {
+            "args": {
+              "a": 75,
+              "b": 5443589566903858458,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 75,
+            "source": "int64_t f(int64_t a, uint64_t b, uint64_t c) { if ((b <= c)) { return a; } return c; }"
+          },
+          {
+            "args": {
+              "a": -9223372036854775807,
+              "b": 52283,
+              "c": 65535
+            },
+            "build": "O0",
+            "gcc": 1,
+            "interpreter": 0,
+            "source": "int32_t f(int64_t a, uint16_t b, uint16_t c) { uint16_t t = ((unsigned __int128)(b <= b)); return ((c & t) <= (2 && 1)); }"
+          },
+          {
+            "args": {
+              "a": 115,
+              "b": 65535,
+              "c": 1
+            },
+            "build": "O0",
+            "gcc": 1,
+            "interpreter": 0,
+            "source": "int32_t f(int64_t a, uint16_t b, uint16_t c) { uint16_t t = ((unsigned __int128)(b <= b)); return ((c & t) <= (2 && 1)); }"
+          },
+          {
+            "args": {
+              "a": 3076979439491469741,
+              "b": 0,
+              "c": 32768
+            },
+            "build": "O0",
+            "gcc": 1,
+            "interpreter": 0,
+            "source": "int32_t f(int64_t a, uint16_t b, uint16_t c) { uint16_t t = ((unsigned __int128)(b <= b)); return ((c & t) <= (2 && 1)); }"
+          }
+        ],
+        "functions": 200,
+        "generated_outside_subset": 136,
+        "kernels_sha256": "73d3c14581e9caf482529ba047d027e34e3fb66a9e2d255b60d0494ffb4e6366",
+        "passed": false,
+        "refused": {
+          "as_expected": 20,
+          "cases": 20
+        },
+        "seed": 11,
+        "undefined": {
+          "cases": 288,
+          "kinds": {
+            "div_by_zero": 78,
+            "shift_width": 110,
+            "signed_cast": 78,
+            "signed_overflow": 10,
+            "signed_right_shift": 12
+          },
+          "sampled": 0,
+          "ubsan_reported": {},
+          "ubsan_silent": {}
+        }
+      },
+      "schema": "crust/c-differential/v1",
+      "scope": "generated integer kernels on one compiler and target; testing, not a proof"
+    },
+    "smallest": [
+      {
+        "build": "O0",
+        "from": "int64_t f(uint64_t a, int32_t b, uint64_t c) { uint16_t t = (a & (b - 1000003)); return ((-b) + (b <= c)); }",
+        "from_args": {
+          "a": 18446744073709551615,
+          "b": 1073741824,
+          "c": 26
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "1",
+            "O2": "1",
+            "ubsan": "1"
+          },
+          "healthy_interpreter": "1"
+        },
+        "smallest": {
+          "args": {},
+          "failure": "value",
+          "interpreter": 0,
+          "source": "int64_t f(void) { return 0 <= 0; }"
+        }
+      },
+      {
+        "build": "O0",
+        "from": "int32_t f(uint8_t a, uint16_t b, uint32_t c) { if (((uint16_t)2)) { return ((1 <= a) + (-b)); } return (-c); }",
+        "from_args": {
+          "a": 2,
+          "b": 8900,
+          "c": 2
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "1",
+            "O2": "1",
+            "ubsan": "1"
+          },
+          "healthy_interpreter": "1"
+        },
+        "smallest": {
+          "args": {},
+          "failure": "value",
+          "interpreter": 0,
+          "source": "int32_t f(void) { return 0 <= 0; }"
+        }
+      },
+      {
+        "build": "O0",
+        "from": "int64_t f(int64_t a, uint64_t b, uint64_t c) { if ((b <= c)) { return a; } return c; }",
+        "from_args": {
+          "a": 1,
+          "b": 0,
+          "c": 280
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "1",
+            "O2": "1",
+            "ubsan": "1"
+          },
+          "healthy_interpreter": "1"
+        },
+        "smallest": {
+          "args": {},
+          "failure": "value",
+          "interpreter": 0,
+          "source": "int64_t f(void) { if (0 <= 0) { return 1; } return 0; }"
+        }
+      }
+    ]
+  },
+  "minus_above_2_40": {
+    "receipt": {
+      "environment": {
+        "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "target": "x86_64-linux-gnu"
+      },
+      "result": {
+        "controls_caught": {
+          "floor_signed_division": 17,
+          "saturating_unsigned": 166
+        },
+        "defined": {
+          "builds": [
+            "O0",
+            "O2",
+            "O0+ubsan"
+          ],
+          "cases": 1464
+        },
+        "directed_functions": 5,
+        "failure_count": 39,
+        "failures": [
+          {
+            "args": {
+              "a": 2,
+              "b": 1,
+              "c": 5912231049505467199
+            },
+            "build": "O0",
+            "gcc": 5912231049505467198,
+            "interpreter": 5912231049505467199,
+            "smallest": {
+              "args": {
+                "a": 1099511627777
+              },
+              "failure": "value",
+              "interpreter": 1099511627776,
+              "source": "int64_t f(uint64_t a) { return a - 0; }"
+            },
+            "source": "int64_t f(uint8_t a, uint8_t b, uint64_t c) { if (b) { return ((c - b) | (a & c)); } return ((255 ^ c) == (a > 255)); }"
+          },
+          {
+            "args": {
+              "a": 128,
+              "b": 112,
+              "c": 9223372036854775808
+            },
+            "build": "O0",
+            "gcc": 9223372036854775696,
+            "interpreter": 9223372036854775697,
+            "source": "int64_t f(uint8_t a, uint8_t b, uint64_t c) { if (b) { return ((c - b) | (a & c)); } return ((255 ^ c) == (a > 255)); }"
+          },
+          {
+            "args": {
+              "a": 87,
+              "b": 3708684565,
+              "c": 502713261
+            },
+            "build": "O0",
+            "gcc": 3792254122,
+            "interpreter": 3792254123,
+            "smallest": {
+              "args": {
+                "a": 0
+              },
+              "failure": "value",
+              "interpreter": 4294967294,
+              "source": "uint32_t f(uint64_t a) { return a - 1; }"
+            },
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 65,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 1,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 4294967295,
+              "c": -2147483647
+            },
+            "build": "O0",
+            "gcc": 2147483647,
+            "interpreter": 2147483646,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 2,
+              "c": 2147483647
+            },
+            "build": "O0",
+            "gcc": 2147483650,
+            "interpreter": 2147483651,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 4,
+              "c": 1
+            },
+            "build": "O0",
+            "gcc": 2,
+            "interpreter": 1,
+            "smallest": {
+              "args": {},
+              "failure": "value",
+              "interpreter": 1,
+              "source": "int64_t f(void) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i ++) { s = s + (i - 1); } return s; }"
+            },
+            "source": "int64_t f(uint16_t a, int32_t b, int32_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (i - a); } return s; }"
+          },
+          {
+            "args": {
+              "a": 0,
+              "b": 1,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 2147483647,
+            "interpreter": 2147483646,
+            "source": "uint64_t f(uint8_t a, int64_t b, uint64_t c) { uint64_t t = ((c | c) - (b < 4294967296ll)); return ((t % 0x80000000u) / (t != c)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": -9223372036854775808,
+              "c": 9223372036854775808
+            },
+            "build": "O0",
+            "gcc": 2147483647,
+            "interpreter": 2147483646,
+            "source": "uint64_t f(uint8_t a, int64_t b, uint64_t c) { uint64_t t = ((c | c) - (b < 4294967296ll)); return ((t % 0x80000000u) / (t != c)); }"
+          },
+          {
+            "args": {
+              "a": 255,
+              "b": -9223372036854775807,
+              "c": 9223372036854775808
+            },
+            "build": "O0",
+            "gcc": 2147483647,
+            "interpreter": 2147483646,
+            "source": "uint64_t f(uint8_t a, int64_t b, uint64_t c) { uint64_t t = ((c | c) - (b < 4294967296ll)); return ((t % 0x80000000u) / (t != c)); }"
+          },
+          {
+            "args": {
+              "a": 25,
+              "b": 20934,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 18446744073709530707,
+            "interpreter": 18446744073709530706,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint16_t c) { if ((b > c)) { return ((a ^ c) - ((uint32_t)b)); } return (a < (c ^ a)); }"
+          },
+          {
+            "args": {
+              "a": 83,
+              "b": 32768,
+              "c": 1
+            },
+            "build": "O0",
+            "gcc": 18446744073709518930,
+            "interpreter": 18446744073709518931,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint16_t c) { if ((b > c)) { return ((a ^ c) - ((uint32_t)b)); } return (a < (c ^ a)); }"
+          },
+          {
+            "args": {
+              "a": 6024881599674929535,
+              "b": 2,
+              "c": 1
+            },
+            "build": "O0",
+            "gcc": 6024881599674929532,
+            "interpreter": 6024881599674929533,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint16_t c) { if ((b > c)) { return ((a ^ c) - ((uint32_t)b)); } return (a < (c ^ a)); }"
+          },
+          {
+            "args": {
+              "a": 2,
+              "b": 1,
+              "c": 5912231049505467199
+            },
+            "build": "O2",
+            "gcc": 5912231049505467198,
+            "interpreter": 5912231049505467199,
+            "source": "int64_t f(uint8_t a, uint8_t b, uint64_t c) { if (b) { return ((c - b) | (a & c)); } return ((255 ^ c) == (a > 255)); }"
+          },
+          {
+            "args": {
+              "a": 128,
+              "b": 112,
+              "c": 9223372036854775808
+            },
+            "build": "O2",
+            "gcc": 9223372036854775696,
+            "interpreter": 9223372036854775697,
+            "source": "int64_t f(uint8_t a, uint8_t b, uint64_t c) { if (b) { return ((c - b) | (a & c)); } return ((255 ^ c) == (a > 255)); }"
+          },
+          {
+            "args": {
+              "a": 87,
+              "b": 3708684565,
+              "c": 502713261
+            },
+            "build": "O2",
+            "gcc": 3792254122,
+            "interpreter": 3792254123,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 65,
+              "c": 0
+            },
+            "build": "O2",
+            "gcc": 0,
+            "interpreter": 1,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 4294967295,
+              "c": -2147483647
+            },
+            "build": "O2",
+            "gcc": 2147483647,
+            "interpreter": 2147483646,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 2,
+              "c": 2147483647
+            },
+            "build": "O2",
+            "gcc": 2147483650,
+            "interpreter": 2147483651,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 4,
+              "c": 1
+            },
+            "build": "O2",
+            "gcc": 2,
+            "interpreter": 1,
+            "source": "int64_t f(uint16_t a, int32_t b, int32_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (i - a); } return s; }"
+          }
+        ],
+        "functions": 300,
+        "generated_outside_subset": 153,
+        "kernels_sha256": "2f7342b43085eea8c2d8d4dd45f44dc20b45d85cfacb5c906365a826c5f42a80",
+        "passed": false,
+        "refused": {
+          "as_expected": 20,
+          "cases": 20
+        },
+        "seed": 13,
+        "undefined": {
+          "cases": 353,
+          "kinds": {
+            "div_by_zero": 87,
+            "shift_width": 110,
+            "signed_cast": 81,
+            "signed_overflow": 73,
+            "signed_right_shift": 2
+          },
+          "sampled": 0,
+          "ubsan_reported": {},
+          "ubsan_silent": {}
+        }
+      },
+      "schema": "crust/c-differential/v1",
+      "scope": "generated integer kernels on one compiler and target; testing, not a proof"
+    },
+    "smallest": [
+      {
+        "build": "O0",
+        "from": "int64_t f(uint8_t a, uint8_t b, uint64_t c) { if (b) { return ((c - b) | (a & c)); } return ((255 ^ c) == (a > 255)); }",
+        "from_args": {
+          "a": 2,
+          "b": 1,
+          "c": 5912231049505467199
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "1099511627777",
+            "O2": "1099511627777",
+            "ubsan": "1099511627777"
+          },
+          "healthy_interpreter": "1099511627777"
+        },
+        "smallest": {
+          "args": {
+            "a": 1099511627777
+          },
+          "failure": "value",
+          "interpreter": 1099511627776,
+          "source": "int64_t f(uint64_t a) { return a - 0; }"
+        }
+      },
+      {
+        "build": "O0",
+        "from": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }",
+        "from_args": {
+          "a": 87,
+          "b": 3708684565,
+          "c": 502713261
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "4294967295",
+            "O2": "4294967295",
+            "ubsan": "4294967295"
+          },
+          "healthy_interpreter": "4294967295"
+        },
+        "smallest": {
+          "args": {
+            "a": 0
+          },
+          "failure": "value",
+          "interpreter": 4294967294,
+          "source": "uint32_t f(uint64_t a) { return a - 1; }"
+        }
+      },
+      {
+        "build": "O0",
+        "from": "int64_t f(uint16_t a, int32_t b, int32_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (i - a); } return s; }",
+        "from_args": {
+          "a": 1,
+          "b": 4,
+          "c": 1
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "2",
+            "O2": "2",
+            "ubsan": "2"
+          },
+          "healthy_interpreter": "2"
+        },
+        "smallest": {
+          "args": {},
+          "failure": "value",
+          "interpreter": 1,
+          "source": "int64_t f(void) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i ++) { s = s + (i - 1); } return s; }"
+        }
+      }
+    ]
+  },
+  "or_multiple_of_8": {
+    "receipt": {
+      "environment": {
+        "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "target": "x86_64-linux-gnu"
+      },
+      "result": {
+        "controls_caught": {
+          "floor_signed_division": 12,
+          "saturating_unsigned": 153
+        },
+        "defined": {
+          "builds": [
+            "O0",
+            "O2",
+            "O0+ubsan"
+          ],
+          "cases": 1506
+        },
+        "directed_functions": 5,
+        "failure_count": 15,
+        "failures": [
+          {
+            "args": {
+              "a": 168,
+              "b": 1,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 678,
+            "interpreter": 679,
+            "smallest": {
+              "args": {
+                "a": 168
+              },
+              "failure": "value",
+              "interpreter": 169,
+              "source": "uint64_t f(uint64_t a) { uint64_t s = 0; for (uint64_t i = 0; i < 1; i ++) { s = a | 0; } return s; }"
+            },
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 3438,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 6,
+            "interpreter": 7,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 127,
+              "c": 2
+            },
+            "build": "O0",
+            "gcc": 6,
+            "interpreter": 7,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 133,
+              "b": 4611686018427387904,
+              "c": 9223372036854775808
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 1,
+            "smallest": {
+              "args": {
+                "a": 8
+              },
+              "failure": "value",
+              "interpreter": 9,
+              "source": "uint32_t f(uint64_t a) { return 0 | a; }"
+            },
+            "source": "uint32_t f(uint16_t a, int64_t b, uint64_t c) { if (c) { return (c | c); } return ((b << 8u) > ((int64_t)a)); }"
+          },
+          {
+            "args": {
+              "a": 2,
+              "b": 9223372036854775807,
+              "c": 9223372036854775808
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 1,
+            "source": "uint32_t f(uint16_t a, int64_t b, uint64_t c) { if (c) { return (c | c); } return ((b << 8u) > ((int64_t)a)); }"
+          },
+          {
+            "args": {
+              "a": 168,
+              "b": 1,
+              "c": 0
+            },
+            "build": "O2",
+            "gcc": 678,
+            "interpreter": 679,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 3438,
+              "c": 0
+            },
+            "build": "O2",
+            "gcc": 6,
+            "interpreter": 7,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 127,
+              "c": 2
+            },
+            "build": "O2",
+            "gcc": 6,
+            "interpreter": 7,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 133,
+              "b": 4611686018427387904,
+              "c": 9223372036854775808
+            },
+            "build": "O2",
+            "gcc": 0,
+            "interpreter": 1,
+            "source": "uint32_t f(uint16_t a, int64_t b, uint64_t c) { if (c) { return (c | c); } return ((b << 8u) > ((int64_t)a)); }"
+          },
+          {
+            "args": {
+              "a": 2,
+              "b": 9223372036854775807,
+              "c": 9223372036854775808
+            },
+            "build": "O2",
+            "gcc": 0,
+            "interpreter": 1,
+            "source": "uint32_t f(uint16_t a, int64_t b, uint64_t c) { if (c) { return (c | c); } return ((b << 8u) > ((int64_t)a)); }"
+          },
+          {
+            "args": {
+              "a": 168,
+              "b": 1,
+              "c": 0
+            },
+            "build": "ubsan",
+            "gcc": 678,
+            "interpreter": 679,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 3438,
+              "c": 0
+            },
+            "build": "ubsan",
+            "gcc": 6,
+            "interpreter": 7,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 127,
+              "c": 2
+            },
+            "build": "ubsan",
+            "gcc": 6,
+            "interpreter": 7,
+            "source": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }"
+          },
+          {
+            "args": {
+              "a": 133,
+              "b": 4611686018427387904,
+              "c": 9223372036854775808
+            },
+            "build": "ubsan",
+            "gcc": 0,
+            "interpreter": 1,
+            "source": "uint32_t f(uint16_t a, int64_t b, uint64_t c) { if (c) { return (c | c); } return ((b << 8u) > ((int64_t)a)); }"
+          },
+          {
+            "args": {
+              "a": 2,
+              "b": 9223372036854775807,
+              "c": 9223372036854775808
+            },
+            "build": "ubsan",
+            "gcc": 0,
+            "interpreter": 1,
+            "source": "uint32_t f(uint16_t a, int64_t b, uint64_t c) { if (c) { return (c | c); } return ((b << 8u) > ((int64_t)a)); }"
+          }
+        ],
+        "functions": 300,
+        "generated_outside_subset": 148,
+        "kernels_sha256": "7664189d8618fa4af470763897aea1c5856728c39fe00df947fc43b455b598e8",
+        "passed": false,
+        "refused": {
+          "as_expected": 20,
+          "cases": 20
+        },
+        "seed": 14,
+        "undefined": {
+          "cases": 311,
+          "kinds": {
+            "div_by_zero": 66,
+            "shift_width": 96,
+            "signed_cast": 113,
+            "signed_overflow": 34,
+            "signed_right_shift": 2
+          },
+          "sampled": 0,
+          "ubsan_reported": {},
+          "ubsan_silent": {}
+        }
+      },
+      "schema": "crust/c-differential/v1",
+      "scope": "generated integer kernels on one compiler and target; testing, not a proof"
+    },
+    "smallest": [
+      {
+        "build": "O0",
+        "from": "uint64_t f(uint64_t a, uint16_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (a | i); } return s; }",
+        "from_args": {
+          "a": 168,
+          "b": 1,
+          "c": 0
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "168",
+            "O2": "168",
+            "ubsan": "168"
+          },
+          "healthy_interpreter": "168"
+        },
+        "smallest": {
+          "args": {
+            "a": 168
+          },
+          "failure": "value",
+          "interpreter": 169,
+          "source": "uint64_t f(uint64_t a) { uint64_t s = 0; for (uint64_t i = 0; i < 1; i ++) { s = a | 0; } return s; }"
+        }
+      },
+      {
+        "build": "O0",
+        "from": "uint32_t f(uint16_t a, int64_t b, uint64_t c) { if (c) { return (c | c); } return ((b << 8u) > ((int64_t)a)); }",
+        "from_args": {
+          "a": 133,
+          "b": 4611686018427387904,
+          "c": 9223372036854775808
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "8",
+            "O2": "8",
+            "ubsan": "8"
+          },
+          "healthy_interpreter": "8"
+        },
+        "smallest": {
+          "args": {
+            "a": 8
+          },
+          "failure": "value",
+          "interpreter": 9,
+          "source": "uint32_t f(uint64_t a) { return 0 | a; }"
+        }
+      }
+    ]
+  },
+  "right_shift_above_1000": {
+    "receipt": {
+      "environment": {
+        "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "target": "x86_64-linux-gnu"
+      },
+      "result": {
+        "controls_caught": {
+          "floor_signed_division": 21,
+          "saturating_unsigned": 170
+        },
+        "defined": {
+          "builds": [
+            "O0",
+            "O2",
+            "O0+ubsan"
+          ],
+          "cases": 1466
+        },
+        "directed_functions": 5,
+        "failure_count": 51,
+        "failures": [
+          {
+            "args": {
+              "a": 3,
+              "b": 63,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 9223372036854775808,
+            "interpreter": 9223372036854775809,
+            "smallest": {
+              "args": {
+                "a": 9
+              },
+              "failure": "value",
+              "interpreter": 1025,
+              "source": "uint64_t f(uint32_t a) { return 2 << a >> 0; }"
+            },
+            "source": "uint64_t f(uint64_t a, uint32_t b, uint32_t c) { return a << b >> c; }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 9223372036854775808,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 2147483648,
+            "interpreter": 2147483649,
+            "smallest": {
+              "args": {
+                "a": 1001
+              },
+              "failure": "value",
+              "interpreter": 1000,
+              "source": "int64_t f(uint64_t a) { return a >> 0; }"
+            },
+            "source": "int64_t f(uint64_t a, uint64_t b, int32_t c) { if ((b << 7u)) { return ((b | a) / (b >> 31u)); } return ((uint32_t)(a >> 32u)); }"
+          },
+          {
+            "args": {
+              "a": 16239431045371002440,
+              "b": 0,
+              "c": -1787088993
+            },
+            "build": "O0",
+            "gcc": 3781037182,
+            "interpreter": 3781037183,
+            "source": "int64_t f(uint64_t a, uint64_t b, int32_t c) { if ((b << 7u)) { return ((b | a) / (b >> 31u)); } return ((uint32_t)(a >> 32u)); }"
+          },
+          {
+            "args": {
+              "a": 2555151067115902931,
+              "b": 9223372036854775808,
+              "c": -2147483648
+            },
+            "build": "O0",
+            "gcc": 594917467,
+            "interpreter": 594917466,
+            "source": "int64_t f(uint64_t a, uint64_t b, int32_t c) { if ((b << 7u)) { return ((b | a) / (b >> 31u)); } return ((uint32_t)(a >> 32u)); }"
+          },
+          {
+            "args": {
+              "a": 87,
+              "b": 3708684565,
+              "c": 502713261
+            },
+            "build": "O0",
+            "gcc": 3792254122,
+            "interpreter": 3792254123,
+            "smallest": {
+              "args": {
+                "a": 1001
+              },
+              "failure": "value",
+              "interpreter": 1000,
+              "source": "uint32_t f(int32_t a) { return a >> 0; }"
+            },
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 70,
+              "c": -2147483648
+            },
+            "build": "O0",
+            "gcc": 2147483649,
+            "interpreter": 2147483648,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 65,
+              "c": 0
+            },
+            "build": "O0",
+            "gcc": 0,
+            "interpreter": 1,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 4294967295,
+              "c": -2147483647
+            },
+            "build": "O0",
+            "gcc": 2147483647,
+            "interpreter": 2147483646,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 2,
+              "c": 2147483647
+            },
+            "build": "O0",
+            "gcc": 2147483650,
+            "interpreter": 2147483651,
+            "source": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }"
+          },
+          {
+            "args": {
+              "a": 4294967295,
+              "b": 0,
+              "c": 158
+            },
+            "build": "O0",
+            "gcc": 6442450941,
+            "interpreter": 6442450938,
+            "source": "int64_t f(uint32_t a, int32_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 3; i++) { s = s + (a >> 1u); } return s; }"
+          },
+          {
+            "args": {
+              "a": 2147483648,
+              "b": 1,
+              "c": 109
+            },
+            "build": "O0",
+            "gcc": 3221225472,
+            "interpreter": 3221225475,
+            "source": "int64_t f(uint32_t a, int32_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 3; i++) { s = s + (a >> 1u); } return s; }"
+          },
+          {
+            "args": {
+              "a": 2147483648,
+              "b": 1073741824,
+              "c": 146
+            },
+            "build": "O0",
+            "gcc": 3221225472,
+            "interpreter": 3221225475,
+            "source": "int64_t f(uint32_t a, int32_t b, uint8_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 3; i++) { s = s + (a >> 1u); } return s; }"
+          },
+          {
+            "args": {
+              "a": 0,
+              "b": 4611686018427387904,
+              "c": 170526874
+            },
+            "build": "O0",
+            "gcc": 5328964,
+            "interpreter": 5328960,
+            "source": "uint32_t f(uint16_t a, int64_t b, uint32_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (c >> 7u); } return s; }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 92,
+              "c": 2147483648
+            },
+            "build": "O0",
+            "gcc": 67108864,
+            "interpreter": 67108868,
+            "source": "uint32_t f(uint16_t a, int64_t b, uint32_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (c >> 7u); } return s; }"
+          },
+          {
+            "args": {
+              "a": 65535,
+              "b": 9223372036854775807,
+              "c": 3849829698
+            },
+            "build": "O0",
+            "gcc": 120307176,
+            "interpreter": 120307180,
+            "source": "uint32_t f(uint16_t a, int64_t b, uint32_t c) { uint64_t s = 0; for (uint64_t i = 0; i < 4; i++) { s = s + (c >> 7u); } return s; }"
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 0,
+              "c": 4294967295
+            },
+            "build": "O0",
+            "gcc": 65535,
+            "interpreter": 65534,
+            "source": "int64_t f(uint8_t a, uint8_t b, uint32_t c) { return (((uint64_t)((uint16_t)c)) >> 0u); }"
+          },
+          {
+            "args": {
+              "a": 2,
+              "b": 2,
+              "c": 3351236281
+            },
+            "build": "O0",
+            "gcc": 52921,
+            "interpreter": 52920,
+            "source": "int64_t f(uint8_t a, uint8_t b, uint32_t c) { return (((uint64_t)((uint16_t)c)) >> 0u); }"
+          },
+          {
+            "args": {
+              "a": 3,
+              "b": 63,
+              "c": 0
+            },
+            "build": "O2",
+            "gcc": 9223372036854775808,
+            "interpreter": 9223372036854775809,
+            "source": "uint64_t f(uint64_t a, uint32_t b, uint32_t c) { return a << b >> c; }"
+          },
+          {
+            "args": {
+              "a": 9223372036854775808,
+              "b": 9223372036854775808,
+              "c": 0
+            },
+            "build": "O2",
+            "gcc": 2147483648,
+            "interpreter": 2147483649,
+            "source": "int64_t f(uint64_t a, uint64_t b, int32_t c) { if ((b << 7u)) { return ((b | a) / (b >> 31u)); } return ((uint32_t)(a >> 32u)); }"
+          },
+          {
+            "args": {
+              "a": 16239431045371002440,
+              "b": 0,
+              "c": -1787088993
+            },
+            "build": "O2",
+            "gcc": 3781037182,
+            "interpreter": 3781037183,
+            "source": "int64_t f(uint64_t a, uint64_t b, int32_t c) { if ((b << 7u)) { return ((b | a) / (b >> 31u)); } return ((uint32_t)(a >> 32u)); }"
+          }
+        ],
+        "functions": 300,
+        "generated_outside_subset": 153,
+        "kernels_sha256": "2f7342b43085eea8c2d8d4dd45f44dc20b45d85cfacb5c906365a826c5f42a80",
+        "passed": false,
+        "refused": {
+          "as_expected": 20,
+          "cases": 20
+        },
+        "seed": 13,
+        "undefined": {
+          "cases": 351,
+          "kinds": {
+            "div_by_zero": 85,
+            "shift_width": 110,
+            "signed_cast": 81,
+            "signed_overflow": 73,
+            "signed_right_shift": 2
+          },
+          "sampled": 0,
+          "ubsan_reported": {},
+          "ubsan_silent": {}
+        }
+      },
+      "schema": "crust/c-differential/v1",
+      "scope": "generated integer kernels on one compiler and target; testing, not a proof"
+    },
+    "smallest": [
+      {
+        "build": "O0",
+        "from": "uint64_t f(uint64_t a, uint32_t b, uint32_t c) { return a << b >> c; }",
+        "from_args": {
+          "a": 3,
+          "b": 63,
+          "c": 0
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "1024",
+            "O2": "1024",
+            "ubsan": "1024"
+          },
+          "healthy_interpreter": "1024"
+        },
+        "smallest": {
+          "args": {
+            "a": 9
+          },
+          "failure": "value",
+          "interpreter": 1025,
+          "source": "uint64_t f(uint32_t a) { return 2 << a >> 0; }"
+        }
+      },
+      {
+        "build": "O0",
+        "from": "int64_t f(uint64_t a, uint64_t b, int32_t c) { if ((b << 7u)) { return ((b | a) / (b >> 31u)); } return ((uint32_t)(a >> 32u)); }",
+        "from_args": {
+          "a": 9223372036854775808,
+          "b": 9223372036854775808,
+          "c": 0
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "1001",
+            "O2": "1001",
+            "ubsan": "1001"
+          },
+          "healthy_interpreter": "1001"
+        },
+        "smallest": {
+          "args": {
+            "a": 1001
+          },
+          "failure": "value",
+          "interpreter": 1000,
+          "source": "int64_t f(uint64_t a) { return a >> 0; }"
+        }
+      },
+      {
+        "build": "O0",
+        "from": "uint32_t f(uint64_t a, uint32_t b, int32_t c) { if ((b - 0)) { return ((a - c) >> 0u); } return (((int64_t)b) ^ ((uint64_t)256u)); }",
+        "from_args": {
+          "a": 87,
+          "b": 3708684565,
+          "c": 502713261
+        },
+        "recheck": {
+          "defined_and_real": true,
+          "gcc": {
+            "O0": "1001",
+            "O2": "1001",
+            "ubsan": "1001"
+          },
+          "healthy_interpreter": "1001"
+        },
+        "smallest": {
+          "args": {
+            "a": 1001
+          },
+          "failure": "value",
+          "interpreter": 1000,
+          "source": "uint32_t f(int32_t a) { return a >> 0; }"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+name: SVMN-B03 checked arithmetic
+
+on:
+  push:
+    branches: [svmn-b03-portable-checked-arithmetic]
+    paths:
+      - ".github/workflows/svmn-b03.yml"
+      - "svm-notes/notes/svmn-0334-portable-checked-arithmetic/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: SVMN-B03 (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: svm-notes/notes/svmn-0334-portable-checked-arithmetic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Generate and verify corpus
+        run: |
+          python3 gen_corpus.py corpus.csv
+          python3 verify.py corpus.csv
+      - name: Rust runner debug and release
+        run: |
+          rustc --edition=2021 -C debug-assertions=on runner.rs -o /tmp/svmn-b03-runner-debug
+          /tmp/svmn-b03-runner-debug corpus.csv /tmp/svmn-b03-debug.txt
+          rustc --edition=2021 -O runner.rs -o /tmp/svmn-b03-runner-release
+          /tmp/svmn-b03-runner-release corpus.csv /tmp/svmn-b03-release.txt
+          cmp /tmp/svmn-b03-debug.txt /tmp/svmn-b03-release.txt
+      - name: Check canonical hashes
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib
+          expected = {
+              'corpus.csv': '4958914a15b04cb23768355e1f699543a3695435e6ca3896644424348751d304',
+              '/tmp/svmn-b03-debug.txt': '2c8830c17ebb8567cd316f79697712de1e8f4fac5dfbbb7e2377d722743fd334',
+              '/tmp/svmn-b03-release.txt': '2c8830c17ebb8567cd316f79697712de1e8f4fac5dfbbb7e2377d722743fd334',
+          }
+          for path, want in expected.items():
+              got = hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+              print(path, got)
+              assert got == want, (path, got, want)
+          PY
+      - name: Negative control
+        run: |
+          sed '2s/.*/u8,add,0,0,999/' corpus.csv > /tmp/svmn-b03-corrupt.csv
+          if python3 verify.py /tmp/svmn-b03-corrupt.csv; then echo 'verify unexpectedly accepted corrupt corpus'; exit 1; fi
+          if /tmp/svmn-b03-runner-debug /tmp/svmn-b03-corrupt.csv /tmp/svmn-b03-corrupt.txt; then echo 'runner unexpectedly accepted corrupt corpus'; exit 1; fi
+          echo 'negative control rejected as expected'

@@ -7,6 +7,7 @@ mkdir "$1" "$1"/{reference,refuted,unproved}
 out="$(cd "$1" && pwd)"
 f=fixtures/crust-c/swap_quote
 d=fixtures/crust-c/capped_debit
+s=fixtures/crust-c/fee_split
 lean="${CRUST_LEAN:-lean}"
 
 "$lean" --version | grep -F "version $(sed 's/.*:v//' lean-toolchain)"
@@ -44,10 +45,19 @@ for bug in unguarded refuses_exact; do
     --out "$out/refuted/debit-$bug.json" --obligations-out "$out/refuted/debit-$bug-obligations.json"
 done
 
+expect 0 python3 -m crustcli prove-c "$s/fee_split.c" --spec "$s/spec.json" \
+  --out "$out/reference/fee-split.json" --obligations-out "$out/reference/fee-split-obligations.json"
+expect 0 python3 -m crustcli verify-c "$out/reference/fee-split.json"
+expect 3 python3 -m crustcli prove-c "$s/fee_split_floors_both.c" --spec "$s/spec.json" \
+  --out "$out/refuted/fee-split-floors-both.json" --obligations-out "$out/refuted/fee-split-floors-both-obligations.json"
+expect 2 python3 -m crustcli verify-c --json "$out/refuted/fee-split-floors-both.json" > "$out/refuted/fee-split-check.json"
+
 # Saved version 1 receipts must keep their status.
 r=fixtures/crust-c/receipts/v1
 expect 0 python3 -m crustcli verify-c --json "$r/capped-debit-proved.json" > "$out/reference/saved-receipt-check.json"
 expect 2 python3 -m crustcli verify-c --json "$r/quote-refuted.json" > "$out/refuted/saved-receipt-check.json"
+expect 0 python3 -m crustcli verify-c --json "$r/fee-split-proved.json" > "$out/reference/saved-fee-split-check.json"
+expect 2 python3 -m crustcli verify-c --json "$r/fee-split-refuted.json" > "$out/refuted/saved-fee-split-check.json"
 expect 3 env CRUST_LEAN=/nonexistent/lean python3 -m crustcli verify-c --json "$r/capped-debit-proved.json" \
   > "$out/unproved/saved-receipt-check.json"
 
@@ -63,6 +73,7 @@ grep -q 'Lean' "$out/unproved/no-lean.txt"
 python3 - "$out" <<'PY'
 import json, sys
 from pathlib import Path
+from crust_c.verify import check_receipt
 out = Path(sys.argv[1])
 load = lambda p: json.loads((out / p).read_text())
 fixed, wrapped = load("reference/fixed.json"), load("refuted/wrapping.json")
@@ -76,10 +87,25 @@ for bug, c, want in (("unguarded", 2**64 - 1, 1000), ("refuses_exact", 1000, 0))
     r = load(f"refuted/debit-{bug}.json")
     w = r["obligations"][0]["witness"]
     assert r["verdict"] == "refuted" and (w["c_output"], w["spec_output"]) == (c, want), w
+split, lossy = load("reference/fee-split.json"), load("refuted/fee-split-floors-both.json")
+assert split["verdict"] == "verified" and split["summary"]["proved"] == 4, split["summary"]
+assert lossy["verdict"] == "refuted" and lossy["summary"]["refuted"] == 2, lossy["summary"]
+w = lossy["obligations"][0]["witness"]            # share * 2^64 + remainder: (0, 0), not (0, 1)
+assert (w["inputs"], w["c_output"], w["spec_output"]) == ({"amount": 1, "bps": 5000}, 0, 1), w
+for name, status in (("refuted/fee-split-check", "refuted"), ("refuted/saved-fee-split-check", "refuted"),
+                     ("reference/saved-fee-split-check", "proved")):
+    c = load(f"{name}.json")
+    assert (c["status"], c["rejected"]) == (status, False), c
+# An edited receipt must be rejected, not reported as refuted.
+split["obligations"][2]["claim"] = split["obligations"][0]["claim"]
+lossy["obligations"][0]["verdict"] = "proved"
+for edited in (split, lossy):
+    c = check_receipt(edited)
+    assert (c["status"], c["rejected"]) == ("unknown", True), c
 for folder, status, label in (("reference", "proved", "C model checked"),
                               ("refuted", "refuted", "Refuted in the C model"), ("unproved", "unknown", "Unknown/not run")):
     c = load(f"{folder}/saved-receipt-check.json")
     assert (c["status"], c["labels"]["c_model"], c["rejected"]) == (status, label, False), c
 assert load("reference/differential.json")["result"]["passed"]
-print("Crust-C baseline: 6 obligations proved, 3 wrong kernels refuted, no-Lean run unproved")
+print("Crust-C baseline: 10 obligations proved, 4 wrong kernels refuted, no-Lean run unproved")
 PY

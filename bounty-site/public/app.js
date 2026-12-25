@@ -177,14 +177,15 @@
     root.textContent = "";
     if (!slots.length) root.appendChild(el("p", "empty", "No bounty slots match this filter."));
     slots.forEach(function (s) { root.appendChild(card(s)); });
-    $("meta").textContent = "Payout deadline " + d.payout_deadline + " · ledger synced " + when(d.synced_at || d.last_sync) + " · source " + (d.source || "ledger");
+    $("meta").textContent = "Payout deadline " + d.payout_deadline + " · board checked " + when(d.last_remote_sync || d.last_sync) + " · source " + (d.source || "ledger");
   }
 
   function load() {
     return fetch("/api/bounties", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
-    }).then(function (d) { state.data = d; render(); }).catch(function (e) {
+    }).then(function (d) { state.data = d; render(); setLive(d.fresh === true || (d.fresh === undefined && String(d.source).startsWith("github:")) ? "live" : "offline", d.fresh === true || (d.fresh === undefined && String(d.source).startsWith("github:")) ? "Live" : "Cached"); }).catch(function (e) {
+      setLive("offline", "Unavailable");
       if (!state.data) $("cards").textContent = "";
       if (!state.data) $("cards").appendChild(el("p", "empty", "Could not load bounties: " + e.message));
     });
@@ -358,10 +359,10 @@
   function connect() {
     if (!window.EventSource) { setLive("offline", "Auto-refresh"); setInterval(load, 30000); return; }
     var es = new EventSource("/api/events");
-    es.addEventListener("hello", function () { setLive("live", "Live"); });
+    es.addEventListener("hello", function () { load(); });
     es.addEventListener("update", function () { load(); });
     es.onerror = function () { setLive("offline", "Reconnecting"); };
-    es.onopen = function () { setLive("live", "Live"); load(); };
+    es.onopen = function () { load(); };
   }
   load();
   connect();

@@ -1,0 +1,216 @@
+{
+  "schema": "percolator-pl02-fixtures/v1",
+  "source_repo": "aeyakovenko/percolator-lean",
+  "source_commit": "31340bcae425e1399eb7a8a4e8b637e2cb4a1929",
+  "issue": 474,
+  "description": "Synthetic integer fixtures for cumulative funding accounting bounds (PL-02). All values are fictitious.",
+  "scenarios": [
+    {
+      "id": "S01_empty_market_zero_funding",
+      "description": "Empty market (oi=0, rawBasis=0) charges 0 funding and resets left=0 even with maxed premium and long outage.",
+      "maxMoveBps": 500,
+      "capBps": 300,
+      "fadeSlots": 0,
+      "empty": true,
+      "initial_slot": 1000,
+      "initial_mark": 100000000,
+      "max_mark": 100000000,
+      "steps": [
+        { "slot": 1000000, "new_mark": 105000000, "trades_before": [{ "premium_bps": 300, "trade_slot": 2000 }] }
+      ]
+    },
+    {
+      "id": "S02_dt1_half_budget_clamp",
+      "description": "Update in the very next slot (dt=1, maxMoveBps=1000>1) halves budget to 500 bps; price moves 400 bps leaving 100 bps for funding.",
+      "maxMoveBps": 1000,
+      "capBps": 1000,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 5000,
+      "initial_mark": 100000000,
+      "max_mark": 104000000,
+      "steps": [
+        { "slot": 5001, "new_mark": 104000000, "trades_before": [] },
+        { "slot": 12000, "new_mark": 104000000, "trades_before": [{ "premium_bps": 1000, "trade_slot": 5001 }] }
+      ]
+    },
+    {
+      "id": "S03_full_budget_consumed_by_price",
+      "description": "Price move consumes 100% of budget (diff == budget), forcing funding=0 and deferring all accrued premium-slots into left.",
+      "maxMoveBps": 200,
+      "capBps": 200,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 10000,
+      "initial_mark": 50000000,
+      "max_mark": 51000000,
+      "steps": [
+        { "slot": 82000, "new_mark": 51000000, "trades_before": [{ "premium_bps": 200, "trade_slot": 10000 }] },
+        { "slot": 154000, "new_mark": 51000000, "trades_before": [] }
+      ]
+    },
+    {
+      "id": "S04_outage_100h_single_step",
+      "description": "100-hour oracle silence (900,000 slots > 720,000 cap) at max 1000 bps cap; addition must be capped at top * 720,000.",
+      "maxMoveBps": 1500,
+      "capBps": 1000,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 1000,
+      "initial_mark": 100000000,
+      "max_mark": 100000000,
+      "steps": [
+        { "slot": 901000, "new_mark": 100000000, "trades_before": [{ "premium_bps": 1000, "trade_slot": 1000 }] }
+      ]
+    },
+    {
+      "id": "S05_outage_1000h_mid_silence_trade",
+      "description": "1000-hour silence (9,000,000 slots) with a trade switching premium to -cap mid-silence; increment and left stay <= top * 720,000.",
+      "maxMoveBps": 1000,
+      "capBps": 600,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 0,
+      "initial_mark": 250000000,
+      "max_mark": 250000000,
+      "steps": [
+        { "slot": 9000000, "new_mark": 250000000, "trades_before": [{ "premium_bps": -600, "trade_slot": 500000 }] }
+      ]
+    },
+    {
+      "id": "S06_outage_with_fade_decay",
+      "description": "Outage with non-zero fadeSlots=10000 decays premium linearly to 0; accrual stays well below top * 720,000.",
+      "maxMoveBps": 800,
+      "capBps": 400,
+      "fadeSlots": 10000,
+      "empty": false,
+      "initial_slot": 100,
+      "initial_mark": 100000000,
+      "max_mark": 100000000,
+      "steps": [
+        { "slot": 800100, "new_mark": 100000000, "trades_before": [{ "premium_bps": 400, "trade_slot": 100 }] }
+      ]
+    },
+    {
+      "id": "S07_max_positive_8h_exact",
+      "description": "Single exact 8-hour window (72,000 slots) at 1000 bps (10%) on $100 mark; charges exactly 10% = $10 * K_SCALE.",
+      "maxMoveBps": 1500,
+      "capBps": 1000,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 10000,
+      "initial_mark": 100000000,
+      "max_mark": 100000000,
+      "steps": [
+        { "slot": 82000, "new_mark": 100000000, "trades_before": [{ "premium_bps": 1000, "trade_slot": 10000 }] }
+      ]
+    },
+    {
+      "id": "S08_frequent_vs_infrequent_cranks",
+      "description": "Four 18,000-slot updates totaling 72,000 slots (8h) at constant 500 bps premium and fixed mark.",
+      "maxMoveBps": 1000,
+      "capBps": 500,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 0,
+      "initial_mark": 80000000,
+      "max_mark": 80000000,
+      "steps": [
+        { "slot": 18000, "new_mark": 80000000, "trades_before": [{ "premium_bps": 500, "trade_slot": 0 }] },
+        { "slot": 36000, "new_mark": 80000000, "trades_before": [] },
+        { "slot": 54000, "new_mark": 80000000, "trades_before": [] },
+        { "slot": 72000, "new_mark": 80000000, "trades_before": [] }
+      ]
+    },
+    {
+      "id": "S09_sign_flip_alternating_trades",
+      "description": "Alternating +cap and -cap trades between cranks test gross charged and cumulative index bounds under sign reversals.",
+      "maxMoveBps": 1000,
+      "capBps": 500,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 1000,
+      "initial_mark": 100000000,
+      "max_mark": 105000000,
+      "steps": [
+        { "slot": 37000, "new_mark": 102000000, "trades_before": [{ "premium_bps": 500, "trade_slot": 1000 }] },
+        { "slot": 73000, "new_mark": 101000000, "trades_before": [{ "premium_bps": -500, "trade_slot": 37000 }] },
+        { "slot": 109000, "new_mark": 105000000, "trades_before": [{ "premium_bps": 500, "trade_slot": 73000 }] },
+        { "slot": 145000, "new_mark": 103000000, "trades_before": [{ "premium_bps": -500, "trade_slot": 109000 }] }
+      ]
+    },
+    {
+      "id": "S10_zero_cap_bps_no_funding",
+      "description": "Market with capBps=0 produces top=0 and zero funding across all updates.",
+      "maxMoveBps": 1000,
+      "capBps": 0,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 0,
+      "initial_mark": 100000000,
+      "max_mark": 110000000,
+      "steps": [
+        { "slot": 72000, "new_mark": 110000000, "trades_before": [{ "premium_bps": 0, "trade_slot": 0 }] }
+      ]
+    },
+    {
+      "id": "S11_max_price_high_cap_deferred",
+      "description": "MAX_PRICE ($1M at E6) with maxMoveBps=1500, capBps=1000 across two 80h outages.",
+      "maxMoveBps": 1500,
+      "capBps": 1000,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 0,
+      "initial_mark": 1000000000000,
+      "max_mark": 1000000000000,
+      "steps": [
+        { "slot": 720000, "new_mark": 1000000000000, "trades_before": [{ "premium_bps": 1000, "trade_slot": 0 }] },
+        { "slot": 1440000, "new_mark": 1000000000000, "trades_before": [] }
+      ]
+    },
+    {
+      "id": "S12_mid_silence_trade_preserves_owed",
+      "description": "Trade lands at slot 36,000 while +500 bps funding is accruing; PremiumMoves writes owedAt before resetting premium to 0 bps. Old rule silently drops all pre-trade funding.",
+      "maxMoveBps": 1000,
+      "capBps": 500,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 0,
+      "initial_mark": 100000000,
+      "max_mark": 100000000,
+      "steps": [
+        {
+          "slot": 72000,
+          "new_mark": 100000000,
+          "trades_before": [
+            { "premium_bps": 500, "trade_slot": 0 },
+            { "premium_bps": 0, "trade_slot": 36000 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S13_multi_trade_within_single_silence",
+      "description": "Four trades at different slots and signs inside one 100h oracle silence (>720,000 cap); every segment is flushed at its trade slot and total gross accrual stays <= top * 720,000.",
+      "maxMoveBps": 1000,
+      "capBps": 600,
+      "fadeSlots": 0,
+      "empty": false,
+      "initial_slot": 1000,
+      "initial_mark": 100000000,
+      "max_mark": 100000000,
+      "steps": [
+        {
+          "slot": 901000,
+          "new_mark": 100000000,
+          "trades_before": [
+            { "premium_bps": 600, "trade_slot": 1000 },
+            { "premium_bps": -300, "trade_slot": 181000 },
+            { "premium_bps": 600, "trade_slot": 421000 },
+            { "premium_bps": -600, "trade_slot": 750000 }
+          ]
+        }
+      ]
+    }
+  ]
+}

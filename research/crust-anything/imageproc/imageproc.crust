@@ -1,0 +1,400 @@
+// Generated from image-rs/imageproc. See LICENSE-imageproc.
+// Byte 0 is top left. Pixel order is row-major, least significant byte first.
+fn ca_weight(i: u64) -> u64 {
+    match i {
+        0 => 1,
+        1 => 256,
+        2 => 65536,
+        3 => 16777216,
+        4 => 4294967296,
+        5 => 1099511627776,
+        6 => 281474976710656,
+        7 => 72057594037927936,
+        _ => trap("invalid lane"),
+    }
+}
+
+fn ca_valid(pixels: u64, length: u64) -> bool {
+    if length >= 8 { length == 8 } else { pixels < ca_weight(length) }
+}
+
+fn ca_byte(pixels: u64, i: u64) -> u64 {
+    pixels / ca_weight(i) % 256
+}
+
+// Each base-8 digit of route selects a source lane for one output lane.
+fn ca_shuffle(pixels: u64, route: u64, length: u64) -> u64 {
+    (if length > 0 { ca_byte(pixels, route / 1 % 8) * ca_weight(0) } else { 0 }) +
+    (if length > 1 { ca_byte(pixels, route / 8 % 8) * ca_weight(1) } else { 0 }) +
+    (if length > 2 { ca_byte(pixels, route / 64 % 8) * ca_weight(2) } else { 0 }) +
+    (if length > 3 { ca_byte(pixels, route / 512 % 8) * ca_weight(3) } else { 0 }) +
+    (if length > 4 { ca_byte(pixels, route / 4096 % 8) * ca_weight(4) } else { 0 }) +
+    (if length > 5 { ca_byte(pixels, route / 32768 % 8) * ca_weight(5) } else { 0 }) +
+    (if length > 6 { ca_byte(pixels, route / 262144 % 8) * ca_weight(6) } else { 0 }) +
+    (if length > 7 { ca_byte(pixels, route / 2097152 % 8) * ca_weight(7) } else { 0 })
+}
+
+// imageproc::compose::flip_horizontal (src/compose.rs:89)
+fn flip_horizontal(pixels: u64, width: u64, height: u64) -> u64 {
+    flip_horizontal_mut(pixels, width, height)
+}
+
+fn flip_horizontal_shape(width: u64, height: u64) -> u64 {
+    flip_horizontal_mut_shape(width, height)
+}
+
+// imageproc::compose::flip_horizontal_mut (src/compose.rs:98)
+fn flip_horizontal_mut_route(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8);
+    match width * 16 + height {
+        0 => 0,  // 0 x 0
+        1 => 0,  // 0 x 1
+        2 => 0,  // 0 x 2
+        3 => 0,  // 0 x 3
+        4 => 0,  // 0 x 4
+        5 => 0,  // 0 x 5
+        6 => 0,  // 0 x 6
+        7 => 0,  // 0 x 7
+        8 => 0,  // 0 x 8
+        16 => 0,  // 1 x 0
+        17 => 0,  // 1 x 1
+        18 => 8,  // 1 x 2
+        19 => 136,  // 1 x 3
+        20 => 1672,  // 1 x 4
+        21 => 18056,  // 1 x 5
+        22 => 181896,  // 1 x 6
+        23 => 1754760,  // 1 x 7
+        24 => 16434824,  // 1 x 8
+        32 => 0,  // 2 x 0
+        33 => 1,  // 2 x 1
+        34 => 1217,  // 2 x 2
+        35 => 152769,  // 2 x 3
+        36 => 14570689,  // 2 x 4
+        48 => 0,  // 3 x 0
+        49 => 10,  // 3 x 1
+        50 => 117258,  // 3 x 2
+        64 => 0,  // 4 x 0
+        65 => 83,  // 4 x 1
+        66 => 9924691,  // 4 x 2
+        80 => 0,  // 5 x 0
+        81 => 668,  // 5 x 1
+        96 => 0,  // 6 x 0
+        97 => 5349,  // 6 x 1
+        112 => 0,  // 7 x 0
+        113 => 42798,  // 7 x 1
+        128 => 0,  // 8 x 0
+        129 => 342391,  // 8 x 1
+        _ => trap("unsupported shape"),
+    }
+}
+
+fn flip_horizontal_mut_shape(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && width * height <= 8);
+    16 * width + height
+}
+
+fn flip_horizontal_mut(pixels: u64, width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && ca_valid(pixels, width * height));
+    ca_shuffle(pixels, flip_horizontal_mut_route(width, height), width * height)
+}
+
+// imageproc::compose::flip_vertical (src/compose.rs:140)
+fn flip_vertical(pixels: u64, width: u64, height: u64) -> u64 {
+    flip_vertical_mut(pixels, width, height)
+}
+
+fn flip_vertical_shape(width: u64, height: u64) -> u64 {
+    flip_vertical_mut_shape(width, height)
+}
+
+// imageproc::compose::flip_vertical_mut (src/compose.rs:149)
+fn flip_vertical_mut_route(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8);
+    match width * 16 + height {
+        0 => 0,  // 0 x 0
+        1 => 0,  // 0 x 1
+        2 => 0,  // 0 x 2
+        3 => 0,  // 0 x 3
+        4 => 0,  // 0 x 4
+        5 => 0,  // 0 x 5
+        6 => 0,  // 0 x 6
+        7 => 0,  // 0 x 7
+        8 => 0,  // 0 x 8
+        16 => 0,  // 1 x 0
+        17 => 0,  // 1 x 1
+        18 => 1,  // 1 x 2
+        19 => 10,  // 1 x 3
+        20 => 83,  // 1 x 4
+        21 => 668,  // 1 x 5
+        22 => 5349,  // 1 x 6
+        23 => 42798,  // 1 x 7
+        24 => 342391,  // 1 x 8
+        32 => 0,  // 2 x 0
+        33 => 8,  // 2 x 1
+        34 => 538,  // 2 x 2
+        35 => 34476,  // 2 x 3
+        36 => 2206526,  // 2 x 4
+        48 => 0,  // 3 x 0
+        49 => 136,  // 3 x 1
+        50 => 69987,  // 3 x 2
+        64 => 0,  // 4 x 0
+        65 => 1672,  // 4 x 1
+        66 => 6852524,  // 4 x 2
+        80 => 0,  // 5 x 0
+        81 => 18056,  // 5 x 1
+        96 => 0,  // 6 x 0
+        97 => 181896,  // 6 x 1
+        112 => 0,  // 7 x 0
+        113 => 1754760,  // 7 x 1
+        128 => 0,  // 8 x 0
+        129 => 16434824,  // 8 x 1
+        _ => trap("unsupported shape"),
+    }
+}
+
+fn flip_vertical_mut_shape(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && width * height <= 8);
+    16 * width + height
+}
+
+fn flip_vertical_mut(pixels: u64, width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && ca_valid(pixels, width * height));
+    ca_shuffle(pixels, flip_vertical_mut_route(width, height), width * height)
+}
+
+// imageproc::contrast::threshold (src/contrast.rs:248)
+fn threshold(pixels: u64, length: u64, cutoff: u64, mode: u64) -> u64 {
+    threshold_mut(pixels, length, cutoff, mode)
+}
+
+// imageproc::contrast::threshold_mut (src/contrast.rs:254)
+fn ca_map(sample: u64, cutoff: u64, mode: u64) -> u64 {
+    match mode {
+        0 => if sample > cutoff { 255 } else { 0 },
+        1 => if sample > cutoff { 0 } else { 255 },
+        2 => if sample > cutoff { cutoff } else { sample },
+        3 => if sample > cutoff { 0 } else { sample },
+        4 => if sample > cutoff { sample } else { 0 },
+        _ => trap("unsupported threshold mode"),
+    }
+}
+
+fn threshold_mut(pixels: u64, length: u64, cutoff: u64, mode: u64) -> u64 {
+    assert(ca_valid(pixels, length) && cutoff <= 255 && mode < 5);
+    (if length > 0 { ca_map(ca_byte(pixels, 0), cutoff, mode) * ca_weight(0) } else { 0 }) +
+    (if length > 1 { ca_map(ca_byte(pixels, 1), cutoff, mode) * ca_weight(1) } else { 0 }) +
+    (if length > 2 { ca_map(ca_byte(pixels, 2), cutoff, mode) * ca_weight(2) } else { 0 }) +
+    (if length > 3 { ca_map(ca_byte(pixels, 3), cutoff, mode) * ca_weight(3) } else { 0 }) +
+    (if length > 4 { ca_map(ca_byte(pixels, 4), cutoff, mode) * ca_weight(4) } else { 0 }) +
+    (if length > 5 { ca_map(ca_byte(pixels, 5), cutoff, mode) * ca_weight(5) } else { 0 }) +
+    (if length > 6 { ca_map(ca_byte(pixels, 6), cutoff, mode) * ca_weight(6) } else { 0 }) +
+    (if length > 7 { ca_map(ca_byte(pixels, 7), cutoff, mode) * ca_weight(7) } else { 0 })
+}
+
+// imageproc::geometric_transformations::rotate180 (src/geometric_transformations.rs:516)
+fn rotate180(pixels: u64, width: u64, height: u64) -> u64 {
+    rotate180_mut(pixels, width, height)
+}
+
+fn rotate180_shape(width: u64, height: u64) -> u64 {
+    rotate180_mut_shape(width, height)
+}
+
+// imageproc::geometric_transformations::rotate180_mut (src/geometric_transformations.rs:525)
+fn rotate180_mut_route(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8);
+    match width * 16 + height {
+        0 => 0,  // 0 x 0
+        1 => 0,  // 0 x 1
+        2 => 0,  // 0 x 2
+        3 => 0,  // 0 x 3
+        4 => 0,  // 0 x 4
+        5 => 0,  // 0 x 5
+        6 => 0,  // 0 x 6
+        7 => 0,  // 0 x 7
+        8 => 0,  // 0 x 8
+        16 => 0,  // 1 x 0
+        17 => 0,  // 1 x 1
+        18 => 1,  // 1 x 2
+        19 => 10,  // 1 x 3
+        20 => 83,  // 1 x 4
+        21 => 668,  // 1 x 5
+        22 => 5349,  // 1 x 6
+        23 => 42798,  // 1 x 7
+        24 => 342391,  // 1 x 8
+        32 => 0,  // 2 x 0
+        33 => 1,  // 2 x 1
+        34 => 83,  // 2 x 2
+        35 => 5349,  // 2 x 3
+        36 => 342391,  // 2 x 4
+        48 => 0,  // 3 x 0
+        49 => 10,  // 3 x 1
+        50 => 5349,  // 3 x 2
+        64 => 0,  // 4 x 0
+        65 => 83,  // 4 x 1
+        66 => 342391,  // 4 x 2
+        80 => 0,  // 5 x 0
+        81 => 668,  // 5 x 1
+        96 => 0,  // 6 x 0
+        97 => 5349,  // 6 x 1
+        112 => 0,  // 7 x 0
+        113 => 42798,  // 7 x 1
+        128 => 0,  // 8 x 0
+        129 => 342391,  // 8 x 1
+        _ => trap("unsupported shape"),
+    }
+}
+
+fn rotate180_mut_shape(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && width * height <= 8);
+    16 * width + height
+}
+
+fn rotate180_mut(pixels: u64, width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && ca_valid(pixels, width * height));
+    ca_shuffle(pixels, rotate180_mut_route(width, height), width * height)
+}
+
+// imageproc::geometric_transformations::rotate270 (src/geometric_transformations.rs:478)
+fn rotate270_route(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8);
+    match width * 16 + height {
+        0 => 0,  // 0 x 0
+        1 => 0,  // 0 x 1
+        2 => 0,  // 0 x 2
+        3 => 0,  // 0 x 3
+        4 => 0,  // 0 x 4
+        5 => 0,  // 0 x 5
+        6 => 0,  // 0 x 6
+        7 => 0,  // 0 x 7
+        8 => 0,  // 0 x 8
+        16 => 0,  // 1 x 0
+        17 => 0,  // 1 x 1
+        18 => 8,  // 1 x 2
+        19 => 136,  // 1 x 3
+        20 => 1672,  // 1 x 4
+        21 => 18056,  // 1 x 5
+        22 => 181896,  // 1 x 6
+        23 => 1754760,  // 1 x 7
+        24 => 16434824,  // 1 x 8
+        32 => 0,  // 2 x 0
+        33 => 1,  // 2 x 1
+        34 => 1049,  // 2 x 2
+        35 => 139609,  // 2 x 3
+        36 => 13700953,  // 2 x 4
+        48 => 0,  // 3 x 0
+        49 => 10,  // 3 x 1
+        50 => 100458,  // 3 x 2
+        64 => 0,  // 4 x 0
+        65 => 83,  // 4 x 1
+        66 => 8559803,  // 4 x 2
+        80 => 0,  // 5 x 0
+        81 => 668,  // 5 x 1
+        96 => 0,  // 6 x 0
+        97 => 5349,  // 6 x 1
+        112 => 0,  // 7 x 0
+        113 => 42798,  // 7 x 1
+        128 => 0,  // 8 x 0
+        129 => 342391,  // 8 x 1
+        _ => trap("unsupported shape"),
+    }
+}
+
+fn rotate270_shape(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && width * height <= 8);
+    16 * height + width
+}
+
+fn rotate270(pixels: u64, width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && ca_valid(pixels, width * height));
+    ca_shuffle(pixels, rotate270_route(width, height), width * height)
+}
+
+// imageproc::geometric_transformations::rotate90 (src/geometric_transformations.rs:440)
+fn rotate90_route(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8);
+    match width * 16 + height {
+        0 => 0,  // 0 x 0
+        1 => 0,  // 0 x 1
+        2 => 0,  // 0 x 2
+        3 => 0,  // 0 x 3
+        4 => 0,  // 0 x 4
+        5 => 0,  // 0 x 5
+        6 => 0,  // 0 x 6
+        7 => 0,  // 0 x 7
+        8 => 0,  // 0 x 8
+        16 => 0,  // 1 x 0
+        17 => 0,  // 1 x 1
+        18 => 1,  // 1 x 2
+        19 => 10,  // 1 x 3
+        20 => 83,  // 1 x 4
+        21 => 668,  // 1 x 5
+        22 => 5349,  // 1 x 6
+        23 => 42798,  // 1 x 7
+        24 => 342391,  // 1 x 8
+        32 => 0,  // 2 x 0
+        33 => 8,  // 2 x 1
+        34 => 706,  // 2 x 2
+        35 => 47636,  // 2 x 3
+        36 => 3076262,  // 2 x 4
+        48 => 0,  // 3 x 0
+        49 => 136,  // 3 x 1
+        50 => 86787,  // 3 x 2
+        64 => 0,  // 4 x 0
+        65 => 1672,  // 4 x 1
+        66 => 8217412,  // 4 x 2
+        80 => 0,  // 5 x 0
+        81 => 18056,  // 5 x 1
+        96 => 0,  // 6 x 0
+        97 => 181896,  // 6 x 1
+        112 => 0,  // 7 x 0
+        113 => 1754760,  // 7 x 1
+        128 => 0,  // 8 x 0
+        129 => 16434824,  // 8 x 1
+        _ => trap("unsupported shape"),
+    }
+}
+
+fn rotate90_shape(width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && width * height <= 8);
+    16 * height + width
+}
+
+fn rotate90(pixels: u64, width: u64, height: u64) -> u64 {
+    assert(width <= 8 && height <= 8 && ca_valid(pixels, width * height));
+    ca_shuffle(pixels, rotate90_route(width, height), width * height)
+}
+
+// imageproc::local_binary_patterns::count_transitions (src/local_binary_patterns.rs:124)
+fn count_transitions(byte: u64) -> u64 {
+    assert(byte <= 255);
+    let other = byte / 2 + (byte % 2) * 128;
+    (if byte / 1 % 2 != other / 1 % 2 { 1 } else { 0 }) +
+    (if byte / 2 % 2 != other / 2 % 2 { 1 } else { 0 }) +
+    (if byte / 4 % 2 != other / 4 % 2 { 1 } else { 0 }) +
+    (if byte / 8 % 2 != other / 8 % 2 { 1 } else { 0 }) +
+    (if byte / 16 % 2 != other / 16 % 2 { 1 } else { 0 }) +
+    (if byte / 32 % 2 != other / 32 % 2 { 1 } else { 0 }) +
+    (if byte / 64 % 2 != other / 64 % 2 { 1 } else { 0 }) +
+    (if byte / 128 % 2 != other / 128 % 2 { 1 } else { 0 })
+}
+
+// imageproc::local_binary_patterns::min_shift (src/local_binary_patterns.rs:101)
+fn min_shift(byte: u64) -> u64 {
+    assert(byte <= 255);
+    let r1 = byte / 2 + (byte % 2) * 128;
+    let a1 = if r1 < byte { r1 } else { byte };
+    let r2 = byte / 4 + (byte % 4) * 64;
+    let a2 = if r2 < a1 { r2 } else { a1 };
+    let r3 = byte / 8 + (byte % 8) * 32;
+    let a3 = if r3 < a2 { r3 } else { a2 };
+    let r4 = byte / 16 + (byte % 16) * 16;
+    let a4 = if r4 < a3 { r4 } else { a3 };
+    let r5 = byte / 32 + (byte % 32) * 8;
+    let a5 = if r5 < a4 { r5 } else { a4 };
+    let r6 = byte / 64 + (byte % 64) * 4;
+    let a6 = if r6 < a5 { r6 } else { a5 };
+    let r7 = byte / 128 + (byte % 128) * 2;
+    let a7 = if r7 < a6 { r7 } else { a6 };
+    a7
+}

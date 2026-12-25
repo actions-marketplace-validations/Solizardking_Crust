@@ -1,0 +1,51 @@
+{
+  "schema": "crust/svm-claim-index/v1",
+  "note_id": "SVMN-0335",
+  "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+  "generated_from": "Deliberately broken fixture: C01 omits source.pinned_revision.",
+  "claims": [
+    {
+      "id": "SVMN-0335-C01",
+      "statement": "SVMN-0333 records all four Z3 counterexample obligations (empty, per_recipient, append, complete) as unsat in its prefix-induction rounding model.",
+      "evidence_class": "model",
+      "scope": {
+        "includes": "The four Z3 counterexample queries over unbounded integers recorded in svm-notes/notes/svmn-0333-exact-fee-rounding/proof-results.json.",
+        "does_not_establish": "Correspondence to the Python fixture code, fixed-width integer overflow, compiled sBPF bytecode, VM execution, or independent replay of Z3."
+      },
+      "source": {
+        "kind": "model-checker-result",
+        "path": "svm-notes/notes/svmn-0333-exact-fee-rounding/proof-results.json",
+        "sha256": "deaf66e91c6577d3b42012c26e49f3186862ad6358afe2ef78f7fcd26f7df3d2",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/counterexamples"
+        },
+        "expected": {
+          "append": "unsat",
+          "complete": "unsat",
+          "empty": "unsat",
+          "per_recipient": "unsat"
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": "z3-solver 4.13.4.0 (as recorded)",
+        "checker_result": "4 queries unsat"
+      },
+      "limitations": [
+        "Z3 is not installed on this host (no z3 binary and no Python z3 module), so proof.py was not rerun here.",
+        "proof-results.json records \"z3\": \"4.13.4\", while sibling SVMN-0333 EVIDENCE.json records \"z3-solver 4.13.4.0\".",
+        "Arithmetic model over unbounded integers only; no executable or VM correspondence is proved."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "SVMN-0335-U01",
+      "related_claim": "SVMN-0335-C01",
+      "reason": "Z3 is not installed on this host (no z3 binary or Python z3 module); SVMN-0333 proof.py was not replayed here."
+    }
+  ]
+}

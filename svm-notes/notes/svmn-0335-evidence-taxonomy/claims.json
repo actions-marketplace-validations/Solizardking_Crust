@@ -1,0 +1,348 @@
+{
+  "schema": "crust/svm-claim-index/v1",
+  "note_id": "SVMN-0335",
+  "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+  "generated_from": "Hand-curated claim index over committed Crust artifacts at upstream/main a0ecf4fda1b37382504ae13fb55ff97ba78a13d7, with fixture replays run locally on CPython 3.12.3.",
+  "claims": [
+    {
+      "id": "SVMN-0335-C01",
+      "statement": "SVMN-0333 records all four Z3 counterexample obligations (empty, per_recipient, append, complete) as unsat in its prefix-induction rounding model.",
+      "evidence_class": "model",
+      "scope": {
+        "includes": "The four Z3 counterexample queries over unbounded integers recorded in svm-notes/notes/svmn-0333-exact-fee-rounding/proof-results.json.",
+        "does_not_establish": "Correspondence to the Python fixture code, fixed-width integer overflow, compiled sBPF bytecode, VM execution, or independent replay of Z3."
+      },
+      "source": {
+        "kind": "model-checker-result",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "svm-notes/notes/svmn-0333-exact-fee-rounding/proof-results.json",
+        "sha256": "deaf66e91c6577d3b42012c26e49f3186862ad6358afe2ef78f7fcd26f7df3d2",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/counterexamples"
+        },
+        "expected": {
+          "append": "unsat",
+          "complete": "unsat",
+          "empty": "unsat",
+          "per_recipient": "unsat"
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": "z3-solver 4.13.4.0 (as recorded)",
+        "checker_result": "4 queries unsat"
+      },
+      "limitations": [
+        "Z3 is not installed on this host (no z3 binary and no Python z3 module), so proof.py was not rerun here.",
+        "proof-results.json records \"z3\": \"4.13.4\", while sibling SVMN-0333 EVIDENCE.json records \"z3-solver 4.13.4.0\".",
+        "Arithmetic model over unbounded integers only; no executable or VM correspondence is proved."
+      ]
+    },
+    {
+      "id": "SVMN-0335-C02",
+      "statement": "SVMN-0002 claim C1 records that a signature larger than the transaction limit fits in no transaction, whatever else that transaction carries.",
+      "evidence_class": "model",
+      "scope": {
+        "includes": "Byte-count model claim C1 in svm-notes/notes/svmn-0002-pq-signature-sizes/results/receipt.json under assumption A1 (1232-byte legacy/v0 packet limit and 4096-byte v1 transaction limit).",
+        "does_not_establish": "Bytecode semantics, on-chain signature verification, cryptographic security, network packet limits outside A1, or independent replay of Lean or the Crust spec prover on this host."
+      },
+      "source": {
+        "kind": "model-checker-result",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "svm-notes/notes/svmn-0002-pq-signature-sizes/results/receipt.json",
+        "sha256": "0c868651923655537c9eb8a0df8475ae35996122c255170f14f99e6cace57f3d",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/claims/0"
+        },
+        "expected": {
+          "class": "model_proofs",
+          "id": "C1",
+          "labels": [
+            "proved",
+            "proved"
+          ],
+          "status": "supported",
+          "text": "A signature larger than the transaction limit fits in no transaction, whatever else that transaction carries."
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": "Lean 4.36.0 and Crust spec prover (as recorded in receipt)",
+        "checker_result": "status=supported, labels=[proved, proved]"
+      },
+      "limitations": [
+        "Lean and lake are not installed on this host, so the SVMN-0002 model proof was not rerun here.",
+        "Byte counts only; rests on assumption A1 (1232-byte and 4096-byte limits) and trusts T1 (Lean kernel and Crust spec compiler)."
+      ]
+    },
+    {
+      "id": "SVMN-0335-C03",
+      "statement": "The committed program-proof receipt records compiled program counter (272 ELF bytes) as proved: adds one, or rejects a bad account and u64 overflow.",
+      "evidence_class": "compiled-program",
+      "scope": {
+        "includes": "Compiled sBPF ELF instructions of counter (sha256 959e16ff326b1839d9f472c0848b04f34a4b0fc4d88ba6a03fd5f5bc1d38678a) checked against verify/programs.py as recorded in verify/receipts/program-proofs.json (12 paths, 335 queries).",
+        "does_not_establish": "Compute limits, loader behavior, runtime rollback correctness, whether the specification matches user intent, a security audit, or independent replay of the compiled-program checker on this host."
+      },
+      "source": {
+        "kind": "compiled-program-receipt",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "verify/receipts/program-proofs.json",
+        "sha256": "cef82de68c9ce7a7dbbb3fd5ac4e7805876f10ca9cd58f7052659a9d29b2ed33",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/programs/1"
+        },
+        "expected": {
+          "claim": "adds one, or rejects a bad account and u64 overflow",
+          "elf_sha256": "959e16ff326b1839d9f472c0848b04f34a4b0fc4d88ba6a03fd5f5bc1d38678a",
+          "program": "counter",
+          "status": "proved"
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": "verify/ compiled-program checker (as recorded in receipt)",
+        "checker_result": "proved (12 paths, 335 queries)"
+      },
+      "limitations": [
+        "The compiled-program checker was not rerun here (Z3 is not installed on this host).",
+        "Receipt limits trust the checker's sBPF model, Z3 refutations, Solana's input layout, and runtime rollback on error; excludes compute limits, loader, specification suitability, and audit claims."
+      ]
+    },
+    {
+      "id": "SVMN-0335-C04",
+      "statement": "The committed program-proof receipt records compiled program checked-debit (232 ELF bytes) as proved: succeeds exactly when after = before - amount without underflow.",
+      "evidence_class": "compiled-program",
+      "scope": {
+        "includes": "Compiled sBPF ELF instructions of checked-debit (sha256 584fc5e5b9f58f9c58af1e13a44e0c3601194346b172a7ac8377ceb351fcd147) checked against verify/programs.py as recorded in verify/receipts/program-proofs.json (7 paths, 78 queries).",
+        "does_not_establish": "Compute limits, loader behavior, runtime rollback correctness, whether the specification matches user intent, a security audit, or independent replay of the compiled-program checker on this host."
+      },
+      "source": {
+        "kind": "compiled-program-receipt",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "verify/receipts/program-proofs.json",
+        "sha256": "cef82de68c9ce7a7dbbb3fd5ac4e7805876f10ca9cd58f7052659a9d29b2ed33",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/programs/2"
+        },
+        "expected": {
+          "claim": "succeeds exactly when after = before - amount without underflow",
+          "elf_sha256": "584fc5e5b9f58f9c58af1e13a44e0c3601194346b172a7ac8377ceb351fcd147",
+          "program": "checked-debit",
+          "status": "proved"
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": "verify/ compiled-program checker (as recorded in receipt)",
+        "checker_result": "proved (7 paths, 78 queries)"
+      },
+      "limitations": [
+        "The compiled-program checker was not rerun here (Z3 is not installed on this host).",
+        "Receipt limits trust the checker's sBPF model, Z3 refutations, Solana's input layout, and runtime rollback on error; excludes compute limits, loader, specification suitability, and audit claims."
+      ]
+    },
+    {
+      "id": "SVMN-0335-C05",
+      "statement": "SVMN-0333 fixtures pass locally: 6 named fixtures, 50,733 generated cases, 11 invalid inputs rejected, and 2 conserving errors rejected, matching fixture-results.json byte-for-byte.",
+      "evidence_class": "fixture",
+      "scope": {
+        "includes": "Local stdlib replay of svm-notes/notes/svmn-0333-exact-fee-rounding/fixtures.py on CPython 3.12.3 against the committed fixture-results.json.",
+        "does_not_establish": "Formal proof of unbounded or fixed-width arithmetic, executable correspondence beyond tested inputs, VM behavior, or independent third-party review."
+      },
+      "source": {
+        "kind": "fixture-result",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "svm-notes/notes/svmn-0333-exact-fee-rounding/fixture-results.json",
+        "sha256": "d662757821b89fbf25c1e834361964679d0213e222d963b131ad307c8c8a82f5",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": ""
+        },
+        "expected": {
+          "conserving_errors_rejected": 2,
+          "fixtures_passed": [
+            "zero balance",
+            "one recipient",
+            "exact split with zero weight",
+            "largest possible individual remainder",
+            "three recipients leave two units",
+            "products beyond 64 bits"
+          ],
+          "generated_cases_passed": 50733,
+          "invalid_inputs_rejected": 11,
+          "status": "pass"
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "replayed_pass",
+        "replay_command": "python3 -I ../svmn-0333-exact-fee-rounding/fixtures.py | cmp - ../svmn-0333-exact-fee-rounding/fixture-results.json",
+        "checker": null,
+        "checker_result": null
+      },
+      "limitations": [
+        "Author replay on CPython 3.12.3, not an independent review.",
+        "Tests synthetic unbounded Python integers only; does not prove unenumerated inputs or compiled-program behavior."
+      ]
+    },
+    {
+      "id": "SVMN-0335-C06",
+      "statement": "SVMN-0332 strict receipt reader unit tests pass 9/9 locally, matching the reproduction count recorded in svm-notes/notes/svmn-0332-host-provenance/EVIDENCE.json.",
+      "evidence_class": "fixture",
+      "scope": {
+        "includes": "Local stdlib execution of the 9 unittest methods in svm-notes/notes/svmn-0332-host-provenance/test_replay.py on CPython 3.12.3.",
+        "does_not_establish": "Compilation or byte equality of host object files, compiler correctness, VM semantics, or independent third-party review."
+      },
+      "source": {
+        "kind": "fixture-result",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "svm-notes/notes/svmn-0332-host-provenance/EVIDENCE.json",
+        "sha256": "e7ffc9073afa36d0337f7c73a4d98264db78a2b4e4373668e2daaa40fb4dda73",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/reproduction"
+        },
+        "expected": {
+          "passed": 9,
+          "status": "passed",
+          "total": 9
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "replayed_pass",
+        "replay_command": "cd ../svmn-0332-host-provenance && python3 -B -m unittest test_replay",
+        "checker": null,
+        "checker_result": null
+      },
+      "limitations": [
+        "Author replay on CPython 3.12.3 (SVMN-0332 recorded CPython 3.13.18), not an independent review.",
+        "Exercises the JSON reader tests only; does not invoke a C compiler or reproduce the macOS host objects."
+      ]
+    },
+    {
+      "id": "SVMN-0335-C07",
+      "statement": "SVMN-0332 receipt records the author's Apple clang arm64 macOS comment-variant build as 297 source bytes and 400 object bytes with object sha256 af25c23b54b9298ca7b85b8e749e796ff7141ee4daf5d24a6fe4ecf3a43f5b0f (same object sha256 recorded for builds.first).",
+      "evidence_class": "author-reported",
+      "scope": {
+        "includes": "The author-recorded builds.comment metadata in svm-notes/notes/svmn-0332-host-provenance/receipt.json for Apple clang version 21.0.0 (clang-2100.1.1.101) on arm64-apple-darwin25.4.0.",
+        "does_not_establish": "Independent replay on arm64 macOS, cross-host byte equality, arithmetic or compiler correctness, or VM behavior."
+      },
+      "source": {
+        "kind": "author-report",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "svm-notes/notes/svmn-0332-host-provenance/receipt.json",
+        "sha256": "dc81a3df27db8ebe56ad443739e280e213a1229913dd3b79f2de60c2ac78487b",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/builds/comment"
+        },
+        "expected": {
+          "object": {
+            "bytes": 400,
+            "sha256": "af25c23b54b9298ca7b85b8e749e796ff7141ee4daf5d24a6fe4ecf3a43f5b0f"
+          },
+          "source": {
+            "bytes": 297,
+            "sha256": "20ff529270ca69f5edad666b6a0a0e8df1059a1e7bdb667c59ff3a1021eff67a"
+          }
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": null,
+        "checker_result": null
+      },
+      "limitations": [
+        "Author host and toolchain only (Apple clang 21.0.0 on arm64-apple-darwin25.4.0); exact macOS replay cannot be performed on this Linux host and remains pending per SVMN-0332.",
+        "The cited pointer binds /builds/comment only; equality with /builds/first.object.sha256 (same digest af25c23b...) is noted from the same receipt.json rather than checked by a single pointer.",
+        "Hashes identify recorded bytes, not independent proof that the objects were rebuilt or match on another host."
+      ]
+    },
+    {
+      "id": "SVMN-0335-C08",
+      "statement": "SVMN-0332 README reports a qualitative Linux/GCC reproduction (distinct source bytes produced equal object bytes within that environment) without exact compiler version, target triple, or object digests.",
+      "evidence_class": "author-reported",
+      "scope": {
+        "includes": "The qualitative Linux/GCC summary in svm-notes/notes/svmn-0332-host-provenance/README.md lines 136-142 describing the cited review report.",
+        "does_not_establish": "Exact compiler version, target triple, Linux object size or digests, cross-host byte equality with macOS, or reproducible verification of that external build."
+      },
+      "source": {
+        "kind": "author-report",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "svm-notes/notes/svmn-0332-host-provenance/README.md",
+        "sha256": "e3ebe63bdfbb68f05a16d7a4d31aedf9af30b45afef3fe5a473304b60c6fcea4",
+        "locator": {
+          "type": "line_range",
+          "start": 136,
+          "end": 142
+        },
+        "expected": {
+          "contains": [
+            "Linux/GCC",
+            "Distinct source bytes produced equal object bytes",
+            "no exact compiler version, target triple or",
+            "object digests"
+          ]
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": null,
+        "checker_result": null
+      },
+      "limitations": [
+        "Qualitative observation only; no exact compiler version, target triple, object byte count, or object digest is supplied in the cited report.",
+        "No cross-host byte equality with the macOS object is established or implied."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "SVMN-0335-U01",
+      "related_claim": "SVMN-0335-C01",
+      "reason": "Z3 is not installed on this host (no z3 binary or Python z3 module); SVMN-0333 proof.py was not replayed here."
+    },
+    {
+      "id": "SVMN-0335-U02",
+      "related_claim": "SVMN-0335-C02",
+      "reason": "Lean 4.36.0 / lake and the Crust spec prover were not run on this host; SVMN-0002 claim C1 rests on the committed receipt only."
+    },
+    {
+      "id": "SVMN-0335-U03",
+      "related_claim": "SVMN-0335-C03",
+      "reason": "The verify/ compiled-program checker was not rerun on this host (Z3 not installed); counter remains a cited receipt only."
+    },
+    {
+      "id": "SVMN-0335-U04",
+      "related_claim": "SVMN-0335-C04",
+      "reason": "The verify/ compiled-program checker was not rerun on this host (Z3 not installed); checked-debit remains a cited receipt only."
+    },
+    {
+      "id": "SVMN-0335-U05",
+      "related_claim": "SVMN-0335-C07",
+      "reason": "Exact replay of the Apple clang 21.0.0 arm64-apple-darwin25.4.0 build receipt is pending per SVMN-0332 and cannot be run on this Linux host."
+    },
+    {
+      "id": "SVMN-0335-U06",
+      "related_claim": "SVMN-0335-C08",
+      "reason": "Exact Linux/GCC compiler version, target triple, and object digests are unreported in SVMN-0332 README, so the toolchain details are unverifiable from the report."
+    }
+  ]
+}

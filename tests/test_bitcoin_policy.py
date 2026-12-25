@@ -1,7 +1,7 @@
 """Spending policies compiled to Bitcoin scripts: the language, the bytes, the Lean proof and the model.
 
 `python3 -m bitcoin.core_check` compares the model with Bitcoin Core itself. That needs a bitcoind, so it is not run here;
-`bitcoin/core-comparison.json` is its last result.
+`bitcoin/core-comparison.json` is its last result. The same goes for `bitcoin.wait_check` and `bitcoin/wait-comparison.json`.
 """
 import hashlib
 import json
@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from bitcoin import core_check
+from bitcoin import core_check, wait_check
 from bitcoin.policy import NETWORKS, _number, address, build, parse, read_key, script, witness
 from bitcoin.prove import THEORY, prove
 from compiler.errors import CompileError
@@ -94,6 +94,22 @@ class Bytes(unittest.TestCase):
         self.assertEqual(recorded["theory_sha256"], hashlib.sha256(THEORY.read_bytes()).hexdigest(),
                          "BitcoinPolicy.lean changed: run python3 -m bitcoin.core_check again")
         self.assertEqual(recorded["mismatches"], 0)
+
+
+class Waits(unittest.TestCase):
+    def test_the_receipt_is_about_these_scripts(self):
+        receipt = json.loads((ROOT / "bitcoin/wait-comparison.json").read_text(encoding="utf-8"))
+        self.assertEqual(receipt["theory_sha256"], hashlib.sha256(THEORY.read_bytes()).hexdigest())
+        waits = [int(n) for n in wait_check.WAITS.split(",")]
+        self.assertEqual([p["wait"] for p in receipt["policies"]], [*waits, 12960])
+        self.assertEqual(receipt["policies"][-1]["source"], FAMILY)
+        for policy in receipt["policies"]:
+            case, wait = wait_check.Case(policy["name"], policy["source"]), policy["wait"]
+            self.assertEqual((case.code.hex(), case.wait), (policy["witness_script"], wait))
+            early = [("one block early", wait - 1, 2, wait)] * (wait > 1)      # at age 0 the coin is not in the chain yet
+            self.assertEqual([(s["name"], s["age"], s["version"], s["sequence"]) for s in policy["spends"]],
+                             early + [(name, wait, version, sequence) for name, version, sequence, _ in wait_check.shapes(wait)])
+            self.assertEqual([s["name"] for s in policy["spends"] if s["core"] == "accepted"], ["on time"])
 
 
 @unittest.skipUnless(LEAN, "Lean is not installed")

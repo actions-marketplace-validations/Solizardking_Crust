@@ -2,6 +2,7 @@
 import json
 import shutil
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -13,7 +14,7 @@ PROGRAMS = ("piggy_bank", "agent_budget", "escrow", "token_escrow", "key_vault",
 def generate(program: str, folder: Path) -> dict:
     """Build the program, then run Studio's generator on its IDL, as the browser does."""
     out = folder / program
-    subprocess.run([str(ROOT / "crust"), "program", str(ROOT / f"examples/programs/{program}.crust"), "--out-dir", str(out)],
+    subprocess.run([sys.executable, str(ROOT / "crust"), "program", str(ROOT / f"examples/programs/{program}.crust"), "--out-dir", str(out)],
                    check=True, capture_output=True, cwd=ROOT)
     script = ("const {crustWeb3V4Client}=require(process.argv[1]);const fs=require('fs');"
               "const idl=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));"

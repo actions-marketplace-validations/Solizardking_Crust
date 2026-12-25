@@ -1,0 +1,4 @@
+# Receipts and locks pin the SHA-256 of files in this repository, so Git must
+# never change their bytes. Without this line, Git for Windows checks text files
+# out with CRLF line endings and the pinned hashes stop matching.
+* -text

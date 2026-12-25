@@ -1,6 +1,6 @@
 {
   "schema": "crust/contributor-directory/v1",
-  "snapshot": "2026-12-25T04:35:12Z",
+  "snapshot": "2026-12-25T19:24:32Z",
   "contributors": [
     {
       "github": "0sumTX",
@@ -46,6 +46,22 @@
       "community_entries": []
     },
     {
+      "github": "13914047962lyq-ops",
+      "bounties": [
+        {
+          "slot_id": "CL-03",
+          "title": "Deterministic synthetic replay transcripts",
+          "issue": "https://github.com/Solizardking/Crust/issues/559",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/559#issuecomment-8074289846"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "5200zlwz-droid",
       "bounties": [
         {
@@ -67,6 +83,24 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/364#issuecomment-8044755924"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "599665118",
+      "bounties": [
+        {
+          "slot_id": "CA-02",
+          "title": "Crust Anything: image-rs/imageproc automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/513",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/532",
+            "https://github.com/Solizardking/Crust/pull/532#issuecomment-8074613474",
+            "https://github.com/Solizardking/Crust/issues/513#issuecomment-8071796985"
           ]
         }
       ],
@@ -105,6 +139,22 @@
       "community_entries": []
     },
     {
+      "github": "azadmancha",
+      "bounties": [
+        {
+          "slot_id": "CA-10",
+          "title": "Crust Anything: rust-lang/libm automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/521",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/521#issuecomment-8071797582"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "BobAshfordWorks",
       "bounties": [
         {
@@ -125,6 +175,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/422#issuecomment-8053729394"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "caballian",
+      "bounties": [
+        {
+          "slot_id": "PL-01",
+          "title": "Percolator-Lean × Crust: Crust Oracle freshness reference model",
+          "issue": "https://github.com/Solizardking/Crust/issues/471",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/471#issuecomment-8067973784"
           ]
         }
       ],
@@ -177,10 +243,78 @@
           "slot_id": "CC-01",
           "title": "Crust-C: add a third prove-c profile — saturating fee-split",
           "issue": "https://github.com/Solizardking/Crust/issues/404",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/480",
+            "https://github.com/Solizardking/Crust/pull/480#issuecomment-8073138034",
+            "https://github.com/Solizardking/Crust/issues/404#issuecomment-8050935635"
+          ]
+        },
+        {
+          "slot_id": "CA-01",
+          "title": "Crust Anything: TheAlgorithms/Rust automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/512",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/512#issuecomment-8073226720"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "cjc-0",
+      "bounties": [
+        {
+          "slot_id": "PL-02",
+          "title": "Percolator-Lean × Crust: Abstract cumulative funding accounting",
+          "issue": "https://github.com/Solizardking/Crust/issues/471",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/493",
+            "https://github.com/Solizardking/Crust/pull/493#issuecomment-8070032195",
+            "https://github.com/Solizardking/Crust/issues/471#issuecomment-8070345613"
+          ]
+        },
+        {
+          "slot_id": "ACT-REVIEW-01",
+          "title": "Deploy action: independent security review",
+          "issue": "https://github.com/Solizardking/Crust/issues/504",
           "status": "active",
           "reward_sol": 0.25,
           "references": [
-            "https://github.com/Solizardking/Crust/issues/404#issuecomment-8050935635"
+            "https://github.com/Solizardking/Crust/issues/504#issuecomment-8074039317"
+          ]
+        },
+        {
+          "slot_id": "CA-07",
+          "title": "Crust Anything: rust-lang/log automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/518",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/530",
+            "https://github.com/Solizardking/Crust/pull/530#issuecomment-8074173888",
+            "https://github.com/Solizardking/Crust/issues/518#issuecomment-8071798324"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "Consultant97-droid",
+      "bounties": [
+        {
+          "slot_id": "BTC-R1",
+          "title": "Crust-Bitcoin amount and unit parity",
+          "issue": "https://github.com/Solizardking/Crust/issues/551",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/551#issuecomment-8074050242"
           ]
         }
       ],
@@ -204,10 +338,34 @@
           "slot_id": "SVMN-B03",
           "title": "SVM Notes: Portable checked arithmetic",
           "issue": "https://github.com/Solizardking/Crust/issues/334",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/411",
+            "https://github.com/Solizardking/Crust/issues/334#issuecomment-8068720440",
+            "https://github.com/Solizardking/Crust/issues/334#issuecomment-8042576580"
+          ]
+        },
+        {
+          "slot_id": "CQ-01",
+          "title": "CQ-01: independent Crust Query native add replay",
+          "issue": "https://github.com/Solizardking/Crust/issues/524",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/539",
+            "https://github.com/Solizardking/Crust/pull/539#issuecomment-8073047554",
+            "https://github.com/Solizardking/Crust/issues/524#issuecomment-8071799902"
+          ]
+        },
+        {
+          "slot_id": "CL-01",
+          "title": "Independent P0 client replay",
+          "issue": "https://github.com/Solizardking/Crust/issues/557",
           "status": "conditional",
           "reward_sol": 0.25,
           "references": [
-            "https://github.com/Solizardking/Crust/issues/334#issuecomment-8042576580"
+            "https://github.com/Solizardking/Crust/issues/557#issuecomment-8074049301"
           ]
         }
       ],
@@ -243,6 +401,60 @@
       "community_entries": []
     },
     {
+      "github": "dmulizhihui",
+      "bounties": [
+        {
+          "slot_id": "RERUN-01",
+          "title": "Rerun three Crust results: C programs",
+          "issue": "https://github.com/Solizardking/Crust/issues/444",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/506",
+            "https://github.com/Solizardking/Crust/pull/506#issuecomment-8069921203",
+            "https://github.com/Solizardking/Crust/issues/444#issuecomment-8070345387"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "dog-bean",
+      "bounties": [
+        {
+          "slot_id": "RERUN-03",
+          "title": "Rerun three Crust results: models",
+          "issue": "https://github.com/Solizardking/Crust/issues/444",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/486",
+            "https://github.com/Solizardking/Crust/pull/486#issuecomment-8071621825",
+            "https://github.com/Solizardking/Crust/issues/444#issuecomment-8058480930"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "EL2244",
+      "bounties": [
+        {
+          "slot_id": "DOCS-VI-01",
+          "title": "Vietnamese README and getting started translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/494",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/533",
+            "https://github.com/Solizardking/Crust/pull/533#issuecomment-8074506016",
+            "https://github.com/Solizardking/Crust/issues/494#issuecomment-8072374693"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "fir09",
       "bounties": [
         {
@@ -265,10 +477,28 @@
           "slot_id": "CUDA-01",
           "title": "GPU integer kernel parity",
           "issue": "https://github.com/Solizardking/Crust/issues/363",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/cuda-Crust/pull/2",
+            "https://github.com/Solizardking/cuda-Crust/pull/2#issuecomment-8072252323",
             "https://github.com/Solizardking/Crust/issues/363#issuecomment-8044755384"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "FluxSurgeDreamer",
+      "bounties": [
+        {
+          "slot_id": "DOCS-ID-01",
+          "title": "Indonesian README and getting started translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/488",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/488#issuecomment-8067967094"
           ]
         }
       ],
@@ -285,6 +515,38 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/235#issuecomment-8011545821"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "honru09",
+      "bounties": [
+        {
+          "slot_id": "PL-04",
+          "title": "Percolator-Lean × Crust: Reproducible toy kernel CU measurement",
+          "issue": "https://github.com/Solizardking/Crust/issues/471",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/471#issuecomment-8067973784"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "imansetiadi27",
+      "bounties": [
+        {
+          "slot_id": "CL-02",
+          "title": "Portable synthetic account fixtures",
+          "issue": "https://github.com/Solizardking/Crust/issues/558",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/558#issuecomment-8074289642"
           ]
         }
       ],
@@ -330,10 +592,66 @@
           "slot_id": "CC-05",
           "title": "Crust-C: independent shrinker reproducibility review",
           "issue": "https://github.com/Solizardking/Crust/issues/430",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/492",
+            "https://github.com/Solizardking/Crust/issues/430#issuecomment-8068473440",
             "https://github.com/Solizardking/Crust/issues/430#issuecomment-8052873503"
+          ]
+        },
+        {
+          "slot_id": "BTC-EVIDENCE-01",
+          "title": "Bitcoin prototype: evidence and reproducibility package",
+          "issue": "https://github.com/Solizardking/Crust/pull/436",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/436",
+            "https://github.com/Solizardking/Crust/pull/436#issuecomment-8069392321",
+            "https://github.com/Solizardking/Crust/pull/436#issuecomment-8068475586"
+          ]
+        },
+        {
+          "slot_id": "CA-05",
+          "title": "Crust Anything: dtolnay/ryu automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/516",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/516#issuecomment-8071798106"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "Mamco1ntrg",
+      "bounties": [
+        {
+          "slot_id": "CA-04",
+          "title": "Crust Anything: dtolnay/itoa automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/515",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/515#issuecomment-8071796759"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "mmajjd926-netizen",
+      "bounties": [
+        {
+          "slot_id": "CL-04",
+          "title": "Native host arithmetic research",
+          "issue": "https://github.com/Solizardking/Crust/issues/560",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/560#issuecomment-8074049529"
           ]
         }
       ],
@@ -373,6 +691,16 @@
           "references": [
             "https://github.com/Solizardking/Crust/issues/259#issuecomment-8013985760"
           ]
+        },
+        {
+          "slot_id": "WINDOWS-01",
+          "title": "Windows checkout and test portability",
+          "issue": "https://github.com/Solizardking/Crust/issues/485",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/485#issuecomment-8067733959"
+          ]
         }
       ],
       "community_entries": []
@@ -384,10 +712,24 @@
           "slot_id": "MB-04",
           "title": "MagicBlock: what happens when scheduler runs are missed",
           "issue": "https://github.com/Solizardking/Crust/issues/421",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/437",
+            "https://github.com/Solizardking/Crust/pull/437#issuecomment-8072461856",
             "https://github.com/Solizardking/Crust/issues/421#issuecomment-8051695452"
+          ]
+        },
+        {
+          "slot_id": "STK-02",
+          "title": "Synthetic stake lifecycle reference model",
+          "issue": "https://github.com/Solizardking/Crust/issues/548",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/573",
+            "https://github.com/Solizardking/Crust/pull/573#issuecomment-8074453634",
+            "https://github.com/Solizardking/Crust/issues/548#issuecomment-8074290300"
           ]
         }
       ],
@@ -406,6 +748,42 @@
             "https://github.com/Solizardking/Crust/pull/280",
             "https://github.com/Solizardking/Crust/issues/252#issuecomment-8016629486",
             "https://github.com/Solizardking/Crust/issues/252#issuecomment-8014262312"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "qq378678345-ship-it",
+      "bounties": [
+        {
+          "slot_id": "RERUN-02",
+          "title": "Rerun three Crust results: post-quantum programs",
+          "issue": "https://github.com/Solizardking/Crust/issues/444",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/487",
+            "https://github.com/Solizardking/Crust/pull/487#issuecomment-8071621081",
+            "https://github.com/Solizardking/Crust/issues/444#issuecomment-8067731531"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "Radz91",
+      "bounties": [
+        {
+          "slot_id": "PL-05",
+          "title": "Percolator-Lean × Crust: PropAMM pricing arithmetic comparison",
+          "issue": "https://github.com/Solizardking/Crust/issues/471",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/495",
+            "https://github.com/Solizardking/Crust/pull/495#issuecomment-8072459987",
+            "https://github.com/Solizardking/Crust/issues/471#issuecomment-8067973784"
           ]
         }
       ],
@@ -446,6 +824,16 @@
           "references": [
             "https://github.com/Solizardking/Crust/issues/420#issuecomment-8053878441",
             "https://github.com/Solizardking/Crust/issues/420#issuecomment-8051696738"
+          ]
+        },
+        {
+          "slot_id": "CA-08",
+          "title": "Crust Anything: serde-rs/json automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/519",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/519#issuecomment-8071798591"
           ]
         }
       ],
@@ -533,6 +921,16 @@
             "https://github.com/Solizardking/Crust/issues/418#issuecomment-8053778173",
             "https://github.com/Solizardking/Crust/issues/418#issuecomment-8051696329"
           ]
+        },
+        {
+          "slot_id": "CA-03",
+          "title": "Crust Anything: rust-itertools/itertools automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/514",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/514#issuecomment-8071797853"
+          ]
         }
       ],
       "community_entries": []
@@ -587,10 +985,28 @@
           "slot_id": "MB-02",
           "title": "MagicBlock: check compiled settlements against the ledger",
           "issue": "https://github.com/Solizardking/Crust/issues/419",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/484",
+            "https://github.com/Solizardking/Crust/pull/484#issuecomment-8071602475",
             "https://github.com/Solizardking/Crust/issues/419#issuecomment-8051695913"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "satoshi891102",
+      "bounties": [
+        {
+          "slot_id": "CL-05",
+          "title": "Crust Client onboarding and developer experience",
+          "issue": "https://github.com/Solizardking/Crust/issues/561",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/561#issuecomment-8074290074"
           ]
         }
       ],
@@ -657,6 +1073,16 @@
             "https://github.com/Solizardking/crust-svm/pull/17",
             "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8040750865",
             "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8037015914"
+          ]
+        },
+        {
+          "slot_id": "CA-09",
+          "title": "Crust Anything: image-rs/image automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/520",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/520#issuecomment-8074050034"
           ]
         }
       ],
@@ -737,16 +1163,50 @@
       "community_entries": []
     },
     {
+      "github": "wuru960429-art",
+      "bounties": [
+        {
+          "slot_id": "CA-06",
+          "title": "Crust Anything: rust-lang/regex automatic translation",
+          "issue": "https://github.com/Solizardking/Crust/issues/517",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/517#issuecomment-8074049834"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "xiaogui917",
       "bounties": [
         {
           "slot_id": "SVMN-B04",
           "title": "SVM Notes: Proof and fixture evidence taxonomy",
           "issue": "https://github.com/Solizardking/Crust/issues/335",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/476",
+            "https://github.com/Solizardking/Crust/pull/476#issuecomment-8074491505",
+            "https://github.com/Solizardking/Crust/issues/335#issuecomment-8042577286"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "Yulius03",
+      "bounties": [
+        {
+          "slot_id": "PL-03",
+          "title": "Percolator-Lean × Crust: Market liveness and keeper assumptions",
+          "issue": "https://github.com/Solizardking/Crust/issues/471",
           "status": "conditional",
           "reward_sol": 0.25,
           "references": [
-            "https://github.com/Solizardking/Crust/issues/335#issuecomment-8042577286"
+            "https://github.com/Solizardking/Crust/issues/471#issuecomment-8067973784"
           ]
         }
       ],

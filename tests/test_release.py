@@ -50,7 +50,12 @@ class AcceptanceTest(unittest.TestCase):
     def test_the_quick_checks_pass(self):
         for name in ("version", "pins", "installer", "contributors"):
             with self.subTest(name):
-                acceptance.CHECKS[name]()
+                try:
+                    acceptance.CHECKS[name]()
+                except acceptance.NotRun as why:  # the installer check needs a POSIX shell
+                    if name != "installer" or os.name != "nt":
+                        raise
+                    self.skipTest(str(why))
 
     @unittest.skipUnless(HAS_GIT, "needs a git checkout")
     def test_an_old_contributor_rule_or_a_loose_pin_is_caught(self):

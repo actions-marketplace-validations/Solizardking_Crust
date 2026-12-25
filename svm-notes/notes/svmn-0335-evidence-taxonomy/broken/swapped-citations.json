@@ -1,0 +1,92 @@
+{
+  "schema": "crust/svm-claim-index/v1",
+  "note_id": "SVMN-0335",
+  "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+  "generated_from": "Deliberately broken fixture: C03 and C04 source locators are swapped while each claim retains its own expected values.",
+  "claims": [
+    {
+      "id": "SVMN-0335-C03",
+      "statement": "The committed program-proof receipt records compiled program counter (272 ELF bytes) as proved: adds one, or rejects a bad account and u64 overflow.",
+      "evidence_class": "compiled-program",
+      "scope": {
+        "includes": "Compiled sBPF ELF instructions of counter (sha256 959e16ff326b1839d9f472c0848b04f34a4b0fc4d88ba6a03fd5f5bc1d38678a) checked against verify/programs.py as recorded in verify/receipts/program-proofs.json (12 paths, 335 queries).",
+        "does_not_establish": "Compute limits, loader behavior, runtime rollback correctness, whether the specification matches user intent, a security audit, or independent replay of the compiled-program checker on this host."
+      },
+      "source": {
+        "kind": "compiled-program-receipt",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "verify/receipts/program-proofs.json",
+        "sha256": "cef82de68c9ce7a7dbbb3fd5ac4e7805876f10ca9cd58f7052659a9d29b2ed33",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/programs/2"
+        },
+        "expected": {
+          "claim": "adds one, or rejects a bad account and u64 overflow",
+          "elf_sha256": "959e16ff326b1839d9f472c0848b04f34a4b0fc4d88ba6a03fd5f5bc1d38678a",
+          "program": "counter",
+          "status": "proved"
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": "verify/ compiled-program checker (as recorded in receipt)",
+        "checker_result": "proved (12 paths, 335 queries)"
+      },
+      "limitations": [
+        "The compiled-program checker was not rerun here (Z3 is not installed on this host).",
+        "Receipt limits trust the checker's sBPF model, Z3 refutations, Solana's input layout, and runtime rollback on error; excludes compute limits, loader, specification suitability, and audit claims."
+      ]
+    },
+    {
+      "id": "SVMN-0335-C04",
+      "statement": "The committed program-proof receipt records compiled program checked-debit (232 ELF bytes) as proved: succeeds exactly when after = before - amount without underflow.",
+      "evidence_class": "compiled-program",
+      "scope": {
+        "includes": "Compiled sBPF ELF instructions of checked-debit (sha256 584fc5e5b9f58f9c58af1e13a44e0c3601194346b172a7ac8377ceb351fcd147) checked against verify/programs.py as recorded in verify/receipts/program-proofs.json (7 paths, 78 queries).",
+        "does_not_establish": "Compute limits, loader behavior, runtime rollback correctness, whether the specification matches user intent, a security audit, or independent replay of the compiled-program checker on this host."
+      },
+      "source": {
+        "kind": "compiled-program-receipt",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "verify/receipts/program-proofs.json",
+        "sha256": "cef82de68c9ce7a7dbbb3fd5ac4e7805876f10ca9cd58f7052659a9d29b2ed33",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/programs/1"
+        },
+        "expected": {
+          "claim": "succeeds exactly when after = before - amount without underflow",
+          "elf_sha256": "584fc5e5b9f58f9c58af1e13a44e0c3601194346b172a7ac8377ceb351fcd147",
+          "program": "checked-debit",
+          "status": "proved"
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "not_run",
+        "replay_command": null,
+        "checker": "verify/ compiled-program checker (as recorded in receipt)",
+        "checker_result": "proved (7 paths, 78 queries)"
+      },
+      "limitations": [
+        "The compiled-program checker was not rerun here (Z3 is not installed on this host).",
+        "Receipt limits trust the checker's sBPF model, Z3 refutations, Solana's input layout, and runtime rollback on error; excludes compute limits, loader, specification suitability, and audit claims."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "SVMN-0335-U03",
+      "related_claim": "SVMN-0335-C03",
+      "reason": "The verify/ compiled-program checker was not rerun on this host (Z3 not installed); counter remains a cited receipt only."
+    },
+    {
+      "id": "SVMN-0335-U04",
+      "related_claim": "SVMN-0335-C04",
+      "reason": "The verify/ compiled-program checker was not rerun on this host (Z3 not installed); checked-debit remains a cited receipt only."
+    }
+  ]
+}

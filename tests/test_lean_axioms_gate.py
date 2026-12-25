@@ -9,6 +9,7 @@ committed tree. The real-toolchain pass over the committed files is
 the gate's own CI job (.github/workflows/lean-axioms-gate.yml).
 """
 import importlib.util
+import os
 import sys
 import tempfile
 import unittest
@@ -144,6 +145,10 @@ class CheckFileTests(unittest.TestCase):
         lean = tmp / "fake-lean"
         lean.write_text(fake_lean_source, encoding="utf-8")
         lean.chmod(0o755)
+        if os.name == "nt":  # Windows does not start a script by its #! line
+            starter = tmp / "fake-lean.cmd"
+            starter.write_text(f'@"{sys.executable}" "{lean}" %*\n')
+            lean = starter
         result = gate.check_file(tmp, "Model.lean", str(lean))
         # The temporary gate copy is always removed, and the source
         # is byte-identical afterwards.

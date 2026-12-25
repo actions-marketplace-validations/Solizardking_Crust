@@ -1,0 +1,77 @@
+   Compiling five8_core v1.0.0
+   Compiling solana-program-error v3.0.1
+   Compiling solana-sanitize v3.0.1
+   Compiling solana-define-syscall v5.4.0
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling solana-define-syscall v4.0.1
+   Compiling bs58 v0.5.1
+   Compiling solana-hash v4.7.0
+   Compiling solana-shake v0.1.1
+   Compiling five8_const v1.0.0
+   Compiling five8 v1.0.0
+   Compiling solana-ml-dsa v0.1.0
+   Compiling solana-program-memory v3.1.0
+   Compiling solana-sha256-hasher v3.1.0
+   Compiling solana-address v2.10.0
+   Compiling solana-sdk-ids v3.1.0
+   Compiling solana-get-sysvar v1.0.0
+   Compiling solana-pubkey v4.4.0
+   Compiling solana-account-info v3.2.0
+   Compiling solana-sysvar-id v3.1.0
+   Compiling solana-program-entrypoint v3.1.1
+   Compiling syn v2.0.119
+   Compiling solana-sdk-macro v3.0.1
+   Compiling solana-clock v4.0.0
+   Compiling crust-pq-verifier v0.1.0 (/root/crust_pq/examples/pq-registry-gate/verifier)
+    Finished `release` profile [optimized] target(s) in 11.18s
+crust_pq_verifier.so: OK
+/root/crust_pq/examples/pq-registry-gate/program.crust: ok
+classical_alone_denied: proved via lean-local
+unregistered_denied: proved via lean-local
+accepted_iff: proved via lean-local
+hybrid_before_cutover: proved via lean-local
+pq_only_after_cutover: proved via lean-local
+expired_denied: proved via lean-local
+key_set_after_cutover_denied: proved via lean-local
+bindings_required: proved via lean-local
+receipt -> /tmp/tmp.1pFzvKmo8K/receipt.json
+VERIFIED: 8/8 obligations proved (model-level)
+obligation classical_alone_denied: kernel re-check accepted, axioms match
+obligation unregistered_denied: kernel re-check accepted, axioms match
+obligation accepted_iff: kernel re-check accepted, axioms match
+obligation hybrid_before_cutover: kernel re-check accepted, axioms match
+obligation pq_only_after_cutover: kernel re-check accepted, axioms match
+obligation expired_denied: kernel re-check accepted, axioms match
+obligation key_set_after_cutover_denied: kernel re-check accepted, axioms match
+obligation bindings_required: kernel re-check accepted, axioms match
+receipt verified: every obligation proved (model-level; local kernel evidence re-checked, non-local evidence labeled)
+obligation classical_alone_denied: kernel re-check accepted, axioms match
+obligation unregistered_denied: kernel re-check accepted, axioms match
+obligation accepted_iff: kernel re-check accepted, axioms match
+obligation hybrid_before_cutover: kernel re-check accepted, axioms match
+obligation pq_only_after_cutover: kernel re-check accepted, axioms match
+obligation expired_denied: kernel re-check accepted, axioms match
+obligation key_set_after_cutover_denied: kernel re-check accepted, axioms match
+obligation bindings_required: kernel re-check accepted, axioms match
+receipt verified: every obligation proved (model-level; local kernel evidence re-checked, non-local evidence labeled)
+test_every_scenario (tests.test_pq_registry_gate.EndToEnd.test_every_scenario) ... ok
+test_without_the_freeze_the_ed25519_forger_wins (tests.test_pq_registry_gate.EndToEnd.test_without_the_freeze_the_ed25519_forger_wins)
+The control: the 6105 rule, and nothing else, stops the key swap after the cutover. ... ok
+test_results_are_for_these_files (tests.test_pq_registry_gate.Saved.test_results_are_for_these_files) ... ok
+test_cutover_is_in_the_bytes (tests.test_pq_registry_gate.Source.test_cutover_is_in_the_bytes) ... ok
+test_layout_is_the_registrys (tests.test_pq_registry_gate.Source.test_layout_is_the_registrys) ... ok
+test_the_rule_is_svm_000001_verbatim (tests.test_pq_registry_gate.Source.test_the_rule_is_svm_000001_verbatim) ... ok
+test_bytes_match_source_and_hand_written_rule (tests.test_pq_registry_gate.Symbolic.test_bytes_match_source_and_hand_written_rule) ... ok
+test_changed_rules_are_caught (tests.test_pq_registry_gate.Symbolic.test_changed_rules_are_caught) ... ok
+test_cutting_the_record_to_size_does_not_help (tests.test_pq_gate_registry_link.Execution.test_cutting_the_record_to_size_does_not_help) ... ok
+test_the_gate_refuses_a_registry_record (tests.test_pq_gate_registry_link.Execution.test_the_gate_refuses_a_registry_record) ... ok
+test_a_registry_commitment_is_not_a_key (tests.test_pq_gate_registry_link.Layout.test_a_registry_commitment_is_not_a_key) ... ok
+test_length_tag_and_cutover_differ (tests.test_pq_gate_registry_link.Layout.test_length_tag_and_cutover_differ) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.684s
+
+OK
+EXIT=0

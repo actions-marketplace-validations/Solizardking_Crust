@@ -112,14 +112,14 @@ def spend(coin, version, sequence, out, items):
 
 
 class Core:
-    def __init__(self, binary):
+    def __init__(self, binary, *options):
         self.dir = Path(tempfile.mkdtemp(prefix="crust-regtest-"))
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
         self.process = subprocess.Popen(
             [binary, "-regtest", f"-datadir={self.dir}", f"-rpcport={self.port}", "-server", "-listen=0", "-connect=0",
-             "-dnsseed=0", "-fixedseeds=0", "-disablewallet", "-printtoconsole=0", f"-mocktime={START}"],
+             "-dnsseed=0", "-fixedseeds=0", "-disablewallet", "-printtoconsole=0", f"-mocktime={START}", *options],
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         cookie, end = self.dir / "regtest" / ".cookie", time.time() + 40
         while True:

@@ -2,6 +2,7 @@
 
 > Crust is a language and toolchain for Solana programs whose rules you can check. Write a program and its rules in one file, and Crust compiles it to sBPF v3 and proves the rules on the compiled bytes with Z3. Lean 4 can also check separate specs. It is an open-source, unaudited developer preview.
 
+- [Bounty onboarding](https://crust.trade/bounty.md): one-link workflow for agents and humans; approval, activation, evidence, review and private claims
 - [Agent skill](https://crust.trade/SKILL.md): when to use Crust, MCP tools, CLI commands and how to report results
 - [Agent runbook](https://crust.trade/CRUST.md): the longer, pinned workflow
 - [MCP server](https://crust.trade/mcp): Streamable HTTP, POST only, no key

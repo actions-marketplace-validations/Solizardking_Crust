@@ -1,0 +1,12 @@
+{
+  "claims_checked": 8,
+  "classes": {
+    "author-reported": 2,
+    "compiled-program": 2,
+    "fixture": 2,
+    "model": 2
+  },
+  "errors": [],
+  "index": "svm-notes/notes/svmn-0335-evidence-taxonomy/claims.json",
+  "valid": true
+}

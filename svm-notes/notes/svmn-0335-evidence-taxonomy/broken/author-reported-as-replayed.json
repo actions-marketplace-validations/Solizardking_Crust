@@ -1,0 +1,56 @@
+{
+  "schema": "crust/svm-claim-index/v1",
+  "note_id": "SVMN-0335",
+  "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+  "generated_from": "Deliberately broken fixture: author-reported C07 claims replay_status replayed_pass.",
+  "claims": [
+    {
+      "id": "SVMN-0335-C07",
+      "statement": "SVMN-0332 receipt records the author's Apple clang arm64 macOS comment-variant build as 297 source bytes and 400 object bytes with object sha256 af25c23b54b9298ca7b85b8e749e796ff7141ee4daf5d24a6fe4ecf3a43f5b0f (same object sha256 recorded for builds.first).",
+      "evidence_class": "author-reported",
+      "scope": {
+        "includes": "The author-recorded builds.comment metadata in svm-notes/notes/svmn-0332-host-provenance/receipt.json for Apple clang version 21.0.0 (clang-2100.1.1.101) on arm64-apple-darwin25.4.0.",
+        "does_not_establish": "Independent replay on arm64 macOS, cross-host byte equality, arithmetic or compiler correctness, or VM behavior."
+      },
+      "source": {
+        "kind": "author-report",
+        "pinned_revision": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+        "path": "svm-notes/notes/svmn-0332-host-provenance/receipt.json",
+        "sha256": "dc81a3df27db8ebe56ad443739e280e213a1229913dd3b79f2de60c2ac78487b",
+        "locator": {
+          "type": "json_pointer",
+          "pointer": "/builds/comment"
+        },
+        "expected": {
+          "object": {
+            "bytes": 400,
+            "sha256": "af25c23b54b9298ca7b85b8e749e796ff7141ee4daf5d24a6fe4ecf3a43f5b0f"
+          },
+          "source": {
+            "bytes": 297,
+            "sha256": "20ff529270ca69f5edad666b6a0a0e8df1059a1e7bdb667c59ff3a1021eff67a"
+          }
+        }
+      },
+      "verification": {
+        "citation_status": "supports",
+        "replay_status": "replayed_pass",
+        "replay_command": "python3 -IB ../svmn-0332-host-provenance/replay.py --archive",
+        "checker": null,
+        "checker_result": null
+      },
+      "limitations": [
+        "Author host and toolchain only (Apple clang 21.0.0 on arm64-apple-darwin25.4.0); exact macOS replay cannot be performed on this Linux host and remains pending per SVMN-0332.",
+        "The cited pointer binds /builds/comment only; equality with /builds/first.object.sha256 (same digest af25c23b...) is noted from the same receipt.json rather than checked by a single pointer.",
+        "Hashes identify recorded bytes, not independent proof that the objects were rebuilt or match on another host."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "SVMN-0335-U05",
+      "related_claim": "SVMN-0335-C07",
+      "reason": "Exact replay of the Apple clang 21.0.0 arm64-apple-darwin25.4.0 build receipt is pending per SVMN-0332 and cannot be run on this Linux host."
+    }
+  ]
+}

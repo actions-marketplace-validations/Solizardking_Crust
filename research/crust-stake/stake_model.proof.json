@@ -1,0 +1,90 @@
+{
+  "schema": "crust/program-proof/v1",
+  "program": "stake_model",
+  "network": "both",
+  "source_sha256": "69c52bc3137a20bc1f7f1ae5ac92217f13857307c5e27ec6919c1ef4c7e322e4",
+  "elf_sha256": "a345411dfc02d1cc5db6bcab27114fe87e3085a061e05314cd90a3c7a5ffe952",
+  "elf_bytes": 1704,
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "f9ef37227143f10508c03384b0e5c53a73ae6c1fc527ba34dd3841debbf8c57e",
+    "z3": "5.5.0"
+  },
+  "bytes": {
+    "status": "proved",
+    "paths": 80,
+    "queries": 1316
+  },
+  "rules": [
+    {
+      "instruction": "open",
+      "rule": "ensure record.delegated == 0",
+      "line": 17,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always delegated <= total (record: StakeRecord)",
+      "line": 11,
+      "status": "proved"
+    },
+    {
+      "instruction": "delegate_units",
+      "rule": "ensure record.delegated == old(record.delegated) + units",
+      "line": 25,
+      "status": "proved"
+    },
+    {
+      "instruction": "delegate_units",
+      "rule": "ensure record.total == old(record.total)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "delegate_units",
+      "rule": "always owner == old(owner) (record: StakeRecord)",
+      "line": 10,
+      "status": "proved"
+    },
+    {
+      "instruction": "delegate_units",
+      "rule": "always delegated <= total (record: StakeRecord)",
+      "line": 11,
+      "status": "proved"
+    },
+    {
+      "instruction": "release_units",
+      "rule": "ensure record.delegated == old(record.delegated) - units",
+      "line": 34,
+      "status": "proved"
+    },
+    {
+      "instruction": "release_units",
+      "rule": "ensure record.total == old(record.total)",
+      "line": 35,
+      "status": "proved"
+    },
+    {
+      "instruction": "release_units",
+      "rule": "always owner == old(owner) (record: StakeRecord)",
+      "line": 10,
+      "status": "proved"
+    },
+    {
+      "instruction": "release_units",
+      "rule": "always delegated <= total (record: StakeRecord)",
+      "line": 11,
+      "status": "proved"
+    }
+  ],
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "status": "proved",
+  "seconds": 1.4
+}

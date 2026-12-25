@@ -114,9 +114,15 @@ class Test(unittest.TestCase):
 
     def test_bad_program_paths(self):
         (self.temp / "out.so").write_bytes(ELF)
-        (self.repo / "link.so").symlink_to(self.temp / "out.so")
+        names = ["../out.so", str(self.repo / "app.so"), "none.so", "text.so", ""]
+        try:
+            (self.repo / "link.so").symlink_to(self.temp / "out.so")
+            names.append("link.so")
+        except OSError:  # a normal Windows account may not create links
+            if os.name != "nt":
+                raise
         (self.repo / "text.so").write_text("no")
-        for name in ("../out.so", str(self.repo / "app.so"), "link.so", "none.so", "text.so", ""):
+        for name in names:
             with self.subTest(name), self.assertRaises(br.ReceiptError):
                 br.create(self.repo, [name], env={})
         with self.assertRaises(br.ReceiptError):

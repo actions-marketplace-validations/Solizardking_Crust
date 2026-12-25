@@ -119,7 +119,7 @@ def _check(source):
 
 def _tool(name, args):
     from studio import toolchain
-    return {"crust_check": toolchain.check, "crust_compile": toolchain.compile_source}[name](**args)
+    return {"crust_check": toolchain.check, "crust_compile": toolchain.compile_source, "crust_compute_profile": toolchain.compute_profile}[name](**args)
 
 
 OPERATIONS = {"build": _build, "prove": _prove, "pipeline": _pipeline, "check": _check, "tool": _tool}

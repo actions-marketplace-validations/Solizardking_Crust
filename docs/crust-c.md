@@ -30,19 +30,23 @@ Crust-C reports both as undefined instead of choosing GCC's answer.
 
 ## What `prove-c` can prove
 
-`prove-c` accepts much less than this table. Everything outside these two shapes
+`prove-c` accepts much less than this table. Everything outside these three shapes
 is refused, and no receipt is written.
 
 | Profile | Shape | Proved | Recognized and refuted |
 | --- | --- | --- | --- |
 | Constant-product quote | [`swap_quote`](../fixtures/crust-c/swap_quote/README.md) | Division defined, matches the spec, agrees with the narrow form where that is safe | The all-`uint64_t` version, which wraps |
 | Capped debit | [`capped_debit`](../fixtures/crust-c/capped_debit/README.md) | A successful debit leaves the exact balance, a refusal leaves it unchanged, matches the spec | No overdraft check, and `>=` in place of `>` |
+| Saturating fee split | [`fee_split`](../fixtures/crust-c/fee_split/README.md) | The product fits, the share is capped at the amount, the share and remainder sum exactly to the amount, matches the spec | Both halves rounded down, which loses a unit |
+
+Every receipt is evidence about the C model. It is not a proof about compiled
+machine code, and it is not an audit.
 
 `check-c --spec` prints which profile applies.
 
 ## Native Crust ports
 
-Both fixtures are also written as native Crust specs and proved with
+The first two fixtures are also written as native Crust specs and proved with
 the toolchain prover: [`capped_debit`](../fixtures/crust-c/native/capped_debit.crust)
 carries the same three claims as the C receipt, and
 [`swap_quote`](../fixtures/crust-c/native/swap_quote.crust) is the
@@ -152,10 +156,10 @@ fixtures/crust-c/baseline.sh /tmp/crust-c-baseline
 
 This needs GCC and Lean 4.36.0. It checks the Lean model, runs the tests and
 fails if any are skipped, runs the differential twice and requires identical
-output, then replays both examples. Results go to three folders:
+output, then replays the three examples. Results go to three folders:
 
 | Folder | Contents |
 | --- | --- |
-| `reference/` | The two proved receipts, test log, axiom list and differential receipt |
-| `refuted/` | The wrapping quote and the two wrong debits, each refuted with a counterexample |
+| `reference/` | The three proved receipts, test log, axiom list and differential receipt |
+| `refuted/` | The wrapping quote, the two wrong debits and the fee split that loses a unit, each refuted with a counterexample |
 | `unproved/` | The error from `prove-c` without Lean. No receipt is written |

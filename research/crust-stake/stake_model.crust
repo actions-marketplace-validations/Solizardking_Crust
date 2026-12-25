@@ -1,0 +1,36 @@
+// Local, synthetic stake bookkeeping model. Does not move lamports, invoke
+// the Solana Stake program, observe epochs or implement staking rewards.
+program stake_model;
+
+account StakeRecord {
+    owner: key,
+    total: u64,
+    delegated: u64,
+
+    always owner == old(owner);
+    always delegated <= total;
+}
+
+instruction open(record: new StakeRecord, owner: signer, total: u64) {
+    record.owner = owner;
+    record.total = total;
+    ensure record.delegated == 0;
+}
+
+instruction delegate_units(record: mut StakeRecord, owner: signer, units: u64) {
+    require owner == record.owner;
+    require units > 0;
+    require units <= record.total - record.delegated;
+    record.delegated = record.delegated + units;
+    ensure record.delegated == old(record.delegated) + units;
+    ensure record.total == old(record.total);
+}
+
+instruction release_units(record: mut StakeRecord, owner: signer, units: u64) {
+    require owner == record.owner;
+    require units > 0;
+    require units <= record.delegated;
+    record.delegated = record.delegated - units;
+    ensure record.delegated == old(record.delegated) - units;
+    ensure record.total == old(record.total);
+}

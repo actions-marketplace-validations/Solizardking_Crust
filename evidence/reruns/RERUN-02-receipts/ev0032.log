@@ -1,0 +1,13 @@
+ml-dsa: passed  (subset vectors)
+  cryptography   passed       passed=93 failed=0 skipped=75
+  rust:ml-dsa    passed       passed=93 failed=0 skipped=27
+slh-dsa: passed  (subset vectors)
+  cryptography   not-run      passed=0 failed=0 skipped=0  -- cryptography (the only PQ provider pinned in requirements-pq.txt) has no SLH-DSA API, and Crust's Python code does not use SLH-DSA
+  rust:slh-dsa   passed       passed=144 failed=0 skipped=0
+falcon: passed  (subset vectors)
+  python:falcon_round3 passed       passed=20 failed=0 skipped=0
+  rust:fn-dsa    incompatible passed=0 failed=0 skipped=10 incompatible=30  -- fn-dsa 0.4.0 is Pornin's pre-standard 'best guess' FN-DSA (its README: keys and signatures are NOT backward compatible and will change again with the FIPS 206 draft). Its verifying-key and signing-key encodings differ from Falcon round-3 (e.g. little-endian 14-bit packing of h), so it rejects the round-3 KAT keys at decode. This is a format incompatibility, not a measured conformance failure; there is no official vector set in fn-dsa 0.4.0's format.
+fn-dsa: pending-standard  (subset vectors)
+  rust:fn-dsa    passed       passed=70 failed=0 skipped=0
+results written to ../rerun-pq
+EXIT=0

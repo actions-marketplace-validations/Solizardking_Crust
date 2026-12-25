@@ -1,0 +1,74 @@
+{
+  "artifacts": [
+    {
+      "name": "corpus.csv (regenerated, not committed)",
+      "sha256": "4958914a15b04cb23768355e1f699543a3695435e6ca3896644424348751d304"
+    },
+    {
+      "name": "canonical output (all four runs)",
+      "sha256": "2c8830c17ebb8567cd316f79697712de1e8f4fac5dfbbb7e2377d722743fd334"
+    }
+  ],
+  "bounty": "SVMN-B03",
+  "claims": [
+    {
+      "category": "fixture",
+      "claim": "Rust checked_add/checked_sub host builds agree byte-for-byte on Linux and macOS, debug and release, over 146344 synthetic cases, matching an independent Python big-integer oracle",
+      "mismatches": 0,
+      "rows": 146344,
+      "status": "linux_and_macos_actions_passed"
+    }
+  ],
+  "independent_review": {
+    "reviewer": null,
+    "status": "pending"
+  },
+  "issue": "https://github.com/Solizardking/Crust/issues/334",
+  "limitations": [
+    "Host builds only; no SBF/on-chain execution claim.",
+    "Exhaustive only for u8; wider types boundary + fixed-seed sample, untested pairs unproved.",
+    "Oracle and verifier share Python; Rust runner is the independent implementation.",
+    "A SHA-256 receipt identifies bytes; it is not proof of correctness."
+  ],
+  "note_id": "SVMN-0334",
+  "platforms": [
+    {
+      "arch": "x86_64",
+      "debug": "0 mismatches",
+      "os": "Linux",
+      "release": "0 mismatches"
+    },
+    {
+      "arch": "arm64",
+      "canonical_output_sha256": "2c8830c17ebb8567cd316f79697712de1e8f4fac5dfbbb7e2377d722743fd334",
+      "corpus_sha256": "4958914a15b04cb23768355e1f699543a3695435e6ca3896644424348751d304",
+      "debug": "0 mismatches",
+      "os": "macOS (GitHub-hosted runner)",
+      "release": "0 mismatches"
+    }
+  ],
+  "reproduction": {
+    "actions_run": "https://github.com/creasylol/Crust/actions/runs/51743548485",
+    "commands": [
+      "python3 gen_corpus.py corpus.csv",
+      "python3 verify.py corpus.csv",
+      "rustc --edition 2021 -C debug-assertions=on -o runner-debug runner.rs && ./runner-debug corpus.csv out-debug.csv",
+      "rustc --edition 2021 -O -o runner-release runner.rs && ./runner-release corpus.csv out-release.csv",
+      "sha256sum corpus.csv out-debug.csv out-release.csv"
+    ],
+    "corpus": "exhaustive u8 add/sub (131072) + boundary pairs u64/i64/u128 + 2000 seeded samples/type",
+    "negative_control": "one corrupted expected value -> exactly 1 mismatch, exit 1, in both verify.py and runner.rs",
+    "passed": 146344,
+    "seed": 20261224,
+    "status": "passed",
+    "total": 146344
+  },
+  "schema": "crust/svm-note-evidence/v1",
+  "source_commit": "18d5da63b3ad2727578598fb6607074e7321ef0e",
+  "toolchain": {
+    "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25) on Linux author host; GitHub-hosted runner versions in actions_run",
+    "prover": null,
+    "python": "3.12.3 on Linux author host",
+    "vm": null
+  }
+}

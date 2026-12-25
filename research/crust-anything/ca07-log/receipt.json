@@ -1,0 +1,165 @@
+{
+  "schema": "crust-anything/ca07-receipt/v1",
+  "lane": "CA-07",
+  "source_repo": "https://github.com/rust-lang/log",
+  "source_revision": "38d4dd42bac93ebca745e1d5e935205275ae8861",
+  "crate_version": "0.4.35",
+  "license": "MIT OR Apache-2.0",
+  "reference_note": "Blood Anything reports 36/81 active bodies on its own macOS arm64 nightly-2026-10-01 profile; kept distinct from this 277-body static source-scan denominator (69 test excluded, 261 blocked non-test visible).",
+  "tool_versions": {
+    "python": "3.14.4",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "cargo": null,
+    "rust_docker_image": "rust:1.85-slim (sha256:9f841bbe9e7d8e37ceb96ed907265a3a0df7f44e3737d0b100e7907a679acb36)"
+  },
+  "counts": {
+    "denominator_non_test_source_bodies": 277,
+    "denominator_test_bodies_excluded": 69,
+    "generated": 16,
+    "type_checked": 16,
+    "executable": 16,
+    "runtime_tested": 16,
+    "formally_proved": 0,
+    "blocked_non_test": 261
+  },
+  "runtime_rust_comparison": true,
+  "runtime_rust_comparison_note": "All 16/16 automatically lowered functions replayed against pinned rustc 1.85.1 (rust:1.85-slim, --edition 2021 -C overflow-checks=yes) via diff_harness.rs and run_diff.py: 200/200 vectors matched (189 ok + 11 trap/panic, 0 mismatched). Recorded in diff_results.json.",
+  "generated_functions": [
+    {
+      "crust_name": "level_eq_level_filter",
+      "source_id": "log::src/lib.rs::PartialEq < LevelFilter > for Level::eq#L510",
+      "lowering_rule": "repr_usize_eq",
+      "source_body_sha256": "f6b61a8062c7502ea13f4b32e94629b88c05bceaff2bd9eb1204d273ddf73469",
+      "target_sha256": "ce714bb0c95b5ad11e1420691a19747905dda780eefe91bacf873e207004953d"
+    },
+    {
+      "crust_name": "level_partial_cmp_level_filter",
+      "source_id": "log::src/lib.rs::PartialOrd < LevelFilter > for Level::partial_cmp#L517",
+      "lowering_rule": "repr_usize_total_cmp_ordering_u64",
+      "source_body_sha256": "d1d72688fa6b7c787dc32bb52631ad874d0dfd02479aa8e2dee2968be316f0da",
+      "target_sha256": "fc5a4b27d7a71942f4fd56cb5251f44b7e0a54cbb2fd20cad0a80acf739272bc"
+    },
+    {
+      "crust_name": "level_from_usize",
+      "source_id": "log::src/lib.rs::Level::from_usize#L542",
+      "lowering_rule": "repr_usize_match_option_zero_none",
+      "source_body_sha256": "25f95f1f366471e1333eb71edf8cc6cd161004026e334ce633a672cb4231d3ec",
+      "target_sha256": "0fb06fadff54d2b00a0d66571e1363bf3dcd56054ca6ae587f2ff1ae1bc25a13"
+    },
+    {
+      "crust_name": "level_max",
+      "source_id": "log::src/lib.rs::Level::max#L555",
+      "lowering_rule": "enum_unit_variant_const",
+      "source_body_sha256": "5e099cdc5419386d20577c4b67c3e0277b5ba37e5392a299c16b36e9f227a6b1",
+      "target_sha256": "a6939fae191a0ff3313e91e195b40f053fe2dff93ad47492e261eed65570fa1b"
+    },
+    {
+      "crust_name": "level_to_level_filter",
+      "source_id": "log::src/lib.rs::Level::to_level_filter#L561",
+      "lowering_rule": "repr_usize_option_unwrap_trap",
+      "source_body_sha256": "b1bb7661b1f29698a7bcc5e6695b25e43bdebe82e4662a5ce16dfc09fdadebe6",
+      "target_sha256": "de849a8ee9c6aabf20b6a8e1630fe65a5a6e5efb18dd9df39cf544383b20e428"
+    },
+    {
+      "crust_name": "level_as_str",
+      "source_id": "log::src/lib.rs::Level::as_str#L568",
+      "lowering_rule": "const_str_array_index_to_match",
+      "source_body_sha256": "d41f6b82442ab6b0508d52e9ad4ed45e92e2bc865dda3e807d55ca5923aed711",
+      "target_sha256": "34b7c767c8a4cdfde4a0ed4d0c90661a37ffb8fa6312f857e9cf7324775c619c"
+    },
+    {
+      "crust_name": "level_increment_severity",
+      "source_id": "log::src/lib.rs::Level::increment_severity#L606",
+      "lowering_rule": "checked_add_option_unwrap_or",
+      "source_body_sha256": "4f3d53e9b4f99bb10d08fea7d08ffa81856aa5d9a2973063897eb336dbd13304",
+      "target_sha256": "8d7095af0b0688f43b56cf754024428c218a3ccb22466e2c58a22355ffacb26d"
+    },
+    {
+      "crust_name": "level_decrement_severity",
+      "source_id": "log::src/lib.rs::Level::decrement_severity#L627",
+      "lowering_rule": "saturating_sub_option_unwrap_or",
+      "source_body_sha256": "ee6661c8907b8db7a5d073255e634143df28e25ef782cb4c197cd2dc24c1cd21",
+      "target_sha256": "ec7adc918e559705d19a26476224194161a41d7a06918367dd42fb7dca162051"
+    },
+    {
+      "crust_name": "level_filter_eq_level",
+      "source_id": "log::src/lib.rs::PartialEq < Level > for LevelFilter::eq#L660",
+      "lowering_rule": "symmetric_eq_delegate",
+      "source_body_sha256": "9592fa8558dc0526325298dca41bd96a1ae7fd745aba248e95ef8e6a2562b4a0",
+      "target_sha256": "0651d6501ecda9031adeb37ad57777d5b36b7eb53eceed88b977814ecfd8dd42"
+    },
+    {
+      "crust_name": "level_filter_partial_cmp_level",
+      "source_id": "log::src/lib.rs::PartialOrd < Level > for LevelFilter::partial_cmp#L667",
+      "lowering_rule": "repr_usize_total_cmp_ordering_u64",
+      "source_body_sha256": "70b0124fe3aba4f2622c9f6101eb9a705f9faf4d9a5e186dee032c134bf61411",
+      "target_sha256": "dccaceb89f31f52f51bc1b142c81a6c046c27fc850b439b3838393f3e8c6dbdb"
+    },
+    {
+      "crust_name": "level_filter_from_usize",
+      "source_id": "log::src/lib.rs::LevelFilter::from_usize#L692",
+      "lowering_rule": "repr_usize_match_option_u64max_none",
+      "source_body_sha256": "27a96920687e159b5c4032b95fc55048129755a1ca2fe63bd371e6afb63b4d23",
+      "target_sha256": "45310d821fd315c8f193287a2086d5b8cb4fd048e55100f2522163742e6a32d3"
+    },
+    {
+      "crust_name": "level_filter_max",
+      "source_id": "log::src/lib.rs::LevelFilter::max#L706",
+      "lowering_rule": "enum_unit_variant_const",
+      "source_body_sha256": "8fe946e4b2de0464f5b8e05c742372a227cfff2388cac25a3a5ec0fcda6c0e7c",
+      "target_sha256": "d8285346ae5d6da3dfff65e0cd66a1a408b57a118ceaa80220e3d7d7ff92be67"
+    },
+    {
+      "crust_name": "level_filter_to_level",
+      "source_id": "log::src/lib.rs::LevelFilter::to_level#L714",
+      "lowering_rule": "delegate_from_usize_option",
+      "source_body_sha256": "64d424ba611f89ef272a3537cb1785a0a5c4c5fecff8cd30b7c3b6d18765e0ca",
+      "target_sha256": "38060aac49d3538ea55a3964e06579926c54bd8f34634c3541e815efdd8e80fb"
+    },
+    {
+      "crust_name": "level_filter_as_str",
+      "source_id": "log::src/lib.rs::LevelFilter::as_str#L721",
+      "lowering_rule": "const_str_array_index_to_match",
+      "source_body_sha256": "d41f6b82442ab6b0508d52e9ad4ed45e92e2bc865dda3e807d55ca5923aed711",
+      "target_sha256": "23f79f9330183f3c423df83b1ba6a6ff6ffd92b617eb4cd83c649a5f820273b7"
+    },
+    {
+      "crust_name": "level_filter_increment_severity",
+      "source_id": "log::src/lib.rs::LevelFilter::increment_severity#L759",
+      "lowering_rule": "checked_add_option_unwrap_or",
+      "source_body_sha256": "4f3d53e9b4f99bb10d08fea7d08ffa81856aa5d9a2973063897eb336dbd13304",
+      "target_sha256": "253436af1d5bbe6cd09461bf88de3b858abbef98d96c81357d74ca162df69613"
+    },
+    {
+      "crust_name": "level_filter_decrement_severity",
+      "source_id": "log::src/lib.rs::LevelFilter::decrement_severity#L781",
+      "lowering_rule": "saturating_sub_option_unwrap_or",
+      "source_body_sha256": "ee6661c8907b8db7a5d073255e634143df28e25ef782cb4c197cd2dc24c1cd21",
+      "target_sha256": "b076644aa4036ce44e7a34f05781e9c429fd2d580173f2675e08dcaddcdfb998"
+    }
+  ],
+  "blocked_reasons_non_test": {
+    "kv_feature_trait_or_lifetime_generics": 172,
+    "borrowed_struct_or_lifetime_not_in_crust": 31,
+    "macro_private_api_fmt_arguments_or_trait_object": 15,
+    "reference_or_lifetime_signature_not_in_crust": 15,
+    "core_fmt_formatting_not_in_crust": 6,
+    "global_atomic_or_static_logger_state": 5,
+    "unsafe_or_global_static_state": 5,
+    "serde_feature_external_trait_impl": 4,
+    "generics_or_trait_bounds_not_in_crust": 2,
+    "iterator_closure_not_in_crust": 2,
+    "string_slice_iteration_or_ascii_fold_not_in_crust": 2,
+    "trait_object_heap_or_error_struct_not_in_crust": 2
+  },
+  "artifact_sha256": {
+    "generated/log_core.crust": "74536a61d81e90543d9d88614ed13f47214cb5a01c77ff47cae6a827e723fe36",
+    "inventory.json": "340e74517a1e09872ddedc06aef4fdd8d06883fe075df0a0b0655955d5e9493c",
+    "lower_log.py": "42cde953081009815763105a3817baf2713e51570afd030deafb701949366f73",
+    "LICENSE-MIT": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
+    "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "diff_harness.rs": "69ce17ddf41bf4827401a4c0df6a573133a6885813d825cc6890f83f8b9ef43d",
+    "run_diff.py": "b31dc837703d5c5d74602064c81b0476974b57bbaf8041c56e19293c62c83517",
+    "diff_results.json": "461b7721f38fcc6a34762d502df011fc719092a1bb530639519a07c0857e"
+  }
+}

@@ -1,0 +1,439 @@
+{
+ "schema": "pl05/negative-controls/v1",
+ "controls": [
+  {
+   "control": "NC01_ceil_sold_as_floor",
+   "what_is_wrong": "rounds up, claims floor",
+   "claims_to_be": "single_floor",
+   "caught": true,
+   "vectors_where_it_differs": 433,
+   "vectors_that_catch_it": 433,
+   "caught_by_rule": {
+    "error_interval": 433,
+    "second_computation": 433
+   },
+   "caught_by_category": {
+    "anchor": 5,
+    "band": 36,
+    "edge": 16,
+    "impact": 27,
+    "random": 200,
+    "residue": 80,
+    "two-sided": 69
+   },
+   "first_catch": {
+    "case": "anchor-004",
+    "broken_rules": [
+     "error_interval",
+     "second_computation"
+    ],
+    "distance": "1",
+    "status": "ok",
+    "exact_distance": "0.999900000"
+   }
+  },
+  {
+   "control": "NC02_floor_sold_as_ceil",
+   "what_is_wrong": "rounds down, claims ceil",
+   "claims_to_be": "single_ceil",
+   "caught": true,
+   "vectors_where_it_differs": 433,
+   "vectors_that_catch_it": 433,
+   "caught_by_rule": {
+    "error_interval": 433,
+    "second_computation": 433
+   },
+   "caught_by_category": {
+    "anchor": 5,
+    "band": 36,
+    "edge": 16,
+    "impact": 27,
+    "random": 200,
+    "residue": 80,
+    "two-sided": 69
+   },
+   "first_catch": {
+    "case": "anchor-004",
+    "broken_rules": [
+     "error_interval",
+     "second_computation"
+    ],
+    "distance": "0",
+    "status": "ok",
+    "exact_distance": "0.999900000"
+   }
+  },
+  {
+   "control": "NC03_truncation_sold_as_nearest",
+   "what_is_wrong": "rounds down, claims nearest",
+   "claims_to_be": "single_half_up",
+   "caught": true,
+   "vectors_where_it_differs": 230,
+   "vectors_that_catch_it": 230,
+   "caught_by_rule": {
+    "error_interval": 230,
+    "second_computation": 230
+   },
+   "caught_by_category": {
+    "anchor": 4,
+    "band": 20,
+    "edge": 10,
+    "impact": 16,
+    "random": 86,
+    "residue": 48,
+    "two-sided": 46
+   },
+   "first_catch": {
+    "case": "anchor-004",
+    "broken_rules": [
+     "error_interval",
+     "second_computation"
+    ],
+    "distance": "0",
+    "status": "ok",
+    "exact_distance": "0.999900000"
+   }
+  },
+  {
+   "control": "NC04_tie_rounded_down",
+   "what_is_wrong": "only ties go the wrong way",
+   "claims_to_be": "single_half_up",
+   "caught": true,
+   "vectors_where_it_differs": 34,
+   "vectors_that_catch_it": 34,
+   "caught_by_rule": {
+    "error_interval": 34,
+    "second_computation": 34
+   },
+   "caught_by_category": {
+    "anchor": 2,
+    "impact": 3,
+    "residue": 16,
+    "two-sided": 13
+   },
+   "first_catch": {
+    "case": "anchor-005",
+    "broken_rules": [
+     "error_interval",
+     "second_computation"
+    ],
+    "distance": "0",
+    "status": "ok",
+    "exact_distance": "0.500000000"
+   }
+  },
+  {
+   "control": "NC05_half_up_sold_as_half_even",
+   "what_is_wrong": "ties always go up",
+   "claims_to_be": "single_half_even",
+   "caught": true,
+   "vectors_where_it_differs": 23,
+   "vectors_that_catch_it": 23,
+   "caught_by_rule": {
+    "second_computation": 23
+   },
+   "caught_by_category": {
+    "anchor": 1,
+    "impact": 2,
+    "residue": 11,
+    "two-sided": 9
+   },
+   "first_catch": {
+    "case": "anchor-005",
+    "broken_rules": [
+     "second_computation"
+    ],
+    "distance": "1",
+    "status": "ok",
+    "exact_distance": "0.500000000"
+   }
+  },
+  {
+   "control": "NC06_page_rule_final_ceil",
+   "what_is_wrong": "last step rounds up",
+   "claims_to_be": "bps_floor",
+   "caught": true,
+   "vectors_where_it_differs": 333,
+   "vectors_that_catch_it": 333,
+   "caught_by_rule": {
+    "error_interval": 215,
+    "page_formula": 333,
+    "second_computation": 333
+   },
+   "caught_by_category": {
+    "anchor": 3,
+    "band": 36,
+    "edge": 14,
+    "random": 200,
+    "residue": 80
+   },
+   "first_catch": {
+    "case": "anchor-004",
+    "broken_rules": [
+     "error_interval",
+     "second_computation",
+     "page_formula"
+    ],
+    "distance": "1",
+    "status": "ok",
+    "exact_distance": "0.999900000"
+   }
+  },
+  {
+   "control": "NC07_page_rule_impact_ceil",
+   "what_is_wrong": "impact rounds up",
+   "claims_to_be": "bps_floor",
+   "caught": true,
+   "vectors_where_it_differs": 155,
+   "vectors_that_catch_it": 155,
+   "caught_by_rule": {
+    "error_interval": 102,
+    "page_formula": 155,
+    "second_computation": 155
+   },
+   "caught_by_category": {
+    "anchor": 1,
+    "edge": 4,
+    "impact": 30,
+    "random": 120
+   },
+   "first_catch": {
+    "case": "anchor-007",
+    "broken_rules": [
+     "error_interval",
+     "second_computation",
+     "page_formula"
+    ],
+    "distance": "10000",
+    "status": "ok",
+    "exact_distance": "9999.990000000"
+   }
+  },
+  {
+   "control": "NC08_floor_minus_one",
+   "what_is_wrong": "one tick too low",
+   "claims_to_be": "single_floor",
+   "caught": true,
+   "vectors_where_it_differs": 548,
+   "vectors_that_catch_it": 548,
+   "caught_by_rule": {
+    "error_interval": 548,
+    "second_computation": 548,
+    "worse_of_two_prices": 41
+   },
+   "caught_by_category": {
+    "anchor": 8,
+    "band": 60,
+    "edge": 48,
+    "impact": 36,
+    "random": 200,
+    "residue": 96,
+    "two-sided": 100
+   },
+   "first_catch": {
+    "case": "anchor-001",
+    "broken_rules": [
+     "error_interval",
+     "second_computation"
+    ],
+    "distance": "399",
+    "status": "ok",
+    "exact_distance": "400.000000000"
+   }
+  },
+  {
+   "control": "NC09_binary64_division",
+   "what_is_wrong": "divides in 64-bit floating point",
+   "claims_to_be": "single_half_even",
+   "caught": true,
+   "vectors_where_it_differs": 26,
+   "vectors_that_catch_it": 26,
+   "caught_by_rule": {
+    "error_interval": 26,
+    "second_computation": 26
+   },
+   "caught_by_category": {
+    "edge": 8,
+    "random": 13,
+    "two-sided": 5
+   },
+   "first_catch": {
+    "case": "edge-017",
+    "broken_rules": [
+     "error_interval",
+     "second_computation"
+    ],
+    "distance": "18446744073709551616000000",
+    "status": "overflow",
+    "exact_distance": "18446744073709551615000000.000000000"
+   }
+  },
+  {
+   "control": "NC10_wrapping_u64_product",
+   "what_is_wrong": "mark * share kept to 64 bits",
+   "claims_to_be": "bps_floor",
+   "caught": true,
+   "vectors_where_it_differs": 28,
+   "vectors_that_catch_it": 28,
+   "caught_by_rule": {
+    "error_interval": 28,
+    "page_formula": 28,
+    "second_computation": 28
+   },
+   "caught_by_category": {
+    "edge": 10,
+    "random": 18
+   },
+   "first_catch": {
+    "case": "edge-010",
+    "broken_rules": [
+     "error_interval",
+     "second_computation",
+     "page_formula"
+    ],
+    "distance": "344",
+    "status": "ok",
+    "exact_distance": "1844674407371355.161500000"
+   }
+  },
+  {
+   "control": "NC11_distance_wrong_way",
+   "what_is_wrong": "spread given to the taker",
+   "claims_to_be": "bps_floor",
+   "caught": true,
+   "vectors_where_it_differs": 480,
+   "vectors_that_catch_it": 403,
+   "caught_by_rule": {
+    "worse_of_two_prices": 403
+   },
+   "caught_by_category": {
+    "anchor": 5,
+    "band": 24,
+    "edge": 21,
+    "impact": 36,
+    "random": 121,
+    "residue": 96,
+    "two-sided": 100
+   },
+   "first_catch": {
+    "case": "anchor-001",
+    "broken_rules": [
+     "worse_of_two_prices"
+    ],
+    "distance": "400",
+    "status": "ok",
+    "exact_distance": "400.000000000"
+   }
+  },
+  {
+   "control": "NC12_better_of_two_prices",
+   "what_is_wrong": "starts from the better price for the taker",
+   "claims_to_be": "bps_floor",
+   "caught": true,
+   "vectors_where_it_differs": 191,
+   "vectors_that_catch_it": 135,
+   "caught_by_rule": {
+    "worse_of_two_prices": 135
+   },
+   "caught_by_category": {
+    "band": 24,
+    "edge": 1,
+    "random": 110
+   },
+   "first_catch": {
+    "case": "edge-007",
+    "broken_rules": [
+     "worse_of_two_prices"
+    ],
+    "distance": "0",
+    "status": "ok",
+    "exact_distance": "0.000400000"
+   }
+  },
+  {
+   "control": "NC13_bps_unit_slip",
+   "what_is_wrong": "bps taken as hundredths of a bps",
+   "claims_to_be": "bps_floor",
+   "caught": true,
+   "vectors_where_it_differs": 464,
+   "vectors_that_catch_it": 464,
+   "caught_by_rule": {
+    "error_interval": 444,
+    "page_formula": 464,
+    "second_computation": 464
+   },
+   "caught_by_category": {
+    "anchor": 5,
+    "band": 36,
+    "edge": 28,
+    "impact": 36,
+    "random": 165,
+    "residue": 94,
+    "two-sided": 100
+   },
+   "first_catch": {
+    "case": "anchor-001",
+    "broken_rules": [
+     "error_interval",
+     "second_computation",
+     "page_formula"
+    ],
+    "distance": "202",
+    "status": "ok",
+    "exact_distance": "400.000000000"
+   }
+  },
+  {
+   "control": "NC14_band_limit_rounded_up",
+   "what_is_wrong": "band limit rounds up",
+   "claims_to_be": "bps_floor",
+   "caught": true,
+   "vectors_where_it_differs": 13,
+   "vectors_that_catch_it": 13,
+   "caught_by_rule": {
+    "band_exceeded": 13
+   },
+   "caught_by_category": {
+    "band": 12,
+    "random": 1
+   },
+   "first_catch": {
+    "case": "band-005",
+    "broken_rules": [
+     "band_exceeded"
+    ],
+    "distance": "0",
+    "status": "ok",
+    "exact_distance": "0.000000000"
+   }
+  },
+  {
+   "control": "NC15_discount_left_out",
+   "what_is_wrong": "no discount for two sides",
+   "claims_to_be": "single_floor",
+   "caught": true,
+   "vectors_where_it_differs": 186,
+   "vectors_that_catch_it": 186,
+   "caught_by_rule": {
+    "error_interval": 186,
+    "second_computation": 186
+   },
+   "caught_by_category": {
+    "anchor": 1,
+    "edge": 2,
+    "random": 83,
+    "two-sided": 100
+   },
+   "first_catch": {
+    "case": "anchor-008",
+    "broken_rules": [
+     "error_interval",
+     "second_computation"
+    ],
+    "distance": "300",
+    "status": "ok",
+    "exact_distance": "150.000150000"
+   }
+  }
+ ]
+}

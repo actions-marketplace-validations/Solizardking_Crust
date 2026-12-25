@@ -67,6 +67,8 @@ export function createBoard(opts = {}) {
     etag: null,
     lastSync: null,
     lastError: null,
+    lastRemoteSync: null,
+    lastAttempt: null,
     hash: null,
     inflight: null,
   };
@@ -99,7 +101,7 @@ export function createBoard(opts = {}) {
 
   function publish(ledger, source) {
     const hash = createHash("sha256").update(JSON.stringify({ slots: ledger.slots, issues: ledger.issues })).digest("hex");
-    const changed = state.hash !== null && hash !== state.hash;
+    const changed = state.hash !== null && (hash !== state.hash || source !== state.source);
     state.ledger = ledger;
     state.source = source;
     state.hash = hash;
@@ -113,22 +115,30 @@ export function createBoard(opts = {}) {
   async function refresh() {
     if (state.inflight) return state.inflight;
     state.inflight = (async () => {
+      state.lastAttempt = new Date().toISOString();
       let remoteErr = null;
       if (remoteEnabled) {
         try {
           const r = await fetchRemote();
           if (r.notModified) {
             state.lastSync = new Date().toISOString();
+            state.lastRemoteSync = state.lastSync;
             state.lastError = null;
             return state;
           }
           state.etag = r.etag;
           state.lastError = null;
           publish(r.ledger, "github:" + repo + "@" + ref);
+          state.lastRemoteSync = state.lastSync;
           return state;
         } catch (err) {
           remoteErr = err;
         }
+      }
+      if (remoteErr && state.lastRemoteSync && state.ledger) {
+        state.lastError = String(remoteErr.message || remoteErr);
+        state.source = "cached:github:" + repo + "@" + ref;
+        return state;
       }
       try {
         const local = await readLocal();
@@ -146,7 +156,7 @@ export function createBoard(opts = {}) {
   }
 
   async function ensure() {
-    if (!state.ledger || !state.lastSync || Date.now() - Date.parse(state.lastSync) > ttlMs) await refresh();
+    if (!state.ledger || !state.lastAttempt || Date.now() - Date.parse(state.lastAttempt) > ttlMs) await refresh();
     return state;
   }
 
@@ -291,6 +301,9 @@ export function createServer(opts = {}) {
           last_sync: board.state.lastSync,
           source: board.state.source,
           last_error: board.state.lastError,
+          last_remote_sync: board.state.lastRemoteSync,
+          last_attempt: board.state.lastAttempt,
+          fresh: String(board.state.source).startsWith("github:") && !board.state.lastError,
           slots: ok ? board.state.ledger.slots.length : 0,
           sse_clients: board.listeners.size,
         });
@@ -347,6 +360,9 @@ export function createServer(opts = {}) {
           payout_channel: ledger.payout_channel,
           reward_note: ledger.reward_note,
           ledger_updated_at: ledger.updated_at,
+          last_remote_sync: board.state.lastRemoteSync,
+          last_attempt: board.state.lastAttempt,
+          fresh: String(board.state.source).startsWith("github:") && !board.state.lastError,
           synced_at: ledger.synced_at,
           last_sync: board.state.lastSync,
           source: board.state.source,
@@ -367,7 +383,7 @@ export function createServer(opts = {}) {
       if (p === "/api/board.svg" && (req.method === "GET" || req.method === "HEAD")) {
         await board.ensure();
         const { ledger, source, lastSync } = board.state;
-        const svg = renderBoardSvg({ ledger, totals: computeTotals(ledger.slots), lastSync, live: String(source).startsWith("github:") });
+        const svg = renderBoardSvg({ ledger, totals: computeTotals(ledger.slots), lastSync, live: String(source).startsWith("github:") && !board.state.lastError });
         return sendSvg(req, res, 200, svg, { "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate" });
       }
 

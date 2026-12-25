@@ -74,6 +74,58 @@ class CliTests(unittest.TestCase):
             self.assertEqual(len(manifest["obligations"]), 5)
 
 
+class CliGuidanceTests(unittest.TestCase):
+    """A newcomer who runs the wrong thing is told what to run instead."""
+    PROGRAM = ROOT / "examples" / "programs" / "agent_budget.crust"
+
+    def test_no_command_shows_the_first_steps(self):
+        code, out, err = run_cli([])
+        self.assertEqual((code, err), (2, ""))
+        self.assertIn("crust new solana-program", out)
+        self.assertIn("crust program my_program.crust", out)
+        self.assertNotIn("rootbit", out)
+
+    def test_unknown_command_suggests_the_closest(self):
+        code, _, err = run_cli(["porgram", "x.crust"])
+        self.assertEqual(code, 2)
+        self.assertIn("Did you mean: crust program?", err)
+        code, _, err = run_cli(["zzzz"])
+        self.assertEqual(code, 2)
+        self.assertNotIn("Did you mean", err)
+
+    def test_program_file_points_to_crust_program(self):
+        for command in ("prove", "explain"):
+            with self.subTest(command):
+                code, _, err = run_cli([command, str(self.PROGRAM)])
+                self.assertEqual(code, 2)
+                self.assertIn("Try: crust program ", err)
+
+    def test_spec_file_points_to_crust_prove(self):
+        code, _, err = run_cli(["program", str(SOLANA)])
+        self.assertEqual(code, 2)
+        self.assertIn("Try: crust prove ", err)
+
+    def test_no_hint_when_the_command_was_right(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for command, text in (("program", "program x"), ("prove", "spec x { chain solana; }"),
+                                  ("explain", "spec x { chain solana; }")):
+                with self.subTest(command):
+                    bad = Path(tmp) / "bad.crust"
+                    bad.write_text(text)
+                    code, _, err = run_cli([command, str(bad)])
+                    self.assertEqual(code, 2)
+                    self.assertNotIn("hint:", err)
+
+    def test_usage_line_stays_short(self):
+        with self.assertRaises(SystemExit) as caught:
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                main(["compile", "x.crust"])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertNotIn("rootbit-peep", err.getvalue())
+        self.assertIn("compile requires --target or --chain", err.getvalue())
+
+
 @unittest.skipUnless(find_lean(), "lean toolchain not available")
 class CliProveVerifyTests(unittest.TestCase):
     def test_prove_and_verify_roundtrip(self):

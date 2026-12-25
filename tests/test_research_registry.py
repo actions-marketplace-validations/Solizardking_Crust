@@ -1,11 +1,19 @@
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
-from studio import toolchain
+from studio import toolchain, contributor_preview
 
 
 class ResearchRegistryTest(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(contributor_preview._CACHE.update, at=0.0, data=None)
+        contributor_preview._CACHE.update(at=0.0, data=None)
+        patcher = patch.object(contributor_preview, "_fetch", side_effect=OSError("offline test"))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_catalog(self):
         data = toolchain.call_tool("crust_research_list", {})
         self.assertEqual([r["id"] for r in data["notes"]], ["SVMN-0001", "SVMN-0002", "SVMN-0332", "SVMN-0333"])

@@ -1,0 +1,113 @@
+{
+  "schema": "crust/svm-note-evidence/v1",
+  "note_id": "SVMN-0335",
+  "source_commit": "a0ecf4fda1b37382504ae13fb55ff97ba78a13d7",
+  "toolchain": {
+    "compiler": "CPython 3.12.3",
+    "prover": null,
+    "vm": null
+  },
+  "claims": [
+    {
+      "category": "model",
+      "result": "2 cited (C01, C02); citation_status=supports; replay_status=not_run",
+      "scope": "SVMN-0333 four Z3 counterexample obligations and SVMN-0002 claim C1 receipt metadata only; no executable or VM correspondence; Z3 and Lean not rerun on this host",
+      "evidence": "claims.json"
+    },
+    {
+      "category": "compiled-program",
+      "result": "2 cited (C03, C04); citation_status=supports; replay_status=not_run",
+      "scope": "counter and checked-debit entries in verify/receipts/program-proofs.json pinned by program, status, and elf_sha256; checker not rerun; excludes compute limits, loader, runtime rollback correctness, and audit",
+      "evidence": "claims.json"
+    },
+    {
+      "category": "fixture",
+      "result": "2 cited (C05, C06); citation_status=supports; replay_status=replayed_pass (author replay)",
+      "scope": "Local CPython 3.12.3 replays of SVMN-0333 fixtures.py (byte-equal to fixture-results.json) and SVMN-0332 test_replay.py (9/9 passed); synthetic inputs only; not independent review",
+      "evidence": "claims.json"
+    },
+    {
+      "category": "author-reported",
+      "result": "2 cited (C07, C08); citation_status=supports; replay_status=not_run",
+      "scope": "SVMN-0332 Apple clang comment-variant receipt entry (macOS replay pending) and qualitative Linux/GCC README summary (compiler version, target triple, and object digests unreported)",
+      "evidence": "claims.json"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "claim-index.schema.json",
+      "sha256": "1a0eb012df280fa748b9806a5f263dc485bc285e68625d13daaa503c2dcb3ca2"
+    },
+    {
+      "path": "claims.json",
+      "sha256": "3b408aeb12f0c273054833d2e221b8f665034bb6ec87cd19f41914b46becc55f"
+    },
+    {
+      "path": "results.json",
+      "sha256": "03ba409a6cf58cdbf0a825b35abe8f70721b9fa65e5a8f7b159dd281edd84a53"
+    },
+    {
+      "path": "test_claim_index.py",
+      "sha256": "c7433d3295ca00e757316e98daf39de86155a62e44e77b6018801a82e7cb83d2"
+    },
+    {
+      "path": "validator.py",
+      "sha256": "7b0bd5b2497c9ff620c15adc5d2c8173451177bc3326801ff41f78e8761204d5"
+    },
+    {
+      "path": "broken/author-reported-as-replayed.json",
+      "sha256": "904eac3692278a405bdcb9f06a1d8173ca05e28ae07ef56508d5dce0d25165f7"
+    },
+    {
+      "path": "broken/mislabelled-fixture.json",
+      "sha256": "b342001e94c03c812da024ab7f7682758ea73671542d4968095141a0f025ce2c"
+    },
+    {
+      "path": "broken/missing-class.json",
+      "sha256": "cf2deb4eed0ea7f4885d1d96861f4813ec598adfa1938e9509a51b851ceeb724"
+    },
+    {
+      "path": "broken/missing-pin.json",
+      "sha256": "6f6215549acf069be1b189b0b4858594a9347a38fcb0a51c72f75bebbe90b88a"
+    },
+    {
+      "path": "broken/missing-scope.json",
+      "sha256": "12a06d16537a31397c84c826ef1abe63421da9a96cbc82bcc8594aa9462c30f7"
+    },
+    {
+      "path": "broken/swapped-citations.json",
+      "sha256": "67a1b32c94f44f11e10ef7f6f0a8fb9ba22336386cebe31c1c3287a95c2bdee6"
+    }
+  ],
+  "reproduction": {
+    "commands": [
+      "cd svm-notes/notes/svmn-0335-evidence-taxonomy",
+      "python3 -I validator.py | cmp - results.json",
+      "python3 -I test_claim_index.py -v",
+      "python3 -I ../svmn-0333-exact-fee-rounding/fixtures.py | cmp - ../svmn-0333-exact-fee-rounding/fixture-results.json",
+      "cd ../svmn-0332-host-provenance && python3 -B -m unittest test_replay",
+      "cd ../../.. && python3 -B -m unittest tests.test_svm_notes"
+    ],
+    "corpus": "claims.json (8 pinned claims, 6 unresolved entries), 6 broken/*.json negative controls, and 31 deterministic unit test methods in test_claim_index.py. passed/total counts 8 validated claims + 31 unit tests = 39 checks; C05 replay (byte-equal), C06 reader tests (9/9), and tests/test_svm_notes.py (3/3) also passed separately.",
+    "seed": null,
+    "status": "pass",
+    "passed": 39,
+    "total": 39
+  },
+  "independent_review": {
+    "status": "pending",
+    "reviewer": null
+  },
+  "limitations": [
+    "No prover was run: z3, lean, and lake are not installed on this host, so C01 (SVMN-0333 Z3), C02 (SVMN-0002 Lean/Crust spec prover), and C03/C04 (verify/ compiled-program checker) remain citation-validated only.",
+    "C01 source proof-results.json records \"z3\": \"4.13.4\" while sibling SVMN-0333 EVIDENCE.json records \"z3-solver 4.13.4.0\".",
+    "C07 exact Apple clang 21.0.0 arm64-apple-darwin25.4.0 replay is pending per SVMN-0332 and cannot run on this Linux host; the /builds/comment pointer binds only the comment build while equality with /builds/first.object.sha256 is verified separately in receipt.json.",
+    "C08 cites a qualitative Linux/GCC report lacking exact compiler version, target triple, object byte count, and object digests, so toolchain details are unverifiable from the report.",
+    "Citation validation checks raw file SHA-256 digests, declared evidence_class/source.kind rules, and expected field/substring bindings; it does not prove semantic truth of a claim statement.",
+    "claim-index.schema.json is documentation only and is not executed by validator.py.",
+    "Hashes identify raw bytes, not correctness or provenance.",
+    "C05 and C06 replays were run by the author on CPython 3.12.3 (SVMN-0332 recorded CPython 3.13.18); author replays do not constitute independent review.",
+    "On CPython 3.12, python3 -I -m unittest -v test_claim_index omits the working directory from sys.path and fails to import test_claim_index; use python3 -I test_claim_index.py -v or python3 -B -m unittest -v test_claim_index.",
+    "Local synthetic/benign files only; no network, signing, deployment, transactions, wallets, funds, or live targets."
+  ]
+}

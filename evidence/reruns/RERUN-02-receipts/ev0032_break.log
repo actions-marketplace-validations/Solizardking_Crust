@@ -1,0 +1,5 @@
+ml-dsa: failed  (subset vectors)
+  cryptography   passed       passed=93 failed=0 skipped=75
+  rust:ml-dsa    failed       passed=57 failed=36 skipped=27
+results written to ../rerun-pq-break
+EXIT=1

@@ -1,0 +1,41 @@
+{
+  "schema": "solana-evidence/v1",
+  "project": "crust",
+  "source_commit": "31340bcae425e1399eb7a8a4e8b637e2cb4a1929",
+  "question": "PL-02: Do the abstract cumulative funding accounting bounds from percolator-lean#474 (per-update step bound, 80h single-outage cap, cumulative interval ceiling) hold across synthetic integer histories?",
+  "evidence": [
+    {
+      "kind": "local_replay",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "Python 3.14.4 stdlib integer replay of Layout.lean, Funding.lean, Trade.lean (PremiumMoves), and Cranks.lean definitions at 31340bcae425e1399eb7a8a4e8b637e2cb4a1929: 13 synthetic fixtures (incl. mid-silence owedAt preservation & multi-trade silence), 2 negative/regression checks (80h cap removal & old-rule owedAt omission), and 200 seeded multi-step histories (1,291 updates, 2,063 trades).",
+      "command": "python3 evidence/percolator-pl02/verify_pl02.py --write-results",
+      "artifacts": [
+        {
+          "path": "evidence/percolator-pl02/README.md",
+          "sha256": "6630b6f59ec35741f07f774e0d2175800584cc3c6823905d7c29e0bedfa6ec4e"
+        },
+        {
+          "path": "evidence/percolator-pl02/fixtures.json",
+          "sha256": "e38b14335b574a18af9ae337985e205ba91789b2d35be6ac4bfc3696e3ca3ba3"
+        },
+        {
+          "path": "evidence/percolator-pl02/verify_pl02.py",
+          "sha256": "580348814fb33fe695ede4cdc20ad3884dcd3394dd03b1f827c14418dff500bc"
+        },
+        {
+          "path": "evidence/percolator-pl02/results.json",
+          "sha256": "5ea951d11272814cd9e9f5658586fb8bf2711001c357966c5d1db2da6b746faa"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "No Lean 4 proof checked locally: lean/elan are not installed in this environment; proofs in README.md are paper-level arguments paired with Python exact-integer model checks.",
+    "Abstract model level only (aeyakovenko/percolator-lean@31340bcae425e1399eb7a8a4e8b637e2cb4a1929); does not verify compiled sBPF bytecode, CU cost, or any deployed program.",
+    "Cumulative bound assumes owed_0 = 0 at interval start and mark_i <= maxMark at every update; nonzero initial owed adds |owed_0| * maxMark / perUnit.",
+    "Side-level accounting only: as noted in Funding.lean, funding is paid by whoever holds the position when the oracle update executes.",
+    "Strictly offline and synthetic; zero live markets, real prices, wallets, signatures, or authorization."
+  ],
+  "authorization": false
+}

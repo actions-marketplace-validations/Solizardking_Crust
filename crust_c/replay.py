@@ -61,6 +61,8 @@ def _harness(source: Path, fn: dict, args: dict) -> str:
         printer = 'printf("%llu\\n", (unsigned long long)r);'
     elif ret.startswith("int"):
         printer = 'printf("%lld\\n", (long long)r);'
+    elif ret == "uint128":                                   # printf has no 128-bit format
+        printer = 'printf("0x%llx%016llx\\n", (unsigned long long)(r >> 64), (unsigned long long)r);'
     else:
         raise ReplayError(f"witness replay does not print return type {ret}")
     return (
@@ -117,7 +119,7 @@ def replay_witness(source: Path, fn: dict, args: dict) -> dict:
             f"gcc witness exited {plain['exit_code']}: {plain['stderr'].strip()[:300]}")
     text = plain["stdout"].strip()
     try:
-        value = int(text, 10)
+        value = int(text, 0)
     except ValueError as exc:
         raise ReplayError(f"gcc witness printed {text!r}, not an integer") from exc
     ubsan = _compile_and_run(gcc, harness, ubsan=True)
