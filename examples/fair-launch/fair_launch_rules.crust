@@ -1,0 +1,60 @@
+// TEST ONLY - fictional fair launch conservation rules. No wallets, keys,
+// transfers, token accounts, or live data. This program stores fictional
+// counters only; it holds and moves nothing.
+//
+// The ledger records the fictional supply, the fee, the distributable amount,
+// the running allocated sum (one fictional participant share per call), the
+// unallocated remainder and the participant count. Z3 checks the compiled
+// bytes against the conservation and limit rules below.
+program fair_launch_rules;
+
+account Ledger {
+    supply: u64,
+    fee_bps: u64,
+    fee: u64,
+    distributable: u64,
+    allocated: u64,
+    unallocated: u64,
+    participants: u64,
+    max_participants: u64,
+
+    // fee + distributable == supply
+    always fee + distributable == supply;
+    // allocated + unallocated == distributable, so fee + allocated + unallocated == supply
+    always allocated + unallocated == distributable;
+    // the participant count never passes the limit
+    always participants <= max_participants;
+}
+
+// floor(supply * fee_bps / 10000), overflow-safe split form.
+fn fee_of(supply: u64, fee_bps: u64) -> u64 {
+    supply / 10000 * fee_bps + supply % 10000 * fee_bps / 10000
+}
+
+instruction open(ledger: new Ledger, supply: u64, fee_bps: u64, max_participants: u64) {
+    require fee_bps <= 10000;
+    require max_participants > 0;
+    ledger.supply = supply;
+    ledger.fee_bps = fee_bps;
+    ledger.fee = fee_of(supply, fee_bps);
+    ledger.distributable = supply - fee_of(supply, fee_bps);
+    ledger.allocated = 0;
+    ledger.unallocated = supply - fee_of(supply, fee_bps);
+    ledger.participants = 0;
+    ledger.max_participants = max_participants;
+
+    ensure ledger.fee + ledger.allocated + ledger.unallocated == ledger.supply;
+}
+
+// Record one fictional participant's allocation (already capped and rounded down).
+instruction record_participant(ledger: mut Ledger, share: u64) {
+    require ledger.participants < ledger.max_participants;
+    require share <= ledger.unallocated;
+    ledger.participants = ledger.participants + 1;
+    ledger.allocated = ledger.allocated + share;
+    ledger.unallocated = ledger.unallocated - share;
+
+    ensure ledger.fee + ledger.allocated + ledger.unallocated == ledger.supply;
+    ensure ledger.allocated == old(ledger.allocated) + share;
+    ensure ledger.allocated <= ledger.distributable;
+}

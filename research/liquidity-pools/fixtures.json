@@ -1,0 +1,1123 @@
+{
+  "cases": [
+    {
+      "id": "initial-square",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 1000,
+          "amount_b": 4000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "initial-nonsquare-floor",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 7,
+          "amount_b": 5,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "flow-deposit-swap-redeem",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 1000000,
+          "amount_b": 4000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 250000,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        },
+        {
+          "amount_in": 10000,
+          "direction": "a_to_b",
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "amount_in": 20000,
+          "direction": "b_to_a",
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 100000,
+          "who": "fict-bob"
+        },
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 2000000,
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "flow-fees-and-protocol-split",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 5,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 5000000,
+          "amount_b": 3000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 123457,
+          "direction": "a_to_b",
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "amount_in": 65537,
+          "direction": "b_to_a",
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "amount_in": 1,
+          "direction": "a_to_b",
+          "expect_status": 10,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "amount_a": 77777,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-carol"
+        },
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 60106,
+          "who": "fict-carol"
+        }
+      ]
+    },
+    {
+      "id": "flow-full-exit-last-shares",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 25,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 90000,
+          "amount_b": 40000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 10000,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        },
+        {
+          "amount_in": 3333,
+          "direction": "b_to_a",
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 60000,
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 6666,
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-rounds-b-up",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 1500,
+        "positions": {
+          "fict-alice": 1500
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 3001
+      },
+      "steps": [
+        {
+          "amount_a": 7,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "redeem-rounding-residue",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 1500,
+        "positions": {
+          "fict-alice": 1000,
+          "fict-bob": 500
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 3001
+      },
+      "steps": [
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 7,
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "initial-cap-both-max",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 4294967295,
+          "amount_b": 4294967295,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "initial-one-unit-each",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 1,
+          "amount_b": 1,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "initial-zero-b",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 1,
+          "amount_b": 0,
+          "expect_status": 1,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "initial-product-below-one-share",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 0,
+          "amount_b": 5,
+          "expect_status": 1,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "initial-above-cap",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 4294967296,
+          "amount_b": 10,
+          "expect_status": 2,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "initial-on-open-pool",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 100,
+        "positions": {
+          "fict-alice": 100
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 100,
+        "reserve_b": 100
+      },
+      "steps": [
+        {
+          "amount_a": 10,
+          "amount_b": 10,
+          "expect_status": 3,
+          "op": "initial_deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "initial-inconsistent-empty",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 100,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 10,
+          "amount_b": 10,
+          "expect_status": 5,
+          "op": "initial_deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-zero-amount",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_a": 0,
+          "expect_status": 1,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-zero-shares",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 3,
+        "positions": {
+          "fict-alice": 3
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000000,
+        "reserve_b": 10
+      },
+      "steps": [
+        {
+          "amount_a": 1,
+          "expect_status": 7,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-max-b-exact",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 1500,
+        "positions": {
+          "fict-alice": 1500
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 3001
+      },
+      "steps": [
+        {
+          "amount_a": 7,
+          "expect_status": 0,
+          "max_b": 22,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-max-b-too-low",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 1500,
+        "positions": {
+          "fict-alice": 1500
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 3001
+      },
+      "steps": [
+        {
+          "amount_a": 7,
+          "expect_status": 8,
+          "max_b": 21,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-reserve-hits-cap",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 4294966295,
+        "positions": {
+          "fict-alice": 4294966295
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 4294966295,
+        "reserve_b": 1000
+      },
+      "steps": [
+        {
+          "amount_a": 1000,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-reserve-over-cap",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 4294966295,
+        "positions": {
+          "fict-alice": 4294966295
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 4294966295,
+        "reserve_b": 1000
+      },
+      "steps": [
+        {
+          "amount_a": 1001,
+          "expect_status": 6,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-on-empty-pool",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_a": 10,
+          "expect_status": 4,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-position-sum-mismatch",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 1999
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_a": 10,
+          "expect_status": 5,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "deposit-above-cap-input",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_a": 4294967296,
+          "expect_status": 2,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "redeem-zero-shares",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "expect_status": 1,
+          "op": "redeem",
+          "shares": 0,
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "redeem-over-position",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 1500,
+          "fict-bob": 500
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "expect_status": 9,
+          "op": "redeem",
+          "shares": 501,
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "id": "redeem-unknown-position",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "expect_status": 9,
+          "op": "redeem",
+          "shares": 1,
+          "who": "fict-dave"
+        }
+      ]
+    },
+    {
+      "id": "redeem-zero-output",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 1000000,
+        "positions": {
+          "fict-alice": 1000000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 3,
+        "reserve_b": 100
+      },
+      "steps": [
+        {
+          "expect_status": 10,
+          "op": "redeem",
+          "shares": 1,
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "redeem-one-sided-output",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 1000000,
+        "positions": {
+          "fict-alice": 1000000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 3,
+        "reserve_b": 100
+      },
+      "steps": [
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 400000,
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "redeem-empty-pool",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "expect_status": 4,
+          "op": "redeem",
+          "shares": 1,
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "redeem-open-zero-reserve",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 100,
+        "positions": {
+          "fict-alice": 100
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 100
+      },
+      "steps": [
+        {
+          "expect_status": 5,
+          "op": "redeem",
+          "shares": 1,
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "id": "swap-zero-input",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_in": 0,
+          "direction": "a_to_b",
+          "expect_status": 1,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-zero-output",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 1000,
+        "positions": {
+          "fict-alice": 1000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000000,
+        "reserve_b": 3
+      },
+      "steps": [
+        {
+          "amount_in": 1,
+          "direction": "a_to_b",
+          "expect_status": 10,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-fee-eats-input",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 30,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_in": 1,
+          "direction": "a_to_b",
+          "expect_status": 10,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-min-out-exact-and-above",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 30,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_in": 100,
+          "direction": "a_to_b",
+          "expect_status": 0,
+          "min_out": 360,
+          "op": "swap"
+        },
+        {
+          "amount_in": 100,
+          "direction": "a_to_b",
+          "expect_status": 11,
+          "min_out": 1000000000,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-empty-pool",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 0,
+        "positions": {},
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 0,
+        "reserve_b": 0
+      },
+      "steps": [
+        {
+          "amount_in": 5,
+          "direction": "b_to_a",
+          "expect_status": 4,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-bad-fee-settings",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 1001,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_in": 5,
+          "direction": "a_to_b",
+          "expect_status": 5,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-protocol-above-fee",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 30,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 31,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_in": 5,
+          "direction": "a_to_b",
+          "expect_status": 5,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-reserve-over-cap",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 4294967290,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_in": 6,
+          "direction": "a_to_b",
+          "expect_status": 6,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-bucket-cap",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 1000,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 1000,
+        "protocol_bucket_a": 4294967195,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_in": 100,
+          "direction": "a_to_b",
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "amount_in": 1000,
+          "direction": "a_to_b",
+          "expect_status": 6,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "swap-above-cap-input",
+      "kind": "boundary",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "amount_in": 4294967296,
+          "direction": "b_to_a",
+          "expect_status": 2,
+          "min_out": 0,
+          "op": "swap"
+        }
+      ]
+    },
+    {
+      "id": "rejected-then-accepted",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 0,
+        "lp_supply": 2000,
+        "positions": {
+          "fict-alice": 2000
+        },
+        "protocol_bps": 0,
+        "protocol_bucket_a": 0,
+        "protocol_bucket_b": 0,
+        "reserve_a": 1000,
+        "reserve_b": 4000
+      },
+      "steps": [
+        {
+          "expect_status": 9,
+          "op": "redeem",
+          "shares": 5000,
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 0,
+          "direction": "a_to_b",
+          "expect_status": 1,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "amount_in": 50,
+          "direction": "a_to_b",
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap"
+        },
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 2000,
+          "who": "fict-alice"
+        }
+      ]
+    }
+  ],
+  "note": "Fixed fictional inputs. Labels are made-up participant names, not addresses. expect_status is the status code from README.md.",
+  "schema": "crust-lp-fictional-pool-fixtures-v1"
+}

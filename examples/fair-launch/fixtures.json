@@ -1,0 +1,249 @@
+{
+  "schema": "crust/fair-launch-fixtures/v1",
+  "note": "TEST ONLY. Fictional inputs as decimal strings. Expected outcomes are computed by reference.py, not stored here.",
+  "cases": [
+    {
+      "id": "undersubscribed",
+      "supply": "1000000",
+      "fee_bps": "250",
+      "participant_cap": "100000",
+      "max_participants": "10",
+      "requests": [
+        "100000",
+        "200000",
+        "50000"
+      ]
+    },
+    {
+      "id": "exact_fill",
+      "supply": "1000",
+      "fee_bps": "0",
+      "participant_cap": "1000",
+      "max_participants": "3",
+      "requests": [
+        "300",
+        "300",
+        "400"
+      ]
+    },
+    {
+      "id": "oversubscribed_with_dust",
+      "supply": "100",
+      "fee_bps": "0",
+      "participant_cap": "100",
+      "max_participants": "3",
+      "requests": [
+        "100",
+        "100",
+        "100"
+      ]
+    },
+    {
+      "id": "oversubscribed_uneven",
+      "supply": "1000",
+      "fee_bps": "100",
+      "participant_cap": "900",
+      "max_participants": "4",
+      "requests": [
+        "700",
+        "500",
+        "333",
+        "1"
+      ]
+    },
+    {
+      "id": "zero_requests",
+      "supply": "5000",
+      "fee_bps": "50",
+      "participant_cap": "1000",
+      "max_participants": "5",
+      "requests": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "id": "no_participants",
+      "supply": "5000",
+      "fee_bps": "50",
+      "participant_cap": "1000",
+      "max_participants": "5",
+      "requests": []
+    },
+    {
+      "id": "cap_binding",
+      "supply": "10000",
+      "fee_bps": "0",
+      "participant_cap": "100",
+      "max_participants": "5",
+      "requests": [
+        "9999",
+        "50",
+        "100"
+      ]
+    },
+    {
+      "id": "cap_zero",
+      "supply": "10000",
+      "fee_bps": "0",
+      "participant_cap": "0",
+      "max_participants": "5",
+      "requests": [
+        "10",
+        "20"
+      ]
+    },
+    {
+      "id": "max_participants_exceeded",
+      "supply": "10000",
+      "fee_bps": "0",
+      "participant_cap": "1000",
+      "max_participants": "2",
+      "requests": [
+        "10",
+        "20",
+        "30"
+      ]
+    },
+    {
+      "id": "max_participants_zero",
+      "supply": "10000",
+      "fee_bps": "0",
+      "participant_cap": "1000",
+      "max_participants": "0",
+      "requests": []
+    },
+    {
+      "id": "fee_zero",
+      "supply": "777",
+      "fee_bps": "0",
+      "participant_cap": "777",
+      "max_participants": "3",
+      "requests": [
+        "100",
+        "200"
+      ]
+    },
+    {
+      "id": "fee_full_10000_bps",
+      "supply": "777",
+      "fee_bps": "10000",
+      "participant_cap": "777",
+      "max_participants": "3",
+      "requests": [
+        "100",
+        "200"
+      ]
+    },
+    {
+      "id": "fee_above_10000_bps",
+      "supply": "777",
+      "fee_bps": "10001",
+      "participant_cap": "777",
+      "max_participants": "3",
+      "requests": [
+        "100"
+      ]
+    },
+    {
+      "id": "fee_rounds_down",
+      "supply": "19999",
+      "fee_bps": "1",
+      "participant_cap": "19999",
+      "max_participants": "3",
+      "requests": [
+        "5"
+      ]
+    },
+    {
+      "id": "supply_zero",
+      "supply": "0",
+      "fee_bps": "100",
+      "participant_cap": "10",
+      "max_participants": "3",
+      "requests": [
+        "5",
+        "5"
+      ]
+    },
+    {
+      "id": "half_rounding_trap",
+      "supply": "10",
+      "fee_bps": "0",
+      "participant_cap": "10",
+      "max_participants": "3",
+      "requests": [
+        "5",
+        "5",
+        "5"
+      ]
+    },
+    {
+      "id": "large_u64_oversubscribed",
+      "supply": "4611686018427387904",
+      "fee_bps": "0",
+      "participant_cap": "18446744073709551615",
+      "max_participants": "4",
+      "requests": [
+        "4611686018427387904",
+        "4611686018427387905",
+        "4611686018427387906",
+        "2305843009213693952"
+      ]
+    },
+    {
+      "id": "large_u64_divisor_above_2_32",
+      "supply": "1099511627776",
+      "fee_bps": "0",
+      "participant_cap": "18446744073709551615",
+      "max_participants": "3",
+      "requests": [
+        "1125899906842624",
+        "562949953433657",
+        "35184372088832"
+      ]
+    },
+    {
+      "id": "large_u64_undersubscribed",
+      "supply": "18446744073709551615",
+      "fee_bps": "9999",
+      "participant_cap": "18446744073709551615",
+      "max_participants": "3",
+      "requests": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "id": "invalid_request_above_u64",
+      "supply": "1000",
+      "fee_bps": "0",
+      "participant_cap": "1000",
+      "max_participants": "3",
+      "requests": [
+        "18446744073709551616"
+      ]
+    },
+    {
+      "id": "invalid_leading_zero",
+      "supply": "0100",
+      "fee_bps": "0",
+      "participant_cap": "1000",
+      "max_participants": "3",
+      "requests": [
+        "1"
+      ]
+    },
+    {
+      "id": "total_capped_above_u64",
+      "supply": "18446744073709551615",
+      "fee_bps": "0",
+      "participant_cap": "18446744073709551615",
+      "max_participants": "3",
+      "requests": [
+        "18446744073709551615",
+        "18446744073709551615"
+      ]
+    }
+  ]
+}

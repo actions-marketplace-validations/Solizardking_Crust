@@ -1,0 +1,75 @@
+// TEST ONLY - fictional allocation ledger. No wallets, keys, transfers, or live data.
+//
+// Crust Fair Launch prototype: per-participant scalar kernels for a fictional
+// fair launch. Crust has no lists, so the sum over participants, the participant
+// count limit and whole-ledger conservation live in reference.py, which calls
+// these kernels once per fictional participant.
+//
+// Rounding is always down (floor). Every function uses only u64 arithmetic that
+// the SDK sandbox evaluator (`./crust eval`) supports, so `muldiv` is not used.
+
+// floor(supply * fee_bps / 10000), overflow-safe for every u64 supply when
+// fee_bps <= 10000: supply % 10000 * fee_bps < 10^8.
+fn fee(supply: u64, fee_bps: u64) -> u64 {
+    assert(fee_bps <= 10000);
+    supply / 10000 * fee_bps + supply % 10000 * fee_bps / 10000
+}
+
+// The fictional units left to allocate after the fee.
+fn distributable(supply: u64, fee_bps: u64) -> u64 {
+    supply - fee(supply, fee_bps)
+}
+
+// One participant's request, limited by the per-participant cap.
+fn capped(request: u64, cap: u64) -> u64 {
+    if request < cap { request } else { cap }
+}
+
+// floor(a * b / c) for any u64 a, b, c (c > 0), without forming the product a * b.
+// It walks the 64 bits of b from the top bit down, keeping q = floor(a * prefix / c)
+// and r = (a * prefix) % c. Doubling and adding a are done on the remainder, so no
+// intermediate value exceeds u64 as long as the final result fits in u64.
+// If the result would exceed u64, checked addition traps.
+fn floor_muldiv(a: u64, b: u64, c: u64) -> u64 {
+    assert(c > 0);
+    walk(a, b, c, 9223372036854775808, 0, 0)
+}
+
+fn walk(a: u64, b: u64, c: u64, place: u64, q: u64, r: u64) -> u64 {
+    // Double: (q, r) -> floor(2 * (q * c + r) / c), (2 * r) % c, without 2 * r.
+    let carry2 = if r >= c - r { 1 } else { 0 };
+    let r2 = if carry2 == 1 { r - (c - r) } else { r + r };
+    let q2 = q + q + carry2;
+    let bit = (b / place) % 2;
+    // Add a if this bit of b is set: split a into (a / c) * c + (a % c).
+    let q3 = if bit == 1 { q2 + a / c } else { q2 };
+    let x = a % c;
+    let carry1 = bit == 1 && r2 >= c - x;
+    let q4 = if carry1 { q3 + 1 } else { q3 };
+    let r3 = if bit == 0 { r2 } else { if carry1 { r2 - (c - x) } else { r2 + x } };
+    if place == 1 { q4 } else { walk(a, b, c, place / 2, q4, r3) }
+}
+
+// Oversubscribed pro-rata share: floor(distributable * capped_request / total_capped).
+// Only meaningful when total_capped > distributable and capped_request <= total_capped;
+// then the result is at most distributable and fits in u64.
+fn floor_share(distributable: u64, capped_request: u64, total_capped: u64) -> u64 {
+    assert(capped_request <= total_capped);
+    floor_muldiv(distributable, capped_request, total_capped)
+}
+
+// One participant's allocation.
+// No demand: 0. Undersubscribed or exact fill (total_capped <= distributable):
+// the capped request. Oversubscribed: the pro-rata floor share.
+fn allocation(distributable: u64, capped_request: u64, total_capped: u64) -> u64 {
+    assert(capped_request <= total_capped);
+    if total_capped == 0 { 0 }
+    else { if total_capped <= distributable { capped_request } else { floor_share(distributable, capped_request, total_capped) } }
+}
+
+// What stays unallocated: unsold units when undersubscribed, plus rounding dust
+// when oversubscribed. It is recorded, never redistributed silently.
+fn remainder(distributable: u64, allocated_sum: u64) -> u64 {
+    assert(allocated_sum <= distributable);
+    distributable - allocated_sum
+}

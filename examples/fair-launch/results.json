@@ -1,0 +1,965 @@
+{
+  "accepted_fixtures": 16,
+  "cases": [
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 250000,
+        "allocations": [
+          100000,
+          100000,
+          50000
+        ],
+        "capped_requests": [
+          100000,
+          100000,
+          50000
+        ],
+        "distributable": 975000,
+        "fee": 25000,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 250000,
+        "unallocated": 725000
+      },
+      "id": "undersubscribed",
+      "match": true,
+      "reference": {
+        "allocated_sum": 250000,
+        "allocations": [
+          100000,
+          100000,
+          50000
+        ],
+        "capped_requests": [
+          100000,
+          100000,
+          50000
+        ],
+        "distributable": 975000,
+        "fee": 25000,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 250000,
+        "unallocated": 725000
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 1000,
+        "allocations": [
+          300,
+          300,
+          400
+        ],
+        "capped_requests": [
+          300,
+          300,
+          400
+        ],
+        "distributable": 1000,
+        "fee": 0,
+        "mode": "exact_fill",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 1000,
+        "unallocated": 0
+      },
+      "id": "exact_fill",
+      "match": true,
+      "reference": {
+        "allocated_sum": 1000,
+        "allocations": [
+          300,
+          300,
+          400
+        ],
+        "capped_requests": [
+          300,
+          300,
+          400
+        ],
+        "distributable": 1000,
+        "fee": 0,
+        "mode": "exact_fill",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 1000,
+        "unallocated": 0
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 99,
+        "allocations": [
+          33,
+          33,
+          33
+        ],
+        "capped_requests": [
+          100,
+          100,
+          100
+        ],
+        "distributable": 100,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 300,
+        "unallocated": 1
+      },
+      "id": "oversubscribed_with_dust",
+      "match": true,
+      "reference": {
+        "allocated_sum": 99,
+        "allocations": [
+          33,
+          33,
+          33
+        ],
+        "capped_requests": [
+          100,
+          100,
+          100
+        ],
+        "distributable": 100,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 300,
+        "unallocated": 1
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 987,
+        "allocations": [
+          451,
+          322,
+          214,
+          0
+        ],
+        "capped_requests": [
+          700,
+          500,
+          333,
+          1
+        ],
+        "distributable": 990,
+        "fee": 10,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 1534,
+        "unallocated": 3
+      },
+      "id": "oversubscribed_uneven",
+      "match": true,
+      "reference": {
+        "allocated_sum": 987,
+        "allocations": [
+          451,
+          322,
+          214,
+          0
+        ],
+        "capped_requests": [
+          700,
+          500,
+          333,
+          1
+        ],
+        "distributable": 990,
+        "fee": 10,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 1534,
+        "unallocated": 3
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 0,
+        "allocations": [
+          0,
+          0
+        ],
+        "capped_requests": [
+          0,
+          0
+        ],
+        "distributable": 4975,
+        "fee": 25,
+        "mode": "no_demand",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 0,
+        "unallocated": 4975
+      },
+      "id": "zero_requests",
+      "match": true,
+      "reference": {
+        "allocated_sum": 0,
+        "allocations": [
+          0,
+          0
+        ],
+        "capped_requests": [
+          0,
+          0
+        ],
+        "distributable": 4975,
+        "fee": 25,
+        "mode": "no_demand",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 0,
+        "unallocated": 4975
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 0,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": 4975,
+        "fee": 25,
+        "mode": "no_demand",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 0,
+        "unallocated": 4975
+      },
+      "id": "no_participants",
+      "match": true,
+      "reference": {
+        "allocated_sum": 0,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": 4975,
+        "fee": 25,
+        "mode": "no_demand",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 0,
+        "unallocated": 4975
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 250,
+        "allocations": [
+          100,
+          50,
+          100
+        ],
+        "capped_requests": [
+          100,
+          50,
+          100
+        ],
+        "distributable": 10000,
+        "fee": 0,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 250,
+        "unallocated": 9750
+      },
+      "id": "cap_binding",
+      "match": true,
+      "reference": {
+        "allocated_sum": 250,
+        "allocations": [
+          100,
+          50,
+          100
+        ],
+        "capped_requests": [
+          100,
+          50,
+          100
+        ],
+        "distributable": 10000,
+        "fee": 0,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 250,
+        "unallocated": 9750
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 0,
+        "allocations": [
+          0,
+          0
+        ],
+        "capped_requests": [
+          0,
+          0
+        ],
+        "distributable": 10000,
+        "fee": 0,
+        "mode": "no_demand",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 0,
+        "unallocated": 10000
+      },
+      "id": "cap_zero",
+      "match": true,
+      "reference": {
+        "allocated_sum": 0,
+        "allocations": [
+          0,
+          0
+        ],
+        "capped_requests": [
+          0,
+          0
+        ],
+        "distributable": 10000,
+        "fee": 0,
+        "mode": "no_demand",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 0,
+        "unallocated": 10000
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "too_many_participants",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "id": "max_participants_exceeded",
+      "match": true,
+      "reference": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "too_many_participants",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "max_participants_zero",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "id": "max_participants_zero",
+      "match": true,
+      "reference": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "max_participants_zero",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 300,
+        "allocations": [
+          100,
+          200
+        ],
+        "capped_requests": [
+          100,
+          200
+        ],
+        "distributable": 777,
+        "fee": 0,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 300,
+        "unallocated": 477
+      },
+      "id": "fee_zero",
+      "match": true,
+      "reference": {
+        "allocated_sum": 300,
+        "allocations": [
+          100,
+          200
+        ],
+        "capped_requests": [
+          100,
+          200
+        ],
+        "distributable": 777,
+        "fee": 0,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 300,
+        "unallocated": 477
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 0,
+        "allocations": [
+          0,
+          0
+        ],
+        "capped_requests": [
+          100,
+          200
+        ],
+        "distributable": 0,
+        "fee": 777,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 300,
+        "unallocated": 0
+      },
+      "id": "fee_full_10000_bps",
+      "match": true,
+      "reference": {
+        "allocated_sum": 0,
+        "allocations": [
+          0,
+          0
+        ],
+        "capped_requests": [
+          100,
+          200
+        ],
+        "distributable": 0,
+        "fee": 777,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 300,
+        "unallocated": 0
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "fee_bps_above_10000",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "id": "fee_above_10000_bps",
+      "match": true,
+      "reference": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "fee_bps_above_10000",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 5,
+        "allocations": [
+          5
+        ],
+        "capped_requests": [
+          5
+        ],
+        "distributable": 19998,
+        "fee": 1,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 5,
+        "unallocated": 19993
+      },
+      "id": "fee_rounds_down",
+      "match": true,
+      "reference": {
+        "allocated_sum": 5,
+        "allocations": [
+          5
+        ],
+        "capped_requests": [
+          5
+        ],
+        "distributable": 19998,
+        "fee": 1,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 5,
+        "unallocated": 19993
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 0,
+        "allocations": [
+          0,
+          0
+        ],
+        "capped_requests": [
+          5,
+          5
+        ],
+        "distributable": 0,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 10,
+        "unallocated": 0
+      },
+      "id": "supply_zero",
+      "match": true,
+      "reference": {
+        "allocated_sum": 0,
+        "allocations": [
+          0,
+          0
+        ],
+        "capped_requests": [
+          5,
+          5
+        ],
+        "distributable": 0,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 10,
+        "unallocated": 0
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 9,
+        "allocations": [
+          3,
+          3,
+          3
+        ],
+        "capped_requests": [
+          5,
+          5,
+          5
+        ],
+        "distributable": 10,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 15,
+        "unallocated": 1
+      },
+      "id": "half_rounding_trap",
+      "match": true,
+      "reference": {
+        "allocated_sum": 9,
+        "allocations": [
+          3,
+          3,
+          3
+        ],
+        "capped_requests": [
+          5,
+          5,
+          5
+        ],
+        "distributable": 10,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 15,
+        "unallocated": 1
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 4611686018427387902,
+        "allocations": [
+          1317624576693539400,
+          1317624576693539401,
+          1317624576693539401,
+          658812288346769700
+        ],
+        "capped_requests": [
+          4611686018427387904,
+          4611686018427387905,
+          4611686018427387906,
+          2305843009213693952
+        ],
+        "distributable": 4611686018427387904,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 16140901064495857667,
+        "unallocated": 2
+      },
+      "id": "large_u64_oversubscribed",
+      "match": true,
+      "reference": {
+        "allocated_sum": 4611686018427387902,
+        "allocations": [
+          1317624576693539400,
+          1317624576693539401,
+          1317624576693539401,
+          658812288346769700
+        ],
+        "capped_requests": [
+          4611686018427387904,
+          4611686018427387905,
+          4611686018427387906,
+          2305843009213693952
+        ],
+        "distributable": 4611686018427387904,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 16140901064495857667,
+        "unallocated": 2
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 1099511627775,
+        "allocations": [
+          718048409971,
+          359024204993,
+          22439012811
+        ],
+        "capped_requests": [
+          1125899906842624,
+          562949953433657,
+          35184372088832
+        ],
+        "distributable": 1099511627776,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 1724034232365113,
+        "unallocated": 1
+      },
+      "id": "large_u64_divisor_above_2_32",
+      "match": true,
+      "reference": {
+        "allocated_sum": 1099511627775,
+        "allocations": [
+          718048409971,
+          359024204993,
+          22439012811
+        ],
+        "capped_requests": [
+          1125899906842624,
+          562949953433657,
+          35184372088832
+        ],
+        "distributable": 1099511627776,
+        "fee": 0,
+        "mode": "oversubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 1724034232365113,
+        "unallocated": 1
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": 3,
+        "allocations": [
+          1,
+          2
+        ],
+        "capped_requests": [
+          1,
+          2
+        ],
+        "distributable": 1844674407370956,
+        "fee": 18444899399302180659,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 3,
+        "unallocated": 1844674407370953
+      },
+      "id": "large_u64_undersubscribed",
+      "match": true,
+      "reference": {
+        "allocated_sum": 3,
+        "allocations": [
+          1,
+          2
+        ],
+        "capped_requests": [
+          1,
+          2
+        ],
+        "distributable": 1844674407370956,
+        "fee": 18444899399302180659,
+        "mode": "undersubscribed",
+        "reason": null,
+        "status": "accepted",
+        "total_capped": 3,
+        "unallocated": 1844674407370953
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "invalid_u64",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "id": "invalid_request_above_u64",
+      "match": true,
+      "reference": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "invalid_u64",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "invalid_u64",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "id": "invalid_leading_zero",
+      "match": true,
+      "reference": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "invalid_u64",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "within_limits": true
+    },
+    {
+      "conserved": true,
+      "crust": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "total_capped_above_u64",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "id": "total_capped_above_u64",
+      "match": true,
+      "reference": {
+        "allocated_sum": null,
+        "allocations": [],
+        "capped_requests": [],
+        "distributable": null,
+        "fee": null,
+        "mode": null,
+        "reason": "total_capped_above_u64",
+        "status": "refused",
+        "total_capped": null,
+        "unallocated": null
+      },
+      "within_limits": true
+    }
+  ],
+  "conservation_failures": 0,
+  "controls": {
+    "cap_ignored": {
+      "detected": true,
+      "differing_fixtures": [
+        "undersubscribed",
+        "cap_binding",
+        "cap_zero"
+      ]
+    },
+    "remainder_to_first": {
+      "detected": true,
+      "differing_fixtures": [
+        "undersubscribed",
+        "oversubscribed_with_dust",
+        "oversubscribed_uneven",
+        "zero_requests",
+        "cap_binding",
+        "cap_zero",
+        "fee_zero",
+        "fee_rounds_down",
+        "half_rounding_trap",
+        "large_u64_oversubscribed",
+        "large_u64_divisor_above_2_32",
+        "large_u64_undersubscribed"
+      ]
+    },
+    "round_half_up": {
+      "detected": true,
+      "differing_fixtures": [
+        "oversubscribed_uneven",
+        "large_u64_oversubscribed",
+        "large_u64_divisor_above_2_32"
+      ]
+    }
+  },
+  "crust_check": {
+    "fair_launch_ledger.crust": "ok",
+    "fair_launch_rules.crust": "ok"
+  },
+  "crust_kernel_calls": 126,
+  "fixtures": 22,
+  "limit_failures": 0,
+  "model_reference_mismatches": 0,
+  "preview": {
+    "banner_in_html": true,
+    "forbidden_tokens_found": [],
+    "local_script_only": true,
+    "local_style_only": true,
+    "passed": true,
+    "shows_ledger_source_sha256": true
+  },
+  "refused_fixtures": 6,
+  "schema": "crust/fair-launch-check/v1",
+  "scope": "TEST ONLY fictional allocation math; not a token sale, proof of a deployed program, or audit",
+  "sha256": {
+    "examples/fair-launch/README.md": "4041cdbf767325338a70424a61182bf37a6698867a76f68bab09b6fb312766a8",
+    "examples/fair-launch/check.py": "6a5687ee0131a2167cb85e095a75845732b336c441af4e3898dad5b491cd5a27",
+    "examples/fair-launch/controls/cap_ignored.py": "c3f91e013418d8ab311de7c44ae81722d18bfd22913cf95b263464262a881381",
+    "examples/fair-launch/controls/remainder_to_first.py": "1f0aa3db0b0c00d945bdac134d76159cf122226c22faf578f0ee7c4b989ee05d",
+    "examples/fair-launch/controls/round_half_up.py": "e4822e7a08f83278fe6af44584bcfc3bb290a33a7f6fc8d1abdb7c20ada7aa3a",
+    "examples/fair-launch/fair_launch_ledger.crust": "ba5eccc694b99aa32ac19f18feee8b96ddd35a2620e746017101b4e63e5447a2",
+    "examples/fair-launch/fair_launch_rules.crust": "d69cb27c4ec6416968f9d7fb239665dcc16a1e03aeee1d3ba085dda452fc1176",
+    "examples/fair-launch/fixtures.json": "67d6f312e9addc23531f45c00714cb08d2ed66452232ac81830fb2bc63f0d28d",
+    "examples/fair-launch/preview/fair-launch.css": "6c468e421653c414e6a33eb22ba6bf3c926601943400e73841f3e2c0cfc5d061",
+    "examples/fair-launch/preview/fair-launch.html": "e7e4958776cf1d441c30e5bf5a8c14a564a1312db464e9937e28b1528cabfce9",
+    "examples/fair-launch/preview/fair-launch.js": "0bbca4a7abb4bb5f0b6e553673ac9de5541c99820b9ffe8c6ea74f7d7103798b",
+    "examples/fair-launch/reference.py": "ec14e697cf3aea2ff08df7b9455536f8bdd555c57d5b556a18fb552557e2424f",
+    "tests/test_fair_launch.py": "92241a3688d04b2743beb31ac17f335e2918b7393a847f7aeaf4920438de1845"
+  },
+  "stages": {
+    "build": "passed",
+    "deployment": "not run",
+    "lean_exact_elf_proof": "not run",
+    "local_replay": "passed",
+    "runtime_replay_litesvm_agave": "not run",
+    "scoped_z3_proof": "not run by check.py; run ./crust program examples/fair-launch/fair_launch_rules.crust separately"
+  },
+  "status": "passed",
+  "toolchain": {
+    "crust": "crust 0.1.0",
+    "evaluator": "crust-sdk-sandbox 0.1.0 (same evaluator as ./crust eval)",
+    "python": "3.13.5"
+  }
+}

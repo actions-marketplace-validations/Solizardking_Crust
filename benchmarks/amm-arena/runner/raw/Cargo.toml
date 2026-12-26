@@ -1,0 +1,14 @@
+[package]
+name = "arena_litesvm0184"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+litesvm = "=0.18.4"
+solana-account = "=4.7.0"
+solana-address = "=2.8.0"
+solana-instruction = "=4.0.0"
+solana-keypair = "=3.1.2"
+solana-message = "=4.6.0"
+solana-signer = "=3.0.1"
+solana-transaction = "=4.3.0"

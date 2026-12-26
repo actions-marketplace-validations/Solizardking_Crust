@@ -162,6 +162,25 @@
     return c;
   }
 
+  // Payout schedule: early Dec 30 / Dec 31 commitments are preserved on their
+  // original schedule; universal claims open at 100 accepted. Counts come from
+  // the full ledger so they stay accurate as slots move.
+  function payoutSchedule(d) {
+    var all = Array.isArray(d.all_slots) ? d.all_slots : (d.slots || []);
+    // A slot's payout date is its explicit payout_due when recorded, else its deadline.
+    function payoutDate(x) { return x.payout_due || x.deadline; }
+    function cohort(day) {
+      var rows = all.filter(function (x) { return x.status === "accepted" && payoutDate(x) === day; });
+      var amount = rows.reduce(function (n, x) { return n + (Number(x.reward_sol) || 0); }, 0);
+      return rows.length + " accepted, " + sol(amount);
+    }
+    var gate = all.filter(function (x) { return x.status === "accepted" || x.status === "paid"; }).length;
+    var threshold = d.universal_claims_threshold || 100;
+    return "Payout schedule: original 2026-12-30 (" + cohort("2026-12-30") + ") and 2026-12-31 (" + cohort("2026-12-31") +
+      ") commitments preserved on their original schedule · universal claims at crust.trade/claim open at " +
+      threshold + " accepted (" + gate + " / " + threshold + ")";
+  }
+
   function render() {
     var d = state.data;
     if (!d) return;
@@ -177,7 +196,7 @@
     root.textContent = "";
     if (!slots.length) root.appendChild(el("p", "empty", "No bounty slots match this filter."));
     slots.forEach(function (s) { root.appendChild(card(s)); });
-    $("meta").textContent = "Payout deadline " + d.payout_deadline + " · board checked " + when(d.last_remote_sync || d.last_sync) + " · source " + (d.source || "ledger");
+    $("meta").textContent = payoutSchedule(d) + " · board checked " + when(d.last_remote_sync || d.last_sync) + " · source " + (d.source || "ledger");
   }
 
   function load() {

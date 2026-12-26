@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Crust Fair Launch preview (TEST ONLY)</title>
+  <link rel="stylesheet" href="fair-launch.css">
+  <script src="fair-launch.js" defer></script>
+</head>
+<body>
+  <p class="banner" role="note"><strong>TEST ONLY.</strong> Fictional numbers for learning how a fair launch allocation works.
+    No tokens, no deposits, no transfers, no live data. Nothing on this page connects to a network.</p>
+  <main>
+    <h1>Crust Fair Launch: fictional allocation preview</h1>
+    <p>Edit the fictional inputs. The page recomputes every allocation locally with exact whole-number math
+      (the same rules as <code>reference.py</code> and <code>fair_launch_ledger.crust</code>).</p>
+
+    <section aria-labelledby="inputs-heading">
+      <h2 id="inputs-heading">Fictional inputs</h2>
+      <div class="grid">
+        <label>Fictional supply <input id="supply" inputmode="numeric" value="1000"></label>
+        <label>Fee (basis points, 0 to 10000) <input id="fee_bps" inputmode="numeric" value="100"></label>
+        <label>Per-participant cap <input id="participant_cap" inputmode="numeric" value="900"></label>
+        <label>Max participants <input id="max_participants" inputmode="numeric" value="4"></label>
+      </div>
+      <label class="block">Participant requests (one per line or separated by commas)
+        <textarea id="requests" rows="5">700, 500, 333, 1</textarea></label>
+      <p class="presets">Try:
+        <button type="button" data-preset="undersubscribed">undersubscribed</button>
+        <button type="button" data-preset="oversubscribed">oversubscribed</button>
+        <button type="button" data-preset="too_many">too many participants</button>
+        <button type="button" data-preset="large">large u64 values</button>
+      </p>
+    </section>
+
+    <section aria-labelledby="result-heading" aria-live="polite">
+      <h2 id="result-heading">Result</h2>
+      <p id="summary"></p>
+      <table id="table">
+        <thead><tr><th scope="col">Participant</th><th scope="col">Request</th><th scope="col">After cap</th><th scope="col">Allocation</th><th scope="col">Why</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <dl id="totals"></dl>
+    </section>
+
+    <section aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Rules in plain language</h2>
+      <ul>
+        <li>The fee is the supply times the fee in basis points, divided by 10000, rounded down.</li>
+        <li>Each request is limited to the per-participant cap.</li>
+        <li>If the capped requests fit in what is left after the fee, everyone gets their capped request and the unsold part stays unallocated.</li>
+        <li>If they do not fit, each participant gets their capped request times the distributable amount divided by the total capped requests, rounded down.</li>
+        <li>Whatever is left over, including rounding dust, is recorded as unallocated. It is never quietly given to anyone.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>SHA-256 of <code>examples/fair-launch/fair_launch_ledger.crust</code>:
+        <code id="ledger-sha">ba5eccc694b99aa32ac19f18feee8b96ddd35a2620e746017101b4e63e5447a2</code></p>
+      <p>Experimental and unaudited. Proposed community lanes FL-01 to FL-05 are unfunded proposals.</p>
+    </footer>
+  </main>
+</body>
+</html>

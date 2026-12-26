@@ -108,5 +108,44 @@ class DuplicateAcceptanceTests(unittest.TestCase):
         self.assertEqual(len(duplicate_acceptance_errors(base, ledger(slot(**rewritten)))), 1)
 
 
+class PayoutScheduleCohortTests(unittest.TestCase):
+    """Codex P2 on PR #719: honor explicit payout_due when assigning payout cohorts."""
+
+    def test_payout_due_overrides_later_deadline(self):
+        from sync_bounty_board import payout_schedule_lines
+
+        led = ledger(
+            slot(slot_id="A-1", status="accepted", reward_sol=0.25, deadline="2026-12-30"),
+            slot(slot_id="A-2", status="accepted", reward_sol=0.25, deadline="2026-12-31"),
+            # payout_due 2026-12-30 but deadline 2027-01-06 -> Dec 30 cohort.
+            slot(slot_id="A-3", status="accepted", reward_sol=0.25,
+                 deadline="2027-01-06", payout_due="2026-12-30"),
+            slot(slot_id="A-4", status="accepted", reward_sol=0.25, deadline="2027-01-06"),
+            # Not accepted: never counted in a preserved cohort.
+            slot(slot_id="A-5", status="active", reward_sol=0.25,
+                 deadline="2027-01-06", payout_due="2026-12-30"),
+        )
+        text = "\n".join(payout_schedule_lines(led))
+        self.assertIn("**2 accepted slots with a \x602026-12-30\x60 payout date (0.50 SOL equivalent)**", text)
+        self.assertIn("**1 accepted slots with a \x602026-12-31\x60 payout date (0.25 SOL equivalent)**", text)
+        self.assertIn("currently 1 accepted", text)
+
+    def test_real_ledger_cohorts_honor_payout_due(self):
+        import json
+        from sync_bounty_board import payout_schedule_lines
+
+        root = Path(__file__).resolve().parent.parent
+        led = json.loads((root / "bounties" / "ledger.json").read_text())
+        accepted = [s for s in led["slots"] if s.get("status") == "accepted"]
+        early = [s for s in accepted if (s.get("payout_due") or s.get("deadline")) == "2026-12-30"]
+        ids = {s["slot_id"] for s in early}
+        self.assertIn("crust-svm-2", ids)
+        self.assertIn("crust-305-2", ids)
+        text = "\n".join(payout_schedule_lines(led))
+        n30 = len(early)
+        sol30 = sum(float(s.get("reward_sol") or 0) for s in early)
+        self.assertIn(f"**{n30} accepted slots with a \x602026-12-30\x60 payout date ({sol30:.2f} SOL equivalent)**", text)
+
+
 if __name__ == "__main__":
     unittest.main()

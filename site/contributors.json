@@ -1,6 +1,6 @@
 {
   "schema": "crust/contributor-directory/v1",
-  "snapshot": "2026-12-25T20:34:15Z",
+  "snapshot": "2026-12-26T16:29:03Z",
   "contributors": [
     {
       "github": "0sumTX",
@@ -107,6 +107,22 @@
       "community_entries": []
     },
     {
+      "github": "8408819-netizen",
+      "bounties": [
+        {
+          "slot_id": "R17-05",
+          "title": "Round 17: cross-document consistency note",
+          "issue": "https://github.com/Solizardking/Crust/issues/716",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/716#issuecomment-8097515489"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "aaa264",
       "bounties": [
         {
@@ -161,10 +177,22 @@
           "slot_id": "JUP-01",
           "title": "Jupiter: deterministic fictional quote normalization",
           "issue": "https://github.com/Solizardking/Crust/issues/650",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/711",
+            "https://github.com/Solizardking/Crust/pull/711#issuecomment-8096677119",
             "https://github.com/Solizardking/Crust/issues/650#issuecomment-8084469036"
+          ]
+        },
+        {
+          "slot_id": "R17-03",
+          "title": "Round 17: TCB evidence taxonomy glossary",
+          "issue": "https://github.com/Solizardking/Crust/issues/714",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/714#issuecomment-8097515049"
           ]
         }
       ],
@@ -177,9 +205,11 @@
           "slot_id": "CA-10",
           "title": "Crust Anything: rust-lang/libm automatic translation",
           "issue": "https://github.com/Solizardking/Crust/issues/521",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/612",
+            "https://github.com/Solizardking/Crust/pull/612#issuecomment-8095000806",
             "https://github.com/Solizardking/Crust/issues/521#issuecomment-8071797582"
           ]
         }
@@ -455,10 +485,11 @@
           "slot_id": "R3-01",
           "title": "Round 3: joint invariant reference model (Crust × Percolator)",
           "issue": "https://github.com/Solizardking/Crust/issues/321",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/percolator-crust/pull/34",
+            "https://github.com/Solizardking/percolator-crust/pull/34#issuecomment-8096486042",
             "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750537"
           ]
         }
@@ -530,9 +561,11 @@
           "slot_id": "MPL-01",
           "title": "Crust × Metaplex: Registration metadata schema",
           "issue": "https://github.com/Solizardking/Crust/issues/586",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/622",
+            "https://github.com/Solizardking/Crust/pull/622#issuecomment-8095000586",
             "https://github.com/Solizardking/Crust/issues/586#issuecomment-8075939299"
           ]
         }
@@ -639,6 +672,18 @@
             "https://github.com/Solizardking/Crust/pull/669#issuecomment-8084819638",
             "https://github.com/Solizardking/Crust/issues/653#issuecomment-8084470118"
           ]
+        },
+        {
+          "slot_id": "R17-04",
+          "title": "Round 17: neutral offline Crust receipt reproducibility",
+          "issue": "https://github.com/Solizardking/Crust/issues/715",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/720",
+            "https://github.com/Solizardking/Crust/pull/720#issuecomment-8097491545",
+            "https://github.com/Solizardking/Crust/issues/715#issuecomment-8096687888"
+          ]
         }
       ],
       "community_entries": []
@@ -650,9 +695,11 @@
           "slot_id": "PL-04",
           "title": "Percolator-Lean × Crust: Reproducible toy kernel CU measurement",
           "issue": "https://github.com/Solizardking/Crust/issues/471",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/663",
+            "https://github.com/Solizardking/Crust/pull/663#issuecomment-8095001035",
             "https://github.com/Solizardking/Crust/issues/471#issuecomment-8067973784"
           ]
         }
@@ -777,9 +824,11 @@
           "slot_id": "STK-03",
           "title": "Local stake bookkeeping accounting parity",
           "issue": "https://github.com/Solizardking/Crust/issues/549",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/631",
+            "https://github.com/Solizardking/Crust/pull/631#issuecomment-8095923325",
             "https://github.com/Solizardking/Crust/issues/549#issuecomment-8076030245"
           ]
         }
@@ -869,9 +918,11 @@
           "slot_id": "PUMP-02",
           "title": "Pump: synthetic launch accounting lifecycle",
           "issue": "https://github.com/Solizardking/Crust/issues/649",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/695",
+            "https://github.com/Solizardking/Crust/pull/695#issuecomment-8094910912",
             "https://github.com/Solizardking/Crust/issues/649#issuecomment-8084468648"
           ]
         }
@@ -909,9 +960,11 @@
           "slot_id": "MPL-04",
           "title": "Crust × Metaplex: Cross-language evidence",
           "issue": "https://github.com/Solizardking/Crust/issues/589",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/615",
+            "https://github.com/Solizardking/Crust/pull/615#issuecomment-8096117712",
             "https://github.com/Solizardking/Crust/issues/589#issuecomment-8076232081"
           ]
         }
@@ -1195,10 +1248,11 @@
           "slot_id": "R3-03",
           "title": "Round 3: compiler artifact reproducibility",
           "issue": "https://github.com/Solizardking/Crust/issues/321",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/percolator-crust/pull/33",
+            "https://github.com/Solizardking/percolator-crust/pull/33#issuecomment-8096485680",
             "https://github.com/Solizardking/Crust/issues/321#issuecomment-8040750537"
           ]
         }
@@ -1230,9 +1284,11 @@
           "slot_id": "CL-05",
           "title": "Crust Client onboarding and developer experience",
           "issue": "https://github.com/Solizardking/Crust/issues/561",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/661",
+            "https://github.com/Solizardking/Crust/pull/661#issuecomment-8096117154",
             "https://github.com/Solizardking/Crust/issues/561#issuecomment-8074290074"
           ]
         }
@@ -1246,9 +1302,11 @@
           "slot_id": "MPL-05",
           "title": "Crust × Metaplex: Developer onboarding",
           "issue": "https://github.com/Solizardking/Crust/issues/590",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/613",
+            "https://github.com/Solizardking/Crust/pull/613#issuecomment-8095927302",
             "https://github.com/Solizardking/Crust/issues/590#issuecomment-8075998589"
           ]
         }
@@ -1266,6 +1324,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/348#issuecomment-8050935152"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "singohitam22",
+      "bounties": [
+        {
+          "slot_id": "R17-02",
+          "title": "Round 17: checksum and version provenance table",
+          "issue": "https://github.com/Solizardking/Crust/issues/713",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/713#issuecomment-8097801130"
           ]
         }
       ],
@@ -1334,9 +1408,11 @@
           "slot_id": "MPL-03",
           "title": "Crust × Metaplex: Lifecycle teaching model",
           "issue": "https://github.com/Solizardking/Crust/issues/588",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/618",
+            "https://github.com/Solizardking/Crust/pull/618#issuecomment-8095925311",
             "https://github.com/Solizardking/Crust/issues/588#issuecomment-8075995944"
           ]
         }
@@ -1440,9 +1516,11 @@
           "slot_id": "BOT-01",
           "title": "Crust Bot: one-shot onboarding and first verified .crust program receipt",
           "issue": "https://github.com/Solizardking/Crust/issues/664",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/690",
+            "https://github.com/Solizardking/Crust/pull/690#issuecomment-8095000369",
             "https://github.com/Solizardking/Crust/issues/664#issuecomment-8086462446"
           ]
         }
@@ -1498,6 +1576,16 @@
             "https://github.com/Solizardking/Crust/pull/603",
             "https://github.com/Solizardking/Crust/pull/603#issuecomment-8076544168",
             "https://github.com/Solizardking/Crust/issues/471#issuecomment-8067973784"
+          ]
+        },
+        {
+          "slot_id": "R17-01",
+          "title": "Round 17: documentation of assurance scope",
+          "issue": "https://github.com/Solizardking/Crust/issues/712",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/712#issuecomment-8097514484"
           ]
         }
       ],

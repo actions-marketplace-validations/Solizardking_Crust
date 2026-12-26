@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: Apache-2.0
+// JUP-01. Scalar codecs for inert records. Zero in a payload is data.
+// Absent and null have their own codes, outside the numeric range.
+
+fn pct_key(has_key: bool, is_null: bool, value: u64) -> u64 {
+    if !has_key {
+        assert(!is_null && value == 0);
+        return 0;
+    };
+    if is_null {
+        assert(value == 0);
+        return 1;
+    };
+    assert(value <= 255);
+    value + 2
+}
+
+fn pct_state(key: u64) -> str {
+    assert(key <= 257);
+    match key {
+        0 => "absent",
+        1 => "null",
+        _ => "integer",
+    }
+}
+
+fn pct_value(key: u64) -> u64 {
+    assert(2 <= key <= 257);
+    key - 2
+}
+
+fn bp_key(has_key: bool, value: u64) -> u64 {
+    if !has_key {
+        assert(value == 0);
+        return 0;
+    };
+    assert(value <= 65535);
+    value + 1
+}
+
+fn bp_present(key: u64) -> bool {
+    assert(key <= 65536);
+    key != 0
+}
+
+fn bp_value(key: u64) -> u64 {
+    assert(1 <= key <= 65536);
+    key - 1
+}
+
+// A separate display column, never a replacement for either source field.
+// 49 bp -> 0, 50 bp -> 1, 150 bp -> 2. Only nonnegative inputs.
+fn nearest_whole(bp: u64) -> u64 {
+    assert(bp <= 65535);
+    let q = bp / 100;
+    if bp % 100 >= 50 { q + 1 } else { q }
+}
+
+fn relation(p: u64, b: u64) -> str {
+    let integer_pct = pct_state(p) == "integer";
+    let integer_bp = bp_present(b);
+    if !integer_pct {
+        return if integer_bp { "bps-only" } else { "neither-numeric" };
+    };
+    if !integer_bp { return "percent-only"; };
+    let pc = pct_value(p);
+    let bp = bp_value(b);
+    if pc * 100 == bp { return "equal"; };
+    if pc == nearest_whole(bp) { "equal-after-rounding" } else { "different" }
+}
+
+// Host supplies one ASCII digit at a time. The lexical string stays intact.
+fn push_digit(acc: u64, digit: u64) -> u64 {
+    assert(digit < 10);
+    acc * 10 + digit
+}

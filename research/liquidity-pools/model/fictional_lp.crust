@@ -1,0 +1,285 @@
+// Crust LP: fictional two-asset constant-product pool, host-Crust accounting model.
+//
+// Offline teaching model over made-up numbers. It holds no assets and has no
+// program IDs, accounts, wallets, transactions, RPC or funds. It is not a DEX,
+// not a deployed protocol, and makes no compatibility claim about any live protocol.
+// The rules are defined in ../README.md. Every value is a u64; arithmetic is checked.
+//
+// Domain: every reserve, amount, LP supply and position balance is at most
+// MAX = 2^32 - 1 = 4294967295, so every product of two domain values fits in u64.
+//
+// Status codes (one per operation, checked in the order listed in the README):
+//   0 accepted
+//   1 zero amount (or zero shares)
+//   2 input above MAX
+//   3 pool is not empty (initial deposit on an open pool)
+//   4 pool is empty (operation needs an open pool)
+//   5 inconsistent state (open pool with a zero reserve or zero supply, mixed empty state,
+//     position sum differs from supply, or bad fee settings)
+//   6 result above MAX (a reserve, supply or protocol bucket would exceed MAX)
+//   7 zero shares minted
+//   8 matching amount above the stated maximum
+//   9 shares above the position balance
+//  10 zero output
+//  11 output below the stated minimum
+//
+// Value functions return 0 when the operation is rejected. Callers must read the
+// status first. There are no tuples in host Crust, so each output has its own function.
+
+// ---------- helpers ----------
+
+fn above_max(x: u64) -> bool {
+    x > 4294967295
+}
+
+// floor(sqrt(n)) by binary search on [lo, hi]. mid is at most 2^32, so mid <= n / mid
+// is exactly mid * mid <= n and cannot overflow. Depth is at most 32.
+fn sqrt_step(n: u64, lo: u64, hi: u64) -> u64 {
+    if lo >= hi {
+        lo
+    } else {
+        let mid = lo + (hi - lo + 1) / 2;
+        if mid <= n / mid {
+            sqrt_step(n, mid, hi)
+        } else {
+            sqrt_step(n, lo, mid - 1)
+        }
+    }
+}
+
+fn isqrt(n: u64) -> u64 {
+    if n < 2 { n } else { sqrt_step(n, 1, 4294967295) }
+}
+
+// 0 when the pool is a valid open pool, otherwise the rejection code.
+fn open_pool_problem(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64) -> u64 {
+    if above_max(reserve_a) || above_max(reserve_b) || above_max(lp_supply) || above_max(position_sum) {
+        2
+    } else {
+        if position_sum != lp_supply {
+            5
+        } else {
+        if lp_supply == 0 {
+            if reserve_a == 0 && reserve_b == 0 { 4 } else { 5 }
+        } else {
+            if reserve_a == 0 || reserve_b == 0 { 5 } else { 0 }
+            }
+        }
+    }
+}
+
+// ---------- T1 initial deposit ----------
+
+fn initial_status(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, amount_a: u64, amount_b: u64) -> u64 {
+    if above_max(reserve_a) || above_max(reserve_b) || above_max(lp_supply) || above_max(position_sum) || above_max(amount_a) || above_max(amount_b) {
+        2
+    } else {
+        if lp_supply != 0 || reserve_a != 0 || reserve_b != 0 || position_sum != 0 {
+            if lp_supply != 0 && reserve_a != 0 && reserve_b != 0 { 3 } else { 5 }
+        } else {
+            if amount_a == 0 || amount_b == 0 {
+                1
+            } else {
+                if isqrt(amount_a * amount_b) == 0 { 7 } else { 0 }
+            }
+        }
+    }
+}
+
+fn initial_shares(amount_a: u64, amount_b: u64) -> u64 {
+    if initial_status(0, 0, 0, 0, amount_a, amount_b) == 0 { isqrt(amount_a * amount_b) } else { 0 }
+}
+
+// ---------- T2 proportional deposit ----------
+
+fn deposit_match_b_raw(reserve_a: u64, reserve_b: u64, amount_a: u64) -> u64 {
+    ceildiv(amount_a, reserve_b, reserve_a)
+}
+
+fn deposit_shares_raw(reserve_a: u64, lp_supply: u64, amount_a: u64) -> u64 {
+    muldiv(amount_a, lp_supply, reserve_a)
+}
+
+fn deposit_status(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, amount_a: u64, max_b: u64) -> u64 {
+    if above_max(amount_a) || above_max(max_b) {
+        2
+    } else {
+        let problem = open_pool_problem(reserve_a, reserve_b, lp_supply, position_sum);
+        if problem != 0 {
+            problem
+        } else {
+            if amount_a == 0 {
+                1
+            } else {
+                let matched = deposit_match_b_raw(reserve_a, reserve_b, amount_a);
+                let shares = deposit_shares_raw(reserve_a, lp_supply, amount_a);
+                if above_max(matched) || above_max(reserve_a + amount_a) || above_max(reserve_b + matched) || above_max(lp_supply + shares) {
+                    6
+                } else {
+                    if shares == 0 {
+                        7
+                    } else {
+                        if matched > max_b { 8 } else { 0 }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn deposit_match_b(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, amount_a: u64, max_b: u64) -> u64 {
+    if deposit_status(reserve_a, reserve_b, lp_supply, position_sum, amount_a, max_b) == 0 { deposit_match_b_raw(reserve_a, reserve_b, amount_a) } else { 0 }
+}
+
+fn deposit_shares(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, amount_a: u64, max_b: u64) -> u64 {
+    if deposit_status(reserve_a, reserve_b, lp_supply, position_sum, amount_a, max_b) == 0 { deposit_shares_raw(reserve_a, lp_supply, amount_a) } else { 0 }
+}
+
+// Numerator of the B rounding residue over reserve_a: matched * reserve_a - amount_a * reserve_b.
+fn deposit_residue_b(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, amount_a: u64, max_b: u64) -> u64 {
+    if deposit_status(reserve_a, reserve_b, lp_supply, position_sum, amount_a, max_b) == 0 {
+        deposit_match_b_raw(reserve_a, reserve_b, amount_a) * reserve_a - amount_a * reserve_b
+    } else {
+        0
+    }
+}
+
+// Numerator of the unminted share residue over reserve_a: (amount_a * lp_supply) mod reserve_a.
+fn deposit_share_residue(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, amount_a: u64, max_b: u64) -> u64 {
+    if deposit_status(reserve_a, reserve_b, lp_supply, position_sum, amount_a, max_b) == 0 {
+        amount_a * lp_supply - deposit_shares_raw(reserve_a, lp_supply, amount_a) * reserve_a
+    } else {
+        0
+    }
+}
+
+// ---------- T3 / T4 redemption ----------
+
+fn redeem_a_raw(reserve_a: u64, lp_supply: u64, shares: u64) -> u64 {
+    muldiv(shares, reserve_a, lp_supply)
+}
+
+fn redeem_b_raw(reserve_b: u64, lp_supply: u64, shares: u64) -> u64 {
+    muldiv(shares, reserve_b, lp_supply)
+}
+
+fn redeem_status(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, position: u64, shares: u64) -> u64 {
+    if above_max(position) || above_max(shares) {
+        2
+    } else {
+        let problem = open_pool_problem(reserve_a, reserve_b, lp_supply, position_sum);
+        if problem != 0 {
+            problem
+        } else {
+            if position > lp_supply {
+                5
+            } else {
+                if shares == 0 {
+                    1
+                } else {
+                    if shares > position {
+                        9
+                    } else {
+                        if redeem_a_raw(reserve_a, lp_supply, shares) == 0 && redeem_b_raw(reserve_b, lp_supply, shares) == 0 { 10 } else { 0 }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn redeem_a(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, position: u64, shares: u64) -> u64 {
+    if redeem_status(reserve_a, reserve_b, lp_supply, position_sum, position, shares) == 0 { redeem_a_raw(reserve_a, lp_supply, shares) } else { 0 }
+}
+
+fn redeem_b(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, position: u64, shares: u64) -> u64 {
+    if redeem_status(reserve_a, reserve_b, lp_supply, position_sum, position, shares) == 0 { redeem_b_raw(reserve_b, lp_supply, shares) } else { 0 }
+}
+
+// Numerator of the A rounding residue over lp_supply: (shares * reserve_a) mod lp_supply.
+fn redeem_residue_a(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, position: u64, shares: u64) -> u64 {
+    if redeem_status(reserve_a, reserve_b, lp_supply, position_sum, position, shares) == 0 {
+        shares * reserve_a - redeem_a_raw(reserve_a, lp_supply, shares) * lp_supply
+    } else {
+        0
+    }
+}
+
+// Numerator of the B rounding residue over lp_supply: (shares * reserve_b) mod lp_supply.
+fn redeem_residue_b(reserve_a: u64, reserve_b: u64, lp_supply: u64, position_sum: u64, position: u64, shares: u64) -> u64 {
+    if redeem_status(reserve_a, reserve_b, lp_supply, position_sum, position, shares) == 0 {
+        shares * reserve_b - redeem_b_raw(reserve_b, lp_supply, shares) * lp_supply
+    } else {
+        0
+    }
+}
+
+// ---------- T5 / T6 swap, exact input ----------
+// Direction is expressed by argument order: pass the input-side reserve first.
+
+fn swap_fee_raw(amount_in: u64, fee_bps: u64) -> u64 {
+    if fee_bps == 0 { 0 } else { ceildiv(amount_in, fee_bps, 10000) }
+}
+
+fn swap_protocol_raw(amount_in: u64, fee_bps: u64, protocol_bps: u64) -> u64 {
+    if fee_bps == 0 { 0 } else { muldiv(swap_fee_raw(amount_in, fee_bps), protocol_bps, fee_bps) }
+}
+
+fn swap_out_raw(reserve_in: u64, reserve_out: u64, amount_in: u64, fee_bps: u64) -> u64 {
+    let net = amount_in - swap_fee_raw(amount_in, fee_bps);
+    muldiv(reserve_out, net, reserve_in + net)
+}
+
+fn swap_status(reserve_in: u64, reserve_out: u64, lp_supply: u64, position_sum: u64, bucket_in: u64, fee_bps: u64, protocol_bps: u64, amount_in: u64, min_out: u64) -> u64 {
+    if above_max(bucket_in) || above_max(amount_in) || above_max(min_out) {
+        2
+    } else {
+        let problem = open_pool_problem(reserve_in, reserve_out, lp_supply, position_sum);
+        if problem != 0 {
+            problem
+        } else {
+            if fee_bps > 1000 || protocol_bps > fee_bps {
+                5
+            } else {
+                if amount_in == 0 {
+                    1
+                } else {
+                    let out = swap_out_raw(reserve_in, reserve_out, amount_in, fee_bps);
+                    let protocol = swap_protocol_raw(amount_in, fee_bps, protocol_bps);
+                    if above_max(reserve_in + amount_in - protocol) || above_max(bucket_in + protocol) {
+                        6
+                    } else {
+                        if out == 0 {
+                            10
+                        } else {
+                            if out < min_out { 11 } else { 0 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn swap_fee(reserve_in: u64, reserve_out: u64, lp_supply: u64, position_sum: u64, bucket_in: u64, fee_bps: u64, protocol_bps: u64, amount_in: u64, min_out: u64) -> u64 {
+    if swap_status(reserve_in, reserve_out, lp_supply, position_sum, bucket_in, fee_bps, protocol_bps, amount_in, min_out) == 0 { swap_fee_raw(amount_in, fee_bps) } else { 0 }
+}
+
+fn swap_protocol_fee(reserve_in: u64, reserve_out: u64, lp_supply: u64, position_sum: u64, bucket_in: u64, fee_bps: u64, protocol_bps: u64, amount_in: u64, min_out: u64) -> u64 {
+    if swap_status(reserve_in, reserve_out, lp_supply, position_sum, bucket_in, fee_bps, protocol_bps, amount_in, min_out) == 0 { swap_protocol_raw(amount_in, fee_bps, protocol_bps) } else { 0 }
+}
+
+fn swap_out(reserve_in: u64, reserve_out: u64, lp_supply: u64, position_sum: u64, bucket_in: u64, fee_bps: u64, protocol_bps: u64, amount_in: u64, min_out: u64) -> u64 {
+    if swap_status(reserve_in, reserve_out, lp_supply, position_sum, bucket_in, fee_bps, protocol_bps, amount_in, min_out) == 0 { swap_out_raw(reserve_in, reserve_out, amount_in, fee_bps) } else { 0 }
+}
+
+// Numerator of the output rounding residue over (reserve_in + net):
+// (reserve_out * net) mod (reserve_in + net).
+fn swap_residue_out(reserve_in: u64, reserve_out: u64, lp_supply: u64, position_sum: u64, bucket_in: u64, fee_bps: u64, protocol_bps: u64, amount_in: u64, min_out: u64) -> u64 {
+    if swap_status(reserve_in, reserve_out, lp_supply, position_sum, bucket_in, fee_bps, protocol_bps, amount_in, min_out) == 0 {
+        let net = amount_in - swap_fee_raw(amount_in, fee_bps);
+        reserve_out * net - swap_out_raw(reserve_in, reserve_out, amount_in, fee_bps) * (reserve_in + net)
+    } else {
+        0
+    }
+}

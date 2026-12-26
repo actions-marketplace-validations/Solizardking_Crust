@@ -1,0 +1,108 @@
+{
+  "schema": "crust/program-proof/v1",
+  "program": "fictional_shelf_tally",
+  "network": "both",
+  "source_sha256": "6b1ae0227fe9634459abd57d9bae1962864c8e03ab928b886415b68c03d12a1a",
+  "elf_sha256": "f42b9188fe7c874059538d4633b8559d411877a54b83732e7bf6829a00434d93",
+  "elf_bytes": 2176,
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "f9ef37227143f10508c03384b0e5c53a73ae6c1fc527ba34dd3841debbf8c57e",
+    "z3": "5.5.0"
+  },
+  "bytes": {
+    "status": "proved",
+    "paths": 105,
+    "queries": 1757
+  },
+  "rules": [
+    {
+      "instruction": "open_shelf",
+      "rule": "ensure shelf.lent == 0",
+      "line": 21,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_shelf",
+      "rule": "always lent <= capacity (shelf: Shelf)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "lend",
+      "rule": "ensure shelf.lent == old(shelf.lent) + count",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "lend",
+      "rule": "ensure shelf.capacity == old(shelf.capacity)",
+      "line": 30,
+      "status": "proved"
+    },
+    {
+      "instruction": "lend",
+      "rule": "always lent <= capacity (shelf: Shelf)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "lend",
+      "rule": "always librarian == old(librarian) (shelf: Shelf)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_books",
+      "rule": "ensure shelf.lent == old(shelf.lent) - count",
+      "line": 38,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_books",
+      "rule": "ensure shelf.capacity == old(shelf.capacity)",
+      "line": 39,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_books",
+      "rule": "always lent <= capacity (shelf: Shelf)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_books",
+      "rule": "always librarian == old(librarian) (shelf: Shelf)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "set_capacity",
+      "rule": "ensure shelf.lent == old(shelf.lent)",
+      "line": 46,
+      "status": "proved"
+    },
+    {
+      "instruction": "set_capacity",
+      "rule": "always lent <= capacity (shelf: Shelf)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "set_capacity",
+      "rule": "always librarian == old(librarian) (shelf: Shelf)",
+      "line": 15,
+      "status": "proved"
+    }
+  ],
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "status": "proved",
+  "seconds": 2.9
+}

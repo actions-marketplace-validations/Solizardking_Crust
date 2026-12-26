@@ -1,0 +1,241 @@
+{
+  "schema": "crust/amm-arena-matched-5way-portable-receipt/v1",
+  "status": "author-reported; same-machine re-execution reproduced every lane receipt byte-identically; independent third-party review pending",
+  "original_receipt": {
+    "path": "results/matched-5way-litesvm0184-receipt.json",
+    "sha256": "3a38b58f27d2fa6f25ad4fca838db00b687e7ac28ba0fa9ec7b7948163249635",
+    "recorded_revision": "db0310e5b603d6b334181d45aa3cae9d924f27ea",
+    "note": "Kept byte-identical as the historical record. It names its inputs by absolute paths on the recording machine; this file replaces those with repository-relative paths."
+  },
+  "pr_head": "ca1fb5983e857d9aace5e42dd46eaae70d5308cc",
+  "scope": "Offline synthetic replay only; matched litesvm 0.18.4 with_mainnet_features across all 5 implementations plus Crust #646 baseline. No deploy, signing, push, PR, or merge.",
+  "runtime": "litesvm 0.18.4 (with_mainnet_features)",
+  "corpus": {
+    "calls": 105,
+    "boundary_fixtures": 19,
+    "expectations": "corpus-expect.txt",
+    "expectations_sha256": "cbdc1c1dae2ff2f978f0549dae4cf278ea9c5357f6b6a598c7f45c3a4eb9a281",
+    "expectations_source": "regenerated from benchmarks/amm-arena/oracle.py corpus() by run_matched.sh"
+  },
+  "runners": {
+    "raw_abi": {
+      "source": "runner/raw/src/main.rs",
+      "source_sha256": "9a41268e354659d26a9e1f8e79b5f520fcc2bbe9d28e495731d599e9ff5ff97f",
+      "cargo_toml_sha256": "748a7ea7dcf82c00c7ef401bd48028b804ce2b1fe6f2e686819874ae3f08e8fb",
+      "lockfile": "runner/raw/Cargo.lock",
+      "lockfile_sha256": "b82bba129fffab739b604bd064f0c4ae471e45f1968a93ae50ef65fbe6a4608a",
+      "binary_sha256_recorded": "d9e5bb18b5885a4a76af095cbb8ea2e1c13a395d21214e6dfde6319059ac71f2"
+    },
+    "anchor": {
+      "source": "runner/anchor/src/main.rs",
+      "source_sha256": "5d79ec1008ce9248231fdd8e2df35b1318446b5b9d342c435692d29a05f1b067",
+      "cargo_toml_sha256": "086d61ceb4601e8e2d852399a61bc26f5de0ea9559c5fc942eae1fec252b6725",
+      "lockfile": "runner/anchor/Cargo.lock",
+      "lockfile_sha256": "cbcf309ad116ab0be423e19be3a42923ad774d570d7cc2863f8fd3cd89cd197d",
+      "binary_sha256_recorded": "9f9475eddf349161c5b9415c1c91a70a0449028220ea70260e17ec1cd74477fd"
+    },
+    "lock_versions": {
+      "litesvm": "0.18.4",
+      "solana-account": "4.7.0",
+      "solana-address": "2.8.0",
+      "solana-instruction": "4.0.0",
+      "solana-keypair": "3.1.2",
+      "solana-message": "4.6.0",
+      "solana-signer": "3.0.1",
+      "solana-transaction": "4.3.0"
+    },
+    "build": "cargo +1.97.1 build --release --locked --offline"
+  },
+  "toolchains": {
+    "rustc_host": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "solana_cli": "solana-cli 4.3.1 (src:487f1df2; feat:c9ad34d2, client:Agave)",
+    "cargo_build_sbf": "cargo-build-sbf 4.4.0 platform-tools v1.57 rustc 1.95.0",
+    "rustc_sbf_v157": "rustc 1.95.0-dev (ae660768a 2026-08-17)",
+    "rattlec_repo": "https://github.com/RattleSolana/rattlec",
+    "rattlec_version": "rattlec 0.4.0",
+    "rattlec_commits_tested": [
+      "35110d3c13d1686f3be198c75ee42656a5c41c5f",
+      "f30515352763d2b5f4cd2679c99a8e0f5185b220"
+    ],
+    "rattlec_note": "Both commits compiled with host rustc 1.97.1 (zero Cargo dependencies; upstream runner pins 1.98.1). examples/amm.rt and benchmarks/programs/* are identical across both commits, and both produced byte-identical 7,480 B ELFs. Earlier published 7,992 B / 545 CU row corresponds to commit 7c78953 (not authorized/fetched here)."
+  },
+  "artifacts": {
+    "crust_optimized": {
+      "path": "artifacts/crust_optimized_amm.so",
+      "sha256": "519adb22ae86b62f2479e4402e86918ecb4a19bdeba06787de82cdd7aeeeb381",
+      "rebuild": "./crust build native/examples/arena_amm.crust --target sbpf-arena-amm"
+    },
+    "crust_baseline_646": {
+      "path": "artifacts/crust_baseline_646_amm.so",
+      "sha256": "052fec90400b4fe094b243e0648cbe7b62e322a4a53f45b44354639ce4fd922f",
+      "rebuild": "built by the #646 compiler a480bbcb5ba6; vendored because this tree carries the optimized compiler"
+    },
+    "rattle_35110d3c": {
+      "path": "artifacts/rattle_35110d3c_amm.so",
+      "sha256": "b53a97a80004b3cca939dd271aee51fe9c5dc49b5885399fc9f93701d6d8d9f2"
+    },
+    "rattle_f3051535": {
+      "path": "artifacts/rattle_f3051535_amm.so",
+      "sha256": "b53a97a80004b3cca939dd271aee51fe9c5dc49b5885399fc9f93701d6d8d9f2"
+    },
+    "pinocchio": {
+      "path": "artifacts/pinocchio_amm.so",
+      "sha256": "3800779314d8408fd9f253ddfd072f55c4d9db3dcc2fe3475aba99a0e355f2ff"
+    },
+    "native_rust": {
+      "path": "artifacts/native_amm.so",
+      "sha256": "bc808732c8460897f0e8f4f83ae00168472c466332ed8c03b1009a0cbf0f8a25"
+    },
+    "anchor": {
+      "path": "artifacts/anchor_amm.so",
+      "sha256": "c72cf067bab5f470cfe6303a51b37d0cef8486581181b6000b4edad5bf7f93ef"
+    },
+    "competitor_note": "Competitor ELFs are vendored, unmodified builds of RattleSolana/rattlec (Apache-2.0) at 35110d3c13d1686f3be198c75ee42656a5c41c5f / f30515352763d2b5f4cd2679c99a8e0f5185b220, recorded by the #674 matched replay. Rebuilding them from upstream source is a separate step and was not repeated here."
+  },
+  "lanes": [
+    {
+      "id": "crust_optimized",
+      "label": "Crust (optimized, db0310e5b6)",
+      "role": "primary_5way",
+      "abi": "raw_24b",
+      "elf": "artifacts/crust_optimized_amm.so",
+      "elf_bytes": 3288,
+      "elf_sha256": "519adb22ae86b62f2479e4402e86918ecb4a19bdeba06787de82cdd7aeeeb381",
+      "corpus": "105/105",
+      "corpus_code_match": "105/105",
+      "fixtures": "19/19",
+      "init_cu": 247,
+      "swap_logged_mean_cu": 295.5,
+      "swap_nolog_mean_cu": 95.5,
+      "swap_log_cu_each": 200,
+      "lane_receipt": "results/lanes/crust_optimized.json",
+      "lane_receipt_sha256": "e81e5f54e5d59a5071af710afb09aaf13fcda35bf44820e1e26909302a416f4d"
+    },
+    {
+      "id": "crust_baseline_646",
+      "label": "Crust (#646 baseline, a480bbcb5b)",
+      "role": "reference_baseline",
+      "abi": "raw_24b",
+      "elf": "artifacts/crust_baseline_646_amm.so",
+      "elf_bytes": 5424,
+      "elf_sha256": "052fec90400b4fe094b243e0648cbe7b62e322a4a53f45b44354639ce4fd922f",
+      "corpus": "105/105",
+      "corpus_code_match": "105/105",
+      "fixtures": "19/19",
+      "init_cu": 261,
+      "swap_logged_mean_cu": 401.84,
+      "swap_nolog_mean_cu": 201.84,
+      "swap_log_cu_each": 200,
+      "lane_receipt": "results/lanes/crust_baseline_646.json",
+      "lane_receipt_sha256": "01845a415241d3a8f70561e0771c91bbd9b2b8328196f689368f21c8d88037f2"
+    },
+    {
+      "id": "rattle_35110d3c",
+      "label": "Rattle (rattlec 0.4.0 @ 35110d3c / f3051535)",
+      "role": "primary_5way",
+      "abi": "raw_24b",
+      "elf": "artifacts/rattle_35110d3c_amm.so",
+      "elf_bytes": 7480,
+      "elf_sha256": "b53a97a80004b3cca939dd271aee51fe9c5dc49b5885399fc9f93701d6d8d9f2",
+      "corpus": "105/105",
+      "corpus_code_match": "105/105",
+      "fixtures": "19/19",
+      "init_cu": 271,
+      "swap_logged_mean_cu": 511.82,
+      "swap_nolog_mean_cu": 311.82,
+      "swap_log_cu_each": 200,
+      "lane_receipt": "results/lanes/rattle_35110d3c.json",
+      "lane_receipt_sha256": "606ffd11c64d2232f936edab03bfcfe3d130a0975e0b1ebd96184505bcdc8a30"
+    },
+    {
+      "id": "pinocchio",
+      "label": "Rust (pinocchio, no_std)",
+      "role": "primary_5way",
+      "abi": "raw_24b",
+      "elf": "artifacts/pinocchio_amm.so",
+      "elf_bytes": 12104,
+      "elf_sha256": "3800779314d8408fd9f253ddfd072f55c4d9db3dcc2fe3475aba99a0e355f2ff",
+      "corpus": "105/105",
+      "corpus_code_match": "105/105",
+      "fixtures": "19/19",
+      "init_cu": 272,
+      "swap_logged_mean_cu": 743.48,
+      "swap_nolog_mean_cu": 543.48,
+      "swap_log_cu_each": 200,
+      "lane_receipt": "results/lanes/pinocchio.json",
+      "lane_receipt_sha256": "906f1750e44ecb91fd3bcf5765a6b2dbd2629c0c8e491447d45e9773be08127b"
+    },
+    {
+      "id": "native_rust",
+      "label": "Rust (solana-program)",
+      "role": "primary_5way",
+      "abi": "raw_24b",
+      "elf": "artifacts/native_amm.so",
+      "elf_bytes": 19344,
+      "elf_sha256": "bc808732c8460897f0e8f4f83ae00168472c466332ed8c03b1009a0cbf0f8a25",
+      "corpus": "105/105",
+      "corpus_code_match": "105/105",
+      "fixtures": "19/19",
+      "init_cu": 634,
+      "swap_logged_mean_cu": 1111.48,
+      "swap_nolog_mean_cu": 911.48,
+      "swap_log_cu_each": 200,
+      "lane_receipt": "results/lanes/native_rust.json",
+      "lane_receipt_sha256": "b48029c2b18369fe30d3c7817162da3e71c1329bd0ed57dbf5cb8e52a1ca00c1"
+    },
+    {
+      "id": "anchor",
+      "label": "Anchor (anchor-lang 1.2.2)",
+      "role": "primary_5way",
+      "abi": "anchor_8b_disc",
+      "elf": "artifacts/anchor_amm.so",
+      "elf_bytes": 102616,
+      "elf_sha256": "c72cf067bab5f470cfe6303a51b37d0cef8486581181b6000b4edad5bf7f93ef",
+      "corpus": "105/105",
+      "corpus_code_match": "101/105 (exempt per manifest.json: 3002/2013/6001/6000 vs raw 4/3/6/5)",
+      "fixtures": "19/19",
+      "fixtures_note": "Two raw-ABI strictness fixtures behave differently under idiomatic Anchor: 'two accounts' (ok=true, remaining accounts permitted) and 'long instruction' (ok=true, trailing ix bytes permitted). All other 17 fixtures match ok/fail semantics.",
+      "init_cu": 2224,
+      "swap_logged_mean_cu": 2099.98,
+      "swap_nolog_mean_cu": 1799.98,
+      "swap_log_cu_each": 300,
+      "lane_receipt": "results/lanes/anchor.json",
+      "lane_receipt_sha256": "b238b5c16ebd9f34755d56f6913119338e61a432a8d5e0dbf1e08a1b33414d20"
+    }
+  ],
+  "extra_lane_receipts": {
+    "rattle_f3051535": {
+      "path": "results/lanes/rattle_f3051535.json",
+      "sha256": "64f50bd3d5e3598c39cf78678e9deec519519494a5ce16a39f763233e80d9c90",
+      "note": "byte-identical ELF to rattle_35110d3c"
+    }
+  },
+  "disclosed_cold_path_regressions": [
+    {
+      "fixture": "quote rounds to zero",
+      "baseline_cu": 72,
+      "optimized_cu": 73,
+      "delta_cu": 1
+    },
+    {
+      "fixture": "u64max amount aborts",
+      "baseline_cu": 259,
+      "optimized_cu": 294,
+      "delta_cu": 35
+    }
+  ],
+  "stage_status": {
+    "build": "passed (runners rebuilt offline from committed sources; optimized Crust ELF rebuilt byte-identical)",
+    "runtime_replay": "passed (LiteSVM 0.18.4 with_mainnet_features; 7/7 lane receipts byte-identical; same machine as the recording)",
+    "scoped_lean_proof": "not run",
+    "deployment": "not run"
+  },
+  "caveats": [
+    "Scope is a small 24-byte-pool virtual constant-product AMM kernel with no SPL token CPIs; treat ratios as specific to this benchmark, not general Solana workloads.",
+    "Anchor logs an extra 'Instruction: SwapXForY'/'SwapYForX' line (300 CU log syscalls vs 200 CU for the other 4 lanes), checks 8-byte discriminators, allows remaining accounts and trailing instruction bytes, and uses Anchor error codes (exempt per manifest.json).",
+    "rattlec was built with host rustc 1.97.1 (zero external crates; upstream runner pins 1.98.1). All 4 competitor ELFs matched upstream published size and CU exactly.",
+    "Crust's sbpf-arena-amm is a specialized experimental sBPF lowering with no scoped Lean 4.36.0 exact-ELF proof run in this session; do not describe it as a general-purpose compiler or audited production infrastructure.",
+    "Paths in this file are relative to benchmarks/amm-arena/.",
+    "Runner binary hashes are reproduced only with the same host toolchain; lane receipts are the portable evidence."
+  ]
+}

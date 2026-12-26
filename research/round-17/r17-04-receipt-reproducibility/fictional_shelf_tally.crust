@@ -1,0 +1,47 @@
+// Fictional offline fixture for R17-04 receipt reproducibility.
+// A village library shelf tally: the librarian records how many of the
+// shelf's slots are currently lent out, and the tally can never exceed
+// the shelf capacity. This models no deployed protocol, moves no funds,
+// and exists only so a saved proof receipt can be re-checked byte for byte.
+program fictional_shelf_tally;
+
+account Shelf {
+    librarian: key,
+    capacity: u64,
+    lent: u64,
+
+    // Rules that hold for every shelf, forever.
+    always lent <= capacity;
+    always librarian == old(librarian);
+}
+
+instruction open_shelf(shelf: new Shelf, librarian: signer, capacity: u64) {
+    shelf.librarian = librarian;
+    shelf.capacity = capacity;
+    ensure shelf.lent == 0;
+}
+
+instruction lend(shelf: mut Shelf, librarian: signer, count: u64) {
+    require librarian == shelf.librarian;
+    require count > 0;
+    require count <= shelf.capacity - shelf.lent;
+    shelf.lent = shelf.lent + count;
+    ensure shelf.lent == old(shelf.lent) + count;
+    ensure shelf.capacity == old(shelf.capacity);
+}
+
+instruction return_books(shelf: mut Shelf, librarian: signer, count: u64) {
+    require librarian == shelf.librarian;
+    require count > 0;
+    require count <= shelf.lent;
+    shelf.lent = shelf.lent - count;
+    ensure shelf.lent == old(shelf.lent) - count;
+    ensure shelf.capacity == old(shelf.capacity);
+}
+
+instruction set_capacity(shelf: mut Shelf, librarian: signer, capacity: u64) {
+    require librarian == shelf.librarian;
+    require capacity >= shelf.lent;
+    shelf.capacity = capacity;
+    ensure shelf.lent == old(shelf.lent);
+}
