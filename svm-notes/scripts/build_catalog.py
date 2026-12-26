@@ -64,4 +64,4 @@ if __name__ == '__main__':
     out=ROOT/'site/research-catalog.json'
     if a.check:
         if out.read_text(encoding='utf-8') != encoded():raise SystemExit('Research catalog stale')
-    else:out.write_text(encoded(),encoding='utf-8')
+    else:out.write_text(encoded(),encoding='utf-8',newline='\n')

@@ -1,0 +1,1 @@
+fn staker_part(on: u64, staker_bps: u64) -> u64 { let wide: u128 = on; on }

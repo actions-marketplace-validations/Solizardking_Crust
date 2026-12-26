@@ -42,7 +42,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     text = generated() + proofs()
     if args.write:
-        LEAN.write_text(text, encoding="utf-8")
+        LEAN.write_text(text, encoding="utf-8", newline="\n")
     elif text != LEAN.read_text(encoding="utf-8"):
         print("FAIL: Margin.lean is not what margin.crust generates; run with --write")
         return 1

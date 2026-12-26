@@ -1,0 +1,1 @@
+fn kind(commission_bps: u64) -> u64 { match commission_bps { 0 => 0, 10000 => 1, _ => 2 } }

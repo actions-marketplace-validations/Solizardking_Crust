@@ -1,0 +1,17 @@
+{
+  "reference": "https://github.com/cmdr-chara/blood-anything/blob/main/docs/status.md",
+  "source_pins": "https://github.com/cmdr-chara/blood-anything/blob/main/benchmarks/sources.json",
+  "reference_profile": "reported macOS arm64, nightly-2026-10-01; refresh and pin exact reference revision before head-to-head claim",
+  "lanes": [
+    {"id":"CA-01","repo":"TheAlgorithms/Rust","revision":"976f1cdcdab3fab85301c38b28c28e6c5c503e9a","active_reference":1337,"blood_generated_reference":795,"focus":"deterministic scalar arithmetic, conditionals and local calls"},
+    {"id":"CA-02","repo":"image-rs/imageproc","revision":"f28465ed1dcf35c55f9a7ebf2b22033bed168354","active_reference":504,"blood_generated_reference":198,"focus":"geometry and pixel-value transformations on synthetic fixtures"},
+    {"id":"CA-03","repo":"rust-itertools/itertools","revision":"1cfc0a7e9a18dc223a61af9edcb010337df59165","active_reference":914,"blood_generated_reference":437,"focus":"pure iterator arithmetic and bounded sequences"},
+    {"id":"CA-04","repo":"dtolnay/itoa","revision":"9339ca99a43c550b5ee36e2afe524d1c90413461","active_reference":26,"blood_generated_reference":6,"focus":"integer formatting and output bounds"},
+    {"id":"CA-05","repo":"dtolnay/ryu","revision":"75f9e707e77c89717ffb9c2a01fe2c28a016cc82","active_reference":40,"blood_generated_reference":28,"focus":"floating-point formatting with explicit rounding semantics"},
+    {"id":"CA-06","repo":"rust-lang/regex","revision":"fde4946d4a3cb367338a21493ec91ec7106a12b4","active_reference":311,"blood_generated_reference":33,"focus":"benign local string-processing and public API value semantics"},
+    {"id":"CA-07","repo":"rust-lang/log","revision":"38d4dd42bac93ebca745e1d5e935205275ae8861","active_reference":81,"blood_generated_reference":36,"focus":"pure level/filter and metadata transformations"},
+    {"id":"CA-08","repo":"serde-rs/json","revision":"fb0e0849a5f39efdf2847519d762fd130ec9f290","active_reference":1009,"blood_generated_reference":492,"focus":"bounded synthetic JSON scalar and collection semantics; reuse CQ when compatible"},
+    {"id":"CA-09","repo":"image-rs/image","revision":"e70e9fe5073f4b298a33b72993847241a8eaaca6","active_reference":1441,"blood_generated_reference":584,"focus":"pure pixel layouts, dimension and sample arithmetic on local synthetic data"},
+    {"id":"CA-10","repo":"rust-lang/libm","revision":"8f7436d260f000f054042545bb6e4c0d99fe35b2","active_reference":1033,"blood_generated_reference":1020,"focus":"scoped numerical translation and bit/ULP comparison with explicit FP policy"}
+  ]
+}

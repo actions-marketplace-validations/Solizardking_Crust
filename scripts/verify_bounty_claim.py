@@ -39,6 +39,10 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_LEDGER = ROOT / "bounties" / "ledger.json"
 
 AUTHORIZED_ASSOCIATIONS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
+# Maintainer logins authorized to activate bounty slots by login alone,
+# regardless of author_association (e.g. activations posted from the
+# maintainer's second account). Seeded defaults; --maintainers adds more.
+MAINTAINER_LOGINS = frozenset({"solizardking", "8bitsats"})
 
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 USER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?$")
@@ -456,7 +460,7 @@ def verify_claim(
     if slot_id is not None:
         slot_id = validate_slot(slot_id)
 
-    explicit_maintainers = {m.strip().lower() for m in (maintainers or set()) if m.strip()}
+    explicit_maintainers = {m.strip().lower() for m in (maintainers or set()) if m.strip()} | MAINTAINER_LOGINS
     base_repo_name = repo.split("/", 1)[1]
 
     checks: dict[str, bool] = {

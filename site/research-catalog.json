@@ -363,32 +363,38 @@
       "contributor": "Consultant97-droid",
       "issue_url": "https://github.com/Solizardking/Crust/issues/551",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/575",
+        "https://github.com/Solizardking/Crust/pull/575#issuecomment-8074588410",
         "https://github.com/Solizardking/Crust/issues/551#issuecomment-8074050242"
       ],
       "reward_sol": 0.25,
       "slot_id": "BTC-R1",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Crust-Bitcoin amount and unit parity"
     },
     {
-      "contributor": null,
+      "contributor": "FandeadAlter",
       "issue_url": "https://github.com/Solizardking/Crust/issues/552",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/552#issuecomment-8076038010"
+      ],
       "reward_sol": 0.25,
       "slot_id": "BTC-R2",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activation_requested",
+      "status": "active",
       "title": "Canonical encoding utilities for inert numeric fixtures"
     },
     {
-      "contributor": null,
+      "contributor": "creasylol",
       "issue_url": "https://github.com/Solizardking/Crust/issues/553",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/553#issuecomment-8078957843"
+      ],
       "reward_sol": 0.25,
       "slot_id": "BTC-R3",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activation_requested",
+      "status": "active",
       "title": "Inert Bitcoin data representation and round-trip evidence"
     },
     {
@@ -447,36 +453,42 @@
       "contributor": "Mamco1ntrg",
       "issue_url": "https://github.com/Solizardking/Crust/issues/515",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/529",
+        "https://github.com/Solizardking/Crust/pull/529#issuecomment-8076363718",
         "https://github.com/Solizardking/Crust/issues/515#issuecomment-8071796759"
       ],
       "reward_sol": 0.25,
       "slot_id": "CA-04",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Crust Anything: dtolnay/itoa automatic translation"
     },
     {
       "contributor": "kevkaseeker-source",
       "issue_url": "https://github.com/Solizardking/Crust/issues/516",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/620",
+        "https://github.com/Solizardking/Crust/pull/620#issuecomment-8078798749",
         "https://github.com/Solizardking/Crust/issues/516#issuecomment-8071798106"
       ],
       "reward_sol": 0.25,
       "slot_id": "CA-05",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Crust Anything: dtolnay/ryu automatic translation"
     },
     {
       "contributor": "wuru960429-art",
       "issue_url": "https://github.com/Solizardking/Crust/issues/517",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/595",
+        "https://github.com/Solizardking/Crust/pull/595#issuecomment-8076326524",
         "https://github.com/Solizardking/Crust/issues/517#issuecomment-8074049834"
       ],
       "reward_sol": 0.25,
       "slot_id": "CA-06",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Crust Anything: rust-lang/regex automatic translation"
     },
     {
@@ -497,24 +509,28 @@
       "contributor": "Rahulboss7788",
       "issue_url": "https://github.com/Solizardking/Crust/issues/519",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/538",
+        "https://github.com/Solizardking/Crust/pull/538#issuecomment-8076167371",
         "https://github.com/Solizardking/Crust/issues/519#issuecomment-8071798591"
       ],
       "reward_sol": 0.25,
       "slot_id": "CA-08",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Crust Anything: serde-rs/json automatic translation"
     },
     {
       "contributor": "TANGJIE-0212",
       "issue_url": "https://github.com/Solizardking/Crust/issues/520",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/593",
+        "https://github.com/Solizardking/Crust/pull/593#issuecomment-8075031564",
         "https://github.com/Solizardking/Crust/issues/520#issuecomment-8074050034"
       ],
       "reward_sol": 0.25,
       "slot_id": "CA-09",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Crust Anything: image-rs/image automatic translation"
     },
     {
@@ -569,13 +585,15 @@
       "title": "Crust-C: widen the backend differential to the full corner lattice"
     },
     {
-      "contributor": null,
+      "contributor": "flowval",
       "issue_url": "https://github.com/Solizardking/Crust/issues/407",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/407#issuecomment-8077698156"
+      ],
       "reward_sol": 0.25,
       "slot_id": "CC-04",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activation_requested",
+      "status": "active",
       "title": "Crust-C adversarial: find a wrong verdict in the supported matrix"
     },
     {
@@ -596,24 +614,28 @@
       "contributor": "creasylol",
       "issue_url": "https://github.com/Solizardking/Crust/issues/557",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/579",
+        "https://github.com/Solizardking/Crust/pull/579#issuecomment-8076536936",
         "https://github.com/Solizardking/Crust/issues/557#issuecomment-8074049301"
       ],
       "reward_sol": 0.25,
       "slot_id": "CL-01",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Independent P0 client replay"
     },
     {
       "contributor": "imansetiadi27",
       "issue_url": "https://github.com/Solizardking/Crust/issues/558",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/576",
+        "https://github.com/Solizardking/Crust/pull/576#issuecomment-8078302844",
         "https://github.com/Solizardking/Crust/issues/558#issuecomment-8074289642"
       ],
       "reward_sol": 0.25,
       "slot_id": "CL-02",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Portable synthetic account fixtures"
     },
     {
@@ -632,12 +654,14 @@
       "contributor": "mmajjd926-netizen",
       "issue_url": "https://github.com/Solizardking/Crust/issues/560",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/583",
+        "https://github.com/Solizardking/Crust/pull/583#issuecomment-8077889316",
         "https://github.com/Solizardking/Crust/issues/560#issuecomment-8074049529"
       ],
       "reward_sol": 0.25,
       "slot_id": "CL-04",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Native host arithmetic research"
     },
     {
@@ -724,7 +748,7 @@
       ],
       "reward_sol": 0.25,
       "slot_id": "DOCS-ID-01",
-      "stage": "activation_requested",
+      "stage": "activated_pr_pending",
       "status": "active",
       "title": "Indonesian README and getting started translation"
     },
@@ -741,6 +765,26 @@
       "stage": "accepted_awaiting_address",
       "status": "accepted",
       "title": "Vietnamese README and getting started translation"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/650",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "JUP-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Jupiter: deterministic fictional quote normalization"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/651",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "JUP-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Jupiter: synthetic quote precision and rounding"
     },
     {
       "contributor": "rjrajput-web3",
@@ -809,6 +853,86 @@
       "title": "MagicBlock: adversarial search for a model mismatch"
     },
     {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/652",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "MET-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Meteora: synthetic liquidity-position bookkeeping"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/653",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "MET-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Meteora: synthetic fee allocation conformance"
+    },
+    {
+      "contributor": "EL2244",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/586",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/586#issuecomment-8075939299"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "MPL-01",
+      "stage": "activation_requested",
+      "status": "active",
+      "title": "Crust × Metaplex: Registration metadata schema"
+    },
+    {
+      "contributor": "rozetkaaaa",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/587",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/587#issuecomment-8075957632"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "MPL-02",
+      "stage": "activation_requested",
+      "status": "active",
+      "title": "Crust × Metaplex: Inert agent directory fixtures"
+    },
+    {
+      "contributor": "TANGJIE-0212",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/588",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/588#issuecomment-8075995944"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "MPL-03",
+      "stage": "activation_requested",
+      "status": "active",
+      "title": "Crust × Metaplex: Lifecycle teaching model"
+    },
+    {
+      "contributor": "oppo2357",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/589",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/589#issuecomment-8076232081"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "MPL-04",
+      "stage": "activation_requested",
+      "status": "active",
+      "title": "Crust × Metaplex: Cross-language evidence"
+    },
+    {
+      "contributor": "shiki8505-web",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/590",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/590#issuecomment-8075998589"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "MPL-05",
+      "stage": "activation_requested",
+      "status": "active",
+      "title": "Crust × Metaplex: Developer onboarding"
+    },
+    {
       "contributor": "caballian",
       "issue_url": "https://github.com/Solizardking/Crust/issues/471",
       "references": [
@@ -838,12 +962,14 @@
       "contributor": "Yulius03",
       "issue_url": "https://github.com/Solizardking/Crust/issues/471",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/603",
+        "https://github.com/Solizardking/Crust/pull/603#issuecomment-8076544168",
         "https://github.com/Solizardking/Crust/issues/471#issuecomment-8067973784"
       ],
       "reward_sol": 0.25,
       "slot_id": "PL-03",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Percolator-Lean × Crust: Market liveness and keeper assumptions"
     },
     {
@@ -899,6 +1025,26 @@
       "stage": "accepted_awaiting_address",
       "status": "accepted",
       "title": "PqAI: SHRINCS independent evidence review"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/648",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PUMP-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Pump: synthetic quote rounding conformance"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/649",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PUMP-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Pump: synthetic launch accounting lifecycle"
     },
     {
       "contributor": "devtino2605",
@@ -969,6 +1115,26 @@
       "title": "Round 3: SIMD 0772 post-quantum finality evidence"
     },
     {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/654",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "RAY-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Raydium: CPMM quote arithmetic reproducibility"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/655",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "RAY-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Raydium: synthetic liquidity share arithmetic"
+    },
+    {
       "contributor": "dmulizhihui",
       "issue_url": "https://github.com/Solizardking/Crust/issues/444",
       "references": [
@@ -1011,13 +1177,15 @@
       "title": "Rerun three Crust results: models"
     },
     {
-      "contributor": null,
+      "contributor": "truckmanacompany-stack",
       "issue_url": "https://github.com/Solizardking/Crust/issues/547",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/547#issuecomment-8076024746"
+      ],
       "reward_sol": 0.25,
       "slot_id": "STK-01",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activation_requested",
+      "status": "active",
       "title": "Independent replay of the synthetic Crust stake model"
     },
     {
@@ -1035,23 +1203,27 @@
       "title": "Synthetic stake lifecycle reference model"
     },
     {
-      "contributor": null,
+      "contributor": "miretti67",
       "issue_url": "https://github.com/Solizardking/Crust/issues/549",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/549#issuecomment-8076030245"
+      ],
       "reward_sol": 0.25,
       "slot_id": "STK-03",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activation_requested",
+      "status": "active",
       "title": "Local stake bookkeeping accounting parity"
     },
     {
-      "contributor": null,
+      "contributor": "afolabiii-apt",
       "issue_url": "https://github.com/Solizardking/Crust/issues/550",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/550#issuecomment-8076032921"
+      ],
       "reward_sol": 0.25,
       "slot_id": "STK-04",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activation_requested",
+      "status": "active",
       "title": "Comparable local compute measurement methodology"
     },
     {
@@ -1511,5 +1683,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-25T19:24:32Z"
+  "snapshot": "2026-12-25T20:34:15Z"
 }

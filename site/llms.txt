@@ -5,7 +5,7 @@
 - [Bounty onboarding](https://crust.trade/bounty.md): one-link workflow for agents and humans; approval, activation, evidence, review and private claims
 - [Agent skill](https://crust.trade/SKILL.md): when to use Crust, MCP tools, CLI commands and how to report results
 - [Agent runbook](https://crust.trade/CRUST.md): the longer, pinned workflow
-- [MCP server](https://crust.trade/mcp): Streamable HTTP, POST only, no key
+- [MCP server](https://crust.trade/mcp): Streamable HTTP, POST only, Clerk OAuth
 - [Installer](https://crust.trade/install.sh): a shell script for Linux and macOS
 - [Start here](https://crust.trade/start): for people new to Crust. Prove a program in a browser, check it on GitHub, send a report, then ask for a bounty
 - [Studio](https://studio.crust.trade): write and prove a program in a browser. `/#program=` opens an example: agent_budget, escrow, token_escrow, key_vault or launch_curve
@@ -28,4 +28,4 @@
 - [Source](https://github.com/Solizardking/Crust), [Discord](https://discord.gg/GHHR4vXNk) and [X](https://x.com/crustlanguage)
 - [Licensing](https://github.com/Solizardking/Crust/blob/main/LICENSING.md): the language and tools are Apache 2.0; the name, websites and hosted Studio are not
 
-- [MCP portal preview source](https://crust.trade/mcp-portal.html): public catalog, installer guide and community resources. Clerk is planned, not active.
+- [MCP portal preview source](https://crust.trade/mcp-portal.html): public catalog, installer guide and community resources. Connect using Clerk OAuth in a compatible MCP client.

@@ -156,7 +156,17 @@ class CommittedManifestTest(unittest.TestCase):
         missing = [f for f in report["failures"]
                    if "missing from the tree" in f or "not listed" in f]
         self.assertEqual(missing, [], report["failures"])
-        self.assertEqual(len(report["documents"]), 8)
+        # The manifest is the source of truth: the gate must account
+        # for exactly the translations it registers — derived from the
+        # manifest, never a literal count, so registering a new
+        # translation cannot break this test.
+        expected = {(doc["source"], entry["locale"], entry["path"])
+                    for doc in committed["documents"]
+                    for entry in doc["translations"]}
+        seen = [(d["source"], d["locale"], d["path"])
+                for d in report["documents"]]
+        self.assertEqual(len(seen), len(expected))
+        self.assertEqual(set(seen), expected)
 
 
 if __name__ == "__main__":

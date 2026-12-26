@@ -1,0 +1,17 @@
+[package]
+name = "ryu-oracle"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+
+[profile.dev]
+debug-assertions = true
+overflow-checks = true
+panic = "unwind"
+
+[profile.release]
+debug-assertions = true
+overflow-checks = true
+panic = "unwind"

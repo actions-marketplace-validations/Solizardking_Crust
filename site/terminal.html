@@ -28,7 +28,7 @@
     <h1>Write it. Prove it. <span class="grad">In one place.</span></h1>
     <p class="lede" id="gate-text" role="status">Checking your sign-in.</p>
     <div class="cta" id="gate-cta" hidden><a class="btn primary" id="gate-go" href="/oauth/login">Sign in with GitHub</a><a class="btn" href="https://studio.crust.trade">Use Studio without signing in</a></div>
-    <p class="fine">Crust reads your public GitHub profile and nothing else. No repository access and no wallet.</p>
+    <p class="fine">GitHub sign-in reads your public profile; no repository access or wallet is required. AI requests go to the configured model provider. Never paste private keys or non-public source.</p>
   </div>
   <section class="card unlock" aria-labelledby="h-unlock">
     <h2 class="label" id="h-unlock">Included with sign-in</h2>
@@ -40,6 +40,19 @@
       <div data-feature="browser" data-limit="web_visits_a_day"><dt>Read the web</dt><dd>Clawd can open public pages for you</dd><dd class="much"></dd></div>
     </dl>
     <p class="fine">These run on services Crust pays for, so each account has a limit.</p>
+    <section class="terminal-tour" aria-label="Offline terminal preview">
+      <h3>Preview crusting</h3>
+      <p class="fine">Illustrative output only. No provider request, compiler run, or proof.</p>
+      <pre>crust$ examples
+piggy_bank
+crust$ open piggy_bank
+[example loaded]
+crust$ check
+[illustrative] type check result
+crust$ program
+[illustrative] proof receipt and checked rules</pre>
+      <a class="btn small" href="https://studio.crust.trade">Try the real Studio</a>
+    </section>
   </section>
 </main>
 <main id="desk" class="desk" hidden>
@@ -49,10 +62,15 @@
     <div class="status"><span class="chip" id="verdict" role="status">Not proved</span><span id="pos">Line 1, column 1</span><span id="size"></span></div>
   </section>
   <section class="pane" id="shell" aria-label="Terminal">
-    <div class="pbar quick" role="group" aria-label="Shortcuts"><button class="btn small" type="button" data-run="examples">Examples</button><button class="btn small" type="button" data-run="bounties">Bounties</button><button class="btn small" type="button" data-fill="xsearch " data-needs="x_search">Search X</button><button class="btn small" type="button" data-run="computer" data-needs="computer">Computer</button><button class="btn small" type="button" data-run="help">Help</button></div>
+    <div class="pbar quick" role="group" aria-label="Shortcuts"><button class="btn small" type="button" data-run="examples">Examples</button><button class="btn small" type="button" data-run="bounties">Bounties</button><button class="btn small" type="button" data-fill="xsearch " data-needs="x_search">Search X</button><button class="btn small" type="button" data-run="computer" data-needs="computer">Computer</button><button class="btn small" type="button" data-run="status">Status</button><button class="btn small" type="button" data-run="help">Help</button></div>
     <div class="out-log" id="log" role="log" aria-live="polite" tabindex="0"></div>
     <form id="line"><label for="cmd">crust$</label><textarea id="cmd" rows="1" maxlength="6000" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Type a command, or ask Clawd"></textarea><button class="btn small" id="run">Run</button></form>
-    <div class="status"><span>Developer preview, unaudited. Nothing here can sign or deploy.</span></div>
+    <div class="terminal-services" aria-label="Developer workflow">
+      <div id="service-status" role="status">Provider availability has not been checked.</div>
+      <label><input id="share-editor" type="checkbox"> Include my editor source in the next AI request</label>
+      <div class="service-links"><a href="https://studio.crust.trade">Studio</a><a href="https://contribute.crust.trade">Contribute</a><a href="https://bounty.crust.trade">Bounty board</a><a href="/claim">Claim eligibility</a><a href="/research.html">Research</a></div>
+      <p class="fine">Developer preview, unaudited. No automatic signing, payments or deployment.</p>
+    </div>
   </section>
   <section class="pane" id="screen" aria-label="Crust Computer" hidden>
     <div class="pbar"><strong>Your Crust Computer</strong><span class="fine" id="left"></span><button class="btn small" type="button" id="stop">Turn off</button></div>

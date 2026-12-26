@@ -1,0 +1,193 @@
+{
+ "schema": "crust-anything/ca06-per-function-receipts/v1",
+ "pinned_source": "rust-lang/regex@fde4946d4a3cb367338a21493ec91ec7106a12b4",
+ "fixtures": {
+  "per_body": "per_body_out.txt",
+  "rust_out": "rust_out.txt",
+  "err_out": "err_out.txt"
+ },
+ "totals": {
+  "bodies": 10,
+  "comparisons": 1450,
+  "edge_comparisons": 8,
+  "mismatches": 0
+ },
+ "functions": [
+  {
+   "body": "regex-syntax/src/ast/parse.rs:103",
+   "fn": "is_hex",
+   "crust_file": "regex/is_hex.crust",
+   "crust_sha256": "9808283d24c4b7b871fa4b0230aecbb72a516ec6dbe9bdda1c972ec6771988f8",
+   "kind": "char",
+   "vectors": 133,
+   "mismatches": 0,
+   "standalone_typecheck": true,
+   "standalone_error": null,
+   "module_files": [
+    "is_hex.crust"
+   ],
+   "deps": [],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-syntax/src/lib.rs:262",
+   "fn": "is_meta_character",
+   "crust_file": "regex/is_meta_character.crust",
+   "crust_sha256": "4646db362c3f063e044be57c8d660e5fba63ac6463e1371510cffb1f52fe5d99",
+   "kind": "char",
+   "vectors": 133,
+   "mismatches": 0,
+   "standalone_typecheck": true,
+   "standalone_error": null,
+   "module_files": [
+    "is_meta_character.crust"
+   ],
+   "deps": [],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-syntax/src/lib.rs:305",
+   "fn": "is_escapeable_character",
+   "crust_file": "regex/is_escapeable_character.crust",
+   "crust_sha256": "d91aa690066d9cfc98999006b96897d392dc7441f9ad0222e5b8029b88a2e912",
+   "kind": "char",
+   "vectors": 133,
+   "mismatches": 0,
+   "standalone_typecheck": false,
+   "standalone_error": "CompileError: unknown function 'is_meta_character'",
+   "module_files": [
+    "is_escapeable_character.crust",
+    "is_meta_character.crust"
+   ],
+   "deps": [
+    "regex/is_meta_character.crust"
+   ],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-syntax/src/lib.rs:378",
+   "fn": "is_word_byte",
+   "crust_file": "regex/is_word_byte.crust",
+   "crust_sha256": "c703a5977d18c281dca12f925126f4c7bb1e1f89866d3ec8d0eeaaf3d880b1a6",
+   "kind": "byte",
+   "vectors": 128,
+   "mismatches": 0,
+   "standalone_typecheck": true,
+   "standalone_error": null,
+   "module_files": [
+    "is_word_byte.crust"
+   ],
+   "deps": [],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-automata/src/nfa/thompson/backtrack.rs:1881",
+   "fn": "div_ceil",
+   "crust_file": "regex/div_ceil.crust",
+   "crust_sha256": "f4d762aa572dd3b36dded72e984e7929d79f01d1e9269e575ea0e9b9dd28b4ba",
+   "kind": "pair",
+   "vectors": 12,
+   "mismatches": 0,
+   "standalone_typecheck": true,
+   "standalone_error": null,
+   "module_files": [
+    "div_ceil.crust"
+   ],
+   "deps": [],
+   "edge_vectors": 8,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-automata/src/util/interpolate.rs:323",
+   "fn": "is_valid_cap_letter",
+   "crust_file": "regex/is_valid_cap_letter.crust",
+   "crust_sha256": "43be5940831d69990716175cdc092d5ef9c1955e2d9e572482fef66ead01f663",
+   "kind": "byte",
+   "vectors": 256,
+   "mismatches": 0,
+   "standalone_typecheck": true,
+   "standalone_error": null,
+   "module_files": [
+    "is_valid_cap_letter.crust"
+   ],
+   "deps": [],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-lite/src/hir/mod.rs:45",
+   "fn": "is_meta_character",
+   "crust_file": "regex/regex_lite_is_meta_character.crust",
+   "crust_sha256": "4646db362c3f063e044be57c8d660e5fba63ac6463e1371510cffb1f52fe5d99",
+   "kind": "char",
+   "vectors": 133,
+   "mismatches": 0,
+   "standalone_typecheck": true,
+   "standalone_error": null,
+   "module_files": [
+    "regex_lite_is_meta_character.crust"
+   ],
+   "deps": [],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-lite/src/hir/mod.rs:71",
+   "fn": "is_escapable_character",
+   "crust_file": "regex/is_escapable_character.crust",
+   "crust_sha256": "9dd5d9106c9af831a5713f65467bd8f97957d4b8e12d0d8321f681c580f66e5d",
+   "kind": "char",
+   "vectors": 133,
+   "mismatches": 0,
+   "standalone_typecheck": false,
+   "standalone_error": "CompileError: unknown function 'is_meta_character'",
+   "module_files": [
+    "is_escapable_character.crust",
+    "regex_lite_is_meta_character.crust"
+   ],
+   "deps": [
+    "regex/regex_lite_is_meta_character.crust"
+   ],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-lite/src/hir/parse.rs:1377",
+   "fn": "is_hex",
+   "crust_file": "regex/regex_lite_is_hex.crust",
+   "crust_sha256": "9808283d24c4b7b871fa4b0230aecbb72a516ec6dbe9bdda1c972ec6771988f8",
+   "kind": "char",
+   "vectors": 133,
+   "mismatches": 0,
+   "standalone_typecheck": true,
+   "standalone_error": null,
+   "module_files": [
+    "regex_lite_is_hex.crust"
+   ],
+   "deps": [],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  },
+  {
+   "body": "regex-lite/src/interpolate.rs:276",
+   "fn": "is_valid_cap_letter",
+   "crust_file": "regex/regex_lite_is_valid_cap_letter.crust",
+   "crust_sha256": "b2f228db3bd4305291fbbfb81a77d333f8561ca3f0202b5c07408e2e30b57881",
+   "kind": "byte",
+   "vectors": 256,
+   "mismatches": 0,
+   "standalone_typecheck": true,
+   "standalone_error": null,
+   "module_files": [
+    "regex_lite_is_valid_cap_letter.crust"
+   ],
+   "deps": [],
+   "edge_vectors": 0,
+   "edge_mismatches": 0
+  }
+ ]
+}

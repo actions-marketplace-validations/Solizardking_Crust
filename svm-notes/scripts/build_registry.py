@@ -118,4 +118,4 @@ if __name__ == "__main__":
             raise SystemExit("Registry is stale")
         print("Registry byte-identical")
     else:
-        path.write_text(content, encoding="utf-8")
+        path.write_text(content, encoding="utf-8", newline="\n")

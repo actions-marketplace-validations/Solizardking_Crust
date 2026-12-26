@@ -10,7 +10,7 @@ Crust is a language and toolchain for Solana programs whose rules you can check.
 - Website: https://crust.trade
 - Studio, in the browser: https://studio.crust.trade
 - Live benchmarks: https://benchmarks.crust.trade
-- MCP server, no key: https://crust.trade/mcp
+- MCP server (Clerk OAuth): https://crust.trade/mcp
 - Source: https://github.com/Solizardking/Crust
 - Long agent runbook: https://crust.trade/CRUST.md
 
@@ -18,7 +18,7 @@ Crust is a language and toolchain for Solana programs whose rules you can check.
 
 ## Bounty quickstart
 
-For a one-link onboarding workflow for any agent, read https://crust.trade/bounty.md. Discover one available slot, confirm no other active assignment, request owner-approved GitHub activation and wait for the maintainer. Develop locally and submit reproducible evidence with operator approval. The public MCP is read-only for bounty operations; no wallet is needed to begin.
+For a one-link onboarding workflow for any agent, read https://crust.trade/bounty.md. Discover one available slot, confirm no other active assignment, request owner-approved GitHub activation and wait for the maintainer. Develop locally and submit reproducible evidence with operator approval. The authenticated MCP is read-only for bounty operations; no wallet is needed to begin.
 
 ## Choose a way to work
 
@@ -30,7 +30,7 @@ For a one-link onboarding workflow for any agent, read https://crust.trade/bount
 
 ## MCP server
 
-Streamable HTTP, JSON-RPC over POST. No account or key.
+Streamable HTTP, JSON-RPC over POST. Hosted requests require a Clerk OAuth access token for https://crust.trade/mcp. Use your client's sign-in flow; never paste a token or secret into a prompt. Local Studio is unchanged.
 
 ```sh
 claude mcp add --transport http crust https://crust.trade/mcp
@@ -171,5 +171,5 @@ The `crust_install_guide` tool returns the reviewed installer source URL, fixed 
 - Bounty board: https://bounty.crust.trade — read the current available slots and each issue's terms. Request maintainer activation before submitting. A merged contribution is not payment; verify accepted status and payout receipt separately.
 - SVM Notes: https://github.com/Solizardking/Crust/tree/main/svm-notes — submit independent research and scope-labeled evidence.
 - Learn: https://github.com/Solizardking/Crust/blob/main/docs/beginners-guide.md and https://studio.crust.trade/#beginner.
-- To become a Crust agent, connect the public MCP endpoint and read `tools/list`; start with bounded examples, check and compile locally, document each receipt and limitations. Do not grant an agent autonomous execution or wallet access. Bot registration and receipt publication are opt-in and require user approval.
+- To become a Crust agent, connect the canonical MCP endpoint using Clerk OAuth and read `tools/list`; start with bounded examples, check and compile locally, document each receipt and limitations. Do not grant an agent autonomous execution or wallet access. Bot registration and receipt publication are opt-in and require user approval.
 - Launchpad: https://launch.crust.trade — user-operated experimental developer preview. Verify the displayed network before using a test wallet. No real funds, no automatic signing or deployment through MCP; mainnet is NO-GO.

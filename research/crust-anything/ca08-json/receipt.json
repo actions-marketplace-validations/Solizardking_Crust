@@ -1,0 +1,74 @@
+{
+  "slot": "CA-08",
+  "issue": 519,
+  "pinned_source": "fb0e0849a5f39efdf2847519d762fd130ec9f290",
+  "value_variants": [
+    "Null",
+    "Bool",
+    "Number",
+    "String",
+    "Array",
+    "Object"
+  ],
+  "predicates_generated": [
+    "is_array",
+    "is_boolean",
+    "is_null",
+    "is_number",
+    "is_object",
+    "is_string"
+  ],
+  "predicates_blocked": [
+    [
+      "is_i64",
+      "depends on inner Number representation"
+    ],
+    [
+      "is_u64",
+      "depends on inner Number representation"
+    ],
+    [
+      "is_f64",
+      "depends on inner Number representation"
+    ]
+  ],
+  "escape_nonzero_entries": 34,
+  "error_variants": [
+    "Message",
+    "Io",
+    "EofWhileParsingList",
+    "EofWhileParsingObject",
+    "EofWhileParsingString",
+    "EofWhileParsingValue",
+    "ExpectedColon",
+    "ExpectedListCommaOrEnd",
+    "ExpectedObjectCommaOrEnd",
+    "ExpectedSomeIdent",
+    "ExpectedSomeValue",
+    "ExpectedDoubleQuote",
+    "InvalidEscape",
+    "InvalidNumber",
+    "NumberOutOfRange",
+    "InvalidUnicodeCodePoint",
+    "ControlCharacterWhileParsingString",
+    "KeyMustBeAString",
+    "ExpectedNumericKey",
+    "FloatKeyMustBeFinite",
+    "LoneLeadingSurrogateInHexEscape",
+    "TrailingComma",
+    "TrailingCharacters",
+    "UnexpectedEndOfHexEscape",
+    "RecursionLimitExceeded",
+    "NestedRawValue",
+    "RawValueWhitespace"
+  ],
+  "error_messages_generated": 25,
+  "error_payload_arms_blocked": [
+    "Message",
+    "Io"
+  ],
+  "generated_functions": 8,
+  "generated_fn_bodies": 7,
+  "hand_ported_bodies_counted": 0,
+  "generated_sha256": "7d6a97cad287414f65b79f1eb26e940fdc29f4f5a652a0f7517da5ce80dc9bf8"
+}

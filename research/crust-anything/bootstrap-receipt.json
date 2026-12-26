@@ -1,0 +1,31 @@
+{
+  "schema": "crust-anything/bootstrap/v1",
+  "source_sha256": "9b8c478b60a8edc26d238ded5b0c2f42756d568d88c3ed586de16ea56a70e0ac",
+  "syntactic_candidates": 3,
+  "generated_core_checked": 1,
+  "entries": [
+    {
+      "name": "factorial",
+      "line": 6,
+      "body_sha256": "2b16b23f6d7003f673bb45c4390ca1def297048e8389a5afcea729bd35be1ade",
+      "status": "blocked",
+      "reason": "expected ')', found '.'"
+    },
+    {
+      "name": "factorial_recursive",
+      "line": 16,
+      "body_sha256": "45b0fe5989767457f4226bd52170d6abdf7cf3c6bf377b59278d04b91c25a5e2",
+      "status": "generated_core_checked",
+      "target_sha256": "db5c2869da37395b89baf8a944329b55da3fa4d5bb7dd8f14c27217e77962606"
+    },
+    {
+      "name": "factorial_bigmath",
+      "line": 26,
+      "body_sha256": "3460a16d9064881df313a3538c3e0e084d5f19afe069eb0aa4b5b38a4db79e71",
+      "status": "blocked",
+      "reason": "unsupported scalar signature"
+    }
+  ],
+  "runtime_rust_comparison": false,
+  "coverage_scope": "selected trusted source file, not active rustc bodies"
+}

@@ -84,7 +84,7 @@ def main(argv):
             for e in record["evidence"]:
                 for a in e["artifacts"]:
                     a["sha256"] = hashlib.sha256((ROOT / a["path"]).read_bytes()).hexdigest()
-            path.write_text(json.dumps(record, indent=2) + "\n")
+            path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
         found = check(record)
         bad += bool(found)
         print(f"{path.name}: {'ok' if not found else 'FAILED'}")

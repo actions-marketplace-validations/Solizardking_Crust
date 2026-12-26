@@ -1,0 +1,1 @@
+fn staker_part(commission_bps: u16, on: u64) -> u64 { on }

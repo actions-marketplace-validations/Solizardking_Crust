@@ -51,5 +51,5 @@ def main():
     if args.check:
         if OUT.read_text(encoding='utf-8')!=content:raise SystemExit('Portal is stale')
         print('Portal byte-identical')
-    else:OUT.write_text(content,encoding='utf-8')
+    else:OUT.write_text(content,encoding='utf-8',newline='\n')
 if __name__=='__main__':main()

@@ -1,0 +1,298 @@
+function	change	result	detail
+decimal_length9	4:21 < -> <=	detected	decimal_length9(1000000000,): Rust panic, Crust 9
+decimal_length9	4:23 1000000000 -> 1000000001	detected	decimal_length9(1000000000,): Rust panic, Crust 9
+decimal_length9	4:23 1000000000 -> 999999999	detected	decimal_length9(999999999,): Rust 9, Crust trap: assertion failed
+decimal_length9	6:10 >= -> >	detected	decimal_length9(100000000,): Rust 9, Crust 8
+decimal_length9	6:13 100000000 -> 100000001	detected	decimal_length9(100000000,): Rust 9, Crust 8
+decimal_length9	6:13 100000000 -> 99999999	detected	decimal_length9(99999999,): Rust 8, Crust 9
+decimal_length9	7:9 9 -> 10	detected	decimal_length9(134217727,): Rust 9, Crust 10
+decimal_length9	7:9 9 -> 8	detected	decimal_length9(134217727,): Rust 9, Crust 8
+decimal_length9	8:17 >= -> >	detected	decimal_length9(10000000,): Rust 8, Crust 7
+decimal_length9	8:20 10000000 -> 10000001	detected	decimal_length9(10000000,): Rust 8, Crust 7
+decimal_length9	8:20 10000000 -> 9999999	detected	decimal_length9(9999999,): Rust 7, Crust 8
+decimal_length9	9:9 8 -> 9	detected	decimal_length9(16777215,): Rust 8, Crust 9
+decimal_length9	9:9 8 -> 7	detected	decimal_length9(16777215,): Rust 8, Crust 7
+decimal_length9	10:17 >= -> >	detected	decimal_length9(1000000,): Rust 7, Crust 6
+decimal_length9	10:20 1000000 -> 1000001	detected	decimal_length9(1000000,): Rust 7, Crust 6
+decimal_length9	10:20 1000000 -> 999999	detected	decimal_length9(999999,): Rust 6, Crust 7
+decimal_length9	11:9 7 -> 8	detected	decimal_length9(1048575,): Rust 7, Crust 8
+decimal_length9	11:9 7 -> 6	detected	decimal_length9(1048575,): Rust 7, Crust 6
+decimal_length9	12:17 >= -> >	detected	decimal_length9(100000,): Rust 6, Crust 5
+decimal_length9	12:20 100000 -> 100001	detected	decimal_length9(100000,): Rust 6, Crust 5
+decimal_length9	12:20 100000 -> 99999	detected	decimal_length9(99999,): Rust 5, Crust 6
+decimal_length9	13:9 6 -> 7	detected	decimal_length9(131071,): Rust 6, Crust 7
+decimal_length9	13:9 6 -> 5	detected	decimal_length9(131071,): Rust 6, Crust 5
+decimal_length9	14:17 >= -> >	detected	decimal_length9(10000,): Rust 5, Crust 4
+decimal_length9	14:20 10000 -> 10001	detected	decimal_length9(10000,): Rust 5, Crust 4
+decimal_length9	14:20 10000 -> 9999	detected	decimal_length9(9999,): Rust 4, Crust 5
+decimal_length9	15:9 5 -> 6	detected	decimal_length9(16383,): Rust 5, Crust 6
+decimal_length9	15:9 5 -> 4	detected	decimal_length9(16383,): Rust 5, Crust 4
+decimal_length9	16:17 >= -> >	detected	decimal_length9(1000,): Rust 4, Crust 3
+decimal_length9	16:20 1000 -> 1001	detected	decimal_length9(1000,): Rust 4, Crust 3
+decimal_length9	16:20 1000 -> 999	detected	decimal_length9(999,): Rust 3, Crust 4
+decimal_length9	17:9 4 -> 5	detected	decimal_length9(1023,): Rust 4, Crust 5
+decimal_length9	17:9 4 -> 3	detected	decimal_length9(1023,): Rust 4, Crust 3
+decimal_length9	18:17 >= -> >	detected	decimal_length9(100,): Rust 3, Crust 2
+decimal_length9	18:20 100 -> 101	detected	decimal_length9(100,): Rust 3, Crust 2
+decimal_length9	18:20 100 -> 99	detected	decimal_length9(99,): Rust 2, Crust 3
+decimal_length9	19:9 3 -> 4	detected	decimal_length9(127,): Rust 3, Crust 4
+decimal_length9	19:9 3 -> 2	detected	decimal_length9(127,): Rust 3, Crust 2
+decimal_length9	20:17 >= -> >	detected	decimal_length9(10,): Rust 2, Crust 1
+decimal_length9	20:20 10 -> 11	detected	decimal_length9(10,): Rust 2, Crust 1
+decimal_length9	20:20 10 -> 9	detected	decimal_length9(9,): Rust 1, Crust 2
+decimal_length9	21:9 2 -> 3	detected	decimal_length9(15,): Rust 2, Crust 3
+decimal_length9	21:9 2 -> 1	detected	decimal_length9(15,): Rust 2, Crust 1
+decimal_length9	23:9 1 -> 2	detected	decimal_length9(0,): Rust 1, Crust 2
+decimal_length9	23:9 1 -> 0	detected	decimal_length9(0,): Rust 1, Crust 0
+log2_pow5	5:21 >= -> >	detected	log2_pow5(0,): Rust 0, Crust trap: assertion failed
+log2_pow5	5:24 0 -> 1	detected	log2_pow5(0,): Rust 0, Crust trap: assertion failed
+log2_pow5	6:21 <= -> <	detected	log2_pow5(3528,): Rust 8191, Crust trap: assertion failed
+log2_pow5	6:24 3528 -> 3529	survived	
+log2_pow5	6:24 3528 -> 3527	detected	log2_pow5(3528,): Rust 8191, Crust trap: assertion failed
+log2_pow5	7:16 * -> +	detected	log2_pow5(0,): Rust 0, Crust 2
+log2_pow5	7:18 1217359 -> 1217360	detected	log2_pow5(643,): Rust 1492, Crust 1493
+log2_pow5	7:18 1217359 -> 1217358	detected	log2_pow5(789,): Rust 1832, Crust 1831
+log2_pow5	7:30 19 -> 20	detected	log2_pow5(1,): Rust 2, Crust 1
+log2_pow5	7:30 19 -> 18	detected	log2_pow5(1,): Rust 2, Crust 4
+pow5bits	5:21 >= -> >	detected	pow5bits(0,): Rust 1, Crust trap: assertion failed
+pow5bits	5:24 0 -> 1	detected	pow5bits(0,): Rust 1, Crust trap: assertion failed
+pow5bits	6:21 <= -> <	detected	pow5bits(3528,): Rust 8192, Crust trap: assertion failed
+pow5bits	6:24 3528 -> 3529	survived	
+pow5bits	6:24 3528 -> 3527	detected	pow5bits(3528,): Rust 8192, Crust trap: assertion failed
+pow5bits	7:17 * -> +	detected	pow5bits(0,): Rust 1, Crust 3
+pow5bits	7:19 1217359 -> 1217360	detected	pow5bits(643,): Rust 1493, Crust 1494
+pow5bits	7:19 1217359 -> 1217358	detected	pow5bits(789,): Rust 1833, Crust 1832
+pow5bits	7:31 19 -> 20	detected	pow5bits(1,): Rust 3, Crust 2
+pow5bits	7:31 19 -> 18	detected	pow5bits(1,): Rust 3, Crust 5
+pow5bits	7:35 + -> -	detected	pow5bits(0,): Rust 1, Crust trap: u64 overflow/underflow
+pow5bits	7:37 1 -> 2	detected	pow5bits(0,): Rust 1, Crust 2
+pow5bits	7:37 1 -> 0	detected	pow5bits(0,): Rust 1, Crust 0
+ceil_log2_pow5	2:18 + -> -	detected	ceil_log2_pow5(0,): Rust 1, Crust trap: u64 overflow/underflow
+ceil_log2_pow5	2:20 1 -> 2	detected	ceil_log2_pow5(0,): Rust 1, Crust 2
+ceil_log2_pow5	2:20 1 -> 0	detected	ceil_log2_pow5(0,): Rust 1, Crust 0
+log10_pow2	3:21 >= -> >	detected	log10_pow2(0,): Rust 0, Crust trap: assertion failed
+log10_pow2	3:24 0 -> 1	detected	log10_pow2(0,): Rust 0, Crust trap: assertion failed
+log10_pow2	4:21 <= -> <	detected	log10_pow2(1650,): Rust 496, Crust trap: assertion failed
+log10_pow2	4:24 1650 -> 1651	detected	log10_pow2(1651,): Rust panic, Crust 496
+log10_pow2	4:24 1650 -> 1649	detected	log10_pow2(1650,): Rust 496, Crust trap: assertion failed
+log10_pow2	5:15 * -> +	detected	log10_pow2(4,): Rust 1, Crust 0
+log10_pow2	5:17 78913 -> 78914	detected	log10_pow2(485,): Rust 145, Crust 146
+log10_pow2	5:17 78913 -> 78912	detected	log10_pow2(681,): Rust 205, Crust 204
+log10_pow2	5:27 18 -> 19	detected	log10_pow2(4,): Rust 1, Crust 0
+log10_pow2	5:27 18 -> 17	detected	log10_pow2(2,): Rust 0, Crust 1
+log10_pow5	3:21 >= -> >	detected	log10_pow5(0,): Rust 0, Crust trap: assertion failed
+log10_pow5	3:24 0 -> 1	detected	log10_pow5(0,): Rust 0, Crust trap: assertion failed
+log10_pow5	4:21 <= -> <	detected	log10_pow5(2620,): Rust 1831, Crust trap: assertion failed
+log10_pow5	4:24 2620 -> 2621	detected	log10_pow5(2621,): Rust panic, Crust 1831
+log10_pow5	4:24 2620 -> 2619	detected	log10_pow5(2620,): Rust 1831, Crust trap: assertion failed
+log10_pow5	5:15 * -> +	detected	log10_pow5(2,): Rust 1, Crust 0
+log10_pow5	5:17 732923 -> 732924	detected	log10_pow5(1651,): Rust 1153, Crust 1154
+log10_pow5	5:17 732923 -> 732922	detected	log10_pow5(485,): Rust 339, Crust 338
+log10_pow5	5:28 20 -> 21	detected	log10_pow5(2,): Rust 1, Crust 0
+log10_pow5	5:28 20 -> 19	detected	log10_pow5(1,): Rust 0, Crust 1
+decimal_length17	6:21 < -> <=	detected	decimal_length17(100000000000000000,): Rust panic, Crust 17
+decimal_length17	6:23 100000000000000000 -> 100000000000000001	detected	decimal_length17(100000000000000000,): Rust panic, Crust 17
+decimal_length17	6:23 100000000000000000 -> 99999999999999999	detected	decimal_length17(99999999999999999,): Rust 17, Crust trap: assertion failed
+decimal_length17	8:10 >= -> >	detected	decimal_length17(10000000000000000,): Rust 17, Crust 16
+decimal_length17	8:13 10000000000000000 -> 10000000000000001	detected	decimal_length17(10000000000000000,): Rust 17, Crust 16
+decimal_length17	8:13 10000000000000000 -> 9999999999999999	detected	decimal_length17(9999999999999999,): Rust 16, Crust 17
+decimal_length17	9:9 17 -> 18	detected	decimal_length17(18014398509481983,): Rust 17, Crust 18
+decimal_length17	9:9 17 -> 16	detected	decimal_length17(18014398509481983,): Rust 17, Crust 16
+decimal_length17	10:17 >= -> >	detected	decimal_length17(1000000000000000,): Rust 16, Crust 15
+decimal_length17	10:20 1000000000000000 -> 1000000000000001	detected	decimal_length17(1000000000000000,): Rust 16, Crust 15
+decimal_length17	10:20 1000000000000000 -> 999999999999999	detected	decimal_length17(999999999999999,): Rust 15, Crust 16
+decimal_length17	11:9 16 -> 17	detected	decimal_length17(1125899906842623,): Rust 16, Crust 17
+decimal_length17	11:9 16 -> 15	detected	decimal_length17(1125899906842623,): Rust 16, Crust 15
+decimal_length17	12:17 >= -> >	detected	decimal_length17(100000000000000,): Rust 15, Crust 14
+decimal_length17	12:20 100000000000000 -> 100000000000001	detected	decimal_length17(100000000000000,): Rust 15, Crust 14
+decimal_length17	12:20 100000000000000 -> 99999999999999	detected	decimal_length17(99999999999999,): Rust 14, Crust 15
+decimal_length17	13:9 15 -> 16	detected	decimal_length17(140737488355327,): Rust 15, Crust 16
+decimal_length17	13:9 15 -> 14	detected	decimal_length17(140737488355327,): Rust 15, Crust 14
+decimal_length17	14:17 >= -> >	detected	decimal_length17(10000000000000,): Rust 14, Crust 13
+decimal_length17	14:20 10000000000000 -> 10000000000001	detected	decimal_length17(10000000000000,): Rust 14, Crust 13
+decimal_length17	14:20 10000000000000 -> 9999999999999	detected	decimal_length17(9999999999999,): Rust 13, Crust 14
+decimal_length17	15:9 14 -> 15	detected	decimal_length17(17592186044415,): Rust 14, Crust 15
+decimal_length17	15:9 14 -> 13	detected	decimal_length17(17592186044415,): Rust 14, Crust 13
+decimal_length17	16:17 >= -> >	detected	decimal_length17(1000000000000,): Rust 13, Crust 12
+decimal_length17	16:20 1000000000000 -> 1000000000001	detected	decimal_length17(1000000000000,): Rust 13, Crust 12
+decimal_length17	16:20 1000000000000 -> 999999999999	detected	decimal_length17(999999999999,): Rust 12, Crust 13
+decimal_length17	17:9 13 -> 14	detected	decimal_length17(1099511627775,): Rust 13, Crust 14
+decimal_length17	17:9 13 -> 12	detected	decimal_length17(1099511627775,): Rust 13, Crust 12
+decimal_length17	18:17 >= -> >	detected	decimal_length17(100000000000,): Rust 12, Crust 11
+decimal_length17	18:20 100000000000 -> 100000000001	detected	decimal_length17(100000000000,): Rust 12, Crust 11
+decimal_length17	18:20 100000000000 -> 99999999999	detected	decimal_length17(99999999999,): Rust 11, Crust 12
+decimal_length17	19:9 12 -> 13	detected	decimal_length17(137438953471,): Rust 12, Crust 13
+decimal_length17	19:9 12 -> 11	detected	decimal_length17(137438953471,): Rust 12, Crust 11
+decimal_length17	20:17 >= -> >	detected	decimal_length17(10000000000,): Rust 11, Crust 10
+decimal_length17	20:20 10000000000 -> 10000000001	detected	decimal_length17(10000000000,): Rust 11, Crust 10
+decimal_length17	20:20 10000000000 -> 9999999999	detected	decimal_length17(9999999999,): Rust 10, Crust 11
+decimal_length17	21:9 11 -> 12	detected	decimal_length17(17179869183,): Rust 11, Crust 12
+decimal_length17	21:9 11 -> 10	detected	decimal_length17(17179869183,): Rust 11, Crust 10
+decimal_length17	22:17 >= -> >	detected	decimal_length17(1000000000,): Rust 10, Crust 9
+decimal_length17	22:20 1000000000 -> 1000000001	detected	decimal_length17(1000000000,): Rust 10, Crust 9
+decimal_length17	22:20 1000000000 -> 999999999	detected	decimal_length17(999999999,): Rust 9, Crust 10
+decimal_length17	23:9 10 -> 11	detected	decimal_length17(1073741823,): Rust 10, Crust 11
+decimal_length17	23:9 10 -> 9	detected	decimal_length17(1073741823,): Rust 10, Crust 9
+decimal_length17	24:17 >= -> >	detected	decimal_length17(100000000,): Rust 9, Crust 8
+decimal_length17	24:20 100000000 -> 100000001	detected	decimal_length17(100000000,): Rust 9, Crust 8
+decimal_length17	24:20 100000000 -> 99999999	detected	decimal_length17(99999999,): Rust 8, Crust 9
+decimal_length17	25:9 9 -> 10	detected	decimal_length17(134217727,): Rust 9, Crust 10
+decimal_length17	25:9 9 -> 8	detected	decimal_length17(134217727,): Rust 9, Crust 8
+decimal_length17	26:17 >= -> >	detected	decimal_length17(10000000,): Rust 8, Crust 7
+decimal_length17	26:20 10000000 -> 10000001	detected	decimal_length17(10000000,): Rust 8, Crust 7
+decimal_length17	26:20 10000000 -> 9999999	detected	decimal_length17(9999999,): Rust 7, Crust 8
+decimal_length17	27:9 8 -> 9	detected	decimal_length17(16777215,): Rust 8, Crust 9
+decimal_length17	27:9 8 -> 7	detected	decimal_length17(16777215,): Rust 8, Crust 7
+decimal_length17	28:17 >= -> >	detected	decimal_length17(1000000,): Rust 7, Crust 6
+decimal_length17	28:20 1000000 -> 1000001	detected	decimal_length17(1000000,): Rust 7, Crust 6
+decimal_length17	28:20 1000000 -> 999999	detected	decimal_length17(999999,): Rust 6, Crust 7
+decimal_length17	29:9 7 -> 8	detected	decimal_length17(1048575,): Rust 7, Crust 8
+decimal_length17	29:9 7 -> 6	detected	decimal_length17(1048575,): Rust 7, Crust 6
+decimal_length17	30:17 >= -> >	detected	decimal_length17(100000,): Rust 6, Crust 5
+decimal_length17	30:20 100000 -> 100001	detected	decimal_length17(100000,): Rust 6, Crust 5
+decimal_length17	30:20 100000 -> 99999	detected	decimal_length17(99999,): Rust 5, Crust 6
+decimal_length17	31:9 6 -> 7	detected	decimal_length17(131071,): Rust 6, Crust 7
+decimal_length17	31:9 6 -> 5	detected	decimal_length17(131071,): Rust 6, Crust 5
+decimal_length17	32:17 >= -> >	detected	decimal_length17(10000,): Rust 5, Crust 4
+decimal_length17	32:20 10000 -> 10001	detected	decimal_length17(10000,): Rust 5, Crust 4
+decimal_length17	32:20 10000 -> 9999	detected	decimal_length17(9999,): Rust 4, Crust 5
+decimal_length17	33:9 5 -> 6	detected	decimal_length17(16383,): Rust 5, Crust 6
+decimal_length17	33:9 5 -> 4	detected	decimal_length17(16383,): Rust 5, Crust 4
+decimal_length17	34:17 >= -> >	detected	decimal_length17(1000,): Rust 4, Crust 3
+decimal_length17	34:20 1000 -> 1001	detected	decimal_length17(1000,): Rust 4, Crust 3
+decimal_length17	34:20 1000 -> 999	detected	decimal_length17(999,): Rust 3, Crust 4
+decimal_length17	35:9 4 -> 5	detected	decimal_length17(1023,): Rust 4, Crust 5
+decimal_length17	35:9 4 -> 3	detected	decimal_length17(1023,): Rust 4, Crust 3
+decimal_length17	36:17 >= -> >	detected	decimal_length17(100,): Rust 3, Crust 2
+decimal_length17	36:20 100 -> 101	detected	decimal_length17(100,): Rust 3, Crust 2
+decimal_length17	36:20 100 -> 99	detected	decimal_length17(99,): Rust 2, Crust 3
+decimal_length17	37:9 3 -> 4	detected	decimal_length17(127,): Rust 3, Crust 4
+decimal_length17	37:9 3 -> 2	detected	decimal_length17(127,): Rust 3, Crust 2
+decimal_length17	38:17 >= -> >	detected	decimal_length17(10,): Rust 2, Crust 1
+decimal_length17	38:20 10 -> 11	detected	decimal_length17(10,): Rust 2, Crust 1
+decimal_length17	38:20 10 -> 9	detected	decimal_length17(9,): Rust 1, Crust 2
+decimal_length17	39:9 2 -> 3	detected	decimal_length17(15,): Rust 2, Crust 3
+decimal_length17	39:9 2 -> 1	detected	decimal_length17(15,): Rust 2, Crust 1
+decimal_length17	41:9 1 -> 2	detected	decimal_length17(0,): Rust 1, Crust 2
+decimal_length17	41:9 1 -> 0	detected	decimal_length17(0,): Rust 1, Crust 0
+div5	2:7 / -> %	detected	div5(1,): Rust 0, Crust 1
+div5	2:9 5 -> 6	detected	div5(5,): Rust 1, Crust 0
+div5	2:9 5 -> 4	detected	div5(4,): Rust 0, Crust 1
+div10	2:7 / -> %	detected	div10(1,): Rust 0, Crust 1
+div10	2:9 10 -> 11	detected	div10(31,): Rust 3, Crust 2
+div10	2:9 10 -> 9	detected	div10(9,): Rust 0, Crust 1
+div100	2:7 / -> %	detected	div100(1,): Rust 0, Crust 1
+div100	2:9 100 -> 101	detected	div100(16383,): Rust 163, Crust 162
+div100	2:9 100 -> 99	detected	div100(4095,): Rust 40, Crust 41
+pow5_factor	2:26 14757395258967641293 -> 14757395258967641294	detected	pow5_factor(4611686018427387905,): Rust 1, Crust 0
+pow5_factor	2:26 14757395258967641293 -> 14757395258967641292	detected	pow5_factor(4,): Rust 0, Crust 1
+pow5_factor	3:26 3689348814741910323 -> 3689348814741910324	detected	pow5_factor(4,): Rust 0, Crust 1
+pow5_factor	3:26 3689348814741910323 -> 3689348814741910322	detected	pow5_factor(18446744073709551615,): Rust 1, Crust 0
+pow5_factor	4:21 0u32 -> 1u32	detected	pow5_factor(1,): Rust 0, Crust 1
+pow5_factor	6:29 != -> ==	detected	pow5_factor(0,): Rust panic, Crust no end
+pow5_factor	6:32 0 -> 1	detected	pow5_factor(0,): Rust panic, Crust no end
+pow5_factor	8:18 > -> >=	detected	pow5_factor(18446744073709551615,): Rust 1, Crust 0
+pow5_factor	11:15 += -> =	detected	pow5_factor(1025,): Rust 2, Crust 1
+pow5_factor	11:18 1 -> 2	detected	pow5_factor(5,): Rust 1, Crust 2
+pow5_factor	11:18 1 -> 0	detected	pow5_factor(5,): Rust 1, Crust 0
+multiple_of_power_of_5	3:24 >= -> >	detected	multiple_of_power_of_5(1, 0): Rust true, Crust False
+multiple_of_power_of_2	2:25 != -> ==	detected	multiple_of_power_of_2(0, 0): Rust panic, Crust True
+multiple_of_power_of_2	2:28 0 -> 1	detected	multiple_of_power_of_2(0, 0): Rust panic, Crust True
+multiple_of_power_of_2	3:21 < -> <=	survived	
+multiple_of_power_of_2	3:23 64 -> 65	survived	
+multiple_of_power_of_2	3:23 64 -> 63	detected	multiple_of_power_of_2(1, 63): Rust false, Crust trap: assertion failed
+multiple_of_power_of_2	5:16 1u64 -> 2u64	refused	d2s_intrinsics.rs: multiple_of_power_of_2: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2	5:16 1u64 -> 0u64	refused	d2s_intrinsics.rs: multiple_of_power_of_2: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2	5:27 - -> +	refused	d2s_intrinsics.rs: multiple_of_power_of_2: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2	5:29 1 -> 2	refused	d2s_intrinsics.rs: multiple_of_power_of_2: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2	5:29 1 -> 0	refused	d2s_intrinsics.rs: multiple_of_power_of_2: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2	5:33 == -> !=	detected	multiple_of_power_of_2(1, 0): Rust true, Crust False
+multiple_of_power_of_2	5:36 0 -> 1	detected	multiple_of_power_of_2(1, 0): Rust true, Crust False
+pow5factor_32	2:21 0u32 -> 1u32	detected	pow5factor_32(1,): Rust 0, Crust 1
+pow5factor_32	4:29 != -> ==	detected	pow5factor_32(0,): Rust panic, Crust no end
+pow5factor_32	4:32 0 -> 1	detected	pow5factor_32(0,): Rust panic, Crust no end
+pow5factor_32	5:23 / -> %	detected	pow5factor_32(5,): Rust 1, Crust trap: assertion failed
+pow5factor_32	5:25 5 -> 6	detected	pow5factor_32(5,): Rust 1, Crust trap: assertion failed
+pow5factor_32	5:25 5 -> 4	detected	pow5factor_32(1025,): Rust 2, Crust 1
+pow5factor_32	6:23 % -> /	detected	pow5factor_32(1,): Rust 0, Crust trap: assertion failed
+pow5factor_32	6:25 5 -> 6	detected	pow5factor_32(5,): Rust 1, Crust 0
+pow5factor_32	6:25 5 -> 4	detected	pow5factor_32(4,): Rust 0, Crust trap: assertion failed
+pow5factor_32	7:14 != -> ==	detected	pow5factor_32(1,): Rust 0, Crust trap: assertion failed
+pow5factor_32	7:17 0 -> 1	detected	pow5factor_32(1,): Rust 0, Crust trap: assertion failed
+pow5factor_32	11:15 += -> =	detected	pow5factor_32(1025,): Rust 2, Crust 1
+pow5factor_32	11:18 1 -> 2	detected	pow5factor_32(5,): Rust 1, Crust 2
+pow5factor_32	11:18 1 -> 0	detected	pow5factor_32(5,): Rust 1, Crust 0
+multiple_of_power_of_5_32	2:26 >= -> >	detected	multiple_of_power_of_5_32(1, 0): Rust true, Crust False
+multiple_of_power_of_2_32	3:16 1u32 -> 2u32	refused	f2s_intrinsics.rs: multiple_of_power_of_2_32: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2_32	3:16 1u32 -> 0u32	refused	f2s_intrinsics.rs: multiple_of_power_of_2_32: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2_32	3:27 - -> +	refused	f2s_intrinsics.rs: multiple_of_power_of_2_32: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2_32	3:29 1 -> 2	refused	f2s_intrinsics.rs: multiple_of_power_of_2_32: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2_32	3:29 1 -> 0	refused	f2s_intrinsics.rs: multiple_of_power_of_2_32: & outside the mask x & ((1 << p) - 1)
+multiple_of_power_of_2_32	3:33 == -> !=	detected	multiple_of_power_of_2_32(0, 0): Rust true, Crust False
+multiple_of_power_of_2_32	3:36 0 -> 1	detected	multiple_of_power_of_2_32(0, 0): Rust true, Crust False
+mul_shift_32	2:25 > -> >=	detected	mul_shift_32(1, 1, 32): Rust panic, Crust 0
+mul_shift_32	2:27 32 -> 33	detected	mul_shift_32(0, 0, 33): Rust 0, Crust trap: assertion failed
+mul_shift_32	2:27 32 -> 31	detected	mul_shift_32(1, 1, 32): Rust panic, Crust 0
+mul_shift_32	7:32 32 -> 33	detected	mul_shift_32(4294967295, 18446744073709551615, 63): Rust panic, Crust 4294967294
+mul_shift_32	7:32 32 -> 31	detected	mul_shift_32(1, 4294967296, 33): Rust 0, Crust 1
+mul_shift_32	8:26 * -> +	detected	mul_shift_32(1, 8589934591, 33): Rust 0, Crust 1
+mul_shift_32	9:26 * -> +	detected	mul_shift_32(4294967295, 18446744073709551615, 34): Rust panic, Crust 3221225471
+mul_shift_32	11:25 32 -> 33	detected	mul_shift_32(3, 4294967295, 33): Rust 1, Crust 0
+mul_shift_32	11:25 32 -> 31	detected	mul_shift_32(1, 8589934591, 33): Rust 0, Crust 1
+mul_shift_32	11:29 + -> -	detected	mul_shift_32(1, 4294967296, 33): Rust 0, Crust trap: u64 overflow/underflow
+mul_shift_32	12:37 - -> +	detected	mul_shift_32(0, 0, 33): Rust 0, Crust trap: assertion failed
+mul_shift_32	12:39 32 -> 33	detected	mul_shift_32(4294967295, 18446744073709551615, 96): Rust panic, Crust 1
+mul_shift_32	12:39 32 -> 31	detected	mul_shift_32(4294967295, 18446744073709551615, 63): Rust panic, Crust 4294967294
+mul_shift_32	13:31 <= -> <	detected	mul_shift_32(2, 18446744073709551615, 33): Rust 4294967295, Crust trap: assertion failed
+pow2	2:10 == -> !=	detected	multiple_of_power_of_2(1, 0): Rust true, Crust trap: u64 overflow/underflow
+pow2	2:13 0 -> 1	detected	multiple_of_power_of_2(1, 0): Rust true, Crust trap: u64 overflow/underflow
+pow2	2:17 1 -> 2	detected	multiple_of_power_of_2(1, 0): Rust true, Crust False
+pow2	2:17 1 -> 0	detected	multiple_of_power_of_2(1, 0): Rust true, Crust trap: division by zero
+pow2	2:28 2 -> 3	detected	multiple_of_power_of_2(1, 41): Rust false, Crust trap: u64 overflow/underflow
+pow2	2:28 2 -> 1	detected	multiple_of_power_of_2(1, 1): Rust false, Crust True
+pow2	2:30 * -> +	detected	multiple_of_power_of_2(2, 1): Rust true, Crust False
+pow2	2:39 - -> +	detected	multiple_of_power_of_2(1, 1): Rust false, Crust no end
+pow2	2:41 1 -> 2	detected	multiple_of_power_of_2(1, 1): Rust false, Crust trap: u64 overflow/underflow
+pow2	2:41 1 -> 0	detected	multiple_of_power_of_2(1, 1): Rust false, Crust no end
+wrapping_mul_u64	2:18 % -> /	detected	pow5_factor(4,): Rust 0, Crust 1
+wrapping_mul_u64	2:20 4294967296 -> 4294967297	detected	pow5_factor(8589934593,): Rust 0, Crust 1
+wrapping_mul_u64	2:20 4294967296 -> 4294967295	detected	pow5_factor(4294967295,): Rust 1, Crust 0
+wrapping_mul_u64	2:32 * -> +	detected	pow5_factor(4,): Rust 0, Crust 1
+wrapping_mul_u64	2:37 % -> /	detected	pow5_factor(4,): Rust 0, Crust 2
+wrapping_mul_u64	2:39 4294967296 -> 4294967297	detected	pow5_factor(4,): Rust 0, Crust 2
+wrapping_mul_u64	2:39 4294967296 -> 4294967295	detected	pow5_factor(4,): Rust 0, Crust 1
+wrapping_mul_u64	3:20 / -> %	detected	pow5_factor(4294967296,): Rust 0, Crust trap: assertion failed
+wrapping_mul_u64	3:22 4294967296 -> 4294967297	detected	pow5_factor(4294967296,): Rust 0, Crust trap: assertion failed
+wrapping_mul_u64	3:22 4294967296 -> 4294967295	detected	pow5_factor(4294967295,): Rust 1, Crust 0
+wrapping_mul_u64	3:34 * -> +	detected	pow5_factor(4,): Rust 0, Crust 1
+wrapping_mul_u64	3:39 % -> /	detected	pow5_factor(17179869184,): Rust 0, Crust 1
+wrapping_mul_u64	3:41 4294967296 -> 4294967297	detected	pow5_factor(4294967296,): Rust 0, Crust no end
+wrapping_mul_u64	3:41 4294967296 -> 4294967295	detected	pow5_factor(8589934593,): Rust 0, Crust 1
+wrapping_mul_u64	3:53 % -> /	detected	pow5_factor(4294967296,): Rust 0, Crust trap: assertion failed
+wrapping_mul_u64	3:55 4294967296 -> 4294967297	detected	pow5_factor(17179869184,): Rust 0, Crust 1
+wrapping_mul_u64	3:55 4294967296 -> 4294967295	detected	pow5_factor(17179869185,): Rust 1, Crust 2
+wrapping_mul_u64	4:9 + -> -	detected	pow5_factor(1,): Rust 0, Crust trap: u64 overflow/underflow
+wrapping_mul_u64	4:14 % -> /	detected	pow5_factor(1,): Rust 0, Crust 1
+wrapping_mul_u64	4:16 4294967296 -> 4294967297	detected	pow5_factor(8589934591,): Rust 0, Crust 1
+wrapping_mul_u64	4:16 4294967296 -> 4294967295	detected	pow5_factor(4294967295,): Rust 1, Crust 0
+wrapping_mul_u64	4:28 * -> +	detected	pow5_factor(5,): Rust 1, Crust 0
+wrapping_mul_u64	4:33 / -> %	detected	pow5_factor(1073741825,): Rust 2, Crust 0
+wrapping_mul_u64	4:35 4294967296 -> 4294967297	survived	
+wrapping_mul_u64	4:35 4294967296 -> 4294967295	detected	pow5_factor(1073741825,): Rust 2, Crust 0
+wrapping_mul_u64	4:47 % -> /	detected	pow5_factor(1,): Rust 0, Crust 1
+wrapping_mul_u64	4:49 4294967296 -> 4294967297	detected	pow5_factor(4,): Rust 0, Crust 1
+wrapping_mul_u64	4:49 4294967296 -> 4294967295	detected	pow5_factor(5,): Rust 1, Crust 2
+wrapping_mul_u64	5:23 + -> -	detected	pow5_factor(4,): Rust 0, Crust 2
+wrapping_mul_u64	5:29 / -> %	detected	pow5_factor(2,): Rust 0, Crust 1
+wrapping_mul_u64	5:31 4294967296 -> 4294967297	detected	pow5_factor(5,): Rust 1, Crust 0
+wrapping_mul_u64	5:31 4294967296 -> 4294967295	detected	pow5_factor(4294967295,): Rust 1, Crust 2
+wrapping_mul_u64	5:43 % -> /	detected	pow5_factor(1,): Rust 0, Crust no end
+wrapping_mul_u64	5:45 4294967296 -> 4294967297	detected	pow5_factor(5,): Rust 1, Crust trap: u64 overflow/underflow
+wrapping_mul_u64	5:45 4294967296 -> 4294967295	detected	pow5_factor(1025,): Rust 2, Crust 1
+wrapping_mul_u64	6:10 * -> +	detected	pow5_factor(1,): Rust 0, Crust no end
+wrapping_mul_u64	6:12 4294967296 -> 4294967297	detected	pow5_factor(68719476735,): Rust 1, Crust 3
+wrapping_mul_u64	6:12 4294967296 -> 4294967295	detected	pow5_factor(4,): Rust 0, Crust 2
+wrapping_mul_u64	6:23 + -> -	detected	pow5_factor(4,): Rust 0, Crust 1
+wrapping_mul_u64	6:29 % -> /	detected	pow5_factor(4,): Rust 0, Crust 1
+wrapping_mul_u64	6:31 4294967296 -> 4294967297	detected	pow5_factor(4,): Rust 0, Crust 1
+wrapping_mul_u64	6:31 4294967296 -> 4294967295	detected	pow5_factor(5,): Rust 1, Crust no end

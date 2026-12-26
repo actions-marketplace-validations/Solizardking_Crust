@@ -1,0 +1,3 @@
+fn is_word_byte(c: u64) -> bool {
+    return if c == 95 || (c >= 48 && c <= 57) || (c >= 97 && c <= 122) || (c >= 65 && c <= 90) { true } else { false };
+}

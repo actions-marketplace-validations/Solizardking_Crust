@@ -1,0 +1,170 @@
+// Generated from image-rs/image SampleLayout. See LICENSE-MIT.
+
+// image::images::flat::{impl#0}::strides_cwh at src/images/flat.rs:192
+fn strides_cwh_lane0(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    channel_stride
+}
+
+fn strides_cwh_lane1(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    width_stride
+}
+
+fn strides_cwh_lane2(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    height_stride
+}
+
+// image::images::flat::{impl#0}::bounds at src/images/flat.rs:214
+fn bounds_lane0(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    channels
+}
+
+fn bounds_lane1(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    width
+}
+
+fn bounds_lane2(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    height
+}
+
+// image::images::flat::{impl#0}::extents at src/images/flat.rs:201
+fn extents_lane0(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    channels
+}
+
+fn extents_lane1(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    width
+}
+
+fn extents_lane2(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    height
+}
+
+// image::images::flat::{impl#0}::in_bounds at src/images/flat.rs:393
+fn in_bounds(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64, channel: u64, x: u64, y: u64) -> bool {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    assert(channel <= 255);
+    assert(x <= 4294967295);
+    assert(y <= 4294967295);
+    channel < channels && x < width && y < height
+}
+
+// image::images::flat::{impl#0}::index_ignoring_bounds at src/images/flat.rs:415
+fn index_ignoring_bounds_some(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64, channel: u64, x: u64, y: u64) -> bool {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    if channel != 0 && channel_stride > U64_MAX / channel { return false; };
+    let idx_c = channel * channel_stride;
+    if x != 0 && width_stride > U64_MAX / x { return false; };
+    let idx_x = x * width_stride;
+    if y != 0 && height_stride > U64_MAX / y { return false; };
+    let idx_y = y * height_stride;
+    if idx_c > U64_MAX - 0 { return false; };
+    let sum0 = 0 + idx_c;
+    if idx_x > U64_MAX - sum0 { return false; };
+    let sum1 = sum0 + idx_x;
+    if idx_y > U64_MAX - sum1 { return false; };
+    true
+}
+
+fn index_ignoring_bounds_value(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64, channel: u64, x: u64, y: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    if channel != 0 && channel_stride > U64_MAX / channel { return 0; };
+    let idx_c = channel * channel_stride;
+    if x != 0 && width_stride > U64_MAX / x { return 0; };
+    let idx_x = x * width_stride;
+    if y != 0 && height_stride > U64_MAX / y { return 0; };
+    let idx_y = y * height_stride;
+    if idx_c > U64_MAX - 0 { return 0; };
+    let sum0 = 0 + idx_c;
+    if idx_x > U64_MAX - sum0 { return 0; };
+    let sum1 = sum0 + idx_x;
+    if idx_y > U64_MAX - sum1 { return 0; };
+    let sum2 = sum1 + idx_y;
+    sum2
+}
+
+// image::images::flat::{impl#0}::index at src/images/flat.rs:401
+fn index_some(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64, channel: u64, x: u64, y: u64) -> bool {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    assert(channel <= 255);
+    assert(x <= 4294967295);
+    assert(y <= 4294967295);
+    if !in_bounds(channels, width, height, channel_stride, width_stride, height_stride, channel, x, y) { return false; };
+    index_ignoring_bounds_some(channels, width, height, channel_stride, width_stride, height_stride, channel, x, y)
+}
+
+fn index_value(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64, channel: u64, x: u64, y: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    assert(channel <= 255);
+    assert(x <= 4294967295);
+    assert(y <= 4294967295);
+    if !in_bounds(channels, width, height, channel_stride, width_stride, height_stride, channel, x, y) { return 0; };
+    index_ignoring_bounds_value(channels, width, height, channel_stride, width_stride, height_stride, channel, x, y)
+}
+
+// image::images::flat::{impl#0}::min_length at src/images/flat.rs:270
+fn min_length_some(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> bool {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    if width == 0 || height == 0 || channels == 0 { return true; };
+    if !index_some(channels, width, height, channel_stride, width_stride, height_stride, channels - 1, width - 1, height - 1) { return false; };
+    let idx = index_value(channels, width, height, channel_stride, width_stride, height_stride, channels - 1, width - 1, height - 1);
+    if idx > U64_MAX - 1 { return false; };
+    true
+}
+
+fn min_length_value(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64) -> u64 {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    if width == 0 || height == 0 || channels == 0 { return 0; };
+    if !index_some(channels, width, height, channel_stride, width_stride, height_stride, channels - 1, width - 1, height - 1) { return 0; };
+    let idx = index_value(channels, width, height, channel_stride, width_stride, height_stride, channels - 1, width - 1, height - 1);
+    if idx > U64_MAX - 1 { return 0; };
+    idx + 1
+}
+
+// image::images::flat::{impl#0}::fits at src/images/flat.rs:281
+fn fits(channels: u64, width: u64, height: u64, channel_stride: u64, width_stride: u64, height_stride: u64, len: u64) -> bool {
+    assert(channels <= 255);
+    assert(width <= 4294967295);
+    assert(height <= 4294967295);
+    min_length_some(channels, width, height, channel_stride, width_stride, height_stride) && len >= min_length_value(channels, width, height, channel_stride, width_stride, height_stride)
+}

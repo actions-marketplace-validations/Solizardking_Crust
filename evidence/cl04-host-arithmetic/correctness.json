@@ -1,0 +1,109 @@
+{
+  "schema": "crust/cl04-correctness/v1",
+  "seed": 20261225,
+  "groups": {
+    "every commission from 0 to 10001 and 65535, each with 14 amounts": 140042,
+    "every amount from 0 to 20000, each with 14 commissions": 280014,
+    "every other u16 commission, one seeded amount each": 55533,
+    "seeded pairs, commission 0 to 10000, amount of a random bit length": 200000
+  },
+  "cases": 675589,
+  "distinct_cases": 668607,
+  "sha256": {
+    "commission_split.crust": "2d739875288405a78322fa0d758e33cc6dddd18eeafd9605ca7ef7e71e4412b4",
+    "reference.rs": "a143bf09e51bcb948b0248adcffabe479ba885c204418b5ce94fc88dda8e8f1f",
+    "generated Rust": "497244553603de19248f8c9867ad14171646f6d30b9619109cf18bee33c4ccc4",
+    "cases": "dff36f9743b6f0172691986cf0bbaa96047a0a275fd8b9720351ebc881f20a96",
+    "reference output": "59bde55f1d3d6c8af4ef6e5c896bd3eacafd64e729524afd5216c98fb0f1968b"
+  },
+  "upstream_unit_test_on_the_copy": "passed",
+  "lamports_not_conserved_by_reference": 0,
+  "port": {
+    "native, u64 only": {
+      "cases": 675589,
+      "mismatches": 0
+    },
+    "native, muldiv": {
+      "cases": 675589,
+      "mismatches": 0
+    },
+    "interpreter, u64 only": {
+      "cases": 675589,
+      "mismatches": 0
+    },
+    "interpreter, muldiv": {
+      "cases": 675589,
+      "mismatches": 0
+    },
+    "generated Python, u64 only": {
+      "cases": 675589,
+      "mismatches": 0
+    },
+    "generated Python, muldiv": {
+      "cases": 675589,
+      "mismatches": 0
+    }
+  },
+  "controls": {
+    "floors_both": {
+      "cases": 675589,
+      "mismatches": 496121,
+      "first": {
+        "commission_bps": 1,
+        "amount": 1,
+        "reference": "1 0 1",
+        "got": "0 0 1"
+      }
+    },
+    "remainder_to_stakers": {
+      "cases": 675589,
+      "mismatches": 496121,
+      "first": {
+        "commission_bps": 1,
+        "amount": 1,
+        "reference": "1 0 1",
+        "got": "0 1 1"
+      }
+    },
+    "no_clamp": {
+      "cases": 675589,
+      "mismatches": 95563,
+      "first": {
+        "commission_bps": 10001,
+        "amount": 0,
+        "reference": "0 0 0",
+        "got": "trap"
+      }
+    }
+  },
+  "unsupported": {
+    "as_cast": {
+      "check": "expected '}', found 'as'",
+      "rust backend": "expected '}', found 'as'"
+    },
+    "const_item": {
+      "check": "expected 'policy' or 'fn' declaration, found 'const'",
+      "rust backend": "expected 'policy' or 'fn' declaration, found 'const'"
+    },
+    "match_in_rust_backend": {
+      "check": "accepted",
+      "rust backend": "Rust generation does not support Match"
+    },
+    "method_call": {
+      "check": "expected '}', found '.'",
+      "rust backend": "expected '}', found '.'"
+    },
+    "tuple_result": {
+      "check": "expected an identifier, found '('",
+      "rust backend": "expected an identifier, found '('"
+    },
+    "u128_type": {
+      "check": "unknown type 'u128' (expected one of ['bool', 'str', 'u64'])",
+      "rust backend": "unknown type 'u128' (expected one of ['bool', 'str', 'u64'])"
+    },
+    "u16_type": {
+      "check": "unknown type 'u16' (expected one of ['bool', 'str', 'u64'])",
+      "rust backend": "unknown type 'u16' (expected one of ['bool', 'str', 'u64'])"
+    }
+  }
+}

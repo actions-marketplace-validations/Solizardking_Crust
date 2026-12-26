@@ -5,6 +5,10 @@
 const SCHEMA = "crust/bounty-claim-verification/v1";
 const DEFAULT_REPO = "Solizardking/Crust";
 const ALLOWED_ASSOCIATIONS = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+// Maintainer logins authorized to activate bounty slots by login alone,
+// regardless of author_association (e.g. activations posted from the
+// maintainer's second account). Seeded defaults; opts.maintainers adds more.
+const MAINTAINER_LOGINS = new Set(["solizardking", "8bitsats"]);
 const PER_PAGE = 100;
 const MAX_PAGES = 20;
 const DEFAULT_CACHE_TTL_MS = 30000;
@@ -323,11 +327,12 @@ export async function verifyBountyClaim(opts = {}) {
   const fetchImpl = opts.fetch || globalThis.fetch;
   const nowFn = opts.now || (() => Date.now());
   const nowIso = new Date(nowFn()).toISOString().replace(/\.\d{3}Z$/, "Z");
-  const maintainers = new Set(
-    (Array.isArray(opts.maintainers) ? opts.maintainers : [])
+  const maintainers = new Set([
+    ...MAINTAINER_LOGINS,
+    ...(Array.isArray(opts.maintainers) ? opts.maintainers : [])
       .map((m) => String(m || "").trim().toLowerCase())
-      .filter(Boolean)
-  );
+      .filter(Boolean),
+  ]);
 
   const report = emptyReport({
     repo,

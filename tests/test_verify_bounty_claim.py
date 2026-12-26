@@ -703,6 +703,39 @@ class VerifyBountyClaimTests(unittest.TestCase):
         self.assertEqual(resolved["slot_id"], "crust-258-1")
         self.assertIsNone(resolved["user"])
 
+    def test_09_allowlisted_maintainer_login_activates_regardless_of_association(self) -> None:
+        # An activation posted by the allowlisted maintainer login 8bitsats
+        # counts even when its author_association carries no privilege.
+        routes = base_routes()
+        routes[f"https://api.github.com/repos/{REPO}/issues/{ISSUE}/comments?per_page=100"] = (
+            FakeResponse(
+                [
+                    make_comment(
+                        "8bitsats",
+                        f"@{USER} \u2014 you're activated for **{SLOT}**.",
+                        association="NONE",
+                        comment_id=100,
+                    )
+                ]
+            )
+        )
+        opener, _ = build_opener(routes)
+        report = vbc.verify_claim(
+            client=vbc.GitHubClient(opener=opener),
+            repo=REPO,
+            pr=PR,
+            issue=ISSUE,
+            user=USER,
+            slot_id=SLOT,
+            ledger=make_ledger(),
+        )
+        self.assertIs(report["checks"]["fork"], True)
+        self.assertIs(report["checks"]["pr_from_fork"], True)
+        self.assertIs(report["checks"]["activated"], True)
+        self.assertIs(report["checks"]["signoff"], True)
+        self.assertIs(report["eligible"], True)
+        self.assertIn("8bitsats", report["details"]["activated"])
+
 
 if __name__ == "__main__":
     unittest.main()

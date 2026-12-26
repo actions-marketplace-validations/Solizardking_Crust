@@ -1,6 +1,6 @@
 # Connect to Crust from any compatible MCP client
 
-- Endpoint: https://crust.trade/mcp (Streamable HTTP; public tools do not require an account).
+- Endpoint: https://crust.trade/mcp (Streamable HTTP; Clerk OAuth required on the hosted endpoint).
 - Portable plugin files: `plugins/crust/plugin.json` and `plugins/crust/mcp.json`. Clients supporting these manifests may import the package. Other clients can add the URL directly. Client compatibility and installation must be verified per host.
 - Tools: use `tools/list` to discover currently available language and evidence tools. The plugin advertises exactly the tools the server registers; the list below is kept in sync with the server registry by the CI parity gate (`tools/mcp_plugin_sync.py`).
 

@@ -65,7 +65,7 @@ if __name__ == "__main__":
     old = PAGE.read_text(encoding="utf-8")
     new = fill(old)
     if "--check" not in sys.argv:
-        PAGE.write_text(new, encoding="utf-8")
+        PAGE.write_text(new, encoding="utf-8", newline="\n")
     elif new != old:
         sys.exit("site/competition.html does not match the receipts. Run scripts/competition_page.py")
     print("every number on the competition page matches its receipt")

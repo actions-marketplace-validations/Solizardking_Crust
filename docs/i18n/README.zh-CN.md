@@ -81,7 +81,7 @@ python3 -m pip install z3-solver==5.5.0
 
 | 下一步 | 指南 |
 | --- | --- |
-| 刚接触 Solana | [从这里开始](https://crust.trade/start)、[新手指南](../beginners-guide.md)、[五分钟指南](../FIVE-MINUTES.md)、[简明英语快速入门](../../GETTING_STARTED.md) |
+| 刚接触 Solana | [从这里开始](https://crust.trade/start)、[新手指南](../beginners-guide.md)、[五分钟指南](FIVE-MINUTES.zh-CN.md)、[简明中文快速入门](GETTING_STARTED.zh-CN.md) |
 | 来自其他链 | [从你熟悉的链开始](../COMING-FROM.md) |
 | 构建应用 | [Python 和 TypeScript SDK](../../sdk/README.md) |
 | 与 AI 代理协作 | [运行手册](../../CRUST.md)、[技能文件](../../SKILL.md)，或 MCP 服务器 `https://crust.trade/mcp` |

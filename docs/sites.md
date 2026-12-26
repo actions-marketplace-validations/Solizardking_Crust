@@ -5,7 +5,7 @@ One process serves every public Crust site. `studio/gateway.py` picks the site f
 | Address | What it serves |
 | --- | --- |
 | `https://crust.trade` | The website in `site/`, plus `/SKILL.md`, `/CRUST.md`, `/llms.txt` and `/install.sh` |
-| `https://crust.trade/mcp` | The public MCP server. POST only |
+| `https://crust.trade/mcp` | The MCP server with Clerk OAuth. POST only |
 | `https://studio.crust.trade` | Crust Studio |
 | `https://benchmarks.crust.trade` | `site/benchmarks.html`, the live benchmark page |
 | `https://install.crust.trade` | `install.sh`, as plain text |
@@ -58,9 +58,11 @@ Then check it:
 curl -fsS https://crust.trade/api/health
 curl -fsS https://studio.crust.trade/api/health
 curl -fsSL https://install.crust.trade | head -5
-curl -fsS https://crust.trade/mcp -H 'content-type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"crust_devnet_compare","arguments":{"program":"token"}}}'
+curl -fsS https://crust.trade/.well-known/oauth-protected-resource/mcp
+curl -i https://crust.trade/mcp  # expect 401 with a Bearer challenge
 ```
+
+See [Clerk OAuth rollout](mcp-clerk-oauth.md) for the authenticated client test.
 
 ## Limits
 

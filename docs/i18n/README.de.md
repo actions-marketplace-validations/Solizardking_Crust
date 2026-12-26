@@ -27,7 +27,7 @@
 Schreiben Sie ein Programm und seine Regeln in eine einzige `.crust`-Datei. Crust kompiliert sie zu sBPF v3 und beweist die Regeln auf den kompilierten Bytes mit dem Z3-Solver. Zu jedem Ergebnis gehört ein Receipt, der festhält, was geprüft wurde und was nicht.
 
 > [!IMPORTANT]
-> Crust ist eine Entwicklervorschau. Es ist Open Source unter [Apache 2.0](../../LICENSING.md), auch für kommerzielle Nutzung. Es wurde nicht unabhängig geprüft, also vertrauen Sie ihm noch keine echten Vermögenswerte an.
+> Crust ist eine Entwicklervorschau. Es ist Open Source unter [Apache 2.0](../../LICENSING.md), auch für kommerzielle Nutzung. Es wurde nicht unabhängig auditiert, also vertrauen Sie ihm noch keine echten Vermögenswerte an.
 
 ## In Aktion sehen
 
@@ -81,7 +81,7 @@ python3 -m pip install z3-solver==5.5.0
 
 | Nächster Schritt | Anleitung |
 | --- | --- |
-| Neu bei Solana | [Hier starten](https://crust.trade/start), [Anfängeranleitung](../beginners-guide.md), [Fünf-Minuten-Anleitung](../FIVE-MINUTES.md), [Schnellstart in einfachem Englisch](../../GETTING_STARTED.md) |
+| Neu bei Solana | [Hier starten](https://crust.trade/start), [Anfängeranleitung](../beginners-guide.md), [Fünf-Minuten-Anleitung](../FIVE-MINUTES.md), [Schnellstart in einfachem Deutsch](GETTING_STARTED.de.md) |
 | Von einer anderen Chain kommend | [Starten Sie von der Chain, die Sie kennen](../COMING-FROM.md) |
 | Eine App bauen | [Python- und TypeScript-SDK](../../sdk/README.md) |
 | Mit einem KI-Agenten arbeiten | [Runbook](../../CRUST.md), [Skill-Datei](../../SKILL.md) oder der MCP-Server unter `https://crust.trade/mcp` |
@@ -140,7 +140,7 @@ jobs:
       - run: echo "Evidence = ${{ steps.crust.outputs.fidelity }}"
 ```
 
-Das Beispiel pinnt die Action auf einen bestimmten Commit. Ein erfolgreicher `check` meldet `source-check-only` und führt Lean nicht aus. Die Action kann Specs auch kompilieren und ein gebautes Programm beweisen. Für Beweise installieren Sie `z3-solver` und setzen `require-proved: 'true'`; ohne beides ist ein Bestehen kein Beweis. Siehe [die Anleitung zur Action](../github-action.md).
+Das Beispiel fixiert die Action auf einen bestimmten Commit. Ein erfolgreicher `check` meldet `source-check-only` und führt Lean nicht aus. Die Action kann Specs auch kompilieren und ein gebautes Programm beweisen. Für Beweise installieren Sie `z3-solver` und setzen `require-proved: 'true'`; ohne beides ist ein Bestehen kein Beweis. Siehe [die Anleitung zur Action](../github-action.md).
 
 **Kein Crust-Code in Ihrem Projekt?** `mode: receipt` funktioniert in jedem Solana-Repository. Es hält fest, was jeder Lauf gebaut hat, und braucht keine Wallet, keinen Schlüssel und kein RPC. [In einem Schritt hinzufügen](../build-receipt.md#add-it-to-your-repository).
 
@@ -148,7 +148,7 @@ Das Beispiel pinnt die Action auf einen bestimmten Commit. Ein erfolgreicher `ch
 
 ## Was bewiesen ist
 
-Ein Beweis gilt nur für das, was er benennt. Diese Arten von Belegen gibt es in diesem Repository, und hier endet jede von ihnen.
+Ein Beweis gilt nur für das, was er benennt. Dies sind die Arten von Belegen in diesem Repository, und hier endet jede von ihnen.
 
 | Beleg | Was er abdeckt | Was er nicht abdeckt | Beispiel |
 | --- | --- | --- | --- |
@@ -192,13 +192,13 @@ Bevor Sie eine Zahl zitieren:
 
 ## Mitwirken
 
-Bounties zahlen für unabhängige Wiederholungen, Reviews und Offline-Forschung. Die Karte oben ist live. [Die Mitwirkungsseite](https://bounty.crust.trade/contribute) zeigt offene Slots und, sobald Sie sich mit GitHub anmelden, Ihre eigenen. [BOUNTIES.md](../../BOUNTIES.md) ist die Kopie in diesem Repository, und das [Verzeichnis der Beitragenden](https://crust.trade/contributors.html) verlinkt die öffentliche Arbeit aller.
+Bounties zahlen für unabhängige Wiederholungen, Reviews und Offline-Forschung. Die Karte oben liest das öffentliche Board; GitHub kann das Bild zwischenspeichern. Das verlinkte Board und die API sind die aktuelle Quelle, mit Zeitstempeln zur Aktualität. [Die Mitwirkungsseite](https://bounty.crust.trade/contribute) zeigt offene Slots und, sobald Sie sich mit GitHub anmelden, Ihre eigenen. [BOUNTIES.md](../../BOUNTIES.md) ist die Kopie in diesem Repository, und das [Verzeichnis der Beitragenden](https://crust.trade/contributors.html) verlinkt die öffentliche Arbeit aller.
 
-1. **Fragen Sie zuerst.** Lesen Sie die Bedingungen auf dem Bounty-Issue und kommentieren Sie dann mit dem Slot und Ihrem Plan. Manche Slots bitten außerdem darum, dieses Repository zu sternen und zu forken. Warten Sie, bis ein Maintainer Sie aktiviert. Arbeit, die vor der Aktivierung begonnen wurde, zählt nicht für die Zahlung.
+1. **Fragen Sie zuerst.** Lesen Sie die Bedingungen auf dem Bounty-Issue und kommentieren Sie dann mit dem Slot und Ihrem Plan. Manche Slots bitten außerdem darum, dieses Repository zu sternen und zu forken. Warten Sie, bis ein Maintainer Sie aktiviert. Nur ein aktiver Slot pro GitHub-Konto; schließen Sie einen Slot ab und erhalten Sie die Annahme, bevor Sie einen weiteren anfragen. Arbeit, die vor der Aktivierung begonnen wurde, zählt nicht für die Zahlung.
 2. **Reichen Sie Belege ein.** Ein Maintainer prüft sie und postet die Annahme auf dem Issue.
 3. **Fordern Sie die Zahlung an.** Senden Sie nach der Annahme Ihre Auszahlungsadresse über die [Claim-Seite](https://bounty.crust.trade/claim) oder per DM an @crustlanguage auf X. Posten Sie Wallet-Adressen, Schlüssel oder Seed-Phrasen niemals öffentlich.
 
-Akzeptiert heißt genehmigt, nicht ausgezahlt. Ein gemergter PR ist für sich allein keine Auszahlung, und es gibt kein Escrow. Einreichungen für Runde 3 sind bis **2027-01-06** fällig.
+Akzeptiert heißt genehmigt, nicht ausgezahlt. Ein gemergter PR ist für sich allein keine Auszahlung, und es gibt kein Escrow. Prüfen Sie die Frist und die ursprünglichen Bedingungen jedes Slots.
 
 Code ist auch ohne Bounty willkommen: [CONTRIBUTING.md](../../CONTRIBUTING.md) enthält die Bedingungen.
 
@@ -206,9 +206,9 @@ Code ist auch ohne Bounty willkommen: [CONTRIBUTING.md](../../CONTRIBUTING.md) e
 
 ## Launchpad
 
-[`examples/launchpad/`](../../examples/launchpad/README.md) ist eine experimentelle Bonding Curve, geschrieben in Crust. Z3 zeigt, dass [103 von 103 geschriebenen Regeln](../../examples/launchpad/results/proof.json) auf ihren kompilierten Bytes gelten. **Sie ist nicht auditiert und für Mainnet strikt NO-GO.** Stecken Sie kein Geld hinein. [launch.crust.trade](https://launch.crust.trade) ist nur Devnet.
+[`examples/launchpad/`](../../examples/launchpad/README.md) ist eine experimentelle Bonding Curve, geschrieben in Crust. Der [Beleg zu 103 von 103 Regeln](../../examples/launchpad/results/proof.json) ist auf sein gepinntes kompiliertes Artefakt beschränkt; die unabhängige Reproduktion des Round-3-Beweises wird in [Round 4](https://github.com/Solizardking/Crust/issues/465) verfolgt. **Sie ist nicht auditiert und für Mainnet strikt NO-GO.** Finanzieren Sie sie nicht. [launch.crust.trade](https://launch.crust.trade) ist nur Devnet.
 
-[Beat this curve](https://crust.trade/competition) ist ein offener Wettbewerb um Compute Units über dieselben 20,000 Trades ([Regeln und Einreichungen](../../examples/launchpad/CHALLENGE.md)). @0sumTX hat Runde 1 und 2 gewonnen. Crust führt in Runde 3, und seine Ergebnisse sind eingefroren, damit jede und jeder sie reproduzieren kann. Das nächste Ziel ist ein Kauf unter 100.
+[Beat this curve](https://crust.trade/competition) ist ein offener Wettbewerb um Compute Units über dieselben 20,000 Trades ([Regeln und Einreichungen](../../examples/launchpad/CHALLENGE.md)). @0sumTX hat Runde 1 und 2 gewonnen. Crust führt im eingefrorenen lokalen Round-3-Replay; [Round 4](https://github.com/Solizardking/Crust/issues/465) zielt auf einen Median-Kauf unter 100 CU, bei unveränderten Prüfungen.
 
 ## Deployment
 

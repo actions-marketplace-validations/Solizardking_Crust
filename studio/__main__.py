@@ -28,7 +28,7 @@ from studio.playground import crust_reference, studio_health
 from studio.sandbox import SandboxBusy
 from studio.service import dispatch, examples
 from studio.workbench import load_benchmarks
-from studio import gateway, hub, lab, site_agent, site_app
+from studio import gateway, hub, lab, mcp_oauth, site_agent, site_app
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
@@ -222,10 +222,47 @@ class LocalHandler(BaseHTTPRequestHandler):
         if self.command != "HEAD" and body:
             self.wfile.write(body)
 
+    def _mcp_oauth_required(self):
+        # Local Studio is unchanged. Hosted MCP has one registered public URI.
+        return self._public_mode()
+
+    def _mcp_authorize(self):
+        if not self._mcp_oauth_required():
+            return True
+        if not mcp_oauth.canonical_host(self.headers.get("Host")):
+            self.json(421, {"error": "Connect to the registered MCP resource: " + mcp_oauth.RESOURCE})
+            return False
+        auth = self.headers.get_all("Authorization") or []
+        parts = auth[0].split() if len(auth) == 1 else []
+        if len(parts) == 2 and parts[0].lower() == "bearer":
+            try:
+                mcp_oauth.verify(parts[1])
+                return True
+            except mcp_oauth.InvalidToken:
+                pass
+            except ImportError:
+                self.json(503, {"error": "OAuth verifier unavailable."})
+                return False
+        self.json(401, {"jsonrpc": "2.0", "id": None, "error": {
+            "code": -32001, "message": "Clerk OAuth access token required."}},
+            [("WWW-Authenticate", mcp_oauth.challenge(bool(auth)))])
+        return False
+
+    def _mcp_unsupported_method(self):
+        if self.path.split("?", 1)[0] == "/mcp" and self._mcp_oauth_required():
+            if not self._mcp_authorize():
+                return
+            return self.json(405, {"error": "Send JSON-RPC with POST."}, [("Allow", "POST")])
+        return self.send_error(501, "Unsupported method")
+
+    do_DELETE = do_PUT = do_PATCH = do_OPTIONS = do_TRACE = do_CONNECT = _mcp_unsupported_method
+
     def _mcp_get(self, site: str):
-        """This server has no event stream. Send a browser to the setup guide."""
-        if "text/html" in (self.headers.get("Accept") or ""):
+        """This server has no event stream. Hosted clients authenticate first."""
+        if not self._mcp_oauth_required() and "text/html" in (self.headers.get("Accept") or ""):
             return self._redirect("/" if site == "mcp" else "/#agents" if site == "landing" else "https://crust.trade/#agents")
+        if not self._mcp_authorize():
+            return
         self.json(405, {"jsonrpc": "2.0", "id": None,
                         "error": {"code": -32000, "message": "Send JSON-RPC with POST."}},
                   [("Allow", "POST")])
@@ -262,10 +299,19 @@ class LocalHandler(BaseHTTPRequestHandler):
         parsed_req = urlparse(self.path)
         path = parsed_req.path
         site = self._site()
+        if path == mcp_oauth.METADATA_PATH and mcp_oauth.canonical_host(self.headers.get("Host")):
+            return self.json(200, mcp_oauth.metadata())
         if path == "/mcp" and site in ("studio", "landing", "mcp"):
             return self._mcp_get(site)
         if site != "studio" and path == "/api/health":
             return self.json(200, {"status": "ok", "service": f"crust-{site}"})
+        if site in ("landing", "mcp") and path == "/api/site/mcp-board":
+            from studio import contributor_preview
+            try:
+                site_app.READ_LIMIT.check(self._client())
+                return self.json(200, contributor_preview.catalog())
+            except Exception as exc:
+                return self._site_error(exc)
         if site == "landing" and path in site_app.ROUTES_GET:
             return self._site_get(path, parse_qs(parsed_req.query))
         if site != "studio":
@@ -381,6 +427,8 @@ class LocalHandler(BaseHTTPRequestHandler):
             return self.json(403, {"error": "Same-origin localhost request required."})
         if path not in POSTS:
             return self.json(404, {"error": "Unknown route."})
+        if path == "/mcp" and not self._mcp_authorize():
+            return
         ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
         if ctype != "application/json" or self.headers.get("Transfer-Encoding"):
             return self.json(415, {"error": "Expected bounded JSON."})
@@ -395,7 +443,11 @@ class LocalHandler(BaseHTTPRequestHandler):
         uid, uid_headers = self._user_id()
         try:
             body = json.loads(raw_bytes)
-            hub_token = hub.token_from_headers(self.headers) if is_hub else None
+            # OAuth is the transport credential, never the existing per-bot credential.
+            if path == "/mcp" and self._mcp_oauth_required():
+                hub_token = hub.token_from_headers({"X-Crust-Bot-Token": self.headers.get("X-Crust-Bot-Token")})
+            else:
+                hub_token = hub.token_from_headers(self.headers) if is_hub else None
             hub_client = gateway.client_key(
                 self.headers, self.client_address[0] if self.client_address else "local")
             if path == "/mcp":

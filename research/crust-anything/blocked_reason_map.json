@@ -1,0 +1,217 @@
+{
+ "schema": "crust-anything/ca06-blocked-reason-map/v1",
+ "source": "lowered.json (lower.py over inventory.json top-level active candidates)",
+ "blocked_total": 284,
+ "generated_total": 10,
+ "category_counts": {
+  "signature": 203,
+  "return": 43,
+  "param": 29,
+  "body_shape": 6,
+  "method_field": 3
+ },
+ "categories": {
+  "return": {
+   "count": 43,
+   "rule": "reason starts with \"unsupported return type\"",
+   "reasons": [
+    {
+     "reason": "unsupported return type Ast",
+     "count": 8
+    },
+    {
+     "reason": "unsupported return type String",
+     "count": 6
+    },
+    {
+     "reason": "unsupported return type Hir",
+     "count": 5
+    },
+    {
+     "reason": "unsupported return type Span",
+     "count": 3
+    },
+    {
+     "reason": "unsupported return type Option<usize>",
+     "count": 2
+    },
+    {
+     "reason": "unsupported return type Option<Class>",
+     "count": 2
+    },
+    {
+     "reason": "unsupported return type Option<char>",
+     "count": 2
+    },
+    {
+     "reason": "unsupported return type size_t",
+     "count": 2
+    },
+    {
+     "reason": "unsupported return type alloc::string::String",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type Position",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type Option<Vec<char>>",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type Option<Vec<u8>>",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type hir::ClassBytes",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type hir::ClassUnicode",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type Option<Range>",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type Option<Vec<Vec<u8>>>",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type Option<Vec<Hir>>",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type Option<Hir>",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type StateBuilderNFA",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type u128",
+     "count": 1
+    },
+    {
+     "reason": "unsupported return type i32",
+     "count": 1
+    }
+   ]
+  },
+  "signature": {
+   "count": 203,
+   "rule": "reason == \"signature not in scalar subset\" (the parameter/return signature uses types or forms outside the scalar subset)",
+   "reasons": [
+    {
+     "reason": "signature not in scalar subset",
+     "count": 203
+    }
+   ]
+  },
+  "method_field": {
+   "count": 3,
+   "rule": "reason == \"method/field access unsupported\"",
+   "reasons": [
+    {
+     "reason": "method/field access unsupported",
+     "count": 3
+    }
+   ]
+  },
+  "body_shape": {
+   "count": 6,
+   "rule": "other body-shape reasons: bitwise operator, unsupported match pattern, unexpected token",
+   "reasons": [
+    {
+     "reason": "unexpected token after expression: :",
+     "count": 3
+    },
+    {
+     "reason": "unsupported match pattern '!'",
+     "count": 1
+    },
+    {
+     "reason": "bitwise operator & has no Crust counterpart",
+     "count": 1
+    },
+    {
+     "reason": "unexpected token after expression: fn",
+     "count": 1
+    }
+   ]
+  },
+  "param": {
+   "count": 29,
+   "rule": "reason starts with \"unsupported parameter type\"",
+   "reasons": [
+    {
+     "reason": "unsupported parameter type &Hir",
+     "count": 7
+    },
+    {
+     "reason": "unsupported parameter type *const Regex",
+     "count": 4
+    },
+    {
+     "reason": "unsupported parameter type &Class",
+     "count": 3
+    },
+    {
+     "reason": "unsupported parameter type *mut Iter",
+     "count": 2
+    },
+    {
+     "reason": "unsupported parameter type *const RegexSet",
+     "count": 2
+    },
+    {
+     "reason": "unsupported parameter type &thompson::NFA",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type &[Hir]",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type &regex_syntax::hir::ClassBytes",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type &regex_syntax::hir::ClassUnicode",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type &[&Hir]",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type &NFA",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type Utf8Range",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type &[u8]",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type &str",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type *mut IterCaptureNames",
+     "count": 1
+    },
+    {
+     "reason": "unsupported parameter type *const Captures",
+     "count": 1
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "cl02/piggy-fixtures/v1",
+  "account": "Piggy",
+  "size_bytes": 24,
+  "layout": [
+    {
+      "offset": 0,
+      "size": 8,
+      "field": "discriminator",
+      "encoding": "sha256('account:Piggy')[:8]",
+      "hex": "b8a4f829f21a2897"
+    },
+    {
+      "offset": 8,
+      "size": 8,
+      "field": "cap",
+      "encoding": "u64 little-endian"
+    },
+    {
+      "offset": 16,
+      "size": 8,
+      "field": "saved",
+      "encoding": "u64 little-endian"
+    }
+  ],
+  "invariant": "saved <= cap",
+  "valid": [
+    {
+      "name": "receipt-saved-60",
+      "cap": 100,
+      "saved": 60,
+      "hex": "b8a4f829f21a289764000000000000003c00000000000000",
+      "sha256": "d020ac52c3b88fc9766225278a6860b283c20686bac19d1ac6c488fe2481edeb",
+      "source": "PR #556 receipt.json steps[0..1] data_sha256 (SDK/LiteSVM account bytes)",
+      "receipt_data_sha256": "d020ac52c3b88fc9766225278a6860b283c20686bac19d1ac6c488fe2481edeb"
+    },
+    {
+      "name": "receipt-saved-100-full",
+      "cap": 100,
+      "saved": 100,
+      "hex": "b8a4f829f21a289764000000000000006400000000000000",
+      "sha256": "49172b128091e07814f0471b9917b5fc8710a43f892ae6d6c19af139c752bf22",
+      "source": "PR #556 receipt.json steps[2..5] data_sha256 + final_account",
+      "receipt_data_sha256": "49172b128091e07814f0471b9917b5fc8710a43f892ae6d6c19af139c752bf22"
+    },
+    {
+      "name": "opened-empty",
+      "cap": 100,
+      "saved": 0,
+      "hex": "b8a4f829f21a289764000000000000000000000000000000",
+      "sha256": "0ccd5638d4ca947bd97807afcd747fe6f76fc5521e713003d26e67350cd40839",
+      "source": "derived: open(cap=100) state asserted in PR #556 client.py vm.read == {cap:100,saved:0}"
+    },
+    {
+      "name": "zero-cap",
+      "cap": 0,
+      "saved": 0,
+      "hex": "b8a4f829f21a289700000000000000000000000000000000",
+      "sha256": "9286b7e017517f0ac3514b3ab1253faebc056d43c197452096ac1fc54eb022e9",
+      "source": "boundary: smallest valid account"
+    },
+    {
+      "name": "one-full",
+      "cap": 1,
+      "saved": 1,
+      "hex": "b8a4f829f21a289701000000000000000100000000000000",
+      "sha256": "e75e95810c3ffe34f852b2754dafc7c57f513d3e33804aae09910ea030e337c9",
+      "source": "boundary"
+    },
+    {
+      "name": "u64-max-full",
+      "cap": 18446744073709551615,
+      "saved": 18446744073709551615,
+      "hex": "b8a4f829f21a2897ffffffffffffffffffffffffffffffff",
+      "sha256": "a40d8a6473bc858d3d942c421b63659fb33c0626368d2d900a03a9503266a5f6",
+      "source": "boundary: largest u64 fields"
+    },
+    {
+      "name": "u64-max-empty",
+      "cap": 18446744073709551615,
+      "saved": 0,
+      "hex": "b8a4f829f21a2897ffffffffffffffff0000000000000000",
+      "sha256": "56de8d165b80e4bab65faca4b91dc46851522dad1da8dd9e0067cccfd39e8438",
+      "source": "boundary"
+    },
+    {
+      "name": "above-2-53",
+      "cap": 9007199254740993,
+      "saved": 9007199254740992,
+      "hex": "b8a4f829f21a289701000000000020000000000000002000",
+      "sha256": "9618cb7cdcbb8e7f5e86eedc8e7082df1528db63e96c971283145caa6ee56f71",
+      "source": "boundary: beyond exact f64 integer range"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "empty",
+      "hex": "",
+      "error": "WrongLength"
+    },
+    {
+      "name": "truncated-23",
+      "hex": "b8a4f829f21a289764000000000000003c000000000000",
+      "error": "WrongLength"
+    },
+    {
+      "name": "extended-25",
+      "hex": "b8a4f829f21a289764000000000000003c0000000000000000",
+      "error": "WrongLength"
+    },
+    {
+      "name": "wrong-discriminator",
+      "hex": "000000000000000064000000000000003c00000000000000",
+      "error": "WrongDiscriminator"
+    },
+    {
+      "name": "saved-exceeds-cap",
+      "hex": "b8a4f829f21a289764000000000000006500000000000000",
+      "error": "InvariantViolation"
+    }
+  ]
+}

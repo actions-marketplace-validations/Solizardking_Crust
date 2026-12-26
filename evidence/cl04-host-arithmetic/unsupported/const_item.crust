@@ -1,0 +1,2 @@
+const MAX_BPS: u64 = 10000;
+fn max_bps() -> u64 { MAX_BPS }

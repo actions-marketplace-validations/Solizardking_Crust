@@ -1,0 +1,485 @@
+{
+  "crate": "dtolnay/itoa",
+  "pinned_commit": "9339ca99a43c550b5ee36e2afe524d1c90413461",
+  "version": "1.0.19",
+  "license": "MIT OR Apache-2.0",
+  "profile": {
+    "target": "x86_64-unknown-linux-gnu",
+    "target_pointer_width": 64,
+    "features": "default (no-panic off)",
+    "dependencies_active": [],
+    "dev_dependencies_not_built": [
+      "criterion (bench only)"
+    ]
+  },
+  "source_sha256": {
+    "src/lib.rs": "4289a1fc5c20e8927f4ce27d1d0f085ae0f9fe7b666462dce92bd36466e89829",
+    "src/u128_ext.rs": "498cc94f13805e551248fd82f47cc318f51d953a5002a9f8698858cd12fbae3c",
+    "Cargo.toml": "e5c0e93914f73b0e0473f59b24c7f2a82370bd474b5aa6dbf3be1c76c1f79827"
+  },
+  "max_str_len": {
+    "u8": 3,
+    "u16": 5,
+    "u32": 10,
+    "u64": 20,
+    "u128": 39,
+    "i8": 4,
+    "i16": 6,
+    "i32": 11,
+    "i64": 20,
+    "i128": 40
+  },
+  "inventory_method": "pinned source/template-derived (not rustc-derived): bodies enumerated from pinned source structure and macro invocation lists; per-body source location and span SHA-256 recorded",
+  "counts": {
+    "active_bodies_denominator": 26,
+    "full_supported_domain_lowering": 1,
+    "partial_arithmetic_projections": 14,
+    "generated_total": 15,
+    "blocked": 11,
+    "formally_proved": 0,
+    "blocked_reason_counts": {
+      "constructs Buffer struct (MaybeUninit array)": 3,
+      "generic over Integer trait; unsafe pointer cast; returns &str": 1,
+      "u128 exceeds Crust u64; buffer slice conversion": 1,
+      "i128/u128 exceeds Crust u64; buffer slice conversion": 1,
+      "unsafe MaybeUninit slice to &str conversion; no Crust equivalent": 1,
+      "u128 exceeds Crust u64; buffer writes": 1,
+      "writes digit bytes into buffer; no numeric return value to lower": 1,
+      "u128 exceeds Crust u64": 2
+    }
+  },
+  "bodies": [
+    {
+      "id": "Buffer::default",
+      "kind": "impl",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "constructs Buffer struct (MaybeUninit array)",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          78,
+          80
+        ],
+        "span_sha256": "934db41515fe1035355b60e8cab128f1cc0ec6a5090da3481dd1267e0300787b"
+      }
+    },
+    {
+      "id": "Clone::clone for Buffer",
+      "kind": "impl",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "constructs Buffer struct (MaybeUninit array)",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          88,
+          90
+        ],
+        "span_sha256": "5274f3fbaaa966e7c8fa58a37733aa5330fbb271cd2ea6755e4cd2a0487b6ea4"
+      }
+    },
+    {
+      "id": "Buffer::new",
+      "kind": "impl",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "constructs Buffer struct (MaybeUninit array)",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          98,
+          101
+        ],
+        "span_sha256": "e3a4a44c89884285040f1f87839e1e56d12f11b165ca1782cbf4941b043e7dff"
+      }
+    },
+    {
+      "id": "Buffer::format",
+      "kind": "impl",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "generic over Integer trait; unsafe pointer cast; returns &str",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          106,
+          113
+        ],
+        "span_sha256": "9f74272617a2063fccd2df463d1817827f484844daad1603b95e6a12da93f98e"
+      }
+    },
+    {
+      "id": "Sealed::write for u8",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          152,
+          156
+        ],
+        "invocation_line": 185,
+        "span_sha256": "aa0f9b7035c250c8d8cba234c4ba02ad2c6cfcfb99303b6d4de8f905631d4758"
+      }
+    },
+    {
+      "id": "Sealed::write for i8",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          168,
+          180
+        ],
+        "invocation_line": 185,
+        "span_sha256": "3a47fb0108e14a770fa304c036e69c4998dfcb5747690dde0e4e478162b97449"
+      }
+    },
+    {
+      "id": "Sealed::write for u16",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          152,
+          156
+        ],
+        "invocation_line": 186,
+        "span_sha256": "172c8545063dc61c3839029e0a246ee8a9006adbf1746cffbb29fc8e7015085f"
+      }
+    },
+    {
+      "id": "Sealed::write for i16",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          168,
+          180
+        ],
+        "invocation_line": 186,
+        "span_sha256": "6f011787a87a4e17478ad55e3b50801df97e27905dd781dbb990ffe5f293d278"
+      }
+    },
+    {
+      "id": "Sealed::write for u32",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          152,
+          156
+        ],
+        "invocation_line": 187,
+        "span_sha256": "5c0a366df829052265f7e69d1a9c6d67146c572bba8cd8deb28e01869d33484d"
+      }
+    },
+    {
+      "id": "Sealed::write for i32",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          168,
+          180
+        ],
+        "invocation_line": 187,
+        "span_sha256": "a1454dff7a3d7846db68715626a7865e4e5ee90c961adcae0952adb9b43f49bf"
+      }
+    },
+    {
+      "id": "Sealed::write for u64",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          152,
+          156
+        ],
+        "invocation_line": 188,
+        "span_sha256": "5afd4bbf99ccc975386b40bad6859ce113161a24ed9c52279cc4b45a7fe99f50"
+      }
+    },
+    {
+      "id": "Sealed::write for i64",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          168,
+          180
+        ],
+        "invocation_line": 188,
+        "span_sha256": "dc0a7032528b996d50622cce1ce6c1e294b8d66f37d27c21a7640845bc0a4667"
+      }
+    },
+    {
+      "id": "Sealed::write for u128",
+      "kind": "macro-expansion",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "u128 exceeds Crust u64; buffer slice conversion",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          152,
+          156
+        ],
+        "invocation_line": 189,
+        "span_sha256": "d53b8f756c864cf3aae85d08ee916834c98d06bbd806a6e04ad73b3f44b11d2f"
+      }
+    },
+    {
+      "id": "Sealed::write for i128",
+      "kind": "macro-expansion",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "i128/u128 exceeds Crust u64; buffer slice conversion",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          168,
+          180
+        ],
+        "invocation_line": 189,
+        "span_sha256": "d78465f6c99c3b88fe0ac2c5ad361d940f46da6aa93d9b01b443b54ef8a3767b"
+      }
+    },
+    {
+      "id": "Sealed::write for isize (as i64)",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          204,
+          206
+        ],
+        "invocation_line": 215,
+        "span_sha256": "674d4d1a94ef31b7fb7c8dc96c0ad7884501db2504ce200b2597ca2cc9b5e10e"
+      }
+    },
+    {
+      "id": "Sealed::write for usize (as u64)",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R3",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          204,
+          206
+        ],
+        "invocation_line": 216,
+        "span_sha256": "9ed17e5188af78abd7399a55abd33cdb370ef4ef7864e0420a0e5ab2193396c6"
+      }
+    },
+    {
+      "id": "divmod100",
+      "kind": "free-fn",
+      "status": "generated",
+      "translation_class": "full_lowering",
+      "rule": "R1",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          231,
+          237
+        ],
+        "span_sha256": "c00cd576465d6c047e4c4dfe51389888b2e127884fabada59f339b93f21802df"
+      }
+    },
+    {
+      "id": "slice_buffer_to_str",
+      "kind": "free-fn",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "unsafe MaybeUninit slice to &str conversion; no Crust equivalent",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          247,
+          253
+        ],
+        "span_sha256": "ea4e6d5dd83f56d7911df4974c023e929b1fbc9d18f253402c9c5327e92e7c98"
+      }
+    },
+    {
+      "id": "Unsigned::fmt for u8",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R2",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          263,
+          324
+        ],
+        "invocation_line": 329,
+        "span_sha256": "661f476513d9b944c95f5d6f8c6f8ff0e26a48de4418c39b9132aef409e47f1a"
+      }
+    },
+    {
+      "id": "Unsigned::fmt for u16",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R2",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          263,
+          324
+        ],
+        "invocation_line": 330,
+        "span_sha256": "974a864ae34a4e1bf6374e737a808baad112874528fa0d20feed48f3c970de53"
+      }
+    },
+    {
+      "id": "Unsigned::fmt for u32",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R2",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          263,
+          324
+        ],
+        "invocation_line": 331,
+        "span_sha256": "33d9aa6213752e8488d92aefde75fc90fe7cac63d617e7230ce3e77d7725afec"
+      }
+    },
+    {
+      "id": "Unsigned::fmt for u64",
+      "kind": "macro-expansion",
+      "status": "generated",
+      "translation_class": "partial_projection",
+      "rule": "R2",
+      "blocked_reason": null,
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          263,
+          324
+        ],
+        "invocation_line": 332,
+        "span_sha256": "d9c38f1a8fd05376ddfbda387639c7cc2a9ee2b61891e373b02f8c8160046061"
+      }
+    },
+    {
+      "id": "Unsigned::fmt for u128",
+      "kind": "impl",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "u128 exceeds Crust u64; buffer writes",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          336,
+          409
+        ],
+        "span_sha256": "da1b8c190563ea723e7644fc57600a1d9326da0dc2a59bb69d7db358ea797a47"
+      }
+    },
+    {
+      "id": "enc_16lsd",
+      "kind": "free-fn",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "writes digit bytes into buffer; no numeric return value to lower",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          414,
+          444
+        ],
+        "span_sha256": "3278fdfb87fd22da0bb98d92b5cf838e4e2a5661b64e9a8a2d5626d732f2ea86"
+      }
+    },
+    {
+      "id": "div_rem_1e16",
+      "kind": "free-fn",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "u128 exceeds Crust u64",
+      "source": {
+        "file": "src/lib.rs",
+        "body_lines": [
+          456,
+          472
+        ],
+        "span_sha256": "335cebb326ddc49c5a128aae61e1bb9946e2952997fdd1744c29f8c1294f99aa"
+      }
+    },
+    {
+      "id": "u128_ext::mulhi",
+      "kind": "free-fn",
+      "status": "blocked",
+      "translation_class": "blocked",
+      "rule": null,
+      "blocked_reason": "u128 exceeds Crust u64",
+      "source": {
+        "file": "src/u128_ext.rs",
+        "body_lines": [
+          7,
+          22
+        ],
+        "span_sha256": "7a7dd5b83b56ec744c4b6e10a23a9870c00e5c3c7fb60c42145a9ad1a07edb4d"
+      }
+    }
+  ]
+}

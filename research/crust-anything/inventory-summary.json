@@ -1,0 +1,23 @@
+{
+ "schema": "crust-anything/ca06-inventory-summary/v1",
+ "pinned_source": "rust-lang/regex@fde4946d4a3cb367338a21493ec91ec7106a12b4",
+ "counts": {
+  "rust_files_scanned": 132,
+  "fn_tokens": 3953,
+  "trait_decl_no_body": 82,
+  "test_bodies": 384,
+  "cfg_gated_bodies": 326,
+  "active_bodies": 3161,
+  "active_by_kind": {
+   "top-level": 294,
+   "inherent": 2828,
+   "trait-default": 39
+  }
+ },
+ "full_inventory": {
+  "how": "python3 research/crust-anything/inventory.py probe <regex-checkout> out.json",
+  "sha256_compact": "5fad61486962bed215385bd6c99c311271fb68cf9fd8951ce481761683610736",
+  "sha256_full": "4c494572819d1548ddd9ffb4586423b99ff448d78caba7940152f61cd6358752",
+  "note": "full JSON is 2.7 MB (with body text); compact 1.0 MB (metadata + body hash)"
+ }
+}

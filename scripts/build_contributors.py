@@ -83,6 +83,6 @@ def main():
         path=ROOT/"site"/name
         if args.check:
             if path.read_text(encoding="utf-8")!=content:raise SystemExit("Stale "+name)
-        else:path.write_text(content,encoding="utf-8")
+        else:path.write_text(content,encoding="utf-8",newline="\n")
     print(count, "public contributor accounts")
 if __name__=="__main__":main()

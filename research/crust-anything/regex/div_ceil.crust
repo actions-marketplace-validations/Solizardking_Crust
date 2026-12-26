@@ -1,0 +1,3 @@
+fn div_ceil(lhs: u64, rhs: u64) -> u64 {
+    return if ((lhs % rhs) == 0) { (lhs / rhs) } else { (((lhs / rhs)) + 1) };
+}

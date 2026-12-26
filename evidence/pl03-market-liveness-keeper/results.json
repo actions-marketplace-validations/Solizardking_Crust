@@ -1,0 +1,86 @@
+{
+  "slot": "PL-03",
+  "all_pass": true,
+  "checks": [
+    {
+      "check": "no_winddown_of_fresh (ms<200, age<=ms)",
+      "pass": true,
+      "detail": "exhaustive"
+    },
+    {
+      "check": "practical_absorbs_K4 (32<=ms<500)",
+      "pass": true,
+      "detail": "exhaustive"
+    },
+    {
+      "check": "degenerate winddown witness ms=1 age=2",
+      "pass": true,
+      "detail": "witness"
+    },
+    {
+      "check": "budget_pos (mark*step>=10000)",
+      "pass": true,
+      "detail": "exhaustive grid"
+    },
+    {
+      "check": "budget_full_step_ge_two (mark*step>=20000)",
+      "pass": true,
+      "detail": "exhaustive grid"
+    },
+    {
+      "check": "degenerate budget witness mark=100 step=1",
+      "pass": true,
+      "detail": "witness"
+    },
+    {
+      "check": "half-step odd counterexample exists (e.g. mark=6667, mv=3)",
+      "pass": true,
+      "detail": "5977 witnesses in grid; first=[(6667, 3), (6668, 3), (6669, 3)]"
+    },
+    {
+      "check": "half-step even case positive",
+      "pass": true,
+      "detail": "exhaustive grid"
+    },
+    {
+      "check": "keeperFee_mono",
+      "pass": true,
+      "detail": "exhaustive grid"
+    },
+    {
+      "check": "degenerate fee witness piece=1 liq=1 mm=10000",
+      "pass": true,
+      "detail": "witness"
+    },
+    {
+      "check": "practical fixtures inhabited + promises",
+      "pass": true,
+      "detail": [
+        {
+          "fixture": "exampleParams (Lean)",
+          "practical": true,
+          "promises_hold": true
+        },
+        {
+          "fixture": "roomy",
+          "practical": true,
+          "promises_hold": true
+        },
+        {
+          "fixture": "tight-but-practical",
+          "practical": true,
+          "promises_hold": true
+        }
+      ]
+    },
+    {
+      "check": "degenerate sets excluded",
+      "pass": true,
+      "detail": [
+        "ms=1",
+        "cheap mark",
+        "tiny minMm"
+      ]
+    }
+  ]
+}

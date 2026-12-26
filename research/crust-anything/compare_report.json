@@ -1,0 +1,26 @@
+{
+ "per_body": {
+  "bodies": 10,
+  "comparisons": 1450,
+  "edge_comparisons": 8,
+  "mismatches": 0
+ },
+ "benign": {
+  "rows": 401,
+  "mismatches": []
+ },
+ "edge": {
+  "rows": 8,
+  "mismatches": []
+ },
+ "fixture_consistency": {
+  "rust_out_rows": 401,
+  "row_kinds": {
+   "byte": 128,
+   "char": 5,
+   "div_ceil": 12,
+   "cap": 256
+  },
+  "mismatches": []
+ }
+}

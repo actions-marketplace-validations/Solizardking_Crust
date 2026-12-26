@@ -28,7 +28,8 @@ class LineEndingsTest(unittest.TestCase):
             info, _, name = row.partition(b"\t")
             if info.startswith(b"i/lf ") and info.split()[1] in (b"w/crlf", b"w/mixed"):
                 converted.append(name.decode())
-        self.assertEqual(converted, [], "Git changed the line endings of these files. Clone the repository again")
+        self.assertEqual(converted, [], "these files have CRLF line endings here but LF in Git. A script wrote them "
+                         "without newline=\"\\n\", or this clone is older than .gitattributes")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,36 @@
+// Validator commission split, ported from Agave's `commission_split_preserve_lamports`
+// (anza-xyz/agave f38fae587587ac14bff370ee8dd7155e4ebfa56b, runtime/src/inflation_rewards/mod.rs).
+// Local arithmetic research on synthetic numbers. Not a validator component.
+//
+// Agave returns (voter, staker, was_split) from one call. Crust has no tuples, so there is one
+// function per output. Agave's commission is a u16; Crust only has u64, so it is a u64 here.
+
+fn clamped_bps(commission_bps: u64) -> u64 {
+    if commission_bps > 10000 { 10000 } else { commission_bps }
+}
+
+fn was_split(commission_bps: u64) -> bool {
+    commission_bps > 0 && commission_bps < 10000
+}
+
+// floor(on * staker_bps / 10000) without a product above u64. With on = 10000 * q + r:
+//   on * s = 10000 * (q * s) + r * s, so floor(on * s / 10000) = q * s + floor(r * s / 10000).
+// For s <= 10000, q * s <= on and r * s < 10^8, so no step can overflow.
+fn staker_part(commission_bps: u64, on: u64) -> u64 {
+    let staker_bps = 10000 - clamped_bps(commission_bps);
+    on / 10000 * staker_bps + on % 10000 * staker_bps / 10000
+}
+
+// The rounding remainder goes to the voter, so no lamport is lost.
+fn voter_part(commission_bps: u64, on: u64) -> u64 {
+    on - staker_part(commission_bps, on)
+}
+
+// The same two outputs with Crust's `muldiv`, which keeps the exact product internally.
+fn staker_part_muldiv(commission_bps: u64, on: u64) -> u64 {
+    muldiv(on, 10000 - clamped_bps(commission_bps), 10000)
+}
+
+fn voter_part_muldiv(commission_bps: u64, on: u64) -> u64 {
+    on - staker_part_muldiv(commission_bps, on)
+}

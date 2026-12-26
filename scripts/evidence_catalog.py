@@ -198,7 +198,7 @@ def main():
             raise SystemExit("Nothing changed since the last version")
         data["versions"].append({"version": len(data["versions"]) + 1, "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
                                  "records_sha256": now, "change": a.release})
-        SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     try:
         outputs = {"evidence-catalog.json": encoded(), "c.html": crust_c_page(), "evidence.html": evidence_page()}
     except ValueError as e:
@@ -211,7 +211,7 @@ def main():
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 raise SystemExit(f"site/{name} is stale. Run python3 scripts/evidence_catalog.py")
         else:
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
     c = build()
     print(f"Version {c['version']}: " + ", ".join(f"{v['count']} {k}" for k, v in c["levels"].items()))
 

@@ -1,0 +1,10 @@
+// Wrong on purpose: commissions above 10000 are not clamped, so the subtraction traps.
+fn was_split(commission_bps: u64) -> bool {
+    commission_bps > 0 && commission_bps < 10000
+}
+fn staker_part(commission_bps: u64, on: u64) -> u64 {
+    muldiv(on, 10000 - commission_bps, 10000)
+}
+fn voter_part(commission_bps: u64, on: u64) -> u64 {
+    on - staker_part(commission_bps, on)
+}

@@ -1,0 +1,1 @@
+fn clamped(commission_bps: u64) -> u64 { commission_bps.min(10000) }

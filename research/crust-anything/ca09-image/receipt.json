@@ -1,0 +1,65 @@
+{
+  "active": 971,
+  "artifact_sha256": {
+    "LICENSE-APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "LICENSE-MIT": "c77a4cf9da729987d0fe7ccd811e3bd27393914ddf3d23467c18cc22954513b3",
+    "compare.py": "5e278dc3f743e38fb15caa211d7aab08abf821a4348bc50896aebe5c3e7b9aa6",
+    "inventory.tsv": "e79906178f577aa495b29bfff0b9c74c39a7f812293b8c2e85b44cd125cdcf2b",
+    "layout.crust": "6c52a99ce903db82097e73313e7ea20f49bb338601b81255863a3d851f190601",
+    "lower.py": "6bffc9f4df02da237d0e9c34c26526941c73e9a572d99335047e703777a4acfb",
+    "oracle.rs": "0e012d762b3c7c8104708a7777240f4916211b2229da70fad1f95fb497c8e516",
+    "replay.py": "af4c987b3d8829e99f81595b0f4bf70ac2ae46c04a2a0375fd23749850092443",
+    "test_layout.py": "247c4a70c70967c5ea47218a1201fa654bdf34e9fa9f84ff32e4704b8e499dfb"
+  },
+  "blocked": 963,
+  "blocked_reasons": {
+    "macro_expansion": 104,
+    "other_flat_owner": 71,
+    "outside_flat_module": 781,
+    "unsupported_layout_body": 7
+  },
+  "crust": "2ab44a56fe334e0df90a5f4fd11a43e3f42e4eca",
+  "dependencies": [
+    "autocfg v1.5.2|Apache-2.0 OR MIT|",
+    "bytemuck v1.25.2|Zlib OR Apache-2.0 OR MIT|extern_crate_alloc",
+    "byteorder-lite v0.1.0|Unlicense OR MIT|default,std",
+    "moxcms v0.8.2|BSD-3-Clause OR Apache-2.0|avx,avx_shaper_fixed_point_paths,avx_shaper_paths,neon,neon_shaper_fixed_point_paths,neon_shaper_paths,sse,sse_shaper_fixed_point_paths,sse_shaper_paths",
+    "num-traits v0.2.19|MIT OR Apache-2.0|default,std",
+    "pic-scale-safe v0.1.13|BSD-3-Clause OR Apache-2.0|default",
+    "pxfm v0.2.4|BSD-3-Clause OR Apache-2.0|default"
+  ],
+  "executable": 8,
+  "features": [],
+  "generated": 8,
+  "image": "e70e9fe5073f4b298a33b72993847241a8eaaca6",
+  "pins": {
+    "compiler": "64bb4747ec10da8336d69f51bd92ac2eaed779e79be10347bbf0d3fafe8a0273",
+    "image": "acdd16f0c2dfe25991005bbb0557bc63b2c8510ad6e2bff3c91640f4e63ac4d0",
+    "inventory": "d6318eca5d109a11ee92a31ec86dfcace0060927047813206f5be8689283756a",
+    "lock": "c9bc6d9a09f73699a29635f01ce65192c05de9c5086b7816878eb9fcdad1d14e"
+  },
+  "proved": 0,
+  "python": "3.14.9",
+  "results": {
+    "abi_rejections_per_backend": 60,
+    "calls_per_backend": 72981,
+    "coverage": {
+      "empty": 1548,
+      "in_bounds_index_overflow": 153,
+      "index_some_max": 9,
+      "min_none": 162,
+      "min_some": 4131,
+      "nonempty": 2745
+    },
+    "input_sha256": "7b4dc4c634e291175ef7d54e434e4097a720fd72e0e192dd647f888fd262ed02",
+    "rust_output_sha256": "ae58e82d12b81e6835defbce0de3c0e31b393216e6eb47c99443ae8e91749ae6",
+    "unique_inputs": 4293
+  },
+  "runtime_tested": 8,
+  "target": "aarch64-apple-darwin",
+  "tools": {
+    "cargo": "797e8a9bca276c1c9f9f738d2a20f484fa4eea9d",
+    "rustc": "48a229ceaefd4985c50990b14116b6d856af0985"
+  },
+  "type_checked": 8
+}

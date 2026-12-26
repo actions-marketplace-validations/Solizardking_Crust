@@ -1,0 +1,41 @@
+id	file	line	status	reason	detail	rust_sha256
+ryu::buffer::{impl#0}::format	src/buffer/mod.rs	47	blocked	buffer_object	expected '(', got '<'	467c0166567ea69d21caa9c84cda31a47787906ba7cb48461976d5edcd209362
+ryu::buffer::{impl#0}::format_finite	src/buffer/mod.rs	72	blocked	raw_pointer	expected '(', got '<'	da4abb6e4d349761e33f1b857817be9b8c6a609db2c916b2237ccd4349d5b501
+ryu::buffer::{impl#0}::new	src/buffer/mod.rs	29	blocked	buffer_object	type Self	721fa7dc0350a885f26d5c5511dfe165e6c3c9daa2f8e5e56a1eb6a7af43515e
+ryu::buffer::{impl#2}::clone	src/buffer/mod.rs	87	blocked	buffer_object	expected a name, got '&'	5274f3fbaaa966e7c8fa58a37733aa5330fbb271cd2ea6755e4cd2a0487b6ea4
+ryu::buffer::{impl#3}::default	src/buffer/mod.rs	95	blocked	buffer_object	type Self	dfd10ca60adf2961d26401693521a449fd6d6523592ad9f1abebcfe55c63fb03
+ryu::buffer::{impl#6}::format_nonfinite	src/buffer/mod.rs	125	blocked	float_argument	expected ':', got ')'	c91d44ccba0409b7690125fed486b9b062995ffa737001d28656ad3a2f462efc
+ryu::buffer::{impl#6}::is_nonfinite	src/buffer/mod.rs	117	blocked	float_argument	expected ':', got ')'	42886368df09dd0203d7ef5d79c162f06368baca63f0a471d19ebc5e65dc9067
+ryu::buffer::{impl#6}::write_to_ryu_buffer	src/buffer/mod.rs	139	blocked	raw_pointer	expected 'fn', got 'unsafe'	dad9ba6e88c6de476978a5a7218388b19976615859ca06b4eba929b7ac1ae38f
+ryu::buffer::{impl#7}::format_nonfinite	src/buffer/mod.rs	154	blocked	float_argument	expected ':', got ')'	529be81d1d86a1b1e79e2017b315e7f41755229aa0ddc367384ce11313de6ac8
+ryu::buffer::{impl#7}::is_nonfinite	src/buffer/mod.rs	146	blocked	float_argument	expected ':', got ')'	53b0e985b88b89ea63c7aaf3b357d4db88fd42b47050789e48621ff9004430b7
+ryu::buffer::{impl#7}::write_to_ryu_buffer	src/buffer/mod.rs	168	blocked	raw_pointer	expected 'fn', got 'unsafe'	fc31cceb35463906d220b36d6acacebd0ca7fded6cec1618823087b6f369ff23
+ryu::common::ceil_log2_pow5	src/common.rs	75	generated	scalar_subset	-	15762690a8d44ae038b5862cbd2b8729f5a39b723a93a21620a0b19e9e40fa5e
+ryu::common::decimal_length9	src/common.rs	24	generated	scalar_subset	-	36fe722018f5125eed7fad69edda23f774065eaa946bb6abbc60db6f37cd6e7d
+ryu::common::log10_pow2	src/common.rs	81	generated	scalar_subset	-	057db7d702f154d0d6c3b969b00b4a49d7a6ac8313ed3a040d306737945af85d
+ryu::common::log10_pow5	src/common.rs	90	generated	scalar_subset	-	4099a6276abde02be60972ca49d108ebbde0e28814109430e90844855f0d7519
+ryu::common::log2_pow5	src/common.rs	53	generated	scalar_subset	-	9edf4204dcb3087e5a4e09a62eff45025a540f8bf08817e06dc7ed734ad65f6c
+ryu::common::pow5bits	src/common.rs	64	generated	scalar_subset	-	0b3347112f889acd9debcc2b09569749d57795c12ce765234b5e6f18b1670947
+ryu::d2s::d2d	src/d2s.rs	91	blocked	raw_pointer	type FloatingDecimal64	bce8664e28e5f0de21417a847acd68a92c03f73cb5629233c4403c8d22b390c8
+ryu::d2s::decimal_length17	src/d2s.rs	38	generated	scalar_subset	-	2fadd142992a5b9fe6ab9d287db889700e7a81d5e2d4f9b1696fbdb47513bdcc
+ryu::d2s_intrinsics::div10	src/d2s_intrinsics.rs	29	generated	scalar_subset	-	650942ac3608f8a106e6d56294241d19ae18ebfbf7ac8cc80e4bf184acb053ee
+ryu::d2s_intrinsics::div100	src/d2s_intrinsics.rs	34	generated	scalar_subset	-	63115c84754a8822ac63a0fee89685a2612f8765fa9dd327ae1f075322da7dbe
+ryu::d2s_intrinsics::div5	src/d2s_intrinsics.rs	24	generated	scalar_subset	-	be94dbb13507575bb8efbf6de9a14da910413ff07f3367f247c99f774de26a2b
+ryu::d2s_intrinsics::mul_shift_64	src/d2s_intrinsics.rs	71	blocked	u128_arithmetic	expected a name, got '&'	9a75377e58b978e26ea0d16a1ef8186ecee560af02696ccd90cc2d1fed1793e8
+ryu::d2s_intrinsics::mul_shift_all_64	src/d2s_intrinsics.rs	78	blocked	raw_pointer	expected 'fn', got 'unsafe'	37c7be67bd5cccd32b75a1172a406fff0b0ea806156f4ec6be8ac55dcdca45de
+ryu::d2s_intrinsics::multiple_of_power_of_2	src/d2s_intrinsics.rs	63	generated	scalar_subset	-	99195a3004d04afad12539eccf5d6b6e3ed1efc6b14463665fbc754c18df632d
+ryu::d2s_intrinsics::multiple_of_power_of_5	src/d2s_intrinsics.rs	56	generated	scalar_subset	-	761b965544ab91cb8d321224873895fc1b4016d5b6ec295a8cf0c82d2207b98d
+ryu::d2s_intrinsics::pow5_factor	src/d2s_intrinsics.rs	39	generated	scalar_subset	-	5d036854c183026a0f658e7f5754f188101e6c6ed5030bb393e40192ff7c3ab8
+ryu::f2s::f2d	src/f2s.rs	40	blocked	struct_result	type FloatingDecimal32	a23e16d1dc8c9dfe32f1276301c15273ad28e8d0e85227e90bdb1a6c151db3f4
+ryu::f2s_intrinsics::mul_pow5_div_pow2	src/f2s_intrinsics.rs	101	blocked	lookup_table	expected a name, got '#'	6c3b9e2f64386cc24517cb52e7a8005b295df527295f2f890e72f207cbad5853
+ryu::f2s_intrinsics::mul_pow5_inv_div_pow2	src/f2s_intrinsics.rs	75	blocked	lookup_table	expected a name, got '#'	c13331d75978287de93d1407d140e243172a2bd630cd0626be4e9cb4b14f470b
+ryu::f2s_intrinsics::mul_shift_32	src/f2s_intrinsics.rs	58	generated	scalar_subset	-	fc3cc8500aa86d2b8cc8ffa91b8315481d8ee9ac5dd8ee4ae0307557e36ed822
+ryu::f2s_intrinsics::multiple_of_power_of_2_32	src/f2s_intrinsics.rs	50	generated	scalar_subset	-	50c8fa7647c6785da330865d1101f3dbc09400e67263f94ae8814f1a6f5a24ae
+ryu::f2s_intrinsics::multiple_of_power_of_5_32	src/f2s_intrinsics.rs	44	generated	scalar_subset	-	a6c0186a20ec1f167fb0714f0f53690080105a94bc87f50026d00307c8361dcd
+ryu::f2s_intrinsics::pow5factor_32	src/f2s_intrinsics.rs	27	generated	scalar_subset	-	9f0f2daa7056e5233519964050c423c16b42d176e304f1f120f4db501fdf4822
+ryu::pretty::exponent::write_exponent2	src/pretty/exponent.rs	31	blocked	raw_pointer	expected 'fn', got 'unsafe'	e9e5987c9a095da14c5e09b67a87712dcd0846a70f3facfae3a27b85f5602138
+ryu::pretty::exponent::write_exponent3	src/pretty/exponent.rs	5	blocked	raw_pointer	expected 'fn', got 'unsafe'	7682e97b6d1aaca359342fe7c93f470b069bde78dd2dc09184067567a785f9a6
+ryu::pretty::format32	src/pretty/mod.rs	159	blocked	raw_pointer	expected 'fn', got 'unsafe'	b7bd3bec550cc88f53964ef0e82fe7fdcde00dd6af3214bc8f136658d218a3d4
+ryu::pretty::format64	src/pretty/mod.rs	52	blocked	raw_pointer	expected 'fn', got 'unsafe'	9646b2fb971ad33eae4a23210b9f0a1975acff85744f53e7be5c9880b703436a
+ryu::pretty::mantissa::write_mantissa	src/pretty/mantissa.rs	28	blocked	raw_pointer	expected 'fn', got 'unsafe'	c05333d521f1cd9ed9dacbb83131ee14734a6ac9a3b286825e906929e9a5ed6a
+ryu::pretty::mantissa::write_mantissa_long	src/pretty/mantissa.rs	5	blocked	raw_pointer	expected 'fn', got 'unsafe'	7598581ee4a043213f86f154024ad7254cd1750d3f22cb49ee8aa2d48b9dc783

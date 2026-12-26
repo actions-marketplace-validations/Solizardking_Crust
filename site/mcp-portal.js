@@ -1,4 +1,4 @@
-/* Public same-origin MCP demo: fixed examples only; no sign-in or transactions. */
+/* Public board; authenticated MCP clients connect at the canonical resource. */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -9,6 +9,7 @@
       headers: {"Content-Type":"application/json","Accept":"application/json, text/event-stream"},
       body: JSON.stringify({jsonrpc:"2.0", id:++id, method:"tools/call", params:{name,arguments:args}})
     });
+    if (r.status === 401 || r.status === 421) throw new Error("Connect an OAuth-capable MCP client at https://crust.trade/mcp, or open Studio.");
     if (!r.ok) throw new Error("MCP unavailable");
     const body = await r.json();
     if (body.error || body.result?.isError || !body.result?.structuredContent) throw new Error("Tool unavailable");
@@ -19,7 +20,9 @@
     if (refreshing) return;
     refreshing = true;
     try {
-      const b = await call("crust_bounty_list");
+      const response = await fetch("/api/site/mcp-board");
+      if (!response.ok) throw new Error("Board unavailable");
+      const b = await response.json();
       if (!b.totals) throw new Error("No board totals");
       const kpis = $("board-kpis"); kpis.replaceChildren();
       for (const [name, value] of [["Open",b.totals.open],["Active",b.totals.active],["Accepted",b.totals.accepted],["Paid",b.totals.paid],["Committed SOL",b.totals.total_sol]]) {
@@ -50,7 +53,7 @@
           $("compile-result").textContent+="\nStatic instruction count: "+profile.instruction_count+"\nStatic CU bounds: "+String(cu.min)+"–"+String(cu.max)+"\n"+profile.note;
         } else $("compile-result").textContent+="\nStatic profile unavailable or artifact mismatch.";
       } catch { $("compile-result").textContent+="\nStatic profile unavailable."; }
-    } catch { $("compile-status").textContent="Compiler unavailable or build refused. Try Studio."; }
+    } catch (error) { $("compile-status").textContent=error.message || "Compiler unavailable or build refused. Try Studio."; }
     finally { button.disabled=false; }
   });
   refresh(); setInterval(refresh,60000);

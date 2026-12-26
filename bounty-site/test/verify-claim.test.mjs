@@ -321,6 +321,28 @@ test("single-gate failure: non-maintainer activation rejected", async (t) => {
   assert.equal(j.eligible, false);
 });
 
+test("allowlisted maintainer login (8bitsats) activates regardless of association", async (t) => {
+  const { mockFetch } = makeDefaultMock({
+    comments: [
+      {
+        user: { login: "8bitsats" },
+        author_association: "NONE",
+        html_url: "https://github.com/" + REPO + "/issues/258#issuecomment-2",
+        body: "@TranDuy-eth — you're activated for **crust-258-1**.",
+      },
+    ],
+  });
+  const { base } = await startServer(t, mockFetch);
+
+  const j = await (await fetch(base + "/api/verify-claim?slot=crust-258-1&pr=275")).json();
+  assert.equal(j.checks.fork, true);
+  assert.equal(j.checks.pr_from_fork, true);
+  assert.equal(j.checks.activated, true);
+  assert.equal(j.checks.signoff, true);
+  assert.equal(j.eligible, true);
+  assert.match(j.details.activated, /@8bitsats/);
+});
+
 test("real #258 hold-off comment rejects Luoxiaohai and accepts TranDuy-eth", async (t) => {
   const luoMock = makeDefaultMock({ user: "Luoxiaohai", pr: 276 });
   const tranMock = makeDefaultMock({ user: "TranDuy-eth", pr: 275 });

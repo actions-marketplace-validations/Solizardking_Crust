@@ -1,0 +1,153 @@
+{
+ "schema": "crust-anything/ryu/v1",
+ "ryu": {
+  "revision": "75f9e707e77c89717ffb9c2a01fe2c28a016cc82",
+  "version": "1.0.23",
+  "features": [],
+  "license": "Apache-2.0 OR BSL-1.0",
+  "dependencies": 0,
+  "source_sha256": "e9ff620a3f7444993616cecdc57e01e6cdace7953a29132de48a57ef5c07c9af"
+ },
+ "rust": {
+  "rustc_vV": [
+   "rustc 1.93.0 (254b59607 2026-01-19)",
+   "binary: rustc",
+   "commit-hash: 254b59607d4417e9dffbc307138ae5c86280fe4c",
+   "commit-date: 2026-01-19",
+   "host: x86_64-unknown-linux-gnu",
+   "release: 1.93.0",
+   "LLVM version: 21.1.8"
+  ],
+  "profile": "dev",
+  "debug_assertions": true,
+  "overflow_checks": true
+ },
+ "crust_compiler_sha256": "4cd1671ebc896ce3556a081d81ef7ae40e95f6dec68efe416b1b5aaaf32ee178",
+ "counts": {
+  "active": 40,
+  "blocked": 23,
+  "generated": 17,
+  "type_checked": 17,
+  "executable": 17,
+  "runtime_tested": 17,
+  "formally_proved": 0
+ },
+ "blocked_reasons": {
+  "buffer_object": 4,
+  "float_argument": 4,
+  "lookup_table": 2,
+  "raw_pointer": 11,
+  "struct_result": 1,
+  "u128_arithmetic": 1
+ },
+ "comparison": {
+  "interpreter": {
+   "equal": 671985,
+   "equal_by_function": {
+    "ceil_log2_pow5": 3529,
+    "decimal_length17": 2287,
+    "decimal_length9": 2146,
+    "div10": 2326,
+    "div100": 2326,
+    "div5": 2326,
+    "log10_pow2": 1651,
+    "log10_pow5": 2621,
+    "log2_pow5": 3529,
+    "mul_shift_32": 531221,
+    "multiple_of_power_of_2": 22800,
+    "multiple_of_power_of_2_32": 7056,
+    "multiple_of_power_of_5": 53350,
+    "multiple_of_power_of_5_32": 26806,
+    "pow5_factor": 2325,
+    "pow5bits": 3529,
+    "pow5factor_32": 2157
+   },
+   "trapped": 56,
+   "trapped_by_function": {
+    "ceil_log2_pow5": 3,
+    "decimal_length17": 3,
+    "decimal_length9": 3,
+    "log10_pow2": 3,
+    "log10_pow5": 3,
+    "log2_pow5": 3,
+    "mul_shift_32": 11,
+    "multiple_of_power_of_2": 8,
+    "multiple_of_power_of_2_32": 6,
+    "multiple_of_power_of_5": 4,
+    "multiple_of_power_of_5_32": 4,
+    "pow5_factor": 1,
+    "pow5bits": 3,
+    "pow5factor_32": 1
+   },
+   "negative_i32_not_representable": 12,
+   "mismatches": 0,
+   "first_mismatches": []
+  },
+  "python": {
+   "equal": 671985,
+   "equal_by_function": {
+    "ceil_log2_pow5": 3529,
+    "decimal_length17": 2287,
+    "decimal_length9": 2146,
+    "div10": 2326,
+    "div100": 2326,
+    "div5": 2326,
+    "log10_pow2": 1651,
+    "log10_pow5": 2621,
+    "log2_pow5": 3529,
+    "mul_shift_32": 531221,
+    "multiple_of_power_of_2": 22800,
+    "multiple_of_power_of_2_32": 7056,
+    "multiple_of_power_of_5": 53350,
+    "multiple_of_power_of_5_32": 26806,
+    "pow5_factor": 2325,
+    "pow5bits": 3529,
+    "pow5factor_32": 2157
+   },
+   "trapped": 56,
+   "trapped_by_function": {
+    "ceil_log2_pow5": 3,
+    "decimal_length17": 3,
+    "decimal_length9": 3,
+    "log10_pow2": 3,
+    "log10_pow5": 3,
+    "log2_pow5": 3,
+    "mul_shift_32": 11,
+    "multiple_of_power_of_2": 8,
+    "multiple_of_power_of_2_32": 6,
+    "multiple_of_power_of_5": 4,
+    "multiple_of_power_of_5_32": 4,
+    "pow5_factor": 1,
+    "pow5bits": 3,
+    "pow5factor_32": 1
+   },
+   "negative_i32_not_representable": 12,
+   "mismatches": 0,
+   "first_mismatches": []
+  }
+ },
+ "mutations": {
+  "detected": 282,
+  "refused": 10,
+  "survived": 5
+ },
+ "sha256": {
+  "ryu.crust": "173ac0fd01b1485f7f4095b1393019a2185020edba15661a77e77825d7a29e75",
+  "inventory.tsv": "194ea0f62e50352e6df08d8f86519918a363cd7e39cbfd4c57120efcf3407d79",
+  "rust_traps.tsv": "c1d1477566a6dd99cf513229489683f121a2e7ee4a9385a85bf7ccef5ed51b40",
+  "mutations.tsv": "57bffd1a487dcdec55f5708eab2ca8368743ed5ac2df6484e391e084581a2191",
+  "upstream/common.rs": "cae347e97fc30c50a964f80425e8c3e69ece2b8ab81f9b81b9baa7fcec64a001",
+  "upstream/d2s.rs": "f2612785ebe510c935b979dc5f66f6b8c818ca8a4cf0364ce1fe1d41fea39592",
+  "upstream/d2s_intrinsics.rs": "bbf15472f4299942312e80a992cbc2f47f85f17ed193f24084534434dbfb26e7",
+  "upstream/f2s_intrinsics.rs": "4667c34aab7637f2330df7bbd4c178c0ba1dd5854ff15b9a36a96fd5f527fb66",
+  "rust_output.tsv": "82989ea04c505981694fdc74762cd6331d2c9840bc8302b12d302c214b597c61",
+  "python_backend": "07cc66242479baea19f28937f42128c27569070aa5d6250b065ddd7123fd3147",
+  "lower.py": "88780c2086acbf76c4f23f66613a626b1235cb48720ef3acdab43315a7dc0668",
+  "compare.py": "143961d4cdf4e91138bf68d68930c9ae66108648e48ed5ab7bc8484a6bcece52",
+  "mutation.py": "e19db03034df8c38cb296f5014c5bcd5cc7ae7d54e51f0ff2d508ed53f37f08b",
+  "replay.py": "ee2e78d06b021451ad415d16e3514b1af4f434f46133b29f97e76c7d2629126e",
+  "oracle/Cargo.toml": "58daa24aa9e72aa819d58eabc281bb46191baee3cc4592db0d076ed37c39df88",
+  "oracle/Cargo.lock": "4bb6f86a1ea3d9f9547df58a452d95f309159366caa15ef5be62c1237a01a29c",
+  "oracle/src/main.rs": "b7dda2ca534298f1f0aabf5fc559337bc405a483bd50a79c7d2e2c36d41ea0b0"
+ }
+}

@@ -1,0 +1,93 @@
+CASE literal-001 input="null" spec=true serde=true AGREE
+CASE literal-002 input="true" spec=true serde=true AGREE
+CASE literal-003 input="false" spec=true serde=true AGREE
+CASE literal-004 input="nul" spec=false serde=false AGREE
+CASE literal-005 input="truex" spec=false serde=false AGREE
+CASE literal-006 input="False" spec=false serde=false AGREE
+CASE literal-007 input="TRUE" spec=false serde=false AGREE
+CASE literal-008 input="nan" spec=false serde=false AGREE
+CASE literal-009 input="NaN" spec=false serde=false AGREE
+CASE literal-010 input="Infinity" spec=false serde=false AGREE
+CASE literal-011 input="undefined" spec=false serde=false AGREE
+CASE number-001 input="0" spec=true serde=true AGREE
+CASE number-002 input="-0" spec=true serde=true AGREE
+CASE number-003 input="1" spec=true serde=true AGREE
+CASE number-004 input="-1" spec=true serde=true AGREE
+CASE number-005 input="123456789" spec=true serde=true AGREE
+CASE number-006 input="1e10" spec=true serde=true AGREE
+CASE number-007 input="1E+10" spec=true serde=true AGREE
+CASE number-008 input="1e-10" spec=true serde=true AGREE
+CASE number-009 input="0.5" spec=true serde=true AGREE
+CASE number-010 input="-0.5" spec=true serde=true AGREE
+CASE number-011 input="1.0" spec=true serde=true AGREE
+CASE number-012 input="9007199254740993" spec=true serde=true AGREE
+CASE number-013 input="18446744073709551615" spec=true serde=true AGREE
+CASE number-014 input="18446744073709551616" spec=true serde=true AGREE
+CASE number-015 input="-9223372036854775808" spec=true serde=true AGREE
+CASE number-016 input="1e400" spec=true serde=false MISMATCH
+CASE number-017 input="5e-324" spec=true serde=true AGREE
+CASE number-018 input="2.2250738585072014e-308" spec=true serde=true AGREE
+CASE number-019 input="01" spec=false serde=false AGREE
+CASE number-020 input="-" spec=false serde=false AGREE
+CASE number-021 input="1." spec=false serde=false AGREE
+CASE number-022 input=".5" spec=false serde=false AGREE
+CASE number-023 input="+1" spec=false serde=false AGREE
+CASE number-024 input="1e" spec=false serde=false AGREE
+CASE number-025 input="1e+" spec=false serde=false AGREE
+CASE number-026 input="0x10" spec=false serde=false AGREE
+CASE number-027 input="1_000" spec=false serde=false AGREE
+CASE number-028 input="--1" spec=false serde=false AGREE
+CASE number-029 input="1..2" spec=false serde=false AGREE
+CASE string-001 input="\"\"" spec=true serde=true AGREE
+CASE string-002 input="\"a\"" spec=true serde=true AGREE
+CASE string-003 input="\"\\u0041\"" spec=true serde=true AGREE
+CASE string-004 input="\"\\ud83d\\ude00\"" spec=true serde=true AGREE
+CASE string-005 input="\"\\n\\t\\\"\\\\\\/\"" spec=true serde=true AGREE
+CASE string-006 input="\"\\b\\f\\r\"" spec=true serde=true AGREE
+CASE string-007 input="\"caf\\u00e9\"" spec=true serde=true AGREE
+CASE string-008 input="\"unterminated" spec=false serde=false AGREE
+CASE string-009 input="\"\\x41\"" spec=false serde=false AGREE
+CASE string-010 input="\"\\u00g1\"" spec=false serde=false AGREE
+CASE string-011 input="\"\\ud800\"" spec=false serde=false AGREE
+CASE string-012 input="\"\\udc00\"" spec=false serde=false AGREE
+CASE string-013 input="\"a\nb\"" spec=false serde=false AGREE
+CASE string-014 input="'single'" spec=false serde=false AGREE
+CASE array-001 input="[]" spec=true serde=true AGREE
+CASE array-002 input="[1,2,3]" spec=true serde=true AGREE
+CASE array-003 input="[[[[1]]]]" spec=true serde=true AGREE
+CASE array-004 input="[null,true,1,\"x\",[],{}]" spec=true serde=true AGREE
+CASE array-005 input=" [ 1 , 2 ] " spec=true serde=true AGREE
+CASE array-006 input="[1,]" spec=false serde=false AGREE
+CASE array-007 input="[,1]" spec=false serde=false AGREE
+CASE array-008 input="[1 2]" spec=false serde=false AGREE
+CASE array-009 input="[" spec=false serde=false AGREE
+CASE array-010 input="]" spec=false serde=false AGREE
+CASE array-011 input="[1]]" spec=false serde=false AGREE
+CASE object-001 input="{}" spec=true serde=true AGREE
+CASE object-002 input="{\"a\":1}" spec=true serde=true AGREE
+CASE object-003 input="{\"a\":1,\"a\":2}" spec=true serde=true AGREE
+CASE object-004 input="{\"\":null}" spec=true serde=true AGREE
+CASE object-005 input="{\"a\":{\"b\":[1,{\"c\":2}]}}" spec=true serde=true AGREE
+CASE object-006 input="{\"a\":}" spec=false serde=false AGREE
+CASE object-007 input="{\"a\" 1}" spec=false serde=false AGREE
+CASE object-008 input="{a:1}" spec=false serde=false AGREE
+CASE object-009 input="{\"a\":1,}" spec=false serde=false AGREE
+CASE object-010 input="{\"a\":1}extra" spec=false serde=false AGREE
+CASE object-011 input="{\"a\":1}{\"b\":2}" spec=false serde=false AGREE
+CASE nesting-001 input="[1]" spec=true serde=true AGREE
+CASE nesting-002 input="[[[[[[[[[[1]]]]]]]]]]" spec=true serde=true AGREE
+CASE nesting-003 input="[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]" spec=true serde=true AGREE
+CASE nesting-004 input="[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]" spec=true serde=true AGREE
+CASE nesting-005 input="[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]" spec=true serde=true AGREE
+CASE nesting-006 input="[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]" spec=true serde=false MISMATCH
+CASE nesting-007 input="[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]" spec=true serde=false MISMATCH
+CASE nesting-008 input="[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]" spec=true serde=false MISMATCH
+CASE nesting-009 input="[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]" spec=true serde=false MISMATCH
+CASE trailing-001 input="" spec=false serde=false AGREE
+CASE trailing-002 input=" " spec=false serde=false AGREE
+CASE trailing-003 input="\t\r\n 1 \t" spec=true serde=true AGREE
+CASE trailing-004 input="1 2" spec=false serde=false AGREE
+CASE trailing-005 input="true false" spec=false serde=false AGREE
+CASE trailing-006 input="\u{feff}{}" spec=false serde=false AGREE
+CASE trailing-007 input="{} \0" spec=false serde=false AGREE
+CA08-DIFF total=92 agree=87 mismatch=5

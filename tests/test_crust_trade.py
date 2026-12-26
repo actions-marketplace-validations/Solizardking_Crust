@@ -154,7 +154,7 @@ class SiteFileTests(unittest.TestCase):
                 with self.subTest(page=page.name, link=link):
                     path = gateway.ALIASES.get(path, path)
                     self.assertTrue(path in gateway.files() or path + ".html" in gateway.files()
-                                    or path in site_app.ROUTES_GET, "broken link")
+                                    or path in site_app.ROUTES_GET or path in ("/claim", "/claim/"), "broken link")
 
     def test_skill_lists_every_toolchain_tool(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -269,13 +269,13 @@ class HostRoutingTests(unittest.TestCase):
 
     def test_mcp_on_the_website(self):
         ping = {"jsonrpc": "2.0", "id": 1, "method": "ping"}
-        for host in ("crust.trade", "studio.crust.trade"):
-            self.assertEqual(self.call(host, "/mcp", "POST", ping)[0], 200)
-            self.assertEqual(self.call(host, "/mcp", "POST", ping, Origin=f"https://{host}")[0], 200)
-            self.assertEqual(self.call(host, "/mcp", "POST", ping, Origin="https://evil.example")[0], 403)
+        self.assertEqual(self.call("crust.trade", "/mcp", "POST", ping)[0], 401)
+        self.assertEqual(self.call("studio.crust.trade", "/mcp", "POST", ping)[0], 421)
+        self.assertEqual(self.call("crust.trade", "/mcp", "POST", ping, Origin="https://evil.example")[0], 403)
         status, _, headers = self.call("crust.trade", "/mcp", Accept="text/event-stream")
-        self.assertEqual((status, headers["Allow"]), (405, "POST"))
-        self.assertEqual(self.call("crust.trade", "/mcp", Accept="text/html")[2]["Location"], "/#agents")
+        self.assertEqual(status, 401)
+        self.assertIn("oauth-protected-resource/mcp", headers["WWW-Authenticate"])
+        self.assertEqual(self.call("crust.trade", "/mcp", Accept="text/html")[0], 401)
 
     def test_rate_limit_key_trusts_only_the_platform(self):
         headers = {"CF-Connecting-IP": "203.0.113.9", "X-Real-IP": "198.51.100.4"}

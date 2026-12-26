@@ -3,8 +3,8 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); }, C = window.Crust, el = C.el;
   var log = $("log"), cmd = $("cmd"), code = $("code"), name = $("name");
-  var turns = [], past = [], at = 0, busy = false, lines = 0, machine = { on: false }, clock = 0;
-  var HELP = "examples            list the programs you can open\nopen NAME           open one in the editor\ncheck               type-check the editor\nprogram             compile it and prove every rule\nbounties            open bounty slots\nxsearch QUESTION    search public posts on X. Add from:handle to read one account\ncomputer            start your Linux desktop (15 minutes)\n! COMMAND           run a command on that computer\npush                copy the editor's file to that computer\nstop                turn the computer off\nwhoami, clear, logout\n\nAnything else goes to Clawd. Clawd can see the file in the editor.";
+  var turns = [], past = [], at = 0, busy = false, lines = 0, machine = { on: false }, clock = 0, capability = null;
+  var HELP = "examples            list the programs you can open\nopen NAME           open one in the editor\ncheck               type-check the editor\nprogram             compile it and prove every rule\nbounties            open bounty slots\nxsearch QUESTION    search public posts on X. Add from:handle to read one account\ncomputer            start your Linux desktop (15 minutes)\n! COMMAND           run a command on that computer\npush                copy the editor's file to that computer\nstop                turn the computer off\nstatus              provider availability and configured daily limits\nwhoami, clear, logout\n\nAnything else goes to Clawd. Editor sharing is off unless you explicitly choose it for that question.";
   var EXAMPLES = ["agent_budget", "escrow", "token_escrow", "key_vault", "piggy_bank", "launch_curve", "pay_once", "swap_pool"];
 
   function down() { log.scrollTop = log.scrollHeight; }
@@ -61,12 +61,14 @@
   function clawd(text) {
     turns.push({ role: "user", text: text });
     var box = null, all = "", said = "", failed = "", wait = out("Clawd is thinking", "dim dots"), step = null;
+    var sharedSource = $("share-editor").checked ? code.value : "";
+    $("share-editor").checked = false;
     function code_button(node, src) {
       if (!/^\s*(\/\/[^\n]*\n\s*)*program\s+\w+;/.test(src)) return;
       var b = el("button", "btn small", "Put this in the editor"); b.type = "button";
       b.onclick = function () { code.value = src; name.value = /program\s+(\w+)/.exec(src)[1].toLowerCase() + ".crust"; changed(); out("Replaced the editor's text. Type program to prove it.", "dim"); }; node.appendChild(b);
     }
-    return C.stream("/api/site/clawd", { messages: turns.slice(-8), source: code.value.trim() ? code.value : "" }, function (e) {
+    return C.stream("/api/site/clawd", { messages: turns.slice(-8), source: sharedSource.trim() ? sharedSource : "" }, function (e) {
       wait.remove();
       if (e.text) { if (!box) { box = el("div", "say clawd-say"); box.dataset.from = "Clawd"; log.appendChild(box); all = ""; } all += e.text; said += e.text; C.render(box, all, code_button); }
       if (e.tool) {
@@ -106,6 +108,7 @@
     if (k === "xsearch") return work(xsearch(w.slice(1).join(" ")));
     if (one && k === "check") return work(prove("check"));
     if (one && (k === "program" || k === "prove")) return work(prove("program"));
+    if (one && k === "status") return out(capability || "Provider availability is unknown.", "dim");
     if (one && k === "whoami") return out($("who").textContent);
     if (one && k === "logout") return $("signout").click();
     if (one && k === "bounties") return work(C.api("/api/site/bounties").then(function (d) { out(d.slots.filter(function (s) { return s.status === "open"; }).map(function (s) { return s.slot_id + "  " + s.title + "\n  " + s.reward_label + "  " + s.issue_url; }).join("\n") || "No slots are open right now."); out("Ask on the issue and wait to be activated before you start.", "dim"); }));
@@ -132,6 +135,17 @@
 
   C.me.then(function (d) {
     var f = d.features || {}, most = d.limits || {};
+    var serviceLabels = [
+      ["E2B desktop", "computer", "computers_a_day"],
+      ["AI help (configured model)", "terminal_agent", "questions_a_day"],
+      ["X search", "x_search", "x_searches_a_day"],
+      ["Browser Use", "browser", "web_visits_a_day"]
+    ];
+    capability = serviceLabels.map(function (pair) {
+      var enabled = f[pair[1]] === true, limit = most[pair[2]];
+      return pair[0] + ": " + (enabled ? "configured" : "unavailable") + (enabled && Number.isFinite(limit) ? " · up to " + limit + " per day" : "");
+    }).join("\n");
+    $("service-status").textContent = capability;
     [].forEach.call(document.querySelectorAll("#unlock [data-feature]"), function (row) {
       row.querySelector(".much").textContent = !f[row.dataset.feature] ? "Off right now" : most[row.dataset.limit] ? most[row.dataset.limit] + " a day" : "";
     });
@@ -145,7 +159,7 @@
     }
     $("gate").hidden = true; $("gate").style.display = "none"; $("desk").hidden = false; $("who").textContent = d.login; $("who").hidden = false; $("signout").hidden = false;
     out("Signed in as " + d.login + ".", "dim");
-    out("Type program to prove the file on the left, help for commands, or just ask Clawd." + (d.features.terminal_agent ? "\nQuestions, X searches and the file in the editor go to xAI. If xAI is down, questions go to OpenAI. Don't paste keys or private work." : "\nClawd is not switched on here yet, but every command works."), "");
+    out("Type program to prove the file on the left, help for commands, or just ask Clawd." + (d.features.terminal_agent ? "\nQuestions go to the configured AI provider; X search uses xAI. Editor source is excluded unless you choose to share it for that request. Don't paste keys or private work." : "\nClawd is not configured here right now. Other features depend on server availability."), "");
     var kept = null; try { kept = JSON.parse(sessionStorage.getItem("crust-terminal")); } catch (e) { kept = null; }
     if (kept && kept[1]) { name.value = kept[0]; code.value = kept[1]; changed(); } else work(open("agent_budget"));
     if (d.features.computer) computer("status").then(show).catch(function () {});

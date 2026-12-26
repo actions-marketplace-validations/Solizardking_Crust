@@ -1,0 +1,13 @@
+// Wrong on purpose: both parts are rounded down on their own, so a lamport can be lost.
+fn clamped_bps(commission_bps: u64) -> u64 {
+    if commission_bps > 10000 { 10000 } else { commission_bps }
+}
+fn was_split(commission_bps: u64) -> bool {
+    commission_bps > 0 && commission_bps < 10000
+}
+fn staker_part(commission_bps: u64, on: u64) -> u64 {
+    muldiv(on, 10000 - clamped_bps(commission_bps), 10000)
+}
+fn voter_part(commission_bps: u64, on: u64) -> u64 {
+    muldiv(on, clamped_bps(commission_bps), 10000)
+}

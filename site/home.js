@@ -44,6 +44,7 @@
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method: "tools/call", params: { name: name, arguments: args } })
     }).then(function (res) {
+      if (res.status === 401) throw new Error("Connect a Clerk OAuth-capable MCP client, or open Studio.");
       if (res.status === 429) throw new Error("Too many builds in a minute. Wait a moment, then try again.");
       if (!res.ok) throw new Error("The live compiler did not answer. Try again, or use Studio.");
       return res.json();
