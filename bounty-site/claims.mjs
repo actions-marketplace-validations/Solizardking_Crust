@@ -327,20 +327,33 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     return c && c.github_id === slot.contributor_id ? c : null;
   };
 
+  // Same rule as /api/bounties: universal cutover needs 100 accepted (or later paid) bounties.
+  const cutover = (all) => {
+    const accepted = all.filter((s) => s.status === "accepted" || s.status === "paid").length;
+    return { universal_claims_threshold: 100, accepted_for_cutover: accepted, universal_claims_open: accepted >= 100 };
+  };
+
   async function me(res, user, refresh) {
-    if (!user) return json(res, 200, { open: true, user: null });
+    if (!user) {
+      let extra = {};
+      try { extra = { claim_form_available: true, ...cutover(await slots()) }; } catch {}
+      return json(res, 200, { open: true, user: null, ...extra });
+    }
     const all = await slots();
     purge(all);
     const mine = all.filter((s) => own(s, user));
     const claimed = mine.filter((s) => current(s));
     json(res, 200, {
       open: true,
+      claim_form_available: true,
+      ...cutover(all),
       user: { login: user.login, owner: user.id === owner },
       github_checks: await githubChecks(user, refresh),
       share_url: claimed.length ? shareUrl(claimed) : null,
       contact_email: mine.some((s) => s.status === "accepted") ? env.CLAIMS_EMAIL || null : null,
       slots: mine.map((s) => ({
-        slot_id: s.slot_id, issue: s.issue, title: s.title, status: s.status, reward: s.reward_label, requires_repo_support: requiresRepoSupport(s), claim: current(s) })),
+        slot_id: s.slot_id, issue: s.issue, title: s.title, status: s.status, reward: s.reward_label, requires_repo_support: requiresRepoSupport(s),
+        star_terms: requiresRepoSupport(s) ? "required_by_published_slot_terms" : "optional_under_original_slot_terms", claim: current(s) })),
     });
   }
 
@@ -350,6 +363,8 @@ export function createClaims({ board, env = process.env, fetch = globalThis.fetc
     if (!slot || !own(slot, user)) throw new ClaimError(403, "This slot was not accepted for your GitHub account.");
     if (slot.status !== "accepted") throw new ClaimError(409, "This slot is not accepted and waiting for payment.");
     if (current(slot)?.status === "approved") throw new ClaimError(409, "This claim is already approved. Ask the maintainer to reopen it.");
+    // A claim that is already waiting for review is not replaced by a second submission.
+    if (current(slot)?.status === "submitted") throw new ClaimError(409, "A claim for this slot is already submitted and waiting for review. Nothing was changed.");
     if (requiresRepoSupport(slot)) {
       const gate = await githubChecks(user, false);
       const fresh = gate.eligible ? gate : await githubChecks(user, true);

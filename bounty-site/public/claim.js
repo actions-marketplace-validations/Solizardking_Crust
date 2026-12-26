@@ -82,8 +82,9 @@
     if (claim && !claim.ordinary_wallet) box.append(p(c.ODD, "warn"));
     if (slot.status === "paid") box.append(p("Paid."));
     else if (claim && claim.status === "approved") box.append(p("Approved and waiting for payment. The address is now locked."));
+    else if (claim && claim.status === "submitted") box.append(p("Waiting for review. A second submission is not accepted and does not change this claim. If it must change, ask the maintainer to reopen it."));
     else {
-      if (claim) box.append(p(claim.status === "reopened" ? "The maintainer reopened this claim. Please check it and submit it again." : "Waiting for review. You can still change it."));
+      if (claim) box.append(p("The maintainer reopened this claim. Please check it and submit it again."));
       box.append(form(slot));
     }
     return box;
@@ -128,7 +129,7 @@
   function load(message, good) {
     return c.api("/api/claims/me").then(function (me) {
       say(message, good);
-      if (!me.open) return c.show(panel("Claims are not open yet", [p("Until they are, message @crustlanguage on X."), out("https://x.com/crustlanguage", "Open X", "btn")]));
+      if (!me.open) return c.show(panel("The claim form is not available right now", [p("Accepted work stays accepted. Do not send a payout address by DM or post it publicly. The only claim channel is https://crust.trade/claim."), out("https://crust.trade/claim", "Claim page", "btn")]));
       if (!me.user) return c.show(panel("Sign in to continue", [
         p("Use the GitHub account your bounty was accepted for. That is how we know the claim is yours."),
         el("a", { className: "btn primary", href: "/auth/login", textContent: "Sign in with GitHub" }),

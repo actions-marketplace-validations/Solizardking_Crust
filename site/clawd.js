@@ -1,6 +1,7 @@
 /* Crust account, wallet and helper. Text from people, models and servers is only ever set as text. */
-(function () {
+(function (root) {
   "use strict";
+  if (typeof document === "undefined") { root.CrustFellowship = { summarizeBoard: summarizeBoard }; return; }
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function api(path, body) {
@@ -111,20 +112,98 @@
   [button, $("wallet-menu")].forEach(function (b) { if (b) b.addEventListener("click", function () { draw(); sheet.showModal(); }); });
   if (sheet) sheet.addEventListener("click", function (e) { if (e.target === sheet || e.target.closest("[data-close]")) sheet.close(); });
 
-  /* ---- newest bounties */
-  var slots = $("slots");
-  if (slots) api("/api/site/bounties").then(function (d) {
-    var open = d.slots.filter(function (s) { return s.status === "open"; }), c = d.counts;
-    $("slots-count").textContent = c.open + " open, " + c.active + " in progress, " + c.accepted + " accepted and waiting for payment, " + c.paid + " paid." + (d.live ? "" : " From the last deploy, so the live board may differ.");
+  /* ---- newest bounties, and the Live Research Fellowship strip.
+     One request to /api/site/bounties (the site's own normalized copy of bounty.crust.trade, with the
+     last-deploy ledger as its fallback). The summary is a pure function so it can be tested in Node. */
+  function rewardSol(label) {
+    var m = /^\s*(\d+(?:\.\d+)?)\s*SOL\b/.exec(String(label == null ? "" : label));
+    return m ? Number(m[1]) : null;
+  }
+  function safeIssue(url) {
+    return typeof url === "string" && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/(issues|pull)\/\d+$/.test(url) ? url : "";
+  }
+  /* Returns { state, counts, funded, sol, open, milestone, asOf, problems }.
+     state: fresh | stale | snapshot | invalid. Numbers are never invented: invalid means show "Unavailable". */
+  function summarizeBoard(d, now) {
+    var out = { state: "invalid", counts: null, funded: null, sol: null, open: [], milestone: null, asOf: "", problems: [] };
+    if (!d || typeof d !== "object" || Array.isArray(d)) { out.problems.push("not an object"); return out; }
+    if (!Array.isArray(d.slots)) { out.problems.push("missing slots"); return out; }
+    var counts = { open: 0, active: 0, accepted: 0, paid: 0 }, sol = 0, solKnown = true, seen = {};
+    for (var i = 0; i < d.slots.length; i++) {
+      var s = d.slots[i];
+      if (!s || typeof s !== "object" || ["open", "active", "accepted", "paid"].indexOf(s.status) < 0) { out.problems.push("missing or unknown status"); return out; }
+      if (typeof s.slot_id === "string") { if (seen[s.slot_id]) { out.problems.push("duplicate slot"); return out; } seen[s.slot_id] = true; }
+      counts[s.status]++;
+      var r = rewardSol(s.reward_label);
+      if (r == null || !isFinite(r)) solKnown = false; else sol += r;
+      if (s.status === "open") out.open.push({ slot_id: String(s.slot_id || ""), title: String(s.title || ""), reward_label: String(s.reward_label || ""), deadline: s.deadline ? String(s.deadline) : "", issue_url: safeIssue(s.issue_url) });
+    }
+    var funded = d.slots.length;
+    var sum = counts.open + counts.active + counts.accepted + counts.paid;
+    if (sum !== funded) { out.problems.push("counts do not sum"); return out; }
+    if (d.counts && typeof d.counts === "object") {
+      for (var k = 0; k < 4; k++) {
+        var key = ["open", "active", "accepted", "paid"][k], v = d.counts[key];
+        if (v == null) { out.problems.push("missing count " + key); return out; }
+        if (typeof v !== "number" || v !== counts[key]) { out.problems.push("count mismatch " + key); return out; }
+      }
+    } else if (d.counts != null) { out.problems.push("bad counts"); return out; }
+    out.counts = counts; out.funded = funded; out.sol = solKnown ? Math.round(sol * 100) / 100 : null;
+    out.milestone = { accepted: counts.accepted, target: 100, reached: counts.accepted >= 100 };
+    out.asOf = typeof d.as_of === "string" ? d.as_of : "";
+    var t = out.asOf ? Date.parse(out.asOf) : NaN;
+    if (d.live === false) out.state = "snapshot";
+    else if (d.live !== true) { out.state = "snapshot"; out.problems.push("missing live flag"); }
+    else if (!isFinite(t)) { out.state = "stale"; out.problems.push("missing refresh time"); }
+    else if (now - t > 24 * 60 * 60 * 1000 || t - now > 10 * 60 * 1000) out.state = "stale";
+    else out.state = "fresh";
+    return out;
+  }
+  function fmtTime(iso) {
+    var t = Date.parse(iso); if (!isFinite(t)) return "";
+    try { return new Date(t).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC"); } catch (e) { return ""; }
+  }
+  function renderBoard(d, failed) {
+    var slots = $("slots"), line = $("slots-count");
+    if (!slots) return;
+    var sum = failed ? { state: "invalid", problems: ["request failed"] } : summarizeBoard(d, Date.now());
+    var badge = $("fellow-fresh"), badgeText = $("fellow-fresh-text"), observed = $("fellow-observed");
+    function metric(id, value) { var n = $(id); if (n) n.textContent = value == null ? "\u2014" : String(value); }
     slots.textContent = "";
-    open.forEach(function (s) {
-      var li = el("li"), left = el("div"); left.appendChild(el("strong", "", s.title)); left.appendChild(el("small", "", s.slot_id + " · " + s.reward_label + (s.deadline ? " · due " + s.deadline : "")));
+    if (sum.state === "invalid") {
+      if (line) line.textContent = "The list did not load or did not add up. The board has every slot.";
+      ["m-funded", "m-accepted", "m-active", "m-open", "m-paid", "m-sol"].forEach(function (id) { metric(id, null); });
+      if ($("fellow-milestone")) $("fellow-milestone").textContent = "Unavailable";
+      if ($("fellow-bar")) $("fellow-bar").style.width = "0%";
+      if (badge) { badge.setAttribute("data-state", "unavailable"); if (badgeText) badgeText.textContent = "Unavailable"; }
+      if (observed) observed.textContent = "Unavailable. See the live board at bounty.crust.trade.";
+      slots.appendChild(el("li", "", "Open slots are unavailable here right now. The live board lists every slot."));
+      return sum;
+    }
+    var c = sum.counts;
+    if (line) line.textContent = c.open + " open, " + c.active + " in progress, " + c.accepted + " accepted and waiting for payment, " + c.paid + " paid." + (sum.state === "fresh" ? "" : " From the last verified snapshot, so the live board may differ.");
+    metric("m-funded", sum.funded); metric("m-accepted", c.accepted); metric("m-active", c.active); metric("m-open", c.open); metric("m-paid", c.paid);
+    metric("m-sol", sum.sol == null ? null : sum.sol.toFixed(2) + " SOL");
+    var ms = $("fellow-milestone");
+    if (ms) ms.textContent = sum.milestone.accepted + " / " + sum.milestone.target + " accepted" + (sum.milestone.reached ? " \u00b7 threshold reached; claims still follow the claim service and original terms" : "");
+    var bar = $("fellow-bar");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * sum.milestone.accepted / sum.milestone.target)).toFixed(1) + "%";
+    var when = fmtTime(sum.asOf);
+    if (badge) {
+      badge.setAttribute("data-state", sum.state);
+      if (badgeText) badgeText.textContent = sum.state === "fresh" ? "Fresh" : sum.state === "stale" ? "Stale" : "Last verified snapshot";
+    }
+    if (observed) observed.textContent = (sum.state === "fresh" ? "Observed refresh: " : "Last verified snapshot: ") + (when || "time not reported") + " \u00b7 source: bounty.crust.trade via /api/site/bounties";
+    sum.open.forEach(function (s) {
+      var li = el("li"), left = el("div"); left.appendChild(el("strong", "", s.title)); left.appendChild(el("small", "", s.slot_id + " \u00b7 " + s.reward_label + (s.deadline ? " \u00b7 due " + s.deadline : "") + " \u00b7 open"));
       li.appendChild(left);
       if (s.issue_url) { var a = el("a", "btn small", "Read and ask for it"); a.href = s.issue_url; li.appendChild(a); }
       slots.appendChild(li);
     });
-    if (!open.length) slots.appendChild(el("li", "", "Every slot is taken right now. New ones appear here first."));
-  }).catch(function () { $("slots-count").textContent = "The list did not load. The board has every slot."; });
+    if (!sum.open.length) slots.appendChild(el("li", "", "Every slot is taken right now. New ones appear here first."));
+    return sum;
+  }
+  if ($("slots")) api("/api/site/bounties").then(function (d) { renderBoard(d, false); }, function () { renderBoard(null, true); });
 
   window.Crust = { el: el, api: api, stream: stream, render: render, me: me };
 
@@ -167,4 +246,5 @@
   function hide() { panel.hidden = true; panel.style.display = "none"; opener.hidden = false; opener.focus(); }
   opener.addEventListener("click", function () { if (!panel) build(); panel.hidden = false; panel.style.display = ""; opener.hidden = true; input.focus(); });
   me.then(function (d) { if (d.features && d.features.free_agent) opener.hidden = false; });
-})();
+  root.CrustFellowship = { summarizeBoard: summarizeBoard, renderBoard: renderBoard };
+})(typeof globalThis !== "undefined" ? globalThis : this);

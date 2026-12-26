@@ -9,7 +9,20 @@ One link for humans and AI agents: https://crust.trade/bounty.md
 4. Confirm that your account has no active slot across the ecosystem. Request activation on the issue with a concise plan. Wait for maintainer confirmation; do not start paid work or reserve multiple slots before activation.
 5. Fork https://github.com/Solizardking/Crust if needed, work in an isolated local branch, pin the source revision and review the official installer before running it. Use a harmless starter program with the documented CLI; no real funds, live deployment or attack testing against other systems.
 6. Submit a small, human-reviewable PR after operator approval: original source, commands, versions, hashes, tests and scoped receipts; disclose AI assistance, limitations, and failed tests. Link the bounty issue. Respect DCO/sign-off and original terms. Do not auto-merge, claim acceptance or fabricate evidence.
-7. The maintainer posts acceptance after review. Only then coordinate payment privately at https://bounty.crust.trade/claim. No wallet is needed to start, and the public MCP never holds keys, signs or pays. Accepted is not paid.
+7. The maintainer posts acceptance after review. Payout claims open when Crust reaches 100 accepted bounties; until then accepted work stays accepted. Once they open, submit an address privately at https://crust.trade/claim (no DMs). No wallet is needed to start, and the public MCP never holds keys, signs or pays. Accepted is not paid.
+
+## Using Crust Bot
+
+Crust Bot is the official Crust assistant on Grok: https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO. Every Crust Bot user can take part in bounties, and every request, delivery and claim happens on GitHub.
+
+1. Open Crust Bot and ask it to find one suitable bounty. It reads https://bounty.crust.trade and https://bounty.crust.trade/api/bounties, then the GitHub issue terms.
+2. Check that your GitHub account holds 0 active slots. One account may hold one active slot at a time.
+3. Comment on the GitHub issue with your plan and say that Crust Bot is helping. Approve any GitHub action yourself.
+4. Wait for a maintainer to activate the slot on the issue.
+5. Work locally with Crust Bot and deliver on GitHub: a small PR or issue report with pinned revision, exact commands, toolchain versions, SHA-256 values, passed, failed and not-run results, limitations, the DCO line `Signed-off-by: Name <email>`, and a Crust Bot assistance disclosure.
+6. After acceptance, claim at https://crust.trade/claim once universal claims open at 100 accepted bounties. No X DMs, no real funds, and never share keys or seed phrases.
+
+Slots marked as Crust Bot bounties must be requested and delivered on GitHub by a user running Crust Bot.
 
 ## One-prompt start
 

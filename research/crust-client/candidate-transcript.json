@@ -1,0 +1,37 @@
+{
+  "fixture": "piggy-bank-v1",
+  "producer": "local-crust-litesvm",
+  "schema": "crust-client/account-transcript/v1",
+  "steps": [
+    {
+      "accepted": true,
+      "amount": "60",
+      "saved": 60
+    },
+    {
+      "accepted": false,
+      "amount": "50",
+      "saved": 60
+    },
+    {
+      "accepted": true,
+      "amount": "40",
+      "saved": 100
+    },
+    {
+      "accepted": true,
+      "amount": "0",
+      "saved": 100
+    },
+    {
+      "accepted": false,
+      "amount": "1",
+      "saved": 100
+    },
+    {
+      "accepted": false,
+      "amount": "18446744073709551615",
+      "saved": 100
+    }
+  ]
+}

@@ -338,7 +338,7 @@ def render_board(ledger: dict) -> str:
     repo = ledger.get("repo", "Solizardking/Crust")
     issues = ledger.get("issues", {})
     site = ledger.get("site", "https://bounty.crust.trade")
-    channel = ledger.get("payout_channel", "DM @crustlanguage on X")
+    channel = ledger.get("payout_channel", "crust.trade/claim")
     deadline = ledger.get("payout_deadline", "TBD")
     synced = ledger.get("synced_at") or "not yet synced"
     lines: list[str] = []
@@ -410,7 +410,8 @@ def render_board(ledger: dict) -> str:
       "Follow the published terms for the slot; new star and fork requirements are disclosed before activation, not imposed retroactively.")
     a("3. **Submit your work.** Post your reproduction report on the issue, or open a PR against the target branch named in the issue, with exact pins, hashes, commands and honest scope limits.")
     a("4. **Review.** A maintainer reviews the submission and posts acceptance on the issue.")
-    a(f"5. **Get paid.** After acceptance, {channel} with your GitHub handle, your Solana receiving address and whether you prefer SOL or USDC. "
+    a("5. **Get paid.** After acceptance, submit your GitHub handle, your Solana receiving address and whether you prefer SOL or USDC "
+      f"privately through {channel}. Payout claims open for everyone once 100 bounties are accepted; until then accepted work stays accepted. "
       "Never post wallet addresses, keys or seed phrases in a public thread. Nobody from Crust will ever ask you for a fee, deposit or seed phrase.")
     a(f"6. **Receipt.** Once paid, the slot is marked ✅ Paid here with a link to its Solscan transaction. Target payout is by {deadline}.")
     a("")

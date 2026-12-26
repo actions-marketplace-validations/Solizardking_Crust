@@ -3,10 +3,10 @@
   "repo": "Solizardking/Crust",
   "site": "https://bounty.crust.trade",
   "payout_deadline": "2026-12-30",
-  "payout_channel": "DM @crustlanguage on X",
+  "payout_channel": "https://crust.trade/claim (automated claim form; no DMs)",
   "reward_note": "Each slot pays 0.25 SOL or the USDC equivalent on Solana mainnet-beta. Payout addresses are shared privately and never posted publicly.",
   "updated_at": "2026-12-25T20:34:15Z",
-  "synced_at": "2026-12-24T16:30:17Z",
+  "synced_at": "2026-12-26T04:45:27Z",
   "issues": {
     "108": {
       "title": "Bounty: prove admission.crust refines OrderAdmission.lean (checked u64, PR #107)",
@@ -16,7 +16,7 @@
         "help wanted"
       ],
       "comments": 9,
-      "updated_at": "2026-12-24T14:28:05Z",
+      "updated_at": "2026-12-24T20:16:11Z",
       "last_comment": {
         "author": "Solizardking",
         "created_at": "2026-12-24T14:28:05Z",
@@ -79,12 +79,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/235",
       "state": "open",
       "labels": [],
-      "comments": 10,
-      "updated_at": "2026-12-24T00:56:32Z",
+      "comments": 16,
+      "updated_at": "2026-12-25T22:31:56Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T00:56:32Z",
-        "url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8015262238"
+        "created_at": "2026-12-25T22:31:56Z",
+        "url": "https://github.com/Solizardking/Crust/issues/235#issuecomment-8078009018"
       },
       "linked_prs": [
         {
@@ -121,6 +121,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/299",
           "author": "Solizardking"
+        },
+        {
+          "number": 604,
+          "title": "README and bounty pages: claims open at 100 accepted bounties, funding plan, freshness",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/604",
+          "author": "Solizardking"
         }
       ]
     },
@@ -130,7 +137,7 @@
       "state": "open",
       "labels": [],
       "comments": 13,
-      "updated_at": "2026-12-24T14:28:04Z",
+      "updated_at": "2026-12-24T20:16:11Z",
       "last_comment": {
         "author": "Solizardking",
         "created_at": "2026-12-24T14:28:04Z",
@@ -166,7 +173,7 @@
       "state": "open",
       "labels": [],
       "comments": 6,
-      "updated_at": "2026-12-23T23:04:48Z",
+      "updated_at": "2026-12-24T20:16:11Z",
       "last_comment": {
         "author": "Solizardking",
         "created_at": "2026-12-23T23:04:48Z",
@@ -188,7 +195,7 @@
       "state": "closed",
       "labels": [],
       "comments": 5,
-      "updated_at": "2026-12-24T03:52:52Z",
+      "updated_at": "2026-12-24T20:16:11Z",
       "last_comment": {
         "author": "Solizardking",
         "created_at": "2026-12-24T03:52:51Z",
@@ -223,12 +230,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/251",
       "state": "open",
       "labels": [],
-      "comments": 7,
-      "updated_at": "2026-12-24T00:22:41Z",
+      "comments": 8,
+      "updated_at": "2026-12-25T22:32:04Z",
       "last_comment": {
-        "author": "4ever-delayed",
-        "created_at": "2026-12-24T00:22:41Z",
-        "url": "https://github.com/Solizardking/Crust/issues/251#issuecomment-8014392764"
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:32:04Z",
+        "url": "https://github.com/Solizardking/Crust/issues/251#issuecomment-8078011508"
       },
       "linked_prs": [
         {
@@ -259,12 +266,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/252",
       "state": "open",
       "labels": [],
-      "comments": 10,
-      "updated_at": "2026-12-24T14:28:03Z",
+      "comments": 12,
+      "updated_at": "2026-12-24T20:16:48Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T14:28:03Z",
-        "url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8036206895"
+        "created_at": "2026-12-24T20:16:48Z",
+        "url": "https://github.com/Solizardking/Crust/issues/252#issuecomment-8045163168"
       },
       "linked_prs": [
         {
@@ -296,7 +303,7 @@
       "state": "open",
       "labels": [],
       "comments": 9,
-      "updated_at": "2026-12-24T00:42:37Z",
+      "updated_at": "2026-12-24T20:16:12Z",
       "last_comment": {
         "author": "Solizardking",
         "created_at": "2026-12-24T00:39:22Z",
@@ -331,12 +338,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/254",
       "state": "open",
       "labels": [],
-      "comments": 17,
-      "updated_at": "2026-12-24T14:28:03Z",
+      "comments": 18,
+      "updated_at": "2026-12-24T20:16:27Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T14:28:02Z",
-        "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8036206552"
+        "created_at": "2026-12-24T20:06:23Z",
+        "url": "https://github.com/Solizardking/Crust/issues/254#issuecomment-8044919655"
       },
       "linked_prs": [
         {
@@ -396,7 +403,7 @@
       "state": "closed",
       "labels": [],
       "comments": 11,
-      "updated_at": "2026-12-24T01:39:46Z",
+      "updated_at": "2026-12-24T20:16:12Z",
       "last_comment": {
         "author": "Solizardking",
         "created_at": "2026-12-24T01:39:46Z",
@@ -438,12 +445,12 @@
       "url": "https://github.com/Solizardking/Crust/issues/259",
       "state": "open",
       "labels": [],
-      "comments": 11,
-      "updated_at": "2026-12-24T00:07:21Z",
+      "comments": 14,
+      "updated_at": "2026-12-26T04:27:44Z",
       "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-24T00:07:20Z",
-        "url": "https://github.com/Solizardking/Crust/issues/259#issuecomment-8013985760"
+        "author": "TANGJIE-0212",
+        "created_at": "2026-12-26T04:25:45Z",
+        "url": "https://github.com/Solizardking/Crust/issues/259#issuecomment-8084483858"
       },
       "linked_prs": [
         {
@@ -480,6 +487,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/268",
           "author": "mrbuho-O"
+        },
+        {
+          "number": 604,
+          "title": "README and bounty pages: claims open at 100 accepted bounties, funding plan, freshness",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/604",
+          "author": "Solizardking"
         }
       ]
     },
@@ -490,12 +504,12 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 4,
-      "updated_at": "2026-12-24T03:36:24Z",
+      "comments": 7,
+      "updated_at": "2026-12-25T22:32:13Z",
       "last_comment": {
-        "author": "rumangsanya",
-        "created_at": "2026-12-24T03:36:24Z",
-        "url": "https://github.com/Solizardking/Crust/issues/295#issuecomment-8019283010"
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:32:13Z",
+        "url": "https://github.com/Solizardking/Crust/issues/295#issuecomment-8078014120"
       },
       "linked_prs": [
         {
@@ -503,6 +517,13 @@
           "title": "Bounty board: activate crust-295-1 (rumangsanya, #295) and crust-298-1 (BobAshfordWorks, #298)",
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/300",
+          "author": "Solizardking"
+        },
+        {
+          "number": 452,
+          "title": "Record crust-295-1 acceptance",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/452",
           "author": "Solizardking"
         }
       ]
@@ -514,12 +535,12 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 5,
-      "updated_at": "2026-12-24T14:12:47Z",
+      "comments": 6,
+      "updated_at": "2026-12-25T22:32:32Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T14:12:47Z",
-        "url": "https://github.com/Solizardking/Crust/issues/296#issuecomment-8035738089"
+        "created_at": "2026-12-25T22:32:31Z",
+        "url": "https://github.com/Solizardking/Crust/issues/296#issuecomment-8078019677"
       },
       "linked_prs": [
         {
@@ -552,12 +573,12 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 6,
-      "updated_at": "2026-12-24T14:12:46Z",
+      "comments": 8,
+      "updated_at": "2026-12-25T22:32:53Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T14:12:46Z",
-        "url": "https://github.com/Solizardking/Crust/issues/297#issuecomment-8035737686"
+        "created_at": "2026-12-25T22:32:53Z",
+        "url": "https://github.com/Solizardking/Crust/issues/297#issuecomment-8078026329"
       },
       "linked_prs": [
         {
@@ -590,12 +611,12 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 5,
-      "updated_at": "2026-12-24T14:12:33Z",
+      "comments": 10,
+      "updated_at": "2026-12-25T22:32:19Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T14:12:33Z",
-        "url": "https://github.com/Solizardking/Crust/issues/298#issuecomment-8035730989"
+        "created_at": "2026-12-25T22:32:19Z",
+        "url": "https://github.com/Solizardking/Crust/issues/298#issuecomment-8078016064"
       },
       "linked_prs": [
         {
@@ -603,6 +624,13 @@
           "title": "Bounty board: activate crust-295-1 (rumangsanya, #295) and crust-298-1 (BobAshfordWorks, #298)",
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/300",
+          "author": "Solizardking"
+        },
+        {
+          "number": 448,
+          "title": "Record crust-298-1 acceptance",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/448",
           "author": "Solizardking"
         }
       ]
@@ -614,12 +642,12 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 20,
-      "updated_at": "2026-12-24T15:01:37Z",
+      "comments": 21,
+      "updated_at": "2026-12-24T20:16:29Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T15:01:37Z",
-        "url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8037140618"
+        "created_at": "2026-12-24T20:06:25Z",
+        "url": "https://github.com/Solizardking/Crust/issues/305#issuecomment-8044920555"
       },
       "linked_prs": [
         {
@@ -639,7 +667,7 @@
         {
           "number": 310,
           "title": "rootbit-abi-1: opt-in ABI 1.0 strict validation and rejection parity (#305 Slot B)",
-          "state": "open",
+          "state": "closed",
           "url": "https://github.com/Solizardking/Crust/pull/310",
           "author": "boopy253"
         },
@@ -677,6 +705,13 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/323",
           "author": "Solizardking"
+        },
+        {
+          "number": 328,
+          "title": "Bounty board: accept crust-svm-2 (devtino2605, crust-svm#4 / PR #16)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/328",
+          "author": "Solizardking"
         }
       ]
     },
@@ -687,12 +722,12 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 12,
-      "updated_at": "2026-12-24T16:15:37Z",
+      "comments": 32,
+      "updated_at": "2026-12-25T22:35:09Z",
       "last_comment": {
-        "author": "chenyiheng162-byte",
-        "created_at": "2026-12-24T16:15:37Z",
-        "url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8039143431"
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:35:09Z",
+        "url": "https://github.com/Solizardking/Crust/issues/321#issuecomment-8078067331"
       },
       "linked_prs": [
         {
@@ -715,32 +750,112 @@
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/324",
           "author": "Solizardking"
+        },
+        {
+          "number": 328,
+          "title": "Bounty board: accept crust-svm-2 (devtino2605, crust-svm#4 / PR #16)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/328",
+          "author": "Solizardking"
+        },
+        {
+          "number": 338,
+          "title": "Check research snapshots against their sources, add SVMN-0002, and update the bounty board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/338",
+          "author": "Solizardking"
+        },
+        {
+          "number": 409,
+          "title": "Record R3-05 acceptance and CC-03 activation; sync research and bounty board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/409",
+          "author": "Solizardking"
         }
       ]
     },
     "332": {
       "title": "[SVM Notes bounty] SVMN-B01: Deterministic receipt provenance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/332",
-      "state": "open",
+      "state": "closed",
       "labels": [
         "help wanted"
       ],
-      "comments": 0,
-      "updated_at": "2026-12-24T17:10:36Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 14,
+      "updated_at": "2026-12-25T02:14:01Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T02:13:21Z",
+        "url": "https://github.com/Solizardking/Crust/issues/332#issuecomment-8053111812"
+      },
+      "linked_prs": [
+        {
+          "number": 337,
+          "title": "Open five SVM Notes bounties and sync the board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/337",
+          "author": "Solizardking"
+        },
+        {
+          "number": 352,
+          "title": "Expose SVM Notes research wave through Crust MCP",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/352",
+          "author": "Solizardking"
+        },
+        {
+          "number": 356,
+          "title": "SVMN-0332: distinguish source identity from host object identity",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/356",
+          "author": "zhang228837505-dev"
+        },
+        {
+          "number": 367,
+          "title": "Open four CUDA research bounties and reconcile accepted SVMN-B01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/367",
+          "author": "Solizardking"
+        }
+      ]
     },
     "333": {
       "title": "[SVM Notes bounty] SVMN-B02: Exact fee rounding (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/333",
-      "state": "open",
+      "state": "closed",
       "labels": [
         "help wanted"
       ],
-      "comments": 0,
-      "updated_at": "2026-12-24T17:10:47Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 16,
+      "updated_at": "2026-12-25T02:14:11Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T02:13:10Z",
+        "url": "https://github.com/Solizardking/Crust/issues/333#issuecomment-8053107674"
+      },
+      "linked_prs": [
+        {
+          "number": 355,
+          "title": "SVMN-B02: Check exact fee rounding, conservation and unallocated units",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/355",
+          "author": "chen1220502052"
+        },
+        {
+          "number": 358,
+          "title": "Research Lab public portal and SVM Notes acceptance status",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/358",
+          "author": "Solizardking"
+        },
+        {
+          "number": 359,
+          "title": "Index accepted SVMN-0333 with independent reproduction provenance",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/359",
+          "author": "Solizardking"
+        }
+      ]
     },
     "334": {
       "title": "[SVM Notes bounty] SVMN-B03: Portable checked arithmetic (0.25 SOL)",
@@ -749,10 +864,29 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 0,
-      "updated_at": "2026-12-24T17:10:47Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 9,
+      "updated_at": "2026-12-25T14:29:06Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T14:29:06Z",
+        "url": "https://github.com/Solizardking/Crust/issues/334#issuecomment-8068720440"
+      },
+      "linked_prs": [
+        {
+          "number": 411,
+          "title": "SVMN-B03: Portable checked arithmetic (Linux/macOS)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/411",
+          "author": "creasylol"
+        },
+        {
+          "number": 505,
+          "title": "Bounties: add a security review of the deploy action (#504)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/505",
+          "author": "Solizardking"
+        }
+      ]
     },
     "335": {
       "title": "[SVM Notes bounty] SVMN-B04: Proof and fixture evidence taxonomy (0.25 SOL)",
@@ -761,10 +895,22 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 0,
-      "updated_at": "2026-12-24T17:10:48Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 8,
+      "updated_at": "2026-12-25T02:28:07Z",
+      "last_comment": {
+        "author": "xiaogui917",
+        "created_at": "2026-12-25T02:28:07Z",
+        "url": "https://github.com/Solizardking/Crust/issues/335#issuecomment-8053422860"
+      },
+      "linked_prs": [
+        {
+          "number": 476,
+          "title": "SVMN-0335: claim index separating model, compiled-program, fixture and author-reported evidence (#335)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/476",
+          "author": "xiaogui917"
+        }
+      ]
     },
     "336": {
       "title": "[SVM Notes bounty] SVMN-B05: Bounded numerical equivalence (0.25 SOL)",
@@ -773,10 +919,29 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 0,
-      "updated_at": "2026-12-24T17:10:49Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 11,
+      "updated_at": "2026-12-24T20:16:15Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T19:36:36Z",
+        "url": "https://github.com/Solizardking/Crust/issues/336#issuecomment-8044235501"
+      },
+      "linked_prs": [
+        {
+          "number": 337,
+          "title": "Open five SVM Notes bounties and sync the board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/337",
+          "author": "Solizardking"
+        },
+        {
+          "number": 354,
+          "title": "svm-notes(SVMN-0007): bounded numerical equivalence note for SVMN-B05 (#336)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/354",
+          "author": "TranDuy-eth"
+        }
+      ]
     },
     "339": {
       "title": "Bounty: PqAI SHRINCS signer-state model and evidence review (2 slots × 0.25 SOL)",
@@ -785,39 +950,135 @@
       "labels": [
         "help wanted"
       ],
-      "comments": 1,
-      "updated_at": "2026-12-24T17:16:38Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 17,
+      "updated_at": "2026-12-25T22:35:15Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:35:15Z",
+        "url": "https://github.com/Solizardking/Crust/issues/339#issuecomment-8078069181"
+      },
+      "linked_prs": [
+        {
+          "number": 338,
+          "title": "Check research snapshots against their sources, add SVMN-0002, and update the bounty board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/338",
+          "author": "Solizardking"
+        },
+        {
+          "number": 373,
+          "title": "Activate PQ-01 and PQ-02 on the bounty ledger",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/373",
+          "author": "Solizardking"
+        },
+        {
+          "number": 376,
+          "title": "PQ-01: native Crust SHRINCS signer-state program, separate reserve and save (#339)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/376",
+          "author": "rjrajput-web3"
+        },
+        {
+          "number": 399,
+          "title": "PQ-01: native Crust SHRINCS signer-state program, separate reserve and save (#339)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/399",
+          "author": "rjrajput-web3"
+        },
+        {
+          "number": 400,
+          "title": "Record accepted PQ-01 SHRINCS signer-copies bounty",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/400",
+          "author": "Solizardking"
+        },
+        {
+          "number": 426,
+          "title": "Record PQ-02 acceptance",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/426",
+          "author": "Solizardking"
+        }
+      ]
     },
     "348": {
       "title": "[Bounty] Independent reproduction: Bitcoin policy and Clarity counter research (#342) (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/348",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-24T17:54:34Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 16,
+      "updated_at": "2026-12-25T22:51:49Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:51:49Z",
+        "url": "https://github.com/Solizardking/Crust/issues/348#issuecomment-8078364325"
+      },
+      "linked_prs": [
+        {
+          "number": 383,
+          "title": "Review of the Bitcoin policy model against Bitcoin Core and BIPs 68, 112, 143, 147 (#372)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/383",
+          "author": "Rahulboss7788"
+        },
+        {
+          "number": 432,
+          "title": "Record CC-05 and four bounty activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/432",
+          "author": "Solizardking"
+        },
+        {
+          "number": 436,
+          "title": "Bitcoin prototype: test real waits on Core, up to 65,535 blocks",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/436",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 470,
+          "title": "Independent reproduction of #342 (slot BTC-CLARITY-R01, re #348)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/470",
+          "author": "SimonIsAG"
+        }
+      ]
     },
     "363": {
       "title": "[CUDA × Crust bounty] CUDA-01: GPU integer kernel parity (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/363",
       "state": "open",
       "labels": [],
-      "comments": 8,
-      "updated_at": "2026-12-24T19:59:20Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 11,
+      "updated_at": "2026-12-25T01:20:06Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T01:20:06Z",
+        "url": "https://github.com/Solizardking/Crust/issues/363#issuecomment-8051981403"
+      },
+      "linked_prs": [
+        {
+          "number": 367,
+          "title": "Open four CUDA research bounties and reconcile accepted SVMN-B01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/367",
+          "author": "Solizardking"
+        }
+      ]
     },
     "364": {
       "title": "[CUDA × Crust bounty] CUDA-02: Bounded numerical equivalence (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/364",
       "state": "open",
       "labels": [],
-      "comments": 7,
-      "updated_at": "2026-12-24T19:59:20Z",
-      "last_comment": null,
+      "comments": 13,
+      "updated_at": "2026-12-25T16:45:29Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T16:45:28Z",
+        "url": "https://github.com/Solizardking/Crust/issues/364#issuecomment-8071446549"
+      },
       "linked_prs": []
     },
     "365": {
@@ -825,119 +1086,367 @@
       "url": "https://github.com/Solizardking/Crust/issues/365",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-24T19:27:05Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 11,
+      "updated_at": "2026-12-25T23:44:18Z",
+      "last_comment": {
+        "author": "0xlawal",
+        "created_at": "2026-12-25T23:44:18Z",
+        "url": "https://github.com/Solizardking/Crust/issues/365#issuecomment-8079320201"
+      },
+      "linked_prs": [
+        {
+          "number": 432,
+          "title": "Record CC-05 and four bounty activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/432",
+          "author": "Solizardking"
+        }
+      ]
     },
     "366": {
       "title": "[CUDA × Crust bounty] CUDA-04: Crust-to-GPU research bridge (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/366",
       "state": "open",
       "labels": [],
-      "comments": 8,
-      "updated_at": "2026-12-24T19:59:20Z",
-      "last_comment": null,
+      "comments": 11,
+      "updated_at": "2026-12-25T01:20:21Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T01:20:21Z",
+        "url": "https://github.com/Solizardking/Crust/issues/366#issuecomment-8051986855"
+      },
       "linked_prs": []
     },
     "372": {
       "title": "Bounty: independent expert review of the Bitcoin policy prototype (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/372",
-      "state": "open",
+      "state": "closed",
       "labels": [
         "help wanted"
       ],
-      "comments": 5,
-      "updated_at": "2026-12-24T19:58:08Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 9,
+      "updated_at": "2026-12-24T20:54:02Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T20:54:02Z",
+        "url": "https://github.com/Solizardking/Crust/issues/372#issuecomment-8046080356"
+      },
+      "linked_prs": [
+        {
+          "number": 375,
+          "title": "Add the Bitcoin expert review bounty (#372) and four activations to the board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/375",
+          "author": "Solizardking"
+        },
+        {
+          "number": 383,
+          "title": "Review of the Bitcoin policy model against Bitcoin Core and BIPs 68, 112, 143, 147 (#372)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/383",
+          "author": "Rahulboss7788"
+        },
+        {
+          "number": 388,
+          "title": "Record accepted BTC-REVIEW-01 bounty and refresh public board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/388",
+          "author": "Solizardking"
+        }
+      ]
     },
     "436": {
       "title": "Bitcoin prototype: test real waits on Core, up to 65,535 blocks",
       "url": "https://github.com/Solizardking/Crust/pull/436",
-      "state": "open",
+      "state": "closed",
       "labels": [],
-      "comments": 6,
-      "updated_at": "2026-12-25T15:03:07Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 7,
+      "updated_at": "2026-12-25T22:38:54Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:38:54Z",
+        "url": "https://github.com/Solizardking/Crust/pull/436#issuecomment-8078134642"
+      },
+      "linked_prs": [
+        {
+          "number": 505,
+          "title": "Bounties: add a security review of the deploy action (#504)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/505",
+          "author": "Solizardking"
+        },
+        {
+          "number": 546,
+          "title": "Crust-Stake and Crust-Bitcoin: native research foundations and proposed bounties",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/546",
+          "author": "Solizardking"
+        }
+      ]
     },
     "471": {
       "title": "[Bounty] Percolator-Lean × Crust research wave (5 slots × 0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/471",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T04:34:13Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 38,
+      "updated_at": "2026-12-26T01:09:19Z",
+      "last_comment": {
+        "author": "naanoohaanaa",
+        "created_at": "2026-12-26T01:09:19Z",
+        "url": "https://github.com/Solizardking/Crust/issues/471#issuecomment-8080939684"
+      },
+      "linked_prs": [
+        {
+          "number": 411,
+          "title": "SVMN-B03: Portable checked arithmetic (Linux/macOS)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/411",
+          "author": "creasylol"
+        },
+        {
+          "number": 472,
+          "title": "Open five Percolator-Lean × Crust research slots (#471)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/472",
+          "author": "Solizardking"
+        },
+        {
+          "number": 489,
+          "title": "Bounty board: Christmas activations and ledger reconciliation",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/489",
+          "author": "Solizardking"
+        },
+        {
+          "number": 493,
+          "title": "evidence(pl02): abstract cumulative funding accounting bounds (percolator-lean#474)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/493",
+          "author": "cjc-0"
+        },
+        {
+          "number": 495,
+          "title": "PL-05: PropAMM pricing arithmetic against an exact reference (#471)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/495",
+          "author": "Radz91"
+        },
+        {
+          "number": 509,
+          "title": "Bounties: reconcile accepted RERUN-01 and PL-02 claim records",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/509",
+          "author": "Solizardking"
+        },
+        {
+          "number": 603,
+          "title": "PL-03: market liveness and keeper assumptions model (#471)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/603",
+          "author": "Yulius03"
+        },
+        {
+          "number": 621,
+          "title": "Bounty ledger: record PL-03 acceptance (Yulius03, PR #603)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/621",
+          "author": "8bitsats"
+        },
+        {
+          "number": 663,
+          "title": "evidence: PL-04 toy kernel CU and artifact size measurements",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/663",
+          "author": "honru09"
+        }
+      ]
     },
     "485": {
-      "title": "Windows checkout and test portability",
+      "title": "Windows: a default clone fails 16 test files because Git changes the line endings",
       "url": "https://github.com/Solizardking/Crust/issues/485",
       "state": "open",
       "labels": [],
-      "comments": 2,
-      "updated_at": "2026-12-25T13:40:25Z",
+      "comments": 4,
+      "updated_at": "2026-12-25T23:42:04Z",
       "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T13:40:25Z",
-        "url": "https://github.com/Solizardking/Crust/issues/485#issuecomment-8067733959"
+        "author": "mrbuho-O",
+        "created_at": "2026-12-25T23:42:04Z",
+        "url": "https://github.com/Solizardking/Crust/issues/485#issuecomment-8079280764"
       },
-      "linked_prs": []
+      "linked_prs": [
+        {
+          "number": 489,
+          "title": "Bounty board: Christmas activations and ledger reconciliation",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/489",
+          "author": "Solizardking"
+        },
+        {
+          "number": 490,
+          "title": "Windows: keep pinned files byte-identical and fix the remaining test failures",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/490",
+          "author": "mrbuho-O"
+        },
+        {
+          "number": 491,
+          "title": "Windows portability: preserve complete tested contribution (#490)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/491",
+          "author": "Solizardking"
+        },
+        {
+          "number": 634,
+          "title": "Windows: write LF in scripts that rewrite committed files",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/634",
+          "author": "mrbuho-O"
+        }
+      ]
     },
     "488": {
-      "title": "Indonesian README and getting started translation",
+      "title": "[Bounty Proposal] Indonesian (id) docs translation: README.id.md + GETTING_STARTED.id.md — 0.25 SOL",
       "url": "https://github.com/Solizardking/Crust/issues/488",
       "state": "open",
       "labels": [],
-      "comments": 1,
-      "updated_at": "2026-12-25T13:52:25Z",
+      "comments": 7,
+      "updated_at": "2026-12-25T23:55:43Z",
       "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T13:52:25Z",
-        "url": "https://github.com/Solizardking/Crust/issues/488#issuecomment-8067967094"
+        "author": "FadliAR",
+        "created_at": "2026-12-25T23:55:42Z",
+        "url": "https://github.com/Solizardking/Crust/issues/488#issuecomment-8079524616"
       },
-      "linked_prs": []
+      "linked_prs": [
+        {
+          "number": 489,
+          "title": "Bounty board: Christmas activations and ledger reconciliation",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/489",
+          "author": "Solizardking"
+        },
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        }
+      ]
     },
     "504": {
       "title": "[Bounty] Break the Crust deploy action: independent security review (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/504",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T15:10:44Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 19,
+      "updated_at": "2026-12-25T22:52:59Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:59Z",
+        "url": "https://github.com/Solizardking/Crust/issues/504#issuecomment-8078384958"
+      },
+      "linked_prs": [
+        {
+          "number": 493,
+          "title": "evidence(pl02): abstract cumulative funding accounting bounds (percolator-lean#474)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/493",
+          "author": "cjc-0"
+        },
+        {
+          "number": 505,
+          "title": "Bounties: add a security review of the deploy action (#504)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/505",
+          "author": "Solizardking"
+        },
+        {
+          "number": 565,
+          "title": "Bounty ledger: record CA-07 acceptance and ACT-REVIEW-01 activation (cjc-0)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/565",
+          "author": "8bitsats"
+        }
+      ]
     },
     "512": {
       "title": "[Crust Anything bounty] CA-01: TheAlgorithms/Rust automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/512",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 12,
+      "updated_at": "2026-12-25T23:50:15Z",
+      "last_comment": {
+        "author": "Radz91",
+        "created_at": "2026-12-25T23:50:15Z",
+        "url": "https://github.com/Solizardking/Crust/issues/512#issuecomment-8079427153"
+      },
+      "linked_prs": [
+        {
+          "number": 522,
+          "title": "Crust Anything: open ten owner-approved translation research bounties",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/522",
+          "author": "Solizardking"
+        },
+        {
+          "number": 545,
+          "title": "Bounty board: activate CA-01 after CC-01 acceptance",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/Crust/pull/545",
+          "author": "Solizardking"
+        },
+        {
+          "number": 660,
+          "title": "CA-01: translate 196 of 1,337 TheAlgorithms/Rust functions to Crust automatically",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/660",
+          "author": "chenyiheng162-byte"
+        },
+        {
+          "number": 662,
+          "title": "License: preserve CA-01 Apache-2.0 and upstream MIT terms",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/662",
+          "author": "Solizardking"
+        }
+      ]
     },
     "513": {
       "title": "[Crust Anything bounty] CA-02: image-rs/imageproc automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/513",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 8,
+      "updated_at": "2026-12-25T22:39:44Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:39:44Z",
+        "url": "https://github.com/Solizardking/Crust/issues/513#issuecomment-8078149578"
+      },
+      "linked_prs": [
+        {
+          "number": 532,
+          "title": "CA-02: Lower 12 imageproc bodies to Crust and replay against Rust",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/532",
+          "author": "599665118"
+        }
+      ]
     },
     "514": {
       "title": "[Crust Anything bounty] CA-03: rust-itertools/itertools automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/514",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
+      "comments": 8,
+      "updated_at": "2026-12-25T22:40:08Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:40:08Z",
+        "url": "https://github.com/Solizardking/Crust/issues/514#issuecomment-8078156598"
+      },
       "linked_prs": []
     },
     "515": {
@@ -945,70 +1454,189 @@
       "url": "https://github.com/Solizardking/Crust/issues/515",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 8,
+      "updated_at": "2026-12-25T22:40:16Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:40:16Z",
+        "url": "https://github.com/Solizardking/Crust/issues/515#issuecomment-8078159057"
+      },
+      "linked_prs": [
+        {
+          "number": 529,
+          "title": "evidence(ca-04): automatic itoa offset/bounds lowering to Crust (#515)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/529",
+          "author": "Mamco1ntrg"
+        },
+        {
+          "number": 616,
+          "title": "Bounty ledger: record CA-04 acceptance (Mamco1ntrg, PR #529)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/616",
+          "author": "8bitsats"
+        }
+      ]
     },
     "516": {
       "title": "[Crust Anything bounty] CA-05: dtolnay/ryu automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/516",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 9,
+      "updated_at": "2026-12-25T22:40:30Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:40:30Z",
+        "url": "https://github.com/Solizardking/Crust/issues/516#issuecomment-8078163326"
+      },
+      "linked_prs": [
+        {
+          "number": 620,
+          "title": "CA-05: translate 17 ryu integer helpers to Crust and compare them with Rust",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/620",
+          "author": "kevkaseeker-source"
+        }
+      ]
     },
     "517": {
       "title": "[Crust Anything bounty] CA-06: rust-lang/regex automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/517",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 13,
+      "updated_at": "2026-12-26T04:03:11Z",
+      "last_comment": {
+        "author": "wuru960429-art",
+        "created_at": "2026-12-26T04:03:11Z",
+        "url": "https://github.com/Solizardking/Crust/issues/517#issuecomment-8084093251"
+      },
+      "linked_prs": [
+        {
+          "number": 563,
+          "title": "Bounty board: five approved client and research activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/563",
+          "author": "Solizardking"
+        },
+        {
+          "number": 584,
+          "title": "CA-06: rust-lang/regex automatic translation — inventory, scalar lowering, differential receipt",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/Crust/pull/584",
+          "author": "wuru960429-art"
+        },
+        {
+          "number": 595,
+          "title": "CA-06: rust-lang/regex automatic translation — inventory, scalar lowering, differential receipt",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/595",
+          "author": "wuru960429-art"
+        },
+        {
+          "number": 617,
+          "title": "Bounty ledger: record CA-06 acceptance (PR #595)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/617",
+          "author": "8bitsats"
+        }
+      ]
     },
     "518": {
       "title": "[Crust Anything bounty] CA-07: rust-lang/log automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/518",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 7,
+      "updated_at": "2026-12-25T22:40:56Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:40:56Z",
+        "url": "https://github.com/Solizardking/Crust/issues/518#issuecomment-8078170901"
+      },
+      "linked_prs": [
+        {
+          "number": 530,
+          "title": "Crust Anything CA-07: rust-lang/log automatic lowering (16/277)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/530",
+          "author": "cjc-0"
+        }
+      ]
     },
     "519": {
       "title": "[Crust Anything bounty] CA-08: serde-rs/json automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/519",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 6,
+      "updated_at": "2026-12-25T22:41:06Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:41:06Z",
+        "url": "https://github.com/Solizardking/Crust/issues/519#issuecomment-8078174075"
+      },
+      "linked_prs": [
+        {
+          "number": 538,
+          "title": "CA-08 (#519): serde-rs/json automatic translation — bounded lowering subset",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/538",
+          "author": "Rahulboss7788"
+        }
+      ]
     },
     "520": {
       "title": "[Crust Anything bounty] CA-09: image-rs/image automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/520",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 16,
+      "updated_at": "2026-12-25T22:41:13Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:41:13Z",
+        "url": "https://github.com/Solizardking/Crust/issues/520#issuecomment-8078176337"
+      },
+      "linked_prs": [
+        {
+          "number": 563,
+          "title": "Bounty board: five approved client and research activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/563",
+          "author": "Solizardking"
+        },
+        {
+          "number": 593,
+          "title": "CA-09: lower image SampleLayout methods to Crust and compare with Rust",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/593",
+          "author": "TANGJIE-0212"
+        }
+      ]
     },
     "521": {
       "title": "[Crust Anything bounty] CA-10: rust-lang/libm automatic translation (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/521",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:11:00Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 7,
+      "updated_at": "2026-12-25T22:43:10Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:43:10Z",
+        "url": "https://github.com/Solizardking/Crust/issues/521#issuecomment-8078211332"
+      },
+      "linked_prs": [
+        {
+          "number": 612,
+          "title": "CA-10: rust-lang/libm inventory, automatic u64 lowering (44/413 active), differential and Lean evidence",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/612",
+          "author": "azadmancha"
+        }
+      ]
     },
     "Solizardking/crust-svm#3": {
       "title": "[Bounty][Round 2] Cross-platform reproduction & leanchecker audit (0.25 SOL)",
@@ -1017,12 +1645,12 @@
       "labels": [
         "bounty"
       ],
-      "comments": 14,
-      "updated_at": "2026-12-24T15:41:34Z",
+      "comments": 17,
+      "updated_at": "2026-12-25T19:15:14Z",
       "last_comment": {
-        "author": "1032311094",
-        "created_at": "2026-12-24T15:41:34Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/3#issuecomment-8038231353"
+        "author": "BobAshfordWorks",
+        "created_at": "2026-12-25T19:15:14Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/3#issuecomment-8074342221"
       },
       "linked_prs": [
         {
@@ -1093,12 +1721,12 @@
       "labels": [
         "bounty"
       ],
-      "comments": 11,
-      "updated_at": "2026-12-24T16:19:29Z",
+      "comments": 14,
+      "updated_at": "2026-12-25T07:56:08Z",
       "last_comment": {
         "author": "TANGJIE-0212",
-        "created_at": "2026-12-24T16:19:29Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8039247088"
+        "created_at": "2026-12-25T07:56:08Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8060317519"
       },
       "linked_prs": [
         {
@@ -1111,7 +1739,7 @@
         {
           "number": 17,
           "title": "Prove inventory reservations, partial shipments and cancellation",
-          "state": "open",
+          "state": "merged",
           "url": "https://github.com/Solizardking/crust-svm/pull/17",
           "author": "TANGJIE-0212"
         }
@@ -1124,12 +1752,12 @@
       "labels": [
         "bounty"
       ],
-      "comments": 13,
-      "updated_at": "2026-12-24T14:57:07Z",
+      "comments": 17,
+      "updated_at": "2026-12-25T16:28:48Z",
       "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-24T14:57:07Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/6#issuecomment-8037016231"
+        "author": "BobAshfordWorks",
+        "created_at": "2026-12-25T16:28:48Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/6#issuecomment-8071116790"
       },
       "linked_prs": [
         {
@@ -1155,12 +1783,12 @@
       "labels": [
         "bounty"
       ],
-      "comments": 6,
-      "updated_at": "2026-12-24T14:28:11Z",
+      "comments": 8,
+      "updated_at": "2026-12-24T20:16:49Z",
       "last_comment": {
         "author": "Solizardking",
-        "created_at": "2026-12-24T14:28:10Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/7#issuecomment-8036210047"
+        "created_at": "2026-12-24T20:16:49Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/7#issuecomment-8045163810"
       },
       "linked_prs": []
     },
@@ -1169,109 +1797,338 @@
       "url": "https://github.com/Solizardking/Crust/issues/524",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T16:26:51Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 10,
+      "updated_at": "2026-12-25T18:59:39Z",
+      "last_comment": {
+        "author": "8bitsats",
+        "created_at": "2026-12-25T18:59:38Z",
+        "url": "https://github.com/Solizardking/Crust/issues/524#issuecomment-8074045845"
+      },
+      "linked_prs": [
+        {
+          "number": 539,
+          "title": "CQ-01 independent native add replay",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/539",
+          "author": "creasylol"
+        }
+      ]
     },
     "547": {
       "title": "[Bounty] STK-01: Independent replay of the synthetic Crust stake model (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/547",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:22:41Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 13,
+      "updated_at": "2026-12-25T22:46:18Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:46:18Z",
+        "url": "https://github.com/Solizardking/Crust/issues/547#issuecomment-8078267263"
+      },
+      "linked_prs": [
+        {
+          "number": 554,
+          "title": "Bounty board: seven Stake and Bitcoin research slots",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/554",
+          "author": "Solizardking"
+        },
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 626,
+          "title": "STK-01: independent replay of the synthetic stake model with boundary fixtures",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/626",
+          "author": "truckmanacompany-stack"
+        }
+      ]
     },
     "548": {
       "title": "[Bounty] STK-02: Synthetic stake lifecycle reference model (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/548",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:22:42Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 9,
+      "updated_at": "2026-12-25T22:46:27Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:46:27Z",
+        "url": "https://github.com/Solizardking/Crust/issues/548#issuecomment-8078269882"
+      },
+      "linked_prs": [
+        {
+          "number": 573,
+          "title": "STK-02: model the last earning epoch and first withdrawal with paired synthetic traces",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/573",
+          "author": "oppo2357"
+        }
+      ]
     },
     "549": {
       "title": "[Bounty] STK-03: Local stake bookkeeping accounting parity (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/549",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:22:43Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 12,
+      "updated_at": "2026-12-25T22:46:35Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:46:35Z",
+        "url": "https://github.com/Solizardking/Crust/issues/549#issuecomment-8078272275"
+      },
+      "linked_prs": [
+        {
+          "number": 599,
+          "title": "Crust stake: money rules proved and compared with the deployed Stake Program",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/599",
+          "author": "Solizardking"
+        },
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 631,
+          "title": "evidence: STK-03 bookkeeping accounting parity",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/631",
+          "author": "miretti67"
+        }
+      ]
     },
     "550": {
       "title": "[Bounty] STK-04: Comparable local compute measurement methodology (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/550",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:22:43Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 13,
+      "updated_at": "2026-12-25T22:46:42Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:46:42Z",
+        "url": "https://github.com/Solizardking/Crust/issues/550#issuecomment-8078274222"
+      },
+      "linked_prs": [
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 619,
+          "title": "STK-04: Comparable local compute measurement methodology",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/619",
+          "author": "afolabiii-apt"
+        }
+      ]
     },
     "551": {
       "title": "[Bounty] BTC-R1: Crust-Bitcoin amount and unit parity (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/551",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:22:44Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 10,
+      "updated_at": "2026-12-25T22:46:49Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:46:49Z",
+        "url": "https://github.com/Solizardking/Crust/issues/551#issuecomment-8078276152"
+      },
+      "linked_prs": [
+        {
+          "number": 554,
+          "title": "Bounty board: seven Stake and Bitcoin research slots",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/554",
+          "author": "Solizardking"
+        },
+        {
+          "number": 563,
+          "title": "Bounty board: five approved client and research activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/563",
+          "author": "Solizardking"
+        },
+        {
+          "number": 575,
+          "title": "BTC-R1: compare exact Crust amounts and five units with pinned rust-bitcoin",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/575",
+          "author": "Consultant97-droid"
+        }
+      ]
     },
     "552": {
       "title": "[Bounty] BTC-R2: Canonical encoding utilities for inert numeric fixtures (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/552",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:22:45Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 13,
+      "updated_at": "2026-12-25T22:46:55Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:46:55Z",
+        "url": "https://github.com/Solizardking/Crust/issues/552#issuecomment-8078278164"
+      },
+      "linked_prs": [
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 610,
+          "title": "BTC-R2 (#552): canonical CompactSize and little-endian encoding fixtures",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/610",
+          "author": "FandeadAlter"
+        }
+      ]
     },
     "553": {
       "title": "[Bounty] BTC-R3: Inert Bitcoin data representation and round-trip evidence (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/553",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:22:45Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 33,
+      "updated_at": "2026-12-26T04:30:09Z",
+      "last_comment": {
+        "author": "GalleylaCryptoCurrancy",
+        "created_at": "2026-12-26T04:30:09Z",
+        "url": "https://github.com/Solizardking/Crust/issues/553#issuecomment-8084559255"
+      },
+      "linked_prs": [
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 629,
+          "title": "Bounty ledger: record CC-04 activation (flowval, issue #407)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/629",
+          "author": "8bitsats"
+        },
+        {
+          "number": 644,
+          "title": "Bounty board: reconcile final BTC-R3 activation (creasylol)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/644",
+          "author": "Solizardking"
+        },
+        {
+          "number": 659,
+          "title": "BTC-R3 inert header representation round-trip evidence",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/659",
+          "author": "creasylol"
+        },
+        {
+          "number": 669,
+          "title": "research: MET-02 Meteora synthetic fee allocation conformance (#653)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/669",
+          "author": "GalleylaCryptoCurrancy"
+        }
+      ]
     },
     "557": {
       "title": "[Crust Client bounty] CL-01: Independent P0 client replay (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/557",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:49:36Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 4,
+      "updated_at": "2026-12-25T22:47:03Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:47:02Z",
+        "url": "https://github.com/Solizardking/Crust/issues/557#issuecomment-8078280292"
+      },
+      "linked_prs": [
+        {
+          "number": 562,
+          "title": "Bounty board: five community Crust Client research slots",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/562",
+          "author": "Solizardking"
+        },
+        {
+          "number": 563,
+          "title": "Bounty board: five approved client and research activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/563",
+          "author": "Solizardking"
+        },
+        {
+          "number": 579,
+          "title": "CL-01 independent piggy-bank replay",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/579",
+          "author": "creasylol"
+        },
+        {
+          "number": 624,
+          "title": "Bounty ledger: record CL-01 acceptance (creasylol, PR #579)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/624",
+          "author": "8bitsats"
+        }
+      ]
     },
     "558": {
       "title": "[Crust Client bounty] CL-02: Portable synthetic account fixtures (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/558",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:49:37Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 8,
+      "updated_at": "2026-12-25T22:47:10Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:47:09Z",
+        "url": "https://github.com/Solizardking/Crust/issues/558#issuecomment-8078282411"
+      },
+      "linked_prs": [
+        {
+          "number": 576,
+          "title": "CL-02: portable synthetic piggy-bank account fixtures (Refs #558)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/576",
+          "author": "imansetiadi27"
+        }
+      ]
     },
     "559": {
       "title": "[Crust Client bounty] CL-03: Deterministic synthetic replay transcripts (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/559",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:49:37Z",
-      "last_comment": null,
+      "comments": 10,
+      "updated_at": "2026-12-25T22:47:16Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:47:16Z",
+        "url": "https://github.com/Solizardking/Crust/issues/559#issuecomment-8078284450"
+      },
       "linked_prs": []
     },
     "560": {
@@ -1279,69 +2136,910 @@
       "url": "https://github.com/Solizardking/Crust/issues/560",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:49:38Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 7,
+      "updated_at": "2026-12-25T22:47:23Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:47:23Z",
+        "url": "https://github.com/Solizardking/Crust/issues/560#issuecomment-8078286488"
+      },
+      "linked_prs": [
+        {
+          "number": 563,
+          "title": "Bounty board: five approved client and research activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/563",
+          "author": "Solizardking"
+        },
+        {
+          "number": 583,
+          "title": "CL-04: Agave's commission split in host Crust, compared with the original",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/583",
+          "author": "mmajjd926-netizen"
+        },
+        {
+          "number": 636,
+          "title": "Bounty ledger: record CL-04 acceptance (mmajjd926-netizen, PR #583)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/636",
+          "author": "8bitsats"
+        }
+      ]
     },
     "561": {
       "title": "[Crust Client bounty] CL-05: Crust Client onboarding and developer experience (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/561",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T18:49:38Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 9,
+      "updated_at": "2026-12-25T23:16:11Z",
+      "last_comment": {
+        "author": "satoshi891102",
+        "created_at": "2026-12-25T23:16:11Z",
+        "url": "https://github.com/Solizardking/Crust/issues/561#issuecomment-8078809957"
+      },
+      "linked_prs": [
+        {
+          "number": 661,
+          "title": "docs: add reproducible Crust client onboarding evidence",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/661",
+          "author": "satoshi891102"
+        }
+      ]
     },
     "586": {
       "title": "[Crust × Metaplex bounty] MPL-01: Registration metadata schema (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/586",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T19:42:03Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 12,
+      "updated_at": "2026-12-25T22:47:37Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:47:37Z",
+        "url": "https://github.com/Solizardking/Crust/issues/586#issuecomment-8078290549"
+      },
+      "linked_prs": [
+        {
+          "number": 591,
+          "title": "Bounty board: publish five Crust Metaplex research slots",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/591",
+          "author": "Solizardking"
+        },
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 622,
+          "title": "MPL-01: inert registration-field schema (Crust native, offline synthetic)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/622",
+          "author": "EL2244"
+        },
+        {
+          "number": 623,
+          "title": "MPL-01: inert registration-field schema with deterministic replay (Crust native)",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/Crust/pull/623",
+          "author": "EL2244"
+        }
+      ]
     },
     "587": {
       "title": "[Crust × Metaplex bounty] MPL-02: Inert agent directory fixtures (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/587",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T19:42:05Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 9,
+      "updated_at": "2026-12-25T22:54:14Z",
+      "last_comment": {
+        "author": "rozetkaaaa",
+        "created_at": "2026-12-25T22:53:30Z",
+        "url": "https://github.com/Solizardking/Crust/issues/587#issuecomment-8078394199"
+      },
+      "linked_prs": [
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 639,
+          "title": "MPL-02: inert agent directory fixtures and cross-implementation replay",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/639",
+          "author": "rozetkaaaa"
+        }
+      ]
     },
     "588": {
       "title": "[Crust × Metaplex bounty] MPL-03: Lifecycle teaching model (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/588",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T19:42:06Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 12,
+      "updated_at": "2026-12-25T22:49:06Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:49:05Z",
+        "url": "https://github.com/Solizardking/Crust/issues/588#issuecomment-8078316725"
+      },
+      "linked_prs": [
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 618,
+          "title": "MPL-03: replay hidden edits and relisting in a fictional directory",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/618",
+          "author": "TANGJIE-0212"
+        }
+      ]
     },
     "589": {
       "title": "[Crust × Metaplex bounty] MPL-04: Cross-language evidence (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/589",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T19:42:06Z",
-      "last_comment": null,
-      "linked_prs": []
+      "comments": 10,
+      "updated_at": "2026-12-25T22:49:13Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:49:13Z",
+        "url": "https://github.com/Solizardking/Crust/issues/589#issuecomment-8078318883"
+      },
+      "linked_prs": [
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 614,
+          "title": "Bounty ledger: record CA-08 acceptance; activate MPL-04 for oppo2357",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/614",
+          "author": "8bitsats"
+        },
+        {
+          "number": 615,
+          "title": "MPL-04: replay selected Lean Metaplex examples against native Crust predicates",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/615",
+          "author": "oppo2357"
+        }
+      ]
     },
     "590": {
       "title": "[Crust × Metaplex bounty] MPL-05: Developer onboarding (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/590",
       "state": "open",
       "labels": [],
-      "comments": 0,
-      "updated_at": "2026-12-25T19:42:07Z",
-      "last_comment": null,
+      "comments": 11,
+      "updated_at": "2026-12-25T23:10:48Z",
+      "last_comment": {
+        "author": "8bitsats",
+        "created_at": "2026-12-25T23:10:48Z",
+        "url": "https://github.com/Solizardking/Crust/issues/590#issuecomment-8078708728"
+      },
+      "linked_prs": [
+        {
+          "number": 607,
+          "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        },
+        {
+          "number": 613,
+          "title": "MPL-05: Read a fictional agent receipt offline in five minutes",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/613",
+          "author": "shiki8505-web"
+        }
+      ]
+    },
+    "404": {
+      "title": "[Bounty] Crust-C CC-01: add a third prove-c profile — saturating fee-split (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/404",
+      "state": "closed",
+      "labels": [],
+      "comments": 10,
+      "updated_at": "2026-12-25T22:52:02Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:02Z",
+        "url": "https://github.com/Solizardking/Crust/issues/404#issuecomment-8078368294"
+      },
+      "linked_prs": [
+        {
+          "number": 408,
+          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/408",
+          "author": "Solizardking"
+        },
+        {
+          "number": 432,
+          "title": "Record CC-05 and four bounty activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/432",
+          "author": "Solizardking"
+        },
+        {
+          "number": 480,
+          "title": "CC-01: prove a saturating fee split in Crust-C",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/480",
+          "author": "chenyiheng162-byte"
+        }
+      ]
+    },
+    "405": {
+      "title": "[Bounty] Crust-C CC-02: two new C-model fixtures — clamp and round-up mul-div (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/405",
+      "state": "open",
+      "labels": [],
+      "comments": 8,
+      "updated_at": "2026-12-25T22:52:09Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:08Z",
+        "url": "https://github.com/Solizardking/Crust/issues/405#issuecomment-8078370139"
+      },
+      "linked_prs": [
+        {
+          "number": 408,
+          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/408",
+          "author": "Solizardking"
+        },
+        {
+          "number": 432,
+          "title": "Record CC-05 and four bounty activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/432",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "406": {
+      "title": "[Bounty] Crust-C CC-03: widen the backend differential to the full corner lattice (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/406",
+      "state": "open",
+      "labels": [],
+      "comments": 6,
+      "updated_at": "2026-12-25T22:35:22Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:35:22Z",
+        "url": "https://github.com/Solizardking/Crust/issues/406#issuecomment-8078071457"
+      },
+      "linked_prs": [
+        {
+          "number": 408,
+          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/408",
+          "author": "Solizardking"
+        },
+        {
+          "number": 409,
+          "title": "Record R3-05 acceptance and CC-03 activation; sync research and bounty board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/409",
+          "author": "Solizardking"
+        },
+        {
+          "number": 410,
+          "title": "CC-03: widen the Crust-C backend differential to the full corner lattice (#406)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/410",
+          "author": "Rahulboss7788"
+        },
+        {
+          "number": 423,
+          "title": "Record CC-03 acceptance, credit PQ-01's Crust program and pin the receipt guide",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/423",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "407": {
+      "title": "[Bounty] Crust-C CC-04: adversarial — find a wrong verdict in the supported matrix (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/407",
+      "state": "open",
+      "labels": [],
+      "comments": 24,
+      "updated_at": "2026-12-25T23:08:27Z",
+      "last_comment": {
+        "author": "8bitsats",
+        "created_at": "2026-12-25T23:08:27Z",
+        "url": "https://github.com/Solizardking/Crust/issues/407#issuecomment-8078665726"
+      },
+      "linked_prs": [
+        {
+          "number": 408,
+          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/408",
+          "author": "Solizardking"
+        },
+        {
+          "number": 411,
+          "title": "SVMN-B03: Portable checked arithmetic (Linux/macOS)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/411",
+          "author": "creasylol"
+        },
+        {
+          "number": 495,
+          "title": "PL-05: PropAMM pricing arithmetic against an exact reference (#471)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/495",
+          "author": "Radz91"
+        },
+        {
+          "number": 629,
+          "title": "Bounty ledger: record CC-04 activation (flowval, issue #407)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/629",
+          "author": "8bitsats"
+        }
+      ]
+    },
+    "418": {
+      "title": "[Bounty] MagicBlock MB-01: native Crust proof of the refund rules (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/418",
+      "state": "open",
+      "labels": [],
+      "comments": 6,
+      "updated_at": "2026-12-25T22:52:15Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:14Z",
+        "url": "https://github.com/Solizardking/Crust/issues/418#issuecomment-8078371802"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 446,
+          "title": "MB-01: native Crust rescue refund program, four broken variants (#418)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/446",
+          "author": "rjrajput-web3"
+        },
+        {
+          "number": 456,
+          "title": "Record MB-01 acceptance for rjrajput-web3",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/456",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "419": {
+      "title": "[Bounty] MagicBlock MB-02: check compiled settlements against the ledger (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/419",
+      "state": "open",
+      "labels": [],
+      "comments": 7,
+      "updated_at": "2026-12-25T22:52:21Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:21Z",
+        "url": "https://github.com/Solizardking/Crust/issues/419#issuecomment-8078373705"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 484,
+          "title": "MB-02: compiled settle_position LiteSVM test against independent ledger (#419)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/484",
+          "author": "Sa7cez"
+        }
+      ]
+    },
+    "420": {
+      "title": "[Bounty] MagicBlock MB-03: fairness of liquidity share pricing (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/420",
+      "state": "open",
+      "labels": [],
+      "comments": 11,
+      "updated_at": "2026-12-25T22:52:34Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:34Z",
+        "url": "https://github.com/Solizardking/Crust/issues/420#issuecomment-8078377715"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 440,
+          "title": "MB-03: liquidity share pricing fairness model (#420)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/440",
+          "author": "Rahulboss7788"
+        },
+        {
+          "number": 457,
+          "title": "Record MB-03 acceptance for Rahulboss7788",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/457",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "421": {
+      "title": "[Bounty] MagicBlock MB-04: what happens when scheduler runs are missed (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/421",
+      "state": "open",
+      "labels": [],
+      "comments": 9,
+      "updated_at": "2026-12-25T22:52:52Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:52Z",
+        "url": "https://github.com/Solizardking/Crust/issues/421#issuecomment-8078382996"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 437,
+          "title": "MB-04: classify missed scheduler runs and rescue timing for Lever",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/437",
+          "author": "oppo2357"
+        }
+      ]
+    },
+    "422": {
+      "title": "[Bounty] MagicBlock MB-05: adversarial search for a model mismatch (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/422",
+      "state": "open",
+      "labels": [],
+      "comments": 8,
+      "updated_at": "2026-12-26T03:00:31Z",
+      "last_comment": {
+        "author": "yunoseek7",
+        "created_at": "2026-12-26T03:00:31Z",
+        "url": "https://github.com/Solizardking/Crust/issues/422#issuecomment-8083018272"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 455,
+          "title": "Record MB-05 activation for BobAshfordWorks",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/455",
+          "author": "Solizardking"
+        },
+        {
+          "number": 645,
+          "title": "MB-05 (#422): adversarial model-vs-program search — F1 boundary divergence + negative result inside the envelope",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/645",
+          "author": "BobAshfordWorks"
+        }
+      ]
+    },
+    "430": {
+      "title": "[Bounty] Crust-C CC-05: independent shrinker reproducibility review (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/430",
+      "state": "open",
+      "labels": [],
+      "comments": 16,
+      "updated_at": "2026-12-25T22:35:28Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:35:28Z",
+        "url": "https://github.com/Solizardking/Crust/issues/430#issuecomment-8078073242"
+      },
+      "linked_prs": [
+        {
+          "number": 429,
+          "title": "Crust-C differential: shrink failing cases",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/429",
+          "author": "Solizardking"
+        },
+        {
+          "number": 432,
+          "title": "Record CC-05 and four bounty activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/432",
+          "author": "Solizardking"
+        },
+        {
+          "number": 436,
+          "title": "Bitcoin prototype: test real waits on Core, up to 65,535 blocks",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/436",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 451,
+          "title": "Record CC-05 activation for kevkaseeker-source",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/451",
+          "author": "Solizardking"
+        },
+        {
+          "number": 492,
+          "title": "CC-05: reproducibility review of the Crust-C shrinker (#429)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/492",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 505,
+          "title": "Bounties: add a security review of the deploy action (#504)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/505",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "444": {
+      "title": "[Bounty] Rerun nine Crust results on your own machine (3 slots × 0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/444",
+      "state": "open",
+      "labels": [],
+      "comments": 37,
+      "updated_at": "2026-12-26T03:43:00Z",
+      "last_comment": {
+        "author": "rocky-spark",
+        "created_at": "2026-12-26T03:43:00Z",
+        "url": "https://github.com/Solizardking/Crust/issues/444#issuecomment-8083751460"
+      },
+      "linked_prs": [
+        {
+          "number": 411,
+          "title": "SVMN-B03: Portable checked arithmetic (Linux/macOS)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/411",
+          "author": "creasylol"
+        },
+        {
+          "number": 445,
+          "title": "Add the three evidence rerun slots to the bounty ledger",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/445",
+          "author": "Solizardking"
+        },
+        {
+          "number": 486,
+          "title": "evidence(reruns): add RERUN-03 report (EV-0006, EV-0034, EV-0035)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/486",
+          "author": "dog-bean"
+        },
+        {
+          "number": 487,
+          "title": "Add evidence/reruns/RERUN-02.md — rerun EV-0031, EV-0032, EV-0033 (#444)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/487",
+          "author": "qq378678345-ship-it"
+        },
+        {
+          "number": 489,
+          "title": "Bounty board: Christmas activations and ledger reconciliation",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/489",
+          "author": "Solizardking"
+        },
+        {
+          "number": 495,
+          "title": "PL-05: PropAMM pricing arithmetic against an exact reference (#471)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/495",
+          "author": "Radz91"
+        },
+        {
+          "number": 506,
+          "title": "docs: reproduce the three Crust-C results for RERUN-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/506",
+          "author": "dmulizhihui"
+        },
+        {
+          "number": 509,
+          "title": "Bounties: reconcile accepted RERUN-01 and PL-02 claim records",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/509",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "494": {
+      "title": "[Bounty Proposal] Vietnamese (vi) docs translation: README.vi.md + GETTING_STARTED.vi.md — 0.25 SOL proposal",
+      "url": "https://github.com/Solizardking/Crust/issues/494",
+      "state": "open",
+      "labels": [],
+      "comments": 9,
+      "updated_at": "2026-12-25T22:54:35Z",
+      "last_comment": {
+        "author": "EL2244",
+        "created_at": "2026-12-25T22:54:35Z",
+        "url": "https://github.com/Solizardking/Crust/issues/494#issuecomment-8078413934"
+      },
+      "linked_prs": [
+        {
+          "number": 531,
+          "title": "Bounty board: CUDA-01 acceptance and Vietnamese docs activation",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/Crust/pull/531",
+          "author": "Solizardking"
+        },
+        {
+          "number": 533,
+          "title": "docs(i18n): add machine-written Vietnamese README and Getting Started (DOCS-VI-01)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/533",
+          "author": "EL2244"
+        },
+        {
+          "number": 534,
+          "title": "Bounty ledger: activate DOCS-VI-01 (Vietnamese docs) for EL2244",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/534",
+          "author": "8bitsats"
+        }
+      ]
+    },
+    "648": {
+      "title": "[AMM ecosystem bounty] PUMP-01: Pump: synthetic quote rounding conformance (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/648",
+      "state": "open",
+      "labels": [],
+      "comments": 11,
+      "updated_at": "2026-12-26T04:24:50Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-26T04:24:50Z",
+        "url": "https://github.com/Solizardking/Crust/issues/648#issuecomment-8084468220"
+      },
+      "linked_prs": [
+        {
+          "number": 656,
+          "title": "Bounty board: eight Pump, Jupiter, Meteora and Raydium research slots",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/656",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "649": {
+      "title": "[AMM ecosystem bounty] PUMP-02: Pump: synthetic launch accounting lifecycle (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/649",
+      "state": "open",
+      "labels": [],
+      "comments": 11,
+      "updated_at": "2026-12-26T04:24:52Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-26T04:24:51Z",
+        "url": "https://github.com/Solizardking/Crust/issues/649#issuecomment-8084468648"
+      },
+      "linked_prs": []
+    },
+    "650": {
+      "title": "[AMM ecosystem bounty] JUP-01: Jupiter: deterministic fictional quote normalization (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/650",
+      "state": "open",
+      "labels": [],
+      "comments": 13,
+      "updated_at": "2026-12-26T04:26:39Z",
+      "last_comment": {
+        "author": "599665118",
+        "created_at": "2026-12-26T04:26:39Z",
+        "url": "https://github.com/Solizardking/Crust/issues/650#issuecomment-8084499394"
+      },
+      "linked_prs": []
+    },
+    "651": {
+      "title": "[AMM ecosystem bounty] JUP-02: Jupiter: synthetic quote precision and rounding (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/651",
+      "state": "open",
+      "labels": [],
+      "comments": 12,
+      "updated_at": "2026-12-26T04:24:54Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-26T04:24:54Z",
+        "url": "https://github.com/Solizardking/Crust/issues/651#issuecomment-8084469436"
+      },
+      "linked_prs": []
+    },
+    "652": {
+      "title": "[AMM ecosystem bounty] MET-01: Meteora: synthetic liquidity-position bookkeeping (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/652",
+      "state": "open",
+      "labels": [],
+      "comments": 11,
+      "updated_at": "2026-12-26T04:24:55Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-26T04:24:55Z",
+        "url": "https://github.com/Solizardking/Crust/issues/652#issuecomment-8084469724"
+      },
+      "linked_prs": []
+    },
+    "653": {
+      "title": "[AMM ecosystem bounty] MET-02: Meteora: synthetic fee allocation conformance (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/653",
+      "state": "open",
+      "labels": [],
+      "comments": 14,
+      "updated_at": "2026-12-26T04:44:24Z",
+      "last_comment": {
+        "author": "GalleylaCryptoCurrancy",
+        "created_at": "2026-12-26T04:44:24Z",
+        "url": "https://github.com/Solizardking/Crust/issues/653#issuecomment-8084801778"
+      },
+      "linked_prs": [
+        {
+          "number": 669,
+          "title": "research: MET-02 Meteora synthetic fee allocation conformance (#653)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/669",
+          "author": "GalleylaCryptoCurrancy"
+        }
+      ]
+    },
+    "654": {
+      "title": "[AMM ecosystem bounty] RAY-01: Raydium: CPMM quote arithmetic reproducibility (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/654",
+      "state": "open",
+      "labels": [],
+      "comments": 12,
+      "updated_at": "2026-12-26T04:30:06Z",
+      "last_comment": {
+        "author": "GalleylaCryptoCurrancy",
+        "created_at": "2026-12-26T04:30:06Z",
+        "url": "https://github.com/Solizardking/Crust/issues/654#issuecomment-8084558203"
+      },
+      "linked_prs": [
+        {
+          "number": 669,
+          "title": "research: MET-02 Meteora synthetic fee allocation conformance (#653)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/669",
+          "author": "GalleylaCryptoCurrancy"
+        }
+      ]
+    },
+    "655": {
+      "title": "[AMM ecosystem bounty] RAY-02: Raydium: synthetic liquidity share arithmetic (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/655",
+      "state": "open",
+      "labels": [],
+      "comments": 11,
+      "updated_at": "2026-12-26T04:25:00Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-26T04:25:00Z",
+        "url": "https://github.com/Solizardking/Crust/issues/655#issuecomment-8084470943"
+      },
+      "linked_prs": []
+    },
+    "664": {
+      "title": "[Crust Bot bounty] BOT-01: Crust Bot one-shot onboarding and first verified .crust program receipt (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/664",
+      "state": "open",
+      "labels": [],
+      "comments": 2,
+      "updated_at": "2026-12-26T04:42:17Z",
+      "last_comment": {
+        "author": "creasylol",
+        "created_at": "2026-12-26T04:42:17Z",
+        "url": "https://github.com/Solizardking/Crust/issues/664#issuecomment-8084766061"
+      },
+      "linked_prs": []
+    },
+    "665": {
+      "title": "[Crust Bot bounty] BOT-02: Crust Bot offline CTC1 replay and exact-ELF verification reproduction (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/665",
+      "state": "open",
+      "labels": [],
+      "comments": 2,
+      "updated_at": "2026-12-26T04:43:00Z",
+      "last_comment": {
+        "author": "creasylol",
+        "created_at": "2026-12-26T04:42:59Z",
+        "url": "https://github.com/Solizardking/Crust/issues/665#issuecomment-8084778064"
+      },
+      "linked_prs": []
+    },
+    "666": {
+      "title": "[Crust Bot bounty] BOT-03: Crust Bot MCP, bounty API and Studio read-only surface verification (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/666",
+      "state": "open",
+      "labels": [],
+      "comments": 2,
+      "updated_at": "2026-12-26T04:43:36Z",
+      "last_comment": {
+        "author": "creasylol",
+        "created_at": "2026-12-26T04:43:36Z",
+        "url": "https://github.com/Solizardking/Crust/issues/666#issuecomment-8084788780"
+      },
+      "linked_prs": []
+    },
+    "667": {
+      "title": "[Crust Bot bounty] BOT-04: Crust Bot counter/vault boundary refusal suite with Z3 rule proofs (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/667",
+      "state": "open",
+      "labels": [],
+      "comments": 3,
+      "updated_at": "2026-12-26T04:44:43Z",
+      "last_comment": {
+        "author": "GalleylaCryptoCurrancy",
+        "created_at": "2026-12-26T04:44:43Z",
+        "url": "https://github.com/Solizardking/Crust/issues/667#issuecomment-8084807123"
+      },
+      "linked_prs": []
+    },
+    "668": {
+      "title": "[Crust Bot bounty] BOT-05: Crust Bot multilingual onboarding and parity audit (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/668",
+      "state": "open",
+      "labels": [],
+      "comments": 2,
+      "updated_at": "2026-12-26T04:44:56Z",
+      "last_comment": {
+        "author": "creasylol",
+        "created_at": "2026-12-26T04:44:56Z",
+        "url": "https://github.com/Solizardking/Crust/issues/668#issuecomment-8084810692"
+      },
       "linked_prs": []
     }
   },
@@ -1366,7 +3064,7 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Raydium replay (PR #239); also landed PRs #246-#249. Awaiting payout address via private DM.",
+      "note": "Raydium replay (PR #239); also landed PRs #246-#249. Awaiting payout address via the automated claim form at https://crust.trade/claim (no DMs).",
       "claim_require_star_and_fork": false
     },
     {
@@ -1389,7 +3087,7 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "4-way order-invariance replay + negative controls; accepted 5:37 PM ET Dec 23. Awaiting payout address via private DM.",
+      "note": "4-way order-invariance replay + negative controls; accepted 5:37 PM ET Dec 23. Awaiting payout address via the automated claim form at https://crust.trade/claim (no DMs).",
       "claim_require_star_and_fork": false
     },
     {
@@ -1437,7 +3135,7 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "3x Linux clean-room web3.js v4 replay; accepted 6:05 PM ET Dec 23. Awaiting payout address via private DM.",
+      "note": "3x Linux clean-room web3.js v4 replay; accepted 6:05 PM ET Dec 23. Awaiting payout address via the automated claim form at https://crust.trade/claim (no DMs).",
       "claim_require_star_and_fork": false
     },
     {
@@ -1460,7 +3158,7 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "percolator-crust ABI/fixtures/15 negative controls + 6 discrepancies; accepted 6:05 PM ET Dec 23. Awaiting payout address via private DM.",
+      "note": "percolator-crust ABI/fixtures/15 negative controls + 6 discrepancies; accepted 6:05 PM ET Dec 23. Awaiting payout address via the automated claim form at https://crust.trade/claim (no DMs).",
       "claim_require_star_and_fork": false
     },
     {
@@ -1483,7 +3181,7 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "2nd slot on #243 (native macOS arm64) accepted for TANGJIE-0212 7:14 PM ET Dec 23: 3 clean checkouts at 1a268b3, exact deterministic match, swapped-lane control (+150 / -150), isolated the workingTreeHasChanges cause. Awaiting payout address via private DM; payout by Dec 30, 2026.",
+      "note": "2nd slot on #243 (native macOS arm64) accepted for TANGJIE-0212 7:14 PM ET Dec 23: 3 clean checkouts at 1a268b3, exact deterministic match, swapped-lane control (+150 / -150), isolated the workingTreeHasChanges cause. Awaiting payout address via the automated claim form at https://crust.trade/claim (no DMs); payout by Dec 30, 2026.",
       "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8014174820",
       "submission_url": "https://github.com/Solizardking/Crust/issues/243#issuecomment-8012497128",
       "claim_require_star_and_fork": false
@@ -3185,21 +4883,23 @@
       "contributor": "chenyiheng162-byte",
       "contributor_id": 310524974,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activation_requested",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
       "activated_at": "2026-12-25T18:16:48Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-26T05:04:35Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; not escrowed or paid. Wait for activation; original issue terms apply. Independent local synthetic research; no deployment or real funds. Maintainer activated following CC-01 acceptance, conditional on confirmation of no other active assignment.",
+      "note": "Owner-approved 0.25 SOL commitment; not escrowed or paid. Wait for activation; original issue terms apply. Independent local synthetic research; no deployment or real funds. Maintainer activated following CC-01 acceptance, conditional on confirmation of no other active assignment. Scoped acceptance after independent pinned Rust rebuild, inventory and lowering equal except host fields; 85,218 differential inputs, 194 runtime-tested bodies, 196 generated, 17 model theorems, 1,141 blocked. 2,137 interpreter limit cases excluded. Root license correction #662 merged. No payment recorded.",
       "claim_require_star_and_fork": false,
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/512#issuecomment-8073226720"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/512#issuecomment-8073226720",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/660",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/660#issuecomment-8085141248"
     },
     {
       "slot_id": "CA-02",
@@ -3863,21 +5563,23 @@
       "contributor": "rozetkaaaa",
       "contributor_id": 203832852,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activation_requested",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": true,
       "reward_label": "0.25 SOL (or USDC equivalent)",
       "deadline": "2027-01-06",
       "activated_at": "2026-12-25T20:45:47Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-26T00:43:01Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved research commitment; no escrow or transfer. Maintainer activation required, one active slot per account, offline synthetic scope only.",
+      "note": "Owner-approved research commitment; no escrow or transfer. Maintainer activation required, one active slot per account, offline synthetic scope only. Accepted by maintainer 2026-12-25 (2026-12-26T00:43:01Z): scoped MPL-02 research acceptance on PR #639 at 4607cfe7; the canonical integer lexical scope is explicit, and all five executable/fixture/receipt blobs are unchanged from the previously reproduced 85bff366 head. Offline inert-directory evidence, not live Metaplex registration, authorization, or a complete JSON parser proof. PR #639 remains open pending merge. Payout pending; no payment recorded.",
       "claim_require_star_and_fork": false,
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/587#issuecomment-8075957632"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/587#issuecomment-8075957632",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/639",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/639#issuecomment-8080423734"
     },
     {
       "slot_id": "MPL-03",
@@ -3964,23 +5666,26 @@
       "round": 10,
       "title": "Pump: synthetic quote rounding conformance",
       "scope": "Compare ordinary arithmetic on fictional reserve values against a pinned public reference. Report exact rounding and unsupported domains.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "qhuynguyen0812-cyber",
+      "contributor_id": 240412591,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
-      "accepted_at": null,
+      "activated_at": "2026-12-26T04:24:50Z",
+      "accepted_at": "2026-12-26T06:22:08Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
-      "claim_require_star_and_fork": false
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then. Scoped acceptance of head 4fea9e1edacb1ae98bb2b275ddf7877e35d9765c after independent local replay: 96 primary rows and 66,750-case sweep reproduced on interpreter, generated Python, compiled host Rust and checked Lean; 5/5 tests; receipt.json SHA-256 2d57f6d048dc9d7239882d168d0e0ff0aa2340d32da27967dcdb90a2e4a020c4 matched. npm SDK 4.1.0/4.3.2 agreement author-reported, not rerun. PR not merged. No payment recorded.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/648#issuecomment-8084468220",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/681#issuecomment-8086473321",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/681"
     },
     {
       "slot_id": "PUMP-02",
@@ -3989,23 +5694,24 @@
       "round": 10,
       "title": "Pump: synthetic launch accounting lifecycle",
       "scope": "Document model-level bookkeeping for fictional launch state transitions and compare with a pinned public specification. No real token launch.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "naanoohaanaa",
+      "contributor_id": 353205978,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activation_requested",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-26T04:24:51Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
       "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
-      "claim_require_star_and_fork": false
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/649#issuecomment-8084468648"
     },
     {
       "slot_id": "JUP-01",
@@ -4014,23 +5720,24 @@
       "round": 10,
       "title": "Jupiter: deterministic fictional quote normalization",
       "scope": "Build inert quote record fixtures and compare normalized outputs against a pinned public schema. No live API queries or routes.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "Ashlad77",
+      "contributor_id": 234692845,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activation_requested",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-26T04:24:53Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
       "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
-      "claim_require_star_and_fork": false
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/650#issuecomment-8084469036"
     },
     {
       "slot_id": "JUP-02",
@@ -4039,23 +5746,25 @@
       "round": 10,
       "title": "Jupiter: synthetic quote precision and rounding",
       "scope": "Compare fixed numeric quote examples and integer rounding with an independent reference; document supported domain and limits.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "CedarloopDataAI",
+      "contributor_id": 373142959,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
-      "accepted_at": null,
+      "activated_at": "2026-12-26T04:24:54Z",
+      "accepted_at": "2026-12-26T06:22:09Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
-      "claim_require_star_and_fork": false
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then. Scoped acceptance of study pin df30bf13d653583c8e14c48dc13f0a8b0b84c0d0 after independent local replay: 9,248 cases across interpreter, generated Python and compiled host Rust vs exact Fraction; SHA256SUMS passed; results.csv SHA-256 2e2bd2f7308e34378a5f26eaf53ae56dc4f13bee2c90a26c7ad4cafa94f88425; receipt.json SHA-256 203253c92d2716b3790555a08d9db0df27f0c8707999f0f98906fc9fc17a084e. Issue-report submission https://github.com/Solizardking/Crust/issues/651#issuecomment-8084912970. No payment recorded.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/651#issuecomment-8084469436",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/issues/651#issuecomment-8086473857"
     },
     {
       "slot_id": "MET-01",
@@ -4064,23 +5773,26 @@
       "round": 10,
       "title": "Meteora: synthetic liquidity-position bookkeeping",
       "scope": "Compare ordinary accounting for fictional positions against pinned public documentation; document limitations.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "Rahulboss7788",
+      "contributor_id": 355886118,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
-      "accepted_at": null,
+      "activated_at": "2026-12-26T04:24:55Z",
+      "accepted_at": "2026-12-26T06:22:13Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
-      "claim_require_star_and_fork": false
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then. Scoped acceptance of head 86a57be59cb11aab428977be4e33430d88083d39 after independent local replay: 50 fixtures matched the independent reference and 6/6 tests passed; receipt hashes matched. Model-level only. PR merge separate; REUSE.toml research/ licensing to be handled by maintainers. No payment recorded.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/652#issuecomment-8084469724",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/670#issuecomment-8086474730",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/670"
     },
     {
       "slot_id": "MET-02",
@@ -4089,23 +5801,26 @@
       "round": 10,
       "title": "Meteora: synthetic fee allocation conformance",
       "scope": "Compare exact fee allocation and conservation in harmless fictional records with a separate integer reference.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "GalleylaCryptoCurrancy",
+      "contributor_id": 176512575,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
-      "accepted_at": null,
+      "activated_at": "2026-12-26T04:24:57Z",
+      "accepted_at": "2026-12-26T04:45:29Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
-      "claim_require_star_and_fork": false
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then. Scoped acceptance after independent exact pinned replay: 559 fixture cases, 4 expected traps, 7 interpreter spot checks, 6 tests; results SHA-256 3289bd98daa191eceb2c4290245f1e7b741f54e368e33eb3e4d164c596f6de50. Model-level only. No payout recorded.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/653#issuecomment-8084470118",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/669",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/669#issuecomment-8084819638"
     },
     {
       "slot_id": "RAY-01",
@@ -4114,23 +5829,24 @@
       "round": 10,
       "title": "Raydium: CPMM quote arithmetic reproducibility",
       "scope": "Extend the existing Crust quote research with ordinary synthetic inputs, pinned reference and deterministic reproducible comparisons.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "mmajjd926-netizen",
+      "contributor_id": 359227166,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activation_requested",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-26T04:24:58Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
       "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
-      "claim_require_star_and_fork": false
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/654#issuecomment-8084470554"
     },
     {
       "slot_id": "RAY-02",
@@ -4139,6 +5855,58 @@
       "round": 10,
       "title": "Raydium: synthetic liquidity share arithmetic",
       "scope": "Compare bounded fictional liquidity share and rounding calculations against pinned public reference material. No real liquidity or token movement.",
+      "contributor": "dmulizhihui",
+      "contributor_id": 22570915,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activation_requested",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-26T04:25:00Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/655#issuecomment-8084470943"
+    },
+    {
+      "slot_id": "BOT-01",
+      "issue": 664,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/664",
+      "round": 11,
+      "title": "Crust Bot: one-shot onboarding and first verified .crust program receipt",
+      "scope": "Clean-checkout run of crust new solana-program and crust program through Crust Bot, with artifact SHA-256 values, a friction log and the smallest DX fix. Must be requested and delivered on GitHub by a user running Crust Bot.",
+      "contributor": "webski101",
+      "contributor_id": 141886037,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-26T06:21:28Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Crust Bot bounty: request and deliver on GitHub with Crust Bot (https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO) and disclose the Crust Bot run. Wait for explicit activation; one active assignment per GitHub account. Offline only. Claims at crust.trade/claim once universally open; no DMs or payouts until then. Activated for webski101 (GitHub account ID 141886037) by maintainer on 2026-12-26. Delivery pending. Original 0.25 SOL reward and deadline 2027-01-06 unchanged.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/664#issuecomment-8086462446"
+    },
+    {
+      "slot_id": "BOT-02",
+      "issue": 665,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/665",
+      "round": 11,
+      "title": "Crust Bot: offline CTC1 replay and exact-ELF verification reproduction",
+      "scope": "Pinned CTC1 preview build and hash, LiteSVM replay, optional Agave replay, and the separate Lean exact-ELF certificate, each reported as passed, failed or not run, through Crust Bot. Must be requested and delivered on GitHub by a user running Crust Bot.",
       "contributor": null,
       "contributor_id": null,
       "contributor_x": null,
@@ -4154,7 +5922,82 @@
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic research only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Crust Bot bounty: request and deliver on GitHub with Crust Bot (https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO) and disclose the Crust Bot run. Wait for explicit activation; one active assignment per GitHub account. Offline only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
+      "claim_require_star_and_fork": false
+    },
+    {
+      "slot_id": "BOT-03",
+      "issue": 666,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/666",
+      "round": 11,
+      "title": "Crust Bot: MCP, bounty API and Studio read-only surface verification",
+      "scope": "Public read-only checks of crust.trade/mcp OAuth metadata and unauthenticated refusal, bounty.crust.trade/api/bounties, live crust.trade/SKILL.md parity, and Studio program-list parity, with curl and JSON receipts, through Crust Bot. Must be requested and delivered on GitHub by a user running Crust Bot.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Crust Bot bounty: request and deliver on GitHub with Crust Bot (https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO) and disclose the Crust Bot run. Wait for explicit activation; one active assignment per GitHub account. Public read-only checks only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
+      "claim_require_star_and_fork": false
+    },
+    {
+      "slot_id": "BOT-04",
+      "issue": 667,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/667",
+      "round": 11,
+      "title": "Crust Bot: counter/vault boundary refusal suite with Z3 rule proofs",
+      "scope": "One original counter or vault .crust program written with Crust Bot, rules proved on the compiled bytes with crust program (Z3), and a negative and boundary refusal suite. Must be requested and delivered on GitHub by a user running Crust Bot.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Crust Bot bounty: request and deliver on GitHub with Crust Bot (https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO) and disclose the Crust Bot run. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
+      "claim_require_star_and_fork": false
+    },
+    {
+      "slot_id": "BOT-05",
+      "issue": 668,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/668",
+      "round": 11,
+      "title": "Crust Bot: multilingual onboarding and parity audit",
+      "scope": "Run one merged i18n quickstart (ja, vi, hi, ms, de or zh-CN) through Crust Bot on a clean checkout, check every command and anchor against the English page and tools/docs_parity_gate.py, and submit verified fixes. Must be requested and delivered on GitHub by a user running Crust Bot.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": false,
+      "reward_label": "0.25 SOL",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Crust Bot bounty: request and deliver on GitHub with Crust Bot (https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO) and disclose the Crust Bot run. Wait for explicit activation; one active assignment per GitHub account. Offline only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
       "claim_require_star_and_fork": false
     }
   ],

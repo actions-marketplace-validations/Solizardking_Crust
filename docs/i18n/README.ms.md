@@ -199,7 +199,7 @@ Bounty membayar untuk main semula bebas, ulasan dan penyelidikan luar talian. Ka
 
 1. **Minta dahulu.** Baca terma pada isu bounty, kemudian komen dengan slot dan rancangan anda. Sesetengah slot juga meminta anda star dan fork repositori ini. Tunggu sehingga penyelenggara mengaktifkan anda. Hanya satu slot aktif bagi setiap akaun GitHub; selesaikan dan terima penerimaan sebelum meminta yang lain. Kerja yang dimulakan sebelum pengaktifan tidak dikira untuk bayaran.
 2. **Hantar bukti.** Penyelenggara menyemaknya dan menyiarkan penerimaan pada isu.
-3. **Tuntut.** Selepas penerimaan, hantar alamat bayaran anda melalui [halaman tuntutan](https://bounty.crust.trade/claim) atau DM kepada @crustlanguage di X. Jangan sekali-kali menyiarkan alamat wallet, kunci atau frasa benih secara terbuka.
+3. **Tuntut.** Satu-satunya saluran tuntutan ialah borang tuntutan automatik di [crust.trade/claim](https://crust.trade/claim); tiada tuntutan melalui DM. Tuntutan bayaran dibuka untuk semua apabila Crust mencapai 100 bounty yang diterima. Sehingga itu, kerja yang diterima kekal diterima dan tiada bayaran dibuat. Jangan sekali-kali menyiarkan alamat wallet, kunci atau frasa benih secara terbuka.
 
 Diterima bermaksud diluluskan, bukan dibayar. PR yang digabungkan dengan sendirinya bukanlah bayaran, dan tiada escrow. Semak tarikh akhir dan terma asal setiap slot.
 

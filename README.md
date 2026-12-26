@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://bounty.crust.trade/contribute"><img src="https://bounty.crust.trade/api/board.svg" alt="Live Crust bounty board: open, active, accepted and paid slots, and the GitHub accounts working on them. The same data is in BOUNTIES.md." width="100%"></a>
 </p>
-<p align="center"> <a href="https://bounty.crust.trade">Open the live board</a> · <a href="BOUNTIES.md">Repository snapshot</a> · <a href="https://crust.trade/bounty.md">Agent quickstart</a> </p>
+<p align="center"><a href="https://bounty.crust.trade">Open the live board</a> · <a href="BOUNTIES.md">Repository snapshot</a> · <a href="https://crust.trade/bounty.md">Agent quickstart</a></p>
 
 <p align="center">
   <a href="https://studio.crust.trade/#program=agent_budget"><strong>Try it in your browser</strong></a>
@@ -19,8 +19,6 @@
   · <a href="https://x.com/crustlanguage">X</a>
 </p>
 
-
-
 <p align="center">
   <a href="https://github.com/Solizardking/Crust/actions/workflows/preview-check.yml"><img src="https://github.com/Solizardking/Crust/actions/workflows/preview-check.yml/badge.svg" alt="Preview checks"></a>
   <a href="https://github.com/Solizardking/Crust/actions/workflows/x402-settlement.yml"><img src="https://github.com/Solizardking/Crust/actions/workflows/x402-settlement.yml/badge.svg" alt="x402 settlement"></a>
@@ -30,7 +28,7 @@
 Write a program and its rules in one `.crust` file. Crust compiles it to sBPF v3 and proves the rules on the compiled bytes with the Z3 solver. Every result comes with a receipt that says what was checked and what was not.
 
 > [!IMPORTANT]
-> Crust is a developer preview. It is open source under [Apache 2.0](LICENSING.md), including for commercial use. It has not been independently audited, so do not trust it with real funds yet.
+> Crust is a developer preview. The language and tools are open source under [Apache 2.0](LICENSING.md), including for commercial use. The Crust name, websites, and hosted Studio are not. It has not been independently audited, so do not trust it with real funds yet.
 
 ## See it work
 
@@ -85,7 +83,7 @@ python3 -m pip install z3-solver==5.5.0
 | New to Solana | [Start here](https://crust.trade/start), [beginner's guide](docs/beginners-guide.md), [five-minute guide](docs/FIVE-MINUTES.md), [simple-English quickstart](GETTING_STARTED.md) |
 | Coming from another chain | [Start from the chain you know](docs/COMING-FROM.md) |
 | Building an app | [Python and TypeScript SDK](sdk/README.md) |
-| Working with an AI agent | [Runbook](CRUST.md), [skill file](SKILL.md), or the MCP server at `https://crust.trade/mcp` |
+| Working with an AI agent | [Runbook](CRUST.md), [skill file](SKILL.md), or the MCP server at `https://crust.trade/mcp`, which also lists open bounties, research notes and evidence |
 
 ## What you can do
 
@@ -158,7 +156,7 @@ A proof covers only the thing it names. These are the kinds of evidence in this 
 | **Exact-ELF proof** | Lean 4 checks one specific 880-byte transfer program | The loader and the sBPF rules it assumes | [CTC1 transfer](docs/crust-token-native.md) |
 | **Local measurement** | Compute units on listed inputs in a test VM | Any other input, fees, live network behavior | [Benchmarks](#benchmarks) |
 
-The compiler itself is not verified, and none of this is a security audit.
+The compiler itself is not verified, and none of this is a security audit. The [evidence catalog](https://crust.trade/evidence) lists each recorded result, its limits and who has rerun it.
 
 To see this on real protocols, read [Solana protocols in Crust](docs/solana-protocols.md): Percolator, Raydium, Token-2022 and Metaplex, each replayed beside the protocol's own code.
 
@@ -189,13 +187,15 @@ Before you quote a number:
 
 ## Contribute
 
-Bounties pay for independent replays, reviews and offline research. The card at the top reads the public board; GitHub may cache the image. The linked board and API are the current source, with freshness timestamps. [The contribute page](https://bounty.crust.trade/contribute) shows open slots and, once you sign in with GitHub, your own. [BOUNTIES.md](BOUNTIES.md) is the copy in this repository, and the [contributor directory](https://crust.trade/contributors.html) links everyone's public work.
+Bounties pay for independent replays, reviews and offline research. The card at the top reads the public board; GitHub may cache the image. The linked board and API are the current source, with freshness timestamps. [The contribute page](https://bounty.crust.trade/contribute) shows open slots and, once you sign in with GitHub, your own. [BOUNTIES.md](BOUNTIES.md) is the copy in this repository, and the [contributor directory](https://crust.trade/contributors.html) links everyone's public work. The site can send public board data and MCP timing to Axiom; [here is what it records](docs/crust-axiom.md).
 
 1. **Ask first.** Read the terms on the bounty issue, then comment with the slot and your plan. Some slots also ask you to star and fork this repository. Wait for a maintainer to activate you. Only one active slot per GitHub account; finish and receive acceptance before requesting another. Work started before activation does not count toward payment.
 2. **Submit evidence.** A maintainer reviews it and posts acceptance on the issue.
-3. **Claim.** After acceptance, send your payout address through the [claim page](https://bounty.crust.trade/claim) or a DM to @crustlanguage on X. Never post wallet addresses, keys or seed phrases publicly.
+3. **Claim.** The only claim channel is the automated claim form at [crust.trade/claim](https://crust.trade/claim); there are no DM claims. Payout claims open for everyone when Crust reaches 100 accepted bounties. Until then, accepted work stays accepted and nothing is paid. A submitted claim is not a payment. Slots whose original terms made stars and forks optional keep those terms; a star or fork requirement applies only where the slot’s published terms require it. Never post wallet addresses, keys or seed phrases publicly.
 
 Accepted means approved, not paid. A merged PR is not by itself a payout, and there is no escrow. Check each slot’s deadline and original terms.
+
+**Funding plan.** The maintainer is setting up a [Squads](https://squads.so) multisig on Solana and plans to fund it with 50 SOL for Crust development and bounty payouts. It isn't live yet and holds nothing today. Its address will be published here first, so don't trust or send funds to any other address that claims to be it. This is a plan, not a guarantee of payment.
 
 Code is welcome without a bounty too: [CONTRIBUTING.md](CONTRIBUTING.md) has the terms.
 
@@ -205,7 +205,7 @@ Code is welcome without a bounty too: [CONTRIBUTING.md](CONTRIBUTING.md) has the
 
 [`examples/launchpad/`](examples/launchpad/README.md) is an experimental bonding curve written in Crust. The [103/103 rule receipt](examples/launchpad/results/proof.json) is scoped to its pinned compiled artifact; independent reproduction of the Round 3 proof is tracked in [Round 4](https://github.com/Solizardking/Crust/issues/465). **It is unaudited and strictly NO-GO for mainnet.** Do not fund it. [launch.crust.trade](https://launch.crust.trade) is devnet only.
 
-[Beat this curve](https://crust.trade/competition) is an open competition on compute units, over the same 20,000 trades ([rules and entries](examples/launchpad/CHALLENGE.md)). @0sumTX won rounds 1 and 2. Crust leads the frozen Round 3 local replay; [Round 4](https://github.com/Solizardking/Crust/issues/465) targets a sub-100 CU median buy while preserving checks.
+[Beat this curve](https://crust.trade/competition) is an open competition on compute units, over the same 20,000 trades ([rules and entries](examples/launchpad/CHALLENGE.md)). @0sumTX won rounds 1 and 2. Crust leads the frozen Round 3 local replay, with a median buy of 117 CU, sell of 138 and fee claim of 78; [Round 4](https://github.com/Solizardking/Crust/issues/465) targets a sub-100 CU median buy while preserving checks.
 
 ## Deployment
 
@@ -228,4 +228,4 @@ Report security problems privately through [SECURITY.md](SECURITY.md). Reviewers
 
 Copyright © 2026 Solana Clawd. The language and tools are licensed under [Apache 2.0](LICENSES/Apache-2.0.txt). The Crust name, logo, websites and hosted Studio are not. [LICENSING.md](LICENSING.md) explains the split. Crust is independent of the Solana Foundation and Solana Labs.
 
-**Other languages:** [Deutsch](docs/i18n/README.de.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md). Translations may lag behind this page.
+**Other languages:** [Deutsch](docs/i18n/README.de.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Tiếng Việt](docs/i18n/README.vi.md) · [हिन्दी](docs/i18n/README.hi.md) · [Bahasa Melayu](docs/i18n/README.ms.md). Translations may lag behind this page.

@@ -1,0 +1,149 @@
+// Crust Net P0: pure host-side response accounting and resource budgets.
+//
+// Deterministic, bounded u64/bool functions over inert metadata supplied by a
+// trusted local transport adapter. This module performs no networking, no
+// parsing of wire bytes, and grants no network capability to Solana programs.
+//
+// Crust u64 arithmetic is checked (traps on overflow/underflow), so every sum
+// below is guarded by an explicit fit predicate before it is evaluated.
+//
+// Codes
+//   status class : 0 invalid, 1 ok_2xx, 2 redirect_refused_3xx, 3 http_error_4xx_5xx
+//   byte check   : 0 within, 1 body_overflow, 2 body_over_limit,
+//                  3 budget_overflow, 4 budget_over_limit
+//   lifecycle    : 0 active, 1 completed, 2 canceled, 3 timed_out, 4 over_limit
+//   event        : 0 none, 1 complete, 2 cancel, 3 timeout, 4 limit_exceeded
+//   result       : 0 invalid_status, 1 ok, 2 redirect_refused, 3 http_error,
+//                  4 over_limit, 5 canceled, 6 timed_out, 7 incomplete,
+//                  8 length_mismatch, 9 request_limit, 10 invalid_state
+
+// ---- status classification -------------------------------------------------
+
+fn classify_status(status: u64) -> u64 {
+    if 200 <= status <= 299 {
+        1
+    } else if 300 <= status <= 399 {
+        2
+    } else if 400 <= status <= 599 {
+        3
+    } else {
+        0
+    }
+}
+
+// ---- overflow-safe arithmetic ----------------------------------------------
+
+// True iff a + b does not overflow u64.
+fn add_fits(a: u64, b: u64) -> bool {
+    b <= U64_MAX - a
+}
+
+// a + b, or U64_MAX when the sum would overflow (never traps).
+fn sat_add(a: u64, b: u64) -> u64 {
+    if add_fits(a, b) { a + b } else { U64_MAX }
+}
+
+// ---- byte accounting -------------------------------------------------------
+
+// True iff adding this chunk to the accumulated body count overflows u64.
+fn chunk_overflows(accumulated: u64, chunk: u64) -> bool {
+    !add_fits(accumulated, chunk)
+}
+
+// Accumulate one body chunk; saturates at U64_MAX instead of trapping.
+fn chunk_step(accumulated: u64, chunk: u64) -> u64 {
+    sat_add(accumulated, chunk)
+}
+
+// Classify a counted body against the per-response body limit and the total
+// budget. body_overflowed is set by the adapter/accumulator when a chunk sum
+// overflowed u64. Overflow is reported before any limit comparison.
+fn byte_check(body_overflowed: bool, body_bytes: u64, max_body_bytes: u64,
+              budget_used: u64, total_budget_bytes: u64) -> u64 {
+    if body_overflowed {
+        1
+    } else if body_bytes > max_body_bytes {
+        2
+    } else if !add_fits(budget_used, body_bytes) {
+        3
+    } else if budget_used + body_bytes > total_budget_bytes {
+        4
+    } else {
+        0
+    }
+}
+
+// Early refusal: a declared Content-Length above the body limit.
+fn declared_length_ok(has_content_length: bool, content_length: u64, max_body_bytes: u64) -> bool {
+    if has_content_length { content_length <= max_body_bytes } else { true }
+}
+
+// Declared length must equal the received byte count when present.
+fn length_consistent(has_content_length: bool, content_length: u64, body_bytes: u64) -> bool {
+    if has_content_length { content_length == body_bytes } else { true }
+}
+
+// ---- request count ---------------------------------------------------------
+
+// A new request may start only while fewer than max_requests have started.
+fn request_allowed(started: u64, max_requests: u64) -> bool {
+    started < max_requests
+}
+
+// ---- lifecycle -------------------------------------------------------------
+
+fn is_terminal(state: u64) -> bool {
+    1 <= state <= 4
+}
+
+fn is_known_state(state: u64) -> bool {
+    state <= 4
+}
+
+// Terminal states absorb every later event. From active, the event selects
+// the next state; unknown events and the none event leave it active.
+fn transition(state: u64, event: u64) -> u64 {
+    if state != 0 {
+        state
+    } else {
+        match event {
+            1 => 1,
+            2 => 2,
+            3 => 3,
+            4 => 4,
+            _ => 0,
+        }
+    }
+}
+
+// ---- deterministic result classification -----------------------------------
+
+// Precedence: request limit, lifecycle (canceled, timed out, over limit,
+// still active, unknown state), byte limits, declared-length mismatch,
+// then the HTTP status class.
+fn classify_result(status: u64, state: u64, body_overflowed: bool, body_bytes: u64,
+                   max_body_bytes: u64, budget_used: u64, total_budget_bytes: u64,
+                   has_content_length: bool, content_length: u64,
+                   started: u64, max_requests: u64) -> u64 {
+    if !request_allowed(started, max_requests) {
+        9
+    } else if state == 2 {
+        5
+    } else if state == 3 {
+        6
+    } else if state == 4 {
+        4
+    } else if state == 0 {
+        7
+    } else if state != 1 {
+        10
+    } else if byte_check(body_overflowed, body_bytes, max_body_bytes, budget_used, total_budget_bytes) != 0 {
+        4
+    } else if !declared_length_ok(has_content_length, content_length, max_body_bytes) {
+        4
+    } else if !length_consistent(has_content_length, content_length, body_bytes) {
+        8
+    } else {
+        classify_status(status)
+    }
+}

@@ -192,7 +192,7 @@ Tiền thưởng chi trả cho các lần phát lại độc lập, các bài đ
 
 1. **Hỏi trước.** Đọc các điều khoản trong issue tiền thưởng, rồi bình luận nêu suất và kế hoạch của bạn. Một số suất còn yêu cầu bạn star và fork kho này. Hãy chờ người bảo trì kích hoạt bạn. Công việc bắt đầu trước khi được kích hoạt không được tính để thanh toán.
 2. **Gửi bằng chứng.** Người bảo trì sẽ xem xét và đăng chấp nhận trên issue.
-3. **Nhận tiền.** Sau khi được chấp nhận, hãy gửi địa chỉ nhận tiền của bạn qua [trang nhận tiền](https://bounty.crust.trade/claim) hoặc nhắn tin riêng cho @crustlanguage trên X. Đừng bao giờ đăng địa chỉ ví, khóa hay cụm từ hạt giống ở nơi công khai.
+3. **Nhận tiền.** Việc nhận tiền sẽ mở khi Crust đạt 100 bounty được chấp nhận. Cho đến lúc đó, công việc đã được chấp nhận vẫn giữ nguyên và bạn chưa cần gửi địa chỉ. Khi đã mở, hãy gửi riêng tư qua [trang nhận tiền](https://bounty.crust.trade/claim). Đừng bao giờ đăng địa chỉ ví, khóa hay cụm từ hạt giống ở nơi công khai.
 
 Được chấp nhận nghĩa là được duyệt, chưa phải được trả tiền. Một PR đã được merge tự nó không phải là một lần thanh toán, và không có ký quỹ. Hạn gửi bài cho Vòng 3 là **2027-01-06**.
 

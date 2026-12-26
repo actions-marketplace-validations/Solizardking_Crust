@@ -196,7 +196,7 @@ Bounties स्वतंत्र replays, reviews और offline research क�
 
 1. **पहले पूछें।** Bounty issue पर terms पढ़ें, फिर slot और अपनी योजना के साथ comment करें। कुछ slots आपसे इस repository को star और fork करने के लिए भी कहते हैं। किसी maintainer के activate करने की प्रतीक्षा करें। प्रति GitHub account केवल एक active slot; दूसरा माँगने से पहले पहले slot को पूरा करें और acceptance प्राप्त करें। Activation से पहले शुरू किया गया काम payment में नहीं गिना जाता।
 2. **Evidence जमा करें।** एक maintainer उसकी review करता है और issue पर acceptance post करता है।
-3. **Claim करें।** Acceptance के बाद, अपना payout address [claim page](https://bounty.crust.trade/claim) से या X पर @crustlanguage को DM करके भेजें। Wallet addresses, keys या seed phrases कभी सार्वजनिक रूप से post न करें।
+3. **Claim करें।** Claim का एकमात्र माध्यम [crust.trade/claim](https://crust.trade/claim) पर automated claim form है; DM से claim नहीं होते। Payout claims सभी के लिए तब खुलते हैं जब Crust 100 accepted bounties तक पहुँचता है। तब तक accepted काम accepted ही रहता है और कोई भुगतान नहीं होता। Wallet addresses, keys या seed phrases कभी सार्वजनिक रूप से post न करें।
 
 Accepted का मतलब है approved, paid नहीं। केवल एक merged PR अपने आप में payout नहीं है, और कोई escrow नहीं है। हर slot की deadline और मूल terms जाँचें।
 

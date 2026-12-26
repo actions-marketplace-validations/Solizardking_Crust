@@ -145,8 +145,12 @@ test("only the owner reviews, and an approved address is locked", async (t) => {
   assert.equal(seen.address, WALLET);
   assert.equal((await list()).waiting[0].can_claim, false);
   assert.equal((await s.post("/api/review/claims/a", winner, { action: "approve", digest: seen.digest })).status, 403);
-  // The winner swaps the address after the owner opened the page.
-  await s.post("/api/claims/a", winner, { ...good, address: OTHER, address_again: OTHER });
+  // A second submission while the claim waits for review is a duplicate: refused, nothing overwritten.
+  assert.equal((await s.post("/api/claims/a", winner, { ...good, address: OTHER, address_again: OTHER })).status, 409);
+  assert.equal((await list()).claims[0].address, WALLET);
+  // The winner can change the address only after the maintainer reopens the claim.
+  assert.equal((await s.post("/api/review/claims/a", owner, { action: "reopen", digest: seen.digest })).status, 200);
+  assert.equal((await s.post("/api/claims/a", winner, { ...good, address: OTHER, address_again: OTHER })).status, 200);
   assert.equal((await s.post("/api/review/claims/a", owner, { action: "approve", digest: seen.digest })).status, 409);
   const now = (await list()).claims[0];
   assert.equal((await s.post("/api/review/claims/a", owner, { action: "approve", digest: now.digest })).status, 200);

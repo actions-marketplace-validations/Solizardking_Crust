@@ -1,0 +1,64 @@
+{
+  "elf_bytes": 840,
+  "elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+  "final_account": {
+    "cap": 100,
+    "saved": 100
+  },
+  "limitations": [
+    "local LiteSVM only",
+    "signature verification disabled in SDK test VM",
+    "not a ledger replay, consensus implementation, network client or validator",
+    "no real funds, wallet, RPC, network connection or mainnet deployment"
+  ],
+  "proof_status": "proved",
+  "reference_agreement": 6,
+  "rules_proved": 2,
+  "schema": "crust-client/local-replay/v1",
+  "scope": "fixed synthetic accounting fixture",
+  "source_sha256": "e7d2d2b437a1d190371c30fa5f2c1dfb8e0480ee43f9fb880da5375ab27b4c59",
+  "steps": [
+    {
+      "accepted": true,
+      "after": 60,
+      "amount": "60",
+      "before": 0,
+      "data_sha256": "d020ac52c3b88fc9766225278a6860b283c20686bac19d1ac6c488fe2481edeb"
+    },
+    {
+      "accepted": false,
+      "after": 60,
+      "amount": "50",
+      "before": 60,
+      "data_sha256": "d020ac52c3b88fc9766225278a6860b283c20686bac19d1ac6c488fe2481edeb"
+    },
+    {
+      "accepted": true,
+      "after": 100,
+      "amount": "40",
+      "before": 60,
+      "data_sha256": "49172b128091e07814f0471b9917b5fc8710a43f892ae6d6c19af139c752bf22"
+    },
+    {
+      "accepted": true,
+      "after": 100,
+      "amount": "0",
+      "before": 100,
+      "data_sha256": "49172b128091e07814f0471b9917b5fc8710a43f892ae6d6c19af139c752bf22"
+    },
+    {
+      "accepted": false,
+      "after": 100,
+      "amount": "1",
+      "before": 100,
+      "data_sha256": "49172b128091e07814f0471b9917b5fc8710a43f892ae6d6c19af139c752bf22"
+    },
+    {
+      "accepted": false,
+      "after": 100,
+      "amount": "18446744073709551615",
+      "before": 100,
+      "data_sha256": "49172b128091e07814f0471b9917b5fc8710a43f892ae6d6c19af139c752bf22"
+    }
+  ]
+}

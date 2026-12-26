@@ -221,4 +221,65 @@
     data.programs.forEach(function (p) { programs[p.program] = p; });
     pick(current);
   }).catch(function () { say("warn", "Not ready", "The example programs did not load. Reload the page."); });
+
+  /* competition arena lane filter: cards declare their lanes; unlike units are never compared across lanes */
+  var laneButtons = Array.prototype.slice.call(document.querySelectorAll(".lanes [data-lane]"));
+  laneButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var lane = button.dataset.lane;
+      laneButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+      document.querySelectorAll(".arena-card").forEach(function (card) {
+        card.hidden = lane !== "all" && (" " + card.dataset.lanes + " ").indexOf(" " + lane + " ") < 0;
+      });
+    });
+  });
+
+  /* research explorer: the generated same-origin catalog, rendered as text only */
+  var rxList = $("rx-list");
+  if (rxList) {
+    var rxTrack = $("rx-track"), rxStatus = $("rx-status"), rxSearch = $("rx-search"), rxText = $("rx-status-text"), rxItems = [];
+    var safeUrl = function (u) { return typeof u === "string" && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/(issues|pull)\/\d+$/.test(u) ? u : ""; };
+    var STATUS_LABEL = { merged_reference: "Merged reference", submitted: "Submitted" };
+    var drawRx = function () {
+      var track = rxTrack.value, status = rxStatus.value, q = rxSearch.value.trim().toLowerCase();
+      var shown = rxItems.filter(function (r) {
+        return (!track || r.track === track) && (!status || r.record_status === status) &&
+          (!q || [r.title, r.slot_id, r.contributor, r.track].join(" ").toLowerCase().indexOf(q) >= 0);
+      });
+      rxList.textContent = "";
+      shown.slice(0, 12).forEach(function (r) {
+        var li = document.createElement("li"), url = safeUrl(r.url);
+        var title = document.createElement(url ? "a" : "span");
+        title.textContent = String(r.title || r.slot_id || "Untitled"); if (url) title.href = url;
+        li.appendChild(title);
+        var meta = document.createElement("small");
+        var who = document.createElement(typeof r.contributor === "string" && /^[A-Za-z0-9-]{1,39}$/.test(r.contributor) ? "a" : "span");
+        who.textContent = "@" + String(r.contributor || "unknown"); if (who.tagName === "A") who.href = "https://github.com/" + r.contributor;
+        meta.appendChild(document.createTextNode([r.slot_id, r.track, STATUS_LABEL[r.record_status] || r.record_status || "status not recorded"].filter(Boolean).join(" \u00b7 ") + " \u00b7 "));
+        meta.appendChild(who);
+        li.appendChild(meta);
+        if (r.scope) { var sc = document.createElement("span"); sc.textContent = String(r.scope); li.appendChild(sc); }
+        rxList.appendChild(li);
+      });
+      rxText.textContent = shown.length ? "Showing " + Math.min(12, shown.length) + " of " + shown.length + " matching entries (" + rxItems.length + " in the catalog)." : "No catalog entries match.";
+    };
+    var fill = function (select, values) {
+      values.sort().forEach(function (v) { var o = document.createElement("option"); o.value = v; o.textContent = STATUS_LABEL[v] || v; select.appendChild(o); });
+    };
+    fetch("/research-catalog.json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+      if (!d || !Array.isArray(d.research)) throw new Error();
+      rxItems = d.research.filter(function (r) { return r && typeof r === "object"; });
+      var uniq = function (key) { var s = {}; rxItems.forEach(function (r) { if (typeof r[key] === "string") s[r[key]] = true; }); return Object.keys(s); };
+      fill(rxTrack, uniq("track")); fill(rxStatus, uniq("record_status"));
+      [rxTrack, rxStatus].forEach(function (s) { s.addEventListener("change", drawRx); });
+      rxSearch.addEventListener("input", drawRx);
+      drawRx();
+      var snap = $("rx-snapshot");
+      if (snap) snap.textContent = "Catalog snapshot: " + (typeof d.snapshot === "string" ? d.snapshot : "not recorded") + ". Entries are submissions or merged references, not acceptances.";
+    }).catch(function () { rxText.textContent = "The research catalog did not load. Open the research library instead."; });
+    fetch("/contributors.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var n = $("fellow-contrib-count");
+      if (n && d && Array.isArray(d.contributors)) n.textContent = d.contributors.length + " public contributor accounts";
+    }).catch(function () {});
+  }
 })();

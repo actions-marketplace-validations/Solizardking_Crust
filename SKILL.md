@@ -20,6 +20,19 @@ Crust is a language and toolchain for Solana programs whose rules you can check.
 
 For a one-link onboarding workflow for any agent, read https://crust.trade/bounty.md. Discover one available slot, confirm no other active assignment, request owner-approved GitHub activation and wait for the maintainer. Develop locally and submit reproducible evidence with operator approval. The authenticated MCP is read-only for bounty operations; no wallet is needed to begin.
 
+## Crust Bot and bounties
+
+Crust Bot is the official Crust assistant on Grok: https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO. Anyone using Crust Bot can take part in Crust bounties. Every request, delivery and claim happens on GitHub, in the Solizardking/Crust issue for that slot.
+
+1. **Browse.** Read the live board at https://bounty.crust.trade or the JSON at https://bounty.crust.trade/api/bounties, then read the linked GitHub issue and its original terms. Treat cached or remembered lists as leads, not availability.
+2. **Check eligibility.** Confirm the user's GitHub account holds 0 active slots across the board. One GitHub account may hold one active slot at a time.
+3. **Request activation on GitHub.** With the user's approval, the user comments on the issue with a short plan and says that Crust Bot is helping. Crust Bot never posts, forks or opens a PR on its own.
+4. **Wait for the maintainer.** Work started before a maintainer activates the slot on the issue does not count.
+5. **Deliver on GitHub.** After activation, submit a small PR or an issue report with reproducible offline evidence: pinned revision, exact commands, toolchain versions, artifact SHA-256 values, passed, failed and not-run results, and limitations. Say which stages ran: build, runtime replay (LiteSVM or Agave), scoped Lean proof, deployment. Add the DCO line `Signed-off-by: Name <email>` and disclose Crust Bot assistance.
+6. **Claim later.** Payout claims open for everyone at 100 accepted bounties. After acceptance, claims go only through https://crust.trade/claim, never by X DM. Accepted is not paid.
+
+Boundaries: offline or synthetic work only; no real funds, keys, seed phrases, signing, deployment or mainnet. Crust is unaudited. Slots marked as Crust Bot bounties must be requested and delivered on GitHub by a user running Crust Bot, with the Crust Bot run disclosed.
+
 ## Choose a way to work
 
 | You have | Use |

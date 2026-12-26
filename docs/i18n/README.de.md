@@ -196,7 +196,7 @@ Bounties zahlen für unabhängige Wiederholungen, Reviews und Offline-Forschung.
 
 1. **Fragen Sie zuerst.** Lesen Sie die Bedingungen auf dem Bounty-Issue und kommentieren Sie dann mit dem Slot und Ihrem Plan. Manche Slots bitten außerdem darum, dieses Repository zu sternen und zu forken. Warten Sie, bis ein Maintainer Sie aktiviert. Nur ein aktiver Slot pro GitHub-Konto; schließen Sie einen Slot ab und erhalten Sie die Annahme, bevor Sie einen weiteren anfragen. Arbeit, die vor der Aktivierung begonnen wurde, zählt nicht für die Zahlung.
 2. **Reichen Sie Belege ein.** Ein Maintainer prüft sie und postet die Annahme auf dem Issue.
-3. **Fordern Sie die Zahlung an.** Senden Sie nach der Annahme Ihre Auszahlungsadresse über die [Claim-Seite](https://bounty.crust.trade/claim) oder per DM an @crustlanguage auf X. Posten Sie Wallet-Adressen, Schlüssel oder Seed-Phrasen niemals öffentlich.
+3. **Fordern Sie die Zahlung an.** Auszahlungen können beantragt werden, sobald Crust 100 akzeptierte Bounties erreicht. Bis dahin bleibt akzeptierte Arbeit akzeptiert, und Sie müssen keine Adresse senden. Danach reichen Sie sie privat über die [Claim-Seite](https://bounty.crust.trade/claim) ein. Posten Sie Wallet-Adressen, Schlüssel oder Seed-Phrasen niemals öffentlich.
 
 Akzeptiert heißt genehmigt, nicht ausgezahlt. Ein gemergter PR ist für sich allein keine Auszahlung, und es gibt kein Escrow. Prüfen Sie die Frist und die ursprünglichen Bedingungen jedes Slots.
 

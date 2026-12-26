@@ -41,6 +41,27 @@ export function computeTotals(slots) {
 }
 const round = (x) => Math.round(x * 1e9) / 1e9;
 
+// Universal payout cutover: the owner's goal is that payout claims open for everyone once 100
+// bounties are accepted. Paid slots were accepted first, so they still count toward the goal.
+// This is separate from whether the private claim form is configured and reachable.
+export const UNIVERSAL_CLAIMS_THRESHOLD = 100;
+export function claimsCutover(slots, formAvailable) {
+  const accepted = slots.filter((s) => s.status === "accepted" || s.status === "paid").length;
+  const reached = accepted >= UNIVERSAL_CLAIMS_THRESHOLD;
+  return {
+    claim_form_available: !!formAvailable,
+    universal_claims_threshold: UNIVERSAL_CLAIMS_THRESHOLD,
+    accepted_for_cutover: accepted,
+    universal_claims_open: reached,
+    // Legacy field. It used to mirror form availability, which read as "claims are open for everyone".
+    // It now means the universal cutover: the form is available AND 100 accepted bounties are reached.
+    claims_open: !!formAvailable && reached,
+    claims_open_meaning: "claims_open is true only when the claim form is available and at least " +
+      UNIVERSAL_CLAIMS_THRESHOLD + " bounties are accepted (universal payout cutover). " +
+      "claim_form_available says whether the private claim form is configured. Submitting a claim is not a payment.",
+  };
+}
+
 function validateLedger(ledger) {
   if (!ledger || !Array.isArray(ledger.slots)) throw new Error("ledger has no slots array");
   for (const s of ledger.slots) {
@@ -354,7 +375,7 @@ export function createServer(opts = {}) {
         if (issue) slots = slots.filter((s) => String(s.issue) === issue);
         return sendJson(req, res, 200, {
           repo: ledger.repo,
-          claims_open: claims.open,
+          ...claimsCutover(ledger.slots, claims.open),
           site: ledger.site,
           payout_deadline: ledger.payout_deadline,
           payout_channel: ledger.payout_channel,

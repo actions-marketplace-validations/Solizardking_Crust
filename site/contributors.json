@@ -155,6 +155,22 @@
       "community_entries": []
     },
     {
+      "github": "Ashlad77",
+      "bounties": [
+        {
+          "slot_id": "JUP-01",
+          "title": "Jupiter: deterministic fictional quote normalization",
+          "issue": "https://github.com/Solizardking/Crust/issues/650",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/650#issuecomment-8084469036"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "azadmancha",
       "bounties": [
         {
@@ -207,6 +223,23 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/471#issuecomment-8067973784"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "CedarloopDataAI",
+      "bounties": [
+        {
+          "slot_id": "JUP-02",
+          "title": "Jupiter: synthetic quote precision and rounding",
+          "issue": "https://github.com/Solizardking/Crust/issues/651",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/651#issuecomment-8086473857",
+            "https://github.com/Solizardking/Crust/issues/651#issuecomment-8084469436"
           ]
         }
       ],
@@ -271,9 +304,11 @@
           "slot_id": "CA-01",
           "title": "Crust Anything: TheAlgorithms/Rust automatic translation",
           "issue": "https://github.com/Solizardking/Crust/issues/512",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/660",
+            "https://github.com/Solizardking/Crust/pull/660#issuecomment-8085141248",
             "https://github.com/Solizardking/Crust/issues/512#issuecomment-8073226720"
           ]
         }
@@ -444,6 +479,16 @@
             "https://github.com/Solizardking/Crust/pull/506#issuecomment-8069921203",
             "https://github.com/Solizardking/Crust/issues/444#issuecomment-8070345387"
           ]
+        },
+        {
+          "slot_id": "RAY-02",
+          "title": "Raydium: synthetic liquidity share arithmetic",
+          "issue": "https://github.com/Solizardking/Crust/issues/655",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/655#issuecomment-8084470943"
+          ]
         }
       ],
       "community_entries": []
@@ -581,6 +626,18 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/235#issuecomment-8011545821"
+          ]
+        },
+        {
+          "slot_id": "MET-02",
+          "title": "Meteora: synthetic fee allocation conformance",
+          "issue": "https://github.com/Solizardking/Crust/issues/653",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/669",
+            "https://github.com/Solizardking/Crust/pull/669#issuecomment-8084819638",
+            "https://github.com/Solizardking/Crust/issues/653#issuecomment-8084470118"
           ]
         }
       ],
@@ -743,6 +800,16 @@
             "https://github.com/Solizardking/Crust/pull/583#issuecomment-8077889316",
             "https://github.com/Solizardking/Crust/issues/560#issuecomment-8074049529"
           ]
+        },
+        {
+          "slot_id": "RAY-01",
+          "title": "Raydium: CPMM quote arithmetic reproducibility",
+          "issue": "https://github.com/Solizardking/Crust/issues/654",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/654#issuecomment-8084470554"
+          ]
         }
       ],
       "community_entries": []
@@ -790,6 +857,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/485#issuecomment-8067733959"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "naanoohaanaa",
+      "bounties": [
+        {
+          "slot_id": "PUMP-02",
+          "title": "Pump: synthetic launch accounting lifecycle",
+          "issue": "https://github.com/Solizardking/Crust/issues/649",
+          "status": "conditional",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/649#issuecomment-8084468648"
           ]
         }
       ],
@@ -848,6 +931,18 @@
             "https://github.com/Solizardking/Crust/pull/280",
             "https://github.com/Solizardking/Crust/issues/252#issuecomment-8016629486",
             "https://github.com/Solizardking/Crust/issues/252#issuecomment-8014262312"
+          ]
+        },
+        {
+          "slot_id": "PUMP-01",
+          "title": "Pump: synthetic quote rounding conformance",
+          "issue": "https://github.com/Solizardking/Crust/issues/648",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/681",
+            "https://github.com/Solizardking/Crust/pull/681#issuecomment-8086473321",
+            "https://github.com/Solizardking/Crust/issues/648#issuecomment-8084468220"
           ]
         }
       ],
@@ -936,6 +1031,18 @@
             "https://github.com/Solizardking/Crust/pull/538",
             "https://github.com/Solizardking/Crust/pull/538#issuecomment-8076167371",
             "https://github.com/Solizardking/Crust/issues/519#issuecomment-8071798591"
+          ]
+        },
+        {
+          "slot_id": "MET-01",
+          "title": "Meteora: synthetic liquidity-position bookkeeping",
+          "issue": "https://github.com/Solizardking/Crust/issues/652",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/670",
+            "https://github.com/Solizardking/Crust/pull/670#issuecomment-8086474730",
+            "https://github.com/Solizardking/Crust/issues/652#issuecomment-8084469724"
           ]
         }
       ],
@@ -1044,9 +1151,11 @@
           "slot_id": "MPL-02",
           "title": "Crust × Metaplex: Inert agent directory fixtures",
           "issue": "https://github.com/Solizardking/Crust/issues/587",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/639",
+            "https://github.com/Solizardking/Crust/pull/639#issuecomment-8080423734",
             "https://github.com/Solizardking/Crust/issues/587#issuecomment-8075957632"
           ]
         }
@@ -1319,6 +1428,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/547#issuecomment-8076024746"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "webski101",
+      "bounties": [
+        {
+          "slot_id": "BOT-01",
+          "title": "Crust Bot: one-shot onboarding and first verified .crust program receipt",
+          "issue": "https://github.com/Solizardking/Crust/issues/664",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/664#issuecomment-8086462446"
           ]
         }
       ],

@@ -8,7 +8,7 @@
     activated_report_pending: "Activated: report pending",
     activated_pr_pending: "Activated: PR pending",
     report_submitted: "Report posted: awaiting review",
-    accepted_awaiting_address: "Accepted: awaiting payout address (private DM)",
+    accepted_awaiting_address: "Accepted: awaiting payout address (claim form at crust.trade/claim)",
     paid: "Paid"
   };
   var LABEL = { open: "Open", active: "Active", accepted: "Accepted · payout pending", paid: "Paid" };
@@ -133,7 +133,7 @@
       var amt = s.paid_amount !== null && s.paid_amount !== undefined ? s.paid_amount + " " + (s.paid_asset || "SOL") + " · " : "";
       actions.appendChild(link(s.receipt_url, "✓ Paid " + amt + "view on Solscan ↗", "receipt"));
       hasPrimary = true;
-    } else if (s.status === "accepted" && state.data.claims_open) {
+    } else if (s.status === "accepted" && (state.data.claim_form_available ?? state.data.claims_open)) {
       actions.appendChild(link("/claim", "Claim your payout →", "cta"));
       hasPrimary = true;
     } else if (s.status === "open") {
