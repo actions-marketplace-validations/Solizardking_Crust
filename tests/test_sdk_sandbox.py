@@ -207,6 +207,29 @@ class TypedIoTest(unittest.TestCase):
         self.assertEqual(div0.error.kind, "DivByZero")
         self.assertEqual(div0.error.code, "CSB-E007")
 
+    def test_muldiv_and_ceildiv_match_interpreter(self):
+        source = """
+fn fee_micro(notional_micro: u64, fee_bps: u64, scale: u64) -> u64 {
+    muldiv(notional_micro, fee_bps, scale)
+}
+
+fn fee_ceil(notional_micro: u64, fee_bps: u64, scale: u64) -> u64 {
+    ceildiv(notional_micro, fee_bps, scale)
+}
+"""
+        floor = run(source, "fee_micro", [1_000_000, 1, 10_000])  # pragma: allowlist secret
+        self.assertTrue(floor.ok, floor.error)
+        self.assertEqual(floor.value, 100)
+        ceil = run(source, "fee_ceil", [1_000_001, 1, 10_000])  # pragma: allowlist secret
+        self.assertTrue(ceil.ok, ceil.error)
+        self.assertEqual(ceil.value, 101)
+        div0 = run(source, "fee_micro", [1, 1, 0])
+        self.assertFalse(div0.ok)
+        self.assertEqual(div0.error.kind, "DivByZero")
+        wide = run(source, "fee_micro", [MAX, MAX, 1])
+        self.assertFalse(wide.ok)
+        self.assertEqual(wide.error.kind, "ArithmeticOverflow")
+
     def test_assertion_failure(self):
         result = run(ARITH_SOURCE, "fee_floor", [1000, 10001])
         self.assertFalse(result.ok)

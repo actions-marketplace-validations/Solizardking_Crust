@@ -52,6 +52,22 @@ def __crust_mod(a, b):
     return a % b
 
 
+def __crust_bitnot(a):
+    return (~a) & U64_MAX
+
+
+def __crust_bitand(a, b):
+    return (a & b) & U64_MAX
+
+
+def __crust_bitor(a, b):
+    return (a | b) & U64_MAX
+
+
+def __crust_bitxor(a, b):
+    return (a ^ b) & U64_MAX
+
+
 def __crust_muldiv(a, b, d, ceil=False):
     if d == 0:
         raise CrustTrap("division by zero")
@@ -193,6 +209,8 @@ class _Gen:
         if isinstance(node, A.Ident):
             return "U64_MAX" if node.name == "U64_MAX" else node.name
         if isinstance(node, A.Unary):
+            if node.op == "~":
+                return f"__crust_bitnot({self._expr(node.expr)})"
             return f"(not {self._expr(node.expr)})"
         if isinstance(node, A.BinOp):
             left = self._expr(node.left)
@@ -202,7 +220,8 @@ class _Gen:
             if node.op == "||":
                 return f"({left} or {right})"
             helper = {"+" : "__crust_add", "-": "__crust_sub", "*": "__crust_mul",
-                      "/": "__crust_div", "%": "__crust_mod"}[node.op]
+                      "/": "__crust_div", "%": "__crust_mod",
+                      "&": "__crust_bitand", "|": "__crust_bitor", "^": "__crust_bitxor"}[node.op]
             return f"{helper}({left}, {right})"
         if isinstance(node, A.Compare):
             parts = [self._expr(node.first)]

@@ -6,7 +6,8 @@
 | Mainnet is read-only | Studio reads balances and accounts. It gives no mainnet deploy commands unless whoever runs the server sets `CRUST_STUDIO_MAINNET=1`, and even then it never signs or sends |
 | Builds are confined | Each build runs in its own process, with no server secrets, a 30-second deadline, 20 seconds of CPU, 3 GB of memory and four builds at a time. On Linux systems that allow it, the process has no network |
 | Links | **Copy link** puts the whole file in the part of the address after `#`, which browsers do not send to a server. Anyone with the link can read the file. Opening a link never replaces a file you changed, and never builds anything until you ask |
-| Quotas | 30 builds a minute for each network address |
+| Quotas | 30 builds a minute for each network address. On the hosted Studio, Crust faucet claims are limited per caller and per cluster wallet. Registered bot claims are also limited per handle. A rejected claim does not spend the other faucet quotas. New bot handles are limited per caller and globally |
+| Cluster airdrop | `POST /api/solana/airdrop` stays available on local Studio. Hosted Studio refuses it; the playground uses the Crust faucet |
 | Cloud machines need GitHub | On the hosted Studio you sign in with GitHub before you can start or use a cloud machine, job or task. That sign-in asks for no repository access; pushing to GitHub is a separate one that does. Each account gets 10 starts in 10 minutes, and only its own machines. Editing, checking and compiling need no account |
 | Networks prove themselves | EdgeNet, devnet and mainnet show as verified only after the endpoint returns the pinned genesis hash. A custom RPC gets the same check |
 
@@ -26,6 +27,8 @@ Change the source and the panel says that it is out of date. A replay is a test,
 ## Limits
 
 - The genesis check shows which network an endpoint claims to serve. A dishonest endpoint can still lie about balances.
-- Key detection knows common field names and the JSON array format. It does not recognise every way to paste a key.
+- Key detection knows common and nested secret field names, the JSON array format, a pasted 64-byte base58 secret key, a 128-character hex encoding of 64 bytes, and token-shaped secret markers. Marker checks use token boundaries and a minimum length, so ordinary source, names, branches, and commands that merely contain a marker substring stay accepted. It does not recognise every way to paste a key. Requests nested deeper than the scan limit, or with too many values, are refused. SHA-256 digests, public keys, and GitHub tokens on the push route stay accepted.
+- Faucet claims and local airdrops require a canonical prime-order wallet address. Program ids and PDAs stay accepted on read routes.
 - Quotas are held in memory and restart with the server.
+- New-handle limits slow faucet farming by minting fresh bot names. They do not bind a handle to a wallet, so rotating network addresses can still mint more handles over time.
 - Any GitHub account can sign in, so sign-in limits abuse but does not end it. See the open items in the [audit guide](audit-guide.md).

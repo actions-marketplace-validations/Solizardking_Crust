@@ -1,0 +1,264 @@
+{
+  "address": "11111111111111111111111111111111",
+  "metadata": {
+    "name": "crust_perps_accounting",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Anchor IDL exported from crust/anchor-abi/v1 for Crust program crust_perps_accounting."
+  },
+  "instructions": [
+    {
+      "name": "fee_floor_lots",
+      "discriminator": [
+        154,
+        81,
+        239,
+        240,
+        69,
+        193,
+        107,
+        28
+      ],
+      "accounts": [
+        {
+          "name": "out",
+          "writable": true,
+          "signer": false
+        }
+      ],
+      "args": [
+        {
+          "name": "lots",
+          "type": "u64"
+        },
+        {
+          "name": "ticks",
+          "type": "u64"
+        },
+        {
+          "name": "fee_bps",
+          "type": "u64"
+        }
+      ],
+      "docs": [
+        "floor(lots * ticks * fee_bps / fee_denom_bps). PERPS lots/ticks units."
+      ]
+    },
+    {
+      "name": "funding_floor_lots",
+      "discriminator": [
+        129,
+        254,
+        111,
+        116,
+        53,
+        122,
+        17,
+        189
+      ],
+      "accounts": [
+        {
+          "name": "out",
+          "writable": true,
+          "signer": false
+        }
+      ],
+      "args": [
+        {
+          "name": "lots",
+          "type": "u64"
+        },
+        {
+          "name": "ticks",
+          "type": "u64"
+        },
+        {
+          "name": "funding_ppm",
+          "type": "u64"
+        }
+      ],
+      "docs": [
+        "floor(lots * ticks * funding_ppm / funding_denom_ppm). PERPS funding_ppm units."
+      ]
+    },
+    {
+      "name": "fee_micro",
+      "discriminator": [
+        199,
+        68,
+        163,
+        253,
+        168,
+        59,
+        192,
+        24
+      ],
+      "accounts": [
+        {
+          "name": "out",
+          "writable": true,
+          "signer": false
+        }
+      ],
+      "args": [
+        {
+          "name": "notional_micro",
+          "type": "u64"
+        },
+        {
+          "name": "fee_bps",
+          "type": "u64"
+        },
+        {
+          "name": "scale",
+          "type": "u64"
+        }
+      ],
+      "docs": [
+        "floor(notional_micro * fee_bps / scale). Imperial wide_fee units."
+      ]
+    },
+    {
+      "name": "funding_micro",
+      "discriminator": [
+        156,
+        131,
+        18,
+        203,
+        99,
+        155,
+        110,
+        134
+      ],
+      "accounts": [
+        {
+          "name": "out",
+          "writable": true,
+          "signer": false
+        }
+      ],
+      "args": [
+        {
+          "name": "notional_micro",
+          "type": "u64"
+        },
+        {
+          "name": "rate_e9",
+          "type": "u64"
+        },
+        {
+          "name": "seconds",
+          "type": "u64"
+        }
+      ],
+      "docs": [
+        "Two-step floor funding: hour = floor(notional_micro * rate_e9 / 1e9); pay = floor(hour * seconds / 3600)."
+      ]
+    },
+    {
+      "name": "admit_error",
+      "discriminator": [
+        199,
+        216,
+        101,
+        131,
+        37,
+        93,
+        209,
+        137
+      ],
+      "accounts": [
+        {
+          "name": "out",
+          "writable": true,
+          "signer": false
+        }
+      ],
+      "args": [
+        {
+          "name": "kind",
+          "type": "u64"
+        },
+        {
+          "name": "seq",
+          "type": "u64"
+        },
+        {
+          "name": "ts_ms",
+          "type": "u64"
+        },
+        {
+          "name": "prev_seq",
+          "type": "u64"
+        },
+        {
+          "name": "prev_ts_ms",
+          "type": "u64"
+        },
+        {
+          "name": "event_count",
+          "type": "u64"
+        }
+      ],
+      "docs": [
+        "Event admission code. prev_seq == u64_max returns 2 and does not overflow."
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "AccountingOut",
+      "discriminator": [
+        160,
+        241,
+        229,
+        137,
+        54,
+        44,
+        157,
+        226
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "AccountingOut",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "value",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "LotsBound",
+      "msg": "lots is zero or above the bound"
+    },
+    {
+      "code": 6001,
+      "name": "TicksBound",
+      "msg": "ticks is zero or above the bound"
+    },
+    {
+      "code": 6002,
+      "name": "FeeBpsBound",
+      "msg": "fee_bps is above the bound"
+    },
+    {
+      "code": 6003,
+      "name": "FundingPpmBound",
+      "msg": "funding_ppm is above the bound"
+    },
+    {
+      "code": 6004,
+      "name": "SeqGap",
+      "msg": "sequence is not previous plus one"
+    }
+  ]
+}

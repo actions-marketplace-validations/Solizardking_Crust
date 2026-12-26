@@ -10,10 +10,11 @@ figures are comparable across both.
 Semantics mirror the Crust reference interpreter (compiler/interp.py in the
 toolchain): u64 arithmetic is checked (overflow, underflow and division by
 zero are traps, never wraparound), && and || short-circuit, chained
-comparisons must hold at every step, blocks introduce scopes, and the only
-builtins are the constant U64_MAX and the functions trap(str) -> never and
-assert(bool) -> bool. There are no loops in Crust; recursion is the only
-repetition, which is what the depth limit bounds.
+comparisons must hold at every step, blocks introduce scopes, and the
+builtins are the constant U64_MAX, trap(str) -> never, assert(bool) -> bool,
+and the checked 128-bit ratios muldiv(u64, u64, u64) -> u64 and
+ceildiv(u64, u64, u64) -> u64. There are no loops in Crust; recursion is the
+only repetition, which is what the depth limit bounds.
 
 On top of the reference semantics the sandbox adds the resource discipline
 that is its reason to exist:
@@ -34,7 +35,8 @@ that is its reason to exist:
 * No ambient authority: the evaluator exposes no filesystem, network,
   environment, clock, randomness or credential access, and the IR has no
   construct that names any. A call to any name that is not a function
-  declared in the module (or the two builtins) is an UnboundName error.
+  declared in the module (or the builtins trap/assert/muldiv/ceildiv) is an
+  UnboundName error.
 
 All failures are SandboxError with a stable kind and code; host Python
 exceptions never leak out of run_module.
@@ -374,12 +376,33 @@ class Evaluator:
             if not cond:
                 raise SandboxError("AssertionFailed", "assertion failed")
             return True
+        if name in ("muldiv", "ceildiv"):
+            if len(args) != 3:
+                raise SandboxError(
+                    "TypeMismatch",
+                    f"{name} expects 3 argument(s), found {len(args)}")
+            a = _check_u64(self._expr(args[0]), f"argument 0 of {name}")
+            b = _check_u64(self._expr(args[1]), f"argument 1 of {name}")
+            d = _check_u64(self._expr(args[2]), f"argument 2 of {name}")
+            if d == 0:
+                raise SandboxError("DivByZero", f"division by zero: {name}")
+            # Match compiler/interp.py: full product, floor or ceil, then
+            # reject a quotient that does not fit u64.
+            q, r = divmod(a * b, d)
+            if name == "ceildiv" and r:
+                q += 1
+            if q > U64_MAX:
+                raise SandboxError(
+                    "ArithmeticOverflow",
+                    f"{name}({a}, {b}, {d}) overflows u64")
+            return q
         fn = self.fns.get(name)
         if fn is None:
             raise SandboxError(
                 "UnboundName",
                 f"call to unknown function {name!r}: the sandbox exposes no "
-                f"builtins beyond trap/assert and the module's own functions")
+                f"builtins beyond trap/assert/muldiv/ceildiv and the module's "
+                f"own functions")
         if len(args) != len(fn["params"]):
             raise SandboxError(
                 "TypeMismatch",

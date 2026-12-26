@@ -72,6 +72,8 @@ def _expr(fns, node, env):
     if isinstance(node, A.Ident):
         return env[node.name]
     if isinstance(node, A.Unary):
+        if node.op == "~":
+            return (~_expr(fns, node.expr, env)) & ((1 << 64) - 1)
         return not _expr(fns, node.expr, env)
     if isinstance(node, A.BinOp):
         if node.op == "&&":
@@ -86,6 +88,12 @@ def _expr(fns, node, env):
             return _checked(left - right)
         if node.op == "*":
             return _checked(left * right)
+        if node.op == "&":
+            return left & right
+        if node.op == "|":
+            return left | right
+        if node.op == "^":
+            return left ^ right
         if node.op == "/":
             if right == 0:
                 raise CrustTrap("division by zero")

@@ -105,7 +105,7 @@ class App:
 
     def space(self, account: str) -> int:
         """Bytes to allocate for a new account of this type."""
-        return 8 + sum(_SIZE[t] for _, t in _find(self._fields, account, "account type"))
+        return len(self._tags[account]) + sum(_SIZE[t] for _, t in _find(self._fields, account, "account type"))
 
     def reserve(self, account: str) -> int:
         """Lamports a program account always keeps, so Solana does not delete it."""
@@ -132,9 +132,10 @@ class App:
     def decode(self, account: str, data: bytes) -> dict:
         """Read an account's fields. Check that the account belongs to ``program_id`` before you trust them."""
         fields = _find(self._fields, account, "account type")
-        if len(data) != self.space(account) or bytes(data[:8]) != self._tags[account]:
+        tag = self._tags[account]
+        if len(data) != self.space(account) or bytes(data[:len(tag)]) != tag:
             raise ValueError(f"these bytes are not a {account} account")
-        out, at = {}, 8
+        out, at = {}, len(tag)
         for name, typ in fields:
             raw = bytes(data[at:at + _SIZE[typ]])
             out[name], at = int.from_bytes(raw, "little") if typ == "u64" else address(raw), at + _SIZE[typ]

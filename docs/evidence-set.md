@@ -41,6 +41,20 @@ The schema is `crust/evidence-set/draft-1`. Each row has:
 - Whether the model matches the program. A person has to judge that.
 - Whether a deployed program has these bytes. Matching hashes are not an audit.
 
+## Clean Room preset
+
+A Clean Room certificate (`crust/clean-room-certificate/draft-1`) is built from a `crust/verify-artifact/v1` receipt and Lean `#print axioms` or axiom-gate output. It stores an evidence set, the `SCOPE["not_modelled"]` list from `verify/artifact.py`, and, when a reference ELF is present, a `crust/cu-report-compare/v1` pin.
+
+```bash
+python3 -m verify.evidence_set make clean-room.json --preset clean-room \
+  --subject "counter smoke" --elf counter.so --abi counter \
+  --receipt counter.receipt.json --lean Model.lean --theorems theorem_name \
+  --axioms-text axioms.txt
+python3 -m verify.evidence_set check clean-room.json
+```
+
+`check` rebuilds the rows from those inputs. A Markdown certificate is not an input.
+
 ## Next
 
 Anton does not write this format yet. Here the Lean kernel checks the model directly. The next steps are an Anton export and separate rows in Studio.

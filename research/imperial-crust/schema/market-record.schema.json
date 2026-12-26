@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",  // pragma: allowlist secret
+  "$id": "https://github.com/Solizardking/Crust/research/imperial-crust/schema/market-record.schema.json",
+  "title": "Crust IMP fictional market record v1",
+  "description": "Original Crust fixture schema. Not an Imperial OpenAPI document and not a live wire format.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "record_id", "symbol", "units"],
+  "properties": {
+    "schema": { "const": "crust-imp-market-record/v1" },
+    "record_id": { "type": "string", "pattern": "^FICT:[A-Z0-9-]{1,32}$" },
+    "symbol": { "type": "string", "pattern": "^[A-Z0-9]{2,12}$" },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["notional", "price", "fee", "funding_rate"],
+      "properties": {
+        "notional": { "const": "usd_micro" },
+        "price": { "const": "usd_nano" },
+        "fee": { "const": "bps" },
+        "funding_rate": { "const": "rate_e9_per_hour" }
+      }
+    },
+    "mark_price": { "type": ["string", "null"] },
+    "fill_price": { "type": ["string", "null"] },
+    "verification_price": { "type": ["string", "null"] },
+    "notional_usd": { "type": ["string", "null"] },
+    "funding_rate_pct_per_hour": { "type": ["string", "null"] },
+    "halted": { "type": ["boolean", "null"] },
+    "book_age_ms": { "type": ["integer", "null"], "minimum": 0 },
+    "served_at_ms": { "type": ["integer", "null"], "minimum": 0 }
+  }
+}

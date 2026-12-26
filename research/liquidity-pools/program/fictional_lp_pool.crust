@@ -1,0 +1,189 @@
+// Crust LP: fictional two-asset constant-product pool as a compiled Crust program.
+//
+// Offline research only. The program keeps fictional accounting numbers in its own
+// accounts. It holds no tokens or SOL, has no token accounts, never uses send or
+// close, and moves nothing. It is not a DEX, not a deployed protocol, and makes no
+// compatibility claim about any live protocol. The rules follow ../README.md.
+//
+// Differences from the host-Crust model in ../model/fictional_lp.crust, forced by
+// the program subset (no recursion, no ceildiv):
+//   * The initial deposit takes the claimed shares and checks
+//     shares^2 <= a*b < (shares+1)^2, which is exactly shares = floor(sqrt(a*b)).
+//   * ceil(x / d) is written (x + d - 1) / d, or muldiv plus a remainder test.
+//   * The program sees one position per call, so it checks position.shares <=
+//     pool.lp_supply on deposit, not that all positions together equal lp_supply.
+//   * A failed require stops the instruction; the numeric status codes of the
+//     host model are not returned. Rejection order can differ, the accept/reject
+//     decision is the same on the fixtures.
+//
+// Domain: every reserve, bucket, amount, share count and position balance is at
+// most MAX = 2^32 - 1, so products of two domain values fit in u64.
+
+program fictional_lp_pool;
+
+account Pool {
+    authority: key,
+    reserve_a: u64,
+    reserve_b: u64,
+    lp_supply: u64,
+    bucket_a: u64,
+    bucket_b: u64,
+    fee_bps: u64,
+    protocol_bps: u64,
+
+    always authority == old(authority);
+    always fee_bps == old(fee_bps);
+    always protocol_bps == old(protocol_bps);
+    always reserve_a <= 4294967295 && reserve_b <= 4294967295;
+    always lp_supply <= 4294967295;
+    always bucket_a <= 4294967295 && bucket_b <= 4294967295;
+    always fee_bps <= 1000 && protocol_bps <= fee_bps;
+}
+
+account Position {
+    pool: key,
+    holder: key,
+    shares: u64,
+
+    always pool == old(pool);
+    always holder == old(holder);
+    always shares <= 4294967295;
+}
+
+fn ceil_div(x: u64, d: u64) -> u64 {
+    (x + d - 1) / d
+}
+
+instruction create_pool(pool: new Pool, authority: signer, fee_bps: u64, protocol_bps: u64) {
+    require fee_bps <= 1000;
+    require protocol_bps <= fee_bps;
+    pool.authority = authority;
+    pool.fee_bps = fee_bps;
+    pool.protocol_bps = protocol_bps;
+    pool.reserve_a = 0;
+    pool.reserve_b = 0;
+    pool.lp_supply = 0;
+    pool.bucket_a = 0;
+    pool.bucket_b = 0;
+    ensure pool.reserve_a == 0 && pool.reserve_b == 0 && pool.lp_supply == 0;
+    ensure pool.bucket_a == 0 && pool.bucket_b == 0;
+}
+
+instruction open_position(position: new Position, pool: Pool, holder: signer) {
+    position.pool = pool.address;
+    position.holder = holder;
+    position.shares = 0;
+    ensure position.shares == 0;
+}
+
+// T1: first deposit. claimed_shares must be exactly floor(sqrt(amount_a * amount_b)).
+instruction initial_deposit(pool: mut Pool, position: mut Position, holder: signer,
+                            amount_a: u64, amount_b: u64, claimed_shares: u64) {
+    require position.pool == pool.address && position.holder == holder;
+    require pool.lp_supply == 0 && pool.reserve_a == 0 && pool.reserve_b == 0;
+    require amount_a > 0 && amount_b > 0;
+    require amount_a <= 4294967295 && amount_b <= 4294967295;
+    require claimed_shares > 0 && claimed_shares <= 4294967295;
+    require position.shares == 0;
+    require claimed_shares * claimed_shares <= amount_a * amount_b;
+    if claimed_shares < 4294967295 {
+        require (claimed_shares + 1) * (claimed_shares + 1) > amount_a * amount_b;
+    }
+    pool.reserve_a = amount_a;
+    pool.reserve_b = amount_b;
+    pool.lp_supply = claimed_shares;
+    position.shares = claimed_shares;
+    ensure pool.lp_supply == claimed_shares && position.shares == claimed_shares;
+    ensure pool.reserve_a == amount_a && pool.reserve_b == amount_b;
+}
+
+// T2: proportional deposit of amount_a of A plus the matching amount of B.
+instruction deposit(pool: mut Pool, position: mut Position, holder: signer, amount_a: u64, max_b: u64) {
+    require position.pool == pool.address && position.holder == holder;
+    require pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0;
+    require amount_a > 0 && amount_a <= 4294967295 && max_b <= 4294967295;
+    let matched_b = ceil_div(amount_a * pool.reserve_b, pool.reserve_a);
+    let minted = muldiv(amount_a, pool.lp_supply, pool.reserve_a);
+    require matched_b <= 4294967295;
+    require pool.reserve_a + amount_a <= 4294967295;
+    require pool.reserve_b + matched_b <= 4294967295;
+    require pool.lp_supply + minted <= 4294967295;
+    require minted > 0;
+    require matched_b <= max_b;
+    // A position can never hold more shares than the pool issued.
+    require position.shares <= pool.lp_supply;
+    require position.shares + minted <= 4294967295;
+    pool.reserve_a = pool.reserve_a + amount_a;
+    pool.reserve_b = pool.reserve_b + matched_b;
+    pool.lp_supply = pool.lp_supply + minted;
+    position.shares = position.shares + minted;
+    ensure pool.reserve_a == old(pool.reserve_a) + amount_a;
+    ensure pool.reserve_b >= old(pool.reserve_b);
+    ensure pool.lp_supply == old(pool.lp_supply) + minted;
+    ensure position.shares == old(position.shares) + minted;
+    ensure pool.lp_supply > old(pool.lp_supply);
+}
+
+// T3 / T4: redeem shares for both assets, rounded down.
+instruction redeem(pool: mut Pool, position: mut Position, holder: signer, shares: u64) {
+    require position.pool == pool.address && position.holder == holder;
+    require pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0;
+    require shares > 0 && shares <= 4294967295;
+    require shares <= position.shares;
+    let out_a = muldiv(shares, pool.reserve_a, pool.lp_supply);
+    let out_b = muldiv(shares, pool.reserve_b, pool.lp_supply);
+    require out_a > 0 || out_b > 0;
+    pool.reserve_a = pool.reserve_a - out_a;
+    pool.reserve_b = pool.reserve_b - out_b;
+    pool.lp_supply = pool.lp_supply - shares;
+    position.shares = position.shares - shares;
+    ensure old(pool.reserve_a) - pool.reserve_a == out_a;
+    ensure old(pool.reserve_b) - pool.reserve_b == out_b;
+    ensure old(pool.lp_supply) - pool.lp_supply == shares;
+    ensure position.shares == old(position.shares) - shares;
+    ensure pool.reserve_a <= old(pool.reserve_a) && pool.reserve_b <= old(pool.reserve_b);
+}
+
+// T5: swap A for B, exact input.
+instruction swap_a_to_b(pool: mut Pool, amount_in: u64, min_out: u64) {
+    require pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0;
+    require pool.fee_bps <= 1000 && pool.protocol_bps <= pool.fee_bps;
+    require amount_in > 0 && amount_in <= 4294967295 && min_out <= 4294967295;
+    let fee = if pool.fee_bps == 0 { 0 } else { ceil_div(amount_in * pool.fee_bps, 10000) };
+    let protocol = if pool.fee_bps == 0 { 0 } else { muldiv(fee, pool.protocol_bps, pool.fee_bps) };
+    let net = amount_in - fee;
+    let out = muldiv(pool.reserve_b, net, pool.reserve_a + net);
+    require pool.reserve_a + amount_in - protocol <= 4294967295;
+    require pool.bucket_a + protocol <= 4294967295;
+    require out > 0 && out >= min_out;
+    pool.reserve_a = pool.reserve_a + amount_in - protocol;
+    pool.reserve_b = pool.reserve_b - out;
+    pool.bucket_a = pool.bucket_a + protocol;
+    ensure pool.reserve_a == old(pool.reserve_a) + amount_in - protocol;
+    ensure old(pool.reserve_b) - pool.reserve_b == out;
+    ensure pool.bucket_a == old(pool.bucket_a) + protocol;
+    ensure pool.lp_supply == old(pool.lp_supply);
+    ensure pool.reserve_b < old(pool.reserve_b);
+}
+
+// T6: swap B for A, exact input.
+instruction swap_b_to_a(pool: mut Pool, amount_in: u64, min_out: u64) {
+    require pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0;
+    require pool.fee_bps <= 1000 && pool.protocol_bps <= pool.fee_bps;
+    require amount_in > 0 && amount_in <= 4294967295 && min_out <= 4294967295;
+    let fee = if pool.fee_bps == 0 { 0 } else { ceil_div(amount_in * pool.fee_bps, 10000) };
+    let protocol = if pool.fee_bps == 0 { 0 } else { muldiv(fee, pool.protocol_bps, pool.fee_bps) };
+    let net = amount_in - fee;
+    let out = muldiv(pool.reserve_a, net, pool.reserve_b + net);
+    require pool.reserve_b + amount_in - protocol <= 4294967295;
+    require pool.bucket_b + protocol <= 4294967295;
+    require out > 0 && out >= min_out;
+    pool.reserve_b = pool.reserve_b + amount_in - protocol;
+    pool.reserve_a = pool.reserve_a - out;
+    pool.bucket_b = pool.bucket_b + protocol;
+    ensure pool.reserve_b == old(pool.reserve_b) + amount_in - protocol;
+    ensure old(pool.reserve_a) - pool.reserve_a == out;
+    ensure pool.bucket_b == old(pool.bucket_b) + protocol;
+    ensure pool.lp_supply == old(pool.lp_supply);
+    ensure pool.reserve_a < old(pool.reserve_a);
+}

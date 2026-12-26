@@ -1,0 +1,32 @@
+{
+  "accounting_schema": "crust-perps-accounting-record/v1",
+  "artifact": {
+    "receipt_note": "local replay artifact, not a compiled sBPF proof",
+    "tape_sha256": "9247deb09c22a5ad4754079f363d3f6cd6f55fe725b55bb848167faa02074b49"
+  },
+  "custody": false,
+  "deployed_code_proof": false,
+  "events_applied": 3,
+  "failures": [],
+  "final": {
+    "fee_pot": 3,
+    "long_cash": 4996,
+    "short_cash": 5001
+  },
+  "label": "synthetic-offline",
+  "live_router": false,
+  "market_id": "FICT:SYNTH-PERP-A",
+  "model": {
+    "engine": "compiler.interp + independent integer_ref",
+    "kind": "offline-fictional-accounting"
+  },
+  "ok": true,
+  "quote_validity": false,
+  "returns": false,
+  "schema": "crust-perps-receipt/v1",
+  "source": {
+    "accounting_crust_sha256": "a025f8d86b0ea5317f5af8ac92a209d0d4021c58d61212840f4bd3bab5bb26fc",
+    "events_crust_sha256": "7918f46b6342e0659dcfa29518cb608c6399ca0abe9640637844e84724657265",
+    "integer_ref_sha256": "fa354c1781c3bd5cabfbb4e1e759649cccd8b4911742c50b633bbfc91b2d6fdd"
+  }
+}

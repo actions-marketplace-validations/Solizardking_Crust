@@ -1,0 +1,287 @@
+{
+  "affiliation": "none",
+  "compiler": {
+    "costs.crust": {
+      "ir_sha256": "ff781da9cf147ab1ad72ccc8cc0fdb088996547d8170fafb8dfd08948c82e65f",  // pragma: allowlist secret
+      "python_sha256": "d272d976a2fd7fb1be3bec579b9990c59e94459d8418a5d360ed977cf7e15cc3"  // pragma: allowlist secret
+    },
+    "normalize.crust": {
+      "ir_sha256": "28073577f45532f3372e1bc5e7401cb393487db79d8858dabf9d3e0ec45645ee",  // pragma: allowlist secret
+      "python_sha256": "abdfe01f9109ed302e86a1de6b6de0ebac1534651ecdce3d32d7538c7137979f"  // pragma: allowlist secret
+    },
+    "wide_fee.crust": {
+      "elf_bytes": 1544,  // pragma: allowlist secret
+      "elf_sha256": "4086b66a5e3f7d7335d4ecb3ed6e3b15f8f4deda54304d55c05c9de05bd77b56"  // pragma: allowlist secret
+    }
+  },
+  "costs": [
+    {
+      "display": {
+        "builder_fee": {
+          "builder_bps": 0,
+          "fee_micro": 0,
+          "state": "present"
+        },
+        "fee": {
+          "display_cents": 100,
+          "fee_bps": 1,
+          "fee_micro": 1000000,  // pragma: allowlist secret
+          "notional_micro": 10000000000,  // pragma: allowlist secret
+          "reconciled_micro": 1000000,  // pragma: allowlist secret
+          "remainder_micro": 0,
+          "state": "present"
+        },
+        "funding": {
+          "amount_micro": 0,
+          "exact_micro": 0,
+          "position_pays": true,
+          "rate_e9": 0,
+          "rate_negative": false,
+          "seconds": 0,
+          "state": "present",
+          "twostep": true,
+          "twostep_equals_exact": true
+        },
+        "record_id": "FICT:COST-DOC-FEE",
+        "round_trip_fee": {
+          "fee_micro": 2000000,  // pragma: allowlist secret
+          "state": "present"
+        },
+        "side": "long"
+      },
+      "display_sha256": "276cb532537a8245b95503e1951455f75a12faac6934fea14732aef21e8db2b8",  // pragma: allowlist secret
+      "latency_ns": 68376,  // pragma: allowlist secret
+      "mismatches": [],
+      "record_id": "FICT:COST-DOC-FEE"
+    },
+    {
+      "display": {
+        "builder_fee": {
+          "state": "null"
+        },
+        "fee": {
+          "display_cents": 200,
+          "fee_bps": 1,
+          "fee_micro": 2000000,  // pragma: allowlist secret
+          "notional_micro": 20000000000,  // pragma: allowlist secret
+          "reconciled_micro": 2000000,  // pragma: allowlist secret
+          "remainder_micro": 0,
+          "state": "present"
+        },
+        "funding": {
+          "amount_micro": 4800000,  // pragma: allowlist secret
+          "exact_micro": 4800000,  // pragma: allowlist secret
+          "position_pays": true,
+          "rate_e9": 10000,  // pragma: allowlist secret
+          "rate_negative": false,
+          "seconds": 86400,  // pragma: allowlist secret
+          "state": "present",
+          "twostep": true,
+          "twostep_equals_exact": true
+        },
+        "record_id": "FICT:COST-DOC-FUND",
+        "round_trip_fee": {
+          "fee_micro": 4000000,  // pragma: allowlist secret
+          "state": "present"
+        },
+        "side": "long"
+      },
+      "display_sha256": "79d36d532ac6c2699e98adb46d1d32406bbfad628e983e3f783aa8b992c7d83e",  // pragma: allowlist secret
+      "latency_ns": 45670,  // pragma: allowlist secret
+      "mismatches": [],
+      "record_id": "FICT:COST-DOC-FUND"
+    },
+    {
+      "display": {
+        "builder_fee": {
+          "builder_bps": 10,
+          "fee_micro": 20000000,  // pragma: allowlist secret
+          "state": "present"
+        },
+        "fee": {
+          "display_cents": 200,
+          "fee_bps": 1,
+          "fee_micro": 2000000,  // pragma: allowlist secret
+          "notional_micro": 20000000000,  // pragma: allowlist secret
+          "reconciled_micro": 2000000,  // pragma: allowlist secret
+          "remainder_micro": 0,
+          "state": "present"
+        },
+        "funding": {
+          "amount_micro": 4800000,  // pragma: allowlist secret
+          "exact_micro": 4800000,  // pragma: allowlist secret
+          "position_pays": true,
+          "rate_e9": 10000,  // pragma: allowlist secret
+          "rate_negative": true,
+          "seconds": 86400,  // pragma: allowlist secret
+          "state": "present",
+          "twostep": true,
+          "twostep_equals_exact": true
+        },
+        "record_id": "FICT:COST-SHORT-NEG",
+        "round_trip_fee": {
+          "fee_micro": 4000000,  // pragma: allowlist secret
+          "state": "present"
+        },
+        "side": "short"
+      },
+      "display_sha256": "e7e6835dc6bf86c9fbbb03a1875327c9b3615e0eb38036622bdb90e1d16893ae",  // pragma: allowlist secret
+      "latency_ns": 67616,  // pragma: allowlist secret
+      "mismatches": [],
+      "record_id": "FICT:COST-SHORT-NEG"
+    },
+    {
+      "display": {
+        "builder_fee": {
+          "state": "unavailable"
+        },
+        "fee": {
+          "display_cents": 100,
+          "fee_bps": 1,
+          "fee_micro": 1000000,  // pragma: allowlist secret
+          "notional_micro": 10000000000,  // pragma: allowlist secret
+          "reconciled_micro": 1000000,  // pragma: allowlist secret
+          "remainder_micro": 0,
+          "state": "present"
+        },
+        "funding": {
+          "state": "null"
+        },
+        "record_id": "FICT:COST-MISSING",
+        "round_trip_fee": {
+          "fee_micro": 2000000,  // pragma: allowlist secret
+          "state": "present"
+        },
+        "side": "long"
+      },
+      "display_sha256": "9e476b0aac83dafd8e3d2e4c8a95562aa59710ade68b146dabec11724bdde60b",  // pragma: allowlist secret
+      "latency_ns": 27552,  // pragma: allowlist secret
+      "mismatches": [],
+      "record_id": "FICT:COST-MISSING"
+    },
+    {
+      "display": {
+        "builder_fee": {
+          "builder_bps": 0,
+          "fee_micro": 0,
+          "state": "present"
+        },
+        "fee": {
+          "display_cents": 0,
+          "fee_bps": 1,
+          "fee_micro": 1500,  // pragma: allowlist secret
+          "notional_micro": 15000001,  // pragma: allowlist secret
+          "reconciled_micro": 1500,  // pragma: allowlist secret
+          "remainder_micro": 1500,  // pragma: allowlist secret
+          "state": "present"
+        },
+        "funding": {
+          "amount_micro": 0,
+          "exact_micro": 0,
+          "position_pays": true,
+          "rate_e9": 10000,  // pragma: allowlist secret
+          "rate_negative": false,
+          "seconds": 1,
+          "state": "present",
+          "twostep": true,
+          "twostep_equals_exact": true
+        },
+        "record_id": "FICT:COST-REMAINDER",
+        "round_trip_fee": {
+          "fee_micro": 3000,  // pragma: allowlist secret
+          "state": "present"
+        },
+        "side": "long"
+      },
+      "display_sha256": "6bbc8571acfcff199f94fa271ee5c4178d55647eaa4e253e15a1ff1a46c27963",  // pragma: allowlist secret
+      "latency_ns": 47606,  // pragma: allowlist secret
+      "mismatches": [],
+      "record_id": "FICT:COST-REMAINDER"
+    }
+  ],
+  "docs_pin_date": "2026-12-26",  // pragma: allowlist secret
+  "lanes": [
+    {
+      "id": "IMP-01",
+      "result": "pass",
+      "summary": "Documentation matrix recorded from official docs fetches."
+    },
+    {
+      "id": "IMP-02",
+      "result": "pass",
+      "summary": "Fictional market normalization vs independent decimal reference."
+    },
+    {
+      "id": "IMP-03",
+      "result": "pass",
+      "summary": "Fictional fee and funding display vs independent integer reference."
+    },
+    {
+      "id": "IMP-04",
+      "result": "pass",
+      "summary": "Read-only mock catalog with freshness and error handling."
+    },
+    {
+      "id": "IMP-05",
+      "result": "pass",
+      "summary": "Paper-only evidence replay with deterministic hashes."
+    }
+  ],
+  "limitations": [
+    "Official Imperial OpenAPI field scales were not fetched from the live API.",
+    "Adapter historical integer encodings remain unverified.",
+    "Latency is local fixture processing time, not exchange latency.",
+    "No live quotes, orders, accounts, or personalized recommendations."
+  ],
+  "live_trading": false,
+  "markets": [
+    {
+      "complete_fields": 8,
+      "latency_ns": 166189,  // pragma: allowlist secret
+      "mismatches": [],
+      "normalized_sha256": "2b0ed8161b8878bc26b1f428a96f23cdb34795865f0d8f5edd8206f57cc4f01e",  // pragma: allowlist secret
+      "nullable_or_absent": 0,
+      "record_id": "FICT:MKT-AAA"
+    },
+    {
+      "complete_fields": 2,
+      "latency_ns": 50475,  // pragma: allowlist secret
+      "mismatches": [],
+      "normalized_sha256": "b9aa5e4222f779788201b20f2d51fa92f081a34d10dc0f70b083f5baa92a1eb0",  // pragma: allowlist secret
+      "nullable_or_absent": 6,
+      "record_id": "FICT:MKT-BBB"
+    },
+    {
+      "complete_fields": 6,
+      "latency_ns": 74868,  // pragma: allowlist secret
+      "mismatches": [],
+      "normalized_sha256": "faea919218e354fe76aa8e87bc71ed7e242a3e65e60b32d962c79b3f3f61d5fb",  // pragma: allowlist secret
+      "nullable_or_absent": 2,
+      "record_id": "FICT:MKT-CCC"
+    }
+  ],
+  "mcp": {
+    "evidence_before_write": "ok",
+    "forbidden_tool": "forbidden_tool",
+    "freshness_live_fetch": false,
+    "schema_missing": "not_found",
+    "schema_ok": "ok",
+    "unknown_lane": "error"
+  },
+  "schema": "crust-imp-evidence/v1",
+  "source_pins": {
+    "crust/costs.crust": "b80d48591c81e07b41425db9f25b0142463574b4effd1d67beb2575f739a0e3d",  // pragma: allowlist secret
+    "crust/normalize.crust": "589f252512d5b6227b9adb17e0bbcaac9c0f142d50a2e5f7e7e9c19fc740b023",  // pragma: allowlist secret
+    "crust/wide_fee.crust": "7f24f558439b654d47c967152f32bb92a3c4f98d3ad12c66f2dbe17dc76804d7",  // pragma: allowlist secret
+    "fixtures/costs.json": "c83cc79881d23bf9afbd4dc22e868b27495c733ea9d41bfa154b37857d76973f",  // pragma: allowlist secret
+    "fixtures/markets.json": "b91d0037a35e7de47700fc875774ca396415d47c8c3df25f357c8ee41ea42921",  // pragma: allowlist secret
+    "fixtures/mcp-mocks.json": "bc9b3ed87c6354452d64bda87d8ecc7fb08d976c13b0e004b97b7028b760d4ef",  // pragma: allowlist secret
+    "python/mcp_catalog.py": "dfe3d1689393f548faf45018277d5bf759998980c8bc75e8e7bc6e3da148b32a",  // pragma: allowlist secret
+    "python/reference.py": "6cd1d9c3fd5e75fa9979b3eba65ca6ef1f8b77a72eada3f06459572cded1c87a",  // pragma: allowlist secret
+    "python/replay.py": "ff18ac4e431dc6b476c48a9bdc8df08340926eb0a799f1355ac39679548e2852",  // pragma: allowlist secret
+    "python/subject.py": "43f101cdb29d4106b9d4735853b6df39afa17901a9ab0da47c9ab6723564f8e1",  // pragma: allowlist secret
+    "schema/cost-display.schema.json": "f79421eb0ebc8e25b0f76437797a7e0b5f0d132a71ad6338a12a81a31d518f20",  // pragma: allowlist secret
+    "schema/market-record.schema.json": "a88000f873ff4d3f485d2fd41a97e7ad953a65f20965acb4a6612478c5342d67"  // pragma: allowlist secret
+  },
+  "title": "Imperial x Crust independent interface research showcase"
+}

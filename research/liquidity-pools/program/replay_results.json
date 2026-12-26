@@ -1,0 +1,1104 @@
+{
+  "cases": [
+    {
+      "id": "initial-square",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 163,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "initial-nonsquare-floor",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 163,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "flow-deposit-swap-redeem",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 163,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 243,
+          "index": 1,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 162,
+          "index": 2,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 173,
+          "index": 3,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_b_to_a",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 251,
+          "index": 4,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 251,
+          "index": 5,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "flow-fees-and-protocol-split",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 163,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 225,
+          "index": 1,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 236,
+          "index": 2,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_b_to_a",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": null,
+          "index": 3,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 10,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        },
+        {
+          "compute_units": 243,
+          "index": 4,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 251,
+          "index": 5,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "flow-full-exit-last-shares",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 163,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 243,
+          "index": 1,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 236,
+          "index": 2,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_b_to_a",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 251,
+          "index": 3,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 251,
+          "index": 4,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "deposit-rounds-b-up",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 243,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "redeem-rounding-residue",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 251,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "initial-cap-both-max",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 140,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "initial-one-unit-each",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 163,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "initial-zero-b",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 1,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "initial-product-below-one-share",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 1,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "initial-above-cap",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 2,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "initial-on-open-pool",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 3,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "initial-inconsistent-empty",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "initial_deposit",
+          "reference_status": 5,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "deposit-zero-amount",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 1,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "deposit-zero-shares",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 7,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "deposit-max-b-exact",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 243,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "deposit-max-b-too-low",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 8,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "deposit-reserve-hits-cap",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 243,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "deposit-reserve-over-cap",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 6,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "deposit-on-empty-pool",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 4,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "deposit-position-sum-mismatch",
+      "known_difference": true,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 243,
+          "index": 0,
+          "known_difference": true,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 5,
+          "rejected_state_unchanged": true,
+          "state_matches_expected_deposit": true,
+          "state_matches_reference": false,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "deposit-above-cap-input",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "deposit",
+          "reference_status": 2,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "redeem-zero-shares",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 1,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "redeem-over-position",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 9,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "redeem-unknown-position",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 9,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "redeem-zero-output",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 10,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "redeem-one-sided-output",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 251,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    },
+    {
+      "id": "redeem-empty-pool",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 4,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "redeem-open-zero-reserve",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 5,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-zero-input",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 1,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-zero-output",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 10,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-fee-eats-input",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 10,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-min-out-exact-and-above",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 225,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": null,
+          "index": 1,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 11,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-empty-pool",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_b_to_a",
+          "reference_status": 4,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-bad-fee-settings",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 5,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-protocol-above-fee",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 5,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-reserve-over-cap",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 6,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-bucket-cap",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": 225,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": null,
+          "index": 1,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 6,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "swap-above-cap-input",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_b_to_a",
+          "reference_status": 2,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "rejected-then-accepted",
+      "known_difference": false,
+      "passed": true,
+      "steps": [
+        {
+          "compute_units": null,
+          "index": 0,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 9,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        },
+        {
+          "compute_units": null,
+          "index": 1,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 1,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": false
+        },
+        {
+          "compute_units": 162,
+          "index": 2,
+          "known_difference": false,
+          "match": true,
+          "op": "swap_a_to_b",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        },
+        {
+          "compute_units": 251,
+          "index": 3,
+          "known_difference": false,
+          "match": true,
+          "op": "redeem",
+          "reference_status": 0,
+          "rejected_state_unchanged": true,
+          "state_matches_reference": true,
+          "vm_accepted": true
+        }
+      ]
+    }
+  ],
+  "compute_units_accepted_fixture_calls": {
+    "deposit": {
+      "accepted_calls": 7,
+      "max": 243,
+      "median": 243,
+      "min": 243
+    },
+    "initial_deposit": {
+      "accepted_calls": 7,
+      "max": 163,
+      "median": 163,
+      "min": 140
+    },
+    "redeem": {
+      "accepted_calls": 8,
+      "max": 251,
+      "median": 251.0,
+      "min": 251
+    },
+    "swap_a_to_b": {
+      "accepted_calls": 5,
+      "max": 225,
+      "median": 225,
+      "min": 162
+    },
+    "swap_b_to_a": {
+      "accepted_calls": 3,
+      "max": 236,
+      "median": 236,
+      "min": 173
+    }
+  },
+  "lifecycle": {
+    "final_state": {
+      "fee_bps": 30,
+      "lp_supply": 3873122,
+      "positions": {
+        "fict-alice": 3872983,
+        "fict-bob": 139
+      },
+      "protocol_bps": 5,
+      "protocol_bucket_a": 61,
+      "protocol_bucket_b": 32,
+      "reserve_a": 5011606,
+      "reserve_b": 2993612
+    },
+    "passed": true,
+    "steps": [
+      {
+        "accepted": true,
+        "compute_units": 227,
+        "expected_accepted": true,
+        "rejected_state_unchanged": true,
+        "step": "create_pool"
+      },
+      {
+        "accepted": true,
+        "compute_units": 237,
+        "expected_accepted": true,
+        "rejected_state_unchanged": true,
+        "step": "open_position fict-alice"
+      },
+      {
+        "accepted": true,
+        "compute_units": 237,
+        "expected_accepted": true,
+        "rejected_state_unchanged": true,
+        "step": "open_position fict-bob"
+      },
+      {
+        "accepted": false,
+        "compute_units": null,
+        "expected_accepted": false,
+        "pool_empty_before": true,
+        "rejected_state_unchanged": true,
+        "step": "initial_deposit wrong claimed_shares"
+      },
+      {
+        "accepted": true,
+        "compute_units": 163,
+        "expected_accepted": true,
+        "rejected_state_unchanged": true,
+        "step": "initial_deposit"
+      },
+      {
+        "accepted": true,
+        "compute_units": 243,
+        "expected_accepted": true,
+        "rejected_state_unchanged": true,
+        "step": "deposit"
+      },
+      {
+        "accepted": true,
+        "compute_units": 225,
+        "expected_accepted": true,
+        "rejected_state_unchanged": true,
+        "step": "swap_a_to_b"
+      },
+      {
+        "accepted": true,
+        "compute_units": 236,
+        "expected_accepted": true,
+        "rejected_state_unchanged": true,
+        "step": "swap_b_to_a"
+      },
+      {
+        "accepted": true,
+        "compute_units": 251,
+        "expected_accepted": true,
+        "rejected_state_unchanged": true,
+        "step": "redeem"
+      },
+      {
+        "accepted": false,
+        "compute_units": null,
+        "expected_accepted": false,
+        "rejected_state_unchanged": true,
+        "step": "redeem more than held"
+      }
+    ]
+  },
+  "provenance": {
+    "command": "python3 research/liquidity-pools/program/replay_litesvm.py --elf <compiled fictional_lp_pool.so> --check",
+    "elf_bytes": 9792,
+    "elf_sha256": "e6d50c7027658ea730159410cc2c76f6ce8b468945f5dd56363a5f69d7b6ba73",
+    "fixtures": "research/liquidity-pools/fixtures.json",
+    "fixtures_sha256": "312bad4e2db0621be7b3c7bac707ae775890fbaba3e28989eded4e72a4368849",
+    "idl": "research/liquidity-pools/program/fictional_lp_pool.idl.json",
+    "idl_sha256": "f54f4aeace17f78e8979148b38b52e94a38436a518b0f2c37b0840d73c1843f9",
+    "program_source": "research/liquidity-pools/program/fictional_lp_pool.crust",
+    "program_source_sha256": "e9af93f9f2cb3bbab27361501820e98e6e650b6ef9aa41c3fa21f7ec0f1d21bb",
+    "reference": "research/liquidity-pools/reference.py",
+    "reference_sha256": "a6eea94c059b93f7de1157e6b12687ac481c7f3aeb6665a38ed941816154bd21",
+    "runtime": "LiteSVM / Solders 0.29.0"
+  },
+  "schema": "crust-lp-fictional-pool-litesvm-replay-v1",
+  "scope": "Local LiteSVM replay of the compiled fictional LP pool program against the independent reference on the fixed fixtures. Not a proof, not an audit, not a deployment.",
+  "summary": {
+    "accepted": 30,
+    "all_passed": true,
+    "cases": 41,
+    "cases_passed": 41,
+    "known_difference_cases_confirmed": 1,
+    "known_differences": {
+      "deposit-position-sum-mismatch": "program checks only the acting position's shares <= lp_supply; the reference also checks that all positions sum to lp_supply"
+    },
+    "lifecycle_passed": true,
+    "mismatches": 0,
+    "rejected": 30,
+    "rejected_state_changed": 0,
+    "steps": 60
+  }
+}

@@ -55,11 +55,32 @@ class Keys(Server):
     def test_requests_that_carry_a_key_are_refused_without_echoing_it(self):
         for body in ({"keypair": KEY}, {"program_keypair": json.dumps(KEY)}, {"x": {"y": KEY}}, {"note": json.dumps(KEY)},
                      {"secret_key": "abc"}, {"mnemonic": "word " * 12}, {"list": [KEY[:32]]},
-                     {"note": "  [ " + " , ".join(["7"] * 64) + " ] "}):
+                     {"note": "  [ " + " , ".join(["7"] * 64) + " ] "},
+                     {"pq_secret_key": "abc"}, {"bunker_secret": "abc"}):
             code, answer = self.post("/api/solana/balance", dict(body, cluster="devnet", pubkey="1" * 32))
             self.assertEqual(code, 422, body)
             self.assertRegex(answer["error"], "key")
             self.assertNotIn("7, 7", json.dumps(answer))
+
+    def test_ordinary_marker_substrings_are_accepted_before_dispatch(self):
+        source = HELLO + "\n// risk-free example\n"
+        code, answer = self.post("/api/check", {"source": source})
+        self.assertEqual(code, 200, answer)
+        self.assertEqual(answer["status"], "type_checked")
+        code, answer = self.post("/api/github/scaffold", {"name": "task-runner", "source": HELLO})
+        self.assertEqual(code, 200, answer)
+        self.assertEqual(answer["status"], "scaffolded")
+        self.assertEqual(answer["name"], "task-runner")
+
+    def test_token_shaped_secrets_are_refused_on_ordinary_routes(self):
+        token = "sk-" + "A" * 24
+        code, answer = self.post("/api/check", {"source": HELLO + "\n// " + token + "\n"})
+        self.assertEqual(code, 422)
+        self.assertRegex(answer["error"], "key")
+        self.assertNotIn(token, json.dumps(answer))
+        code, answer = self.post("/api/github/scaffold", {"name": "ghp_" + "B" * 36, "source": HELLO})
+        self.assertEqual(code, 422)
+        self.assertRegex(answer["error"], "key")
 
     def test_the_page_has_no_place_for_a_key(self):
         page = (ROOT / "studio/index.html").read_text(encoding="utf-8")

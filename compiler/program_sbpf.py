@@ -9,6 +9,7 @@ import struct
 from dataclasses import dataclass
 
 from . import ast_nodes as A
+from . import phase_timing
 from .errors import CompileError
 from .program import (ERR_ACCOUNT, ERR_ARITHMETIC, ERR_FUNDS, ERR_NO_MATCH, ERR_USED, MARK_RENT, SIGNS, SYSTEM_SIZES,
                       TOKEN_FIELDS, TOKEN_PROGRAM_BYTES, TOKENS, WRITES, Assign, Field, IfStmt, Mark, Require, Send,
@@ -20,6 +21,9 @@ from .sbpf_draft_amm import _emit_wide_product, emit_draft_divide
 from .sbpf_finance_amm import CallAsm
 from .sbpf_finance_wide import (ADD, ADDI, DIV, EXIT, JA, JEQI, JNE, JNEI, LDX, LDXB, MOD, MOV, MOVI, MUL, ST, STX,
                                 SUB, elf)
+XOR = 0xaf
+XORI = 0xa7
+from .sbpf_finance_wide import OR, AND
 
 JUMP = {"==": 0x1d, "!=": 0x5d, ">": 0x2d, ">=": 0x3d, "<": 0xad, "<=": 0xbd}
 NOT = {"==": "!=", "!=": "==", ">": "<=", "<=": ">", "<": ">=", ">=": "<"}
@@ -54,6 +58,7 @@ class _Gen:
         self.optimize = optimize
         self.program, self.asm, self.uses_divide = program, CallAsm(), False
         self.sizes = sizes
+        self.standalone = bool(getattr(program, 'standalone', False))
         self.errors, self.cores, self.quick = {}, [], False
 
     # --- small helpers ---
@@ -91,6 +96,7 @@ class _Gen:
     def build(self):
         if self.optimize:
             self.fast_paths()
+        started = phase_timing.start()
         for ins in self.program.instructions:
             for layout in layouts(ins, self.sizes):
                 self.instruction(layout)
@@ -100,9 +106,12 @@ class _Gen:
             self.asm.label(label)
             self.op(MOVI, 0, i=code)
             self.op(EXIT)
-        return self.divide_routine() if self.uses_divide else None
+        divider = self.divide_routine() if self.uses_divide else None
+        phase_timing.stop("emit.ordinary", started)
+        return divider
 
     def fast_paths(self):
+        started = phase_timing.start()
         plans, slow, payers = [], self.asm.fresh("slow"), set()
         for ins in self.program.instructions:
             for layout in layouts(ins, self.sizes) if ins.fast else ():
@@ -119,8 +128,11 @@ class _Gen:
                     except Leave:
                         pass
         if plans:
+            emit_started = phase_timing.start()
             dispatch(self, plans, 0, slow)
             self.asm.label(slow)
+            phase_timing.stop("emit.fast", emit_started)
+        phase_timing.stop("fast_paths", started)
 
     def rare(self, ins, statements):
         """The end of a fast instruction that seldom runs: ordinary code, with everything in memory."""
@@ -141,11 +153,20 @@ class _Gen:
         self.types = {n: typ for n, _, typ in ins.accounts}
 
     def arguments(self, ins):
-        env = {name: ("mem", 1, self.ix + ins.arg_offset(name)) for name, _ in ins.args}
+        env = {name: ("mem", 1, self.ix + ins.arg_offset(name) - (8 if self.standalone else 0)) for name, _ in ins.args}
         env.update({n: ("mem", 1, self.at[n] + 8) for n, kind, typ in ins.accounts if not typ and kind not in TOKENS})
         return env
 
+    def data_len(self, ins, kind, typ):
+        size = data_size(ins, kind, typ)
+        return size - 8 if self.standalone and typ else size
+
+    def field_shift(self):
+        return -8 if self.standalone else 0
+
     def instruction(self, ins):
+        if self.standalone:
+            return self.standalone_instruction(ins)
         self.ins, self.slots = ins, 0
         other = self.asm.fresh("next")
         # Which instruction is this? Lengths first, because offsets depend on them.
@@ -184,6 +205,55 @@ class _Gen:
         rows, jumps = optimize_body(asm.rows[start:], jumps, set(self.errors.values()))
         asm.rows[start:] = rows
         asm.jumps = [(k, name) for k, name in asm.jumps if k < start] + [(start + k, name) for k, name in jumps.items()]
+
+    def standalone_instruction(self, ins):
+        """Raw standalone ABI: one account, no discriminators.
+
+        One non-duplicate account: marker at +8, is_signer +9, is_writable +10, owner +40,
+        data length +88, data +96. With 8 data bytes the instruction length is at +10352 and
+        the instruction data starts at +10360; the program id follows it.
+        Every layout failure returns error 1. Source require failures keep their own codes.
+        """
+        self.ins, self.slots = ins, 0
+        if len(self.program.instructions) != 1:
+            raise CompileError("a standalone program has exactly one instruction", ins.line, ins.col)
+        if len(ins.accounts) != 1 or ins.accounts[0][1] != "mut" or not ins.accounts[0][2]:
+            raise CompileError("a standalone instruction takes exactly one 'mut' account of this program", ins.line, ins.col)
+        if any(typ != "u64" for _, typ in ins.args):
+            raise CompileError("standalone instruction arguments must be u64", ins.line, ins.col)
+        name, kind, typ = ins.accounts[0]
+        if len(typ.fields) != 1 or typ.fields[0][1] != "u64":
+            raise CompileError("a standalone account has exactly one u64 field", ins.line, ins.col)
+        bad = self.error(ERR_ACCOUNT)
+        size = self.data_len(ins, kind, typ)
+        self.at = {name: 8}
+        self.kinds = {name: kind}
+        self.types = {name: typ}
+        at = 8
+        ix_len_at = at + HEADER + size + 10240 + 8
+        self.ix = ix_len_at + 8
+        ix_size = 8 * len(ins.args)
+        program_id = self.ix + ix_size
+        self.op(LDX, 2, 1, 0)
+        self.jmp(JNEI, 2, 0, bad, 1)            # exactly one account
+        self.op(LDXB, 2, 1, at)
+        self.jmp(JNEI, 2, 0, bad, 255)          # not a duplicate
+        self.op(LDXB, 2, 1, at + 1)
+        self.jmp(JNEI, 2, 0, bad, 1)            # signer
+        self.op(LDXB, 2, 1, at + 2)
+        self.jmp(JNEI, 2, 0, bad, 1)            # writable
+        self.op(LDX, 2, 1, at + 80)
+        self.jmp(JNEI, 2, 0, bad, size)         # data length
+        self.op(LDX, 2, 1, ix_len_at)
+        self.jmp(JNEI, 2, 0, bad, ix_size)      # instruction length
+        for k in range(0, 32, 8):               # owner == program id
+            self.op(LDX, 2, 1, at + 40 + k)
+            self.op(LDX, 3, 1, program_id + k)
+            self.jmp(JNE, 2, 3, bad)
+        env = self.arguments(ins)
+        self.statements(ins.body, env)
+        self.op(MOVI, 0, i=0)
+        self.op(EXIT)
 
     def account_checks(self, ins):
         bad, program_id = self.error(ERR_ACCOUNT), self.ix + ins.size
@@ -496,7 +566,9 @@ class _Gen:
             return "mem", 1, at + LAMPORTS
         if self.kinds[node.account] in TOKENS and node.name != "address":
             return "mem", 1, at + HEADER + TOKEN_FIELDS[node.name][1]
-        return "mem", 1, at + 8 if node.name == "address" else at + HEADER + self.types[node.account].offset(node.name)
+        if node.name == "address":
+            return "mem", 1, at + 8
+        return "mem", 1, at + HEADER + self.types[node.account].offset(node.name) + self.field_shift()
 
     # --- expressions ---
     def value(self, node, env, dst):
@@ -525,6 +597,9 @@ class _Gen:
             self.op(LDX, dst, base, off)
         elif isinstance(node, A.BinOp) and node.op not in ("&&", "||"):
             self.arithmetic(node, env, dst)
+        elif isinstance(node, A.Unary) and node.op == "~":
+            self.value(node.expr, env, dst)
+            self.op(XORI, dst, i=-1)
         elif isinstance(node, (A.BinOp, A.Unary, A.Compare)):
             end = self.asm.fresh("bool")
             false = self.asm.fresh("false")
@@ -562,6 +637,8 @@ class _Gen:
             self.op(DIV, rhs + 1, rhs)
             self.jmp(JNE, rhs + 1, 0, bad)
             self.asm.label(zero)
+        elif node.op in ("&", "|", "^"):
+            self.op({"&": AND, "|": OR, "^": XOR}[node.op], dst, rhs)
         else:
             self.jmp(JEQI, rhs, 0, bad, 0)
             self.op(DIV if node.op == "/" else MOD, dst, rhs)
@@ -658,7 +735,7 @@ class _Gen:
     # --- conditions ---
     def jump(self, node, env, dst, label, when):
         """Jump to ``label`` if the condition equals ``when``; otherwise fall through."""
-        if isinstance(node, A.Unary):
+        if isinstance(node, A.Unary) and node.op == "!":
             self.jump(node.expr, env, dst, label, not when)
         elif isinstance(node, A.BinOp) and node.op in ("&&", "||"):
             if when == (node.op == "||"):
@@ -737,13 +814,23 @@ def compile_program(source, network="both", optimize=False):
     network's layout, so the ELF is smaller and runs only there.
     ``optimize`` keeps values in registers; see ``program_opt``.
     """
+    started = phase_timing.start()
     program = parse_program(source)
+    phase_timing.stop("parse_and_typecheck", started)
+    if getattr(program, "standalone", False):
+        from .standalone_sbpf import compile_standalone
+        return Build(compile_standalone(program), program, None, ())
+    started = phase_timing.start()
     gen = _Gen(program, network_sizes(network), optimize)
     divider = gen.build()
+    phase_timing.stop("allocate_and_emit", started)
+    started = phase_timing.start()
     try:
-        return Build(elf(gen.asm.code()), program, divider, tuple(gen.cores))
+        build = Build(elf(gen.asm.code()), program, divider, tuple(gen.cores))
     except struct.error:
         raise CompileError("this program is too large for one build") from None
+    phase_timing.stop("elf_pack", started)
+    return build
 
 
 def compile_program_elf(source, network="both"):

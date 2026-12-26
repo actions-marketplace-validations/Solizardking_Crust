@@ -1,0 +1,167 @@
+{
+  "schema": "crust-perps-negative/v1",
+  "label": "synthetic-offline",
+  "cases": [
+    {
+      "id": "unknown-kind",
+      "expect_code": "unknown_kind",
+      "tape": {
+        "schema": "crust-perps-replay/v1",
+        "market_id": "FICT:SYNTH-PERP-A",
+        "label": "synthetic-offline",
+        "initial": {
+          "long_cash": 5000,
+          "short_cash": 5000,
+          "fee_pot": 0
+        },
+        "events": [
+          {
+            "schema": "crust-perps-event/v1",
+            "seq": 1,
+            "ts_ms": 1500,
+            "kind": "open_position",
+            "lots": 20,
+            "ticks": 50,
+            "fee_bps": 25,
+            "funding_ppm": 2000,
+            "funding_dir": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "seq-gap",
+      "expect_code": "seq_gap",
+      "tape": {
+        "schema": "crust-perps-replay/v1",
+        "market_id": "FICT:SYNTH-PERP-A",
+        "label": "synthetic-offline",
+        "initial": {
+          "long_cash": 5000,
+          "short_cash": 5000,
+          "fee_pot": 0
+        },
+        "events": [
+          {
+            "schema": "crust-perps-event/v1",
+            "seq": 2,
+            "ts_ms": 1500,
+            "kind": "fee_accrue",
+            "lots": 20,
+            "ticks": 50,
+            "fee_bps": 25,
+            "funding_ppm": 2000,
+            "funding_dir": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "timestamp-backwards",
+      "expect_code": "timestamp_order",
+      "tape": {
+        "schema": "crust-perps-replay/v1",
+        "market_id": "FICT:SYNTH-PERP-A",
+        "label": "synthetic-offline",
+        "initial": {
+          "long_cash": 5000,
+          "short_cash": 5000,
+          "fee_pot": 0
+        },
+        "events": [
+          {
+            "schema": "crust-perps-event/v1",
+            "seq": 1,
+            "ts_ms": 1600,
+            "kind": "fee_accrue",
+            "lots": 20,
+            "ticks": 50,
+            "fee_bps": 25,
+            "funding_ppm": 2000,
+            "funding_dir": 0
+          },
+          {
+            "schema": "crust-perps-event/v1",
+            "seq": 2,
+            "ts_ms": 1500,
+            "kind": "funding_settle",
+            "lots": 20,
+            "ticks": 50,
+            "fee_bps": 25,
+            "funding_ppm": 2000,
+            "funding_dir": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "fee-bps-too-large",
+      "expect_code": "price_rejected",
+      "tape": {
+        "schema": "crust-perps-replay/v1",
+        "market_id": "FICT:SYNTH-PERP-A",
+        "label": "synthetic-offline",
+        "initial": {
+          "long_cash": 5000,
+          "short_cash": 5000,
+          "fee_pot": 0
+        },
+        "events": [
+          {
+            "schema": "crust-perps-event/v1",
+            "seq": 1,
+            "ts_ms": 1500,
+            "kind": "fee_accrue",
+            "lots": 20,
+            "ticks": 50,
+            "fee_bps": 20001,
+            "funding_ppm": 2000,
+            "funding_dir": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "payer-short",
+      "expect_code": "insufficient_cash",
+      "tape": {
+        "schema": "crust-perps-replay/v1",
+        "market_id": "FICT:SYNTH-PERP-A",
+        "label": "synthetic-offline",
+        "initial": {
+          "long_cash": 1,
+          "short_cash": 5000,
+          "fee_pot": 0
+        },
+        "events": [
+          {
+            "schema": "crust-perps-event/v1",
+            "seq": 1,
+            "ts_ms": 1500,
+            "kind": "fee_accrue",
+            "lots": 20,
+            "ticks": 50,
+            "fee_bps": 25,
+            "funding_ppm": 2000,
+            "funding_dir": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "too-many-events",
+      "expect_code": "event_bound",
+      "tape": {
+        "schema": "crust-perps-replay/v1",
+        "market_id": "FICT:SYNTH-PERP-A",
+        "label": "synthetic-offline",
+        "initial": {
+          "long_cash": 500000,
+          "short_cash": 500000,
+          "fee_pot": 0
+        },
+        "events": []
+      }
+    }
+  ]
+}

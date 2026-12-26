@@ -41,6 +41,7 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 - [Machine-readable catalog](../conformance/catalog.json): versioned reference paths and Git blob identities.
 - [SVM notes](../svm-notes/README.md): Crust's own research notes, and how to write one.
 - [Contribute an SVM crypto note](CONTRIBUTING-SVM.md): pinned research collection and submission checklist.
+- [Imperial × Crust research showcase](../research/imperial-crust/README.md): independent paper-only interface notes and funded IMP-01..IMP-05 lanes (0.25 SOL each). No affiliation claim.
 
 ## Language, compiler, and CLI
 
@@ -57,6 +58,7 @@ Agents onboarding to this preview should fetch [CRUST.md](../CRUST.md)
 | [i18n/README.de.md](i18n/README.de.md) | German translation of the README |
 | [i18n/README.ja.md](i18n/README.ja.md) | Japanese translation of the README, with the [quickstart](i18n/GETTING_STARTED.ja.md) and [five-minute guide](i18n/FIVE-MINUTES.ja.md) |
 | [../research/lab/README.md](../research/lab/README.md) | Research Lab: `crust lab` replays every Lean proof and compares reports; how to record an independent reproduction |
+| [../research/crust-perps/README.md](../research/crust-perps/README.md) | Offline fictional Crust Perps accounting, shared fixed-point ABI, replay, local bench, and funded PERPS-01..05 tracks |
 | [language.md](language.md) | Crust grammar, checked `u64` arithmetic, IR/Python backends, and the 14 native sBPF v3 targets |
 | [write-a-program.md](write-a-program.md) | `crust program`: write your own Solana program and prove its rules. No Lean needed |
 | [negative-tests.md](negative-tests.md) | `tools/negative_tests.py`: the good program must prove and every broken variant must be refused -- negative tests declared as data in `tools/negative-tests.json` |
@@ -244,6 +246,7 @@ statements.
 | [../chains/starter/COMPRESSED-TOKENS.md](../chains/starter/COMPRESSED-TOKENS.md) | Compressed token starter |
 | [../examples/launchpad/DEVNET.md](../examples/launchpad/DEVNET.md) | The launchpad on Devnet: what is ready and the owner's steps |
 | [../examples/launchpad/RAYDIUM-GRADUATION-DESIGN.md](../examples/launchpad/RAYDIUM-GRADUATION-DESIGN.md) | Raydium graduation design |
+| [../research/crust-perps/tracks/README.md](../research/crust-perps/tracks/README.md) | Funded PERPS-01..05 tracks; 0.25 SOL each in `bounties/ledger.json`; open for activation |
 | [archive/](archive/) | Inactive drafts: two unfunded bounties and the first protocol challenge |
 
 ## Workflows

@@ -1,0 +1,25 @@
+name: "PERPS-04: host performance"
+description: Funded track. 0.25 SOL. Open for activation. Wait for a maintainer before starting paid work.
+title: "PERPS-04: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a funded developer track. The owner-approved reward is 0.25 SOL. A commitment is not escrow and not a payment.
+        Spec: `research/crust-perps/tracks/PERPS-04.md`.
+        Do not start paid work until a maintainer activates a slot. Claims go only through https://crust.trade/claim and https://bounty.crust.trade. No DMs. One active slot per account.
+        Local host timings only. Never call mainnet or a public trading endpoint.
+  - type: textarea
+    id: plan
+    attributes:
+      label: Proposed plan
+      description: Workload pin, compile vs replay timings, and limits.
+    validations:
+      required: true
+  - type: textarea
+    id: disclosure
+    attributes:
+      label: AI disclosure and DCO
+    validations:
+      required: true

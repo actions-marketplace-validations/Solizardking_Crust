@@ -15,6 +15,11 @@
       "repository": "https://github.com/Solizardking/percolator-crust",
       "commit": "f77efb26c50f09b6c74dbe256d1351c25029c7a7",
       "full_tree": "dd2ec64ccf889ed162d174ef1bd73ad316705525"
+    },
+    "clawd-clean-room": {
+      "repository": "https://github.com/Solizardking/clawd-clean-room",
+      "commit": "79debaaaef8d2e4feb952385dcc9650aa77c294b",
+      "full_tree": "cee88676c765b79a7c9dacb893792bbdfd6802cf"
     }
   },
   "selected_tree": "540e651a29a21249f9e4e0ede3d3a2e955bf63bc",

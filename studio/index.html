@@ -575,13 +575,13 @@ print("Rendered all-14 Crust vs Rootbit CU benchmark chart (zero-based axis)!")<
         </div>
         <div class="controls">
           <button id="pg-balance" class="primary" type="button">Check Balance</button>
-          <input id="pg-airdrop-sol" type="number" min="0.1" max="1000" step="0.5" value="2" class="text-input small mono" aria-label="Airdrop SOL amount">
-          <button id="pg-airdrop" class="outline" type="button">Request Airdrop</button>
+          <span class="status" id="pg-faucet-drip">0.25 SOL · Crust faucet</span>
+          <button id="pg-airdrop" class="outline" type="button">Request Crust Faucet</button>
         </div>
         <div class="pad-box">
           <label class="field-label" for="pg-pubkey">Public address</label>
           <input id="pg-pubkey" type="text" class="text-input full mono" placeholder="Connect a wallet or paste a public address">
-          <pre id="pg-wallet-log">Enter a public address to read its balance or ask a test faucet for SOL. Never paste a private key here.</pre>
+          <pre id="pg-wallet-log">Enter a public address to read its balance or ask the Crust faucet for 0.25 test SOL on devnet or EdgeNet. Mainnet is refused. Never paste a private key here.</pre>
         </div>
       </section>
     </div>

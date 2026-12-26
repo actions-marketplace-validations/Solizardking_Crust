@@ -1,0 +1,61 @@
+{
+  "schema": "crust-perps-accounting-cases/v1",
+  "label": "synthetic-offline",
+  "cases": [
+    {
+      "id": "fee-exact",
+      "lots": 20,
+      "ticks": 50,
+      "fee_bps": 25,
+      "funding_ppm": 2000,
+      "funding_dir": 0,
+      "long_cash": 5000,
+      "short_cash": 5000,
+      "fee_pot": 0,
+      "expect_fee": 2,
+      "expect_fee_remainder_num": 5000
+    },
+    {
+      "id": "funding-exact",
+      "lots": 20,
+      "ticks": 50,
+      "fee_bps": 25,
+      "funding_ppm": 2000,
+      "funding_dir": 0,
+      "long_cash": 4998,
+      "short_cash": 5000,
+      "fee_pot": 2,
+      "expect_funding": 2,
+      "expect_funding_remainder_num": 0
+    },
+    {
+      "id": "fee-short-pays",
+      "lots": 10,
+      "ticks": 40,
+      "fee_bps": 30,
+      "funding_ppm": 500,
+      "funding_dir": 1,
+      "long_cash": 4996,
+      "short_cash": 5002,
+      "fee_pot": 2,
+      "expect_fee": 1,
+      "expect_fee_remainder_num": 2000
+    },
+    {
+      "id": "zero-lots",
+      "lots": 0,
+      "ticks": 50,
+      "fee_bps": 25,
+      "funding_ppm": 2000,
+      "expect_price_error": 1
+    },
+    {
+      "id": "fee-bps-bound",
+      "lots": 20,
+      "ticks": 50,
+      "fee_bps": 20001,
+      "funding_ppm": 2000,
+      "expect_price_error": 3
+    }
+  ]
+}

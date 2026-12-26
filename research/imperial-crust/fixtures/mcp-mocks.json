@@ -1,0 +1,27 @@
+{
+  "schema": "crust-imp-mcp-mock/v1",
+  "freshness": {
+    "mode": "bundled_snapshot",
+    "docs_pin_date": "2026-12-26",  // pragma: allowlist secret
+    "live_fetch": false,
+    "live_api_called": false
+  },
+  "responses": {
+    "schema_ok": {
+      "status": "ok",
+      "schema_id": "crust-imp-market-record/v1"
+    },
+    "schema_missing": {
+      "status": "not_found",
+      "schema_id": "crust-imp-unknown/v0"
+    },
+    "evidence_ok": {
+      "status": "ok",
+      "lane": "IMP-05"
+    },
+    "evidence_bad_lane": {
+      "status": "error",
+      "error": "unknown_lane"
+    }
+  }
+}

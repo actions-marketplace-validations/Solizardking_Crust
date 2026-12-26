@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// IMP-02. Checked conversions for original fictional fixture units.
+// usd_micro: 1 USD = 1_000_000. usd_nano: 1 USD = 1_000_000_000.
+// These scales are Crust fixture units. They are not claimed as a live
+// Imperial wire encoding.
+
+fn usd_to_micro(whole: u64, frac_e6: u64) -> u64 {
+    assert(frac_e6 < 1000000);  // pragma: allowlist secret
+    whole * 1000000 + frac_e6  // pragma: allowlist secret
+}
+
+fn usd_to_nano(whole: u64, frac_e9: u64) -> u64 {
+    assert(frac_e9 < 1000000000);  // pragma: allowlist secret
+    whole * 1000000000 + frac_e9  // pragma: allowlist secret
+}
+
+fn micro_to_nano(usd_micro: u64) -> u64 {
+    usd_micro * 1000  // pragma: allowlist secret
+}
+
+fn pct_e9_to_rate_e9(pct_e9: u64) -> u64 {
+    // 0.001% = 10_000 rate_e9. pct_e9 stores percent * 1e9, so
+    // 0.001% = 0.001 * 1e9 = 1_000_000 pct_e9, and rate_e9 = pct_e9 / 100.
+    assert(pct_e9 % 100 == 0);
+    pct_e9 / 100
+}
+
+fn presence_code(has_key: bool, is_null: bool) -> u64 {
+    if !has_key {
+        assert(!is_null);
+        return 0;
+    };
+    if is_null { 1 } else { 2 }
+}
+
+fn fee_micro(notional_micro: u64, fee_bps: u64) -> u64 {
+    assert(fee_bps <= 100);
+    muldiv(notional_micro, fee_bps, 10000)  // pragma: allowlist secret
+}
+
+fn fee_remainder(notional_micro: u64, fee_bps: u64) -> u64 {
+    assert(fee_bps <= 100);
+    (notional_micro * fee_bps) % 10000  // pragma: allowlist secret
+}

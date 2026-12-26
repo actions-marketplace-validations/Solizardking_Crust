@@ -3,6 +3,6 @@
   "title": "Crust",
   "description": "Check and compile Crust programs for Solana, and compare live devnet programs with a fresh build. Toolchain with Clerk OAuth on hosted requests.",
   "transport": { "type": "streamable-http", "url": "https://crust.trade/mcp" },
-  "authentication": { "required": false },
+  "authentication": { "required": true, "type": "oauth2", "authorization_servers": ["https://clerk.crust.trade"], "resource": "https://crust.trade/mcp", "protected_resource_metadata": "https://crust.trade/.well-known/oauth-protected-resource/mcp" },
   "documentation": "https://crust.trade/SKILL.md"
 }

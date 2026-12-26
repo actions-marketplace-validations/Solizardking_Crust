@@ -223,6 +223,8 @@ class Meaning:
         if isinstance(n, Field):
             return self.field(n.account, n.name, old)
         if isinstance(n, A.Unary):
+            if n.op == "~":
+                return (~self.value(n.expr, env, old)) & MAX
             return not self.value(n.expr, env, old)
         if isinstance(n, A.BinOp):
             return self.binary(n, env, old)
@@ -266,6 +268,8 @@ class Meaning:
         a, b = self.value(n.left, env, old), self.value(n.right, env, old)
         if n.op in "/%":
             return self.divide(a, b)[n.op == "%"]
+        if n.op in ("&", "|", "^"):
+            return {"&": lambda: a & b, "|": lambda: a | b, "^": lambda: a ^ b}[n.op]()
         return self.number(a + b if n.op == "+" else a - b if n.op == "-" else a * b)
 
     def divide(self, a, b):
@@ -323,8 +327,61 @@ class Meaning:
         return self.rule(rule.expr, env)
 
 
+def standalone_meaning(program, src):
+    """Raw standalone ABI: one account, 8 data bytes, arguments without discriminators.
+
+    Layout failures, a missing signer or writable flag, a duplicate marker other
+    than 0xff, an executable account, and an owner other than the program id
+    return error 1. The result word is the first 8 bytes of account data.
+    """
+    ins = program.instructions[0]
+    if src.word(0) != 1:
+        return Reject(ERR_ACCOUNT)
+    flags = src.word(8) % (1 << 32)
+    if flags != 0x000101FF:
+        return Reject(ERR_ACCOUNT)
+    if src.word(88) != 8:
+        return Reject(ERR_ACCOUNT)
+    ix_len_at = 8 + 88 + 8 + 10240 + 8
+    ix = ix_len_at + 8
+    ix_size = 8 * len(ins.args)
+    if src.word(ix_len_at) != ix_size:
+        return Reject(ERR_ACCOUNT)
+    program_id = ix + ix_size
+    if not all(src.word(48 + k) == src.word(program_id + k) for k in range(0, 32, 8)):
+        return Reject(ERR_ACCOUNT)
+    m = Meaning(program, ins, src)
+    env = {"U64_MAX": MAX}
+    for i, (name, typ) in enumerate(ins.args):
+        env[name] = src.word(ix + 8 * i)
+    try:
+        for st in ins.body:
+            standalone_statement(m, st, env)
+    except Stop as stop:
+        return Reject(stop.code)
+    return Accept(m.writes)
+
+
+def standalone_statement(m, s, env):
+    if isinstance(s, Require):
+        if not m.value(s.expr, env):
+            raise Stop(s.code)
+    elif isinstance(s, Assign):
+        m.writes[96] = m.value(s.expr, env)
+    elif isinstance(s, A.Let):
+        env[s.name] = m.value(s.expr, env)
+    elif isinstance(s, IfStmt):
+        body = s.then if m.value(s.cond, env) else s.otherwise
+        for t in body or ():
+            standalone_statement(m, t, env)
+    else:
+        raise Unproved("standalone specification does not cover this statement")
+
+
 def meaning(program, src, sizes=SYSTEM_SIZES):
     """The whole program as a specification, over the given account layouts."""
+    if getattr(program, "standalone", False):
+        return standalone_meaning(program, src)
     for ins in (layout for i in program.instructions for layout in layouts(i, sizes)):
         m = Meaning(program, ins, src)
         if m.matches():
@@ -872,7 +929,7 @@ def find_example(build, ins, check, path):
     rng = random.Random(1)
     offsets = [int(n[2:]) for n in path.names if n.startswith("in")]
     for _ in range(3000):
-        words = {o: rng.choice((0, 1, 2, 3, 999, 1000, MAX, rng.randrange(1 << rng.randrange(1, 65)))) for o in offsets}
+        words = {o: rng.choice((0, 1, 2, 3, 999, (10 ** 3), MAX, rng.randrange(1 << rng.randrange(1, 65)))) for o in offsets}
         found = breaks(build, ins, check, words)
         if found:
             return describe(found)
@@ -928,8 +985,14 @@ def _tasks(build, sizes):
 _worker = []
 
 
-def _start_worker(source, network, optimize):
-    build = compile_program(source, network, optimize)
+def _start_worker(build, network, elf_sha256):
+    """Install the parent's compiled ``Build``. Workers do not compile again.
+
+    The ELF pin is checked here and again before every task, so a worker proves
+    the same bytes the parent compiled.
+    """
+    if hashlib.sha256(build.elf).hexdigest() != elf_sha256:
+        raise Unproved("the worker received compiled bytes that do not match the pin")
     _worker[:] = [build.elf, *_tasks(build, network_sizes(network))]
 
 
@@ -948,13 +1011,15 @@ def prove_program(source, build=None, network="both", jobs=1, optimize=False):
     A ``build`` passed in must have been compiled for the same target.
 
     ``jobs`` processes share the work. The receipt is the same apart from the time it took.
+    Compilation happens once in the parent; workers receive that ``Build`` and
+    check ``elf_sha256`` before proving.
     """
     start = time.time()
     build = build or compile_program(source, network, optimize)
     tasks, elf_sha256 = _tasks(build, network_sizes(network)), hashlib.sha256(build.elf).hexdigest()
     if jobs > 1:
         import multiprocessing
-        with multiprocessing.get_context("spawn").Pool(jobs, _start_worker, (source, network, optimize)) as pool:
+        with multiprocessing.get_context("spawn").Pool(jobs, _start_worker, (build, network, elf_sha256)) as pool:
             done = pool.map(_run_task, [(i, elf_sha256) for i in range(len(tasks))], chunksize=1)
     else:
         done = [task() for task in tasks]

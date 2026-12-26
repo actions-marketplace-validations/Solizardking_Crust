@@ -1,0 +1,174 @@
+{
+  "deployed_code_proof": false,
+  "full_models": [
+    {
+      "reason": "sbpf-wide-expr expects one function",
+      "source": "research/crust-perps/models/accounting.crust",
+      "supported": false
+    },
+    {
+      "reason": "sbpf-wide-expr expects one function",
+      "source": "research/crust-perps/models/events.crust",
+      "supported": false
+    }
+  ],
+  "kernels": [
+    {
+      "cases": 4,
+      "cu_first": 36,
+      "cu_max": 36,
+      "cu_min": 31,
+      "elf_bytes": 1544,  // pragma: allowlist secret
+      "elf_sha256": "4086b66a5e3f7d7335d4ecb3ed6e3b15f8f4deda54304d55c05c9de05bd77b56",  // pragma: allowlist secret
+      "function": "fee_micro",
+      "mismatches": [],
+      "name": "imperial_wide_fee",
+      "ok": true,
+      "records": [
+        {
+          "args": [
+            1000000,  // pragma: allowlist secret
+            1,
+            10000  // pragma: allowlist secret
+          ],
+          "cu": 36,
+          "interp": 100,
+          "interp_trap": false,
+          "litesvm": 100
+        },
+        {
+          "args": [
+            20000000000,  // pragma: allowlist secret
+            1,
+            10000  // pragma: allowlist secret
+          ],
+          "cu": 36,
+          "interp": 2000000,  // pragma: allowlist secret
+          "interp_trap": false,
+          "litesvm": 2000000  // pragma: allowlist secret
+        },
+        {
+          "args": [
+            0,
+            1,
+            10000  // pragma: allowlist secret
+          ],
+          "cu": 36,
+          "interp": 0,
+          "interp_trap": false,
+          "litesvm": 0
+        },
+        {
+          "args": [
+            1000000,  // pragma: allowlist secret
+            1,
+            0
+          ],
+          "cu": 31,
+          "interp": null,
+          "interp_trap": true,
+          "litesvm": null
+        }
+      ],
+      "source": "research/imperial-crust/crust/wide_fee.crust"
+    },
+    {
+      "cases": 3,
+      "cu_first": 37,
+      "cu_max": 70,
+      "cu_min": 37,
+      "elf_bytes": 1560,  // pragma: allowlist secret
+      "elf_sha256": "c9064e2537b0f1ef1fe074ebb79639234f5d82b143d9d45a23f8f1106943e3c1",  // pragma: allowlist secret
+      "function": "fee_floor_wide",
+      "mismatches": [],
+      "name": "perps_fee_floor_wide",
+      "ok": true,
+      "records": [
+        {
+          "args": [
+            1000,  // pragma: allowlist secret
+            25
+          ],
+          "cu": 37,
+          "interp": 2,
+          "interp_trap": false,
+          "litesvm": 2
+        },
+        {
+          "args": [
+            1000,  // pragma: allowlist secret
+            0
+          ],
+          "cu": 70,
+          "interp": 0,
+          "interp_trap": false,
+          "litesvm": 0
+        },
+        {
+          "args": [
+            1000,  // pragma: allowlist secret
+            25
+          ],
+          "cu": 37,
+          "interp": 2,
+          "interp_trap": false,
+          "litesvm": 2
+        }
+      ],
+      "source": "research/crust-perps/models/fee_floor_wide.crust"
+    },
+    {
+      "cases": 3,
+      "cu_first": 48,
+      "cu_max": 81,
+      "cu_min": 48,
+      "elf_bytes": 1656,  // pragma: allowlist secret
+      "elf_sha256": "e351029f06f0b975c1fb07d21408d8197fa03656fbc081e1c4ebbc4bec35bfba",  // pragma: allowlist secret
+      "function": "funding_floor_wide",
+      "mismatches": [],
+      "name": "perps_funding_floor_wide",
+      "ok": true,
+      "records": [
+        {
+          "args": [
+            1000,  // pragma: allowlist secret
+            2000  // pragma: allowlist secret
+          ],
+          "cu": 48,
+          "interp": 2,
+          "interp_trap": false,
+          "litesvm": 2
+        },
+        {
+          "args": [
+            1000,  // pragma: allowlist secret
+            0
+          ],
+          "cu": 81,
+          "interp": 0,
+          "interp_trap": false,
+          "litesvm": 0
+        },
+        {
+          "args": [
+            1000,  // pragma: allowlist secret
+            2000  // pragma: allowlist secret
+          ],
+          "cu": 48,
+          "interp": 2,
+          "interp_trap": false,
+          "litesvm": 2
+        }
+      ],
+      "source": "research/crust-perps/models/funding_floor_wide.crust"
+    }
+  ],
+  "label": "synthetic-offline",
+  "litesvm": "bundled with solders==0.29.0",  // pragma: allowlist secret
+  "live_router": false,
+  "note": "CU and ELF bytes are LiteSVM observations of lowered wide-expr images. They are not a ranking and not a deployed-code proof.",
+  "ok": true,
+  "runtime": "LiteSVM (solders bundled core), mainnet features",
+  "schema": "crust-perps-litesvm-receipt/v1",
+  "solders_version": "0.29.0"  // pragma: allowlist secret
+}

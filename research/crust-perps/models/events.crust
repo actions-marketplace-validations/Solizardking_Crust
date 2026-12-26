@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: Apache-2.0
+// Deterministic fictional event admission for the Crust Perps research lane.
+// Protocol-specific venue models stay independent of this file.
+// Timestamps are integer milliseconds. Sequence numbers start at 1.
+
+fn u64_max() -> u64 { 18446744073709551615 }
+
+fn max_events() -> u64 { 64 }
+
+fn max_ts_ms() -> u64 { ((100 * 10) * (100 * 10) * (100 * 10)) }
+
+fn kind_fee() -> u64 { 1 }
+
+fn kind_funding() -> u64 { 2 }
+
+fn kind_known(kind: u64) -> bool {
+    kind == kind_fee() || kind == kind_funding()
+}
+
+// First failed admission guard, or 0 when the event may be applied.
+// 1 unknown kind, 2 sequence is not previous+1, 3 timestamp moved backwards,
+// 4 timestamp above the bound, 5 event count would exceed the bound,
+// 6 sequence is zero.
+fn admit_error(kind: u64, seq: u64, ts_ms: u64, prev_seq: u64, prev_ts_ms: u64,
+               event_count: u64) -> u64 {
+    if seq == 0 { 6 }
+    else if !kind_known(kind) { 1 }
+    else if prev_seq == u64_max() { 2 }
+    else if seq != prev_seq + 1 { 2 }
+    else if ts_ms < prev_ts_ms { 3 }
+    else if ts_ms > max_ts_ms() { 4 }
+    else if event_count >= max_events() { 5 }
+    else { 0 }
+}
+
+// Returns 0 when prev_seq is already u64_max: sequence 0 is invalid, so
+// callers treat 0 as the overflow sentinel instead of trapping on +1.
+fn next_seq(prev_seq: u64) -> u64 {
+    if prev_seq == u64_max() { 0 } else { prev_seq + 1 }
+}

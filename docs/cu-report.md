@@ -65,6 +65,11 @@ Exit codes: **0** report written; **2** the file is not a usable sBPF ELF;
 with sorted keys, so two runs on the same bytes match. `--asm` adds the
 decoded listing.
 
+A Clean Room run that has both a `.crust` sBPF ELF and a Pinocchio, Anchor,
+or Rust reference ELF pins that compare receipt next to
+`crust/replay-vectors/v1`. See [research/clean-room/README.md](../research/clean-room/README.md).
+The compare is a static instruction count, not a LiteSVM measurement.
+
 ## How to read the bounds
 
 - **Static** min/max: every reachable path terminates and there is no `callx`.

@@ -1,0 +1,24 @@
+/* SolanaBench 48-workload race: featured media and the four-way comparison. */
+.race-feature .race-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:18px;align-items:start}
+.race-media{margin:0;min-width:0}
+.race-media video,.race-media img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border:1px solid var(--line);border-radius:14px}
+.race-media video:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.race-media figcaption{margin-top:10px;color:var(--dim);font-size:13.5px;line-height:1.5}
+.race-board{padding:22px;display:grid;gap:16px;border-color:var(--line-strong)}
+.race-board h3{margin:0;font-size:17px}
+.race-list{list-style:none;margin:0;padding:0;display:grid;gap:13px}
+.race-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:baseline}
+.race-list .who{font-weight:600;color:var(--fg)}
+.race-list .cu{font:600 15px var(--mono);color:var(--fg);white-space:nowrap}
+.race-list .src{grid-column:1/-1;color:var(--dim);font-size:12.5px}
+.race-list .track{grid-column:1/-1;height:8px;border-radius:4px;background:var(--raised);overflow:hidden}
+.race-list .track i{display:block;height:100%;border-radius:4px;background:#63636b}
+.race-list li.lead .who,.race-list li.lead .cu{color:var(--green)}
+.race-list li.lead .track i{background:linear-gradient(90deg,var(--purple),var(--green))}
+.race-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.race-links{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.race-still{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.race-still summary{cursor:pointer;color:var(--fg);font-weight:600}
+.race-still img{display:block;width:100%;max-width:960px;height:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+@media(max-width:900px){.race-feature .race-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.race-board{padding:18px}}

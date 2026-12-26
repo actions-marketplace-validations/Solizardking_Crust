@@ -1,6 +1,6 @@
 # Imported research snapshots: provenance
 
-This repository carries imported snapshots of three research repositories. Each was added with
+This repository carries imported snapshots of three research repositories. [`research-snapshot-pins.json`](../research-snapshot-pins.json) also pins [Solizardking/clawd-clean-room](https://github.com/Solizardking/clawd-clean-room) at `79debaaaef8d2e4feb952385dcc9650aa77c294b` (merge of #1, tree `cee88676c765b79a7c9dacb893792bbdfd6802cf`). That repository is not imported as a subtree; the pin records the Clean Room revision named by [`research/clean-room/README.md`](../research/clean-room/README.md). Each was added with
 full history the way [#301](https://github.com/Solizardking/Crust/pull/301) imported
 `crust-svm/`: a `git subtree`-style merge commit (without squash) whose second parent is the
 upstream commit, with the `git-subtree-dir`, `git-subtree-mainline` and `git-subtree-split` trailers.

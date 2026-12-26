@@ -1,0 +1,10 @@
+{
+  "checked": 633,
+  "deployed_code_proof": false,
+  "label": "synthetic-offline",
+  "mismatches": [],
+  "named_cases": 5,
+  "ok": true,
+  "schema": "crust-perps-parity/v1",
+  "sweep_cases": 625
+}

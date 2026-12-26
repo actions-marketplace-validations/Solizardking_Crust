@@ -56,6 +56,8 @@ def _expr(node):
     if isinstance(node, A.Unary) and node.op == "!":
         return f"(!{_expr(node.expr)})"
     if isinstance(node, A.BinOp):
+        if node.op in ("&", "|", "^"):
+            _err(node, f"bitwise operator {node.op!r} is not translatable to Lean in spec helpers")
         return f"({_expr(node.left)} {node.op} {_expr(node.right)})"
     if isinstance(node, A.Compare):
         parts = []
@@ -355,6 +357,10 @@ class _Checked:
         if isinstance(node, A.BinOp) and node.op in _U64_OPS:
             return self._values([node.left, node.right], env,
                                 lambda vs: f"U64.{_U64_OPS[node.op]} {vs[0]} {vs[1]}")
+        if isinstance(node, A.BinOp) and node.op in ("&", "|", "^"):
+            _err(node, f"bitwise operator {node.op!r} is not translatable to checked Lean")
+        if isinstance(node, A.Unary) and node.op == "~":
+            _err(node, "bitwise operator '~' is not translatable to checked Lean")
         if isinstance(node, A.Call) and node.name not in ("trap", "assert"):
             fn = f"U64.{node.name}" if node.name in ("muldiv", "ceildiv") \
                 else _lean_name(node.name)
@@ -382,6 +388,8 @@ class _Checked:
         if isinstance(node, A.Ident):
             return env.get(node.name, "U64.MAX" if node.name == "U64_MAX" else None)
         if isinstance(node, A.Unary):
+            if node.op == "~":
+                _err(node, "bitwise operator '~' is not translatable to checked Lean")
             v = self._pure(node.expr, env)
             return None if v is None else f"(!{v})"
         if isinstance(node, A.BinOp) and node.op in ("&&", "||"):
@@ -417,6 +425,8 @@ class _Checked:
         if pure is not None:
             return k(pure)
         if isinstance(node, A.Unary):
+            if node.op == "~":
+                _err(node, "bitwise operator '~' is not translatable to checked Lean")
             return self._value(node.expr, env, lambda v: k(f"(!{v})"))
         term = self._compound(node, env)
         if term is not None:

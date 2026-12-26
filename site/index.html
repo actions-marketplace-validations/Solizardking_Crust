@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="clawd.css">
+<link rel="stylesheet" href="race-media.css">
 <script src="home.js" defer></script>
 <script src="clawd.js" defer></script>
 </head>
@@ -127,6 +128,31 @@
   </div>
 </div>
 
+
+<section class="race-feature alt" id="solanabench" aria-labelledby="h-solanabench">
+  <div class="head"><p class="eyebrow">Featured · SolanaBench</p><h2 id="h-solanabench">Featured: the SolanaBench 48-workload race.</h2><p>Mean compute units over the 48 SolanaBench workloads. Lower is faster. Crust's number is a local replay; the other three are published baselines.</p></div>
+  <div class="race-grid">
+    <figure class="race-media">
+      <video class="race-video" autoplay muted loop playsinline controls preload="metadata" poster="benchmarks/solanabench-race-comparison.png" width="1280" height="720" aria-label="Ten-second animation of the SolanaBench 48-workload race. SolanaBench 48-workload race: Crust 35.61 CU from a local LiteSVM 1.6.4 replay, ahead of the published baselines Rootbit 38.83 CU, Anza Rust 44.28 CU and Rattlec 63.54 CU. Lower CU is faster.">
+        <source src="benchmarks/solanabench-race-10s.mp4" type="video/mp4">
+        <img src="benchmarks/solanabench-race-comparison.png" width="1280" height="720" alt="SolanaBench 48-workload race: Crust 35.61 CU from a local LiteSVM 1.6.4 replay, ahead of the published baselines Rootbit 38.83 CU, Anza Rust 44.28 CU and Rattlec 63.54 CU. Lower CU is faster.">
+      </video>
+      <figcaption>The 10-second animation loops without sound. Use the player controls to pause it or turn sound on. If the video does not play, the still image is shown instead.</figcaption>
+    </figure>
+    <div class="card race-board">
+      <h3>Four-way comparison, full 48</h3>
+      <ol class="race-list">
+        <li class="lead"><span class="who">Crust</span><span class="cu">35.61 CU</span><span class="track" aria-hidden="true"><i style="width:56.04%"></i></span><span class="src">Local LiteSVM 1.6.4 replay · 35.6115 CU mean · 48/48 programs</span></li>
+        <li><span class="who">Rootbit</span><span class="cu">38.83 CU</span><span class="track" aria-hidden="true"><i style="width:61.11%"></i></span><span class="src">Published baseline · 38.8269 CU</span></li>
+        <li><span class="who">Anza Rust</span><span class="cu">44.28 CU</span><span class="track" aria-hidden="true"><i style="width:69.68%"></i></span><span class="src">Published baseline · 44.2760 CU</span></li>
+        <li><span class="who">Rattlec</span><span class="cu">63.54 CU</span><span class="track" aria-hidden="true"><i style="width:100.00%"></i></span><span class="src">Published baseline · 63.5442 CU</span></li>
+      </ol>
+      <p class="race-note">The local replay matched 480,000 of 480,000 valid outputs and refused 672 of 672 inputs that should be refused. It comes from draft <a href="https://github.com/Solizardking/Crust/pull/773">PR #773</a>, which is not merged. It is not an independent SolanaBench replay and not an official win. Crust is a proof-oriented language with experimental Solana sBPF targets. It is not an official Solana language, a general SVM compiler, or audited production infrastructure.</p>
+      <p class="race-links"><a class="btn small" href="/competition#solanabench">See it on the competition page</a><a class="btn small" href="https://benchmarks.crust.trade/#solanabench">Live benchmarks</a><a class="btn small" href="https://github.com/Solizardking/Crust/pull/773">Draft PR #773</a></p>
+    </div>
+  </div>
+  <details class="race-still"><summary>Show the still comparison image</summary><a href="benchmarks/solanabench-race-comparison.png"><img loading="lazy" src="benchmarks/solanabench-race-comparison.png" width="1280" height="720" alt="SolanaBench 48-workload race: Crust 35.61 CU from a local LiteSVM 1.6.4 replay, ahead of the published baselines Rootbit 38.83 CU, Anza Rust 44.28 CU and Rattlec 63.54 CU. Lower CU is faster."></a></details>
+</section>
 
 <section id="build-paths" aria-labelledby="h-build">
   <div class="head"><p class="eyebrow">Build</p><h2 id="h-build">Four ways to write and check a program.</h2><p>Pick the path that fits. None of them needs a wallet, and none of them deploys anything.</p></div>
@@ -342,12 +368,13 @@ Crust is ready.
     <p class="fine">Lanes use different units and machines, so compare only inside one lane. Every card links a public pull request; the status is the pull request state when this page was prepared (December 26, 2026). Reported numbers are the authors' receipts unless a card says otherwise.</p>
     <div class="arena-grid">
       <article class="card arena-card" data-lanes="host-cpu dev-tools binary-size"><header><span class="chip">Draft</span><span class="chip">Research</span></header><h3>CQ vs jq 1.7 <a href="https://github.com/Solizardking/Crust/pull/680">#680</a></h3><p class="fine">Lane: host CPU (dev tools), binary size</p><p>Reported 38/38 suite, 37/37 paired against jq 1.7, 8.30× aggregate; the 38th case is compared with the spec. Binary 230,752 B.</p><p class="fine">Other engines were not run in the latest receipt. Draft pull request, not merged.</p></article>
-      <article class="card arena-card" data-lanes="local-vm binary-size"><header><span class="chip">Draft</span><span class="chip">Research</span></header><h3>AMM arena <a href="https://github.com/Solizardking/Crust/pull/674">#674</a></h3><p class="fine">Lane: local VM compute units, binary size</p><p>Reported 295.50 logged / 95.50 non-log CU, 3,288 B, in a matched local synthetic virtual-pool comparison.</p><p class="fine">No SPL token CPIs. Logs differ from Anchor, so logged CU is not like-for-like. Independent replay status is still open.</p></article>
+      <article class="card arena-card" data-lanes="local-vm binary-size"><header><span class="chip">Merged</span><span class="chip">Research</span></header><h3>AMM Arena <a href="https://github.com/Solizardking/Crust/pull/674">#674</a> · <a href="https://github.com/Solizardking/Crust/pull/743">#743</a></h3><p class="fine">Lane: local VM compute units, binary size. Separate from the bonding curve.</p><p>Frozen matched run: 295.50 logged / 95.50 non-log CU, 3,288 B. Receipt prefix 3a38b58f.</p><p class="fine">Author-reported local LiteSVM receipts. No SPL token CPIs. Independent replay is still open. Not combined with Round 4 curve scores.</p></article>
+      <article class="card arena-card" data-lanes="local-vm"><header><span class="chip">Under review</span><span class="chip">Research</span></header><h3>SolanaBench <a href="https://github.com/Solizardking/Crust/pull/773">#773</a></h3><p class="fine">Lane: local VM compute units, 48 workloads</p><p>Current Crust full-48 local mean is 35.4691 CU. Earlier local replay labels of 35.61 CU are not the current score.</p><p class="fine">Local LiteSVM 1.6.4 replay, not an independent replay. Rootbit, Anza Rust and Rattlec figures are published baselines. No overall race win is claimed.</p></article>
       <article class="card arena-card" data-lanes="host-cpu"><header><span class="chip">Draft</span><span class="chip">Research</span></header><h3>SIMD host reduction <a href="https://github.com/Solizardking/Crust/pull/679">#679</a></h3><p class="fine">Lane: host CPU</p><p>Direct LLVM host research on a typed host IR. Host timings are separate from Solana compute units.</p><p class="fine">Not a Solana CU result and not merged.</p></article>
       <article class="card arena-card" data-lanes="host-cpu"><header><span class="chip">Draft</span><span class="chip">Research</span></header><h3>Native Crust to LLVM IR <a href="https://github.com/Solizardking/Crust/pull/500">#500</a></h3><p class="fine">Lane: host CPU</p><p>Research on native Crust to LLVM IR and optimized C++ host linkage.</p><p class="fine">Parity is incomplete; no matched win is claimed. Had merge conflicts with main at the last check.</p></article>
       <article class="card arena-card" data-lanes="binary-size"><header><span class="chip">Draft</span><span class="chip">Research</span></header><h3>Post-quantum escrow <a href="https://github.com/Solizardking/Crust/pull/682">#682</a></h3><p class="fine">Lane: binary and wire size</p><p>Quantum escrow Crust subset and a matched Anchor plan. Two ML-DSA-44 signatures take 7,468 B of the transaction.</p><p class="fine">Native PDA init and the vault lifecycle are not finished; no matched result is claimed.</p></article>
     </div>
-    <div class="under"><p class="fine">Losses and pending competitors stay visible on the live pages.</p><a class="btn" href="/competition">Beat this curve</a><a class="btn" href="https://benchmarks.crust.trade">Live benchmarks</a></div>
+    <div class="under"><p class="fine">Losses and pending competitors stay visible on the live pages. Current competition invitation: <a href="/competition.md">competition.md</a>.</p><a class="btn" href="/competition">Competition</a><a class="btn" href="https://benchmarks.crust.trade">Live benchmarks</a></div>
   </div>
   <div class="under"><p class="fine">A loop replays fresh transactions every six hours. It fails on a wrong result, a larger program or a higher cost.</p><a class="btn" href="https://benchmarks.crust.trade">See live benchmarks</a></div>
 </section>
@@ -428,7 +455,7 @@ Crust is ready.
     <a class="card" href="https://contribute.crust.trade"><span class="chip st-live">Live</span><strong>Contribute</strong><span>How to pick one slot and ask for it on GitHub.</span><code>contribute.crust.trade</code></a>
     <a class="card" href="/research.html"><span class="chip st-live">Live</span><strong>Research library</strong><span>research.crust.trade currently serves this homepage, so this links the research page directly.</span><code>crust.trade/research.html</code></a>
     <a class="card" href="https://benchmarks.crust.trade"><span class="chip st-live">Live</span><strong>Benchmarks</strong><span>Compute units from the newest run, with the losses shown.</span><code>benchmarks.crust.trade</code></a>
-    <a class="card" href="/competition"><span class="chip st-live">Live</span><strong>Competition</strong><span>Beat this curve: the compute competition.</span><code>crust.trade/competition</code></a>
+    <a class="card" href="/competition"><span class="chip st-live">Live</span><strong>Competition</strong><span>Round 4 curve, AMM Arena and SolanaBench. Invitation at crust.trade/competition.md.</span><code>crust.trade/competition</code></a>
     <a class="card" href="https://launch.crust.trade"><span class="chip st-preview">Developer preview</span><strong>Launchpad</strong><span>Test tokens on a bonding curve written in Crust. Devnet only; no mainnet promises.</span><code>launch.crust.trade</code></a>
     <a class="card" href="https://percolator.crust.trade"><span class="chip st-research">Research</span><strong>Percolator</strong><span>Vault withdrawal research: recorded replays in a local VM. Nothing to trade.</span><code>percolator.crust.trade</code></a>
     <a class="card" href="https://anton.crust.trade"><span class="chip st-research">Research</span><strong>Anton</strong><span>An agent that tries to prove rules in Lean 4. The hosted preview still shows simulated results.</span><code>anton.crust.trade</code></a>
@@ -473,5 +500,6 @@ Crust is ready.
   <button class="btn" type="button" data-close>Close</button>
 </div></dialog>
 <button class="clawd-open" id="clawd-open" type="button" hidden><i aria-hidden="true">🦞</i>Ask Clawd</button>
+<script src="race-media.js" defer></script>
 </body>
 </html>

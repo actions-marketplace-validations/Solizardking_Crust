@@ -1,0 +1,127 @@
+{
+  "checks": [
+    {
+      "detail": "exit codes 0/0",
+      "name": "positive-exit",
+      "passed": true
+    },
+    {
+      "detail": "sha256 3a5dec4be88ba9db31da6eeb7577084035751d192aa5d2c0c20abc52e0ec6e6e both runs, 1033 bytes",
+      "name": "positive-byte-identical",
+      "passed": true
+    },
+    {
+      "detail": "ok=True applied=3 final={'fee_pot': 3, 'long_cash': 4996, 'short_cash': 5001}",
+      "name": "positive-ok",
+      "passed": true
+    },
+    {
+      "detail": "canonical sha256 601d74b50d80dcd41541d6c11fb471265fee6801d8a1b9f48161b109f15948ca",
+      "name": "receipt-canonical-stable",
+      "passed": true
+    },
+    {
+      "detail": "source=['accounting_crust_sha256', 'events_crust_sha256', 'integer_ref_sha256'] model=['engine', 'kind'] artifact=['receipt_note', 'tape_sha256']",
+      "name": "labels-distinct",
+      "passed": true
+    },
+    {
+      "detail": "accounting_crust_sha256=a025f8d86b0ea531\u2026; events_crust_sha256=7918f46b6342e065\u2026; integer_ref_sha256=fa354c1781c3bd5c\u2026",
+      "name": "source-hashes-recompute",
+      "passed": true
+    },
+    {
+      "detail": "tape_sha256 9247deb09c22a5ad4754079f363d3f6cd6f55fe725b55bb848167faa02074b49",
+      "name": "tape-hash-recomputes",
+      "passed": true
+    },
+    {
+      "detail": "sha256 cd850b4b22a7ceb865aa923dceb5dd21b67308eedebc816763d210a9d75b32fc both runs",
+      "name": "negative-byte-identical",
+      "passed": true
+    },
+    {
+      "detail": "unknown-kind=unknown_kind, seq-gap=seq_gap, timestamp-backwards=timestamp_order, fee-bps-too-large=price_rejected, payer-short=insufficient_cash, too-many-events=event_bound",
+      "name": "negative-cases",
+      "passed": true
+    },
+    {
+      "detail": "exit=0 applied=3",
+      "name": "equal-timestamps-allowed",
+      "passed": true
+    },
+    {
+      "detail": "exit=1 code=timestamp_order want=timestamp_order",
+      "name": "reversed-timestamp-rejected",
+      "passed": true
+    },
+    {
+      "detail": "exit=1 code=seq_gap want=seq_gap",
+      "name": "duplicate-seq-rejected",
+      "passed": true
+    },
+    {
+      "detail": "exit=1 code=seq_zero want=seq_zero",
+      "name": "seq-zero-rejected",
+      "passed": true
+    },
+    {
+      "detail": "exit=1 code=seq_gap want=seq_gap",
+      "name": "seq-gap-mid-tape-rejected",
+      "passed": true
+    },
+    {
+      "detail": "exit=0 applied=1",
+      "name": "timestamp-at-bound-allowed",
+      "passed": true
+    },
+    {
+      "detail": "exit=1 code=timestamp_bound want=timestamp_bound",
+      "name": "timestamp-above-bound-rejected",
+      "passed": true
+    },
+    {
+      "detail": "exit=0 applied=64",
+      "name": "max-events-allowed",
+      "passed": true
+    },
+    {
+      "detail": "exit=1 code=event_bound want=event_bound",
+      "name": "max-events-plus-one-rejected",
+      "passed": true
+    },
+    {
+      "detail": "exit=1 size=65875 bytes, rejected pre-parse with bound message on stderr",
+      "name": "oversize-input-rejected",
+      "passed": true
+    },
+    {
+      "detail": "tape 00d834db7c0f2fc2\u2026 -> cf86f66a040e22fc\u2026",
+      "name": "mutation-changes-receipt",
+      "passed": true
+    },
+    {
+      "detail": "tampered long_cash=499999 vs fresh 499998",
+      "name": "tampered-final-detected",
+      "passed": true
+    }
+  ],
+  "checks_passed": 21,
+  "checks_total": 21,
+  "final_book": {
+    "fee_pot": 3,
+    "long_cash": 4996,
+    "short_cash": 5001
+  },
+  "label": "synthetic-offline",
+  "limits": [
+    "Offline fictional replay only; no network, signing, trading, or deployment.",
+    "Oversize input is rejected pre-parse with a stderr message and nonzero exit, not a structured receipt (observed, not changed here).",
+    "A matching receipt hash shows repeatability of this replay, not correctness of any deployed code."
+  ],
+  "negative_bundle_sha256": "cd850b4b22a7ceb865aa923dceb5dd21b67308eedebc816763d210a9d75b32fc",
+  "passed": true,
+  "positive_receipt_sha256": "3a5dec4be88ba9db31da6eeb7577084035751d192aa5d2c0c20abc52e0ec6e6e",
+  "python_version": "3.12.3",
+  "schema": "perps-03-verification/v1"
+}

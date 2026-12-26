@@ -1,0 +1,359 @@
+{
+  "accounts": [
+    {
+      "discriminator": {
+        "bytes": [
+          160,
+          241,
+          229,
+          137,
+          54,
+          44,
+          157,
+          226
+        ],
+        "hex": "a0f1e589362c9de2",
+        "u64": 16329256436668690848
+      },
+      "fields": [
+        {
+          "name": "value",
+          "type": "u64"
+        }
+      ],
+      "name": "AccountingOut"
+    }
+  ],
+  "address": "11111111111111111111111111111111",
+  "byteOrder": "little",
+  "customErrorOffset": 6000,
+  "discriminator": {
+    "accountPrefix": "account:",
+    "bytes": 8,
+    "eventPrefix": "event:",
+    "instructionPrefix": "global:"
+  },
+  "docs": [
+    "Research ABI for the shared Crust perps-accounting record.",
+    "Not a deployed program, live router, or venue encoding."
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "msg": "lots is zero or above the bound",
+      "name": "LotsBound"
+    },
+    {
+      "code": 6001,
+      "msg": "ticks is zero or above the bound",
+      "name": "TicksBound"
+    },
+    {
+      "code": 6002,
+      "msg": "fee_bps is above the bound",
+      "name": "FeeBpsBound"
+    },
+    {
+      "code": 6003,
+      "msg": "funding_ppm is above the bound",
+      "name": "FundingPpmBound"
+    },
+    {
+      "code": 6004,
+      "msg": "sequence is not previous plus one",
+      "name": "SeqGap"
+    }
+  ],
+  "idlSpec": "0.1.0",
+  "instructions": [
+    {
+      "accounts": [
+        {
+          "isSigner": false,
+          "isWritable": true,
+          "name": "out"
+        }
+      ],
+      "args": [
+        {
+          "bytes": 8,
+          "name": "lots",
+          "offset": 8,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "ticks",
+          "offset": 16,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "fee_bps",
+          "offset": 24,
+          "type": "u64",
+          "variable": false
+        }
+      ],
+      "bytes": 32,
+      "discriminator": {
+        "bytes": [
+          154,
+          81,
+          239,
+          240,
+          69,
+          193,
+          107,
+          28
+        ],
+        "hex": "9a51eff045c16b1c",
+        "u64": 2047942961709142426
+      },
+      "docs": [
+        "floor(lots * ticks * fee_bps / fee_denom_bps). PERPS lots/ticks units."
+      ],
+      "name": "fee_floor_lots",
+      "preimage": "global:fee_floor_lots",
+      "rustName": "fee_floor_lots"
+    },
+    {
+      "accounts": [
+        {
+          "isSigner": false,
+          "isWritable": true,
+          "name": "out"
+        }
+      ],
+      "args": [
+        {
+          "bytes": 8,
+          "name": "lots",
+          "offset": 8,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "ticks",
+          "offset": 16,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "funding_ppm",
+          "offset": 24,
+          "type": "u64",
+          "variable": false
+        }
+      ],
+      "bytes": 32,
+      "discriminator": {
+        "bytes": [
+          129,
+          254,
+          111,
+          116,
+          53,
+          122,
+          17,
+          189
+        ],
+        "hex": "81fe6f74357a11bd",
+        "u64": 13623804717777813121
+      },
+      "docs": [
+        "floor(lots * ticks * funding_ppm / funding_denom_ppm). PERPS funding_ppm units."
+      ],
+      "name": "funding_floor_lots",
+      "preimage": "global:funding_floor_lots",
+      "rustName": "funding_floor_lots"
+    },
+    {
+      "accounts": [
+        {
+          "isSigner": false,
+          "isWritable": true,
+          "name": "out"
+        }
+      ],
+      "args": [
+        {
+          "bytes": 8,
+          "name": "notional_micro",
+          "offset": 8,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "fee_bps",
+          "offset": 16,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "scale",
+          "offset": 24,
+          "type": "u64",
+          "variable": false
+        }
+      ],
+      "bytes": 32,
+      "discriminator": {
+        "bytes": [
+          199,
+          68,
+          163,
+          253,
+          168,
+          59,
+          192,
+          24
+        ],
+        "hex": "c744a3fda83bc018",
+        "u64": 1783491049434596551
+      },
+      "docs": [
+        "floor(notional_micro * fee_bps / scale). Imperial wide_fee units."
+      ],
+      "name": "fee_micro",
+      "preimage": "global:fee_micro",
+      "rustName": "fee_micro"
+    },
+    {
+      "accounts": [
+        {
+          "isSigner": false,
+          "isWritable": true,
+          "name": "out"
+        }
+      ],
+      "args": [
+        {
+          "bytes": 8,
+          "name": "notional_micro",
+          "offset": 8,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "rate_e9",
+          "offset": 16,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "seconds",
+          "offset": 24,
+          "type": "u64",
+          "variable": false
+        }
+      ],
+      "bytes": 32,
+      "discriminator": {
+        "bytes": [
+          156,
+          131,
+          18,
+          203,
+          99,
+          155,
+          110,
+          134
+        ],
+        "hex": "9c8312cb639b6e86",
+        "u64": 9686850701431571356
+      },
+      "docs": [
+        "Two-step floor funding: hour = floor(notional_micro * rate_e9 / 1e9); pay = floor(hour * seconds / 3600)."
+      ],
+      "name": "funding_micro",
+      "preimage": "global:funding_micro",
+      "rustName": "funding_micro"
+    },
+    {
+      "accounts": [
+        {
+          "isSigner": false,
+          "isWritable": true,
+          "name": "out"
+        }
+      ],
+      "args": [
+        {
+          "bytes": 8,
+          "name": "kind",
+          "offset": 8,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "seq",
+          "offset": 16,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "ts_ms",
+          "offset": 24,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "prev_seq",
+          "offset": 32,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "prev_ts_ms",
+          "offset": 40,
+          "type": "u64",
+          "variable": false
+        },
+        {
+          "bytes": 8,
+          "name": "event_count",
+          "offset": 48,
+          "type": "u64",
+          "variable": false
+        }
+      ],
+      "bytes": 56,
+      "discriminator": {
+        "bytes": [
+          199,
+          216,
+          101,
+          131,
+          37,
+          93,
+          209,
+          137
+        ],
+        "hex": "c7d86583255dd189",
+        "u64": 9930821069028317383
+      },
+      "docs": [
+        "Event admission code. prev_seq == u64_max returns 2 and does not overflow."
+      ],
+      "name": "admit_error",
+      "preimage": "global:admit_error",
+      "rustName": "admit_error"
+    }
+  ],
+  "program": "crust_perps_accounting",
+  "schema": "crust/anchor-abi/v1",
+  "version": "0.1.0"
+}

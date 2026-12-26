@@ -213,16 +213,40 @@ class Parser:
         return left
 
     def _parse_compare(self):
-        first = self._parse_add()
+        first = self._parse_bitor()
         ops = []
         while self.peek().kind == "PUNCT" and self.peek().text in (
                 "==", "!=", "<", "<=", ">", ">="):
             op = self.next()
-            rhs = self._parse_add()
+            rhs = self._parse_bitor()
             ops.append((op.text, rhs))
         if not ops:
             return first
         return A.Compare(first=first, ops=ops, line=first.line, col=first.col)
+
+    def _parse_bitor(self):
+        left = self._parse_bitxor()
+        while self.at_punct("|"):
+            op = self.next()
+            right = self._parse_bitxor()
+            left = A.BinOp(op="|", left=left, right=right, line=op.line, col=op.col)
+        return left
+
+    def _parse_bitxor(self):
+        left = self._parse_bitand()
+        while self.at_punct("^"):
+            op = self.next()
+            right = self._parse_bitand()
+            left = A.BinOp(op="^", left=left, right=right, line=op.line, col=op.col)
+        return left
+
+    def _parse_bitand(self):
+        left = self._parse_add()
+        while self.at_punct("&"):
+            op = self.next()
+            right = self._parse_add()
+            left = A.BinOp(op="&", left=left, right=right, line=op.line, col=op.col)
+        return left
 
     def _parse_add(self):
         left = self._parse_mul()
@@ -244,6 +268,9 @@ class Parser:
 
     def _parse_unary(self):
         t = self.peek()
+        if t.kind == "PUNCT" and t.text == "~":
+            self.next()
+            return A.Unary(op="~", expr=self._parse_unary(), line=t.line, col=t.col)
         if t.kind == "PUNCT" and t.text == "!":
             self.next()
             return A.Unary(op="!", expr=self._parse_unary(), line=t.line, col=t.col)

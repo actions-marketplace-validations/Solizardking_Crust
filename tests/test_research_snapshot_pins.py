@@ -88,6 +88,13 @@ class Manifest(unittest.TestCase):
         for source in [MANIFEST["source"], *MANIFEST["snapshots"].values()]:
             self.assertRegex(source["repository"], pins.SOURCE_URL)
             self.assertRegex(source["commit"], pins.COMMIT)
+            self.assertRegex(source["full_tree"], pins.COMMIT)
+
+    def test_clean_room_onboarding_merge_is_pinned(self):
+        pin = MANIFEST["snapshots"]["clawd-clean-room"]
+        self.assertEqual(pin["repository"], "https://github.com/Solizardking/clawd-clean-room")
+        self.assertEqual(pin["commit"], "79debaaaef8d2e4feb952385dcc9650aa77c294b")
+        self.assertEqual(pin["full_tree"], "cee88676c765b79a7c9dacb893792bbdfd6802cf")
 
     def test_ci_compares_with_the_source_repositories(self):
         workflow = (ROOT / ".github/workflows/research-snapshot-pins.yml").read_text(encoding="utf-8")

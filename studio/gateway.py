@@ -31,6 +31,7 @@ TYPES = {
     ".webp": "image/webp", ".woff2": "font/woff2", ".md": "text/markdown; charset=utf-8",
     ".txt": "text/plain; charset=utf-8", ".sh": "text/plain; charset=utf-8",
     ".xml": "application/xml; charset=utf-8", ".json": "application/json",
+    ".mp4": "video/mp4",
 }
 SHORT_CACHE = "public, max-age=300, must-revalidate"
 ALIASES = {"/": "/index.html", "/skill.md": "/SKILL.md", "/install": "/install.sh",
@@ -99,11 +100,35 @@ def _csp(path: str) -> str:
         connect += " https://api.github.com https://raw.githubusercontent.com"
     frame = "frame-src https://*.e2b.app https://*.e2b.dev; " if path == "/terminal.html" else ""
     return (f"default-src 'none'; {frame}script-src {script}; style-src 'self' 'unsafe-inline'; "
-            f"connect-src {connect}; img-src 'self' data:; font-src 'self'; "
+            f"connect-src {connect}; img-src 'self' data:; media-src 'self'; font-src 'self'; "
             "base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
 
 
-def respond(site: str, path: str, etag: str | None = None):
+def _byte_range(header: str, size: int):
+    """Parse one Range request. None means send the whole file; False means 416."""
+    header = header.strip()
+    if not header.startswith("bytes=") or "," in header:
+        return None
+    start_s, dash, end_s = header[6:].strip().partition("-")
+    if not dash or (not start_s and not end_s):
+        return None
+    try:
+        if not start_s:
+            suffix = int(end_s)
+            if suffix <= 0:
+                return False
+            start, end = max(size - suffix, 0), size - 1
+        else:
+            start = int(start_s)
+            end = int(end_s) if end_s else size - 1
+    except ValueError:
+        return None
+    if start < 0 or start >= size or end < start:
+        return False
+    return start, min(end, size - 1)
+
+
+def respond(site: str, path: str, etag: str | None = None, range_header: str | None = None):
     """Return (status, body, headers) for a GET on the website or installer host."""
     if site == "research" and path == "/":
         path = "/research.html"
@@ -130,6 +155,19 @@ def respond(site: str, path: str, etag: str | None = None):
     body, media, tag = files()[path]
     headers = [("Content-Type", media), ("ETag", tag), ("Cache-Control", SHORT_CACHE),
                ("Content-Security-Policy", _csp(path))]
+    video = media == "video/mp4"
+    if video:
+        headers.append(("Accept-Ranges", "bytes"))
     if etag == tag or etag == "W/" + tag:
         return 304, b"", headers
+    # Safari asks for byte ranges before it plays a video.
+    if video and range_header:
+        span = _byte_range(range_header, len(body))
+        if span is False:
+            headers.append(("Content-Range", f"bytes */{len(body)}"))
+            return 416, b"", headers
+        if span is not None:
+            start, end = span
+            headers.append(("Content-Range", f"bytes {start}-{end}/{len(body)}"))
+            return 206, body[start:end + 1], headers
     return 200, body, headers

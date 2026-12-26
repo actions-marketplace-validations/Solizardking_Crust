@@ -18,7 +18,8 @@
 - [Bounties](https://bounty.crust.trade): open slots. Wait for maintainer activation before starting
 - [Language guide](https://github.com/Solizardking/Crust/blob/main/docs/language.md)
 - [Launchpad](https://crust.trade/launchpad): a bonding curve in Crust, replayed against a live mainnet program. Has only run on EdgeNet, a test network
-- [Beat this curve](https://crust.trade/competition): an open compute competition on that curve, in any language. No prize. Rules and entries are in [CHALLENGE.md](https://github.com/Solizardking/Crust/blob/main/examples/launchpad/CHALLENGE.md)
+- [Competition](https://crust.trade/competition): Round 4 bonding-curve challenge, AMM Arena, and SolanaBench. No new funded prize. Frozen Round 3 curve medians stay on the scoreboard. The invitation and evidence checklist is [competition.md](https://crust.trade/competition.md)
+- [competition.md](https://crust.trade/competition.md): Round 4, AMM Arena and SolanaBench invitation. Current Crust SolanaBench full-48 local mean is 35.4691 CU from a local LiteSVM replay, not an independent replay. AMM Arena frozen figures are 295.50 logged CU / 95.50 CU excluding logs / 3,288 B ELF
 - [Live benchmarks](https://benchmarks.crust.trade): results of every loop run on main
 - [Benchmark feed](https://raw.githubusercontent.com/Solizardking/Crust/benchmark-data/latest.json): the newest run as JSON
 - [Benchmarks and limits](https://github.com/Solizardking/Crust/blob/main/BENCHMARK.md)

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "crust-perps-accounting-record/v1",
+  "title": "Canonical Crust perps-accounting record",
+  "description": "Shared fixed-point record for research/crust-perps and research/imperial-crust. Units are explicit. This is not a live venue schema, quote, or deployed-code proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "label",
+    "record_id",
+    "units",
+    "scale_invariants",
+    "amounts",
+    "provenance",
+    "live_router",
+    "quote_validity",
+    "custody",
+    "returns",
+    "deployed_code_proof"
+  ],
+  "properties": {
+    "schema": { "const": "crust-perps-accounting-record/v1" },
+    "label": { "const": "synthetic-offline" },
+    "record_id": { "type": "string", "pattern": "^FICT:[A-Z0-9-]{1,32}$" },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lots",
+        "ticks",
+        "notional_atoms",
+        "notional_micro",
+        "fee_bps",
+        "builder_bps",
+        "funding_ppm",
+        "rate_e9",
+        "seconds",
+        "scale",
+        "quote_atoms",
+        "usd_micro",
+        "usd_nano"
+      ],
+      "properties": {
+        "lots": { "const": "fictional_contract_count" },
+        "ticks": { "const": "quote_atoms_per_lot" },
+        "notional_atoms": { "const": "lots_times_ticks" },
+        "notional_micro": { "const": "usd_micro" },
+        "fee_bps": { "const": "basis_points" },
+        "builder_bps": { "const": "basis_points" },
+        "funding_ppm": { "const": "parts_per_million" },
+        "rate_e9": { "const": "rate_e9_per_hour" },
+        "seconds": { "const": "hold_seconds" },
+        "scale": { "const": "explicit_muldiv_divisor" },
+        "quote_atoms": { "const": "fictional_cash_atoms" },
+        "usd_micro": { "const": "1_usd_equals_1000000" },  // pragma: allowlist secret
+        "usd_nano": { "const": "1_usd_equals_1000000000" }  // pragma: allowlist secret
+      }
+    },
+    "scale_invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fee_denom_bps",
+        "funding_denom_ppm",
+        "usd_micro_per_usd",
+        "usd_nano_per_usd",
+        "rate_e9_per_unit",
+        "rounding"
+      ],
+      "properties": {
+        "fee_denom_bps": { "const": 10000 },  // pragma: allowlist secret
+        "funding_denom_ppm": { "const": 1000000 },  // pragma: allowlist secret
+        "usd_micro_per_usd": { "const": 1000000 },  // pragma: allowlist secret
+        "usd_nano_per_usd": { "const": 1000000000 },  // pragma: allowlist secret
+        "rate_e9_per_unit": { "const": 1000000000 },  // pragma: allowlist secret
+        "rounding": { "const": "floor_unless_ceildiv" }
+      }
+    },
+    "amounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lots": { "type": "integer", "minimum": 0 },
+        "ticks": { "type": "integer", "minimum": 0 },
+        "notional_atoms": { "type": "integer", "minimum": 0 },
+        "notional_micro": { "type": "integer", "minimum": 0 },
+        "fee_bps": { "type": "integer", "minimum": 0 },
+        "builder_bps": { "type": "integer", "minimum": 0 },
+        "funding_ppm": { "type": "integer", "minimum": 0 },
+        "rate_e9": { "type": "integer", "minimum": 0 },
+        "seconds": { "type": "integer", "minimum": 0 },
+        "scale": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "lane_signatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "crust_perps_accounting": {
+          "const": ["lots", "ticks", "fee_bps", "funding_ppm"]
+        },
+        "imperial_costs": {
+          "const": ["notional_micro", "fee_bps", "builder_bps", "rate_e9", "seconds"]
+        },
+        "imperial_wide_fee": {
+          "const": ["notional_micro", "fee_bps", "scale"]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "model", "artifact"],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "sha256"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "engine": { "type": "string" }
+          }
+        },
+        "artifact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "sha256"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        }
+      }
+    },
+    "live_router": { "const": false },
+    "quote_validity": { "const": false },
+    "custody": { "const": false },
+    "returns": { "const": false },
+    "deployed_code_proof": { "const": false }
+  }
+}

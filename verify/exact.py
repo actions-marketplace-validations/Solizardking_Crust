@@ -298,12 +298,126 @@ class Path:
             self.floors[key] = q
         return self.floors[key]
 
+
+    def _has_bitwise(self, p, seen=None):
+        seen = set() if seen is None else seen
+        for m in p:
+            for name in m:
+                if name in seen:
+                    continue
+                seen.add(name)
+                info = self.meaning.get(name)
+                if not info:
+                    continue
+                if info[0] in ("and", "or", "xor"):
+                    return True
+                if info[0] == "floor" and (self._has_bitwise(info[1], seen) or self._has_bitwise(info[2], seen)):
+                    return True
+        return False
+
+    def _fits_u64(self, p):
+        """True if the exact integer polynomial p is proved to satisfy 0 <= p < W on this path."""
+        c = _const(p)
+        if c is not None:
+            return 0 <= c < W
+        return self.refuted(_padd({(): -1}, p, -1)) and self.refuted(_padd(p, {(): -W}))
+
+    def bitwise_equal(self, a, b):
+        """Fallback: the same values as 64-bit bit-vectors, under the facts already assumed on this path.
+
+        Only applies when at least one operand depends on bitwise operations, and both operands
+        plus every sub-expression converted to a 64-bit bit-vector are independently proved to fit
+        in [0, 2**64 - 1], preserving exact integer equality.
+        Used only when the linear check cannot decide. A failure here leaves the result unproved.
+        """
+        pa, pb = _poly(a), _poly(b)
+        if not (self._has_bitwise(pa) or self._has_bitwise(pb)):
+            return False
+        try:
+            if not (self._fits_u64(pa) and self._fits_u64(pb)):
+                return False
+            left, right = self._bv(a), self._bv(b)
+        except Unproved:
+            return False
+        if left is None or right is None:
+            return False
+        solver = z3.Solver()
+        solver.set("timeout", 5000)
+        for fact in self._bv_facts():
+            solver.add(fact)
+        solver.add(left != right)
+        return solver.check() == z3.unsat
+
+    def _bv_facts(self):
+        facts = []
+        for p in getattr(self, "facts", ()):
+            term = self._int_poly(p)
+            if term is not None:
+                facts.append(term >= 0)
+        return facts
+
+    def _bv_poly(self, p):
+        total = z3.BitVecVal(0, 64)
+        for m, c in p.items():
+            term = z3.BitVecVal(c % W, 64)
+            for name in m:
+                bv = self._bv_name(name)
+                if bv is None:
+                    return None
+                term = term * bv
+            total = total + term
+        return total
+
+    def _bv(self, x):
+        if isinstance(x, int):
+            return z3.BitVecVal(x % W, 64)
+        if isinstance(x, Sym):
+            return self._bv_poly(x.p)
+        return None
+
+    def _int_poly(self, p):
+        total = 0
+        for m, c in p.items():
+            term = c
+            for name in m:
+                bv = self._bv_name(name)
+                if bv is None:
+                    return None
+                term = term * z3.BV2Int(bv, is_signed=False)
+            total = total + term
+        return total
+
+    def _bv_name(self, name):
+        info = self.meaning.get(name)
+        if not info:
+            if not self._fits_u64({(name,): 1}):
+                return None
+            return z3.BitVec(name, 64)
+        kind = info[0]
+        if kind in ("and", "or", "xor"):
+            if not (self._fits_u64(info[1]) and self._fits_u64(info[2])):
+                return None
+            a, b = self._bv_poly(info[1]), self._bv_poly(info[2])
+            if a is None or b is None:
+                return None
+            return {"and": a & b, "or": a | b, "xor": a ^ b}[kind]
+        if kind == "floor":
+            if not (self._fits_u64(info[1]) and self._fits_u64(info[2])):
+                return None
+            a, d = self._bv_poly(info[1]), self._bv_poly(info[2])
+            if a is None or d is None:
+                return None
+            return z3.UDiv(a, d)
+        return None
+
     def equal(self, a, b):
         """Prove a == b on this path."""
         d = _padd(_poly(a), _poly(b), -1)
         g = gcd(*d.values())
         d = {m: c // g for m, c in d.items()}
-        return not d or (self.refuted(_padd(d, {(): -1})) and self.refuted(_padd(_padd({}, d, -1), {(): -1})))
+        if not d or (self.refuted(_padd(d, {(): -1})) and self.refuted(_padd(_padd({}, d, -1), {(): -1}))):
+            return True
+        return self.bitwise_equal(a, b)
 
 
 def _poly(x):
@@ -352,7 +466,7 @@ class Sym:
 
     def __and__(self, o):
         if not isinstance(o, int) or o < 0:
-            raise Unproved("only constant masks are modelled")
+            return _bitop("and", self, o)
         total, low = 0, 0
         while o >> low:  # one run of ones at a time
             if not o >> low & 1:
@@ -366,6 +480,17 @@ class Sym:
             low = high
         return total
     __rand__ = __and__
+
+    def __or__(self, o):
+        return _or(self, o)
+    __ror__ = __or__
+
+    def __xor__(self, o):
+        return _xor(self, o)
+    __rxor__ = __xor__
+
+    def __invert__(self):
+        return W - 1 - self
 
     def __ge__(self, o):
         return self.path.nonneg((self - o).p if isinstance(self - o, Sym) else _poly(self - o))
@@ -392,7 +517,7 @@ class Sym:
 # --- the machine ---------------------------------------------------------
 
 ALU = {0x0f: "add", 0x1f: "sub", 0x2f: "mul", 0x3f: "div", 0x4f: "or", 0x5f: "and",
-       0x6f: "lsh", 0x7f: "rsh", 0x9f: "mod"}
+       0x6f: "lsh", 0x7f: "rsh", 0x9f: "mod", 0xaf: "xor"}
 JMP = {0x1d: "eq", 0x5d: "ne", 0x2d: "gt", 0x3d: "ge", 0xad: "lt", 0xbd: "le", 0xcd: "slt", 0x7d: "sge"}
 
 
@@ -425,7 +550,46 @@ def _or(a, b):
     return o
 
 
+def _bitop(kind, a, b):
+    """A named unknown for a bitwise result, with 0 <= result and result bounded by the operands."""
+    if isinstance(a, int) and isinstance(b, int):
+        return {"and": a & b, "or": a | b, "xor": a ^ b}[kind]
+    path = (a if isinstance(a, Sym) else b).path
+    key = frozenset(frozenset(_poly(x).items()) for x in (a, b))
+    name = named(kind, key)
+    if name in path.names:
+        return Sym(path, {(name,): 1})
+    o = path.fresh(name)
+    path.meaning[name] = kind, _poly(a), _poly(b)
+    path.assume(o.p)  # result >= 0
+    if kind == "and":
+        for x in (a, b):
+            path.assume(_padd(_poly(x), o.p, -1))  # result <= each operand
+    elif kind == "or":
+        for x in (a, b):
+            path.assume(_padd(o.p, _poly(x), -1))
+        path.assume(_padd(_poly(a + b), o.p, -1))
+    else:
+        path.assume(_padd(_poly(a + b), o.p, -1))
+        path.assume(_padd({(): W - 1}, o.p, -1))
+    return o
+
+
+def _xor(a, b):
+    if isinstance(a, int) and isinstance(b, int):
+        return a ^ b
+    if (isinstance(b, int) and b == W - 1) or (isinstance(a, int) and a == W - 1):
+        x = a if not (isinstance(a, int) and a == W - 1) else b
+        return W - 1 - x
+    if isinstance(a, int) or isinstance(b, int):
+        c, x = (a, b) if isinstance(a, int) else (b, a)
+        if isinstance(x, Sym) and c >= 0:
+            return _or(x, c) - (x & c)
+    return _bitop("xor", a, b)
+
+
 def _flag(x):
+
     """The same number, with a case of its own for 1. Facts are refuted over the reals, where a flag could be 1.004."""
     return 1 if x == 1 else x
 
@@ -446,7 +610,15 @@ def alu(op, a, b):
     if op == "or":
         return _or(a, b)
     if op == "and":
-        return a & b if isinstance(b, int) else b & a
+        if isinstance(a, int) and isinstance(b, int):
+            return a & b
+        if isinstance(b, int) and b >= 0:
+            return a & b
+        if isinstance(a, int) and a >= 0:
+            return b & a
+        return _bitop("and", a, b)
+    if op == "xor":
+        return _xor(a, b)
     if not isinstance(b, int):
         raise Unproved("shift by an unknown amount")
     return a // (1 << (b & 63)) if op == "rsh" else (a * (1 << (b & 63))) % W

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "crust-perps-replay/v1",
+  "title": "Fictional Crust Perps replay tape",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "market_id", "label", "initial", "events"],
+  "properties": {
+    "schema": { "const": "crust-perps-replay/v1" },
+    "market_id": { "type": "string", "pattern": "^FICT:[A-Z0-9-]{1,32}$" },
+    "label": { "const": "synthetic-offline" },
+    "initial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["long_cash", "short_cash", "fee_pot"],
+      "properties": {
+        "long_cash": { "type": "integer", "minimum": 0 },
+        "short_cash": { "type": "integer", "minimum": 0 },
+        "fee_pot": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "event.schema.json" }
+    }
+  }
+}

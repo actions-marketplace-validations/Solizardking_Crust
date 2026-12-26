@@ -140,18 +140,26 @@ def _fields(body, required, optional=()):
         raise HubError("Unexpected or missing request fields.")
 
 
-def _scan_strings(value, field="request", depth=0):
+MAX_HUB_SCAN_VALUES = 8192
+
+
+def _scan_strings(value, field="request", depth=0, walked=None):
+    if walked is None:
+        walked = [0]
+    walked[0] += 1
+    if walked[0] > MAX_HUB_SCAN_VALUES:
+        raise HubError("Request has too many values.")
     if depth > 8:
         raise HubError("Request is nested too deeply.")
     if type(value) is str:
         _reject_leaks(value, field)
     elif type(value) is dict:
         for k, v in value.items():
-            _scan_strings(k, field, depth + 1)
-            _scan_strings(v, field, depth + 1)
+            _scan_strings(k, field, depth + 1, walked)
+            _scan_strings(v, field, depth + 1, walked)
     elif type(value) is list:
         for v in value:
-            _scan_strings(v, field, depth + 1)
+            _scan_strings(v, field, depth + 1, walked)
 
 
 def validate_bot(body) -> dict:
@@ -418,6 +426,22 @@ def _require_token(stored_digest: str, token, handle: str) -> None:
         raise HubAuthError(403, f"Bot token does not match handle '{handle}'.")
 
 
+def require_registered_bot(token) -> str:
+    """Return the handle for a registered bot token, or raise HubAuthError."""
+    if token is None or token == "":
+        raise HubAuthError(401, "A registered bot token is required.")
+    if type(token) is not str or not TOKEN_RE.fullmatch(token):
+        raise HubAuthError(403, "Bot token is not valid.")
+    digest = _digest(token)
+    store = get_store()
+    with store.lock:
+        for handle, card in store.bots.items():
+            stored = card.get("token_sha256", "")
+            if type(stored) is str and SHA256_RE.fullmatch(stored) and hmac.compare_digest(digest, stored):
+                return handle
+    raise HubAuthError(403, "Bot token does not match a registered bot.")
+
+
 # --------------------------------------------------------------- rate limiting
 
 def _env_number(name, default, cast, minimum):
@@ -444,13 +468,26 @@ class SlidingWindowLimiter:
         window = self.window if self.window is not None else _env_number("CRUST_HUB_WRITE_WINDOW_S", 60.0, float, 0.001)
         return limit, window
 
+    def _window(self, key: str, now: float, window: float):
+        q = self.events.setdefault(key, deque())
+        while q and now - q[0] >= window:
+            q.popleft()
+        return q
+
+    def peek(self, key: str) -> None:
+        """Raise if the next hit would exceed the limit, without recording it."""
+        limit, window = self._limits()
+        now = self.clock()
+        with self.lock:
+            q = self._window(key, now, window)
+            if len(q) >= limit:
+                raise HubRateLimitError(max(1, math.ceil(window - (now - q[0]))))
+
     def check(self, key: str) -> None:
         limit, window = self._limits()
         now = self.clock()
         with self.lock:
-            q = self.events.setdefault(key, deque())
-            while q and now - q[0] >= window:
-                q.popleft()
+            q = self._window(key, now, window)
             if len(q) >= limit:
                 raise HubRateLimitError(max(1, math.ceil(window - (now - q[0]))))
             q.append(now)
@@ -461,13 +498,24 @@ class SlidingWindowLimiter:
 
 _LIMITER = SlidingWindowLimiter()
 _TOOL_LIMITER = SlidingWindowLimiter(60, 60.0)
+# New handles are cheap to mint, so registration is tighter than ordinary hub writes.
+NEW_HANDLE_CLIENT_LIMITER = SlidingWindowLimiter(3, 600.0)
+NEW_HANDLE_GLOBAL_LIMITER = SlidingWindowLimiter(20, 60.0)
 
 
 def configure_limiter(limit=None, window=None, clock=None) -> SlidingWindowLimiter:
     """Reset the write limiter, optionally injecting limits or a clock (tests)."""
     global _LIMITER
     _LIMITER = SlidingWindowLimiter(limit, window, clock)
+    reset_new_handle_limiters(clock=clock)
     return _LIMITER
+
+
+def reset_new_handle_limiters(client_limit=3, client_window=600.0, global_limit=20, global_window=60.0, clock=None):
+    """Reset the new-handle registration limiters (tests)."""
+    global NEW_HANDLE_CLIENT_LIMITER, NEW_HANDLE_GLOBAL_LIMITER
+    NEW_HANDLE_CLIENT_LIMITER = SlidingWindowLimiter(client_limit, client_window, clock)
+    NEW_HANDLE_GLOBAL_LIMITER = SlidingWindowLimiter(global_limit, global_window, clock)
 
 
 # ---------------------------------------------------------------------- GitHub
@@ -665,11 +713,24 @@ def hub_get(path: str, query: dict | None = None, fetcher=None) -> dict:
 WRITE_ROUTES = POST_ROUTES
 
 
+def register_from_client(body, token=None, client: str = "local") -> dict:
+    """Register or update a bot. Unused handles are limited per caller and globally."""
+    split, token = _split_token(body, token)
+    card = validate_bot(split)
+    if get_store().bots.get(card["handle"]) is None:
+        client_key = str(client or "local")
+        NEW_HANDLE_CLIENT_LIMITER.peek(client_key)
+        NEW_HANDLE_GLOBAL_LIMITER.peek("new-handle")
+        NEW_HANDLE_CLIENT_LIMITER.check(client_key)
+        NEW_HANDLE_GLOBAL_LIMITER.check("new-handle")
+    return get_store().register(body, token)
+
+
 def hub_post(path: str, body, token=None, client: str = "local") -> dict:
     if path in WRITE_ROUTES:
         _LIMITER.check(client)
     if path in ("/api/hub/bots", "/api/hub/register"):
-        return get_store().register(body, token)
+        return register_from_client(body, token, client)
     if path == "/api/hub/receipts":
         return get_store().publish(body, token)
     if path == "/api/hub/github-mirror":
@@ -732,19 +793,28 @@ MCP_TOOLS = [
      "description": "Read-only feed of recent Solizardking/Crust issues and pull requests (cached 60s).",
      "inputSchema": _obj_schema({}),
      "annotations": {"readOnlyHint": True}},
+    {"name": "crust_faucet_claim",
+     "description": "Ask the Crust faucet for 0.25 test SOL on devnet or edgenet. Requires a registered bot token. "
+                    "Mainnet is refused. Never accepts a private key. There is no paid top-up.",
+     "inputSchema": _obj_schema({
+         "pubkey": {"type": "string", "description": "Public Solana wallet address. Never a private key."},
+         "cluster": {"type": "string", "enum": ["devnet", "edgenet"]},
+         "bot_token": {"type": "string", "description": "Registered bot token. Hosted MCP also accepts X-Crust-Bot-Token."},
+     }, ("pubkey", "cluster")),
+     "annotations": {"readOnlyHint": False}},
 ]
 MCP_TOOLS += toolchain.TOOLS
 _TOOL_NAMES = {t["name"] for t in MCP_TOOLS}
 
 
-MCP_WRITE_TOOLS = ("crust_hub_register_bot", "crust_hub_publish_receipt")
+MCP_WRITE_TOOLS = ("crust_hub_register_bot", "crust_hub_publish_receipt", "crust_faucet_claim")
 
 
-def _call_tool(name: str, args: dict, fetcher=None, token=None) -> dict:
+def _call_tool(name: str, args: dict, fetcher=None, token=None, client: str = "local") -> dict:
     if name == "crust_hub_bots":
         return hub_get("/api/hub/bots", {"q": [args["q"]]} if "q" in args else {})
     if name == "crust_hub_register_bot":
-        return get_store().register(args, token)
+        return register_from_client(args, token, client)
     if name == "crust_hub_receipts":
         query = {k: [args[k]] for k in ("git_sha", "handle") if k in args}
         return hub_get("/api/hub/receipts", query)
@@ -827,7 +897,29 @@ def mcp_handle(message, fetcher=None, token=None, client: str = "local"):
             if type(args) is dict and "bot_token" in args:
                 args, token = _split_token(args, token)
             _scan_strings(args)
-            output = _call_tool(name, args, fetcher, token)
+            if name == "crust_faucet_claim":
+                handle = require_registered_bot(token)
+                from studio.playground import check_faucet_limits, crust_faucet_claim
+                unexpected = set(args) - {"pubkey", "cluster"}
+                missing = {"pubkey", "cluster"} - set(args)
+                if unexpected or missing:
+                    raise HubError("crust_faucet_claim needs pubkey and cluster.")
+                wallet = args.get("pubkey")
+                cluster = args.get("cluster")
+                check_faucet_limits(
+                    client,
+                    wallet if isinstance(wallet, str) else None,
+                    cluster if isinstance(cluster, str) else None,
+                    handle,
+                )
+                output = crust_faucet_claim({"pubkey": args.get("pubkey"), "cluster": args.get("cluster")})
+                failed = not isinstance(output, dict) or output.get("ok") is not True
+                return 200, _rpc_result(rid, {
+                    "content": [{"type": "text", "text": json.dumps(output, ensure_ascii=True, sort_keys=True)}],
+                    "structuredContent": output,
+                    "isError": failed,
+                })
+            output = _call_tool(name, args, fetcher, token, client)
         except HubRateLimitError as exc:
             err = _rpc_error(rid, -32029, str(exc))
             err["error"]["data"] = {"retry_after": exc.retry_after}

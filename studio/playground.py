@@ -4,6 +4,8 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 import os
 from pathlib import Path
 import tempfile
@@ -17,7 +19,9 @@ from crustcli.solana_ops import (
     CLUSTERS,
     GENESIS,
     _find_solana_cli,
+    b58_decoded_length,
     cluster_config,
+    is_spendable_wallet,
     cluster_info,
     execute_rpc_method,
     network_identity,
@@ -26,6 +30,7 @@ from crustcli.solana_ops import (
     probe_all_clusters,
     request_airdrop,
 )
+from studio.hub import SlidingWindowLimiter
 from e2b_runtime.controller import (
     e2b_status,
     exec_in_computer,
@@ -152,6 +157,169 @@ def _artifact(body: dict) -> bytes:
             raise ValueError("This needs a native Solana target.")
         return base64.b64decode(built["binary_b64"])
     raise ValueError("Provide either binary_b64 or (source + sBPF target).")
+
+
+
+CRUST_FAUCET_CLAIM = "https://launch.crust.trade/api/faucet/claim"
+CRUST_FAUCET_NETWORKS = {"devnet": "devnet", "edgenet": "edgenet"}
+_MAINNET_REFUSAL = "Choose devnet or edgenet. This faucet never pays on mainnet."
+_PRIVATE_KEY_REFUSAL = "That looks like a private key. Studio does not accept keys. Nothing was stored."
+# Hosted Studio posts from one server IP, so the caller, the cluster wallet, and a bot handle are limited.
+FAUCET_CLIENT_LIMITER = SlidingWindowLimiter(6, 60.0)
+FAUCET_WALLET_LIMITER = SlidingWindowLimiter(3, 60.0)
+FAUCET_HANDLE_LIMITER = SlidingWindowLimiter(6, 60.0)
+_FAUCET_RESPONSE_FIELDS = {
+    "ok": bool,
+    "network": str,
+    "wallet": str,
+    "amountSol": (int, float),
+    "signature": str,
+    "confirmed": bool,
+    "code": str,
+    "error": str,
+    "retryAt": (int, float),
+    "balanceSol": (int, float),
+}
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPError(req.full_url, code, "redirect refused", headers, fp)
+
+
+def faucet_limit_target(cluster, wallet) -> tuple[str, str] | None:
+    """Return (network, wallet) when a claim may be charged, else None."""
+    if not isinstance(cluster, str) or cluster not in CRUST_FAUCET_NETWORKS:
+        return None
+    if not isinstance(wallet, str) or not wallet.strip():
+        return None
+    wallet = wallet.strip()
+    if not is_spendable_wallet(wallet):
+        return None
+    return CRUST_FAUCET_NETWORKS[cluster], wallet
+
+
+def check_faucet_limits(client: str, wallet: str | None = None, cluster: str | None = None,
+                        handle: str | None = None) -> None:
+    """Limit hosted faucet claims by caller, and valid claims by cluster wallet and bot handle."""
+    client_key = str(client or "local")
+    target = faucet_limit_target(cluster, wallet)
+    handle_key = handle.strip() if isinstance(handle, str) and handle.strip() else None
+    FAUCET_CLIENT_LIMITER.peek(client_key)
+    if target is not None:
+        network, address = target
+        if handle_key:
+            FAUCET_HANDLE_LIMITER.peek(handle_key)
+        FAUCET_WALLET_LIMITER.peek(f"{network}:{address}")
+    FAUCET_CLIENT_LIMITER.check(client_key)
+    if target is None:
+        return
+    network, address = target
+    if handle_key:
+        FAUCET_HANDLE_LIMITER.check(handle_key)
+    FAUCET_WALLET_LIMITER.check(f"{network}:{address}")
+
+
+def _allowlisted_faucet_response(data: dict) -> dict:
+    out = {}
+    for name, expected in _FAUCET_RESPONSE_FIELDS.items():
+        if name not in data:
+            continue
+        value = data[name]
+        if expected is bool:
+            if type(value) is bool:
+                out[name] = value
+        elif expected is str:
+            if type(value) is str:
+                out[name] = value
+        elif type(value) in expected and type(value) is not bool:
+            out[name] = value
+    return out
+
+
+def crust_faucet_claim(body: dict) -> dict:
+    """Ask the Crust faucet on launch.crust.trade for test SOL.
+
+    Only the public address and the network name are sent. The faucet decides;
+    Studio returns an allowlisted subset of that answer, including HTTP refusals,
+    so the playground can show the reason instead of reporting an airdrop.
+    """
+    cluster = body.get("cluster", "edgenet")
+    wallet = body.get("pubkey")
+    if not isinstance(cluster, str) or cluster in ("mainnet", "mainnet-beta") or cluster not in CRUST_FAUCET_NETWORKS:
+        shown = cluster if isinstance(cluster, str) else ""
+        return {
+            "ok": False,
+            "source": "crust-faucet",
+            "network": shown,
+            "code": "bad_network",
+            "error": _MAINNET_REFUSAL,
+            "faucet_status": 400,
+            "claimed": False,
+        }
+    network = CRUST_FAUCET_NETWORKS[cluster]
+    if not isinstance(wallet, str) or not wallet.strip():
+        raise ValueError("Enter a public wallet address. Never paste a private key.")
+    wallet = wallet.strip()
+    decoded = b58_decoded_length(wallet)
+    if decoded == 64:
+        raise ValueError(_PRIVATE_KEY_REFUSAL)
+    if not is_spendable_wallet(wallet):
+        return {
+            "ok": False,
+            "source": "crust-faucet",
+            "network": network,
+            "code": "bad_wallet",
+            "error": "That isn't a Solana wallet address.",
+            "claimed": False,
+        }
+    payload = json.dumps({"wallet": wallet, "network": network}).encode()
+    req = Request(
+        CRUST_FAUCET_CLAIM,
+        data=payload,
+        method="POST",
+        headers={"Content-Type": "application/json", "Accept": "application/json"},
+    )
+    opener = build_opener(_NoRedirect)
+    status = 0
+    raw = b""
+    try:
+        with opener.open(req, timeout=30) as resp:
+            status = resp.status
+            raw = resp.read(65536)
+    except HTTPError as exc:
+        status = exc.code
+        raw = exc.read(65536) if exc.fp else b""
+    except (URLError, TimeoutError, OSError):
+        return {
+            "ok": False,
+            "source": "crust-faucet",
+            "network": network,
+            "code": "unreachable",
+            "error": "The Crust faucet could not be reached. Nothing was claimed.",
+            "claimed": False,
+        }
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        data = None
+    if not isinstance(data, dict):
+        return {
+            "ok": False,
+            "source": "crust-faucet",
+            "network": network,
+            "code": "bad_response",
+            "error": "The Crust faucet returned a response Studio could not read.",
+            "faucet_status": status,
+            "claimed": False,
+        }
+    out = _allowlisted_faucet_response(data)
+    out["source"] = "crust-faucet"
+    out["faucet_status"] = status
+    out["claimed"] = data.get("ok") is True
+    if "ok" not in out:
+        out["ok"] = False
+    return out
 
 
 def require_network(cluster: str, rpc_url: str | None = None) -> dict:
@@ -367,6 +535,9 @@ def dispatch_extended(path: str, body: dict) -> dict | None:
         rpc_url = body.get("rpc_url")
         require_network(cluster, rpc_url)
         return request_airdrop(cluster, pubkey, sol, rpc_url)
+
+    if path == "/api/solana/crust-faucet":
+        return crust_faucet_claim(body)
 
     if path == "/api/solana/deploy":
         return deploy_plan(body)

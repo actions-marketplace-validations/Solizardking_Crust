@@ -1,0 +1,18 @@
+{
+  "schema": "crust/replay-vectors/v1",
+  "cases": [
+    {
+      "name": "zero-seed",
+      "instruction_hex": "",
+      "accounts": [
+        {
+          "data_hex": "0000000000000000",
+          "lamports": 1,
+          "signer": true,
+          "writable": true
+        }
+      ],
+      "expect": null
+    }
+  ]
+}

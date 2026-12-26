@@ -1,0 +1,77 @@
+{
+  "schema": "crust/solanabench-race/manifest/v1",
+  "upstream": {
+    "repository": "useMycelium/mycelium-benchmarks",
+    "tag": "v0.1.0",
+    "commit": "d02fb48c52324bcb1117da4df01ad3aaf433ea6c",
+    "license": "no root LICENSE, COPYING or NOTICE at the tag; GitHub reports no license; the only license file is benchmarks/solana/Rootbit-LICENSE.txt (MIT, Rootbit contributors attribution)",
+    "reuse_boundary": "clean-room: no upstream source, harness, binaries, CSV data or artwork are copied into this repository; semantics were re-implemented from public documentation and cited by hash",
+    "release_assets_sha256": {
+      "Mycelium-SolanaBench.html": "135524d3fe904a9162cb49cbfaf190cf8baa4b4a26baf73b76510c2ae40a0a73",
+      "anza-10.csv.gz": "8166c4b8b47057988f43c24c56326becb52f93fe577f0b43838701895fcbf80f",
+      "anza-10000-sbpf.zip": "b1399ae50ed9f5cf15ca4c4122dd085bb95ca50640f6168cbd3e35b003445e31",
+      "anza-10000.csv.gz": "8fbb8be8606c4f1d312781e2cd25d187d08edf9e1847e713821aedac543ef369",
+      "llvm-10000-sbpf.zip": "676b01ed383dbb77b61378174124464329fcd0236f44cd7c8444d5b4fe8f0a33",
+      "llvm-10000.csv.gz": "f2565ec6b7740dd0e709544034a595260b5c15ed0c52fdbc5cbc795a237ed96e",
+      "SHA256SUMS": "e67d6000e29e3fcc3a6d786e5584088cc10f8d6b0a9ced15ac33158ba0d1f4c4"
+    },
+    "primary_report": {
+      "path": "results/v0.1.0/anza-10000/results.json",
+      "sha256": "25e2072b407c60694a879cf75b463e7c02d2666f244a87abc7abf4e68878217d",
+      "csvSha256": "e6eb61a98c331be5e9d11793421cb6916db4299a898993a1e8727f46cf7d8069"
+    },
+    "experimental_report": {
+      "path": "results/v0.1.0/llvm-10000/results.json",
+      "sha256": "ef6191eea7882a1954b3664dffe056792e8c0dcd130b46b23f5114a43f3b35d8"
+    },
+    "pinned_upstreams": {
+      "rootbit": "8092811ec5bd1f22700fc9d43f4455c65f3aeee0",
+      "rattlec": "109dccc01e11351735b1d96b33fba8f4c6960118"
+    }
+  },
+  "runtime": {
+    "litesvm": "1.6.4",
+    "note": "npm litesvm 1.6.4 as documented by upstream; isolated local VM only"
+  },
+  "corpus": {
+    "seed": 20261221,
+    "count": 10000,
+    "hand_picked": 10,
+    "deterministic": 9990,
+    "vectorHash": "779e21bd98b610939f002b5b1ceee0db81a9e57c8c226489d901f98aaa79208e",
+    "smoke10VectorHash": "94a99b619e89f6247e51cce2c6720d1e172d48f7ab5b94e52ca81b54c5496c4d",
+    "domain": {
+      "x": [
+        1,
+        10000
+      ],
+      "y": [
+        1,
+        10000
+      ],
+      "z": [
+        1,
+        10000
+      ],
+      "v": [
+        0,
+        10000
+      ]
+    }
+  },
+  "rejections_per_workload": 14,
+  "published_author_reported_mean_cu": {
+    "rootbit": 38.8269,
+    "rust_anza_v1_57": 44.276,
+    "rattlec": 63.5442,
+    "rust_experimental_llvm_separate": 46.328,
+    "crust": null
+  },
+  "status": {
+    "reference_oracle_vs_published_expected": "checked locally: 480000/480000 valid rows agree (published CSV read locally, not committed)",
+    "crust_programs": "not run",
+    "litesvm_replay": "not run",
+    "scoped_proof": "not run",
+    "deployment": "not run"
+  }
+}

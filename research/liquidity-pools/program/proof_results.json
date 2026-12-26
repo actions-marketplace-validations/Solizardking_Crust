@@ -1,0 +1,188 @@
+{
+  "all_passed": true,
+  "builds": {
+    "default": {
+      "bytes": {
+        "lemmas": {
+          "128-bit product": {
+            "paths": 2,
+            "queries": 100
+          },
+          "128/64 division": {
+            "paths": 35,
+            "queries": 1392
+          },
+          "normalized division": {
+            "paths": 98,
+            "queries": 4710
+          }
+        },
+        "paths": 332,
+        "queries": 8545,
+        "status": "proved"
+      },
+      "elf_bytes": 9792,
+      "elf_sha256": "e6d50c7027658ea730159410cc2c76f6ce8b468945f5dd56363a5f69d7b6ba73",
+      "idl_sha256": "f54f4aeace17f78e8979148b38b52e94a38436a518b0f2c37b0840d73c1843f9",
+      "rules_proved": 74,
+      "rules_total": 74,
+      "saved_receipt": "research/liquidity-pools/program/fictional_lp_pool.proof.json",
+      "saved_receipt_sha256": "aa6dc19202b59c686bc6749dcf43433de1a9a92695e77488ab7bca9e3d60b977",
+      "status": "proved"
+    },
+    "optimized": {
+      "bytes": {
+        "lemmas": {
+          "128-bit product": {
+            "paths": 2,
+            "queries": 100
+          },
+          "128/64 division": {
+            "paths": 35,
+            "queries": 1392
+          },
+          "normalized division": {
+            "paths": 98,
+            "queries": 4710
+          }
+        },
+        "paths": 332,
+        "queries": 8545,
+        "status": "proved"
+      },
+      "elf_bytes": 9736,
+      "elf_sha256": "8422e73b27528b4bf0b90b19ca938473b5b2b51e6f20dc2dd39517093dd5efa9",
+      "idl_sha256": "f54f4aeace17f78e8979148b38b52e94a38436a518b0f2c37b0840d73c1843f9",
+      "rules_proved": 74,
+      "rules_total": 74,
+      "saved_receipt": "research/liquidity-pools/program/fictional_lp_pool.optimized.proof.json",
+      "saved_receipt_sha256": "35d101087ae20ca78081e318cb484663688af0cd6a4f5f97538aa832f09fd6be",
+      "status": "proved"
+    }
+  },
+  "determinism": {
+    "default": {
+      "elf_identical": true,
+      "idl_identical": true,
+      "receipt_identical_ignoring_seconds": true
+    },
+    "optimized": {
+      "elf_identical": true,
+      "idl_identical": true,
+      "receipt_identical_ignoring_seconds": true
+    }
+  },
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "negative_controls": {
+    "edited_source_rejected": true,
+    "zeroed_elf_sha256_receipt_rejected": true
+  },
+  "program_features": {
+    "send_or_close_in_source": false,
+    "token_accounts_in_source": false
+  },
+  "provenance": {
+    "checker": "crust program (compiled-byte rules, Z3)",
+    "commands": [
+      "python3 ./crust program research/liquidity-pools/program/fictional_lp_pool.crust --out-dir <temporary directory>",
+      "python3 ./crust program research/liquidity-pools/program/fictional_lp_pool.crust --optimize --out-dir <temporary directory>",
+      "python3 ./crust program research/liquidity-pools/program/fictional_lp_pool.crust --receipt research/liquidity-pools/program/fictional_lp_pool.proof.json"
+    ],
+    "program_source": "research/liquidity-pools/program/fictional_lp_pool.crust",
+    "program_source_sha256": "e9af93f9f2cb3bbab27361501820e98e6e650b6ef9aa41c3fa21f7ec0f1d21bb",
+    "toolchain": {
+      "compiler_sha256": "400a85b8fc2a0011f7b8e1920b775d39b8f9c7903f8086b06fea93e037709d30",
+      "crust": "0.1.0",
+      "z3": "5.5.0"
+    }
+  },
+  "replay": {
+    "default": {
+      "matches_saved_replay_results": true,
+      "summary": {
+        "accepted": 30,
+        "all_passed": true,
+        "cases": 41,
+        "cases_passed": 41,
+        "known_difference_cases_confirmed": 1,
+        "known_differences": {
+          "deposit-position-sum-mismatch": "program checks only the acting position's shares <= lp_supply; the reference also checks that all positions sum to lp_supply"
+        },
+        "lifecycle_passed": true,
+        "mismatches": 0,
+        "rejected": 30,
+        "rejected_state_changed": 0,
+        "steps": 60
+      }
+    },
+    "optimized": {
+      "matches_saved_replay_results": true,
+      "summary": {
+        "accepted": 30,
+        "all_passed": true,
+        "cases": 41,
+        "cases_passed": 41,
+        "known_difference_cases_confirmed": 1,
+        "known_differences": {
+          "deposit-position-sum-mismatch": "program checks only the acting position's shares <= lp_supply; the reference also checks that all positions sum to lp_supply"
+        },
+        "lifecycle_passed": true,
+        "mismatches": 0,
+        "rejected": 30,
+        "rejected_state_changed": 0,
+        "steps": 60
+      }
+    }
+  },
+  "rules_by_instruction": {
+    "create_pool": {
+      "proved": 6,
+      "total": 6
+    },
+    "deposit": {
+      "proved": 15,
+      "total": 15
+    },
+    "initial_deposit": {
+      "proved": 12,
+      "total": 12
+    },
+    "open_position": {
+      "proved": 2,
+      "total": 2
+    },
+    "redeem": {
+      "proved": 15,
+      "total": 15
+    },
+    "swap_a_to_b": {
+      "proved": 12,
+      "total": 12
+    },
+    "swap_b_to_a": {
+      "proved": 12,
+      "total": 12
+    }
+  },
+  "saved_receipt_checks": {
+    "default": {
+      "cli_receipt_check_passed": true,
+      "saved_equals_fresh_ignoring_seconds": true,
+      "saved_receipt_present": true
+    },
+    "optimized": {
+      "cli_receipt_check_passed": true,
+      "saved_equals_fresh_ignoring_seconds": true,
+      "saved_receipt_present": true
+    }
+  },
+  "schema": "crust-lp-fictional-pool-program-proof-v1",
+  "scope": "Compiled-byte check of the fictional LP pool program: the Crust program checker proves the compiled sBPF bytes against the source and the rules written in it, using Z3. Scoped to those rules; not a Lean exact-ELF proof, not an audit, not a deployment."
+}

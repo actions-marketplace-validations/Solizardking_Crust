@@ -4,7 +4,7 @@ One process serves every public Crust site. `studio/gateway.py` picks the site f
 
 | Address | What it serves |
 | --- | --- |
-| `https://crust.trade` | The website in `site/`, plus `/SKILL.md`, `/CRUST.md`, `/llms.txt` and `/install.sh` |
+| `https://crust.trade` | The website in `site/`, plus `/SKILL.md`, `/CRUST.md`, `/llms.txt`, `/competition.md` and `/install.sh` |
 | `https://crust.trade/mcp` | The MCP server with Clerk OAuth. POST only |
 | `https://studio.crust.trade` | Crust Studio |
 | `https://benchmarks.crust.trade` | `site/benchmarks.html`, the live benchmark page |
@@ -69,6 +69,7 @@ See [Clerk OAuth rollout](mcp-clerk-oauth.md) for the authenticated client test.
 - Check, compile and compare share a limit of 60 calls a minute for each caller. Behind Render the caller comes from `CF-Connecting-IP`, and behind Railway from `X-Real-IP`.
 - `crust_devnet_compare` reads six fixed addresses from the public devnet RPC and keeps each answer for two minutes.
 - MCP cannot sign, deploy, or run uploaded Python, Lean or native code.
+- A registered bot may call `crust_faucet_claim` for 0.25 test SOL on devnet or edgenet. Mainnet is refused. The tool never takes a private key and has no paid top-up. Claims are limited per caller, per cluster wallet, and per bot handle.
 
 ## Sign-in, Clawd and the terminal on crust.trade
 

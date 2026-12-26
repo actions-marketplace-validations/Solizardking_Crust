@@ -21,6 +21,7 @@ from itertools import chain, combinations, islice, product
 from math import ceil
 
 from . import ast_nodes as A
+from . import phase_timing
 from .program import Assign, Field, IfStmt, Require, Send, data_size
 from .program_fast import FLIP, HEADER, JUMP, KINDS, LAMPORTS, NOT, RSH, SPARE, U64, Leave, header, imm
 from .program_order import CUT, Atoms, Graph, Order, alone, fixed, in_reach, name, plus, whole
@@ -544,7 +545,7 @@ class Plan:
                     new, rare = order.size(), None
                     if self.tail:  # among equals, the one with the shorter way through the ``if``
                         rare = self.rare(path, order)
-                        new += (order.size(self.tail[3]) + rare.size()) / 1000
+                        new += (order.size(self.tail[3]) + rare.size()) / (10 ** 3)
                     if not best or new < size:
                         best, size, idle = (order, rare), new, 0
                 except Leave:
@@ -557,6 +558,18 @@ class Plan:
 
     def versions(self, plain):
         """A path for every way to limit the numbers that costs about the least."""
+        paths = self._versions(plain)
+        while True:
+            started = phase_timing.start()
+            try:
+                path = next(paths)
+            except StopIteration:
+                phase_timing.stop("tight.versions", started)
+                return
+            phase_timing.stop("tight.versions", started)
+            yield path
+
+    def _versions(self, plain):
         explicit, implicit = [p for p, why in self.main.need if why != "fits"], [p for p, why in self.main.need if why == "fits"]
         operands = [p for d in self.main.divisions.values() for p in d[:3]]
         loads = sorted(set().union(*map(self.atoms.loads, operands), {a for p in implicit for a in p if a and self.atoms.what[a][0] == "load"}))
@@ -602,6 +615,13 @@ class Plan:
     def settle(self, limits, plain, explicit, implicit):
         """(largest operand of a plain product, conditions still to test) if these limits make every division exact and
         every condition can be tested, else None."""
+        started = phase_timing.start()
+        try:
+            return self._settle(limits, plain, explicit, implicit)
+        finally:
+            phase_timing.stop("tight.settle", started)
+
+    def _settle(self, limits, plain, explicit, implicit):
         bare, limit = Known(self.atoms, limits), None
         for q, (a, b, c, wide) in self.main.divisions.items():
             known = bare.more(explicit)
@@ -826,6 +846,13 @@ class Plan:
 
     # --- writing it out ---
     def emit(self):
+        started = phase_timing.start()
+        try:
+            self._emit()
+        finally:
+            phase_timing.stop("emit.tight", started)
+
+    def _emit(self):
         asm = self.gen.asm
         for left, right in self.same:
             if isinstance(right, tuple):

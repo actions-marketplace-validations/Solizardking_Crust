@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Native sbpf-wide-expr kernel: floor(notional_micro * fee_bps / 10000).  // pragma: allowlist secret
+fn fee_micro(notional_micro: u64, fee_bps: u64, scale: u64) -> u64 {
+    let fee = muldiv(notional_micro, fee_bps, scale);
+    fee
+}

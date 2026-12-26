@@ -14,7 +14,7 @@ made.** Evaluated code has no ambient authority by language-level absence:
 the Crust fn layer and this evaluator expose no filesystem, network,
 environment, clock, randomness or credential access, and a call to any
 name that is not a function declared in the module (or the builtins
-`trap`/`assert`) is an `UnboundName` error. That is a statement about the
+`trap`/`assert`/`muldiv`/`ceildiv`) is an `UnboundName` error. That is a statement about the
 language surface, not an isolation proof: the evaluator runs in the
 caller's Python process.
 
@@ -101,7 +101,8 @@ just `250` for the same run.
 - Semantics are the reference interpreter's: checked u64 arithmetic
   (overflow, underflow and division by zero are refusals, never
   wraparound), short-circuit `&&`/`||`, chained comparisons, block
-  scopes, `match`, and the builtins `U64_MAX`, `trap(str)`, `assert(bool)`.
+  scopes, `match`, and the builtins `U64_MAX`, `trap(str)`, `assert(bool)`,
+  `muldiv(u64, u64, u64)`, `ceildiv(u64, u64, u64)`.
   Policy entries in the IR are carried but not executed; only pure
   functions run.
 

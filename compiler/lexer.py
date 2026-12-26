@@ -13,7 +13,7 @@ P0_RESERVED = {"policy", "chain", "asset", "amount", "recipient", "finality", "b
                "aead_required", "pq_aead_required", "public_fixture", "isolated"}
 
 _TWO = {"->", "=>", "==", "!=", "<=", ">=", "&&", "||"}
-_ONE = set("{}();:,.+-*/%<>=!")
+_ONE = set("{}();:,.+-*/%<>=!&|^~")
 
 
 @dataclass(frozen=True)

@@ -5,6 +5,7 @@ all steps in which a value is overwritten by its last use, so that nothing has t
 """
 from dataclasses import dataclass
 
+from . import phase_timing
 from .program_fast import JUMP, RSH, U64, Leave, imm
 from .sbpf_finance_wide import ADD, ADDI, DIV, EXIT, JA, LDX, MOV, MUL, ST, STX, SUB
 
@@ -287,6 +288,13 @@ class Order:
     # search
     def run(self, split):
         """Find an order. ``split``: what the test with this label needs is shared with another path, so it comes first."""
+        started = phase_timing.start()
+        try:
+            return self._run(split)
+        finally:
+            phase_timing.stop("order.run", started)
+
+    def _run(self, split):
         n = len(self.todo)
 
         def lead(steps):

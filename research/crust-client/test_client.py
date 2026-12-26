@@ -47,6 +47,15 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(json.loads(first)["reference_agreement"], 6)
 
+    def test_replay_pinned_matches_receipt_without_changing_check(self):
+        pinned = client.replay_pinned()
+        receipt = json.loads((HERE / "receipt.json").read_text(encoding="utf-8"))
+        self.assertEqual(pinned["elf_sha256"], receipt["elf_sha256"])
+        self.assertEqual(pinned["steps"], receipt["steps"])
+        self.assertEqual(client.replay(), receipt)
+        cmd = [sys.executable, str(HERE / "client.py"), "check"]
+        self.assertIn(b"PASS", subprocess.check_output(cmd))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Imperial × Crust paper evidence showcase</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; max-width: 960px; color: #122; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #ccd; padding: 0.4rem 0.6rem; text-align: left; }
+    .note { background: #f4f1e8; padding: 0.8rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Imperial × Crust independent interface research</h1>
+  <p class="note">Paper-only fictional fixtures. No affiliation or partnership with Imperial.
+  No live quotes, orders, wallets, or trade recommendations. Docs pin date 2026-12-26.</p>  <!-- pragma: allowlist secret -->
+  <h2>Lanes</h2>
+  <table><thead><tr><th>Lane</th><th>Result</th><th>Summary</th></tr></thead><tbody><tr><td>IMP-01</td><td>pass</td><td>Documentation matrix recorded from official docs fetches.</td></tr><tr><td>IMP-02</td><td>pass</td><td>Fictional market normalization vs independent decimal reference.</td></tr><tr><td>IMP-03</td><td>pass</td><td>Fictional fee and funding display vs independent integer reference.</td></tr><tr><td>IMP-04</td><td>pass</td><td>Read-only mock catalog with freshness and error handling.</td></tr><tr><td>IMP-05</td><td>pass</td><td>Paper-only evidence replay with deterministic hashes.</td></tr></tbody></table>
+  <h2>IMP-02 fictional markets</h2>
+  <table><thead><tr><th>Record</th><th>Present fields</th><th>Missing/null</th><th>Local ns</th><th>SHA-256 prefix</th></tr></thead>
+  <tbody><tr><td>FICT:MKT-AAA</td><td>8</td><td>0</td><td>166189</td><td><code>2b0ed8161b8878bc</code></td></tr><tr><td>FICT:MKT-BBB</td><td>2</td><td>6</td><td>50475</td><td><code>b9aa5e4222f77978</code></td></tr><tr><td>FICT:MKT-CCC</td><td>6</td><td>2</td><td>74868</td><td><code>faea919218e354fe</code></td></tr></tbody></table>  <!-- pragma: allowlist secret -->
+  <h2>IMP-03 fictional costs</h2>
+  <table><thead><tr><th>Record</th><th>Fee µUSD</th><th>Funding</th><th>Mismatches</th><th>SHA-256 prefix</th></tr></thead>
+  <tbody><tr><td>FICT:COST-DOC-FEE</td><td>1000000</td><td>0</td><td>none</td><td><code>276cb532537a8245</code></td></tr><tr><td>FICT:COST-DOC-FUND</td><td>2000000</td><td>4800000</td><td>none</td><td><code>79d36d532ac6c269</code></td></tr><tr><td>FICT:COST-SHORT-NEG</td><td>2000000</td><td>4800000</td><td>none</td><td><code>e7e6835dc6bf86c9</code></td></tr><tr><td>FICT:COST-MISSING</td><td>1000000</td><td>null</td><td>none</td><td><code>9e476b0aac83dafd</code></td></tr><tr><td>FICT:COST-REMAINDER</td><td>1500</td><td>0</td><td>none</td><td><code>6bbc8571acfcff19</code></td></tr></tbody></table>  <!-- pragma: allowlist secret -->
+  <h2>IMP-04 catalog</h2>
+  <pre>{
+  "schema_ok": "ok",
+  "schema_missing": "not_found",
+  "evidence_before_write": "ok",
+  "unknown_lane": "error",
+  "forbidden_tool": "forbidden_tool",
+  "freshness_live_fetch": false
+}</pre>
+  <h2>Limitations</h2>
+  <ul><li>Official Imperial OpenAPI field scales were not fetched from the live API.</li><li>Adapter historical integer encodings remain unverified.</li><li>Latency is local fixture processing time, not exchange latency.</li><li>No live quotes, orders, accounts, or personalized recommendations.</li></ul>
+</body>
+</html>

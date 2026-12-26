@@ -1,0 +1,55 @@
+{
+  "schema": "crust-imp-cost-fixture-set/v1",
+  "note": "Made-up notionals. Fee 1 bp matches the public docs example rate, applied only to fictional records.",
+  "records": [
+    {
+      "schema": "crust-imp-cost-display/v1",
+      "record_id": "FICT:COST-DOC-FEE",
+      "notional_usd": "10000",  // pragma: allowlist secret
+      "fee_bps": 1,
+      "builder_fee_bps": 0,
+      "funding_rate_pct_per_hour": "0",
+      "hold_seconds": 0,
+      "side": "long"
+    },
+    {
+      "schema": "crust-imp-cost-display/v1",
+      "record_id": "FICT:COST-DOC-FUND",
+      "notional_usd": "20000",  // pragma: allowlist secret
+      "fee_bps": 1,
+      "builder_fee_bps": null,
+      "funding_rate_pct_per_hour": "0.001",
+      "hold_seconds": 86400,  // pragma: allowlist secret
+      "side": "long"
+    },
+    {
+      "schema": "crust-imp-cost-display/v1",
+      "record_id": "FICT:COST-SHORT-NEG",
+      "notional_usd": "20000",  // pragma: allowlist secret
+      "fee_bps": 1,
+      "builder_fee_bps": 10,
+      "funding_rate_pct_per_hour": "-0.001",
+      "hold_seconds": 86400,  // pragma: allowlist secret
+      "side": "short"
+    },
+    {
+      "schema": "crust-imp-cost-display/v1",
+      "record_id": "FICT:COST-MISSING",
+      "notional_usd": "10000",  // pragma: allowlist secret
+      "fee_bps": 1,
+      "funding_rate_pct_per_hour": null,
+      "hold_seconds": 3600,  // pragma: allowlist secret
+      "side": "long"
+    },
+    {
+      "schema": "crust-imp-cost-display/v1",
+      "record_id": "FICT:COST-REMAINDER",
+      "notional_usd": "15.000001",  // pragma: allowlist secret
+      "fee_bps": 1,
+      "builder_fee_bps": 0,
+      "funding_rate_pct_per_hour": "0.001",
+      "hold_seconds": 1,
+      "side": "long"
+    }
+  ]
+}

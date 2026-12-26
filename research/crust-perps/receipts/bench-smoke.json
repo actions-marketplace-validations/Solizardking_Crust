@@ -1,0 +1,16 @@
+{
+  "arithmetic_ns": 695921,
+  "compile_ns": 4945943,
+  "iters": 20,
+  "label": "synthetic-offline",
+  "network": false,
+  "note": "Host timings on one machine. Not a ranking, CU claim, or live-router measurement.",
+  "parse_ns": 306085,
+  "public_trading_endpoint": false,
+  "replay_ns": 11116712,
+  "replay_ok": true,
+  "schema": "crust-perps-bench/v1",
+  "serialize_ns": 185947,
+  "serialized_bytes": 895,
+  "workload": "fixtures/synthetic_tape.json"
+}

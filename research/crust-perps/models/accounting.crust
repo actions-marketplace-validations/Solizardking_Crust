@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: Apache-2.0
+// Offline fictional perpetual fee and funding accounting.
+// All markets, lots, ticks and rates are invented. This file does not
+// describe a live venue, a quote, custody, returns, or a deployed-code proof.
+//
+// Units (all unsigned integers):
+//   lots         fictional contract count
+//   ticks        fictional quote atoms per lot
+//   fee_bps      fee rate in basis points; (100 * 100) bps = 100%
+//   funding_ppm  funding rate in parts per million; ((100 * 10) * (100 * 10)) ppm = 100%
+//   quote atoms  cash, fee pot, funding pot
+//
+// Rounding: floor division. Remainders stay in a numerator register and
+// are not redistributed. Crust u64 arithmetic is checked: overflow,
+// underflow and division by zero trap. Callers must test the *_fits
+// helpers before multiplying.
+
+fn u64_max() -> u64 { 18446744073709551615 }
+
+fn fee_denom() -> u64 { (100 * 100) }
+
+fn funding_denom() -> u64 { ((100 * 10) * (100 * 10)) }
+
+fn max_lots() -> u64 { ((100 * 10) * (100 * 10)) }
+
+fn max_ticks() -> u64 { ((100 * 10) * (100 * 10)) }
+
+fn max_fee_bps() -> u64 { (100 * 100) }
+
+fn max_funding_ppm() -> u64 { ((100 * 10) * (100 * 10)) }
+
+fn mul_fits(a: u64, b: u64) -> bool {
+    if a == 0 { true } else { b <= u64_max() / a }
+}
+
+fn add_fits(a: u64, b: u64) -> bool {
+    b <= u64_max() - a
+}
+
+fn sub_fits(a: u64, b: u64) -> bool {
+    b <= a
+}
+
+fn bounds_ok(lots: u64, ticks: u64, fee_bps: u64, funding_ppm: u64) -> bool {
+    lots > 0 && lots <= max_lots()
+        && ticks > 0 && ticks <= max_ticks()
+        && fee_bps <= max_fee_bps()
+        && funding_ppm <= max_funding_ppm()
+}
+
+fn notional_fits(lots: u64, ticks: u64) -> bool {
+    mul_fits(lots, ticks)
+}
+
+fn notional(lots: u64, ticks: u64) -> u64 {
+    lots * ticks
+}
+
+fn fee_product_fits(notional_atoms: u64, fee_bps: u64) -> bool {
+    mul_fits(notional_atoms, fee_bps)
+}
+
+fn fee_floor(notional_atoms: u64, fee_bps: u64) -> u64 {
+    (notional_atoms * fee_bps) / fee_denom()
+}
+
+fn fee_remainder_num(notional_atoms: u64, fee_bps: u64) -> u64 {
+    (notional_atoms * fee_bps) % fee_denom()
+}
+
+fn funding_product_fits(notional_atoms: u64, funding_ppm: u64) -> bool {
+    mul_fits(notional_atoms, funding_ppm)
+}
+
+fn funding_floor(notional_atoms: u64, funding_ppm: u64) -> u64 {
+    (notional_atoms * funding_ppm) / funding_denom()
+}
+
+fn funding_remainder_num(notional_atoms: u64, funding_ppm: u64) -> u64 {
+    (notional_atoms * funding_ppm) % funding_denom()
+}
+
+// Fee-only price guards. Funding bounds are not consulted.
+// 1 zero or oversized lots, 2 zero or oversized ticks, 3 fee_bps too large,
+// 5 notional overflow, 6 fee product overflow.
+fn fee_price_error(lots: u64, ticks: u64, fee_bps: u64) -> u64 {
+    if lots == 0 || lots > max_lots() { 1 }
+    else if ticks == 0 || ticks > max_ticks() { 2 }
+    else if fee_bps > max_fee_bps() { 3 }
+    else if !notional_fits(lots, ticks) { 5 }
+    else if !fee_product_fits(notional(lots, ticks), fee_bps) { 6 }
+    else { 0 }
+}
+
+// Funding-only price guards. Fee bounds are not consulted.
+// 1 zero or oversized lots, 2 zero or oversized ticks, 4 funding_ppm too large,
+// 5 notional overflow, 7 funding product overflow.
+fn funding_price_error(lots: u64, ticks: u64, funding_ppm: u64) -> u64 {
+    if lots == 0 || lots > max_lots() { 1 }
+    else if ticks == 0 || ticks > max_ticks() { 2 }
+    else if funding_ppm > max_funding_ppm() { 4 }
+    else if !notional_fits(lots, ticks) { 5 }
+    else if !funding_product_fits(notional(lots, ticks), funding_ppm) { 7 }
+    else { 0 }
+}
+
+// Combined first-failed guard for a fill that prices both fee and funding.
+// 1 zero or oversized lots, 2 zero or oversized ticks, 3 fee_bps too large,
+// 4 funding_ppm too large, 5 notional overflow, 6 fee product overflow,
+// 7 funding product overflow.
+fn price_error(lots: u64, ticks: u64, fee_bps: u64, funding_ppm: u64) -> u64 {
+    let fee_err = fee_price_error(lots, ticks, fee_bps);
+    if fee_err != 0 { fee_err }
+    else { funding_price_error(lots, ticks, funding_ppm) }
+}
+
+// Whole-atom conservation for a closed fictional book:
+// long_cash + short_cash + fee_pot is unchanged when a fee moves from
+// the payer to the fee pot, and when funding moves between long and short.
+fn book_total(long_cash: u64, short_cash: u64, fee_pot: u64) -> u64 {
+    long_cash + short_cash + fee_pot
+}
+
+fn conserved_book(before_long: u64, before_short: u64, before_fee: u64,
+                  after_long: u64, after_short: u64, after_fee: u64) -> bool {
+    if !add_fits(before_long, before_short) { false }
+    else if !add_fits(before_long + before_short, before_fee) { false }
+    else if !add_fits(after_long, after_short) { false }
+    else if !add_fits(after_long + after_short, after_fee) { false }
+    else {
+        book_total(before_long, before_short, before_fee)
+            == book_total(after_long, after_short, after_fee)
+    }
+}
+
+// Apply a fictional fee: payer cash decreases by fee_floor, fee pot increases
+// by the same amount. funding_dir 0 means long pays; 1 means short pays.
+// Returns 0 on success. 8 unknown direction, 9 payer lacks cash,
+// 10 fee pot overflow, 11 book conservation failed, plus price_error codes.
+fn fee_apply_error(lots: u64, ticks: u64, fee_bps: u64, funding_ppm: u64,
+                   funding_dir: u64, long_cash: u64, short_cash: u64,
+                   fee_pot: u64) -> u64 {
+    if funding_dir > 1 { 8 }
+    else {
+        let priced = fee_price_error(lots, ticks, fee_bps);
+        if priced != 0 { priced }
+        else {
+            let fee = fee_floor(notional(lots, ticks), fee_bps);
+            let payer = if funding_dir == 0 { long_cash } else { short_cash };
+            if !sub_fits(payer, fee) { 9 }
+            else if !add_fits(fee_pot, fee) { 10 }
+            else {
+                let next_long = if funding_dir == 0 { long_cash - fee } else { long_cash };
+                let next_short = if funding_dir == 1 { short_cash - fee } else { short_cash };
+                let next_fee = fee_pot + fee;
+                if conserved_book(long_cash, short_cash, fee_pot, next_long, next_short, next_fee) { 0 }
+                else { 11 }
+            }
+        }
+    }
+}
+
+fn fee_next_long(lots: u64, ticks: u64, fee_bps: u64, funding_dir: u64, long_cash: u64) -> u64 {
+    if funding_dir == 0 { long_cash - fee_floor(notional(lots, ticks), fee_bps) } else { long_cash }
+}
+
+fn fee_next_short(lots: u64, ticks: u64, fee_bps: u64, funding_dir: u64, short_cash: u64) -> u64 {
+    if funding_dir == 1 { short_cash - fee_floor(notional(lots, ticks), fee_bps) } else { short_cash }
+}
+
+fn fee_next_pot(lots: u64, ticks: u64, fee_bps: u64, fee_pot: u64) -> u64 {
+    fee_pot + fee_floor(notional(lots, ticks), fee_bps)
+}
+
+// Apply fictional funding: the paying side decreases by funding_floor and
+// the receiving side increases by the same amount. Remainders stay with
+// the payer as a numerator and do not move whole atoms.
+// 8 unknown direction, 9 payer lacks cash, 12 receiver overflow,
+// 11 book conservation failed, plus price_error codes.
+fn funding_apply_error(lots: u64, ticks: u64, fee_bps: u64, funding_ppm: u64,
+                       funding_dir: u64, long_cash: u64, short_cash: u64,
+                       fee_pot: u64) -> u64 {
+    if funding_dir > 1 { 8 }
+    else {
+        let priced = funding_price_error(lots, ticks, funding_ppm);
+        if priced != 0 { priced }
+        else {
+            let pay = funding_floor(notional(lots, ticks), funding_ppm);
+            let payer = if funding_dir == 0 { long_cash } else { short_cash };
+            let receiver = if funding_dir == 0 { short_cash } else { long_cash };
+            if !sub_fits(payer, pay) { 9 }
+            else if !add_fits(receiver, pay) { 12 }
+            else {
+                let next_long = if funding_dir == 0 { long_cash - pay } else { long_cash + pay };
+                let next_short = if funding_dir == 0 { short_cash + pay } else { short_cash - pay };
+                if conserved_book(long_cash, short_cash, fee_pot, next_long, next_short, fee_pot) { 0 }
+                else { 11 }
+            }
+        }
+    }
+}
+
+fn funding_next_long(lots: u64, ticks: u64, funding_ppm: u64, funding_dir: u64, long_cash: u64) -> u64 {
+    let pay = funding_floor(notional(lots, ticks), funding_ppm);
+    if funding_dir == 0 { long_cash - pay } else { long_cash + pay }
+}
+
+fn funding_next_short(lots: u64, ticks: u64, funding_ppm: u64, funding_dir: u64, short_cash: u64) -> u64 {
+    let pay = funding_floor(notional(lots, ticks), funding_ppm);
+    if funding_dir == 0 { short_cash + pay } else { short_cash - pay }
+}

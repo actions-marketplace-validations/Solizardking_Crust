@@ -202,6 +202,7 @@ class Program:
     instructions: list
     functions: dict
     requires: list
+    standalone: bool = False  # raw standalone ABI: no discriminators, one signer+writable account
 
 
 def data_size(ins, kind, typ):
@@ -257,6 +258,12 @@ def is_program(source):
         first = tokenize(source)[0]
     except CompileError:
         return False
+    if first.kind == "IDENT" and first.text == "standalone":
+        try:
+            second = tokenize(source)[1]
+        except (CompileError, IndexError):
+            return False
+        return second.kind == "IDENT" and second.text == "program"
     return first.kind == "IDENT" and first.text == "program"
 
 
@@ -302,6 +309,10 @@ class _Parser(Parser):
             self.next()
 
     def program(self):
+        standalone = False
+        if self.at_ident("standalone"):
+            self.next()
+            standalone = True
         self.expect_ident("program")
         name = self.name("program").text
         self.expect_punct(";")
@@ -330,7 +341,9 @@ class _Parser(Parser):
                 table[decl.name] = decl
         if not instructions:
             raise CompileError("a program needs at least one instruction", 1, 1)
-        return Program(name, accounts, instructions, functions, self.requires)
+        program = Program(name, accounts, instructions, functions, self.requires)
+        program.standalone = standalone
+        return program
 
     def account(self):
         kw = self.next()
@@ -778,6 +791,22 @@ def parse_program(source):
 def idl(program):
     """An Anchor-format IDL, for wallets and client generators."""
     kind = {"u64": "u64", "key": "pubkey"}
+    if getattr(program, "standalone", False):
+        return {
+            "address": "",
+            "metadata": {"name": program.name, "version": "0.1.0", "spec": "0.1.0", "abi": "crust-standalone-raw"},
+            "instructions": [{
+                "name": i.name,
+                "discriminator": [],
+                "accounts": [{"name": n, "writable": True, "signer": True} for n, _, _ in i.accounts],
+                "args": [{"name": n, "type": kind[t]} for n, t in i.args],
+            } for i in program.instructions],
+            "accounts": [{"name": a.name, "discriminator": []} for a in program.accounts.values()],
+            "types": [{"name": a.name, "type": {"kind": "struct", "fields": [
+                {"name": n, "type": kind[t]} for n, t in a.fields]}} for a in program.accounts.values()],
+            "errors": [{"code": r.code, "name": f"Require{r.code}", "msg": f"required: {r.text}"}
+                       for r in program.requires],
+        }
     raw = lambda tag: list(tag.to_bytes(8, "little"))
     mark_seeds = lambda i: [{"kind": "account", "path": i.mark.account}, {"kind": "const", "value": raw(i.tag)},
                             {"kind": "arg", "path": i.mark.arg}]

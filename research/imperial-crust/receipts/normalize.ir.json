@@ -1,0 +1,498 @@
+{
+  "functions": [
+    {
+      "body": {
+        "kind": "block",
+        "stmts": [
+          {
+            "expr": {
+              "args": [
+                {
+                  "first": {
+                    "kind": "ident",
+                    "name": "frac_e6",
+                    "type": "u64"
+                  },
+                  "kind": "compare",
+                  "ops": [
+                    {
+                      "op": "<",
+                      "rhs": {
+                        "kind": "int",
+                        "type": "u64",
+                        "value": 1000000  // pragma: allowlist secret
+                      }
+                    }
+                  ],
+                  "type": "bool"
+                }
+              ],
+              "kind": "call",
+              "name": "assert",
+              "type": "bool"
+            },
+            "kind": "expr"
+          }
+        ],
+        "tail": {
+          "kind": "binop",
+          "left": {
+            "kind": "binop",
+            "left": {
+              "kind": "ident",
+              "name": "whole",
+              "type": "u64"
+            },
+            "op": "*",
+            "right": {
+              "kind": "int",
+              "type": "u64",
+              "value": 1000000  // pragma: allowlist secret
+            },
+            "type": "u64"
+          },
+          "op": "+",
+          "right": {
+            "kind": "ident",
+            "name": "frac_e6",
+            "type": "u64"
+          },
+          "type": "u64"
+        }
+      },
+      "kind": "fn",
+      "name": "usd_to_micro",
+      "params": [
+        {
+          "name": "whole",
+          "type": "u64"
+        },
+        {
+          "name": "frac_e6",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64"
+    },
+    {
+      "body": {
+        "kind": "block",
+        "stmts": [
+          {
+            "expr": {
+              "args": [
+                {
+                  "first": {
+                    "kind": "ident",
+                    "name": "frac_e9",
+                    "type": "u64"
+                  },
+                  "kind": "compare",
+                  "ops": [
+                    {
+                      "op": "<",
+                      "rhs": {
+                        "kind": "int",
+                        "type": "u64",
+                        "value": 1000000000  // pragma: allowlist secret
+                      }
+                    }
+                  ],
+                  "type": "bool"
+                }
+              ],
+              "kind": "call",
+              "name": "assert",
+              "type": "bool"
+            },
+            "kind": "expr"
+          }
+        ],
+        "tail": {
+          "kind": "binop",
+          "left": {
+            "kind": "binop",
+            "left": {
+              "kind": "ident",
+              "name": "whole",
+              "type": "u64"
+            },
+            "op": "*",
+            "right": {
+              "kind": "int",
+              "type": "u64",
+              "value": 1000000000  // pragma: allowlist secret
+            },
+            "type": "u64"
+          },
+          "op": "+",
+          "right": {
+            "kind": "ident",
+            "name": "frac_e9",
+            "type": "u64"
+          },
+          "type": "u64"
+        }
+      },
+      "kind": "fn",
+      "name": "usd_to_nano",
+      "params": [
+        {
+          "name": "whole",
+          "type": "u64"
+        },
+        {
+          "name": "frac_e9",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64"
+    },
+    {
+      "body": {
+        "kind": "block",
+        "stmts": [],
+        "tail": {
+          "kind": "binop",
+          "left": {
+            "kind": "ident",
+            "name": "usd_micro",
+            "type": "u64"
+          },
+          "op": "*",
+          "right": {
+            "kind": "int",
+            "type": "u64",
+            "value": 1000  // pragma: allowlist secret
+          },
+          "type": "u64"
+        }
+      },
+      "kind": "fn",
+      "name": "micro_to_nano",
+      "params": [
+        {
+          "name": "usd_micro",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64"
+    },
+    {
+      "body": {
+        "kind": "block",
+        "stmts": [
+          {
+            "expr": {
+              "args": [
+                {
+                  "first": {
+                    "kind": "binop",
+                    "left": {
+                      "kind": "ident",
+                      "name": "pct_e9",
+                      "type": "u64"
+                    },
+                    "op": "%",
+                    "right": {
+                      "kind": "int",
+                      "type": "u64",
+                      "value": 100
+                    },
+                    "type": "u64"
+                  },
+                  "kind": "compare",
+                  "ops": [
+                    {
+                      "op": "==",
+                      "rhs": {
+                        "kind": "int",
+                        "type": "u64",
+                        "value": 0
+                      }
+                    }
+                  ],
+                  "type": "bool"
+                }
+              ],
+              "kind": "call",
+              "name": "assert",
+              "type": "bool"
+            },
+            "kind": "expr"
+          }
+        ],
+        "tail": {
+          "kind": "binop",
+          "left": {
+            "kind": "ident",
+            "name": "pct_e9",
+            "type": "u64"
+          },
+          "op": "/",
+          "right": {
+            "kind": "int",
+            "type": "u64",
+            "value": 100
+          },
+          "type": "u64"
+        }
+      },
+      "kind": "fn",
+      "name": "pct_e9_to_rate_e9",
+      "params": [
+        {
+          "name": "pct_e9",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64"
+    },
+    {
+      "body": {
+        "kind": "block",
+        "stmts": [
+          {
+            "expr": {
+              "cond": {
+                "expr": {
+                  "kind": "ident",
+                  "name": "has_key",
+                  "type": "bool"
+                },
+                "kind": "unary",
+                "op": "!",
+                "type": "bool"
+              },
+              "else": null,
+              "kind": "if",
+              "then": {
+                "kind": "block",
+                "stmts": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "expr": {
+                            "kind": "ident",
+                            "name": "is_null",
+                            "type": "bool"
+                          },
+                          "kind": "unary",
+                          "op": "!",
+                          "type": "bool"
+                        }
+                      ],
+                      "kind": "call",
+                      "name": "assert",
+                      "type": "bool"
+                    },
+                    "kind": "expr"
+                  },
+                  {
+                    "expr": {
+                      "kind": "int",
+                      "type": "u64",
+                      "value": 0
+                    },
+                    "kind": "return"
+                  }
+                ],
+                "tail": null
+              },
+              "type": "never"
+            },
+            "kind": "expr"
+          }
+        ],
+        "tail": {
+          "cond": {
+            "kind": "ident",
+            "name": "is_null",
+            "type": "bool"
+          },
+          "else": {
+            "kind": "block",
+            "stmts": [],
+            "tail": {
+              "kind": "int",
+              "type": "u64",
+              "value": 2
+            }
+          },
+          "kind": "if",
+          "then": {
+            "kind": "block",
+            "stmts": [],
+            "tail": {
+              "kind": "int",
+              "type": "u64",
+              "value": 1
+            }
+          },
+          "type": "u64"
+        }
+      },
+      "kind": "fn",
+      "name": "presence_code",
+      "params": [
+        {
+          "name": "has_key",
+          "type": "bool"
+        },
+        {
+          "name": "is_null",
+          "type": "bool"
+        }
+      ],
+      "returns": "u64"
+    },
+    {
+      "body": {
+        "kind": "block",
+        "stmts": [
+          {
+            "expr": {
+              "args": [
+                {
+                  "first": {
+                    "kind": "ident",
+                    "name": "fee_bps",
+                    "type": "u64"
+                  },
+                  "kind": "compare",
+                  "ops": [
+                    {
+                      "op": "<=",
+                      "rhs": {
+                        "kind": "int",
+                        "type": "u64",
+                        "value": 100
+                      }
+                    }
+                  ],
+                  "type": "bool"
+                }
+              ],
+              "kind": "call",
+              "name": "assert",
+              "type": "bool"
+            },
+            "kind": "expr"
+          }
+        ],
+        "tail": {
+          "args": [
+            {
+              "kind": "ident",
+              "name": "notional_micro",
+              "type": "u64"
+            },
+            {
+              "kind": "ident",
+              "name": "fee_bps",
+              "type": "u64"
+            },
+            {
+              "kind": "int",
+              "type": "u64",
+              "value": 10000  // pragma: allowlist secret
+            }
+          ],
+          "kind": "call",
+          "name": "muldiv",
+          "type": "u64"
+        }
+      },
+      "kind": "fn",
+      "name": "fee_micro",
+      "params": [
+        {
+          "name": "notional_micro",
+          "type": "u64"
+        },
+        {
+          "name": "fee_bps",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64"
+    },
+    {
+      "body": {
+        "kind": "block",
+        "stmts": [
+          {
+            "expr": {
+              "args": [
+                {
+                  "first": {
+                    "kind": "ident",
+                    "name": "fee_bps",
+                    "type": "u64"
+                  },
+                  "kind": "compare",
+                  "ops": [
+                    {
+                      "op": "<=",
+                      "rhs": {
+                        "kind": "int",
+                        "type": "u64",
+                        "value": 100
+                      }
+                    }
+                  ],
+                  "type": "bool"
+                }
+              ],
+              "kind": "call",
+              "name": "assert",
+              "type": "bool"
+            },
+            "kind": "expr"
+          }
+        ],
+        "tail": {
+          "kind": "binop",
+          "left": {
+            "kind": "binop",
+            "left": {
+              "kind": "ident",
+              "name": "notional_micro",
+              "type": "u64"
+            },
+            "op": "*",
+            "right": {
+              "kind": "ident",
+              "name": "fee_bps",
+              "type": "u64"
+            },
+            "type": "u64"
+          },
+          "op": "%",
+          "right": {
+            "kind": "int",
+            "type": "u64",
+            "value": 10000  // pragma: allowlist secret
+          },
+          "type": "u64"
+        }
+      },
+      "kind": "fn",
+      "name": "fee_remainder",
+      "params": [
+        {
+          "name": "notional_micro",
+          "type": "u64"
+        },
+        {
+          "name": "fee_bps",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64"
+    }
+  ],
+  "policies": [],
+  "schema": "crust/ir/v1"
+}

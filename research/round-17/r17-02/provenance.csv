@@ -1,0 +1,83 @@
+repository,revision,revision_label,file,line,kind,name,value
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lean-toolchain,1,toolchain,lean-toolchain,leanprover/lean4:v4.36.0
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lakefile.toml,1,package,name,percolator-lean
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lakefile.toml,2,package,version,0.1.0
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lakefile.toml,3,package,defaultTargets,Percolator
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lakefile.toml,7,dependency-git-url,lean-svm,https://github.com/aeyakovenko/lean-svm.git
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lakefile.toml,8,dependency-pin,lean-svm,e7a6bbd86d6be449ee9e404d8f8128a804ef06ad
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,1,manifest,version,1.3.0
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,2,manifest,packagesDir,.lake/packages
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,15,manifest,lakeDir,.lake
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,16,manifest,fixedToolchain,false
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,14,manifest,name,«percolator-lean»
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,4,manifest-package,«lean-svm»:url,https://github.com/aeyakovenko/lean-svm.git
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,5,manifest-package,«lean-svm»:type,git
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,8,manifest-package,«lean-svm»:rev,e7a6bbd86d6be449ee9e404d8f8128a804ef06ad
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,11,manifest-package,«lean-svm»:inputRev,e7a6bbd86d6be449ee9e404d8f8128a804ef06ad
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,10,manifest-package,«lean-svm»:manifestFile,lake-manifest.json
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,13,manifest-package,«lean-svm»:configFile,lakefile.toml
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,lake-manifest.json,12,manifest-package,«lean-svm»:inherited,false
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,README.md,7,dependency-pin-readme,lean-svm,e7a6bbd86d6be449ee9e404d8f8128a804ef06ad
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,58,published-artifact-size,Percolator.Core.program (percolator.so),265912
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,70,published-artifact-sha256,Percolator.Core.program (percolator.so),02ac408ab31285572d2da7a64c628ac7b5432a99470f1c15376c1e3853fc26bf
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,59,published-artifact-size,Percolator.InsuranceModule.entrypoint (insurance_module.so),47160
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,71,published-artifact-sha256,Percolator.InsuranceModule.entrypoint (insurance_module.so),c6ecb9d0f9c31bd3c69146a7e0e39c1c6e47f2a044c013ca5901531385fe18ec
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,60,published-artifact-size,Percolator.Reward.Handlers.entrypoint (reward_module.so),37864
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,72,published-artifact-sha256,Percolator.Reward.Handlers.entrypoint (reward_module.so),231e8039199b84627341254749da1030d07b1456c539266606598c5321f47b5a
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,61,published-artifact-size,Percolator.GovernanceModule.entrypoint (governance_module.so),30688
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,73,published-artifact-sha256,Percolator.GovernanceModule.entrypoint (governance_module.so),4097d42bd8d71b609a0f368597d4e6897f5e482eca1c8d7e46f70fe5992b64ce
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,62,published-artifact-size,Percolator.IncentivesModule.entrypoint (incentives_module.so),68088
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,74,published-artifact-sha256,Percolator.IncentivesModule.entrypoint (incentives_module.so),85e72559dae0ac8793645dc19715e84d2503e24cfc21c949a9c6d38ac287da45
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,63,published-artifact-size,Percolator.Oracle.Adapter.entrypoint (oracle_adapter.so),67784
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,75,published-artifact-sha256,Percolator.Oracle.Adapter.entrypoint (oracle_adapter.so),99bd4b17936941b51f25f30bbf4420c2120f8bb5f1cf3ce20e9fded940f1ff64
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,64,published-artifact-size,Percolator.EwmaOracle.entrypoint (ewma_oracle.so),53920
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,76,published-artifact-sha256,Percolator.EwmaOracle.entrypoint (ewma_oracle.so),5362b14ae785d62d4f7c6a92133bbe91fe74e5082348718efad0ea265bccf626
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,65,published-artifact-size,Percolator.PropAmm.entry (propamm.so),20504
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,77,published-artifact-sha256,Percolator.PropAmm.entry (propamm.so),18e67cde02b55ef02ceba9f6ab7dbaf67dcd6f055a2bb4af208f08885d1227bd
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,66,published-artifact-size,Percolator.LimitBook.entry (limit_book.so),25896
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,Percolator/Verify/TypedCertifiedIndex.lean,78,published-artifact-sha256,Percolator.LimitBook.entry (limit_book.so),e5bb52d564e0b2e843dcf5808c16314d461be157070a6571a5dc0d44e93dcc8f
+aeyakovenko/percolator-lean,54c7ebe641d4ea6b3f3f0e343fb0c023d74c83cd,round-17-pin,programs.json,,published-manifest-absent,programs.json,not present at this revision
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lean-toolchain,1,toolchain,lean-toolchain,leanprover/lean4:v4.36.0
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lakefile.toml,1,package,name,percolator-lean
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lakefile.toml,2,package,version,0.1.0
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lakefile.toml,3,package,defaultTargets,Percolator
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lakefile.toml,7,dependency-git-url,lean-svm,https://github.com/aeyakovenko/lean-svm.git
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lakefile.toml,8,dependency-pin,lean-svm,f2dc7945dbd2af8a30c18a4a1fa6e33911d49995
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,1,manifest,version,1.3.0
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,2,manifest,packagesDir,.lake/packages
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,15,manifest,lakeDir,.lake
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,16,manifest,fixedToolchain,false
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,14,manifest,name,«percolator-lean»
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,4,manifest-package,«lean-svm»:url,https://github.com/aeyakovenko/lean-svm.git
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,5,manifest-package,«lean-svm»:type,git
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,8,manifest-package,«lean-svm»:rev,f2dc7945dbd2af8a30c18a4a1fa6e33911d49995
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,11,manifest-package,«lean-svm»:inputRev,f2dc7945dbd2af8a30c18a4a1fa6e33911d49995
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,10,manifest-package,«lean-svm»:manifestFile,lake-manifest.json
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,13,manifest-package,«lean-svm»:configFile,lakefile.toml
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,lake-manifest.json,12,manifest-package,«lean-svm»:inherited,false
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,README.md,7,dependency-pin-readme,lean-svm,f2dc7945dbd2af8a30c18a4a1fa6e33911d49995
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,Percolator/Verify/TypedCertifiedIndex.lean,,published-manifest-absent,TypedCertifiedIndex.lean,not present at this revision
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,2,published-artifact-size,Percolator.Core.program (percolator.so),244976
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,3,published-artifact-sha256,Percolator.Core.program (percolator.so),e3abc9852d6e4184e9deaf48ac1e851b7a0a1b28b842ab722f415bf541bd7558
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,4,published-artifact-size,Percolator.InsuranceModule.entrypoint (insurance_module.so),43416
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,5,published-artifact-sha256,Percolator.InsuranceModule.entrypoint (insurance_module.so),5605e13164fcfe1731191c3d649cb5957a53b9a72487714fd1795e32c8991453
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,6,published-artifact-size,Percolator.Reward.Handlers.entrypoint (reward_module.so),35248
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,7,published-artifact-sha256,Percolator.Reward.Handlers.entrypoint (reward_module.so),854fd242d6f467abba84290103e165e38f32924886052169ea39851a95ca62a1
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,8,published-artifact-size,Percolator.GovernanceModule.entrypoint (governance_module.so),28800
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,9,published-artifact-sha256,Percolator.GovernanceModule.entrypoint (governance_module.so),da073b6a2eca7450dcec56e30634d30258cb7f1ea5e3c436a8e5a55d8d504c26
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,10,published-artifact-size,Percolator.IncentivesModule.entrypoint (incentives_module.so),61208
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,11,published-artifact-sha256,Percolator.IncentivesModule.entrypoint (incentives_module.so),f2673806f4453375fffeb4320de7bd0bf233f88a46b91967ab9697278054214e
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,12,published-artifact-size,Percolator.Oracle.Adapter.entrypoint (oracle_adapter.so),64944
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,13,published-artifact-sha256,Percolator.Oracle.Adapter.entrypoint (oracle_adapter.so),ad2254c8eb416758970e104d7019804362ccd67844b70fea4002caf15a64a9f8
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,14,published-artifact-size,Percolator.EwmaOracle.entrypoint (ewma_oracle.so),51464
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,15,published-artifact-sha256,Percolator.EwmaOracle.entrypoint (ewma_oracle.so),b6f5410ae866f1909e771dd48f29b9a4d5090e30009aa1fe6c17cf28f13f3f85
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,16,published-artifact-size,Percolator.PropAmm.entry (propamm.so),19584
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,17,published-artifact-sha256,Percolator.PropAmm.entry (propamm.so),14b7c4ad7c496d0c9cfcadc3e1867f7834c814d29ee15f79153c246630a3ffe3
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,18,published-artifact-size,Percolator.LimitBook.entry (limit_book.so),24968
+aeyakovenko/percolator-lean,8504f03c9fceba94c1f2bf6dcb0d2b74b3236329,later-published-head,programs.json,19,published-artifact-sha256,Percolator.LimitBook.entry (limit_book.so),3343ade07f6aabef3312b5931936d8369457912fbced80818f69b1674786bc1a
+aeyakovenko/percolator-cli,9aa6ff63b80e403426ba4390a1e23ddefb0c7159,cli-pin,README.md,12,document-pin-reference,percolator-lean,54c7ebe
+aeyakovenko/percolator-cli,9aa6ff63b80e403426ba4390a1e23ddefb0c7159,cli-pin,README.md,69,published-artifact-sha256,Core (the DEX),02ac408ab31285572d2da7a64c628ac7b5432a99470f1c15376c1e3853fc26bf
+aeyakovenko/percolator-cli,9aa6ff63b80e403426ba4390a1e23ddefb0c7159,cli-pin,README.md,70,published-artifact-sha256,Insurance pools,c6ecb9d0f9c31bd3c69146a7e0e39c1c6e47f2a044c013ca5901531385fe18ec
+aeyakovenko/percolator-cli,9aa6ff63b80e403426ba4390a1e23ddefb0c7159,cli-pin,README.md,71,published-artifact-sha256,Reward auctions,231e8039199b84627341254749da1030d07b1456c539266606598c5321f47b5a
+aeyakovenko/percolator-cli,9aa6ff63b80e403426ba4390a1e23ddefb0c7159,cli-pin,README.md,72,published-artifact-sha256,Oracle adapter,99bd4b17936941b51f25f30bbf4420c2120f8bb5f1cf3ce20e9fded940f1ff64
+aeyakovenko/percolator-cli,9aa6ff63b80e403426ba4390a1e23ddefb0c7159,cli-pin,README.md,73,published-artifact-sha256,PropAMM (market maker),18e67cde02b55ef02ceba9f6ab7dbaf67dcd6f055a2bb4af208f08885d1227bd

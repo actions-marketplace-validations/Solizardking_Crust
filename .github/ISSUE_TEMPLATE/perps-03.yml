@@ -1,0 +1,25 @@
+name: "PERPS-03: replay receipts"
+description: Funded track. 0.25 SOL. Open for activation. Wait for a maintainer before starting paid work.
+title: "PERPS-03: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a funded developer track. The owner-approved reward is 0.25 SOL. A commitment is not escrow and not a payment.
+        Spec: `research/crust-perps/tracks/PERPS-03.md`.
+        Do not start paid work until a maintainer activates a slot. Claims go only through https://crust.trade/claim and https://bounty.crust.trade. No DMs. One active slot per account.
+        Offline synthetic work only. No keys, signing, broadcast, real funding, deployments, trade placement, security challenges, or exploit replay.
+  - type: textarea
+    id: plan
+    attributes:
+      label: Proposed plan
+      description: Replay commands, rejection cases, and receipt comparison.
+    validations:
+      required: true
+  - type: textarea
+    id: disclosure
+    attributes:
+      label: AI disclosure and DCO
+    validations:
+      required: true

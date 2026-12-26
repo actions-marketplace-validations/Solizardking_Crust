@@ -116,3 +116,17 @@ path = "research/crust-net/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Solana Clawd"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Imperial x Crust independent interface research showcase (fictional fixtures).
+[[annotations]]
+path = "research/imperial-crust/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Solana Clawd"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Offline fictional Crust Perps research foundation.
+[[annotations]]
+path = "research/crust-perps/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Solana Clawd"
+SPDX-License-Identifier = "Apache-2.0"

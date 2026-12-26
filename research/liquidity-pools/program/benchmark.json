@@ -1,0 +1,172 @@
+{
+  "baseline": {
+    "accepted_fixture_calls": {
+      "deposit": {
+        "calls": 7,
+        "max": 243,
+        "median": 243,
+        "min": 243,
+        "range": 0
+      },
+      "initial_deposit": {
+        "calls": 7,
+        "max": 163,
+        "median": 163,
+        "min": 140,
+        "range": 23
+      },
+      "redeem": {
+        "calls": 8,
+        "max": 251,
+        "median": 251.0,
+        "min": 251,
+        "range": 0
+      },
+      "swap_a_to_b": {
+        "calls": 5,
+        "max": 225,
+        "median": 225,
+        "min": 162,
+        "range": 63
+      },
+      "swap_b_to_a": {
+        "calls": 3,
+        "max": 236,
+        "median": 236,
+        "min": 173,
+        "range": 63
+      }
+    },
+    "build": "crust program (default)",
+    "elf_bytes": 9792,
+    "elf_sha256": "e6d50c7027658ea730159410cc2c76f6ce8b468945f5dd56363a5f69d7b6ba73",
+    "init_calls": {
+      "create_pool": 227,
+      "open_position fict-alice": 237,
+      "open_position fict-bob": 237
+    },
+    "lifecycle_calls": {
+      "deposit": 243,
+      "initial_deposit": 163,
+      "redeem": 251,
+      "swap_a_to_b": 225,
+      "swap_b_to_a": 236
+    },
+    "static_instructions": {
+      "by_class": {
+        "alu": 255,
+        "call": 7,
+        "exit": 50,
+        "jmp": 304,
+        "mem": 555
+      },
+      "instruction_count": 1171
+    }
+  },
+  "candidate": {
+    "accepted_fixture_calls": {
+      "deposit": {
+        "calls": 7,
+        "max": 243,
+        "median": 243,
+        "min": 243,
+        "range": 0
+      },
+      "initial_deposit": {
+        "calls": 7,
+        "max": 163,
+        "median": 163,
+        "min": 140,
+        "range": 23
+      },
+      "redeem": {
+        "calls": 8,
+        "max": 251,
+        "median": 251.0,
+        "min": 251,
+        "range": 0
+      },
+      "swap_a_to_b": {
+        "calls": 5,
+        "max": 225,
+        "median": 225,
+        "min": 162,
+        "range": 63
+      },
+      "swap_b_to_a": {
+        "calls": 3,
+        "max": 236,
+        "median": 236,
+        "min": 173,
+        "range": 63
+      }
+    },
+    "build": "crust program --optimize",
+    "elf_bytes": 9736,
+    "elf_sha256": "8422e73b27528b4bf0b90b19ca938473b5b2b51e6f20dc2dd39517093dd5efa9",
+    "init_calls": {
+      "create_pool": 220,
+      "open_position fict-alice": 237,
+      "open_position fict-bob": 237
+    },
+    "lifecycle_calls": {
+      "deposit": 243,
+      "initial_deposit": 163,
+      "redeem": 251,
+      "swap_a_to_b": 225,
+      "swap_b_to_a": 236
+    },
+    "static_instructions": {
+      "by_class": {
+        "alu": 251,
+        "call": 7,
+        "exit": 50,
+        "jmp": 304,
+        "mem": 552
+      },
+      "instruction_count": 1164
+    }
+  },
+  "candidate_minus_baseline": {
+    "create_pool": {
+      "delta": -7
+    },
+    "deposit": {
+      "max_delta": 0,
+      "median_delta": 0
+    },
+    "initial_deposit": {
+      "max_delta": 0,
+      "median_delta": 0
+    },
+    "open_position fict-alice": {
+      "delta": 0
+    },
+    "open_position fict-bob": {
+      "delta": 0
+    },
+    "redeem": {
+      "max_delta": 0,
+      "median_delta": 0.0
+    },
+    "swap_a_to_b": {
+      "max_delta": 0,
+      "median_delta": 0
+    },
+    "swap_b_to_a": {
+      "max_delta": 0,
+      "median_delta": 0
+    }
+  },
+  "corpus": "research/liquidity-pools/fixtures.json plus the lifecycle in replay_litesvm.py",
+  "elf_bytes_delta": -56,
+  "fixtures_sha256": "312bad4e2db0621be7b3c7bac707ae775890fbaba3e28989eded4e72a4368849",
+  "notes": [
+    "Compute units cover accepted calls only; rejected calls are not counted.",
+    "Init calls are create_pool and open_position, which include account creation in the same transaction.",
+    "Build and proof time are wall-clock and are not recorded here."
+  ],
+  "runtime": "LiteSVM / Solders 0.29.0",
+  "schema": "crust-lp-fictional-pool-benchmark-v1",
+  "scope": "Phase 3 local measurement of the fictional LP pool program only. Separate from the bonding-curve and AMM Arena benchmarks. Local LiteSVM compute units on fixed fictional fixtures; no mainnet throughput or general performance claim."
+}

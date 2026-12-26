@@ -7,6 +7,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 
 User-agent: GPTBot
 Allow: /CRUST.md
@@ -14,6 +15,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: ChatGPT-User
 Allow: /CRUST.md
@@ -21,6 +23,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: OAI-SearchBot
 Allow: /CRUST.md
@@ -28,6 +31,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: ClaudeBot
 Allow: /CRUST.md
@@ -35,6 +39,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: anthropic-ai
 Allow: /CRUST.md
@@ -42,6 +47,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: Google-Extended
 Allow: /CRUST.md
@@ -49,6 +55,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: CCBot
 Allow: /CRUST.md
@@ -56,6 +63,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: PerplexityBot
 Allow: /CRUST.md
@@ -63,6 +71,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: Bytespider
 Allow: /CRUST.md
@@ -70,6 +79,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: Applebot-Extended
 Allow: /CRUST.md
@@ -77,6 +87,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: Meta-ExternalAgent
 Allow: /CRUST.md
@@ -84,6 +95,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 User-agent: cohere-ai
 Allow: /CRUST.md
@@ -91,6 +103,7 @@ Allow: /crust.md
 Allow: /SKILL.md
 Allow: /llms.txt
 Allow: /install.sh
+Allow: /competition.md
 Disallow: /
 
 Sitemap: https://crust.trade/sitemap.xml

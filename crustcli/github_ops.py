@@ -306,7 +306,8 @@ PROGRAM_NOT_READY = ("Programs you write yourself can't be sent to GitHub yet: t
 
 def _is_program(source: str) -> bool:
     code = [line.split("//", 1)[0] for line in source.splitlines()]
-    return " ".join(code).split(None, 1)[:1] == ["program"]
+    words = " ".join(code).split(None, 2)
+    return words[:1] == ["program"] or words[:2] == ["standalone", "program"]
 
 
 def scaffold_repo_files(

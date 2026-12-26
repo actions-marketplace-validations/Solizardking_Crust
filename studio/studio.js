@@ -972,14 +972,30 @@ $("pg-balance").addEventListener("click", () => runAction(async () => {
 
 $("pg-airdrop").addEventListener("click", () => runAction(async () => {
   const cluster = $("pg-cluster").value;
-  const sol = parseFloat($("pg-airdrop-sol").value || "2");
-  $("pg-wallet-log").textContent = `Requesting ${sol} SOL airdrop on ${cluster}…`;
-  const data = await api("/api/solana/airdrop", {
-    cluster, pubkey: $("pg-pubkey").value.trim(), sol,
-    rpc_url: $("pg-rpc-override").value.trim() || undefined,
-  });
+  if (cluster === "mainnet-beta" || cluster === "mainnet") {
+    const refused = "Choose devnet or edgenet. This faucet never pays on mainnet.";
+    $("pg-wallet-log").textContent = refused;
+    message(refused, true);
+    return;
+  }
+  $("pg-wallet-log").textContent = "Requesting 0.25 test SOL from the Crust faucet on " + cluster + "…";
+  let data;
+  try {
+    data = await api("/api/solana/crust-faucet", {
+      cluster, pubkey: $("pg-pubkey").value.trim(),
+    });
+  } catch (err) {
+    $("pg-wallet-log").textContent = err.message || "The Crust faucet request failed.";
+    throw err;
+  }
   $("pg-wallet-log").textContent = JSON.stringify(data, null, 2);
-  message(`Airdropped ${sol} SOL on ${cluster}.`, false, "good");
+  if (data.ok === true) {
+    const amount = data.amountSol ?? 0.25;
+    const state = data.confirmed === false ? "sent, not yet confirmed," : "sent";
+    message("Crust faucet " + state + " " + amount + " SOL on " + (data.network || cluster) + ".", false, "good");
+  } else {
+    message(data.error || "The Crust faucet refused this request.", true);
+  }
 }));
 
 $("pg-deploy-btn").addEventListener("click", () => runAction(async () => {

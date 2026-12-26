@@ -10,16 +10,23 @@
       ],
       "compare_matched_transitions": 6,
       "elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
-      "queue_order_sha256": "fb545a85ce37ecb423552e75d31c0c396a611e9029f9cdeaf3fad43bc4f5d87c",
+      "noncanonical_refused": true,
+      "oversize_refused": true,
+      "producer_mismatch_refused": true,
+      "prove_once_elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+      "queue_order_sha256": "bc63e2ee9410408b591c8d1dbcd32e84f3aeb7320698dbdfda7c2b05a4edf838",
+      "queue_refused_full": 158977,
       "receipt_sha256": "9877a457256d792d1dc13e70507d5f785139e7aabac6d6c72bb3d63fd34008f4",
       "reference_transcript_sha256": "993bbf0f298a37f15f3d3ec53c0fdc059ec648053b61154ac62f7ffddff818b4",
+      "replay_pinned_elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+      "replay_pinned_matches_receipt_steps": true,
       "serialization_matches_checked_in": true,
       "wrong_pin_refused": true
     },
     "environment": {
       "implementation": "CPython",
       "machine": "x86_64",
-      "python": "3.13.5",
+      "python": "3.12.3",
       "system": "Linux"
     },
     "footprint_bytes": {
@@ -29,64 +36,79 @@
       "reference_transcript": 627
     },
     "memory_kib": {
-      "child_peak_rss_check": 82720,
-      "child_peak_rss_replay": 82720,
-      "self_peak_rss": 22156
+      "child_peak_rss_check": 84564,
+      "child_peak_rss_replay": 84564,
+      "self_peak_rss": 84564
     },
     "queue_model": {
       "bound_enforced": true,
       "capacity": 1024,
-      "elapsed_ms": 110.6495,
-      "messages": 200000,
-      "messages_per_second": 1807510,
+      "elapsed_ms": 79.0734,
+      "messages": 160000,
+      "messages_per_second": 2023436,
       "note": "pure-Python single-thread model of bounded SPSC hand-off; not futex IPC and not comparable to lean-solana-client IPC numbers",
-      "order_sha256": "fb545a85ce37ecb423552e75d31c0c396a611e9029f9cdeaf3fad43bc4f5d87c",
-      "popped": 200000,
-      "pushed": 200000
+      "order_sha256": "bc63e2ee9410408b591c8d1dbcd32e84f3aeb7320698dbdfda7c2b05a4edf838",
+      "overflow_kept_order": true,
+      "overflow_refused": true,
+      "popped": 160000,
+      "pushed": 160000,
+      "refused_full": 158977
     },
     "schema": "crust-client/bench-client/v1",
     "scope": "fixed synthetic piggy-bank fixture; offline; not a validator, RPC client or network benchmark",
     "timing_ms": {
       "cold_start_check": {
-        "max_ms": 629.6439,
-        "median_ms": 448.5721,
-        "min_ms": 365.8013,
+        "max_ms": 416.6753,
+        "median_ms": 368.1561,
+        "min_ms": 362.8046,
         "repeats": 5
       },
       "cold_start_replay": {
-        "max_ms": 878.6874,
-        "median_ms": 569.1227,
-        "min_ms": 530.8294,
+        "max_ms": 370.6567,
+        "median_ms": 370.0626,
+        "min_ms": 366.2135,
         "repeats": 5
       },
       "compare": {
-        "max_ms": 0.0598,
-        "median_ms": 0.0419,
-        "min_ms": 0.041,
+        "max_ms": 0.2382,
+        "median_ms": 0.1367,
+        "min_ms": 0.1245,
         "repeats": 20
       },
       "parse_candidate": {
-        "max_ms": 0.1359,
-        "median_ms": 0.0211,
-        "min_ms": 0.0202,
+        "max_ms": 0.2395,
+        "median_ms": 0.0728,
+        "min_ms": 0.0586,
         "repeats": 20
       },
       "parse_reference": {
-        "max_ms": 0.0262,
-        "median_ms": 0.0207,
-        "min_ms": 0.0201,
+        "max_ms": 0.0827,
+        "median_ms": 0.0623,
+        "min_ms": 0.0552,
         "repeats": 20
       },
+      "prove_once": {
+        "max_ms": 387.9377,
+        "median_ms": 173.9643,
+        "min_ms": 162.0105,
+        "repeats": 5
+      },
+      "replay_pinned_elf": {
+        "max_ms": 28.1197,
+        "median_ms": 9.99,
+        "min_ms": 9.0264,
+        "repeats": 5
+      },
       "serialize_candidate": {
-        "max_ms": 0.0357,
-        "median_ms": 0.0066,
-        "min_ms": 0.006,
+        "max_ms": 0.1566,
+        "median_ms": 0.0382,
+        "min_ms": 0.0323,
         "repeats": 20
       },
       "serialize_reference": {
-        "max_ms": 0.0099,
-        "median_ms": 0.0062,
-        "min_ms": 0.006,
+        "max_ms": 0.1113,
+        "median_ms": 0.035,
+        "min_ms": 0.0273,
         "repeats": 20
       }
     }
@@ -95,14 +117,145 @@
     "environment": {
       "implementation": "CPython",
       "machine": "x86_64",
-      "python": "3.13.5",
+      "python": "3.12.3",
       "system": "Linux"
     },
     "fixtures": {
       "launchpad_round3": {
+        "cu": [
+          {
+            "elf_bytes": 34048,
+            "elf_sha256": "c5c6a3e455c54a101cb4cbb7e401b58498ef64f2d86811d524a80baf4efa7cc9",
+            "litesvm": [
+              {
+                "accepted": true,
+                "compute_units": 446,
+                "instruction": "buy",
+                "note": "transaction CU including the SOL transfer that funds the buy"
+              },
+              {
+                "accepted": true,
+                "compute_units": 317,
+                "instruction": "sell"
+              },
+              {
+                "accepted": true,
+                "compute_units": 129,
+                "instruction": "claim_fees"
+              }
+            ],
+            "network": "both",
+            "optimize": false,
+            "static": {
+              "cu_max": null,
+              "cu_max_kind": "unbounded",
+              "cu_min": 21,
+              "cu_min_kind": "static",
+              "instruction_count": 4100,
+              "text_bytes": 33928
+            }
+          },
+          {
+            "elf_bytes": 37608,
+            "elf_sha256": "68620429657a35b72690c367733e3d878a7fce9237e57a2b3607c2e1ab3ea46a",
+            "litesvm": [
+              {
+                "accepted": true,
+                "compute_units": 278,
+                "instruction": "buy",
+                "note": "transaction CU including the SOL transfer that funds the buy"
+              },
+              {
+                "accepted": true,
+                "compute_units": 138,
+                "instruction": "sell"
+              },
+              {
+                "accepted": true,
+                "compute_units": 78,
+                "instruction": "claim_fees"
+              }
+            ],
+            "network": "both",
+            "optimize": true,
+            "static": {
+              "cu_max": null,
+              "cu_max_kind": "unbounded",
+              "cu_min": 23,
+              "cu_min_kind": "static",
+              "instruction_count": 4521,
+              "text_bytes": 37488
+            }
+          },
+          {
+            "elf_bytes": 34048,
+            "elf_sha256": "c5c6a3e455c54a101cb4cbb7e401b58498ef64f2d86811d524a80baf4efa7cc9",
+            "litesvm": [
+              {
+                "accepted": true,
+                "compute_units": 446,
+                "instruction": "buy",
+                "note": "transaction CU including the SOL transfer that funds the buy"
+              },
+              {
+                "accepted": true,
+                "compute_units": 317,
+                "instruction": "sell"
+              },
+              {
+                "accepted": true,
+                "compute_units": 129,
+                "instruction": "claim_fees"
+              }
+            ],
+            "network": "mainnet",
+            "optimize": false,
+            "static": {
+              "cu_max": null,
+              "cu_max_kind": "unbounded",
+              "cu_min": 21,
+              "cu_min_kind": "static",
+              "instruction_count": 4100,
+              "text_bytes": 33928
+            }
+          },
+          {
+            "elf_bytes": 37608,
+            "elf_sha256": "68620429657a35b72690c367733e3d878a7fce9237e57a2b3607c2e1ab3ea46a",
+            "litesvm": [
+              {
+                "accepted": true,
+                "compute_units": 278,
+                "instruction": "buy",
+                "note": "transaction CU including the SOL transfer that funds the buy"
+              },
+              {
+                "accepted": true,
+                "compute_units": 138,
+                "instruction": "sell"
+              },
+              {
+                "accepted": true,
+                "compute_units": 78,
+                "instruction": "claim_fees"
+              }
+            ],
+            "network": "mainnet",
+            "optimize": true,
+            "static": {
+              "cu_max": null,
+              "cu_max_kind": "unbounded",
+              "cu_min": 23,
+              "cu_min_kind": "static",
+              "instruction_count": 4521,
+              "text_bytes": 37488
+            }
+          }
+        ],
         "deterministic_outputs": {
           "elf_bytes": 37608,
           "elf_sha256": "68620429657a35b72690c367733e3d878a7fce9237e57a2b3607c2e1ab3ea46a",
+          "hooked_compile_byte_identical": true,
           "rebuild_byte_identical": true,
           "source_bytes": 15623,
           "source_sha256": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
@@ -114,47 +267,320 @@
           "elf_sha256": "68620429657a35b72690c367733e3d878a7fce9237e57a2b3607c2e1ab3ea46a",
           "exit_code": 0,
           "jobs": 4,
-          "note": "separate standalone run, wall time from the checker summary; shared machine under load",
+          "note": "separate standalone run; workers reuse the parent Build and check elf_sha256; shared machine under load",
           "status": "passed",
-          "summary": "launchpad: PROVED. 103 of 103 rules, 37608 bytes, 568.4 s",
-          "wall_ms": 568400.0
+          "summary": "launchpad: PROVED. 103 of 103 rules, 37608 bytes, 617.7 s",
+          "wall_ms": 625081.0
         },
         "source": "examples/launchpad/launchpad.crust",
         "timing_ms": {
-          "allocation_and_emission_median_derived": 8499.819,
+          "allocation_and_emission_median_derived": 7750.4239,
           "full_compile": {
-            "max_ms": 9704.6037,
-            "median_ms": 8505.8266,
-            "min_ms": 6610.7783,
+            "max_ms": 9822.5664,
+            "median_ms": 7760.4089,
+            "min_ms": 6927.1052,
             "repeats": 10
           },
+          "hooked_phases_ms": {
+            "allocate_and_emit": {
+              "calls": 1,
+              "total_ms": 7299.5469
+            },
+            "elf_pack": {
+              "calls": 1,
+              "total_ms": 0.9308
+            },
+            "emit.fast": {
+              "calls": 1,
+              "total_ms": 0.3236
+            },
+            "emit.ordinary": {
+              "calls": 1,
+              "total_ms": 5.0034
+            },
+            "emit.tight": {
+              "calls": 3,
+              "total_ms": 0.2289
+            },
+            "fast_paths": {
+              "calls": 1,
+              "total_ms": 7294.5318
+            },
+            "order.run": {
+              "calls": 125,
+              "total_ms": 2483.1547
+            },
+            "parse_and_typecheck": {
+              "calls": 1,
+              "total_ms": 7.1323
+            },
+            "tight.settle": {
+              "calls": 4414,
+              "total_ms": 3858.0199
+            },
+            "tight.versions": {
+              "calls": 116,
+              "total_ms": 4372.0405
+            }
+          },
           "lex": {
-            "max_ms": 7.1752,
-            "median_ms": 6.8961,
-            "min_ms": 2.8262,
+            "max_ms": 9.3771,
+            "median_ms": 7.277,
+            "min_ms": 6.8592,
             "repeats": 10
           },
           "parse": {
-            "max_ms": 13.3745,
-            "median_ms": 4.9317,
-            "min_ms": 4.866,
+            "max_ms": 20.0216,
+            "median_ms": 11.0363,
+            "min_ms": 10.7451,
             "repeats": 10
           },
           "parse_plus_typecheck": {
-            "max_ms": 6.5985,
-            "median_ms": 6.0076,
-            "min_ms": 5.9544,
+            "max_ms": 13.8396,
+            "median_ms": 9.985,
+            "min_ms": 7.0342,
             "repeats": 10
           },
-          "setup_import_once": 36.7534,
-          "setup_read_source": 0.0922,
-          "typecheck_median_derived": 1.0759
+          "setup_import_once": 33.3768,
+          "setup_read_source": 0.1554,
+          "typecheck_median_derived": 0.0
         }
       },
       "piggy_bank": {
+        "cu": [
+          {
+            "elf_bytes": 840,
+            "elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+            "litesvm": [
+              {
+                "accepted": true,
+                "compute_units": 187,
+                "instruction": "open"
+              },
+              {
+                "accepted": true,
+                "amount": "60",
+                "compute_units": 52,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "50",
+                "compute_units": 47,
+                "instruction": "save"
+              },
+              {
+                "accepted": true,
+                "amount": "40",
+                "compute_units": 52,
+                "instruction": "save"
+              },
+              {
+                "accepted": true,
+                "amount": "0",
+                "compute_units": 52,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "1",
+                "compute_units": 47,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "18446744073709551615",
+                "compute_units": 45,
+                "instruction": "save"
+              }
+            ],
+            "network": "both",
+            "optimize": false,
+            "static": {
+              "cu_max": 52,
+              "cu_max_kind": "static",
+              "cu_min": 6,
+              "cu_min_kind": "static",
+              "instruction_count": 86,
+              "text_bytes": 720
+            }
+          },
+          {
+            "elf_bytes": 808,
+            "elf_sha256": "a24de7ace656845332c5f738c01b60986505e00cc2aba9b89a7283f6a28498e1",
+            "litesvm": [
+              {
+                "accepted": true,
+                "compute_units": 187,
+                "instruction": "open"
+              },
+              {
+                "accepted": true,
+                "amount": "60",
+                "compute_units": 48,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "50",
+                "compute_units": 47,
+                "instruction": "save"
+              },
+              {
+                "accepted": true,
+                "amount": "40",
+                "compute_units": 48,
+                "instruction": "save"
+              },
+              {
+                "accepted": true,
+                "amount": "0",
+                "compute_units": 48,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "1",
+                "compute_units": 47,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "18446744073709551615",
+                "compute_units": 45,
+                "instruction": "save"
+              }
+            ],
+            "network": "both",
+            "optimize": true,
+            "static": {
+              "cu_max": 48,
+              "cu_max_kind": "static",
+              "cu_min": 6,
+              "cu_min_kind": "static",
+              "instruction_count": 82,
+              "text_bytes": 688
+            }
+          },
+          {
+            "elf_bytes": 840,
+            "elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+            "litesvm": [
+              {
+                "accepted": true,
+                "compute_units": 187,
+                "instruction": "open"
+              },
+              {
+                "accepted": true,
+                "amount": "60",
+                "compute_units": 52,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "50",
+                "compute_units": 47,
+                "instruction": "save"
+              },
+              {
+                "accepted": true,
+                "amount": "40",
+                "compute_units": 52,
+                "instruction": "save"
+              },
+              {
+                "accepted": true,
+                "amount": "0",
+                "compute_units": 52,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "1",
+                "compute_units": 47,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "18446744073709551615",
+                "compute_units": 45,
+                "instruction": "save"
+              }
+            ],
+            "network": "mainnet",
+            "optimize": false,
+            "static": {
+              "cu_max": 52,
+              "cu_max_kind": "static",
+              "cu_min": 6,
+              "cu_min_kind": "static",
+              "instruction_count": 86,
+              "text_bytes": 720
+            }
+          },
+          {
+            "elf_bytes": 808,
+            "elf_sha256": "a24de7ace656845332c5f738c01b60986505e00cc2aba9b89a7283f6a28498e1",
+            "litesvm": [
+              {
+                "accepted": true,
+                "compute_units": 187,
+                "instruction": "open"
+              },
+              {
+                "accepted": true,
+                "amount": "60",
+                "compute_units": 48,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "50",
+                "compute_units": 47,
+                "instruction": "save"
+              },
+              {
+                "accepted": true,
+                "amount": "40",
+                "compute_units": 48,
+                "instruction": "save"
+              },
+              {
+                "accepted": true,
+                "amount": "0",
+                "compute_units": 48,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "1",
+                "compute_units": 47,
+                "instruction": "save"
+              },
+              {
+                "accepted": false,
+                "amount": "18446744073709551615",
+                "compute_units": 45,
+                "instruction": "save"
+              }
+            ],
+            "network": "mainnet",
+            "optimize": true,
+            "static": {
+              "cu_max": 48,
+              "cu_max_kind": "static",
+              "cu_min": 6,
+              "cu_min_kind": "static",
+              "instruction_count": 82,
+              "text_bytes": 688
+            }
+          }
+        ],
         "deterministic_outputs": {
           "elf_bytes": 840,
           "elf_sha256": "8bd723dd56f475d969f7451ec06b06fdb3d383eddee01b564823468ef936e705",
+          "hooked_compile_byte_identical": true,
           "rebuild_byte_identical": true,
           "source_bytes": 367,
           "source_sha256": "e7d2d2b437a1d190371c30fa5f2c1dfb8e0480ee43f9fb880da5375ab27b4c59",
@@ -162,58 +588,85 @@
         },
         "optimize": false,
         "proof": {
-          "child_peak_rss_kib": 60920,
+          "child_peak_rss_kib": null,
           "exit_code": 0,
           "jobs": 4,
+          "note": "separate standalone run after compiling once in the parent",
           "status": "passed",
-          "summary": "piggy_bank: PROVED. 2 of 2 rules, 840 bytes, 0.4 s",
-          "wall_ms": 648.4
+          "summary": "piggy_bank: PROVED. 2 of 2 rules, 840 bytes, 0.3 s",
+          "wall_ms": 459.0
         },
         "source": "examples/programs/piggy_bank.crust",
         "timing_ms": {
-          "allocation_and_emission_median_derived": 0.0846,
+          "allocation_and_emission_median_derived": 0.253,
           "full_compile": {
-            "max_ms": 0.41,
-            "median_ms": 0.2502,
-            "min_ms": 0.2347,
+            "max_ms": 0.6228,
+            "median_ms": 0.4424,
+            "min_ms": 0.2755,
             "repeats": 10
           },
+          "hooked_phases_ms": {
+            "allocate_and_emit": {
+              "calls": 1,
+              "total_ms": 0.066
+            },
+            "elf_pack": {
+              "calls": 1,
+              "total_ms": 0.0209
+            },
+            "emit.ordinary": {
+              "calls": 1,
+              "total_ms": 0.0614
+            },
+            "parse_and_typecheck": {
+              "calls": 1,
+              "total_ms": 0.2813
+            }
+          },
           "lex": {
-            "max_ms": 0.1063,
-            "median_ms": 0.0704,
-            "min_ms": 0.0691,
+            "max_ms": 0.1888,
+            "median_ms": 0.0855,
+            "min_ms": 0.0831,
             "repeats": 10
           },
           "parse": {
-            "max_ms": 0.4023,
-            "median_ms": 0.1376,
-            "min_ms": 0.1262,
+            "max_ms": 0.2464,
+            "median_ms": 0.155,
+            "min_ms": 0.1342,
             "repeats": 10
           },
           "parse_plus_typecheck": {
-            "max_ms": 3.1968,
-            "median_ms": 0.1656,
-            "min_ms": 0.1592,
+            "max_ms": 0.2614,
+            "median_ms": 0.1894,
+            "min_ms": 0.171,
             "repeats": 10
           },
-          "setup_import_once": 36.7534,
-          "setup_read_source": 0.0839,
-          "typecheck_median_derived": 0.028
+          "setup_import_once": 33.3768,
+          "setup_read_source": 0.0761,
+          "typecheck_median_derived": 0.0344
         }
       }
     },
-    "peak_rss_kib": 265344,
+    "peak_rss_kib": 287152,
     "schema": "crust-client/bench-compiler/v1",
-    "scope": "compiler phase timings for fixed fixtures on this machine; not CU, not a proof, not a cross-machine comparison"
+    "scope": "compiler phase timings for fixed fixtures on this machine; LiteSVM CU only with --cu; not a proof, not a cross-machine comparison"
   },
   "environment": {
     "cpu_model": "Intel(R) Xeon(R) Processor",
     "machine": "x86_64",
     "note": "shared machine; other workloads were running during measurement",
-    "python": "3.13.5",
+    "python": "3.12.3",
     "solders": "0.29.0",
     "system": "Linux",
     "z3": "5.5.0"
+  },
+  "follow_up": {
+    "after_launchpad_jobs4_wall_s": 625.081,
+    "after_pool4_startup_s": 0.22,
+    "before_launchpad_jobs4_wall_s": 585.749,
+    "before_pool4_startup_s": 6.699,
+    "jobs_compile": "parent compiles once; workers receive Build and check elf_sha256",
+    "note": "full proof wall is Z3-dominated and load-dependent; worker startup is the compile-once measurement"
   },
   "lean_reference": {
     "note": "ideas only; no code copied; its published IPC numbers were measured on its own setup and are not compared here; crust-client emits sBPF and has no host x86-64 ELF",
@@ -225,12 +678,12 @@
     "examples/launchpad/launchpad.crust": "373ea9e40ce4b67a521769716c3b74494953ae331712ce0abd355c54e13c3b15",
     "examples/programs/piggy_bank.crust": "e7d2d2b437a1d190371c30fa5f2c1dfb8e0480ee43f9fb880da5375ab27b4c59",
     "research/crust-client/candidate-transcript.json": "d81ac2aa6b23fa81c2394298ec7cef5944534a24ec221cf602afad801cd8adc3",
-    "research/crust-client/client.py": "85d4dbb948d58d6a2844fad8d1d5729626724d5f96c522b87fa51493b76326f2",
+    "research/crust-client/client.py": "fa376234a9d8a55d0bcb851fbe3121a887a7b126aae17d28be2ff137812218f0",
     "research/crust-client/receipt.json": "9877a457256d792d1dc13e70507d5f785139e7aabac6d6c72bb3d63fd34008f4",
     "research/crust-client/reference-transcript.json": "993bbf0f298a37f15f3d3ec53c0fdc059ec648053b61154ac62f7ffddff818b4",
     "research/crust-client/transcripts.py": "0ac9dae0cb103bbc556832373575f463f1799e6ce1fd2424149a0d24b7b200de"
   },
-  "revision": "e07d78997d12297cb59c89c4f6ea173fcf8a4655",
+  "revision": "ee853b59b509ad7fadc3264e9642e7cb47b2725a",
   "schema": "crust-client/bench-baseline/v1",
   "stage_status": {
     "build": "passed",

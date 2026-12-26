@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Lowered sbpf-wide-expr kernel for PERPS fee_floor.
+// floor(notional_atoms * fee_bps / fee_denom). Fictional units only.
+fn fee_floor_wide(notional_atoms: u64, fee_bps: u64) -> u64 {
+    muldiv(notional_atoms, fee_bps, (100 * 100))
+}

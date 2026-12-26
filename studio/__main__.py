@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -12,6 +13,11 @@ from urllib.parse import parse_qs, urlparse
 
 from compiler.errors import CompileError
 from crustcli.codegen import list_templates
+from crustcli.solana_ops import (
+    B58_SECRET_KEY_MAX_CHARS,
+    B58_SECRET_KEY_MIN_CHARS,
+    b58_decoded_length,
+)
 from crustcli.github_app import (
     build_oauth_authorize_url,
     delete_oauth_session,
@@ -24,7 +30,7 @@ from crustcli.github_app import (
     webhook_secret_set,
 )
 import secrets
-from studio.playground import crust_reference, studio_health
+from studio.playground import check_faucet_limits, crust_reference, studio_health
 from studio.sandbox import SandboxBusy
 from studio.service import dispatch, examples
 from studio.workbench import load_benchmarks
@@ -91,6 +97,7 @@ POSTS = {
     "/api/solana/multisig-proposal",
     "/api/solana/balance",
     "/api/solana/airdrop",
+    "/api/solana/crust-faucet",
     "/api/solana/deploy",
     "/api/clawd/prove",
     "/api/pq/attest",
@@ -112,6 +119,28 @@ BUILD_LIMITER = hub.SlidingWindowLimiter(30, 60.0)
 MACHINE_LIMITER = hub.SlidingWindowLimiter(10, 600.0)
 SECRET_FIELDS = {"keypair", "program_keypair", "secret_key", "secretkey", "secret_key_array", "secret_key_b64",
                  "private_key", "privatekey", "seed_phrase", "mnemonic"}
+# Hub receipts take a 64-character SHA-256. A 64-byte key or signature is 128 hex characters.
+# Studio POST routes do not take a transaction signature as input.
+HEX_SECRET_RE = re.compile(r"^(?:0x)?[0-9a-fA-F]{128}$")
+MAX_KEY_SCAN_VALUES = 8192
+LEAK_SCAN_SKIP_FIELDS = {"github_token"}
+# Ordinary Studio POST bodies include source, names, branches, and commands.
+# Match token shapes, not raw marker substrings such as the "sk-" inside
+# "task-runner" or "risk-free". Hub metadata keeps its own substring scan.
+LEAK_TOKEN_MIN_CHARS = 16
+_LEAK_PREFIXES = tuple(
+    marker for marker in hub.SECRET_MARKERS if marker not in {"bearer ", "-----begin"}
+)
+_LEAK_PREFIX_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:"
+    + "|".join(re.escape(marker) for marker in sorted(_LEAK_PREFIXES, key=len, reverse=True))
+    + r")[A-Za-z0-9_-]{" + str(LEAK_TOKEN_MIN_CHARS) + r",}",
+    re.IGNORECASE,
+)
+_BEARER_LEAK_RE = re.compile(
+    r"(?<![A-Za-z0-9])bearer\s+[A-Za-z0-9._~+/=-]{" + str(LEAK_TOKEN_MIN_CHARS) + r",}",
+    re.IGNORECASE,
+)
 
 
 def uses_machine(path: str, body) -> bool:
@@ -127,26 +156,65 @@ def starts_machine(path: str, body) -> bool:
     return path in MACHINE_ROUTES or path in ("/api/clawd/prove", "/api/solana/rehearsal") and uses_machine(path, body)
 
 
-def refuse_keys(value, depth=0) -> None:
+def _normalized_field(name) -> str:
+    return str(name).lower().replace("-", "_")
+
+
+def _secret_field_name(name) -> bool:
+    field = _normalized_field(name)
+    if field in SECRET_FIELDS:
+        return True
+    if "secret" in field:
+        return True
+    return "private_key" in field or "privatekey" in field or field in {"privkey", "priv_key"}
+
+
+def _looks_like_secret_text(text: str) -> bool:
+    if (B58_SECRET_KEY_MIN_CHARS <= len(text) <= B58_SECRET_KEY_MAX_CHARS
+            and b58_decoded_length(text) == 64):
+        return True
+    return bool(HEX_SECRET_RE.fullmatch(text))
+
+
+def _looks_like_leaked_secret(text: str) -> bool:
+    """True for token-shaped leaks. Harmless substrings such as sk- inside words stay accepted."""
+    if "-----begin" in text.lower():
+        return True
+    return bool(_LEAK_PREFIX_RE.search(text) or _BEARER_LEAK_RE.search(text))
+
+
+def refuse_keys(value, depth=0, walked=None, field="") -> None:
     """Stop a request that carries a wallet key, whatever field it is in. The value is never echoed."""
+    if walked is None:
+        walked = [0]
+    walked[0] += 1
+    if walked[0] > MAX_KEY_SCAN_VALUES:
+        raise ValueError("Request has too many values.")
     if depth > 6:
-        return
+        raise ValueError("Request is nested too deeply.")
     if isinstance(value, dict):
         for name, item in value.items():
-            if str(name).lower().replace("-", "_") in SECRET_FIELDS and item not in (None, "", [], {}):
+            if _secret_field_name(name) and item not in (None, "", [], {}):
                 raise ValueError("Studio does not accept private keys or seed phrases. Sign in your own wallet or terminal.")
-            refuse_keys(item, depth + 1)
+            refuse_keys(item, depth + 1, walked, _normalized_field(name))
     elif isinstance(value, list):
         if len(value) in (32, 64) and all(type(x) is int and 0 <= x <= 255 for x in value):
             raise ValueError("That looks like a private key. Studio does not accept keys. Nothing was stored.")
         for item in value:
-            refuse_keys(item, depth + 1)
-    elif isinstance(value, str) and len(value) < 2000 and value.strip()[:1] == "[":
-        try:
-            parsed = json.loads(value)
-        except (ValueError, RecursionError):
-            return
-        refuse_keys(parsed, depth + 1)
+            refuse_keys(item, depth + 1, walked, field)
+    elif isinstance(value, str):
+        text = value.strip()
+        # A 64-byte secret key is 64-88 base58 characters. Skip the decoder otherwise.
+        if _looks_like_secret_text(text):
+            raise ValueError("That looks like a private key. Studio does not accept keys. Nothing was stored.")
+        if field not in LEAK_SCAN_SKIP_FIELDS and _looks_like_leaked_secret(text):
+            raise ValueError("Studio does not accept private keys or seed phrases. Sign in your own wallet or terminal.")
+        if len(value) < 2000 and text[:1] == "[":
+            try:
+                parsed = json.loads(value)
+            except (ValueError, RecursionError):
+                return
+            refuse_keys(parsed, depth + 1, walked, field)
 
 
 class LocalHandler(BaseHTTPRequestHandler):
@@ -210,7 +278,8 @@ class LocalHandler(BaseHTTPRequestHandler):
         return gateway.site_for(self.headers.get("Host")) if self._public_mode() else "studio"
 
     def _public_site(self, site: str, path: str):
-        status, body, headers = gateway.respond(site, path, self.headers.get("If-None-Match"))
+        status, body, headers = gateway.respond(site, path, self.headers.get("If-None-Match"),
+                                                self.headers.get("Range"))
         self.send_response(status)
         if status != 304:
             self.send_header("Content-Length", str(len(body)))
@@ -451,9 +520,20 @@ class LocalHandler(BaseHTTPRequestHandler):
             hub_client = gateway.client_key(
                 self.headers, self.client_address[0] if self.client_address else "local")
             if path == "/mcp":
+                refuse_keys(body)
                 return self._mcp(body, hub_token, hub_client)
             if not is_webhook:
                 refuse_keys(body)
+            if path == "/api/solana/airdrop" and self._public_mode():
+                return self.json(403, {"error": "Cluster airdrop is available only on local Studio. Use the Crust faucet."}, uid_headers)
+            if path == "/api/solana/crust-faucet" and self._public_mode():
+                wallet = body.get("pubkey") if isinstance(body, dict) else None
+                cluster = body.get("cluster", "edgenet") if isinstance(body, dict) else None
+                check_faucet_limits(
+                    hub_client,
+                    wallet if isinstance(wallet, str) else None,
+                    cluster if isinstance(cluster, str) else None,
+                )
             if path in BUILD_ROUTES:
                 BUILD_LIMITER.check(hub_client)
             owner = uid

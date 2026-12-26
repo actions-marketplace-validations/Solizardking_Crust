@@ -1,0 +1,66 @@
+{
+  "fetched_on": "2026-12-26",  // pragma: allowlist secret
+  "files": {
+    "api.md": {
+      "bytes": 2524,  // pragma: allowlist secret
+      "sha256": "d933b8ed1a43867f10f15297723f8f1b011430c1733e09090f4c569243b9ba77"  // pragma: allowlist secret
+    },
+    "builder.md": {
+      "bytes": 1620,  // pragma: allowlist secret
+      "sha256": "450da4c7719557baf1f4c7e1143be9745d1fbcf8e215f532cc96d2ff4bb1a9bc"  // pragma: allowlist secret
+    },
+    "fees.md": {
+      "bytes": 2705,  // pragma: allowlist secret
+      "sha256": "18082b60afa4c4450079dd4071562644553e384fa45287b1e76e3d89347b9bc0"  // pragma: allowlist secret
+    },
+    "funding.md": {
+      "bytes": 1634,  // pragma: allowlist secret
+      "sha256": "194d0f2dd4476acbc87c257b02b18f4f4abf6fb3845fb89c67021be99515b6e0"  // pragma: allowlist secret
+    },
+    "halts.md": {
+      "bytes": 1631,  // pragma: allowlist secret
+      "sha256": "176f9e3c4ca73f72f4a2f17105077d6428dfd5462f73140c592b5887620597b1"  // pragma: allowlist secret
+    },
+    "landing.html": {
+      "bytes": 408312,  // pragma: allowlist secret
+      "sha256": "f61b414c12ecad3644fa690fe502d82c960021c8fc2657588c0bd3d052055574"  // pragma: allowlist secret
+    },
+    "legacy-trade-markets.md": {
+      "bytes": 2139,  // pragma: allowlist secret
+      "sha256": "a4f5e38008bb68d7ce0154e5ddf0fe979d0b34227504abb03308f6d58857530c"  // pragma: allowlist secret
+    },
+    "legacy-trade-orders.md": {
+      "bytes": 2162,  // pragma: allowlist secret
+      "sha256": "a06408fc4c874271f49430c4b2b3974d27183d6bf49d16de9dc7fc6f741dabc4"  // pragma: allowlist secret
+    },
+    "legacy-trade-prices.md": {
+      "bytes": 2174,  // pragma: allowlist secret
+      "sha256": "2529b2a2692ff0a927218635cedf0e3426665c102bb3c43792ff911d54196b16"  // pragma: allowlist secret
+    },
+    "llms-full.txt": {
+      "bytes": 103418,  // pragma: allowlist secret
+      "sha256": "ebddbc92052505c69bc4000227b91651f52d8c6acefd8e9df350e420803e329a"  // pragma: allowlist secret
+    },
+    "llms.txt": {
+      "bytes": 3569,  // pragma: allowlist secret
+      "sha256": "05cdb56e82c5f7fd9ab8ea3bc4ec641ad76c9acdf81db9dec38c7803c6e7e996"  // pragma: allowlist secret
+    },
+    "markets.md": {
+      "bytes": 2686,  // pragma: allowlist secret
+      "sha256": "d6c53dc2d4f8ca5c6d41b4f382323f5e436397e6d500d163be7daa3d1bad2392"  // pragma: allowlist secret
+    },
+    "orders.md": {
+      "bytes": 3718,  // pragma: allowlist secret
+      "sha256": "cebc8b675017dc4159c154855d96da148f540dc7ea5eb1f9a465f5d8ccb1d148"  // pragma: allowlist secret
+    },
+    "prices.md": {
+      "bytes": 2075,  // pragma: allowlist secret
+      "sha256": "c783ae2a69f5b832b7a05f072cf5a4471605e161f3e1b54db20d8d5d4950dbd1"  // pragma: allowlist secret
+    },
+    "sitemap.md": {
+      "bytes": 3569,  // pragma: allowlist secret
+      "sha256": "05cdb56e82c5f7fd9ab8ea3bc4ec641ad76c9acdf81db9dec38c7803c6e7e996"  // pragma: allowlist secret
+    }
+  },
+  "live_api_called": false
+}

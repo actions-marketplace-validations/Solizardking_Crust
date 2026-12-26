@@ -1,0 +1,57 @@
+{
+  "schema": "crust-imp-market-fixture-set/v1",
+  "note": "Fictional records. Symbols are labels, not live markets.",
+  "records": [
+    {
+      "schema": "crust-imp-market-record/v1",
+      "record_id": "FICT:MKT-AAA",
+      "symbol": "AAA",
+      "units": {
+        "notional": "usd_micro",
+        "price": "usd_nano",
+        "fee": "bps",
+        "funding_rate": "rate_e9_per_hour"
+      },
+      "mark_price": "100.25",
+      "fill_price": "100.26",
+      "verification_price": "100.24",
+      "notional_usd": "20000",  // pragma: allowlist secret
+      "funding_rate_pct_per_hour": "0.001",
+      "halted": false,
+      "book_age_ms": 12,
+      "served_at_ms": 0
+    },
+    {
+      "schema": "crust-imp-market-record/v1",
+      "record_id": "FICT:MKT-BBB",
+      "symbol": "BBB",
+      "units": {
+        "notional": "usd_micro",
+        "price": "usd_nano",
+        "fee": "bps",
+        "funding_rate": "rate_e9_per_hour"
+      },
+      "mark_price": null,
+      "notional_usd": "15",
+      "funding_rate_pct_per_hour": null,
+      "halted": true
+    },
+    {
+      "schema": "crust-imp-market-record/v1",
+      "record_id": "FICT:MKT-CCC",
+      "symbol": "CCC",
+      "units": {
+        "notional": "usd_micro",
+        "price": "usd_nano",
+        "fee": "bps",
+        "funding_rate": "rate_e9_per_hour"
+      },
+      "mark_price": "0",
+      "fill_price": "0.000000001",  // pragma: allowlist secret
+      "notional_usd": "0",
+      "funding_rate_pct_per_hour": "0",
+      "halted": false,
+      "book_age_ms": 0
+    }
+  ]
+}

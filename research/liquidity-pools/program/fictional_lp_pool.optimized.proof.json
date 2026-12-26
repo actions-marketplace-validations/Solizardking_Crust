@@ -1,0 +1,488 @@
+{
+  "bytes": {
+    "lemmas": {
+      "128-bit product": {
+        "paths": 2,
+        "queries": 100
+      },
+      "128/64 division": {
+        "paths": 35,
+        "queries": 1392
+      },
+      "normalized division": {
+        "paths": 98,
+        "queries": 4710
+      }
+    },
+    "paths": 332,
+    "queries": 8545,
+    "status": "proved"
+  },
+  "elf_bytes": 9736,
+  "elf_sha256": "8422e73b27528b4bf0b90b19ca938473b5b2b51e6f20dc2dd39517093dd5efa9",
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "network": "both",
+  "optimize": true,
+  "program": "fictional_lp_pool",
+  "rules": [
+    {
+      "instruction": "create_pool",
+      "line": 68,
+      "rule": "ensure pool.reserve_a == 0 && pool.reserve_b == 0 && pool.lp_supply == 0",
+      "status": "proved"
+    },
+    {
+      "instruction": "create_pool",
+      "line": 69,
+      "rule": "ensure pool.bucket_a == 0 && pool.bucket_b == 0",
+      "status": "proved"
+    },
+    {
+      "instruction": "create_pool",
+      "line": 37,
+      "rule": "always reserve_a <= 4294967295 && reserve_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "create_pool",
+      "line": 38,
+      "rule": "always lp_supply <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "create_pool",
+      "line": 39,
+      "rule": "always bucket_a <= 4294967295 && bucket_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "create_pool",
+      "line": 40,
+      "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "open_position",
+      "line": 76,
+      "rule": "ensure position.shares == 0",
+      "status": "proved"
+    },
+    {
+      "instruction": "open_position",
+      "line": 50,
+      "rule": "always shares <= 4294967295 (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 96,
+      "rule": "ensure pool.lp_supply == claimed_shares && position.shares == claimed_shares",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 97,
+      "rule": "ensure pool.reserve_a == amount_a && pool.reserve_b == amount_b",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 34,
+      "rule": "always authority == old(authority) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 35,
+      "rule": "always fee_bps == old(fee_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 36,
+      "rule": "always protocol_bps == old(protocol_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 37,
+      "rule": "always reserve_a <= 4294967295 && reserve_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 38,
+      "rule": "always lp_supply <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 39,
+      "rule": "always bucket_a <= 4294967295 && bucket_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 40,
+      "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 48,
+      "rule": "always pool == old(pool) (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 49,
+      "rule": "always holder == old(holder) (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "initial_deposit",
+      "line": 50,
+      "rule": "always shares <= 4294967295 (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 120,
+      "rule": "ensure pool.reserve_a == old(pool.reserve_a) + amount_a",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 121,
+      "rule": "ensure pool.reserve_b >= old(pool.reserve_b)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 122,
+      "rule": "ensure pool.lp_supply == old(pool.lp_supply) + minted",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 123,
+      "rule": "ensure position.shares == old(position.shares) + minted",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 124,
+      "rule": "ensure pool.lp_supply > old(pool.lp_supply)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 34,
+      "rule": "always authority == old(authority) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 35,
+      "rule": "always fee_bps == old(fee_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 36,
+      "rule": "always protocol_bps == old(protocol_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 37,
+      "rule": "always reserve_a <= 4294967295 && reserve_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 38,
+      "rule": "always lp_supply <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 39,
+      "rule": "always bucket_a <= 4294967295 && bucket_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 40,
+      "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 48,
+      "rule": "always pool == old(pool) (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 49,
+      "rule": "always holder == old(holder) (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "deposit",
+      "line": 50,
+      "rule": "always shares <= 4294967295 (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 140,
+      "rule": "ensure old(pool.reserve_a) - pool.reserve_a == out_a",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 141,
+      "rule": "ensure old(pool.reserve_b) - pool.reserve_b == out_b",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 142,
+      "rule": "ensure old(pool.lp_supply) - pool.lp_supply == shares",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 143,
+      "rule": "ensure position.shares == old(position.shares) - shares",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 144,
+      "rule": "ensure pool.reserve_a <= old(pool.reserve_a) && pool.reserve_b <= old(pool.reserve_b)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 34,
+      "rule": "always authority == old(authority) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 35,
+      "rule": "always fee_bps == old(fee_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 36,
+      "rule": "always protocol_bps == old(protocol_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 37,
+      "rule": "always reserve_a <= 4294967295 && reserve_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 38,
+      "rule": "always lp_supply <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 39,
+      "rule": "always bucket_a <= 4294967295 && bucket_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 40,
+      "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 48,
+      "rule": "always pool == old(pool) (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 49,
+      "rule": "always holder == old(holder) (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "redeem",
+      "line": 50,
+      "rule": "always shares <= 4294967295 (position: Position)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 162,
+      "rule": "ensure pool.reserve_a == old(pool.reserve_a) + amount_in - protocol",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 163,
+      "rule": "ensure old(pool.reserve_b) - pool.reserve_b == out",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 164,
+      "rule": "ensure pool.bucket_a == old(pool.bucket_a) + protocol",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 165,
+      "rule": "ensure pool.lp_supply == old(pool.lp_supply)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 166,
+      "rule": "ensure pool.reserve_b < old(pool.reserve_b)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 34,
+      "rule": "always authority == old(authority) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 35,
+      "rule": "always fee_bps == old(fee_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 36,
+      "rule": "always protocol_bps == old(protocol_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 37,
+      "rule": "always reserve_a <= 4294967295 && reserve_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 38,
+      "rule": "always lp_supply <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 39,
+      "rule": "always bucket_a <= 4294967295 && bucket_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_a_to_b",
+      "line": 40,
+      "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 184,
+      "rule": "ensure pool.reserve_b == old(pool.reserve_b) + amount_in - protocol",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 185,
+      "rule": "ensure old(pool.reserve_a) - pool.reserve_a == out",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 186,
+      "rule": "ensure pool.bucket_b == old(pool.bucket_b) + protocol",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 187,
+      "rule": "ensure pool.lp_supply == old(pool.lp_supply)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 188,
+      "rule": "ensure pool.reserve_a < old(pool.reserve_a)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 34,
+      "rule": "always authority == old(authority) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 35,
+      "rule": "always fee_bps == old(fee_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 36,
+      "rule": "always protocol_bps == old(protocol_bps) (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 37,
+      "rule": "always reserve_a <= 4294967295 && reserve_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 38,
+      "rule": "always lp_supply <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 39,
+      "rule": "always bucket_a <= 4294967295 && bucket_b <= 4294967295 (pool: Pool)",
+      "status": "proved"
+    },
+    {
+      "instruction": "swap_b_to_a",
+      "line": 40,
+      "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+      "status": "proved"
+    }
+  ],
+  "schema": "crust/program-proof/v1",
+  "source_sha256": "e9af93f9f2cb3bbab27361501820e98e6e650b6ef9aa41c3fa21f7ec0f1d21bb",
+  "status": "proved",
+  "toolchain": {
+    "compiler_sha256": "400a85b8fc2a0011f7b8e1920b775d39b8f9c7903f8086b06fea93e037709d30",
+    "crust": "0.1.0",
+    "z3": "5.5.0"
+  }
+}

@@ -148,6 +148,10 @@ class _FnChecker:
             return env[node.name]
         if isinstance(node, A.Unary):
             t = self._expr(node.expr, env, fn)
+            if node.op == "~":
+                if t != "u64":
+                    _err(node, f"'~' requires u64, found {t}")
+                return "u64"
             if t != "bool":
                 _err(node, f"'!' requires bool, found {t}")
             return "bool"

@@ -47,7 +47,7 @@ Each slot is 0.25 SOL, asset SOL, deadline 2027-01-06. See the live ledger for s
 |---|---|---|
 | `R17-01` | Documentation of assurance scope | A short reader note quoting the published "not audited" wording and the conditional assumptions those documents state, without protocol behavior instructions. |
 | `R17-02` | Checksum and version provenance | A revision table of document pins, toolchain pins, and published size/hash manifests at `54c7ebe` and at later published HEAD `8504f03c9f`, each row labeled by revision. No live deployment comparison. |
-| `R17-03` | TCB evidence taxonomy | A glossary separating Documented, Model-level proof, Compiled-code certificate, Reproduced, and Independent audit, with one published example per label and a note on what each label does not establish. |
+| `R17-03` | [TCB evidence taxonomy](r17-03-evidence-glossary.md) | A glossary separating Documented, Model-level proof, Compiled-code certificate, Reproduced, and Independent audit, with one published example per label and a note on what each label does not establish. |
 | `R17-04` | Neutral offline receipt reproducibility | Repeat a fictional local Crust fixture receipt check: pin the source, compile and prove twice, compare SHA-256 values, and show that an edited source does not match the saved receipt. The fixture must not model any deployed protocol. |
 | `R17-05` | Cross-document consistency note | Record, as documents, that the CLI README at `9aa6ff63b8` still cites percolator-lean `54c7ebe` and `TypedCertifiedIndex`, while later lean HEAD `8504f03c9f` cites `programs.json` and says no theorem currently ties a promise to the bytes. No deployment inference. |
 

@@ -86,7 +86,7 @@ class ToolchainTests(unittest.TestCase):
         self.assertTrue(call("crust_check", {"source": "fn f() -> u64 { 1 }"})["structuredContent"]["ok"])
         self.assertTrue(call("crust_check", {"source": "x", "path": "/etc/passwd"})["isError"])
         self.assertTrue(call("crust_check", {})["isError"])
-        self.assertEqual(call("crust_targets", {})["structuredContent"]["count"], 14)
+        self.assertEqual(call("crust_targets", {})["structuredContent"]["count"], 15)
         with patch.object(hub, "_TOOL_LIMITER", hub.SlidingWindowLimiter(1, 60.0)):
             call("crust_check", {"source": "fn f() -> u64 { 1 }"})
             status, _ = hub.mcp_handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
@@ -236,10 +236,23 @@ class HostRoutingTests(unittest.TestCase):
 
     def test_public_files(self):
         for path in ("/SKILL.md", "/skill.md", "/CRUST.md", "/llms.txt", "/robots.txt", "/sitemap.xml",
-                     "/.well-known/mcp.json", "/install.sh", "/evidence", "/start", "/start.js", "/competition", "/competition.png", "/fonts/inter.woff2"):
+                     "/.well-known/mcp.json", "/install.sh", "/evidence", "/start", "/start.js", "/competition", "/competition.md", "/competition.png", "/fonts/inter.woff2"):
             with self.subTest(path=path):
                 self.assertEqual(self.call("crust.trade", path)[0], 200)
         self.assertEqual(self.call("studio.crust.trade", "/fonts/inter.woff2")[0], 200)
+        status, body, headers = self.call("crust.trade", "/competition.md")
+        self.assertEqual(status, 200)
+        self.assertTrue(headers["Content-Type"].startswith("text/markdown"))
+        text = body.decode("utf-8")
+        self.assertIn("35.4691", text)
+        self.assertIn("295.50", text)
+        self.assertIn("95.50", text)
+        self.assertIn("3,288 B", text)
+        self.assertIn("3a38b58f", text)
+        page = self.call("crust.trade", "/competition")[1].decode("utf-8")
+        self.assertIn("35.4691", page)
+        self.assertIn("295.50", page)
+        self.assertIn('href="/competition.md"', page)
         for path in ("/../install.sh", "/%2e%2e/LICENSE", "/studio.js", "/nope"):
             self.assertEqual(self.call("crust.trade", path)[0], 404)
         etag = self.call("crust.trade", "/")[2]["ETag"]

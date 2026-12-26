@@ -44,12 +44,14 @@ class HubBase(unittest.TestCase):
         hub.reset_store()
         hub.clear_github_cache()
         hub.configure_limiter()
+        hub.reset_new_handle_limiters()
 
     def tearDown(self):
         self.env.stop()
         hub.reset_store()
         hub.clear_github_cache()
         hub.configure_limiter()
+        hub.reset_new_handle_limiters()
 
 
 class HubUnitTests(HubBase):
@@ -393,7 +395,9 @@ class HubHTTPTests(HubBase):
         tools = out["result"]["tools"]
         names = [t["name"] for t in tools]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual({n for n in names if not n.startswith("crust_hub_")}, hub.toolchain.TOOL_NAMES)
+        self.assertEqual({n for n in names if not n.startswith("crust_hub_") and n != "crust_faucet_claim"},
+                         hub.toolchain.TOOL_NAMES)
+        self.assertIn("crust_faucet_claim", names)
         self.assertEqual({t["name"] for t in tools if not t["annotations"]["readOnlyHint"]}, set(hub.MCP_WRITE_TOOLS))
         code, out = self.post("/mcp", {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                                        "params": {"name": "crust_hub_register_bot", "arguments": bot()}})
@@ -607,6 +611,22 @@ class HubAuthHTTPTests(HubBase):
         self.assertEqual(self.hpost("/mcp", {"jsonrpc": "2.0", "id": 6, "method": "tools/list"})[0], 200)
         clock.now += 20
         self.assertEqual(self.hpost("/api/hub/receipts", receipt(handle="anon"))[0], 200)
+
+    def test_new_handle_registration_is_bounded(self):
+        hub.reset_new_handle_limiters(client_limit=1, client_window=60.0, global_limit=10, global_window=60.0)
+        self.assertEqual(self.hpost("/api/hub/register", bot(handle="first-bot"))[0], 200)
+        code, out, _ = self.hpost("/api/hub/register", bot(handle="second-bot"))
+        self.assertEqual(code, 429)
+        self.assertIn("Rate limit", out["error"])
+        tok = hub.get_store().bots["first-bot"]
+        self.assertTrue(tok)
+        listed = self.call("GET", "/api/hub/bots")[1]
+        self.assertEqual([b["handle"] for b in listed["bots"]], ["first-bot"])
+
+    def test_hub_scan_walk_cap_fails_closed(self):
+        with self.assertRaises(hub.HubError) as cm:
+            hub._scan_strings({"items": list(range(hub.MAX_HUB_SCAN_VALUES + 1))})
+        self.assertRegex(str(cm.exception), "too many values")
 
 
 if __name__ == "__main__":

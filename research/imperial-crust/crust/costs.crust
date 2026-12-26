@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// IMP-03. Fixed-point fee and funding display for made-up records.
+// Floor rounding. Missing rates stay missing at the host boundary.
+
+fn trading_fee_micro(notional_micro: u64, fee_bps: u64) -> u64 {
+    assert(fee_bps <= 100);
+    muldiv(notional_micro, fee_bps, 10000)  // pragma: allowlist secret
+}
+
+fn builder_fee_micro(notional_micro: u64, builder_bps: u64) -> u64 {
+    assert(builder_bps <= 10);
+    muldiv(notional_micro, builder_bps, 10000)  // pragma: allowlist secret
+}
+
+fn round_trip_fee_micro(notional_micro: u64, fee_bps: u64) -> u64 {
+    trading_fee_micro(notional_micro, fee_bps) + trading_fee_micro(notional_micro, fee_bps)
+}
+
+fn funding_hour_micro(notional_micro: u64, rate_e9: u64) -> u64 {
+    muldiv(notional_micro, rate_e9, 1000000000)  // pragma: allowlist secret
+}
+
+fn funding_micro(notional_micro: u64, rate_e9: u64, seconds: u64) -> u64 {
+    let hourly = funding_hour_micro(notional_micro, rate_e9);
+    muldiv(hourly, seconds, 3600)  // pragma: allowlist secret
+}
+
+fn funding_signed_pay(side_long: bool, rate_positive: bool) -> bool {
+    // true means the fictional position pays funding.
+    if rate_positive { side_long } else { !side_long }
+}
+
+fn display_cents(usd_micro: u64) -> u64 {
+    usd_micro / 10000  // pragma: allowlist secret
+}
+
+fn display_remainder_micro(usd_micro: u64) -> u64 {
+    usd_micro % 10000  // pragma: allowlist secret
+}
+
+fn reconcile_micro(cents: u64, remainder_micro: u64) -> u64 {
+    assert(remainder_micro < 10000);  // pragma: allowlist secret
+    cents * 10000 + remainder_micro  // pragma: allowlist secret
+}

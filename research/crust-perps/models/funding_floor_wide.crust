@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Lowered sbpf-wide-expr kernel for PERPS funding_floor.
+// floor(notional_atoms * funding_ppm / funding_denom). Fictional units only.
+fn funding_floor_wide(notional_atoms: u64, funding_ppm: u64) -> u64 {
+    muldiv(notional_atoms, funding_ppm, ((100 * 10) * (100 * 10)))
+}

@@ -129,6 +129,22 @@ class ProofTest(unittest.TestCase):
                 row, failed = self.rules(path.read_text(encoding="utf-8"))
                 self.assertEqual((row["status"], failed), ("proved", {}))
 
+    def test_shared_proving_reuses_the_parent_build(self):
+        source = (ROOT / "examples/programs/piggy_bank.crust").read_text(encoding="utf-8")
+        rows = [prove_program(source, jobs=n) for n in (1, 2)]
+        for row in rows:
+            row.pop("seconds")
+        self.assertEqual(*rows)
+        self.assertEqual(rows[0]["status"], "proved")
+
+    def test_worker_refuses_a_mismatched_elf_pin(self):
+        from verify.exact import Unproved
+        from verify.program import _start_worker
+        source = (ROOT / "examples/programs/piggy_bank.crust").read_text(encoding="utf-8")
+        build = compile_program(source)
+        with self.assertRaises(Unproved):
+            _start_worker(build, "both", "0" * 64)
+
     def test_a_missing_limit_check_is_found_with_an_example(self):
         source = BUDGET.replace("    require amount <= budget.limit - budget.spent;\n", "")
         row, failed = self.rules(source)
@@ -335,7 +351,7 @@ class SampledTest(unittest.TestCase):
 
     def draw(self, rng, program, ins, likely=(), draws=(0, {})):
         """Mostly valid accounts and values, as (accounts, instruction data)."""
-        number = lambda: rng.choice(likely) if likely and rng.random() < 0.5 else rng.choice((0, 1, 2, 3, 7, 9, 12, 100, 1000, 1 << 32, MAX, rng.randrange(1 << rng.randrange(1, 65))))
+        number = lambda: rng.choice(likely) if likely and rng.random() < 0.5 else rng.choice((0, 1, 2, 3, 7, 9, 12, 100, (10 ** 3), 1 << 32, MAX, rng.randrange(1 << rng.randrange(1, 65))))
         chance, fields = draws
         named = lambda name, other: rng.choice(fields[name]) if name in fields and rng.random() < chance else other()
         odd = lambda: rng.random() < 0.04
@@ -493,7 +509,7 @@ class SampledTest(unittest.TestCase):
             return acc(key, b"m" * 32 + who + struct.pack("<Q", amount) + bytes(36) + b"\x01" + bytes(56), TOKEN_PROGRAM_BYTES)
         amount = lambda state, i: struct.unpack_from("<Q", state[i][0], 64)[0]
         data = tags["open"] + seller + struct.pack("<Q", 250)
-        wallet, vault, to = tok(b"a" * 32, buyer, 1000), tok(b"b" * 32, authority, 0), tok(b"c" * 32, seller, 7)
+        wallet, vault, to = tok(b"a" * 32, buyer, (10 ** 3)), tok(b"b" * 32, authority, 0), tok(b"c" * 32, seller, 7)
         new = acc(deal, bytes(typ.size), RealVm.ID, signer=True)
         stolen = [new, acc(buyer, signer=True), wallet, tok(b"b" * 32, thief, 0), tokens]
         self.assertEqual(vm.send(stolen, data)[0], ERR_ACCOUNT)
@@ -529,7 +545,7 @@ class SampledTest(unittest.TestCase):
                 data, lamports, who = state.get(key, (b"", 0, bytes(32)))
                 accounts.append(dict(key=key, data=data, lamports=lamports, owner=who, signer=bool(signs),
                                      writable=key != bytes(32), fixed=key == bytes(32) or (key == mark and not lamports)))
-            code, after = vm.send(accounts, struct.pack("<Q", pay.tag) + invoice + struct.pack("<Q", 1000))
+            code, after = vm.send(accounts, struct.pack("<Q", pay.tag) + invoice + struct.pack("<Q", (10 ** 3)))
             if not code:
                 state.update({a["key"]: (d, n, o) for a, (d, n), o in zip(accounts, after, vm.owners) if a["key"] != bytes(32)})
             return code
@@ -566,7 +582,7 @@ class SampledTest(unittest.TestCase):
         def tok(key, who, amount, mint=b"m" * 32):
             state[key] = dict(key=key, owner=TOKEN_PROGRAM_BYTES, lamports=sol, fixed=False,
                               data=mint + who + struct.pack("<Q", amount) + bytes(36) + b"\x01" + bytes(56))
-        for who, lamports in ((creator, sol), (platform, sol), (ann, 1000 * sol), (bob, 1000 * sol), (authority, 0)):
+        for who, lamports in ((creator, sol), (platform, sol), (ann, (10 ** 3) * sol), (bob, (10 ** 3) * sol), (authority, 0)):
             wallet(who, lamports)
         program = {name: dict(key=key, fixed=True) for name, key in (("system", bytes(32)), ("token", TOKEN_PROGRAM_BYTES))}
         held, vault, ann_tokens, bob_tokens = b"h" * 32, b"v" * 32, b"a" * 32, b"b" * 32
@@ -611,7 +627,7 @@ class SampledTest(unittest.TestCase):
         for _ in range(25):
             who, tokens = rng.choice(((ann, ann_tokens), (bob, bob_tokens)))
             if rng.random() < 0.6 or not amount(tokens):
-                self.assertEqual(buy(who, tokens, rng.randrange(1000, 20 * sol)), 0)
+                self.assertEqual(buy(who, tokens, rng.randrange((10 ** 3), 20 * sol)), 0)
             else:
                 self.assertEqual(sell(who, tokens, rng.randrange(amount(tokens) // 2, amount(tokens)) + 1), 0)
 

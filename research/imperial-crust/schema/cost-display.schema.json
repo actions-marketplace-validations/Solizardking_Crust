@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",  // pragma: allowlist secret
+  "$id": "https://github.com/Solizardking/Crust/research/imperial-crust/schema/cost-display.schema.json",
+  "title": "Crust IMP fictional cost display v1",
+  "description": "Original Crust fixture schema for paper fee and funding display. Not a live quote.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "record_id", "notional_usd", "fee_bps", "side"],
+  "properties": {
+    "schema": { "const": "crust-imp-cost-display/v1" },
+    "record_id": { "type": "string", "pattern": "^FICT:[A-Z0-9-]{1,32}$" },
+    "notional_usd": { "type": ["string", "null"] },
+    "fee_bps": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+    "builder_fee_bps": { "type": ["integer", "null"], "minimum": 0, "maximum": 10 },
+    "funding_rate_pct_per_hour": { "type": ["string", "null"] },
+    "hold_seconds": { "type": ["integer", "null"], "minimum": 0 },
+    "side": { "enum": ["long", "short"] }
+  }
+}

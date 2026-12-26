@@ -17,6 +17,13 @@ price feeds or funds anywhere in this folder.
 | [`run.py`](run.py) | Runs the `.crust` model in the repository source interpreter, compares every step with the reference, writes `results.json` |
 | [`test_lp.py`](test_lp.py) | Unit, property, rejection and negative-control tests |
 | [`results.json`](results.json) | Normalized deterministic results and provenance hashes |
+| [program/fictional_lp_pool.crust](program/fictional_lp_pool.crust) | Compiled Crust program with the same rules, as Pool and Position accounts (Phase 2) |
+| [program/fictional_lp_pool.proof.json](program/fictional_lp_pool.proof.json), [program/fictional_lp_pool.optimized.proof.json](program/fictional_lp_pool.optimized.proof.json) | Saved compiled-byte proof receipts (default and `--optimize` builds), wall-clock `seconds` removed |
+| [program/fictional_lp_pool.idl.json](program/fictional_lp_pool.idl.json) | Program IDL (instruction discriminators and account layouts) |
+| [program/replay_litesvm.py](program/replay_litesvm.py), [program/replay_results.json](program/replay_results.json) | Local LiteSVM replay of the compiled program against the reference |
+| [program/check_program.py](program/check_program.py), [program/proof_results.json](program/proof_results.json) | Rebuild, re-prove, determinism and negative-control checks |
+| [program/benchmark.json](program/benchmark.json) | Phase 3 local CU and ELF-size receipt, default vs `--optimize` |
+| [program/test_program.py](program/test_program.py) | Tests for the saved receipts, replay and benchmark, plus a full rebuild check |
 
 ## 1. Plain-language glossary
 
@@ -116,12 +123,12 @@ or inconsistent state (5).
 
 | ID | Transition | Spec status | Model status |
 | --- | --- | --- | --- |
-| T1 | initial deposit | specified | implemented in host Crust, compared with the reference |
-| T2 | proportional deposit | specified | implemented in host Crust, compared with the reference |
-| T3 | partial redemption | specified | implemented in host Crust, compared with the reference |
-| T4 | full redemption of the last shares | specified | implemented (same rule as T3), compared with the reference |
-| T5 | swap A to B, exact input | specified | implemented in host Crust, compared with the reference |
-| T6 | swap B to A, exact input | specified | implemented (same functions with reserves swapped), compared with the reference |
+| T1 | initial deposit | specified | implemented in host Crust and in the compiled program, compared with the reference |
+| T2 | proportional deposit | specified | implemented in host Crust and in the compiled program, compared with the reference |
+| T3 | partial redemption | specified | implemented in host Crust and in the compiled program, compared with the reference |
+| T4 | full redemption of the last shares | specified | implemented (same rule as T3) in host Crust and in the compiled program, compared with the reference |
+| T5 | swap A to B, exact input | specified | implemented in host Crust and in the compiled program, compared with the reference |
+| T6 | swap B to A, exact input | specified | implemented (same functions with reserves swapped) in host Crust and in the compiled program, compared with the reference |
 | T7 | swap, exact output | deferred | not started |
 | — | single-asset deposit, share transfers | excluded from v0 | — |
 
@@ -153,10 +160,71 @@ not a compiled-byte proof, a Lean theorem or a security audit.
 | Stage | Status |
 | --- | --- |
 | Host-Crust source interpreter vs reference | passed |
-| Compiled ELF build | not run |
-| LiteSVM / Agave replay | not run |
-| Lean / Z3 proof | not run |
+| Compiled ELF build (default and `--optimize`) | passed |
+| Local LiteSVM replay of the compiled program | passed, with one recorded known difference |
+| Agave replay | not run |
+| Compiled-byte Z3 proof (`crust program`) | passed, 74 of 74 rules in both builds |
+| Lean exact-ELF proof | not run |
 | Deployment | not run |
+
+## 5a. Compiled program, byte proof and local replay (Phase 2)
+
+[program/fictional_lp_pool.crust](program/fictional_lp_pool.crust) writes the same rules as a
+Crust program with two account types: `Pool` (authority, reserves, LP supply, protocol buckets,
+fee settings) and `Position` (pool, holder, shares). It keeps fictional numbers only: no token
+accounts, no `send` or `close`, nothing moves.
+
+Differences from the host-Crust model, forced by the program subset:
+
+- Programs have no recursion, so the initial deposit takes the claimed shares and checks
+  `shares^2 <= a*b` and, when `shares < MAX`, `(shares+1)^2 > a*b`. That is exactly
+  `shares = floor(sqrt(a*b))`.
+- Programs have no `ceildiv`, so `ceil(x / d)` is written `(x + d - 1) / d`.
+- A failed `require` stops the instruction. The numeric status codes are not returned.
+- One call sees one position. The program checks `position.shares <= pool.lp_supply` on deposit,
+  but it cannot check that all positions together equal `lp_supply`. On the fixture
+  `deposit-position-sum-mismatch` the reference rejects and the program accepts. This is recorded
+  as a known difference in `replay_results.json`.
+
+Reproduce from the repository root with a Python that has the pinned Z3 and Solders 0.29.0
+(see `native/requirements-install.lock`). Nothing is installed by these commands.
+
+```sh
+python3 research/liquidity-pools/program/check_program.py --check
+python3 research/liquidity-pools/program/test_program.py
+```
+
+Recorded result:
+
+- Default build: PROVED, 74 of 74 rules, ELF 9,792 bytes, SHA-256 `e6d50c70...ba73`.
+- `--optimize` build: PROVED, 74 of 74 rules, ELF 9,736 bytes, SHA-256 `8422e73b...efa9`.
+- Two builds of each kind give identical ELF, IDL and receipt (ignoring the wall-clock `seconds`).
+  Saved receipts match a fresh proof. An edited source and a receipt with a zeroed ELF hash are rejected.
+- Local LiteSVM replay (Solders 0.29.0): 41 cases, 60 steps, 30 accepted and 30 rejected by the VM,
+  0 mismatches apart from the one known difference above, no rejected step changed account bytes,
+  and the lifecycle through `create_pool` and `open_position` behaved as expected, including a
+  wrong claimed share count (sent while the pool is still empty, before the successful initial
+  deposit, so the square-root check itself is exercised) and a redemption above the position,
+  both refused with every account byte unchanged. For the known difference, the accepted state
+  is compared with the ordinary deposit transition.
+
+The byte proof covers the rules written in the program. It is not a Lean exact-ELF proof and not an audit.
+
+## 5b. Local benchmark (Phase 3)
+
+Same runtime (LiteSVM / Solders 0.29.0) and same fixed fixtures for both builds. Accepted calls only.
+
+| Operation | Accepted calls | Baseline median (range) CU | `--optimize` median (range) CU |
+| --- | ---: | --- | --- |
+| initial deposit | 7 | 163 (140-163) | 163 (140-163) |
+| deposit | 7 | 243 (243-243) | 243 (243-243) |
+| redeem | 8 | 251 (251-251) | 251 (251-251) |
+| swap A to B | 5 | 225 (162-225) | 225 (162-225) |
+| swap B to A | 3 | 236 (173-236) | 236 (173-236) |
+
+Init: `create_pool` 227 CU baseline, 220 CU optimized (-7). `open_position` 237 CU in both.
+ELF size: 9,792 -> 9,736 bytes (-56). No accepted-call CU regression. This LP benchmark is separate
+from the bonding-curve and AMM Arena benchmarks and says nothing about mainnet throughput.
 
 ## 6. Scope exclusions
 

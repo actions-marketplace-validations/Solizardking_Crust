@@ -1,0 +1,56 @@
+{
+  "schema": "crust/clean-room-not-modelled/v1",
+  "source": "verify/artifact.py SCOPE.not_modelled",
+  "note": "Each item is outside crust/verify-artifact/v1. A Clean Room certificate copies this list. Closing a gap needs a new modelled checker, not a wording change.",
+  "items": [
+    {
+      "id": "compute-units",
+      "gap": "compute units",
+      "status": "open",
+      "tracked_by": "crust/cu-report-compare/v1 static instruction counts; LiteSVM measured CU remains a separate receipt",
+      "middleware": ["spl-token-escrow", "x402-receipt-gating", "pq-signer-state"]
+    },
+    {
+      "id": "syscalls-other-than-modelled-subset",
+      "gap": "syscalls other than the modelled instruction subset",
+      "status": "open",
+      "tracked_by": "verify-artifact reports unknown when an unmodelled syscall is reached",
+      "middleware": ["x402-receipt-gating", "pq-signer-state"]
+    },
+    {
+      "id": "cpi-and-sysvar-accounts",
+      "gap": "CPI and sysvar accounts",
+      "status": "open",
+      "tracked_by": "x402 release and PQ gate proofs use their own engines; artifact.py does not model CPI or sysvars",
+      "middleware": ["spl-token-escrow", "x402-receipt-gating", "pq-signer-state"]
+    },
+    {
+      "id": "duplicate-account-aliases",
+      "gap": "duplicate-account aliases",
+      "status": "open",
+      "tracked_by": "declared ABI layouts treat accounts as distinct",
+      "middleware": ["spl-token-escrow", "x402-receipt-gating"]
+    },
+    {
+      "id": "account-realloc-above-declared-length",
+      "gap": "account realloc above the declared data length",
+      "status": "open",
+      "tracked_by": "replay and the symbolic model use the declared data length only",
+      "middleware": ["spl-token-escrow"]
+    },
+    {
+      "id": "runtime-loader-fees-consensus",
+      "gap": "the Solana runtime loader, fees, and consensus",
+      "status": "open",
+      "tracked_by": "receipts set on_chain_verified to false",
+      "middleware": ["spl-token-escrow", "x402-receipt-gating", "pq-signer-state"]
+    },
+    {
+      "id": "source-to-bytecode-correspondence",
+      "gap": "source-to-bytecode correspondence",
+      "status": "open",
+      "tracked_by": "artifact.py checks ELF text; Lean rows check a model a person wrote",
+      "middleware": ["spl-token-escrow", "x402-receipt-gating", "pq-signer-state"]
+    }
+  ]
+}

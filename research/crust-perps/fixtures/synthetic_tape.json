@@ -1,0 +1,45 @@
+{
+  "schema": "crust-perps-replay/v1",
+  "market_id": "FICT:SYNTH-PERP-A",
+  "label": "synthetic-offline",
+  "initial": {
+    "long_cash": 5000,
+    "short_cash": 5000,
+    "fee_pot": 0
+  },
+  "events": [
+    {
+      "schema": "crust-perps-event/v1",
+      "seq": 1,
+      "ts_ms": 1500,
+      "kind": "fee_accrue",
+      "lots": 20,
+      "ticks": 50,
+      "fee_bps": 25,
+      "funding_ppm": 2000,
+      "funding_dir": 0
+    },
+    {
+      "schema": "crust-perps-event/v1",
+      "seq": 2,
+      "ts_ms": 1600,
+      "kind": "funding_settle",
+      "lots": 20,
+      "ticks": 50,
+      "fee_bps": 25,
+      "funding_ppm": 2000,
+      "funding_dir": 0
+    },
+    {
+      "schema": "crust-perps-event/v1",
+      "seq": 3,
+      "ts_ms": 1700,
+      "kind": "fee_accrue",
+      "lots": 10,
+      "ticks": 40,
+      "fee_bps": 30,
+      "funding_ppm": 500,
+      "funding_dir": 1
+    }
+  ]
+}
