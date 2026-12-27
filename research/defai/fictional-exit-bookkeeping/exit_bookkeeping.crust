@@ -1,0 +1,33 @@
+// Fictional single-record unit accounting. No SOL, reward policy, token CPI,
+// protocol ABI, network, deployment, custody or live exit claim.
+program exit_bookkeeping;
+
+account Record {
+    owner: key,
+    remaining: u64,
+    returned: u64,
+    initial: u64,
+    always owner == old(owner);
+    always remaining <= initial;
+    always returned <= initial;
+    always returned == initial - remaining;
+}
+
+instruction open(record: new Record, owner: signer, units: u64) {
+    record.owner = owner;
+    record.initial = units;
+    record.remaining = units;
+    record.returned = 0;
+    ensure record.remaining == units;
+    ensure record.returned == 0;
+}
+
+instruction return_all(record: mut Record, owner: signer) {
+    require owner == record.owner;
+    record.returned = record.initial;
+    record.remaining = 0;
+    ensure record.remaining == 0;
+    ensure record.returned == old(record.initial);
+    ensure record.initial == old(record.initial);
+    ensure record.returned - old(record.returned) == old(record.remaining);
+}

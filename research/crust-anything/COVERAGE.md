@@ -1,21 +1,21 @@
 # Crust Anything coverage
 
-10 lanes · 6 accepted · 4 active · 0 paid · 2.50 SOL committed
+10 lanes · 9 accepted · 1 active · 0 paid · 2.50 SOL committed
 
-Evidence review date: 2026-12-25; ledger snapshot: 2026-12-25T20:34:15Z.
+Evidence review date: 2026-12-27; ledger snapshot: 2026-12-27T02:33:59Z.
 
 Each lane uses its own inventory and test domain. Do not sum full functions, partial projections, tables or theorem counts, or treat these denominators as a head-to-head score. The reference profile is historical and not independently rerun here.
 
 Historical Blood Anything reference: 3,629/6,696 generated. [Reference](https://github.com/cmdr-chara/blood-anything/blob/main/docs/status.md). This is not a Crust result.
 
 ## CA-01 · TheAlgorithms/Rust
-- Status: active · @chenyiheng162-byte · [bounty](https://github.com/Solizardking/Crust/issues/512)
+- Status: accepted · @chenyiheng162-byte · [bounty](https://github.com/Solizardking/Crust/issues/512) · [PR](https://github.com/Solizardking/Crust/pull/660)
 - Revision: `976f1cdcdab3fab85301c38b28c28e6c5c503e9a`
-- Evidence: bootstrap selected-file example
-- Inventory: 3 selected factorial candidates (not corpus-wide)
-- Generated: 1 selected candidate; 2 blocked
-- Comparisons: Python factorial 0–20; overflow refused at 21
-- Limits: Bounty submission pending; no Rust runtime comparison.
+- Evidence: scoped acceptance after independent pinned Rust rebuild
+- Inventory: 1,337 active bodies
+- Generated: 196 generated; 1,141 blocked; 194 runtime-tested
+- Comparisons: 85,218 differential inputs; 17 standalone model theorems
+- Limits: 2,137 interpreter-limit cases excluded; no full-library or compiled bytecode proof.
 
 ## CA-02 · image-rs/imageproc
 - Status: accepted · @599665118 · [bounty](https://github.com/Solizardking/Crust/issues/513) · [PR](https://github.com/Solizardking/Crust/pull/532)
@@ -45,13 +45,13 @@ Historical Blood Anything reference: 3,629/6,696 generated. [Reference](https://
 - Limits: Rust replay author-reported; independent Python reference; no full integer formatter proof.
 
 ## CA-05 · dtolnay/ryu
-- Status: active · @kevkaseeker-source · [bounty](https://github.com/Solizardking/Crust/issues/516) · [PR](https://github.com/Solizardking/Crust/pull/620)
+- Status: accepted · @kevkaseeker-source · [bounty](https://github.com/Solizardking/Crust/issues/516) · [PR](https://github.com/Solizardking/Crust/pull/620)
 - Revision: `75f9e707e77c89717ffb9c2a01fe2c28a016cc82`
-- Evidence: submitted; independent review pending
+- Evidence: accepted and merged; stored output differential replay independently checked
 - Inventory: 40 active (author-reported)
 - Generated: 17 integer helpers; 23 blocked
 - Comparisons: 671,985 matching inputs reported; 68 Rust panics, 56 Crust traps, 12 out-of-domain signed inputs
-- Limits: No float formatting or formal proof; not independently replayed here.
+- Limits: Integer-helper subset only; Rust regeneration author-reported; five mutation survivors disclosed; no formal proof.
 
 ## CA-06 · rust-lang/regex
 - Status: accepted · @wuru960429-art · [bounty](https://github.com/Solizardking/Crust/issues/517) · [PR](https://github.com/Solizardking/Crust/pull/595)
@@ -90,11 +90,11 @@ Historical Blood Anything reference: 3,629/6,696 generated. [Reference](https://
 - Limits: Single image layout subset; one architecture-specific blocked span; 0 proofs.
 
 ## CA-10 · rust-lang/libm
-- Status: active · @azadmancha · [bounty](https://github.com/Solizardking/Crust/issues/521) · [PR](https://github.com/Solizardking/Crust/pull/612)
+- Status: accepted · @azadmancha · [bounty](https://github.com/Solizardking/Crust/issues/521) · [PR](https://github.com/Solizardking/Crust/pull/612)
 - Revision: `8f7436d260f000f054042545bb6e4c0d99fe35b2`
-- Evidence: corrected submission; independent re-review pending
+- Evidence: accepted after independent pinned Rust and Lean replay; PR not yet merged at ledger acceptance
 - Inventory: 443 static bodies; 413 module-referenced
 - Generated: 44 templates: 30 f32/f64 and 14 feature-gated f16; 399 blocked
-- Comparisons: 10,890 standalone and 9,012 real-libm comparisons reported; 10 standalone Lean theorems reported
-- Limits: No full library/bytecode proof. New generator and Rust/Lean receipts require renewed independent replay.
+- Comparisons: 10,890/10,890 differential; 9,012/9,012 actual libm comparisons; 10 standalone Lean model theorems
+- Limits: No full library or bytecode proof; feature-gated f16 cases not a stable-profile claim.
 

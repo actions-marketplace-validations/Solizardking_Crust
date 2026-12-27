@@ -9,6 +9,7 @@ Our goal: turn small, precise claims into reproducible evidence that another dev
 - [Contributing](CONTRIBUTING.md): the note and evidence format.
 - [SVMN-0001: Evidence before assurance](notes/svmn-0001-evidence-before-assurance/README.md): our first index of existing proof artifacts.
 - [SVMN-0002: Which post-quantum signatures fit in a Solana transaction?](notes/svmn-0002-pq-signature-sizes/README.md): a worked example with Lean theorems, checked in CI.
+- [SVMN-0007 (`SVMN-B05`): Conservative rational error bounds for a synthetic two-stage fixed-point kernel](notes/svmn-0007-bounded-numerical-equivalence/README.md): Z3-checked universal bounds and witnessed negative counterexamples over a declared `u64`-safe domain (accepted for SVMN-B05).
 - [SVMN-0332: Can identical host objects come from different source bytes?](notes/svmn-0332-host-provenance/README.md) Two clean builds, a comment-only control and a strict JSON reader.
 - [SVMN-0333: Exact fee rounding](notes/svmn-0333-exact-fee-rounding/README.md): integer conservation and a rational oracle.
 - [SVMN-0334: Portable checked arithmetic — do Linux and macOS agree?](notes/svmn-0334-portable-checked-arithmetic/README.md): 146,344 checked add/sub cases compared across Linux and macOS host builds.

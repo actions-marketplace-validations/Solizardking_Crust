@@ -1,6 +1,6 @@
 {
   "schema": "crust/contributor-directory/v1",
-  "snapshot": "2026-12-26T22:35:00Z",
+  "snapshot": "2026-12-27T14:13:11Z",
   "contributors": [
     {
       "github": "0sumTX",
@@ -178,6 +178,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/550#issuecomment-8076032921"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "Arch1ve",
+      "bounties": [
+        {
+          "slot_id": "DEFAI-01",
+          "title": "DeFAI: Native stake lifecycle interoperability",
+          "issue": "https://github.com/Solizardking/Crust/issues/811",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/811#issuecomment-8122310790"
           ]
         }
       ],
@@ -492,9 +508,11 @@
           "slot_id": "BTC-R3",
           "title": "Inert Bitcoin data representation and round-trip evidence",
           "issue": "https://github.com/Solizardking/Crust/issues/553",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/659",
+            "https://github.com/Solizardking/Crust/pull/659#issuecomment-8113197463",
             "https://github.com/Solizardking/Crust/issues/553#issuecomment-8078957843"
           ]
         },
@@ -508,6 +526,16 @@
             "https://github.com/Solizardking/Crust/pull/579",
             "https://github.com/Solizardking/Crust/pull/579#issuecomment-8076536936",
             "https://github.com/Solizardking/Crust/issues/557#issuecomment-8074049301"
+          ]
+        },
+        {
+          "slot_id": "BOT-04",
+          "title": "Crust Bot: counter/vault boundary refusal suite with Z3 rule proofs",
+          "issue": "https://github.com/Solizardking/Crust/issues/667",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/667#issuecomment-8122289512"
           ]
         }
       ],
@@ -644,9 +672,11 @@
           "slot_id": "IMP-03",
           "title": "Imperial × Crust: fictional fee and funding display",
           "issue": "https://github.com/Solizardking/Crust/issues/766",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/789",
+            "https://github.com/Solizardking/Crust/pull/789#issuecomment-8122313915",
             "https://github.com/Solizardking/Crust/issues/766#issuecomment-8099863803"
           ]
         }
@@ -660,9 +690,11 @@
           "slot_id": "BTC-R2",
           "title": "Canonical encoding utilities for inert numeric fixtures",
           "issue": "https://github.com/Solizardking/Crust/issues/552",
-          "status": "conditional",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/610",
+            "https://github.com/Solizardking/Crust/pull/610#issuecomment-8108666340",
             "https://github.com/Solizardking/Crust/issues/552#issuecomment-8076038010"
           ]
         }
@@ -736,9 +768,11 @@
           "slot_id": "IMP-05",
           "title": "Imperial × Crust: static paper-only evidence view",
           "issue": "https://github.com/Solizardking/Crust/issues/768",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/796",
+            "https://github.com/Solizardking/Crust/pull/796#issuecomment-8120289427",
             "https://github.com/Solizardking/Crust/issues/768#issuecomment-8099864504"
           ]
         }
@@ -793,6 +827,16 @@
             "https://github.com/Solizardking/Crust/pull/778#issuecomment-8099491415",
             "https://github.com/Solizardking/Crust/issues/761#issuecomment-8098918474"
           ]
+        },
+        {
+          "slot_id": "GOV-01",
+          "title": "Percolator Governance: independent Lean advisory model replay",
+          "issue": "https://github.com/Solizardking/Crust/issues/822",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/822#issuecomment-8122311283"
+          ]
         }
       ],
       "community_entries": []
@@ -844,6 +888,38 @@
             "https://github.com/Solizardking/Crust/pull/576",
             "https://github.com/Solizardking/Crust/pull/576#issuecomment-8078302844",
             "https://github.com/Solizardking/Crust/issues/558#issuecomment-8074289642"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "Jarvis-184",
+      "bounties": [
+        {
+          "slot_id": "BUILD-06",
+          "title": "Native Builder: Ticket reservation allocation",
+          "issue": "https://github.com/Solizardking/Crust/issues/730",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/730#issuecomment-8122310619"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "johnhagg",
+      "bounties": [
+        {
+          "slot_id": "BUILD-04",
+          "title": "Native Builder: Subscription usage ledger",
+          "issue": "https://github.com/Solizardking/Crust/issues/728",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/728#issuecomment-8122289962"
           ]
         }
       ],
@@ -919,6 +995,38 @@
             "https://github.com/Solizardking/Crust/pull/620",
             "https://github.com/Solizardking/Crust/pull/620#issuecomment-8078798749",
             "https://github.com/Solizardking/Crust/issues/516#issuecomment-8071798106"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "llarkss",
+      "bounties": [
+        {
+          "slot_id": "BUILD-09",
+          "title": "Native Builder: Deterministic batch accounting",
+          "issue": "https://github.com/Solizardking/Crust/issues/733",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/733#issuecomment-8122290175"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "MaDaMiInteractive",
+      "bounties": [
+        {
+          "slot_id": "BUILD-02",
+          "title": "Native Builder: Points and rewards calculator",
+          "issue": "https://github.com/Solizardking/Crust/issues/726",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/726#issuecomment-8122289761"
           ]
         }
       ],
@@ -1249,6 +1357,16 @@
             "https://github.com/Solizardking/Crust/pull/670",
             "https://github.com/Solizardking/Crust/pull/670#issuecomment-8086474730",
             "https://github.com/Solizardking/Crust/issues/652#issuecomment-8084469724"
+          ]
+        },
+        {
+          "slot_id": "GOV-02",
+          "title": "Governance evidence and multisig documentation",
+          "issue": "https://github.com/Solizardking/Crust/issues/824",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/824#issuecomment-8120292243"
           ]
         }
       ],

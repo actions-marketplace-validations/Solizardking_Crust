@@ -1,0 +1,108 @@
+{
+  "schema": "crust/program-proof/v1",
+  "program": "exit_bookkeeping",
+  "network": "both",
+  "source_sha256": "8f75f341b325a20d6779569021adde128af86d50fdb1a08ed27d5e8a34b92c8b",
+  "elf_sha256": "88dbcb6599b8134f906656b40c7faeec4940836fc7e8f693f6db5621df50367a",
+  "elf_bytes": 1096,
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "f9ef37227143f10508c03384b0e5c53a73ae6c1fc527ba34dd3841debbf8c57e",
+    "z3": "5.5.0"
+  },
+  "bytes": {
+    "status": "proved",
+    "paths": 53,
+    "queries": 826
+  },
+  "rules": [
+    {
+      "instruction": "open",
+      "rule": "ensure record.remaining == units",
+      "line": 21,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "ensure record.returned == 0",
+      "line": 22,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always remaining <= initial (record: Record)",
+      "line": 11,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always returned <= initial (record: Record)",
+      "line": 12,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always returned == initial - remaining (record: Record)",
+      "line": 13,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_all",
+      "rule": "ensure record.remaining == 0",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_all",
+      "rule": "ensure record.returned == old(record.initial)",
+      "line": 30,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_all",
+      "rule": "ensure record.initial == old(record.initial)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_all",
+      "rule": "ensure record.returned - old(record.returned) == old(record.remaining)",
+      "line": 32,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_all",
+      "rule": "always owner == old(owner) (record: Record)",
+      "line": 10,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_all",
+      "rule": "always remaining <= initial (record: Record)",
+      "line": 11,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_all",
+      "rule": "always returned <= initial (record: Record)",
+      "line": 12,
+      "status": "proved"
+    },
+    {
+      "instruction": "return_all",
+      "rule": "always returned == initial - remaining (record: Record)",
+      "line": 13,
+      "status": "proved"
+    }
+  ],
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "status": "proved",
+  "seconds": 1.9
+}

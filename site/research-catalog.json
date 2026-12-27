@@ -371,13 +371,15 @@
       "title": "Crust Bot: MCP, bounty API and Studio read-only surface verification"
     },
     {
-      "contributor": null,
+      "contributor": "creasylol",
       "issue_url": "https://github.com/Solizardking/Crust/issues/667",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/667#issuecomment-8122289512"
+      ],
       "reward_sol": 0.25,
       "slot_id": "BOT-04",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activated_pr_pending",
+      "status": "active",
       "title": "Crust Bot: counter/vault boundary refusal suite with Z3 rule proofs"
     },
     {
@@ -435,24 +437,28 @@
       "contributor": "FandeadAlter",
       "issue_url": "https://github.com/Solizardking/Crust/issues/552",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/610",
+        "https://github.com/Solizardking/Crust/pull/610#issuecomment-8108666340",
         "https://github.com/Solizardking/Crust/issues/552#issuecomment-8076038010"
       ],
       "reward_sol": 0.25,
       "slot_id": "BTC-R2",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Canonical encoding utilities for inert numeric fixtures"
     },
     {
       "contributor": "creasylol",
       "issue_url": "https://github.com/Solizardking/Crust/issues/553",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/659",
+        "https://github.com/Solizardking/Crust/pull/659#issuecomment-8113197463",
         "https://github.com/Solizardking/Crust/issues/553#issuecomment-8078957843"
       ],
       "reward_sol": 0.25,
       "slot_id": "BTC-R3",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Inert Bitcoin data representation and round-trip evidence"
     },
     {
@@ -482,13 +488,15 @@
       "title": "Native Builder: Bounded inventory counter"
     },
     {
-      "contributor": null,
+      "contributor": "MaDaMiInteractive",
       "issue_url": "https://github.com/Solizardking/Crust/issues/726",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/726#issuecomment-8122289761"
+      ],
       "reward_sol": 0.25,
       "slot_id": "BUILD-02",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activated_pr_pending",
+      "status": "active",
       "title": "Native Builder: Points and rewards calculator"
     },
     {
@@ -502,13 +510,15 @@
       "title": "Native Builder: Task status state machine"
     },
     {
-      "contributor": null,
+      "contributor": "johnhagg",
       "issue_url": "https://github.com/Solizardking/Crust/issues/728",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/728#issuecomment-8122289962"
+      ],
       "reward_sol": 0.25,
       "slot_id": "BUILD-04",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activated_pr_pending",
+      "status": "active",
       "title": "Native Builder: Subscription usage ledger"
     },
     {
@@ -524,13 +534,15 @@
       "title": "Native Builder: Fixed-point unit and percentage library"
     },
     {
-      "contributor": null,
+      "contributor": "Jarvis-184",
       "issue_url": "https://github.com/Solizardking/Crust/issues/730",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/730#issuecomment-8122310619"
+      ],
       "reward_sol": 0.25,
       "slot_id": "BUILD-06",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activated_pr_pending",
+      "status": "active",
       "title": "Native Builder: Ticket reservation allocation"
     },
     {
@@ -556,13 +568,15 @@
       "title": "Native Builder: Two-asset pool accounting teaching model"
     },
     {
-      "contributor": null,
+      "contributor": "llarkss",
       "issue_url": "https://github.com/Solizardking/Crust/issues/733",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/733#issuecomment-8122290175"
+      ],
       "reward_sol": 0.25,
       "slot_id": "BUILD-09",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activated_pr_pending",
+      "status": "active",
       "title": "Native Builder: Deterministic batch accounting"
     },
     {
@@ -911,6 +925,78 @@
       "title": "Crust-to-GPU research bridge"
     },
     {
+      "contributor": "Arch1ve",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/811",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/811#issuecomment-8122310790"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "DEFAI-01",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "DeFAI: Native stake lifecycle interoperability"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/812",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "DEFAI-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "DeFAI: Crust stake accounting and proof receipts"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/813",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "DEFAI-03",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "DeFAI: Raydium and Orca farm discovery and provenance"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/814",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "DEFAI-04",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "DeFAI: LP accounting and reward distribution"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/815",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "DEFAI-05",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "DeFAI: Human-controlled Devnet Studio workflow"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/816",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "DEFAI-06",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "DeFAI: Read-only DeFAI MCP and independent conformance"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/820",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "DEFAI-07",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "DeFAI: reBase public evidence and exit assurance"
+    },
+    {
       "contributor": "FluxSurgeDreamer",
       "issue_url": "https://github.com/Solizardking/Crust/issues/488",
       "references": [
@@ -935,6 +1021,50 @@
       "stage": "accepted_awaiting_address",
       "status": "accepted",
       "title": "Vietnamese README and getting started translation"
+    },
+    {
+      "contributor": "GalleylaCryptoCurrancy",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/822",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/822#issuecomment-8122311283"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "GOV-01",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "Percolator Governance: independent Lean advisory model replay"
+    },
+    {
+      "contributor": "Rahulboss7788",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/824",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/824#issuecomment-8120292243"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "GOV-02",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "Governance evidence and multisig documentation"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/825",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "GOV-03",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Fictional governance dashboard"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/826",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "GOV-04",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Crust × Lean × AnTT reproducibility"
     },
     {
       "contributor": "bebek22-jpg",
@@ -962,12 +1092,14 @@
       "contributor": "eliviafiaa-ai",
       "issue_url": "https://github.com/Solizardking/Crust/issues/766",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/789",
+        "https://github.com/Solizardking/Crust/pull/789#issuecomment-8122313915",
         "https://github.com/Solizardking/Crust/issues/766#issuecomment-8099863803"
       ],
       "reward_sol": 0.25,
       "slot_id": "IMP-03",
-      "stage": "activated_pr_pending",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Imperial × Crust: fictional fee and funding display"
     },
     {
@@ -988,12 +1120,14 @@
       "contributor": "franklin52448-max",
       "issue_url": "https://github.com/Solizardking/Crust/issues/768",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/796",
+        "https://github.com/Solizardking/Crust/pull/796#issuecomment-8120289427",
         "https://github.com/Solizardking/Crust/issues/768#issuecomment-8099864504"
       ],
       "reward_sol": 0.25,
       "slot_id": "IMP-05",
-      "stage": "activated_pr_pending",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Imperial × Crust: static paper-only evidence view"
     },
     {
@@ -2101,5 +2235,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-26T22:35:00Z"
+  "snapshot": "2026-12-27T14:13:11Z"
 }

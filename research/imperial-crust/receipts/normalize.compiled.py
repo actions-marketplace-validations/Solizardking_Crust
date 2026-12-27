@@ -42,6 +42,22 @@ def __crust_mod(a, b):
     return a % b
 
 
+def __crust_bitnot(a):
+    return (~a) & U64_MAX
+
+
+def __crust_bitand(a, b):
+    return (a & b) & U64_MAX
+
+
+def __crust_bitor(a, b):
+    return (a | b) & U64_MAX
+
+
+def __crust_bitxor(a, b):
+    return (a ^ b) & U64_MAX
+
+
 def __crust_muldiv(a, b, d, ceil=False):
     if d == 0:
         raise CrustTrap("division by zero")

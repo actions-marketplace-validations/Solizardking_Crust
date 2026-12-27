@@ -1,0 +1,55 @@
+{
+  "schema": "crust/arb-synthetic-owner-replay/v1",
+  "source": "owner-provided terminal output; not independently rerun",
+  "reported_at_utc": "2026-12-27T02:49:29Z",
+  "machine": "arm64",
+  "python": "3.15.3",
+  "scope": "fictional fixed-width host records only; no mainnet or Solana transaction decoding",
+  "fixture_sha256": "74370cbc1e84fbc5b39b2b856ca4546255b6726b5a7773ecb46bcc1181053653",
+  "records": 1100000,
+  "batches": 1100,
+  "runs": [
+    {
+      "bench": {
+        "repeats": 5,
+        "mismatches": 0,
+        "malformed_rejected": true,
+        "median_ms": 154.57525,
+        "records_per_second": 7116275.0828479985
+      },
+      "measure": {
+        "repeats": 7,
+        "decode_only_batch_median_us": 39.959,
+        "decode_only_batch_p90_us": 41.666,
+        "whole_loop_median_ms": 43.131833,
+        "decode_alloc_peak_bytes": 144240,
+        "correctness_before_timing": true,
+        "memory_excludes_prebuilt_fixture": true
+      }
+    },
+    {
+      "bench": {
+        "repeats": 5,
+        "mismatches": 0,
+        "malformed_rejected": true,
+        "median_ms": 168.13725,
+        "records_per_second": 6542274.243214993
+      },
+      "measure": {
+        "repeats": 7,
+        "decode_only_batch_median_us": 39.667,
+        "decode_only_batch_p90_us": 40.625,
+        "whole_loop_median_ms": 43.743959,
+        "decode_alloc_peak_bytes": 144240,
+        "correctness_before_timing": true,
+        "memory_excludes_prebuilt_fixture": true
+      }
+    }
+  ],
+  "limitations": [
+    "host Python decoder; not native Crust compiler latency",
+    "different hardware and Python version from maintainer x86-64 baseline",
+    "checkout case-collision warning unrelated to benchmark paths",
+    "raw per-repeat timings not supplied"
+  ]
+}

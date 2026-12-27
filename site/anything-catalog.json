@@ -1,7 +1,7 @@
 {
   "schema": "crust-anything/catalog/v1",
-  "notes_as_of": "2026-12-25",
-  "ledger_updated_at": "2026-12-25T20:34:15Z",
+  "notes_as_of": "2026-12-27",
+  "ledger_updated_at": "2026-12-27T02:33:59Z",
   "reference_profile": "reported macOS arm64, nightly-2026-10-01; refresh and pin exact reference revision before head-to-head claim",
   "reference_active": 6696,
   "reference_generated": 3629,
@@ -9,8 +9,8 @@
   "reference_source_pins": "https://github.com/cmdr-chara/blood-anything/blob/main/benchmarks/sources.json",
   "counts": {
     "open": 0,
-    "active": 4,
-    "accepted": 6,
+    "active": 1,
+    "accepted": 9,
     "paid": 0
   },
   "committed_sol": 2.5,
@@ -22,18 +22,18 @@
       "active_reference": 1337,
       "blood_generated_reference": 795,
       "focus": "deterministic scalar arithmetic, conditionals and local calls",
-      "pr": null,
-      "evidence": "bootstrap selected-file example",
-      "inventory": "3 selected factorial candidates (not corpus-wide)",
-      "generated": "1 selected candidate; 2 blocked",
-      "comparison": "Python factorial 0–20; overflow refused at 21",
-      "limits": "Bounty submission pending; no Rust runtime comparison.",
+      "pr": 660,
+      "evidence": "scoped acceptance after independent pinned Rust rebuild",
+      "inventory": "1,337 active bodies",
+      "generated": "196 generated; 1,141 blocked; 194 runtime-tested",
+      "comparison": "85,218 differential inputs; 17 standalone model theorems",
+      "limits": "2,137 interpreter-limit cases excluded; no full-library or compiled bytecode proof.",
       "contributor": "chenyiheng162-byte",
-      "status": "active",
+      "status": "accepted",
       "issue_url": "https://github.com/Solizardking/Crust/issues/512",
       "reward_sol": 0.25,
       "deadline": "2027-01-06",
-      "acceptance_comment_url": null
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/660#issuecomment-8085141248"
     },
     {
       "id": "CA-02",
@@ -103,17 +103,17 @@
       "blood_generated_reference": 28,
       "focus": "floating-point formatting with explicit rounding semantics",
       "pr": 620,
-      "evidence": "submitted; independent review pending",
+      "evidence": "accepted and merged; stored output differential replay independently checked",
       "inventory": "40 active (author-reported)",
       "generated": "17 integer helpers; 23 blocked",
       "comparison": "671,985 matching inputs reported; 68 Rust panics, 56 Crust traps, 12 out-of-domain signed inputs",
-      "limits": "No float formatting or formal proof; not independently replayed here.",
+      "limits": "Integer-helper subset only; Rust regeneration author-reported; five mutation survivors disclosed; no formal proof.",
       "contributor": "kevkaseeker-source",
-      "status": "active",
+      "status": "accepted",
       "issue_url": "https://github.com/Solizardking/Crust/issues/516",
       "reward_sol": 0.25,
       "deadline": "2027-01-06",
-      "acceptance_comment_url": null
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/620#issuecomment-8078798749"
     },
     {
       "id": "CA-06",
@@ -203,17 +203,17 @@
       "blood_generated_reference": 1020,
       "focus": "scoped numerical translation and bit/ULP comparison with explicit FP policy",
       "pr": 612,
-      "evidence": "corrected submission; independent re-review pending",
+      "evidence": "accepted after independent pinned Rust and Lean replay; PR not yet merged at ledger acceptance",
       "inventory": "443 static bodies; 413 module-referenced",
       "generated": "44 templates: 30 f32/f64 and 14 feature-gated f16; 399 blocked",
-      "comparison": "10,890 standalone and 9,012 real-libm comparisons reported; 10 standalone Lean theorems reported",
-      "limits": "No full library/bytecode proof. New generator and Rust/Lean receipts require renewed independent replay.",
+      "comparison": "10,890/10,890 differential; 9,012/9,012 actual libm comparisons; 10 standalone Lean model theorems",
+      "limits": "No full library or bytecode proof; feature-gated f16 cases not a stable-profile claim.",
       "contributor": "azadmancha",
-      "status": "active",
+      "status": "accepted",
       "issue_url": "https://github.com/Solizardking/Crust/issues/521",
       "reward_sol": 0.25,
       "deadline": "2027-01-06",
-      "acceptance_comment_url": null
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/612#issuecomment-8095000806"
     }
   ]
 }

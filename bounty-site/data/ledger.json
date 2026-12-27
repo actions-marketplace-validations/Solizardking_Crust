@@ -5,7 +5,7 @@
   "payout_deadline": "2026-12-30",
   "payout_channel": "https://crust.trade/claim (automated claim form; no DMs)",
   "reward_note": "Each slot pays 0.25 SOL or the USDC equivalent on Solana mainnet-beta. Payout addresses are shared privately and never posted publicly.",
-  "updated_at": "2026-12-26T22:35:00Z",
+  "updated_at": "2026-12-27T14:13:11Z",
   "synced_at": "2026-12-26T04:45:27Z",
   "issues": {
     "108": {
@@ -1155,6 +1155,380 @@
         }
       ]
     },
+    "404": {
+      "title": "[Bounty] Crust-C CC-01: add a third prove-c profile — saturating fee-split (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/404",
+      "state": "closed",
+      "labels": [],
+      "comments": 10,
+      "updated_at": "2026-12-25T22:52:02Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:02Z",
+        "url": "https://github.com/Solizardking/Crust/issues/404#issuecomment-8078368294"
+      },
+      "linked_prs": [
+        {
+          "number": 408,
+          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/408",
+          "author": "Solizardking"
+        },
+        {
+          "number": 432,
+          "title": "Record CC-05 and four bounty activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/432",
+          "author": "Solizardking"
+        },
+        {
+          "number": 480,
+          "title": "CC-01: prove a saturating fee split in Crust-C",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/480",
+          "author": "chenyiheng162-byte"
+        }
+      ]
+    },
+    "405": {
+      "title": "[Bounty] Crust-C CC-02: two new C-model fixtures — clamp and round-up mul-div (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/405",
+      "state": "open",
+      "labels": [],
+      "comments": 8,
+      "updated_at": "2026-12-25T22:52:09Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:08Z",
+        "url": "https://github.com/Solizardking/Crust/issues/405#issuecomment-8078370139"
+      },
+      "linked_prs": [
+        {
+          "number": 408,
+          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/408",
+          "author": "Solizardking"
+        },
+        {
+          "number": 432,
+          "title": "Record CC-05 and four bounty activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/432",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "406": {
+      "title": "[Bounty] Crust-C CC-03: widen the backend differential to the full corner lattice (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/406",
+      "state": "open",
+      "labels": [],
+      "comments": 6,
+      "updated_at": "2026-12-25T22:35:22Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:35:22Z",
+        "url": "https://github.com/Solizardking/Crust/issues/406#issuecomment-8078071457"
+      },
+      "linked_prs": [
+        {
+          "number": 408,
+          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/408",
+          "author": "Solizardking"
+        },
+        {
+          "number": 409,
+          "title": "Record R3-05 acceptance and CC-03 activation; sync research and bounty board",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/409",
+          "author": "Solizardking"
+        },
+        {
+          "number": 410,
+          "title": "CC-03: widen the Crust-C backend differential to the full corner lattice (#406)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/410",
+          "author": "Rahulboss7788"
+        },
+        {
+          "number": 423,
+          "title": "Record CC-03 acceptance, credit PQ-01's Crust program and pin the receipt guide",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/423",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "407": {
+      "title": "[Bounty] Crust-C CC-04: adversarial — find a wrong verdict in the supported matrix (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/407",
+      "state": "open",
+      "labels": [],
+      "comments": 24,
+      "updated_at": "2026-12-25T23:08:27Z",
+      "last_comment": {
+        "author": "8bitsats",
+        "created_at": "2026-12-25T23:08:27Z",
+        "url": "https://github.com/Solizardking/Crust/issues/407#issuecomment-8078665726"
+      },
+      "linked_prs": [
+        {
+          "number": 408,
+          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/408",
+          "author": "Solizardking"
+        },
+        {
+          "number": 411,
+          "title": "SVMN-B03: Portable checked arithmetic (Linux/macOS)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/411",
+          "author": "creasylol"
+        },
+        {
+          "number": 495,
+          "title": "PL-05: PropAMM pricing arithmetic against an exact reference (#471)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/495",
+          "author": "Radz91"
+        },
+        {
+          "number": 629,
+          "title": "Bounty ledger: record CC-04 activation (flowval, issue #407)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/629",
+          "author": "8bitsats"
+        }
+      ]
+    },
+    "418": {
+      "title": "[Bounty] MagicBlock MB-01: native Crust proof of the refund rules (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/418",
+      "state": "open",
+      "labels": [],
+      "comments": 6,
+      "updated_at": "2026-12-25T22:52:15Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:14Z",
+        "url": "https://github.com/Solizardking/Crust/issues/418#issuecomment-8078371802"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 446,
+          "title": "MB-01: native Crust rescue refund program, four broken variants (#418)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/446",
+          "author": "rjrajput-web3"
+        },
+        {
+          "number": 456,
+          "title": "Record MB-01 acceptance for rjrajput-web3",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/456",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "419": {
+      "title": "[Bounty] MagicBlock MB-02: check compiled settlements against the ledger (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/419",
+      "state": "open",
+      "labels": [],
+      "comments": 7,
+      "updated_at": "2026-12-25T22:52:21Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:21Z",
+        "url": "https://github.com/Solizardking/Crust/issues/419#issuecomment-8078373705"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 484,
+          "title": "MB-02: compiled settle_position LiteSVM test against independent ledger (#419)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/484",
+          "author": "Sa7cez"
+        }
+      ]
+    },
+    "420": {
+      "title": "[Bounty] MagicBlock MB-03: fairness of liquidity share pricing (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/420",
+      "state": "open",
+      "labels": [],
+      "comments": 11,
+      "updated_at": "2026-12-25T22:52:34Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:34Z",
+        "url": "https://github.com/Solizardking/Crust/issues/420#issuecomment-8078377715"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 440,
+          "title": "MB-03: liquidity share pricing fairness model (#420)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/440",
+          "author": "Rahulboss7788"
+        },
+        {
+          "number": 457,
+          "title": "Record MB-03 acceptance for Rahulboss7788",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/457",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "421": {
+      "title": "[Bounty] MagicBlock MB-04: what happens when scheduler runs are missed (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/421",
+      "state": "open",
+      "labels": [],
+      "comments": 9,
+      "updated_at": "2026-12-25T22:52:52Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:52:52Z",
+        "url": "https://github.com/Solizardking/Crust/issues/421#issuecomment-8078382996"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 437,
+          "title": "MB-04: classify missed scheduler runs and rescue timing for Lever",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/437",
+          "author": "oppo2357"
+        }
+      ]
+    },
+    "422": {
+      "title": "[Bounty] MagicBlock MB-05: adversarial search for a model mismatch (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/422",
+      "state": "open",
+      "labels": [],
+      "comments": 8,
+      "updated_at": "2026-12-26T03:00:31Z",
+      "last_comment": {
+        "author": "yunoseek7",
+        "created_at": "2026-12-26T03:00:31Z",
+        "url": "https://github.com/Solizardking/Crust/issues/422#issuecomment-8083018272"
+      },
+      "linked_prs": [
+        {
+          "number": 416,
+          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/416",
+          "author": "Solizardking"
+        },
+        {
+          "number": 455,
+          "title": "Record MB-05 activation for BobAshfordWorks",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/455",
+          "author": "Solizardking"
+        },
+        {
+          "number": 645,
+          "title": "MB-05 (#422): adversarial model-vs-program search — F1 boundary divergence + negative result inside the envelope",
+          "state": "open",
+          "url": "https://github.com/Solizardking/Crust/pull/645",
+          "author": "BobAshfordWorks"
+        }
+      ]
+    },
+    "430": {
+      "title": "[Bounty] Crust-C CC-05: independent shrinker reproducibility review (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/430",
+      "state": "open",
+      "labels": [],
+      "comments": 16,
+      "updated_at": "2026-12-25T22:35:28Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-25T22:35:28Z",
+        "url": "https://github.com/Solizardking/Crust/issues/430#issuecomment-8078073242"
+      },
+      "linked_prs": [
+        {
+          "number": 429,
+          "title": "Crust-C differential: shrink failing cases",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/429",
+          "author": "Solizardking"
+        },
+        {
+          "number": 432,
+          "title": "Record CC-05 and four bounty activations",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/432",
+          "author": "Solizardking"
+        },
+        {
+          "number": 436,
+          "title": "Bitcoin prototype: test real waits on Core, up to 65,535 blocks",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/436",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 451,
+          "title": "Record CC-05 activation for kevkaseeker-source",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/451",
+          "author": "Solizardking"
+        },
+        {
+          "number": 492,
+          "title": "CC-05: reproducibility review of the Crust-C shrinker (#429)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/492",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 505,
+          "title": "Bounties: add a security review of the deploy action (#504)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/505",
+          "author": "Solizardking"
+        }
+      ]
+    },
     "436": {
       "title": "Bitcoin prototype: test real waits on Core, up to 65,535 blocks",
       "url": "https://github.com/Solizardking/Crust/pull/436",
@@ -1180,6 +1554,77 @@
           "title": "Crust-Stake and Crust-Bitcoin: native research foundations and proposed bounties",
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/546",
+          "author": "Solizardking"
+        }
+      ]
+    },
+    "444": {
+      "title": "[Bounty] Rerun nine Crust results on your own machine (3 slots × 0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/444",
+      "state": "open",
+      "labels": [],
+      "comments": 37,
+      "updated_at": "2026-12-26T03:43:00Z",
+      "last_comment": {
+        "author": "rocky-spark",
+        "created_at": "2026-12-26T03:43:00Z",
+        "url": "https://github.com/Solizardking/Crust/issues/444#issuecomment-8083751460"
+      },
+      "linked_prs": [
+        {
+          "number": 411,
+          "title": "SVMN-B03: Portable checked arithmetic (Linux/macOS)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/411",
+          "author": "creasylol"
+        },
+        {
+          "number": 445,
+          "title": "Add the three evidence rerun slots to the bounty ledger",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/445",
+          "author": "Solizardking"
+        },
+        {
+          "number": 486,
+          "title": "evidence(reruns): add RERUN-03 report (EV-0006, EV-0034, EV-0035)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/486",
+          "author": "dog-bean"
+        },
+        {
+          "number": 487,
+          "title": "Add evidence/reruns/RERUN-02.md — rerun EV-0031, EV-0032, EV-0033 (#444)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/487",
+          "author": "qq378678345-ship-it"
+        },
+        {
+          "number": 489,
+          "title": "Bounty board: Christmas activations and ledger reconciliation",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/489",
+          "author": "Solizardking"
+        },
+        {
+          "number": 495,
+          "title": "PL-05: PropAMM pricing arithmetic against an exact reference (#471)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/495",
+          "author": "Radz91"
+        },
+        {
+          "number": 506,
+          "title": "docs: reproduce the three Crust-C results for RERUN-01",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/506",
+          "author": "dmulizhihui"
+        },
+        {
+          "number": 509,
+          "title": "Bounties: reconcile accepted RERUN-01 and PL-02 claim records",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/509",
           "author": "Solizardking"
         }
       ]
@@ -1330,6 +1775,42 @@
           "title": "Bounty ledger: activate MPL-01/02/03/05, STK-01/03/04, BTC-R2; advance DOCS-ID-01",
           "state": "merged",
           "url": "https://github.com/Solizardking/Crust/pull/607",
+          "author": "8bitsats"
+        }
+      ]
+    },
+    "494": {
+      "title": "[Bounty Proposal] Vietnamese (vi) docs translation: README.vi.md + GETTING_STARTED.vi.md — 0.25 SOL proposal",
+      "url": "https://github.com/Solizardking/Crust/issues/494",
+      "state": "open",
+      "labels": [],
+      "comments": 9,
+      "updated_at": "2026-12-25T22:54:35Z",
+      "last_comment": {
+        "author": "EL2244",
+        "created_at": "2026-12-25T22:54:35Z",
+        "url": "https://github.com/Solizardking/Crust/issues/494#issuecomment-8078413934"
+      },
+      "linked_prs": [
+        {
+          "number": 531,
+          "title": "Bounty board: CUDA-01 acceptance and Vietnamese docs activation",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/Crust/pull/531",
+          "author": "Solizardking"
+        },
+        {
+          "number": 533,
+          "title": "docs(i18n): add machine-written Vietnamese README and Getting Started (DOCS-VI-01)",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/533",
+          "author": "EL2244"
+        },
+        {
+          "number": 534,
+          "title": "Bounty ledger: activate DOCS-VI-01 (Vietnamese docs) for EL2244",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/Crust/pull/534",
           "author": "8bitsats"
         }
       ]
@@ -1637,160 +2118,6 @@
           "author": "azadmancha"
         }
       ]
-    },
-    "Solizardking/crust-svm#3": {
-      "title": "[Bounty][Round 2] Cross-platform reproduction & leanchecker audit (0.25 SOL)",
-      "url": "https://github.com/Solizardking/crust-svm/issues/3",
-      "state": "open",
-      "labels": [
-        "bounty"
-      ],
-      "comments": 17,
-      "updated_at": "2026-12-25T19:15:14Z",
-      "last_comment": {
-        "author": "BobAshfordWorks",
-        "created_at": "2026-12-25T19:15:14Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/3#issuecomment-8074342221"
-      },
-      "linked_prs": [
-        {
-          "number": 9,
-          "title": "crust-svm-1: reproduction on native Windows 11 and WSL",
-          "state": "open",
-          "url": "https://github.com/Solizardking/crust-svm/pull/9",
-          "author": "kevkaseeker-source"
-        },
-        {
-          "number": 11,
-          "title": "crust-svm-1: native macOS arm64 reproduction, clean rebuild, leanchecker audit",
-          "state": "open",
-          "url": "https://github.com/Solizardking/crust-svm/pull/11",
-          "author": "boopy253"
-        },
-        {
-          "number": 15,
-          "title": "evidence: add native macOS arm64 reproduction & leanchecker audit (1032311094)",
-          "state": "open",
-          "url": "https://github.com/Solizardking/crust-svm/pull/15",
-          "author": "1032311094"
-        }
-      ]
-    },
-    "Solizardking/crust-svm#4": {
-      "title": "[Bounty][Round 2] TCB audit of CrustSVM/Core.lean & CrustSVM/Frontend/Elab.lean (0.25 SOL)",
-      "url": "https://github.com/Solizardking/crust-svm/issues/4",
-      "state": "closed",
-      "labels": [
-        "bounty"
-      ],
-      "comments": 12,
-      "updated_at": "2026-12-24T16:29:42Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-24T16:29:42Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/4#issuecomment-8039517311"
-      },
-      "linked_prs": [
-        {
-          "number": 10,
-          "title": "crust-svm-2: close four elaborator gaps, with regression tests",
-          "state": "open",
-          "url": "https://github.com/Solizardking/crust-svm/pull/10",
-          "author": "kevkaseeker-source"
-        },
-        {
-          "number": 14,
-          "title": "crust-svm-4: adversarial fuzzing, receipt/ELF mutation suites & LiteSVM benchmarks",
-          "state": "closed",
-          "url": "https://github.com/Solizardking/crust-svm/pull/14",
-          "author": "devtino2605"
-        },
-        {
-          "number": 16,
-          "title": "crust-svm-2: TCB audit of Core.lean & Elab.lean, five elaborator fixes, and adversarial test suite",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/crust-svm/pull/16",
-          "author": "devtino2605"
-        }
-      ]
-    },
-    "Solizardking/crust-svm#5": {
-      "title": "[Bounty][Round 2] New real-world .crust program with proved ensures & LiteSVM replay (0.25 SOL)",
-      "url": "https://github.com/Solizardking/crust-svm/issues/5",
-      "state": "open",
-      "labels": [
-        "bounty"
-      ],
-      "comments": 14,
-      "updated_at": "2026-12-25T07:56:08Z",
-      "last_comment": {
-        "author": "TANGJIE-0212",
-        "created_at": "2026-12-25T07:56:08Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8060317519"
-      },
-      "linked_prs": [
-        {
-          "number": 12,
-          "title": "crust-svm-3: subscription example with proved ensures and 720-vector LiteSVM replay",
-          "state": "open",
-          "url": "https://github.com/Solizardking/crust-svm/pull/12",
-          "author": "boopy253"
-        },
-        {
-          "number": 17,
-          "title": "Prove inventory reservations, partial shipments and cancellation",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/crust-svm/pull/17",
-          "author": "TANGJIE-0212"
-        }
-      ]
-    },
-    "Solizardking/crust-svm#6": {
-      "title": "[Bounty][Round 2] Adversarial fuzzing, ELF/spec mutation suite & CU/size benchmark (0.25 SOL)",
-      "url": "https://github.com/Solizardking/crust-svm/issues/6",
-      "state": "open",
-      "labels": [
-        "bounty"
-      ],
-      "comments": 17,
-      "updated_at": "2026-12-25T16:28:48Z",
-      "last_comment": {
-        "author": "BobAshfordWorks",
-        "created_at": "2026-12-25T16:28:48Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/6#issuecomment-8071116790"
-      },
-      "linked_prs": [
-        {
-          "number": 13,
-          "title": "crust-svm-4: adversarial fuzzing, malformed artifact mutations, and LiteSVM benchmark",
-          "state": "open",
-          "url": "https://github.com/Solizardking/crust-svm/pull/13",
-          "author": "boopy253"
-        },
-        {
-          "number": 14,
-          "title": "crust-svm-4: adversarial fuzzing, receipt/ELF mutation suites & LiteSVM benchmarks",
-          "state": "closed",
-          "url": "https://github.com/Solizardking/crust-svm/pull/14",
-          "author": "devtino2605"
-        }
-      ]
-    },
-    "Solizardking/crust-svm#7": {
-      "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
-      "url": "https://github.com/Solizardking/crust-svm/issues/7",
-      "state": "open",
-      "labels": [
-        "bounty"
-      ],
-      "comments": 8,
-      "updated_at": "2026-12-24T20:16:49Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-24T20:16:49Z",
-        "url": "https://github.com/Solizardking/crust-svm/issues/7#issuecomment-8045163810"
-      },
-      "linked_prs": []
     },
     "524": {
       "title": "[Bounty] CQ-01: independent Crust Query native add replay (0.25 SOL)",
@@ -2355,487 +2682,6 @@
         }
       ]
     },
-    "404": {
-      "title": "[Bounty] Crust-C CC-01: add a third prove-c profile — saturating fee-split (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/404",
-      "state": "closed",
-      "labels": [],
-      "comments": 10,
-      "updated_at": "2026-12-25T22:52:02Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T22:52:02Z",
-        "url": "https://github.com/Solizardking/Crust/issues/404#issuecomment-8078368294"
-      },
-      "linked_prs": [
-        {
-          "number": 408,
-          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/408",
-          "author": "Solizardking"
-        },
-        {
-          "number": 432,
-          "title": "Record CC-05 and four bounty activations",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/432",
-          "author": "Solizardking"
-        },
-        {
-          "number": 480,
-          "title": "CC-01: prove a saturating fee split in Crust-C",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/480",
-          "author": "chenyiheng162-byte"
-        }
-      ]
-    },
-    "405": {
-      "title": "[Bounty] Crust-C CC-02: two new C-model fixtures — clamp and round-up mul-div (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/405",
-      "state": "open",
-      "labels": [],
-      "comments": 8,
-      "updated_at": "2026-12-25T22:52:09Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T22:52:08Z",
-        "url": "https://github.com/Solizardking/Crust/issues/405#issuecomment-8078370139"
-      },
-      "linked_prs": [
-        {
-          "number": 408,
-          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/408",
-          "author": "Solizardking"
-        },
-        {
-          "number": 432,
-          "title": "Record CC-05 and four bounty activations",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/432",
-          "author": "Solizardking"
-        }
-      ]
-    },
-    "406": {
-      "title": "[Bounty] Crust-C CC-03: widen the backend differential to the full corner lattice (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/406",
-      "state": "open",
-      "labels": [],
-      "comments": 6,
-      "updated_at": "2026-12-25T22:35:22Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T22:35:22Z",
-        "url": "https://github.com/Solizardking/Crust/issues/406#issuecomment-8078071457"
-      },
-      "linked_prs": [
-        {
-          "number": 408,
-          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/408",
-          "author": "Solizardking"
-        },
-        {
-          "number": 409,
-          "title": "Record R3-05 acceptance and CC-03 activation; sync research and bounty board",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/409",
-          "author": "Solizardking"
-        },
-        {
-          "number": 410,
-          "title": "CC-03: widen the Crust-C backend differential to the full corner lattice (#406)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/410",
-          "author": "Rahulboss7788"
-        },
-        {
-          "number": 423,
-          "title": "Record CC-03 acceptance, credit PQ-01's Crust program and pin the receipt guide",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/423",
-          "author": "Solizardking"
-        }
-      ]
-    },
-    "407": {
-      "title": "[Bounty] Crust-C CC-04: adversarial — find a wrong verdict in the supported matrix (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/407",
-      "state": "open",
-      "labels": [],
-      "comments": 24,
-      "updated_at": "2026-12-25T23:08:27Z",
-      "last_comment": {
-        "author": "8bitsats",
-        "created_at": "2026-12-25T23:08:27Z",
-        "url": "https://github.com/Solizardking/Crust/issues/407#issuecomment-8078665726"
-      },
-      "linked_prs": [
-        {
-          "number": 408,
-          "title": "Open surprise Round 4: Crust-C bounty line (CC-01..CC-04)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/408",
-          "author": "Solizardking"
-        },
-        {
-          "number": 411,
-          "title": "SVMN-B03: Portable checked arithmetic (Linux/macOS)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/411",
-          "author": "creasylol"
-        },
-        {
-          "number": 495,
-          "title": "PL-05: PropAMM pricing arithmetic against an exact reference (#471)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/495",
-          "author": "Radz91"
-        },
-        {
-          "number": 629,
-          "title": "Bounty ledger: record CC-04 activation (flowval, issue #407)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/629",
-          "author": "8bitsats"
-        }
-      ]
-    },
-    "418": {
-      "title": "[Bounty] MagicBlock MB-01: native Crust proof of the refund rules (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/418",
-      "state": "open",
-      "labels": [],
-      "comments": 6,
-      "updated_at": "2026-12-25T22:52:15Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T22:52:14Z",
-        "url": "https://github.com/Solizardking/Crust/issues/418#issuecomment-8078371802"
-      },
-      "linked_prs": [
-        {
-          "number": 416,
-          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/416",
-          "author": "Solizardking"
-        },
-        {
-          "number": 446,
-          "title": "MB-01: native Crust rescue refund program, four broken variants (#418)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/446",
-          "author": "rjrajput-web3"
-        },
-        {
-          "number": 456,
-          "title": "Record MB-01 acceptance for rjrajput-web3",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/456",
-          "author": "Solizardking"
-        }
-      ]
-    },
-    "419": {
-      "title": "[Bounty] MagicBlock MB-02: check compiled settlements against the ledger (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/419",
-      "state": "open",
-      "labels": [],
-      "comments": 7,
-      "updated_at": "2026-12-25T22:52:21Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T22:52:21Z",
-        "url": "https://github.com/Solizardking/Crust/issues/419#issuecomment-8078373705"
-      },
-      "linked_prs": [
-        {
-          "number": 416,
-          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/416",
-          "author": "Solizardking"
-        },
-        {
-          "number": 484,
-          "title": "MB-02: compiled settle_position LiteSVM test against independent ledger (#419)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/484",
-          "author": "Sa7cez"
-        }
-      ]
-    },
-    "420": {
-      "title": "[Bounty] MagicBlock MB-03: fairness of liquidity share pricing (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/420",
-      "state": "open",
-      "labels": [],
-      "comments": 11,
-      "updated_at": "2026-12-25T22:52:34Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T22:52:34Z",
-        "url": "https://github.com/Solizardking/Crust/issues/420#issuecomment-8078377715"
-      },
-      "linked_prs": [
-        {
-          "number": 416,
-          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/416",
-          "author": "Solizardking"
-        },
-        {
-          "number": 440,
-          "title": "MB-03: liquidity share pricing fairness model (#420)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/440",
-          "author": "Rahulboss7788"
-        },
-        {
-          "number": 457,
-          "title": "Record MB-03 acceptance for Rahulboss7788",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/457",
-          "author": "Solizardking"
-        }
-      ]
-    },
-    "421": {
-      "title": "[Bounty] MagicBlock MB-04: what happens when scheduler runs are missed (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/421",
-      "state": "open",
-      "labels": [],
-      "comments": 9,
-      "updated_at": "2026-12-25T22:52:52Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T22:52:52Z",
-        "url": "https://github.com/Solizardking/Crust/issues/421#issuecomment-8078382996"
-      },
-      "linked_prs": [
-        {
-          "number": 416,
-          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/416",
-          "author": "Solizardking"
-        },
-        {
-          "number": 437,
-          "title": "MB-04: classify missed scheduler runs and rescue timing for Lever",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/437",
-          "author": "oppo2357"
-        }
-      ]
-    },
-    "422": {
-      "title": "[Bounty] MagicBlock MB-05: adversarial search for a model mismatch (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/422",
-      "state": "open",
-      "labels": [],
-      "comments": 8,
-      "updated_at": "2026-12-26T03:00:31Z",
-      "last_comment": {
-        "author": "yunoseek7",
-        "created_at": "2026-12-26T03:00:31Z",
-        "url": "https://github.com/Solizardking/Crust/issues/422#issuecomment-8083018272"
-      },
-      "linked_prs": [
-        {
-          "number": 416,
-          "title": "Open the MagicBlock bounty round (MB-01 to MB-05)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/416",
-          "author": "Solizardking"
-        },
-        {
-          "number": 455,
-          "title": "Record MB-05 activation for BobAshfordWorks",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/455",
-          "author": "Solizardking"
-        },
-        {
-          "number": 645,
-          "title": "MB-05 (#422): adversarial model-vs-program search — F1 boundary divergence + negative result inside the envelope",
-          "state": "open",
-          "url": "https://github.com/Solizardking/Crust/pull/645",
-          "author": "BobAshfordWorks"
-        }
-      ]
-    },
-    "430": {
-      "title": "[Bounty] Crust-C CC-05: independent shrinker reproducibility review (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/430",
-      "state": "open",
-      "labels": [],
-      "comments": 16,
-      "updated_at": "2026-12-25T22:35:28Z",
-      "last_comment": {
-        "author": "Solizardking",
-        "created_at": "2026-12-25T22:35:28Z",
-        "url": "https://github.com/Solizardking/Crust/issues/430#issuecomment-8078073242"
-      },
-      "linked_prs": [
-        {
-          "number": 429,
-          "title": "Crust-C differential: shrink failing cases",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/429",
-          "author": "Solizardking"
-        },
-        {
-          "number": 432,
-          "title": "Record CC-05 and four bounty activations",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/432",
-          "author": "Solizardking"
-        },
-        {
-          "number": 436,
-          "title": "Bitcoin prototype: test real waits on Core, up to 65,535 blocks",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/436",
-          "author": "kevkaseeker-source"
-        },
-        {
-          "number": 451,
-          "title": "Record CC-05 activation for kevkaseeker-source",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/451",
-          "author": "Solizardking"
-        },
-        {
-          "number": 492,
-          "title": "CC-05: reproducibility review of the Crust-C shrinker (#429)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/492",
-          "author": "kevkaseeker-source"
-        },
-        {
-          "number": 505,
-          "title": "Bounties: add a security review of the deploy action (#504)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/505",
-          "author": "Solizardking"
-        }
-      ]
-    },
-    "444": {
-      "title": "[Bounty] Rerun nine Crust results on your own machine (3 slots × 0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/444",
-      "state": "open",
-      "labels": [],
-      "comments": 37,
-      "updated_at": "2026-12-26T03:43:00Z",
-      "last_comment": {
-        "author": "rocky-spark",
-        "created_at": "2026-12-26T03:43:00Z",
-        "url": "https://github.com/Solizardking/Crust/issues/444#issuecomment-8083751460"
-      },
-      "linked_prs": [
-        {
-          "number": 411,
-          "title": "SVMN-B03: Portable checked arithmetic (Linux/macOS)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/411",
-          "author": "creasylol"
-        },
-        {
-          "number": 445,
-          "title": "Add the three evidence rerun slots to the bounty ledger",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/445",
-          "author": "Solizardking"
-        },
-        {
-          "number": 486,
-          "title": "evidence(reruns): add RERUN-03 report (EV-0006, EV-0034, EV-0035)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/486",
-          "author": "dog-bean"
-        },
-        {
-          "number": 487,
-          "title": "Add evidence/reruns/RERUN-02.md — rerun EV-0031, EV-0032, EV-0033 (#444)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/487",
-          "author": "qq378678345-ship-it"
-        },
-        {
-          "number": 489,
-          "title": "Bounty board: Christmas activations and ledger reconciliation",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/489",
-          "author": "Solizardking"
-        },
-        {
-          "number": 495,
-          "title": "PL-05: PropAMM pricing arithmetic against an exact reference (#471)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/495",
-          "author": "Radz91"
-        },
-        {
-          "number": 506,
-          "title": "docs: reproduce the three Crust-C results for RERUN-01",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/506",
-          "author": "dmulizhihui"
-        },
-        {
-          "number": 509,
-          "title": "Bounties: reconcile accepted RERUN-01 and PL-02 claim records",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/509",
-          "author": "Solizardking"
-        }
-      ]
-    },
-    "494": {
-      "title": "[Bounty Proposal] Vietnamese (vi) docs translation: README.vi.md + GETTING_STARTED.vi.md — 0.25 SOL proposal",
-      "url": "https://github.com/Solizardking/Crust/issues/494",
-      "state": "open",
-      "labels": [],
-      "comments": 9,
-      "updated_at": "2026-12-25T22:54:35Z",
-      "last_comment": {
-        "author": "EL2244",
-        "created_at": "2026-12-25T22:54:35Z",
-        "url": "https://github.com/Solizardking/Crust/issues/494#issuecomment-8078413934"
-      },
-      "linked_prs": [
-        {
-          "number": 531,
-          "title": "Bounty board: CUDA-01 acceptance and Vietnamese docs activation",
-          "state": "closed",
-          "url": "https://github.com/Solizardking/Crust/pull/531",
-          "author": "Solizardking"
-        },
-        {
-          "number": 533,
-          "title": "docs(i18n): add machine-written Vietnamese README and Getting Started (DOCS-VI-01)",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/533",
-          "author": "EL2244"
-        },
-        {
-          "number": 534,
-          "title": "Bounty ledger: activate DOCS-VI-01 (Vietnamese docs) for EL2244",
-          "state": "merged",
-          "url": "https://github.com/Solizardking/Crust/pull/534",
-          "author": "8bitsats"
-        }
-      ]
-    },
     "648": {
       "title": "[AMM ecosystem bounty] PUMP-01: Pump: synthetic quote rounding conformance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/648",
@@ -3039,6 +2885,284 @@
         "author": "creasylol",
         "created_at": "2026-12-26T04:44:56Z",
         "url": "https://github.com/Solizardking/Crust/issues/668#issuecomment-8084810692"
+      },
+      "linked_prs": []
+    },
+    "811": {
+      "title": "[Crust DeFAI bounty] DEFAI-01: Native stake lifecycle interoperability (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/811",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 0,
+      "updated_at": "2026-12-27T01:03:20Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "812": {
+      "title": "[Crust DeFAI bounty] DEFAI-02: Crust stake accounting and proof receipts (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/812",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 0,
+      "updated_at": "2026-12-27T01:03:21Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "813": {
+      "title": "[Crust DeFAI bounty] DEFAI-03: Raydium and Orca farm discovery and provenance (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/813",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 0,
+      "updated_at": "2026-12-27T01:03:22Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "814": {
+      "title": "[Crust DeFAI bounty] DEFAI-04: LP accounting and reward distribution (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/814",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 0,
+      "updated_at": "2026-12-27T01:03:23Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "815": {
+      "title": "[Crust DeFAI bounty] DEFAI-05: Human-controlled Devnet Studio workflow (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/815",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 0,
+      "updated_at": "2026-12-27T01:03:23Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "816": {
+      "title": "[Crust DeFAI bounty] DEFAI-06: Read-only DeFAI MCP and independent conformance (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/816",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 0,
+      "updated_at": "2026-12-27T01:03:24Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "820": {
+      "title": "[Crust DeFAI bounty] DEFAI-07: reBase public evidence and exit assurance (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/820",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 0,
+      "updated_at": "2026-12-27T01:42:04Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "822": {
+      "title": "GOV-01: Independent Lean replay of Percolator governance advisory model (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/822",
+      "state": "open",
+      "labels": [],
+      "comments": 0,
+      "updated_at": "2026-12-27T02:31:08Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "824": {
+      "title": "GOV-02: Governance evidence and multisig documentation (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/824",
+      "state": "open",
+      "labels": [],
+      "comments": 0,
+      "updated_at": "2026-12-27T02:33:58Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "825": {
+      "title": "GOV-03: Fictional governance dashboard (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/825",
+      "state": "open",
+      "labels": [],
+      "comments": 0,
+      "updated_at": "2026-12-27T02:33:58Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "826": {
+      "title": "GOV-04: Crust × Lean × AnTT reproducibility (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/826",
+      "state": "open",
+      "labels": [],
+      "comments": 0,
+      "updated_at": "2026-12-27T02:33:59Z",
+      "last_comment": null,
+      "linked_prs": []
+    },
+    "Solizardking/crust-svm#3": {
+      "title": "[Bounty][Round 2] Cross-platform reproduction & leanchecker audit (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/3",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 17,
+      "updated_at": "2026-12-25T19:15:14Z",
+      "last_comment": {
+        "author": "BobAshfordWorks",
+        "created_at": "2026-12-25T19:15:14Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/3#issuecomment-8074342221"
+      },
+      "linked_prs": [
+        {
+          "number": 9,
+          "title": "crust-svm-1: reproduction on native Windows 11 and WSL",
+          "state": "open",
+          "url": "https://github.com/Solizardking/crust-svm/pull/9",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 11,
+          "title": "crust-svm-1: native macOS arm64 reproduction, clean rebuild, leanchecker audit",
+          "state": "open",
+          "url": "https://github.com/Solizardking/crust-svm/pull/11",
+          "author": "boopy253"
+        },
+        {
+          "number": 15,
+          "title": "evidence: add native macOS arm64 reproduction & leanchecker audit (1032311094)",
+          "state": "open",
+          "url": "https://github.com/Solizardking/crust-svm/pull/15",
+          "author": "1032311094"
+        }
+      ]
+    },
+    "Solizardking/crust-svm#4": {
+      "title": "[Bounty][Round 2] TCB audit of CrustSVM/Core.lean & CrustSVM/Frontend/Elab.lean (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/4",
+      "state": "closed",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 12,
+      "updated_at": "2026-12-24T16:29:42Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T16:29:42Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/4#issuecomment-8039517311"
+      },
+      "linked_prs": [
+        {
+          "number": 10,
+          "title": "crust-svm-2: close four elaborator gaps, with regression tests",
+          "state": "open",
+          "url": "https://github.com/Solizardking/crust-svm/pull/10",
+          "author": "kevkaseeker-source"
+        },
+        {
+          "number": 14,
+          "title": "crust-svm-4: adversarial fuzzing, receipt/ELF mutation suites & LiteSVM benchmarks",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/crust-svm/pull/14",
+          "author": "devtino2605"
+        },
+        {
+          "number": 16,
+          "title": "crust-svm-2: TCB audit of Core.lean & Elab.lean, five elaborator fixes, and adversarial test suite",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/crust-svm/pull/16",
+          "author": "devtino2605"
+        }
+      ]
+    },
+    "Solizardking/crust-svm#5": {
+      "title": "[Bounty][Round 2] New real-world .crust program with proved ensures & LiteSVM replay (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/5",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 14,
+      "updated_at": "2026-12-25T07:56:08Z",
+      "last_comment": {
+        "author": "TANGJIE-0212",
+        "created_at": "2026-12-25T07:56:08Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/5#issuecomment-8060317519"
+      },
+      "linked_prs": [
+        {
+          "number": 12,
+          "title": "crust-svm-3: subscription example with proved ensures and 720-vector LiteSVM replay",
+          "state": "open",
+          "url": "https://github.com/Solizardking/crust-svm/pull/12",
+          "author": "boopy253"
+        },
+        {
+          "number": 17,
+          "title": "Prove inventory reservations, partial shipments and cancellation",
+          "state": "merged",
+          "url": "https://github.com/Solizardking/crust-svm/pull/17",
+          "author": "TANGJIE-0212"
+        }
+      ]
+    },
+    "Solizardking/crust-svm#6": {
+      "title": "[Bounty][Round 2] Adversarial fuzzing, ELF/spec mutation suite & CU/size benchmark (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/6",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 17,
+      "updated_at": "2026-12-25T16:28:48Z",
+      "last_comment": {
+        "author": "BobAshfordWorks",
+        "created_at": "2026-12-25T16:28:48Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/6#issuecomment-8071116790"
+      },
+      "linked_prs": [
+        {
+          "number": 13,
+          "title": "crust-svm-4: adversarial fuzzing, malformed artifact mutations, and LiteSVM benchmark",
+          "state": "open",
+          "url": "https://github.com/Solizardking/crust-svm/pull/13",
+          "author": "boopy253"
+        },
+        {
+          "number": 14,
+          "title": "crust-svm-4: adversarial fuzzing, receipt/ELF mutation suites & LiteSVM benchmarks",
+          "state": "closed",
+          "url": "https://github.com/Solizardking/crust-svm/pull/14",
+          "author": "devtino2605"
+        }
+      ]
+    },
+    "Solizardking/crust-svm#7": {
+      "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
+      "url": "https://github.com/Solizardking/crust-svm/issues/7",
+      "state": "open",
+      "labels": [
+        "bounty"
+      ],
+      "comments": 8,
+      "updated_at": "2026-12-24T20:16:49Z",
+      "last_comment": {
+        "author": "Solizardking",
+        "created_at": "2026-12-24T20:16:49Z",
+        "url": "https://github.com/Solizardking/crust-svm/issues/7#issuecomment-8045163810"
       },
       "linked_prs": []
     }
@@ -5359,21 +5483,23 @@
       "contributor": "FandeadAlter",
       "contributor_id": 93658352,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activation_requested",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
       "activated_at": "2026-12-25T20:45:47Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-27T01:28:23Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment, not escrowed or paid. One active assignment per GitHub account. Wait for activation. Offline synthetic research only; no live funds, deployment, signing or offensive work.",
+      "note": "Owner-approved 0.25 SOL commitment, not escrowed or paid. One active assignment per GitHub account. Wait for activation. Offline synthetic research only; no live funds, deployment, signing or offensive work. Accepted scoped offline numeric-encoding evidence on PR #610 at 54c06beea048658911ad1f6dd838469ef605a917: all 22 vendored hashes match upstream, 6/6 tests, 2,390/2,390 independent comparisons, 3/3 negative controls and exact TSV SHA-256 5e1c8fbd85dbd4b618b11e14d88c55b9febf68589b5f4bb20699994e86cb873c. No consensus, formal proof or deployment claim. Unpaid; original star/fork exemption preserved.",
       "claim_require_star_and_fork": false,
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/552#issuecomment-8076038010"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/552#issuecomment-8076038010",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/610",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/610#issuecomment-8108666340"
     },
     {
       "slot_id": "BTC-R3",
@@ -5385,21 +5511,23 @@
       "contributor": "creasylol",
       "contributor_id": 286756444,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activation_requested",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
       "activated_at": "2026-12-25T23:24:10Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-27T05:48:57Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment, not escrowed or paid. One active assignment per GitHub account. Wait for activation. Offline synthetic research only; no live funds, deployment, signing or offensive work.",
+      "note": "Owner-approved 0.25 SOL commitment, not escrowed or paid. One active assignment per GitHub account. Wait for activation. Offline synthetic research only; no live funds, deployment, signing or offensive work. Accepted scoped synthetic structural representation at PR #659 a5d96e8: independently replayed 538/538 header encodings, 12/12 CompactSize values and malformed-length refusals; final README-only hash correction verified. No consensus, native serialization or deployment claim. Unpaid; original claim terms preserved.",
       "claim_require_star_and_fork": false,
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/553#issuecomment-8078957843"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/553#issuecomment-8078957843",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/659",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/659#issuecomment-8113197463"
     },
     {
       "slot_id": "CL-01",
@@ -5987,23 +6115,24 @@
       "round": 11,
       "title": "Crust Bot: counter/vault boundary refusal suite with Z3 rule proofs",
       "scope": "One original counter or vault .crust program written with Crust Bot, rules proved on the compiled bytes with crust program (Z3), and a negative and boundary refusal suite. Must be requested and delivered on GitHub by a user running Crust Bot.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "creasylol",
+      "contributor_id": 286756444,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-27T14:13:11Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Crust Bot bounty: request and deliver on GitHub with Crust Bot (https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO) and disclose the Crust Bot run. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic only. Claims at crust.trade/claim once universally open; no DMs or payouts until then.",
-      "claim_require_star_and_fork": false
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Crust Bot bounty: request and deliver on GitHub with Crust Bot (https://x.ai/bot/ndRfSS3Jj4l3F8qHm-5KO) and disclose the Crust Bot run. Wait for explicit activation; one active assignment per GitHub account. Offline synthetic only. Claims at crust.trade/claim once universally open; no DMs or payouts until then. Owner-approved one-slot activation; queue and prior ledger status checked, original claim terms unchanged. No payout.",
+      "claim_require_star_and_fork": false,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/667#issuecomment-8122289512"
     },
     {
       "slot_id": "BOT-05",
@@ -6363,21 +6492,23 @@
       "contributor": "eliviafiaa-ai",
       "contributor_id": 356658656,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_pr_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
       "activated_at": "2026-12-26T18:10:51Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-27T14:13:11Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Independent paper-only Imperial × Crust interface research. No affiliation or partnership with Imperial. No live Imperial API calls, signing, wallets, or order execution. Clerk OAuth and Axiom telemetry stay unchanged. Dedicated bounty issue: #766 (https://github.com/Solizardking/Crust/issues/766); research pack introduced in merged PR #724. Wait for explicit activation; one active slot per GitHub account. Prospective star/fork requirement on Solizardking/Crust when this lane is published; existing funded tracks and past payouts/terms are unchanged. DCO sign-off and AI disclosure required. Claims only at https://crust.trade/claim; no DMs. Owner-approved activation of new contributor @eliviafiaa-ai (GitHub ID 356658656): verified no other active slot; mutually exclusive queues must be withdrawn; original terms unchanged. Activation comment https://github.com/Solizardking/Crust/issues/766#issuecomment-8099863803. No payout.",
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Independent paper-only Imperial × Crust interface research. No affiliation or partnership with Imperial. No live Imperial API calls, signing, wallets, or order execution. Clerk OAuth and Axiom telemetry stay unchanged. Dedicated bounty issue: #766 (https://github.com/Solizardking/Crust/issues/766); research pack introduced in merged PR #724. Wait for explicit activation; one active slot per GitHub account. Prospective star/fork requirement on Solizardking/Crust when this lane is published; existing funded tracks and past payouts/terms are unchanged. DCO sign-off and AI disclosure required. Claims only at https://crust.trade/claim; no DMs. Owner-approved activation of new contributor @eliviafiaa-ai (GitHub ID 356658656): verified no other active slot; mutually exclusive queues must be withdrawn; original terms unchanged. Activation comment https://github.com/Solizardking/Crust/issues/766#issuecomment-8099863803. No payout. Scoped acceptance: exact head 9a54b4dc, 2/2 hashes, 13/13 tests, 2,280 fictional arithmetic comparisons, 3 market and 5 cost fixtures and 23 field comparisons matched. Full compiler/artifact replay not performed. No live execution or payout.",
       "claim_require_star_and_fork": true,
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/766#issuecomment-8099863803"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/766#issuecomment-8099863803",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/789",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/789#issuecomment-8122313915"
     },
     {
       "slot_id": "IMP-04",
@@ -6417,21 +6548,23 @@
       "contributor": "franklin52448-max",
       "contributor_id": 260499300,
       "contributor_x": null,
-      "status": "active",
-      "stage": "activated_pr_pending",
+      "status": "accepted",
+      "stage": "accepted_awaiting_address",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
       "activated_at": "2026-12-26T18:10:54Z",
-      "accepted_at": null,
+      "accepted_at": "2026-12-27T12:27:24Z",
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Independent paper-only Imperial × Crust interface research. No affiliation or partnership with Imperial. No live Imperial API calls, signing, wallets, or order execution. Clerk OAuth and Axiom telemetry stay unchanged. Dedicated bounty issue: #768 (https://github.com/Solizardking/Crust/issues/768); research pack introduced in merged PR #724. Wait for explicit activation; one active slot per GitHub account. Prospective star/fork requirement on Solizardking/Crust when this lane is published; existing funded tracks and past payouts/terms are unchanged. DCO sign-off and AI disclosure required. Claims only at https://crust.trade/claim; no DMs. Owner-approved activation of new contributor @franklin52448-max (GitHub ID 260499300): verified no other active slot; mutually exclusive queues must be withdrawn; original terms unchanged. Activation comment https://github.com/Solizardking/Crust/issues/768#issuecomment-8099864504. No payout.",
+      "note": "Owner-approved 0.25 SOL commitment; unpaid and not escrowed. Independent paper-only Imperial × Crust interface research. No affiliation or partnership with Imperial. No live Imperial API calls, signing, wallets, or order execution. Clerk OAuth and Axiom telemetry stay unchanged. Dedicated bounty issue: #768 (https://github.com/Solizardking/Crust/issues/768); research pack introduced in merged PR #724. Wait for explicit activation; one active slot per GitHub account. Prospective star/fork requirement on Solizardking/Crust when this lane is published; existing funded tracks and past payouts/terms are unchanged. DCO sign-off and AI disclosure required. Claims only at https://crust.trade/claim; no DMs. Owner-approved activation of new contributor @franklin52448-max (GitHub ID 260499300): verified no other active slot; mutually exclusive queues must be withdrawn; original terms unchanged. Activation comment https://github.com/Solizardking/Crust/issues/768#issuecomment-8099864504. No payout. Scoped acceptance of merged PR #796, exact head 635f8f3: 41 hashes matched, 11/11 independent tests and identical checker outputs. Fictional paper-only evidence, no live trading or production assurance; unpaid.",
       "claim_require_star_and_fork": true,
-      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/768#issuecomment-8099864504"
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/768#issuecomment-8099864504",
+      "acceptance_comment_url": "https://github.com/Solizardking/Crust/pull/796#issuecomment-8120289427",
+      "pr_url": "https://github.com/Solizardking/Crust/pull/796"
     },
     {
       "slot_id": "BUILD-01",
@@ -6466,23 +6599,24 @@
       "round": 18,
       "title": "Native Builder: Points and rewards calculator",
       "scope": "Original fictional points calculator, exact integer rounding and nonnegative bounded totals.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "MaDaMiInteractive",
+      "contributor_id": 65121522,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-27T14:13:11Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved commitment, not escrowed or paid. Original native .crust program, local fictional records, reproducible evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No live execution or deployment.",
-      "claim_require_star_and_fork": true
+      "note": "Owner-approved commitment, not escrowed or paid. Original native .crust program, local fictional records, reproducible evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No live execution or deployment. Owner-approved one-slot activation; queue and prior ledger status checked, original claim terms unchanged. No payout.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/726#issuecomment-8122289761"
     },
     {
       "slot_id": "BUILD-03",
@@ -6516,23 +6650,24 @@
       "round": 18,
       "title": "Native Builder: Subscription usage ledger",
       "scope": "Original fictitious quota and usage bookkeeping model; no authentication or billing service integration.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "johnhagg",
+      "contributor_id": 371860338,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-27T14:13:11Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved commitment, not escrowed or paid. Original native .crust program, local fictional records, reproducible evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No live execution or deployment.",
-      "claim_require_star_and_fork": true
+      "note": "Owner-approved commitment, not escrowed or paid. Original native .crust program, local fictional records, reproducible evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No live execution or deployment. Owner-approved one-slot activation; queue and prior ledger status checked, original claim terms unchanged. No payout.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/728#issuecomment-8122289962"
     },
     {
       "slot_id": "BUILD-05",
@@ -6567,23 +6702,24 @@
       "round": 18,
       "title": "Native Builder: Ticket reservation allocation",
       "scope": "Original fictional reservation allocation model, capacity and cancellation consistency.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "Jarvis-184",
+      "contributor_id": 358916620,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-27T14:13:11Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved commitment, not escrowed or paid. Original native .crust program, local fictional records, reproducible evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No live execution or deployment.",
-      "claim_require_star_and_fork": true
+      "note": "Owner-approved commitment, not escrowed or paid. Original native .crust program, local fictional records, reproducible evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No live execution or deployment. Owner-approved one-slot activation; queue and prior ledger status checked, original claim terms unchanged. No payout.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/730#issuecomment-8122310619"
     },
     {
       "slot_id": "BUILD-07",
@@ -6643,23 +6779,24 @@
       "round": 18,
       "title": "Native Builder: Deterministic batch accounting",
       "scope": "Original bounded fictional batch accounting with independent integer reference and repeatable results.",
-      "contributor": null,
-      "contributor_id": null,
+      "contributor": "llarkss",
+      "contributor_id": 33982905,
       "contributor_x": null,
-      "status": "open",
-      "stage": "open_for_activation",
+      "status": "active",
+      "stage": "activated_pr_pending",
       "reward_sol": 0.25,
       "reward_usdc_equivalent": false,
       "reward_label": "0.25 SOL",
       "deadline": "2027-01-06",
-      "activated_at": null,
+      "activated_at": "2026-12-27T14:13:11Z",
       "accepted_at": null,
       "tx_signature": null,
       "paid_at": null,
       "paid_asset": null,
       "paid_amount": null,
-      "note": "Owner-approved commitment, not escrowed or paid. Original native .crust program, local fictional records, reproducible evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No live execution or deployment.",
-      "claim_require_star_and_fork": true
+      "note": "Owner-approved commitment, not escrowed or paid. Original native .crust program, local fictional records, reproducible evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No live execution or deployment. Owner-approved one-slot activation; queue and prior ledger status checked, original claim terms unchanged. No payout.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/733#issuecomment-8122290175"
     },
     {
       "slot_id": "BUILD-10",
@@ -6711,6 +6848,284 @@
       "activation_comment_url": "https://github.com/Solizardking/Crust/issues/793#issuecomment-8103823068",
       "note": "Activated for 0sumTX against PR #803. Not accepted. 0.25 SOL or USDC equivalent, unpaid and not escrowed. Track C of #793, the whole SolanaBench 48-workload independent replay.",
       "claim_require_star_and_fork": false
+    },
+    {
+      "slot_id": "DEFAI-01",
+      "issue": 811,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/811",
+      "round": 21,
+      "title": "DeFAI: Native stake lifecycle interoperability",
+      "scope": "Pin official SDK and Stake documentation; implement read-only stake lifecycle/account status adapter and deterministic local fixtures. Explain epochs, balances and stake/withdraw authority. No delegation or withdrawal execution.",
+      "contributor": "Arch1ve",
+      "contributor_id": 81150853,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-27T14:13:11Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement. Owner-approved one-slot activation; queue and prior ledger status checked, original claim terms unchanged. No payout.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/811#issuecomment-8122310790"
+    },
+    {
+      "slot_id": "DEFAI-02",
+      "issue": 812,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/812",
+      "round": 21,
+      "title": "DeFAI: Crust stake accounting and proof receipts",
+      "scope": "Extend #546/#599 and existing accepted STK evidence without duplicating paid scope. Specify rounding, conservation and lifecycle boundaries; publish scoped checked-byte receipts and independent fictional replay. Explicitly reject unsupported states.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "DEFAI-03",
+      "issue": 813,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/813",
+      "round": 21,
+      "title": "DeFAI: Raydium and Orca farm discovery and provenance",
+      "scope": "Build provider documentation/public read-only API capability matrix and fixture-backed pool/farm cards. Include source timestamps, cluster identity, data freshness and unsupported features. No trading, wallet access, investment recommendation or expected returns.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "DEFAI-04",
+      "issue": 814,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/814",
+      "round": 21,
+      "title": "DeFAI: LP accounting and reward distribution",
+      "scope": "Reconcile #777 position accounting limits. Demonstrate fictional pro-rata fees, rewards and accrual/withdrawal accounting using deterministic local test fixtures and scoped receipts. No real custody or transfer.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "DEFAI-05",
+      "issue": 815,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/815",
+      "round": 21,
+      "title": "DeFAI: Human-controlled Devnet Studio workflow",
+      "scope": "Build offline-first UI with cluster lock, test wallet boundary and explicit readable action/fee preview. Demonstrate local mock and unsigned testnet planning only; actual signing and broadcasting require a separate approval.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "DEFAI-06",
+      "issue": 816,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/816",
+      "round": 21,
+      "title": "DeFAI: Read-only DeFAI MCP and independent conformance",
+      "scope": "Expand read-only tool contracts and provenance cards based on #343. Verify stale data, unknown provider/cluster, missing evidence and offline failure behavior on local fixtures. No order placement, strategies, credentials or automatic signing.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "DEFAI-07",
+      "issue": 820,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/820",
+      "round": 21,
+      "title": "DeFAI: reBase public evidence and exit assurance",
+      "scope": "Review public documentary claims and published proof scope; cite precise sources, separate model evidence from deployment guarantees and mark unknowns. No live or target-specific security testing, funds or execution.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Documentary independent assurance only; no live testing, fund movement, signing or deployment. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "GOV-01",
+      "issue": 822,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/822",
+      "round": 22,
+      "title": "Percolator Governance: independent Lean advisory model replay",
+      "scope": "Replay the pinned fictional model from percolator-crust PR #41: 162 fixtures, six named theorem statements, kernel-check and source hashes. Review documentary separation from human-managed Squads approval. No live account inspection, authority changes, transaction activity or exploit research.",
+      "contributor": "GalleylaCryptoCurrancy",
+      "contributor_id": 176512575,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-27T14:13:11Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement. Owner-approved one-slot activation; queue and prior ledger status checked, original claim terms unchanged. No payout.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/822#issuecomment-8122311283"
+    },
+    {
+      "slot_id": "GOV-02",
+      "issue": 824,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/824",
+      "round": 22,
+      "title": "Governance evidence and multisig documentation",
+      "scope": "Produce a documentation-only evidence taxonomy and portable report schema for the fictional advisory model and human-managed external multisig review. Cite public official Squads docs; distinguish claims, scoped proofs, and unverified assertions. No real wallet or authority inspection.",
+      "contributor": "Rahulboss7788",
+      "contributor_id": 355886118,
+      "contributor_x": null,
+      "status": "active",
+      "stage": "activated_pr_pending",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": "2026-12-27T12:27:24Z",
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement. First eligible applicant activated by maintainer; documentation-only and one active slot. No payout.",
+      "claim_require_star_and_fork": true,
+      "activation_comment_url": "https://github.com/Solizardking/Crust/issues/824#issuecomment-8120292243"
+    },
+    {
+      "slot_id": "GOV-03",
+      "issue": 825,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/825",
+      "round": 22,
+      "title": "Fictional governance dashboard",
+      "scope": "Build a local accessible UI for fictional proposal statuses: withdrawn, pending endorsement, pending review window, and ready for human review. Use mock data only; no wallet connection, live account data, signing, transaction construction or funds.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement.",
+      "claim_require_star_and_fork": true
+    },
+    {
+      "slot_id": "GOV-04",
+      "issue": 826,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/826",
+      "round": 22,
+      "title": "Crust × Lean × AnTT reproducibility",
+      "scope": "Create a fictional decision-table comparison across supported local research tools. Pin exact source and versions, record matched and unmatched cases, and state limitations. No production program or deployed-bytecode equivalence claim.",
+      "contributor": null,
+      "contributor_id": null,
+      "contributor_x": null,
+      "status": "open",
+      "stage": "open_for_activation",
+      "reward_sol": 0.25,
+      "reward_usdc_equivalent": true,
+      "reward_label": "0.25 SOL (or USDC equivalent)",
+      "deadline": "2027-01-06",
+      "activated_at": null,
+      "accepted_at": null,
+      "tx_signature": null,
+      "paid_at": null,
+      "paid_asset": null,
+      "paid_amount": null,
+      "note": "Owner-approved commitment, not escrowed or paid. Research only: reproducible local or fictional evidence, DCO and AI disclosure. Star and fork before activation; one active slot per account. Claims via crust.trade/claim under published terms; no DMs. No signing, broadcast, live deployment or autonomous fund movement.",
+      "claim_require_star_and_fork": true
     }
   ],
   "sync_source": "github:Solizardking/Crust"

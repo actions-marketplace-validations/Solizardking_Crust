@@ -1,0 +1,30 @@
+{
+  "schema": "crust/arb-rpc-latency/v1",
+  "source": "owner-provided terminal output; not independently rerun",
+  "reported_at_utc": "2026-12-27T02:48:22Z",
+  "method": "getSlot",
+  "commitment": "finalized",
+  "attempts_per_provider": 20,
+  "scope": "HTTP request plus response JSON parse latency; not feed lead or transaction performance",
+  "providers": {
+    "helius": {
+      "success": 20,
+      "failed": 0,
+      "median_ms": 44.157,
+      "p90_ms": 51.27
+    },
+    "public_rpc": {
+      "success": 20,
+      "failed": 0,
+      "median_ms": 40.791,
+      "p90_ms": 53.827
+    }
+  },
+  "limitations": [
+    "single owner-reported sample",
+    "raw individual timings not available",
+    "region, Python version and network type not reported",
+    "checkout warned of case-insensitive path collision at site/CRUST.md and site/crust.md",
+    "no claim about transaction decoding or live arbitrage"
+  ]
+}

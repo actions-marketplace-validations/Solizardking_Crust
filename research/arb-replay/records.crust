@@ -1,0 +1,4 @@
+// Synthetic replay records only. Not a Solana transaction or pool adapter.
+fn record_ok(kind: u64, sequence: u64, value: u64) -> bool {
+    kind <= 2 && sequence > 0 && value <= 1000000
+}

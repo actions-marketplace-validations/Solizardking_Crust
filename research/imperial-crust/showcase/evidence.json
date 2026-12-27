@@ -3,11 +3,11 @@
   "compiler": {
     "costs.crust": {
       "ir_sha256": "ff781da9cf147ab1ad72ccc8cc0fdb088996547d8170fafb8dfd08948c82e65f",  // pragma: allowlist secret
-      "python_sha256": "d272d976a2fd7fb1be3bec579b9990c59e94459d8418a5d360ed977cf7e15cc3"  // pragma: allowlist secret
+      "python_sha256": "814e8a8f7e7447f11e1907eeca06806d9c98daa5975cc1d3f1451bfc01a06e82"  // pragma: allowlist secret
     },
     "normalize.crust": {
       "ir_sha256": "28073577f45532f3372e1bc5e7401cb393487db79d8858dabf9d3e0ec45645ee",  // pragma: allowlist secret
-      "python_sha256": "abdfe01f9109ed302e86a1de6b6de0ebac1534651ecdce3d32d7538c7137979f"  // pragma: allowlist secret
+      "python_sha256": "110f8c302e38010d698815d3de36ce51ebadb9eee1fbc589c8cee38c266c2ad2"  // pragma: allowlist secret
     },
     "wide_fee.crust": {
       "elf_bytes": 1544,  // pragma: allowlist secret
@@ -50,7 +50,7 @@
         "side": "long"
       },
       "display_sha256": "276cb532537a8245b95503e1951455f75a12faac6934fea14732aef21e8db2b8",  // pragma: allowlist secret
-      "latency_ns": 68376,  // pragma: allowlist secret
+      "latency_ns": 115153,  // pragma: allowlist secret
       "mismatches": [],
       "record_id": "FICT:COST-DOC-FEE"
     },
@@ -87,7 +87,7 @@
         "side": "long"
       },
       "display_sha256": "79d36d532ac6c2699e98adb46d1d32406bbfad628e983e3f783aa8b992c7d83e",  // pragma: allowlist secret
-      "latency_ns": 45670,  // pragma: allowlist secret
+      "latency_ns": 76795,  // pragma: allowlist secret
       "mismatches": [],
       "record_id": "FICT:COST-DOC-FUND"
     },
@@ -126,7 +126,7 @@
         "side": "short"
       },
       "display_sha256": "e7e6835dc6bf86c9fbbb03a1875327c9b3615e0eb38036622bdb90e1d16893ae",  // pragma: allowlist secret
-      "latency_ns": 67616,  // pragma: allowlist secret
+      "latency_ns": 89625,  // pragma: allowlist secret
       "mismatches": [],
       "record_id": "FICT:COST-SHORT-NEG"
     },
@@ -155,7 +155,7 @@
         "side": "long"
       },
       "display_sha256": "9e476b0aac83dafd8e3d2e4c8a95562aa59710ade68b146dabec11724bdde60b",  // pragma: allowlist secret
-      "latency_ns": 27552,  // pragma: allowlist secret
+      "latency_ns": 48432,  // pragma: allowlist secret
       "mismatches": [],
       "record_id": "FICT:COST-MISSING"
     },
@@ -194,7 +194,7 @@
         "side": "long"
       },
       "display_sha256": "6bbc8571acfcff199f94fa271ee5c4178d55647eaa4e253e15a1ff1a46c27963",  // pragma: allowlist secret
-      "latency_ns": 47606,  // pragma: allowlist secret
+      "latency_ns": 76495,  // pragma: allowlist secret
       "mismatches": [],
       "record_id": "FICT:COST-REMAINDER"
     }
@@ -237,7 +237,7 @@
   "markets": [
     {
       "complete_fields": 8,
-      "latency_ns": 166189,  // pragma: allowlist secret
+      "latency_ns": 211258,  // pragma: allowlist secret
       "mismatches": [],
       "normalized_sha256": "2b0ed8161b8878bc26b1f428a96f23cdb34795865f0d8f5edd8206f57cc4f01e",  // pragma: allowlist secret
       "nullable_or_absent": 0,
@@ -245,7 +245,7 @@
     },
     {
       "complete_fields": 2,
-      "latency_ns": 50475,  // pragma: allowlist secret
+      "latency_ns": 81893,  // pragma: allowlist secret
       "mismatches": [],
       "normalized_sha256": "b9aa5e4222f779788201b20f2d51fa92f081a34d10dc0f70b083f5baa92a1eb0",  // pragma: allowlist secret
       "nullable_or_absent": 6,
@@ -253,7 +253,7 @@
     },
     {
       "complete_fields": 6,
-      "latency_ns": 74868,  // pragma: allowlist secret
+      "latency_ns": 85128,  // pragma: allowlist secret
       "mismatches": [],
       "normalized_sha256": "faea919218e354fe76aa8e87bc71ed7e242a3e65e60b32d962c79b3f3f61d5fb",  // pragma: allowlist secret
       "nullable_or_absent": 2,

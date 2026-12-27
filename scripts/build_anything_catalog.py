@@ -62,7 +62,7 @@ def outputs(c):
 <nav><a href="/">🦞 CRUST</a><a href="/research.html">Research</a><a href="https://bounty.crust.trade">Bounties</a><a href="{REPO}/tree/main/research/crust-anything">GitHub</a></nav>
 <header><p class="eyebrow">RESEARCH / CRUST ANYTHING</p><h1>Translate.<br><span>Check the evidence.</span></h1><p>Exploring automatic Rust-to-Crust lowering across ten real libraries, with exact source pins and scope boundaries.</p></header>
 <section><h2>{esc(heading)}</h2><p>Evidence date {esc(c["notes_as_of"])} · ledger snapshot {esc(c["ledger_updated_at"])}. <a href="/anything-catalog.json">Machine-readable snapshot ↗</a></p><p>{esc(warning)}</p><p>Historical Blood Anything reference: {c["reference_generated"]:,}/{c["reference_active"]:,} generated on its own profile. <a href="{esc(c["reference"])}">Reference ↗</a>. Not a Crust result.</p></section>
-<section><h2>Ten research lanes</h2><div class="grid">{''.join(cards)}</div></section>
+<section><h2>Build Anything</h2><p>Write an original .crust program and share reproducible local evidence. <a href="https://github.com/Solizardking/Crust/issues/828">Join the open showcase ↗</a> · <a href="https://studio.crust.trade">Open Studio ↗</a>. Showcase participation is not a funded bounty.</p></section>\n<section><h2>Ten research lanes</h2><div class="grid">{''.join(cards)}</div></section>
 <footer>Independent open-source research. No production assurance or payments implied.</footer></main></body></html>
 '''
     return {RESEARCH / "COVERAGE.md": "\n".join(md)+"\n", ROOT/"site/anything-catalog.json": json.dumps(c, indent=2, ensure_ascii=False)+"\n", ROOT/"site/anything.html": page}
