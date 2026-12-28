@@ -134,7 +134,7 @@
       actions.appendChild(link(s.receipt_url, "✓ Paid " + amt + "view on Solscan ↗", "receipt"));
       hasPrimary = true;
     } else if (s.status === "accepted" && (state.data.claim_form_available ?? state.data.claims_open)) {
-      actions.appendChild(link("/claim", "Claim your payout →", "cta"));
+      actions.appendChild(link("/claim", "Check your claim window →", "cta"));
       hasPrimary = true;
     } else if (s.status === "open") {
       actions.appendChild(link(s.issue_url, "Request activation on GitHub →", "cta"));
@@ -163,7 +163,7 @@
   }
 
   // Payout schedule: early Dec 30 / Dec 31 commitments are preserved on their
-  // original schedule; universal claims open at 100 accepted. Counts come from
+  // original schedule; universal claims require owner approval. Counts come from
   // the full ledger so they stay accurate as slots move.
   function payoutSchedule(d) {
     var all = Array.isArray(d.all_slots) ? d.all_slots : (d.slots || []);
@@ -177,7 +177,7 @@
     var gate = all.filter(function (x) { return x.status === "accepted" || x.status === "paid"; }).length;
     var threshold = d.universal_claims_threshold || 100;
     return "Payout schedule: original 2026-12-30 (" + cohort("2026-12-30") + ") and 2026-12-31 (" + cohort("2026-12-31") +
-      ") commitments preserved on their original schedule · universal claims at crust.trade/claim open at " +
+      ") commitments preserved on their original schedule · universal claims at crust.trade/claim require owner approval and " +
       threshold + " accepted (" + gate + " / " + threshold + ")";
   }
 

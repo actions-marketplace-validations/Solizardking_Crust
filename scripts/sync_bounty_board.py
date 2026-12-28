@@ -343,7 +343,7 @@ def payout_schedule_lines(ledger: dict) -> list[str]:
     An accepted slot's payout date is its explicit ``payout_due`` when set,
     otherwise its ``deadline``. The early 2026-12-30 and
     2026-12-31 commitments are preserved on their original schedule, while the
-    universal claim portal opens for the remaining accepted slots at 100
+    universal claim portal opens only on owner approval; 100 is a milestone
     accepted. Nothing here changes slot data.
     """
     slots = ledger["slots"]
@@ -372,7 +372,7 @@ def payout_schedule_lines(ledger: dict) -> list[str]:
         f"({fmt_sol(sol31)} equivalent)** keep their original payout commitments and are settled on their original schedule. "
         "A slot's payout date is its `payout_due` when recorded, otherwise its deadline; each slot keeps its own deadline.",
         f"- **Universal claim portal ([https://crust.trade/claim](https://crust.trade/claim)):** opens for all remaining accepted bounties "
-        f"({later_label} cohort and newer; currently {len(later)} accepted) once the board reaches "
+        f"({later_label} cohort and newer; currently {len(later)} accepted) only when explicitly opened by the owner. Progress toward the milestone of "
         f"**{UNIVERSAL_CLAIMS_THRESHOLD} accepted slots** (currently **{toward_gate} / {UNIVERSAL_CLAIMS_THRESHOLD}**). "
         "Accepted work remains accepted until claimed. No payout addresses are collected in public GitHub comments or DMs.",
     ]
@@ -458,7 +458,7 @@ def render_board(ledger: dict) -> str:
     a("4. **Review.** A maintainer reviews the submission and posts acceptance on the issue.")
     a("5. **Get paid.** After acceptance, submit your GitHub handle, your Solana receiving address and whether you prefer SOL or USDC "
       f"privately through {channel}. Accepted slots with an original 2026-12-30 or 2026-12-31 payout deadline keep that original commitment; "
-      "for all remaining accepted bounties, payout claims open for everyone once 100 bounties are accepted, and accepted work remains accepted until claimed. "
+      "for all remaining accepted bounties, 100 accepted is a milestone; payout claim windows open only by explicit owner announcement, and accepted work remains accepted until claimed. "
       "Never post wallet addresses, keys or seed phrases in a public thread. Nobody from Crust will ever ask you for a fee, deposit or seed phrase.")
     a("6. **Receipt.** Once paid, the slot is marked ✅ Paid here with a link to its Solscan transaction. "
       "Payout timing follows the payout schedule at the top of this page and each slot's own deadline.")

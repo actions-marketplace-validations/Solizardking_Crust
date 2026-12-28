@@ -254,6 +254,16 @@
               <div id="rules" hidden>
                 <h3 id="rules-title">Rules</h3>
                 <ul id="rules-list" class="rules-list"></ul>
+                <details class="scope-note" open>
+                  <summary><strong>Proof receipt explained · Z3</strong></summary>
+                  <p class="hint">A solver checks the rules written in the program within its modeled execution scope. No separate Lean installation is needed for the supported program workflow; other evidence lanes are distinct.</p>
+                  <p id="z3-receipt-status" class="hint" aria-live="polite"></p>
+                  <h4>Exact build and toolchain recorded in the receipt</h4>
+                  <ul id="z3-receipt-details" class="rules-list"></ul>
+                  <h4>Scope and assumptions</h4>
+                  <ul id="z3-receipt-limits" class="rules-list"></ul>
+                  <p class="hint">This view summarizes the recorded receipt; it does not perform an independent proof or verify what is deployed. Use the replay command below for a fresh check.</p>
+                </details>
                 <div class="action-row"><button id="download-proof-receipt" class="outline mini-btn" type="button">Download receipt</button><button id="download-idl" class="outline mini-btn" type="button">Download IDL</button></div>
                 <div class="action-row web3-client-row"><button id="download-web3-client" class="outline mini-btn" type="button">Download TypeScript client (web3.js v4)</button><button id="download-web3-client-readme" class="outline mini-btn" type="button">Client README</button></div>
                 <p class="hint web3-client-row">A TypeScript client for this proved program, built on <code>@solana/web3.js</code> v4 experimental <code>TransactionV2</code> and the Crust typed-codec adapter. It holds no key and sends nothing.</p>

@@ -1,0 +1,102 @@
+{
+  "_about": "TEMPLATE receipt skeleton for research/replay-template. This is not a result: no replay has been run with this file. An instantiated replay replaces every placeholder with observed values (or lets replay.py write results.json itself). Field documentation: RECEIPT.md. Shape follows research/gov-01-lean-replay/results.json (PR #852).",
+  "checks": {
+    "fixture_eval": {
+      "eval": [
+        "<expected #eval lines, in order>"
+      ],
+      "pass": false
+    },
+    "lean_<step>_run1": {
+      "exit": 0,
+      "pass": false
+    },
+    "lean_<step>_run2": {
+      "exit": 0,
+      "pass": false
+    },
+    "lean_version": {
+      "pass": false,
+      "version": "<full lean --version output>"
+    },
+    "leanchecker_run1": {
+      "exit": 0,
+      "output_bytes": 0,
+      "pass": false
+    },
+    "leanchecker_run2": {
+      "exit": 0,
+      "output_bytes": 0,
+      "pass": false
+    },
+    "negative_control_<name>": {
+      "exit": 1,
+      "pass": false,
+      "class": "semantic"
+    },
+    "no_forbidden_tokens": {
+      "found": [],
+      "pass": false
+    },
+    "pinned_commit": {
+      "expected": "<FULL_40_CHAR_COMMIT_SHA>",
+      "head": "<observed HEAD>",
+      "pass": false
+    },
+    "python_oracle": {
+      "all_agree": false,
+      "cases": 0,
+      "pass": false
+    },
+    "source_sha256": {
+      "expected": {
+        "<File1.lean>": "<SHA256>"
+      },
+      "observed": {
+        "<File1.lean>": "<SHA256>"
+      },
+      "pass": false
+    },
+    "theorem_axioms": {
+      "expected": {
+        "<theorem_name>": [
+          "propext"
+        ]
+      },
+      "observed": {
+        "<theorem_name>": [
+          "propext"
+        ]
+      },
+      "outside_allowed_set": {},
+      "pass": false
+    },
+    "two_runs_byte_identical_logs": {
+      "pass": false
+    }
+  },
+  "issue": "<https://github.com/Solizardking/Crust/issues/NNN>",
+  "lean_version": "<full lean --version output>",
+  "pinned_commit": "<FULL_40_CHAR_COMMIT_SHA>",
+  "python_oracle": {
+    "_note": "Include this section only when an oracle cross-check ran; omit it entirely otherwise.",
+    "all_agree": false,
+    "cases": 0
+  },
+  "run_utc": "<YYYY-MM-DDTHH:MM:SSZ>",
+  "slot": "<SLOT-ID>",
+  "source_pr": null,
+  "source_repo": "<https://github.com/owner/repo>",
+  "source_sha256": {
+    "<File1.lean>": "<SHA256>"
+  },
+  "template": true,
+  "theorems": {
+    "<theorem_name>": {
+      "axioms": [
+        "propext"
+      ]
+    }
+  },
+  "verdict": "template_not_run"
+}

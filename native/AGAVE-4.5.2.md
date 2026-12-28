@@ -1,0 +1,7 @@
+# Agave 4.5.2 compatibility lane
+
+Official release: https://github.com/anza-xyz/agave/releases/tag/v4.5.2 (cc3309b). Stable release; scheduler recovery, QUIC dependencies, and removal of unused inflation feature. Historical 4.3.2 lane remains the default. LiteSVM measurements remain separately pinned.
+
+Linux x86_64 official archive `solana-release-x86_64-unknown-linux-gnu.tar.bz2`, SHA-256 `57705a1dc97306cdf5c43026c0b4baaa99c3b4601fc07c40dd42abc0f38a3933` from release asset metadata. Downloaded archive matched. Extracted `solana-test-validator` SHA-256 `8ef7eb196a533a950a3f8b12accf107418392e7e19f90c47d3a3ab0190633cad`; CLI reported 4.5.2. Fresh canary ELF 232 B SHA-256 `584fc5e5b9f58f9c58af1e13a44e0c3601194346b172a7ac8377ceb351fcd147` matched existing reference pin. Attempt reached local genesis processing, then validator exited with `io_uring_supported()` assertion in this Linux sandbox. No vector result or compatibility verdict; no live network or signing. The full lifecycle lane has not been run.
+
+On a supported Linux host verify the archive digest, extract the executable, and run the ordinary local replay with `--agave-version 4.5.2` on `native.agave_replay` and the separately bounded local lifecycle harness. Verify CLI and RPC versions, record artifact hashes, outcomes and runtime-specific CU. Preserve 4.3.2 and LiteSVM receipts unchanged. Crust validator/client research should independently check scheduler and networking assumptions; no validator compatibility claim until actual conformance evidence.

@@ -1,0 +1,186 @@
+// CV-01: Fictional bounded state and storage model extending lean-solana-client PR #45.
+// Reference baseline preserved untouched:
+//   Solizardking/lean-solana-client PR #45 @ 5d3054ff84ebf8308fac119904db0b8a641b92ff (MIT)
+//   research/crust-integration/state/state.crust
+//   SHA-256: 72721c1791dc8b5433f8471b0d6a085ab273b97e22ec40b89bc1f87c5a59d23c
+//
+// Scope: strictly local fictional record/slot bookkeeping in u64.
+// No Solana accounts, validator runtime, consensus, network, wallets, signing, or funds.
+// Runs in Crust interpreter and generated Python backend (not compiled to sBPF/LLVM here).
+
+// ---------------------------------------------------------------------------
+// 1. Preserved PR #45 single-counter record-journal baseline (exact parity)
+// ---------------------------------------------------------------------------
+fn append_count(count: u64, added: u64, capacity: u64) -> u64 {
+    if count <= capacity && added <= capacity - count {
+        count + added
+    } else {
+        count
+    }
+}
+
+fn remove_count(count: u64, removed: u64) -> u64 {
+    if removed <= count {
+        count - removed
+    } else {
+        count
+    }
+}
+
+fn remaining_capacity(count: u64, capacity: u64) -> u64 {
+    if count <= capacity {
+        capacity - count
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 2. Extended two-bucket bounded storage model (live records + tombstones)
+// ---------------------------------------------------------------------------
+// Invariant: live <= capacity and tombstones <= capacity - live (no u64 overflow).
+fn storage_consistent(live: u64, tombstones: u64, capacity: u64) -> bool {
+    if live <= capacity {
+        tombstones <= capacity - live
+    } else {
+        false
+    }
+}
+
+fn used_slots(live: u64, tombstones: u64, capacity: u64) -> u64 {
+    assert(storage_consistent(live, tombstones, capacity));
+    live + tombstones
+}
+
+fn free_slots(live: u64, tombstones: u64, capacity: u64) -> u64 {
+    assert(storage_consistent(live, tombstones, capacity));
+    capacity - live - tombstones
+}
+
+// Inserts `added` live records only when space fits; otherwise no-op returning `live`.
+fn write_live(live: u64, tombstones: u64, capacity: u64, added: u64) -> u64 {
+    assert(storage_consistent(live, tombstones, capacity));
+    let avail = capacity - live - tombstones;
+    if added <= avail {
+        live + added
+    } else {
+        live
+    }
+}
+
+// Soft-deletes `deleted` live records into tombstones (keeps used_slots invariant).
+// If `deleted > live`, performs a no-op returning original `live` / `tombstones`.
+fn delete_to_tombstone_live(live: u64, tombstones: u64, capacity: u64, deleted: u64) -> u64 {
+    assert(storage_consistent(live, tombstones, capacity));
+    if deleted <= live {
+        live - deleted
+    } else {
+        live
+    }
+}
+
+fn delete_to_tombstone_tombstones(live: u64, tombstones: u64, capacity: u64, deleted: u64) -> u64 {
+    assert(storage_consistent(live, tombstones, capacity));
+    if deleted <= live {
+        tombstones + deleted
+    } else {
+        tombstones
+    }
+}
+
+// Compaction reclaims tombstones once tombstones >= min_tombstones (and > 0),
+// keeping `live` strictly unchanged.
+fn compact_allowed(live: u64, tombstones: u64, capacity: u64, min_tombstones: u64) -> bool {
+    if !storage_consistent(live, tombstones, capacity) {
+        false
+    } else {
+        tombstones > 0 && tombstones >= min_tombstones
+    }
+}
+
+fn compact_live(live: u64, tombstones: u64, capacity: u64, min_tombstones: u64) -> u64 {
+    assert(compact_allowed(live, tombstones, capacity, min_tombstones));
+    live
+}
+
+fn compact_tombstones(live: u64, tombstones: u64, capacity: u64, min_tombstones: u64) -> u64 {
+    assert(compact_allowed(live, tombstones, capacity, min_tombstones));
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 3. Snapshot metadata, sequence/slot boundaries, and non-cryptographic tag
+// ---------------------------------------------------------------------------
+fn supported_schema_version() -> u64 { 1 }
+
+// Tracks a monotonic sequence counter across state transitions (traps on U64_MAX overflow
+// when `changed` is true). Note: sequence monotonicity is tracked on update only; it is
+// NOT checked by snapshot_compatible during restore.
+fn snapshot_seq_next(prev_seq: u64, changed: bool) -> u64 {
+    if changed {
+        prev_seq + 1
+    } else {
+        prev_seq
+    }
+}
+
+// Checks supported schema version (1), storage bounds, and slot monotonicity (slot >= prev_slot)
+// when restoring a snapshot. Does NOT accept or check `prev_seq`, so sequence monotonicity is
+// NOT enforced on restore. Fictional local counter only; not a real validator or slot clock.
+fn snapshot_compatible(
+    schema_ver: u64,
+    live: u64,
+    tombstones: u64,
+    capacity: u64,
+    slot: u64,
+    prev_slot: u64
+) -> bool {
+    if schema_ver != supported_schema_version() {
+        false
+    } else if !storage_consistent(live, tombstones, capacity) {
+        false
+    } else {
+        slot >= prev_slot
+    }
+}
+
+// Non-cryptographic rolling integrity tag modulo prime P = 4294967291 (< 2^32)
+// so (acc * 131 + x) never overflows u64 for any valid u64 field values.
+// IMPORTANT: this is a lightweight corruption-detection tag inside .crust only,
+// NOT a cryptographic hash; the external SHA-256 envelope is a consistency/integrity
+// digest only, NOT authentication (no signatures, MAC, or signer identity).
+fn mix_step(acc: u64, value: u64) -> u64 {
+    let p = 4294967291;
+    let a = acc % p;
+    let v = value % p;
+    ((a * 131) % p + v) % p
+}
+
+fn snapshot_integrity_tag(
+    schema_ver: u64,
+    slot: u64,
+    seq: u64,
+    live: u64,
+    tombstones: u64,
+    capacity: u64
+) -> u64 {
+    let h0 = 17;
+    let h1 = mix_step(h0, schema_ver);
+    let h2 = mix_step(h1, slot);
+    let h3 = mix_step(h2, seq);
+    let h4 = mix_step(h3, live);
+    let h5 = mix_step(h4, tombstones);
+    mix_step(h5, capacity)
+}
+
+fn snapshot_tag_matches(
+    expected_tag: u64,
+    schema_ver: u64,
+    slot: u64,
+    seq: u64,
+    live: u64,
+    tombstones: u64,
+    capacity: u64
+) -> bool {
+    snapshot_integrity_tag(schema_ver, slot, seq, live, tombstones, capacity) == expected_tag
+}

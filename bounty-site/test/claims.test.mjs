@@ -44,7 +44,7 @@ async function start(t, { slots, dir, time, source = "github:x@main", gh = {} } 
   slots ||= [slot("a", "accepted", WINNER), slot("b", "active", WINNER), slot("c", "accepted", undefined)];
   const board = { state: { ledger: { slots }, source }, ensure: async () => {}, refresh: async () => {}, listeners: new Set() };
   const env = { CLAIMS_DIR: dir, CLAIMS_KEY: "ab".repeat(32), CLAIMS_OWNER_ID: String(OWNER), GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec",
-    CLAIMS_EMAIL: "claims@example.com", SITE_URL: "http://127.0.0.1:1" };
+    CLAIMS_ALLOWED_CONTRIBUTOR_IDS: String(WINNER), CLAIMS_EMAIL: "claims@example.com", SITE_URL: "http://127.0.0.1:1" };
   let who = null;
   const github = async (url, opt) => {
     if (url.endsWith("/access_token")) {

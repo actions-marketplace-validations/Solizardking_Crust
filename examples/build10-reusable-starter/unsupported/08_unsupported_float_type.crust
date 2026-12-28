@@ -1,0 +1,4 @@
+// Unsupported feature probe #08: floating-point types (`f64`) are not supported.
+fn half(x: f64) -> f64 {
+    x
+}

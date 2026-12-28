@@ -1,0 +1,191 @@
+{
+  "core": {
+    "bounty": "BUILD-10 (#734)",
+    "companion_program_noproof": {
+      "compiler_summary": "quota_starter: 2776 bytes, NOT PROVED (--no-proof)",
+      "elf_bytes": 2776,
+      "elf_sha256": "508ad013481be15a33ded5f0042fa9049f4c0e8d4eefcf055d16095cf4b7d170",
+      "idl_sha256": "8f2b815e769085af559d62584623ed1456deb218eaa092c31dc2a4513743a8b0",
+      "program_source": "examples/build10-reusable-starter/quota_starter.crust",
+      "program_source_sha256": "d67cb407393b5c1a733049083dc42434a857e81b614fea7bf295511740c454a4",
+      "two_run_byte_identical": true
+    },
+    "differential_testing": {
+      "bps_conservation_checks": 70,
+      "direct_cases_ok": 1904,
+      "direct_cases_total": 2151,
+      "direct_cases_trap": 247,
+      "mismatches": 0,
+      "trajectories": 150,
+      "trajectory_accepted_steps": 658,
+      "trajectory_rejected_steps": 2342,
+      "trajectory_steps": 3000
+    },
+    "mutation_controls": {
+      "cases": [
+        {
+          "caught": true,
+          "crust_outcome": "trap",
+          "function": "allocate",
+          "mutant": "wrapping_allocate",
+          "mutant_outcome": "ok"
+        },
+        {
+          "caught": true,
+          "crust_outcome": "trap",
+          "function": "clamp_u64",
+          "mutant": "silent_swap_clamp",
+          "mutant_outcome": "ok"
+        },
+        {
+          "caught": true,
+          "crust_outcome": "trap",
+          "function": "bps_floor",
+          "mutant": "unguarded_bps_floor",
+          "mutant_outcome": "ok"
+        },
+        {
+          "caught": true,
+          "crust_outcome": "ok",
+          "function": "div_ceil",
+          "mutant": "naive_div_ceil_overflow",
+          "mutant_outcome": "trap"
+        },
+        {
+          "caught": true,
+          "crust_outcome": "trap",
+          "function": "advance_epoch",
+          "mutant": "non_monotonic_epoch",
+          "mutant_outcome": "ok"
+        },
+        {
+          "caught": true,
+          "crust_outcome": "ok",
+          "function": "permits_live_execution",
+          "mutant": "allows_live_mode",
+          "mutant_outcome": "ok"
+        }
+      ],
+      "caught": 6,
+      "total": 6
+    },
+    "not_run_or_unproved_scope": [
+      "No LiteSVM / Agave / Solana validator runtime execution",
+      "No Lean 4 theorem replay on local machine",
+      "No mainnet/devnet deployment, live RPC, wallets, signing, or real funds",
+      "No formal proof connecting compiler.interp / Python backend to a Lean model (agreement is via differential testing)",
+      "Automated Z3 checks cover only the rules explicitly written in quota_starter.crust under the receipt's assumptions and are not an audit"
+    ],
+    "schema": "crust/build10-reusable-starter-results/v1",
+    "stdlib_module": {
+      "cli_check_stdout": "stdlib/bounded_state.crust: ok",
+      "compiled_python_sha256": "90b4ef303ba90603a79e2bdc91b109bc441985821a12041d57ee626aa01fe081",
+      "ir_json_sha256": "d4af485c5e9bd0c25a9035bc079effb41b8279e790a6fa25e473c439ffc26c97",
+      "path": "stdlib/bounded_state.crust",
+      "source_sha256": "2faaac01d41e4a7d857cbdb830ab3804285c66d8c8120587d3f3738093ff4997",
+      "two_run_byte_identical": true
+    },
+    "toolchain_pinned": {
+      "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+      "crust": "0.1.0",
+      "z3_pinned_version": "5.5.0"
+    },
+    "unsupported_feature_probes": {
+      "probes": [
+        {
+          "diagnostic": "expected 'policy' or 'fn' declaration, found 'use'",
+          "expected_diagnostic_fragment": "expected 'policy' or 'fn' declaration",
+          "feature": "cross-file imports (`use`)",
+          "file": "examples/build10-reusable-starter/unsupported/01_cross_file_import.crust",
+          "rejected": true,
+          "source_sha256": "79af112cd5ab4ae0eac940b0c072dc4898e5dd15223fd4aa1f1e60e7e4387e52"
+        },
+        {
+          "diagnostic": "expected '}', found 'acc'",
+          "expected_diagnostic_fragment": "expected '}', found 'acc'",
+          "feature": "imperative loops (`while`/`for`)",
+          "file": "examples/build10-reusable-starter/unsupported/02_for_while_loop.crust",
+          "rejected": true,
+          "source_sha256": "dacee3ef26d196971b302e19d0cddad12fb9da884fa0745b9874faed61d976c4"
+        },
+        {
+          "diagnostic": "expected 'policy' or 'fn' declaration, found 'struct'",
+          "expected_diagnostic_fragment": "expected 'policy' or 'fn' declaration",
+          "feature": "aggregate `struct` declarations in fn modules",
+          "file": "examples/build10-reusable-starter/unsupported/03_struct_aggregate.crust",
+          "rejected": true,
+          "source_sha256": "4e1175654ef1c7379a8518cdbc7de2db05b8448e4f7f173b300471cbfc0a2cb3"
+        },
+        {
+          "diagnostic": "non-exhaustive match: add a wildcard '_' or binding arm",
+          "expected_diagnostic_fragment": "non-exhaustive match",
+          "feature": "non-exhaustive `match` without `_` or binding",
+          "file": "examples/build10-reusable-starter/unsupported/04_non_exhaustive_match.crust",
+          "rejected": true,
+          "source_sha256": "e0595a48a8ddb19c7d26809730bc621a4126ed42fbcbc72f1da75ff7e207b52f"
+        },
+        {
+          "diagnostic": "duplicate binding 'y' in this scope",
+          "expected_diagnostic_fragment": "duplicate binding 'y'",
+          "feature": "variable shadowing in the same scope",
+          "file": "examples/build10-reusable-starter/unsupported/05_variable_shadowing.crust",
+          "rejected": true,
+          "source_sha256": "ea20116fbecb376ba2f0f2022eefc24b8c1ae60b24d4d2a4ec79395aacdfcbdd"
+        },
+        {
+          "diagnostic": "integer literal 18446744073709551616 does not fit u64",
+          "expected_diagnostic_fragment": "does not fit u64",
+          "feature": "integer literal exceeding `U64_MAX`",
+          "file": "examples/build10-reusable-starter/unsupported/06_u64_literal_overflow.crust",
+          "rejected": true,
+          "source_sha256": "0e4c01e33b57806bd4cafec9a0c1435cd8ff285a4396dfc25eddf554b61a26a5"
+        },
+        {
+          "diagnostic": "if expression requires an else branch (only a statement-position if whose block returns may omit else)",
+          "expected_diagnostic_fragment": "if expression requires an else branch",
+          "feature": "value-producing `if` without `else`",
+          "file": "examples/build10-reusable-starter/unsupported/07_missing_else_value.crust",
+          "rejected": true,
+          "source_sha256": "3e1c2203b2ea311fac7591cd8e4e2bcadebbaef0397782cff5c34f2cf995c92b"
+        },
+        {
+          "diagnostic": "unknown type 'f64' (expected one of ['bool', 'str', 'u64'])",
+          "expected_diagnostic_fragment": "unknown type 'f64'",
+          "feature": "floating-point types (`f64`)",
+          "file": "examples/build10-reusable-starter/unsupported/08_unsupported_float_type.crust",
+          "rejected": true,
+          "source_sha256": "27fd0564d99d20223496bcfe14816803bb2847815747dd259a7f7bdf42df9453"
+        }
+      ],
+      "rejected": 8,
+      "total": 8
+    }
+  },
+  "z3_formal_proof": {
+    "elf_bytes": 2776,
+    "elf_sha256": "508ad013481be15a33ded5f0042fa9049f4c0e8d4eefcf055d16095cf4b7d170",
+    "negative_programs": [
+      {
+        "expected_broken_rule": "always used <= cap",
+        "file": "examples/build10-reusable-starter/negative_programs/broken_cap_overflow.crust",
+        "rejected_with_counterexample": true,
+        "returncode": 1,
+        "source_sha256": "298eca3c165ddd919af369fd2e3809070236643915a3a4cd0411faf90f4ec2ae"
+      },
+      {
+        "expected_broken_rule": "once ticket per ledger",
+        "file": "examples/build10-reusable-starter/negative_programs/broken_replay_epoch.crust",
+        "rejected_with_counterexample": true,
+        "returncode": 1,
+        "source_sha256": "a62e6aa125828daaefa6112f9cfaca2244180d552cbf139a03a2c7d3a05831a8"
+      }
+    ],
+    "receipt_rechecked": true,
+    "rules_proved": 27,
+    "rules_total": 27,
+    "smt_queries": 2254,
+    "status": "proved",
+    "symbolic_paths": 134,
+    "z3_version": "5.5.0"
+  }
+}

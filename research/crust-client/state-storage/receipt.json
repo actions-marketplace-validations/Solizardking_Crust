@@ -1,0 +1,112 @@
+{
+  "artifact_sha256": {
+    "extended_fixture_sha256": "2918e83a38f95d6e96928766a28b450b0afbefae5d26b1591afe0e151c02b150",
+    "generated_python_sha256": "c646e5a888c7ad835725da288920c2617103bf30b579970560c7881eda27fa72",
+    "replay_storage.py": "a154c80063586db4603c0131707000a1775ad5129d0327ec42aa320d16648eff",
+    "state_storage.crust": "4f7bb35f2f1c1520b823a5fd111ebd073fe4f9d74924d80f683909772df310b3"
+  },
+  "command": "python3 -B research/crust-client/state-storage/replay_storage.py",
+  "compiler_matches_pr45_pin": true,
+  "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+  "crust_base_commit": "e6c023651fb3ba23c8193f28673f4db621f4e9f6",
+  "extended_storage_replay": {
+    "compactions_applied": 150,
+    "compactions_skipped": 1453,
+    "deletes_applied": 324,
+    "deletes_noop_underflow": 1249,
+    "midrun_snapshot_roundtrips_matched": 400,
+    "mutation_checks_caught": 4,
+    "negative_controls_rejected": 10,
+    "steps_per_trajectory": 12,
+    "total_steps": 4800,
+    "trajectories": 400,
+    "writes_applied": 630,
+    "writes_noop_full": 994
+  },
+  "issue": 859,
+  "limits": [
+    "Model-level verification only (Crust interpreter + generated Python backend); NOT compiled to sBPF ELF or LLVM native object.",
+    "No Lean 4 kernel proof or Z3 proof claimed here (lean and z3 were not on PATH on this machine).",
+    "snapshot_integrity_tag is a non-cryptographic rolling modulo-prime checksum inside .crust for accidental-corruption demos; the external SHA-256 envelope is a consistency/integrity digest only, NOT authentication (no signatures, MAC, or signer identity).",
+    "snapshot_seq_next tracks a monotonic sequence counter across state transitions (trapping on U64_MAX overflow when changed), but snapshot_compatible only checks slot >= prev_slot when restoring \u2014 it does NOT verify sequence monotonicity on restore. Neither models a real validator, slot clock, or consensus.",
+    "Fictional local u64 record/tombstone bookkeeping only; no Solana account database, validator runtime, consensus, network, signing, wallets, transactions, or funds."
+  ],
+  "negative_control_results": [
+    {
+      "case": "tampered_live_sha256",
+      "rejected_reason": "sha256_mismatch"
+    },
+    {
+      "case": "tampered_tombstones_tag",
+      "rejected_reason": "integrity_tag_mismatch"
+    },
+    {
+      "case": "overflow_capacity_sum",
+      "rejected_reason": "storage_invariant_violation"
+    },
+    {
+      "case": "live_gt_capacity",
+      "rejected_reason": "storage_invariant_violation"
+    },
+    {
+      "case": "unknown_schema_version_2",
+      "rejected_reason": "unsupported_schema_version"
+    },
+    {
+      "case": "slot_rollback",
+      "rejected_reason": "slot_rollback"
+    },
+    {
+      "case": "missing_capacity_field",
+      "rejected_reason": "missing_field:capacity"
+    },
+    {
+      "case": "malformed_json",
+      "rejected_reason": "malformed_json"
+    },
+    {
+      "case": "negative_live",
+      "rejected_reason": "invalid_u64:live"
+    },
+    {
+      "case": "bool_slot_type",
+      "rejected_reason": "invalid_u64:slot"
+    }
+  ],
+  "pr45_baseline_replay": {
+    "comparisons": 24576,
+    "fixture_sha256": "2859a7b5f6efdf1e61c42f54dd257d44653e632de458b30654548f1fe537cade",
+    "mismatches": 0,
+    "sequences": 2048,
+    "snapshot_roundtrips": 6144,
+    "steps": 6144
+  },
+  "schema": "crust-cv01/state-storage-receipt/v1",
+  "slot": "CV-01",
+  "toolchain": {
+    "backends_executed": [
+      "compiler.interp",
+      "crust compile --target python"
+    ],
+    "crustcli_check": "/home/antigravity/Crust-cv-01/research/crust-client/state-storage/state_storage.crust: ok",
+    "lean_on_path": false,
+    "llvm_native_compiled": false,
+    "python": "3.12.16",
+    "sbpf_compiled": false,
+    "z3_on_path": false
+  },
+  "upstream_pr45_reference": {
+    "commit": "5d3054ff84ebf8308fac119904db0b8a641b92ff",
+    "historical_fixture_sha256_matched": "2859a7b5f6efdf1e61c42f54dd257d44653e632de458b30654548f1fe537cade",
+    "license": "MIT",
+    "pr": 45,
+    "preserved_file_sha256": {
+      "LICENSE": "214c1a1e9f511ddce72c14cca2404fde23d74204f1558ca9df29bdfd902aa027",
+      "research/crust-integration/README.md": "4fdd822735e6bf993aaeae852b237e7242996a73b56f9e4eef53e9a72184cd7b",
+      "research/crust-integration/state/replay_state.py": "b5d5df5f98c791343b4507035d6c2c1ec1e4aaa1c8caa72140450695bd35fabc",
+      "research/crust-integration/state/state-receipt.json": "59ffcb61b7dc2c3b163412d3d57d346e453fc4ca494782839b7f90bcd08b0e76",
+      "research/crust-integration/state/state.crust": "72721c1791dc8b5433f8471b0d6a085ab273b97e22ec40b89bc1f87c5a59d23c"
+    },
+    "repo": "https://github.com/Solizardking/lean-solana-client"
+  }
+}

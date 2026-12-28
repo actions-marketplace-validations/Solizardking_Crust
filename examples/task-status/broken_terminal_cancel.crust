@@ -1,0 +1,105 @@
+// BUILD-03 (#727): fictional task status state machine.
+// Local and fictional only: no funds, wallets, signing, broadcasts,
+// live APIs or deployment. AI assistance (Muse) disclosed; human review
+// required before submission.
+//
+// States: 0 draft, 1 open, 2 in_progress, 3 in_review, 4 done, 5 cancelled.
+// Done (4) and cancelled (5) are terminal: no instruction accepts them.
+// Allowed: publish 0->1, start 1->2, submit 2->3, approve 3->4,
+// request_changes 3->2, cancel 0/1/2/3->5. Every other pair is refused
+// by a require, and a refused instruction saves nothing.
+// A board holds at most 16 tasks.
+program task_status;
+
+account Board {
+    owner: key,
+    task_count: u64,
+
+    always task_count <= 16;
+    always owner == old(owner);
+}
+
+account Task {
+    owner: key,
+    state: u64,
+    transitions: u64,
+
+    always state <= 5;
+    always owner == old(owner);
+}
+
+instruction create_board(board: new Board, owner: signer) {
+    board.owner = owner;
+    ensure board.task_count == 0;
+}
+
+instruction create_task(board: mut Board, task: new Task, owner: signer) {
+    require owner == board.owner;
+    require board.task_count < 16;
+    board.task_count = board.task_count + 1;
+    task.owner = owner;
+    task.state = 0;
+    ensure task.state == 0;
+    ensure task.transitions == 0;
+    ensure board.task_count == old(board.task_count) + 1;
+}
+
+instruction publish(task: mut Task, owner: signer) {
+    require owner == task.owner;
+    require task.state == 0;
+    task.state = 1;
+    task.transitions = task.transitions + 1;
+    ensure old(task.state) == 0;
+    ensure task.state == 1;
+    ensure task.transitions == old(task.transitions) + 1;
+}
+
+instruction start(task: mut Task, owner: signer) {
+    require owner == task.owner;
+    require task.state == 1;
+    task.state = 2;
+    task.transitions = task.transitions + 1;
+    ensure old(task.state) == 1;
+    ensure task.state == 2;
+    ensure task.transitions == old(task.transitions) + 1;
+}
+
+instruction submit(task: mut Task, owner: signer) {
+    require owner == task.owner;
+    require task.state == 2;
+    task.state = 3;
+    task.transitions = task.transitions + 1;
+    ensure old(task.state) == 2;
+    ensure task.state == 3;
+    ensure task.transitions == old(task.transitions) + 1;
+}
+
+instruction approve(task: mut Task, owner: signer) {
+    require owner == task.owner;
+    require task.state == 3;
+    task.state = 4;
+    task.transitions = task.transitions + 1;
+    ensure old(task.state) == 3;
+    ensure task.state == 4;
+    ensure task.transitions == old(task.transitions) + 1;
+}
+
+instruction request_changes(task: mut Task, owner: signer) {
+    require owner == task.owner;
+    require task.state == 3;
+    task.state = 2;
+    task.transitions = task.transitions + 1;
+    ensure old(task.state) == 3;
+    ensure task.state == 2;
+    ensure task.transitions == old(task.transitions) + 1;
+}
+
+instruction cancel(task: mut Task, owner: signer) {
+    require owner == task.owner;
+    require task.state <= 5;
+    task.state = 5;
+    task.transitions = task.transitions + 1;
+    ensure old(task.state) <= 3;
+    ensure task.state == 5;
+    ensure task.transitions == old(task.transitions) + 1;
+}

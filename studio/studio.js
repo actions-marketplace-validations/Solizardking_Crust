@@ -432,6 +432,41 @@ $("compile-native").addEventListener("click", () => runAction(async () => {
 
 // --- Prove a program and show every rule ---
 let proven = null;
+// A read-only summary of an existing receipt, not an independent proof check.
+function describeZ3Receipt(row) {
+  if (!row || row.schema !== "crust/program-proof/v1" || !row.bytes || !Array.isArray(row.rules)) return null;
+  const digest = (value) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value) ? value : "Not recorded";
+  const counts = { proved: 0, broken: 0, unresolved: 0, notRun: 0 };
+  for (const rule of row.rules) {
+    const state = rule && rule.status;
+    if (state === "proved") counts.proved++;
+    else if (state === "broken") counts.broken++;
+    else if (state === "not run" || state === "not_run") counts.notRun++;
+    else counts.unresolved++;
+  }
+  const tool = row.toolchain || {};
+  return {
+    counts, source: digest(row.source_sha256), artifact: digest(row.elf_sha256), compiler: digest(tool.compiler_sha256),
+    bytes: Number.isSafeInteger(row.elf_bytes) && row.elf_bytes > 0 ? String(row.elf_bytes) : "Not recorded",
+    solver: typeof tool.z3 === "string" && tool.z3 ? tool.z3 : "Not recorded",
+    version: typeof tool.crust === "string" && tool.crust ? tool.crust : "Not recorded",
+    network: ["both", "devnet", "mainnet"].includes(row.network) ? row.network : "Not recorded",
+    limits: Array.isArray(row.limits) ? row.limits.filter((x) => typeof x === "string") : [],
+  };
+}
+function renderZ3Receipt(row) {
+  const summary = describeZ3Receipt(row), details = $("z3-receipt-details"), limits = $("z3-receipt-limits");
+  details.replaceChildren(); limits.replaceChildren();
+  if (!summary) { $("z3-receipt-status").textContent = "Receipt format unavailable. No proof claim."; return; }
+  const c = summary.counts;
+  $("z3-receipt-status").textContent = `${c.proved} proved · ${c.broken} refuted · ${c.unresolved} unresolved · ${c.notRun} not run`;
+  for (const [name, value] of [["Source SHA-256", summary.source], ["ELF SHA-256", summary.artifact], ["ELF size (bytes)", summary.bytes], ["Compiler SHA-256", summary.compiler], ["Crust version", summary.version], ["Z3 version", summary.solver], ["Network layout", summary.network]]) {
+    const entry = document.createElement("li"); entry.textContent = `${name}: ${value}`; details.append(entry);
+  }
+  for (const value of summary.limits.length ? summary.limits : ["Not recorded; do not assume full coverage."]) {
+    const entry = document.createElement("li"); entry.textContent = value; limits.append(entry);
+  }
+}
 function showRules(data) {
   proven = data;
   $("rules").hidden = !data;
@@ -451,6 +486,7 @@ function showRules(data) {
     ...row.rules.map((r) => item(r.status, `${r.instruction}: ${r.rule}`, ...(r.status === "proved" ? [] : [r.reason || "no reason given", lineButton(r.line)]),
       ...Object.entries(r.example || {}).filter(([, v]) => v && Object.keys(v).length)
         .map(([k, v]) => `${k}: ` + Object.entries(v).map(([name, x]) => `${name} = ${short(x)}`).join(", ")))));
+  renderZ3Receipt(row);
   $("receipt-command").textContent = `crust program ${getActiveFile().name} --receipt ${data.name}.proof.json`;
 }
 async function proveSource() {

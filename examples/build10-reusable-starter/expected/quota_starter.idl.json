@@ -1,0 +1,257 @@
+{
+  "address": "",
+  "metadata": {
+    "name": "quota_starter",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "init",
+      "discriminator": [
+        220,
+        59,
+        207,
+        236,
+        108,
+        250,
+        47,
+        100
+      ],
+      "accounts": [
+        {
+          "name": "ledger",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "admin",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "operator",
+          "type": "pubkey"
+        },
+        {
+          "name": "cap",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "allocate",
+      "discriminator": [
+        64,
+        38,
+        189,
+        129,
+        24,
+        157,
+        82,
+        136
+      ],
+      "accounts": [
+        {
+          "name": "ledger",
+          "writable": true
+        },
+        {
+          "name": "operator",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "release",
+      "discriminator": [
+        253,
+        249,
+        15,
+        206,
+        28,
+        127,
+        193,
+        241
+      ],
+      "accounts": [
+        {
+          "name": "ledger",
+          "writable": true
+        },
+        {
+          "name": "operator",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "resize_cap",
+      "discriminator": [
+        13,
+        98,
+        143,
+        157,
+        87,
+        64,
+        120,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "ledger",
+          "writable": true
+        },
+        {
+          "name": "admin",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "new_cap",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "advance_epoch",
+      "discriminator": [
+        93,
+        138,
+        234,
+        218,
+        241,
+        230,
+        132,
+        38
+      ],
+      "accounts": [
+        {
+          "name": "ledger",
+          "writable": true
+        },
+        {
+          "name": "admin",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "ticket",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "QuotaLedger",
+      "discriminator": [
+        88,
+        237,
+        244,
+        29,
+        189,
+        33,
+        192,
+        87
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "QuotaLedger",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "operator",
+            "type": "pubkey"
+          },
+          {
+            "name": "cap",
+            "type": "u64"
+          },
+          {
+            "name": "used",
+            "type": "u64"
+          },
+          {
+            "name": "epoch",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Require6000",
+      "msg": "required: operator == ledger.operator"
+    },
+    {
+      "code": 6001,
+      "name": "Require6001",
+      "msg": "required: amount > 0"
+    },
+    {
+      "code": 6002,
+      "name": "Require6002",
+      "msg": "required: amount <= ledger.cap - ledger.used"
+    },
+    {
+      "code": 6003,
+      "name": "Require6003",
+      "msg": "required: operator == ledger.operator"
+    },
+    {
+      "code": 6004,
+      "name": "Require6004",
+      "msg": "required: amount > 0"
+    },
+    {
+      "code": 6005,
+      "name": "Require6005",
+      "msg": "required: amount <= ledger.used"
+    },
+    {
+      "code": 6006,
+      "name": "Require6006",
+      "msg": "required: admin == ledger.admin"
+    },
+    {
+      "code": 6007,
+      "name": "Require6007",
+      "msg": "required: new_cap >= ledger.used"
+    },
+    {
+      "code": 6008,
+      "name": "Require6008",
+      "msg": "required: admin == ledger.admin"
+    },
+    {
+      "code": 6009,
+      "name": "Require6009",
+      "msg": "required: ticket == ledger.epoch"
+    }
+  ]
+}

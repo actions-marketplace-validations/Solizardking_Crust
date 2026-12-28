@@ -1,0 +1,6 @@
+// Unsupported feature probe #05: variable shadowing in the same scope is forbidden.
+fn shadowed(x: u64) -> u64 {
+    let y = x + 1;
+    let y = y + 2;
+    y
+}

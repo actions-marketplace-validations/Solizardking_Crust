@@ -92,6 +92,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--agave-version", choices=("4.3.2", "4.5.2"), default="4.3.2")
     p.add_argument("--validator", type=Path, required=True)
     p.add_argument("--log-dir", type=Path, required=True)
     p.add_argument("--rpc-port", type=int, default=18899)
@@ -102,8 +103,8 @@ def main():
     if not validator.is_file():
         p.error("pass the official solana-test-validator executable")
     version = subprocess.check_output([str(validator), "--version"], text=True, timeout=10)
-    if not re.match(r"solana-test-validator 4\.3\.2\s", version):
-        p.error("expected official Agave test validator 4.3.2")
+    if not re.match(r"solana-test-validator " + re.escape(args.agave_version) + r"\s", version):
+        p.error("expected the selected official Agave test validator")
     elf = build()
     if hashlib.sha256(elf).hexdigest() != PIN:
         p.error("lifecycle ELF drift; nothing started")
@@ -134,7 +135,7 @@ def main():
                 else:
                     raise RuntimeError("validator not healthy")
                 rpc_version = vm.call("getVersion")
-                if rpc_version.get("solana-core") != "4.3.2":
+                if rpc_version.get("solana-core") != args.agave_version:
                     raise RuntimeError("validator RPC version mismatch")
                 data, _ = Pubkey.find_program_address([bytes(pid)], LOADER)
                 program, programdata = vm.get_account(pid), vm.get_account(data)

@@ -1,0 +1,138 @@
+{
+  "schema": "crust/program-proof/v1",
+  "program": "set_scoreboard",
+  "network": "both",
+  "source_sha256": "01db4b5b61155314d49664b235e6aa3155b84115c3f0cb4e1e2b667f2e57e68d",
+  "elf_sha256": "d3f0b8611fe584396d95e2d6bf828a03d521c5b867d580832c308fcdf7f6406b",
+  "elf_bytes": 1408,
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "z3": "5.5.0"
+  },
+  "bytes": {
+    "status": "proved",
+    "paths": 64,
+    "queries": 797
+  },
+  "rules": [
+    {
+      "instruction": "open",
+      "rule": "ensure board.score_a == 0",
+      "line": 25,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "ensure board.score_b == 0",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "ensure board.decided == 0",
+      "line": 27,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always decided <= 1 (board: Board)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always decided == 0 || (score_a >= target && score_a >= score_b + 2) || (score_b >= target && score_b >= score_a + 2) (board: Board)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always decided == 1 || !((score_a >= target && score_a >= score_b + 2) || (score_b >= target && score_b >= score_a + 2)) (board: Board)",
+      "line": 17,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_a",
+      "rule": "ensure board.score_a == old(board.score_a) + 1",
+      "line": 38,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_a",
+      "rule": "ensure board.score_b == old(board.score_b)",
+      "line": 39,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_a",
+      "rule": "always decided <= 1 (board: Board)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_a",
+      "rule": "always decided == 0 || (score_a >= target && score_a >= score_b + 2) || (score_b >= target && score_b >= score_a + 2) (board: Board)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_a",
+      "rule": "always decided == 1 || !((score_a >= target && score_a >= score_b + 2) || (score_b >= target && score_b >= score_a + 2)) (board: Board)",
+      "line": 17,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_a",
+      "rule": "always target == old(target) (board: Board)",
+      "line": 19,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_b",
+      "rule": "ensure board.score_b == old(board.score_b) + 1",
+      "line": 50,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_b",
+      "rule": "ensure board.score_a == old(board.score_a)",
+      "line": 51,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_b",
+      "rule": "always decided <= 1 (board: Board)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_b",
+      "rule": "always decided == 0 || (score_a >= target && score_a >= score_b + 2) || (score_b >= target && score_b >= score_a + 2) (board: Board)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_b",
+      "rule": "always decided == 1 || !((score_a >= target && score_a >= score_b + 2) || (score_b >= target && score_b >= score_a + 2)) (board: Board)",
+      "line": 17,
+      "status": "proved"
+    },
+    {
+      "instruction": "point_b",
+      "rule": "always target == old(target) (board: Board)",
+      "line": 19,
+      "status": "proved"
+    }
+  ],
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "status": "proved",
+  "seconds": 3.3
+}

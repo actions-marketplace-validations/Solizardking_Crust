@@ -1,0 +1,201 @@
+{
+  "schema": "crust/program-proof/v1",
+  "program": "quota_starter",
+  "network": "both",
+  "source_sha256": "d67cb407393b5c1a733049083dc42434a857e81b614fea7bf295511740c454a4",
+  "elf_sha256": "508ad013481be15a33ded5f0042fa9049f4c0e8d4eefcf055d16095cf4b7d170",
+  "elf_bytes": 2776,
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "z3": "5.5.0"
+  },
+  "bytes": {
+    "status": "proved",
+    "paths": 134,
+    "queries": 2254
+  },
+  "rules": [
+    {
+      "instruction": "init",
+      "rule": "ensure ledger.used == 0",
+      "line": 23,
+      "status": "proved"
+    },
+    {
+      "instruction": "init",
+      "rule": "ensure ledger.epoch == 0",
+      "line": 24,
+      "status": "proved"
+    },
+    {
+      "instruction": "init",
+      "rule": "ensure ledger.cap == cap",
+      "line": 25,
+      "status": "proved"
+    },
+    {
+      "instruction": "init",
+      "rule": "always used <= cap (ledger: QuotaLedger)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "allocate",
+      "rule": "ensure ledger.used == old(ledger.used) + amount",
+      "line": 33,
+      "status": "proved"
+    },
+    {
+      "instruction": "allocate",
+      "rule": "ensure ledger.cap == old(ledger.cap)",
+      "line": 34,
+      "status": "proved"
+    },
+    {
+      "instruction": "allocate",
+      "rule": "ensure ledger.epoch == old(ledger.epoch)",
+      "line": 35,
+      "status": "proved"
+    },
+    {
+      "instruction": "allocate",
+      "rule": "always used <= cap (ledger: QuotaLedger)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "allocate",
+      "rule": "always admin == old(admin) (ledger: QuotaLedger)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "allocate",
+      "rule": "always epoch >= old(epoch) (ledger: QuotaLedger)",
+      "line": 16,
+      "status": "proved"
+    },
+    {
+      "instruction": "release",
+      "rule": "ensure ledger.used == old(ledger.used) - amount",
+      "line": 43,
+      "status": "proved"
+    },
+    {
+      "instruction": "release",
+      "rule": "ensure ledger.cap == old(ledger.cap)",
+      "line": 44,
+      "status": "proved"
+    },
+    {
+      "instruction": "release",
+      "rule": "ensure ledger.epoch == old(ledger.epoch)",
+      "line": 45,
+      "status": "proved"
+    },
+    {
+      "instruction": "release",
+      "rule": "always used <= cap (ledger: QuotaLedger)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "release",
+      "rule": "always admin == old(admin) (ledger: QuotaLedger)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "release",
+      "rule": "always epoch >= old(epoch) (ledger: QuotaLedger)",
+      "line": 16,
+      "status": "proved"
+    },
+    {
+      "instruction": "resize_cap",
+      "rule": "ensure ledger.cap == new_cap",
+      "line": 52,
+      "status": "proved"
+    },
+    {
+      "instruction": "resize_cap",
+      "rule": "ensure ledger.used == old(ledger.used)",
+      "line": 53,
+      "status": "proved"
+    },
+    {
+      "instruction": "resize_cap",
+      "rule": "always used <= cap (ledger: QuotaLedger)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "resize_cap",
+      "rule": "always admin == old(admin) (ledger: QuotaLedger)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "resize_cap",
+      "rule": "always epoch >= old(epoch) (ledger: QuotaLedger)",
+      "line": 16,
+      "status": "proved"
+    },
+    {
+      "instruction": "advance_epoch",
+      "rule": "ensure ledger.epoch == old(ledger.epoch) + 1",
+      "line": 61,
+      "status": "proved"
+    },
+    {
+      "instruction": "advance_epoch",
+      "rule": "ensure ledger.used == old(ledger.used)",
+      "line": 62,
+      "status": "proved"
+    },
+    {
+      "instruction": "advance_epoch",
+      "rule": "always used <= cap (ledger: QuotaLedger)",
+      "line": 14,
+      "status": "proved"
+    },
+    {
+      "instruction": "advance_epoch",
+      "rule": "always admin == old(admin) (ledger: QuotaLedger)",
+      "line": 15,
+      "status": "proved"
+    },
+    {
+      "instruction": "advance_epoch",
+      "rule": "always epoch >= old(epoch) (ledger: QuotaLedger)",
+      "line": 16,
+      "status": "proved"
+    },
+    {
+      "instruction": "advance_epoch",
+      "rule": "once ticket per ledger",
+      "line": 60,
+      "status": "proved",
+      "counter": "epoch",
+      "facts": [
+        "advance_epoch: old(ledger.epoch) <= ticket < ledger.epoch",
+        "allocate: ledger.epoch >= old(ledger.epoch)",
+        "release: ledger.epoch >= old(ledger.epoch)",
+        "resize_cap: ledger.epoch >= old(ledger.epoch)"
+      ],
+      "theorem": "Crust.Once.never_twice",
+      "theorem_sha256": "8691e714d6f42c9b0f5a9a39b912557c707beadee47e10c7499e832209c41612"
+    }
+  ],
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "status": "proved",
+  "seconds": 7.4
+}

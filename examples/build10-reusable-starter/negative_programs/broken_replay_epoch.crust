@@ -1,0 +1,24 @@
+// Intentional negative control #2: omits `require ticket == ledger.epoch`
+// before `once ticket per ledger`, which must be rejected by Z3 because the
+// same ticket can be replayed across multiple calls.
+program broken_replay_epoch;
+
+account QuotaLedger {
+    admin: key,
+    epoch: u64,
+
+    always admin == old(admin);
+    always epoch >= old(epoch);
+}
+
+instruction init(ledger: new QuotaLedger, admin: signer) {
+    ledger.admin = admin;
+    ensure ledger.epoch == 0;
+}
+
+instruction advance_epoch(ledger: mut QuotaLedger, admin: signer, ticket: u64) {
+    require admin == ledger.admin;
+    // Deliberate defect: ticket is never bound to the monotonic counter!
+    ledger.epoch = ledger.epoch + 1;
+    once ticket per ledger;
+}

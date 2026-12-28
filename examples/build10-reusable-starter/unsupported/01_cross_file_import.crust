@@ -1,0 +1,6 @@
+// Unsupported feature probe #01: cross-file imports are not supported in Crust.
+use amounts::checked_add;
+
+fn f(a: u64, b: u64) -> u64 {
+    checked_add(a, b)
+}

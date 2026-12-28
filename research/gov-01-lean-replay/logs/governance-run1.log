@@ -1,0 +1,5 @@
+'CrustGovernance.yesCount_bounded' does not depend on any axioms
+'CrustGovernance.ready_requires_endorsement' depends on axioms: [propext]
+'CrustGovernance.ready_requires_review_window' depends on axioms: [propext]
+'CrustGovernance.withdrawn_not_ready' depends on axioms: [propext]
+'CrustGovernance.single_yes_not_endorsed' depends on axioms: [propext, Quot.sound]

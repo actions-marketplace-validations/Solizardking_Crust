@@ -1,0 +1,9 @@
+// Unsupported feature probe #03: aggregate `struct` types are not supported in fn modules.
+struct Pair {
+    a: u64,
+    b: u64,
+}
+
+fn id(x: u64) -> u64 {
+    x
+}

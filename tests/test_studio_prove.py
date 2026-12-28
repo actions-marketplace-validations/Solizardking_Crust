@@ -72,6 +72,15 @@ class PageTest(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertIn('<option value="sbpf-program">', PAGE)
 
+    def test_z3_receipt_view_names_scope_and_provenance(self):
+        self.assertIn('Proof receipt explained · Z3', PAGE)
+        self.assertIn('does not perform an independent proof', PAGE)
+        self.assertIn('describeZ3Receipt(row)', SCRIPT)
+        for field in ('source_sha256', 'elf_sha256', 'compiler_sha256', 'row.limits'):
+            self.assertIn(field, SCRIPT)
+        self.assertIn('counts.unresolved++', SCRIPT)
+        self.assertIn('counts.notRun++', SCRIPT)
+
     def test_every_studio_link_opens_a_program_it_has(self):
         known, seen = {p["id"] for p in programs()}, set()
         for path in ("README.md", "SKILL.md", "docs/FIVE-MINUTES.md", "docs/write-a-program.md", "examples/programs/README.md",

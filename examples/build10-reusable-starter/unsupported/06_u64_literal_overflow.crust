@@ -1,0 +1,4 @@
+// Unsupported feature probe #06: integer literal above U64_MAX fails at compile time.
+fn too_big() -> u64 {
+    18446744073709551616
+}

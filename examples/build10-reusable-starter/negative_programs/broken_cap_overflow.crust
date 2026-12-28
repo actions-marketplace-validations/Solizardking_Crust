@@ -1,0 +1,28 @@
+// Intentional negative control #1: omits `require amount <= ledger.cap - ledger.used`
+// in `allocate`, which must be rejected by Z3 with a concrete counterexample
+// violating `always used <= cap`.
+program broken_cap_overflow;
+
+account QuotaLedger {
+    admin: key,
+    operator: key,
+    cap: u64,
+    used: u64,
+
+    always used <= cap;
+    always admin == old(admin);
+}
+
+instruction init(ledger: new QuotaLedger, admin: signer, operator: key, cap: u64) {
+    ledger.admin = admin;
+    ledger.operator = operator;
+    ledger.cap = cap;
+    ensure ledger.used == 0;
+}
+
+instruction allocate(ledger: mut QuotaLedger, operator: signer, amount: u64) {
+    require operator == ledger.operator;
+    require amount > 0;
+    // Deliberate defect: missing capacity check!
+    ledger.used = ledger.used + amount;
+}

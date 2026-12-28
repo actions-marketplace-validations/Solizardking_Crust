@@ -38,12 +38,12 @@ function slot(id, status, contributor_id, extra = {}) {
 // 64 accepted fictional slots, like the live board count, all belonging to nobody in these tests.
 const filler = (n, status = "accepted") => Array.from({ length: n }, (_, i) => slot("filler-" + status + "-" + i, status, 800000 + i));
 
-async function start(t, { slots, configured = true, gh = {}, source = "github:fictional@main" } = {}) {
+async function start(t, { slots, configured = true, gh = {}, source = "github:fictional@main", allowed = [LEGACY, PROSPECTIVE, NOT_STARRED, STRANGER] } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cutover-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const board = { state: { ledger: { slots }, source }, ensure: async () => {}, refresh: async () => {}, listeners: new Set() };
   const env = configured ? { CLAIMS_DIR: dir, CLAIMS_KEY: "cd".repeat(32), CLAIMS_OWNER_ID: String(OWNER),
-    GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec", SITE_URL: "http://127.0.0.1:1" } : {};
+    CLAIMS_ALLOWED_CONTRIBUTOR_IDS: allowed.join(","), GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec", SITE_URL: "http://127.0.0.1:1" } : {};
   let who = null;
   const github = async (url, opt) => {
     if (url.endsWith("/access_token")) return Response.json({ access_token: "tok-fictional" });
@@ -95,9 +95,10 @@ test("cutover rule: claims_open needs the form AND 100 accepted; form availabili
   assert.equal(at64.universal_claims_open, false);
   assert.equal(at64.claims_open, false);
   assert.equal(claimsCutover(filler(99), true).claims_open, false);
-  assert.equal(claimsCutover([...filler(99), slot("p", "paid", 1)], true).claims_open, true); // paid slots were accepted
-  assert.equal(claimsCutover(filler(100), true).claims_open, true);
-  const noForm = claimsCutover(filler(100), false);
+  assert.equal(claimsCutover([...filler(99), slot("p", "paid", 1)], true).claims_open, false); // owner has not opened
+  assert.equal(claimsCutover(filler(100), true).claims_open, false);
+  assert.equal(claimsCutover(filler(100), true, true).claims_open, true);
+  const noForm = claimsCutover(filler(100), false, true);
   assert.equal(noForm.claim_form_available, false);
   assert.equal(noForm.claims_open, false);
 });
@@ -119,7 +120,7 @@ test("bundled ledger: server matches ledger accepted count, payout channel is th
   const j = await (await fetch("http://127.0.0.1:" + server.address().port + "/api/bounties")).json();
   assert.equal(j.totals.accepted_slots, expectedAccepted);
   assert.equal(j.claim_form_available, false); // claims not configured in this test process
-  assert.equal(j.universal_claims_open, expectedForCutover >= 100);
+  assert.equal(j.universal_claims_open, false);
   assert.equal(j.claims_open, false);
   assert.equal(j.universal_claims_threshold, 100);
   assert.equal(j.payout_deadline, "2026-12-30");
@@ -195,4 +196,14 @@ test("unavailable: claim form not configured, or ledger not loadable from GitHub
   const stale = await start(t, { slots: boardSlots(), source: "local:bundled" });
   const legacy = (await stale.signIn(LEGACY)).cookie;
   assert.equal((await stale.post("/api/claims/legacy-optional", legacy, good)).status, 503);
+});
+
+
+test("owner closed and cohort restrictions preserve accepted work", async (t) => {
+ const s = await start(t, {slots: boardSlots(), allowed: []});
+ const legacy=(await s.signIn(LEGACY)).cookie;
+ const me=await (await s.go("/api/claims/me",{headers:{cookie:legacy}})).json();
+ assert.equal(me.slots.find(x=>x.slot_id==="legacy-optional").claim_window_open,false);
+ assert.equal((await s.post("/api/claims/legacy-optional",legacy,good)).status,409);
+ assert.equal((await s.review()).claims.length,0);
 });

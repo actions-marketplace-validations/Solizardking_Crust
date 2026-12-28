@@ -1,0 +1,183 @@
+{
+  "slot": "GOV-01",
+  "issue": "https://github.com/Solizardking/Crust/issues/822",
+  "source_repo": "https://github.com/Solizardking/percolator-crust",
+  "source_pr": 41,
+  "pinned_commit": "b52ebca693586ebba8f1c7ddb6f96cde0b59176f",
+  "run_utc": "2026-12-27T14:50:35Z",
+  "checks": {
+    "pinned_commit": {
+      "pass": true,
+      "head": "b52ebca693586ebba8f1c7ddb6f96cde0b59176f",
+      "expected": "b52ebca693586ebba8f1c7ddb6f96cde0b59176f"
+    },
+    "source_sha256": {
+      "pass": true,
+      "observed": {
+        "Governance.lean": "35a0458538a1c00762b6b141ce6e737b3bf3de92da8f49ac9487da9ccd50c764",
+        "Review.lean": "5d6650ee97a2a3e54375901dd6d15fe7fd4d38e0ffa8257715c2c10548628f6a"
+      },
+      "expected": {
+        "Governance.lean": "35a0458538a1c00762b6b141ce6e737b3bf3de92da8f49ac9487da9ccd50c764",
+        "Review.lean": "5d6650ee97a2a3e54375901dd6d15fe7fd4d38e0ffa8257715c2c10548628f6a"
+      }
+    },
+    "lean_version_4_36_0": {
+      "pass": true,
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+    },
+    "no_sorry_admit_native_decide_unsafe": {
+      "pass": true,
+      "found": []
+    },
+    "lean_governance_run1": {
+      "pass": true,
+      "exit": 0
+    },
+    "lean_review_run1": {
+      "pass": true,
+      "exit": 0
+    },
+    "leanchecker_run1": {
+      "pass": true,
+      "exit": 0,
+      "output_bytes": 0
+    },
+    "fixture_eval_162_14_true": {
+      "pass": true,
+      "eval": [
+        "162",
+        "14",
+        "true"
+      ]
+    },
+    "lean_governance_run2": {
+      "pass": true,
+      "exit": 0
+    },
+    "lean_review_run2": {
+      "pass": true,
+      "exit": 0
+    },
+    "leanchecker_run2": {
+      "pass": true,
+      "exit": 0,
+      "output_bytes": 0
+    },
+    "two_runs_byte_identical_logs": {
+      "pass": true
+    },
+    "negative_control_threshold_2_to_3": {
+      "pass": true,
+      "exit": 1
+    },
+    "negative_control_example_flipped": {
+      "pass": true,
+      "exit": 1
+    },
+    "theorem_axioms": {
+      "pass": true,
+      "observed": {
+        "yesCount_bounded": [],
+        "ready_requires_endorsement": [
+          "propext"
+        ],
+        "ready_requires_review_window": [
+          "propext"
+        ],
+        "withdrawn_not_ready": [
+          "propext"
+        ],
+        "single_yes_not_endorsed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "ready_iff_display": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      "expected": {
+        "yesCount_bounded": [],
+        "ready_requires_endorsement": [
+          "propext"
+        ],
+        "ready_requires_review_window": [
+          "propext"
+        ],
+        "withdrawn_not_ready": [
+          "propext"
+        ],
+        "single_yes_not_endorsed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "ready_iff_display": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    },
+    "python_oracle_162": {
+      "pass": true,
+      "cases": 162,
+      "ready": 14,
+      "all_agree": true,
+      "status_counts": {
+        "pendingEndorsement": 60,
+        "pendingReviewWindow": 7,
+        "readyForHumanReview": 14,
+        "withdrawn": 81
+      }
+    }
+  },
+  "source_sha256": {
+    "Governance.lean": "35a0458538a1c00762b6b141ce6e737b3bf3de92da8f49ac9487da9ccd50c764",
+    "Review.lean": "5d6650ee97a2a3e54375901dd6d15fe7fd4d38e0ffa8257715c2c10548628f6a"
+  },
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "theorems": {
+    "yesCount_bounded": {
+      "axioms": []
+    },
+    "ready_requires_endorsement": {
+      "axioms": [
+        "propext"
+      ]
+    },
+    "ready_requires_review_window": {
+      "axioms": [
+        "propext"
+      ]
+    },
+    "withdrawn_not_ready": {
+      "axioms": [
+        "propext"
+      ]
+    },
+    "single_yes_not_endorsed": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "ready_iff_display": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    }
+  },
+  "python_oracle": {
+    "cases": 162,
+    "ready": 14,
+    "all_agree": true,
+    "status_counts": {
+      "pendingEndorsement": 60,
+      "pendingReviewWindow": 7,
+      "readyForHumanReview": 14,
+      "withdrawn": 81
+    }
+  },
+  "verdict": "pass"
+}

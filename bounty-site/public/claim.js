@@ -83,6 +83,7 @@
     if (slot.status === "paid") box.append(p("Paid."));
     else if (claim && claim.status === "approved") box.append(p("Approved and waiting for payment. The address is now locked."));
     else if (claim && claim.status === "submitted") box.append(p("Waiting for review. A second submission is not accepted and does not change this claim. If it must change, ask the maintainer to reopen it."));
+    else if (slot.claim_window_open !== true) box.append(p("Your claim window is not open yet. Accepted work stays accepted.", "fine"));
     else {
       if (claim) box.append(p("The maintainer reopened this claim. Please check it and submit it again."));
       box.append(form(slot));

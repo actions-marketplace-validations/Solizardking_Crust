@@ -1,6 +1,6 @@
 {
   "schema": "crust/contributor-directory/v1",
-  "snapshot": "2026-12-27T14:13:11Z",
+  "snapshot": "2026-12-27T23:44:40Z",
   "contributors": [
     {
       "github": "0sumTX",
@@ -190,10 +190,28 @@
           "slot_id": "DEFAI-01",
           "title": "DeFAI: Native stake lifecycle interoperability",
           "issue": "https://github.com/Solizardking/Crust/issues/811",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/817",
+            "https://github.com/Solizardking/Crust/pull/817#issuecomment-8123064884",
+            "https://github.com/Solizardking/Crust/issues/811#issuecomment-8122310790"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "arin30",
+      "bounties": [
+        {
+          "slot_id": "IMP-02",
+          "title": "Imperial × Crust: fictional market-record normalization",
+          "issue": "https://github.com/Solizardking/Crust/issues/765",
           "status": "active",
           "reward_sol": 0.25,
           "references": [
-            "https://github.com/Solizardking/Crust/issues/811#issuecomment-8122310790"
+            "https://github.com/Solizardking/Crust/issues/765#issuecomment-8129722861"
           ]
         }
       ],
@@ -264,6 +282,22 @@
       "community_entries": []
     },
     {
+      "github": "bay37-ai",
+      "bounties": [
+        {
+          "slot_id": "DEFAI-03",
+          "title": "DeFAI: Raydium and Orca farm discovery and provenance",
+          "issue": "https://github.com/Solizardking/Crust/issues/813",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/813#issuecomment-8123982295"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "bebek22-jpg",
       "bounties": [
         {
@@ -274,6 +308,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/764#issuecomment-8099863454"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "BIGNABS7",
+      "bounties": [
+        {
+          "slot_id": "BUILD-03",
+          "title": "Native Builder: Task status state machine",
+          "issue": "https://github.com/Solizardking/Crust/issues/727",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/727#issuecomment-8123981863"
           ]
         }
       ],
@@ -542,6 +592,38 @@
       "community_entries": []
     },
     {
+      "github": "daud9",
+      "bounties": [
+        {
+          "slot_id": "CQ-03",
+          "title": "CQ race: kjq 0.2.0 / Kova 0.3.0 matched comparison",
+          "issue": "https://github.com/Solizardking/Crust/issues/883",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/883#issuecomment-8129722396"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "deliremzi80",
+      "bounties": [
+        {
+          "slot_id": "CQ-04",
+          "title": "CQ race: native query pipeline optimization",
+          "issue": "https://github.com/Solizardking/Crust/issues/884",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/884#issuecomment-8129722621"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "deveshreddyp",
       "bounties": [
         {
@@ -762,6 +844,22 @@
       "community_entries": []
     },
     {
+      "github": "flyingspud90-ux",
+      "bounties": [
+        {
+          "slot_id": "DGP-01",
+          "title": "Crust DeFi Grand Prix: newcomer benchmark reproduction",
+          "issue": "https://github.com/Solizardking/Crust/issues/869",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/808#issuecomment-8125111766"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "franklin52448-max",
       "bounties": [
         {
@@ -832,9 +930,11 @@
           "slot_id": "GOV-01",
           "title": "Percolator Governance: independent Lean advisory model replay",
           "issue": "https://github.com/Solizardking/Crust/issues/822",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/852",
+            "https://github.com/Solizardking/Crust/pull/852#issuecomment-8123982554",
             "https://github.com/Solizardking/Crust/issues/822#issuecomment-8122311283"
           ]
         }
@@ -876,6 +976,22 @@
       "community_entries": []
     },
     {
+      "github": "iamMrbeef",
+      "bounties": [
+        {
+          "slot_id": "DEFAI-06",
+          "title": "DeFAI: Read-only DeFAI MCP and independent conformance",
+          "issue": "https://github.com/Solizardking/Crust/issues/816",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/816#issuecomment-8133364150"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "imansetiadi27",
       "bounties": [
         {
@@ -900,9 +1016,10 @@
           "slot_id": "BUILD-06",
           "title": "Native Builder: Ticket reservation allocation",
           "issue": "https://github.com/Solizardking/Crust/issues/730",
-          "status": "active",
+          "status": "accepted",
           "reward_sol": 0.25,
           "references": [
+            "https://github.com/Solizardking/Crust/pull/890",
             "https://github.com/Solizardking/Crust/issues/730#issuecomment-8122310619"
           ]
         }
@@ -1027,6 +1144,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/726#issuecomment-8122289761"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "mahofmahof",
+      "bounties": [
+        {
+          "slot_id": "GOV-04",
+          "title": "Crust × Lean × AnTT reproducibility",
+          "issue": "https://github.com/Solizardking/Crust/issues/826",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/826#issuecomment-8123988396"
           ]
         }
       ],
@@ -1185,6 +1318,22 @@
             "https://github.com/Solizardking/Crust/pull/695",
             "https://github.com/Solizardking/Crust/pull/695#issuecomment-8094910912",
             "https://github.com/Solizardking/Crust/issues/649#issuecomment-8084468648"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "neroisagod-jpg",
+      "bounties": [
+        {
+          "slot_id": "CV-03",
+          "title": "Independent Crust client assurance and Devnet readiness",
+          "issue": "https://github.com/Solizardking/Crust/issues/861",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/861#issuecomment-8129722159"
           ]
         }
       ],
@@ -1549,6 +1698,22 @@
       "community_entries": []
     },
     {
+      "github": "saripanter1",
+      "bounties": [
+        {
+          "slot_id": "DEFAI-02",
+          "title": "DeFAI: Crust stake accounting and proof receipts",
+          "issue": "https://github.com/Solizardking/Crust/issues/812",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/812#issuecomment-8123982074"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "satoshi891102",
       "bounties": [
         {
@@ -1629,6 +1794,38 @@
             "https://github.com/Solizardking/Crust/pull/776",
             "https://github.com/Solizardking/Crust/pull/776#issuecomment-8099851222",
             "https://github.com/Solizardking/Crust/issues/713#issuecomment-8097801130"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "Sir1usZ",
+      "bounties": [
+        {
+          "slot_id": "BUILD-10",
+          "title": "Native Builder: Reusable stdlib contribution or builder template",
+          "issue": "https://github.com/Solizardking/Crust/issues/734",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/734#issuecomment-8129723539"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "tamagoxx",
+      "bounties": [
+        {
+          "slot_id": "BUILD-08",
+          "title": "Native Builder: Two-asset pool accounting teaching model",
+          "issue": "https://github.com/Solizardking/Crust/issues/732",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/732#issuecomment-8133363923"
           ]
         }
       ],
@@ -1855,6 +2052,28 @@
             "https://github.com/Solizardking/Crust/issues/763#issuecomment-8099851558",
             "https://github.com/Solizardking/Crust/issues/763#issuecomment-8098918708"
           ]
+        },
+        {
+          "slot_id": "CV-01",
+          "title": "Crust-native state and storage research",
+          "issue": "https://github.com/Solizardking/Crust/issues/859",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/868",
+            "https://github.com/Solizardking/Crust/pull/868#issuecomment-8125441306",
+            "https://github.com/Solizardking/Crust/issues/859#issuecomment-8124815440"
+          ]
+        },
+        {
+          "slot_id": "CV-02",
+          "title": "Crust-native portable host interface and reproducibility",
+          "issue": "https://github.com/Solizardking/Crust/issues/860",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/860#issuecomment-8125483544"
+          ]
         }
       ],
       "community_entries": []
@@ -1890,6 +2109,22 @@
             "https://github.com/Solizardking/Crust/pull/476",
             "https://github.com/Solizardking/Crust/pull/476#issuecomment-8074491505",
             "https://github.com/Solizardking/Crust/issues/335#issuecomment-8042577286"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "xoqls0720",
+      "bounties": [
+        {
+          "slot_id": "GOV-03",
+          "title": "Fictional governance dashboard",
+          "issue": "https://github.com/Solizardking/Crust/issues/825",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/825#issuecomment-8129723108"
           ]
         }
       ],
@@ -1943,6 +2178,22 @@
       "community_entries": []
     },
     {
+      "github": "zhangtianruiwork-droid",
+      "bounties": [
+        {
+          "slot_id": "PERPS-04",
+          "title": "Crust Perps: host performance",
+          "issue": "https://github.com/Solizardking/Crust/issues/762",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/762#issuecomment-8129723331"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "zxc583700871",
       "bounties": [
         {
@@ -1953,6 +2204,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/crust-svm/issues/6#issuecomment-8037016231"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "zynthlabsio",
+      "bounties": [
+        {
+          "slot_id": "CQ-02",
+          "title": "CQ race: jq 1.8.2 independent 38-case reproduction",
+          "issue": "https://github.com/Solizardking/Crust/issues/882",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/882#issuecomment-8129721967"
           ]
         }
       ],

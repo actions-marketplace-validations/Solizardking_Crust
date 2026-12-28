@@ -1,0 +1,4 @@
+# Provenance evidence: preserve bytes exactly. These files are hashed
+# (SHA-256) by manifest.json / verify-artifact.ps1, so no EOL conversion
+# may ever be applied to them on checkout.
+* -text

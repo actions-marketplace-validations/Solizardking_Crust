@@ -1,0 +1,52 @@
+// BROKEN variant (negative control): point_a does not check that the set is still undecided.
+// set_scoreboard: a fictional rally-point set (table-tennis style scoring).
+// A side wins the set when it has at least `target` points and leads by two.
+// Once the set is decided, every further point is refused, so the recorded
+// final score never changes. Synthetic data only; nothing is deployed.
+program set_scoreboard;
+
+account Board {
+    target: u64,
+    score_a: u64,
+    score_b: u64,
+    decided: u64,
+
+    // A decided set always has a winner: one side reached the target and leads by two.
+    always decided <= 1;
+    always decided == 0 || (score_a >= target && score_a >= score_b + 2) || (score_b >= target && score_b >= score_a + 2);
+    // Conversely, a set that has a winner is always marked decided, so no later point is accepted.
+    always decided == 1 || !((score_a >= target && score_a >= score_b + 2) || (score_b >= target && score_b >= score_a + 2));
+    // The target chosen at open never changes.
+    always target == old(target);
+}
+
+instruction open(board: new Board, target: u64) {
+    require target > 0;
+    board.target = target;
+    ensure board.score_a == 0;
+    ensure board.score_b == 0;
+    ensure board.decided == 0;
+}
+
+instruction point_a(board: mut Board) {
+    board.score_a = board.score_a + 1;
+    if board.score_a >= board.target && board.score_a >= board.score_b + 2 {
+        board.decided = 1;
+    } else {
+        board.decided = 0;
+    }
+    ensure board.score_a == old(board.score_a) + 1;
+    ensure board.score_b == old(board.score_b);
+}
+
+instruction point_b(board: mut Board) {
+    require board.decided == 0;
+    board.score_b = board.score_b + 1;
+    if board.score_b >= board.target && board.score_b >= board.score_a + 2 {
+        board.decided = 1;
+    } else {
+        board.decided = 0;
+    }
+    ensure board.score_b == old(board.score_b) + 1;
+    ensure board.score_a == old(board.score_a);
+}

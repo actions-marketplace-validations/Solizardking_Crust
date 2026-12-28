@@ -1,0 +1,66 @@
+// A bounded fictional ticket reservation ledger.
+// Seats are either held (waiting for payment) or confirmed, and the two
+// together never exceed the venue capacity, so a cancelled seat can be
+// allocated again while a confirmed seat can never be sold twice.
+// This program keeps a fictional ledger. It sells no real tickets.
+program ticket_reservation;
+
+account Event {
+    owner: key,
+    capacity: u64,
+    held: u64,
+    confirmed: u64,
+
+    // Rules that hold for every event, forever.
+    always held + confirmed <= capacity;
+    always owner == old(owner);
+}
+
+instruction open(event: new Event, owner: signer, capacity: u64) {
+    event.owner = owner;
+    event.capacity = capacity;
+    ensure event.held == 0;
+    ensure event.confirmed == 0;
+}
+
+instruction hold(event: mut Event, count: u64) {
+    require count > 0;
+    require count <= event.capacity - event.held - event.confirmed;
+    event.held = event.held + count;
+    ensure event.held == old(event.held) + count;
+    ensure event.confirmed == old(event.confirmed);
+}
+
+instruction release_hold(event: mut Event, count: u64) {
+    require count > 0;
+    require count <= event.held;
+    event.held = event.held - count;
+    ensure event.held == old(event.held) - count;
+    ensure event.confirmed == old(event.confirmed);
+}
+
+instruction confirm(event: mut Event, count: u64) {
+    require count > 0;
+    require count <= event.held;
+    event.held = event.held - count;
+    event.confirmed = event.confirmed + count;
+    ensure event.held == old(event.held) - count;
+    ensure event.confirmed == old(event.confirmed) + count;
+}
+
+instruction cancel(event: mut Event, count: u64) {
+    require count > 0;
+    require count <= event.confirmed;
+    event.confirmed = event.confirmed - count;
+    ensure event.confirmed == old(event.confirmed) - count;
+    ensure event.held == old(event.held);
+}
+
+instruction resize(event: mut Event, owner: signer, new_capacity: u64) {
+    require owner == event.owner;
+    require new_capacity >= event.held + event.confirmed;
+    event.capacity = new_capacity;
+    ensure event.capacity == new_capacity;
+    ensure event.held == old(event.held);
+    ensure event.confirmed == old(event.confirmed);
+}

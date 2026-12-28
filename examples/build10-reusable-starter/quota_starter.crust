@@ -1,0 +1,63 @@
+// Reusable Crust program starter: fictional bounded quota & monotonic epoch ledger.
+// Strictly local bookkeeping example: holds no real SOL, moves no funds, and
+// demonstrates account invariants (`always`), postconditions (`ensure`), and
+// single-use monotonic epoch replay protection (`once`).
+program quota_starter;
+
+account QuotaLedger {
+    admin: key,
+    operator: key,
+    cap: u64,
+    used: u64,
+    epoch: u64,
+
+    always used <= cap;
+    always admin == old(admin);
+    always epoch >= old(epoch);
+}
+
+instruction init(ledger: new QuotaLedger, admin: signer, operator: key, cap: u64) {
+    ledger.admin = admin;
+    ledger.operator = operator;
+    ledger.cap = cap;
+    ensure ledger.used == 0;
+    ensure ledger.epoch == 0;
+    ensure ledger.cap == cap;
+}
+
+instruction allocate(ledger: mut QuotaLedger, operator: signer, amount: u64) {
+    require operator == ledger.operator;
+    require amount > 0;
+    require amount <= ledger.cap - ledger.used;
+    ledger.used = ledger.used + amount;
+    ensure ledger.used == old(ledger.used) + amount;
+    ensure ledger.cap == old(ledger.cap);
+    ensure ledger.epoch == old(ledger.epoch);
+}
+
+instruction release(ledger: mut QuotaLedger, operator: signer, amount: u64) {
+    require operator == ledger.operator;
+    require amount > 0;
+    require amount <= ledger.used;
+    ledger.used = ledger.used - amount;
+    ensure ledger.used == old(ledger.used) - amount;
+    ensure ledger.cap == old(ledger.cap);
+    ensure ledger.epoch == old(ledger.epoch);
+}
+
+instruction resize_cap(ledger: mut QuotaLedger, admin: signer, new_cap: u64) {
+    require admin == ledger.admin;
+    require new_cap >= ledger.used;
+    ledger.cap = new_cap;
+    ensure ledger.cap == new_cap;
+    ensure ledger.used == old(ledger.used);
+}
+
+instruction advance_epoch(ledger: mut QuotaLedger, admin: signer, ticket: u64) {
+    require admin == ledger.admin;
+    require ticket == ledger.epoch;
+    ledger.epoch = ledger.epoch + 1;
+    once ticket per ledger;
+    ensure ledger.epoch == old(ledger.epoch) + 1;
+    ensure ledger.used == old(ledger.used);
+}

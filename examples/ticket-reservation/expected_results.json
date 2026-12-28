@@ -1,0 +1,414 @@
+{
+ "about": "Expected results for the fictional ticket reservation ledger, produced by the independent integer reference in reference/ticket_ref.py. No Crust import.",
+ "cases": [
+  {
+   "name": "zero-capacity",
+   "rows": [
+    {
+     "capacity": 0,
+     "confirmed": 0,
+     "held": 0,
+     "op": "hold",
+     "refusal": "hold:exceeds_available",
+     "status": "refused",
+     "step": 0
+    }
+   ]
+  },
+  {
+   "name": "hold-to-capacity-then-confirm",
+   "rows": [
+    {
+     "capacity": 10,
+     "confirmed": 0,
+     "held": 10,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 10,
+     "confirmed": 10,
+     "held": 0,
+     "op": "confirm",
+     "refusal": null,
+     "status": "accepted",
+     "step": 1
+    },
+    {
+     "capacity": 10,
+     "confirmed": 10,
+     "held": 0,
+     "op": "hold",
+     "refusal": "hold:exceeds_available",
+     "status": "refused",
+     "step": 2
+    }
+   ]
+  },
+  {
+   "name": "hold-one-over-available",
+   "rows": [
+    {
+     "capacity": 10,
+     "confirmed": 0,
+     "held": 10,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 10,
+     "confirmed": 0,
+     "held": 10,
+     "op": "hold",
+     "refusal": "hold:exceeds_available",
+     "status": "refused",
+     "step": 1
+    }
+   ]
+  },
+  {
+   "name": "hold-after-confirmed",
+   "rows": [
+    {
+     "capacity": 10,
+     "confirmed": 0,
+     "held": 6,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 10,
+     "confirmed": 4,
+     "held": 2,
+     "op": "confirm",
+     "refusal": null,
+     "status": "accepted",
+     "step": 1
+    },
+    {
+     "capacity": 10,
+     "confirmed": 4,
+     "held": 2,
+     "op": "hold",
+     "refusal": "hold:exceeds_available",
+     "status": "refused",
+     "step": 2
+    },
+    {
+     "capacity": 10,
+     "confirmed": 4,
+     "held": 6,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 3
+    }
+   ]
+  },
+  {
+   "name": "cancel-then-reallocate",
+   "rows": [
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 3,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 5,
+     "confirmed": 3,
+     "held": 0,
+     "op": "confirm",
+     "refusal": null,
+     "status": "accepted",
+     "step": 1
+    },
+    {
+     "capacity": 5,
+     "confirmed": 1,
+     "held": 0,
+     "op": "cancel",
+     "refusal": null,
+     "status": "accepted",
+     "step": 2
+    },
+    {
+     "capacity": 5,
+     "confirmed": 1,
+     "held": 2,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 3
+    }
+   ]
+  },
+  {
+   "name": "cancel-more-than-confirmed",
+   "rows": [
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 2,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 5,
+     "confirmed": 2,
+     "held": 0,
+     "op": "confirm",
+     "refusal": null,
+     "status": "accepted",
+     "step": 1
+    },
+    {
+     "capacity": 5,
+     "confirmed": 2,
+     "held": 0,
+     "op": "cancel",
+     "refusal": "cancel:exceeds_confirmed",
+     "status": "refused",
+     "step": 2
+    }
+   ]
+  },
+  {
+   "name": "release-more-than-held",
+   "rows": [
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 2,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 2,
+     "op": "release_hold",
+     "refusal": "release_hold:exceeds_held",
+     "status": "refused",
+     "step": 1
+    }
+   ]
+  },
+  {
+   "name": "confirm-more-than-held",
+   "rows": [
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 2,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 2,
+     "op": "confirm",
+     "refusal": "confirm:exceeds_held",
+     "status": "refused",
+     "step": 1
+    }
+   ]
+  },
+  {
+   "name": "zero-count-operations",
+   "rows": [
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 5,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 5,
+     "op": "hold",
+     "refusal": "hold:zero_count",
+     "status": "refused",
+     "step": 1
+    },
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 5,
+     "op": "release_hold",
+     "refusal": "release_hold:zero_count",
+     "status": "refused",
+     "step": 2
+    },
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 5,
+     "op": "confirm",
+     "refusal": "confirm:zero_count",
+     "status": "refused",
+     "step": 3
+    },
+    {
+     "capacity": 5,
+     "confirmed": 0,
+     "held": 5,
+     "op": "cancel",
+     "refusal": "cancel:zero_count",
+     "status": "refused",
+     "step": 4
+    }
+   ]
+  },
+  {
+   "name": "wrong-signer-resize",
+   "rows": [
+    {
+     "capacity": 10,
+     "confirmed": 0,
+     "held": 0,
+     "op": "resize",
+     "refusal": "resize:not_owner",
+     "status": "refused",
+     "step": 0
+    },
+    {
+     "capacity": 12,
+     "confirmed": 0,
+     "held": 0,
+     "op": "resize",
+     "refusal": null,
+     "status": "accepted",
+     "step": 1
+    }
+   ]
+  },
+  {
+   "name": "shrink-below-sold",
+   "rows": [
+    {
+     "capacity": 10,
+     "confirmed": 0,
+     "held": 5,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 10,
+     "confirmed": 3,
+     "held": 2,
+     "op": "confirm",
+     "refusal": null,
+     "status": "accepted",
+     "step": 1
+    },
+    {
+     "capacity": 7,
+     "confirmed": 3,
+     "held": 2,
+     "op": "resize",
+     "refusal": null,
+     "status": "accepted",
+     "step": 2
+    },
+    {
+     "capacity": 8,
+     "confirmed": 3,
+     "held": 2,
+     "op": "resize",
+     "refusal": null,
+     "status": "accepted",
+     "step": 3
+    }
+   ]
+  },
+  {
+   "name": "mixed-day",
+   "rows": [
+    {
+     "capacity": 8,
+     "confirmed": 0,
+     "held": 4,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 0
+    },
+    {
+     "capacity": 8,
+     "confirmed": 2,
+     "held": 2,
+     "op": "confirm",
+     "refusal": null,
+     "status": "accepted",
+     "step": 1
+    },
+    {
+     "capacity": 8,
+     "confirmed": 2,
+     "held": 5,
+     "op": "hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 2
+    },
+    {
+     "capacity": 8,
+     "confirmed": 2,
+     "held": 4,
+     "op": "release_hold",
+     "refusal": null,
+     "status": "accepted",
+     "step": 3
+    },
+    {
+     "capacity": 8,
+     "confirmed": 1,
+     "held": 4,
+     "op": "cancel",
+     "refusal": null,
+     "status": "accepted",
+     "step": 4
+    },
+    {
+     "capacity": 8,
+     "confirmed": 4,
+     "held": 1,
+     "op": "confirm",
+     "refusal": null,
+     "status": "accepted",
+     "step": 5
+    }
+   ]
+  }
+ ],
+ "schema": "ticket-reservation-expected/v1",
+ "sweep": {
+  "accepted": 172,
+  "refused": 203,
+  "sequences": 125,
+  "steps": 375
+ }
+}

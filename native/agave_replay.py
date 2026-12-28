@@ -49,13 +49,14 @@ def fixtures():
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--agave-version", choices=("4.3.2", "4.5.2"), default="4.3.2")
     p.add_argument("--validator", required=True)
     p.add_argument("--elf", type=Path, required=True)
     p.add_argument("--rpc-port", type=int, default=18899)
     p.add_argument("--log-dir", type=Path, required=True)
     a = p.parse_args()
     if not a.validator.strip():
-        p.error("--validator is empty: install official Agave 4.3.2 on a supported host and pass its executable path")
+        p.error("--validator is empty: install the selected official Agave version on a supported host and pass its executable path")
     validator = Path(a.validator).expanduser().resolve()
     if not validator.is_file() or not os.access(validator, os.X_OK):
         p.error(f"--validator is not an executable file: {validator}")
@@ -67,8 +68,8 @@ def main():
         version = subprocess.check_output([str(validator), "--version"], text=True, timeout=10)
     except (OSError, subprocess.SubprocessError) as exc:
         p.error(f"could not run --validator: {exc}")
-    if not re.match(r"solana-test-validator 4\.3\.2\s", version):
-        raise SystemExit("Expected the official Agave 4.3.2 test validator")
+    if not re.match(r"solana-test-validator " + re.escape(a.agave_version) + r"\s", version):
+        raise SystemExit("Expected the selected official Agave test validator")
     from solders.hash import Hash
     from solders.instruction import Instruction
     from solders.message import Message
@@ -104,7 +105,7 @@ def main():
                 else:
                     raise RuntimeError(f"health timed out; see {logname}")
                 version_rpc = rpc(port, "getVersion")
-                if version_rpc.get("solana-core") != "4.3.2":
+                if version_rpc.get("solana-core") != a.agave_version:
                     raise RuntimeError("unexpected local RPC version")
                 genesis = rpc(port, "getGenesisHash")
                 loader = Pubkey.from_string("BPFLoaderUpgradeab1e11111111111111111111111")

@@ -9,7 +9,7 @@ test("board and claim pages state the preserved Dec 30 / Dec 31 commitments and 
   assert.doesNotMatch(app, /"Payout deadline " \+ d\.payout_deadline/);
   assert.match(app, /original 2026-12-30/);
   assert.match(app, /commitments preserved on their original schedule/);
-  assert.match(app, /universal claims at crust\.trade\/claim open at/);
+  assert.match(app, /universal claims at crust\.trade\/claim require owner approval/);
   for (const page of ["../public/claim.html", "../public/index.html", "../public/contribute.html"]) {
     const html = read(page);
     assert.match(html, /original 2026-12-30 or 2026-12-31 payout deadline keep/, page);

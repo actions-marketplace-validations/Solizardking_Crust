@@ -1,0 +1,4 @@
+// Unsupported feature probe #07: `if` without `else` cannot produce a value.
+fn missing_else(flag: bool) -> u64 {
+    if flag { 1 }
+}

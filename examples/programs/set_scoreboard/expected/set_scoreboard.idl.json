@@ -1,0 +1,134 @@
+{
+  "address": "",
+  "metadata": {
+    "name": "set_scoreboard",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "open",
+      "discriminator": [
+        228,
+        220,
+        155,
+        71,
+        199,
+        189,
+        60,
+        45
+      ],
+      "accounts": [
+        {
+          "name": "board",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "target",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "point_a",
+      "discriminator": [
+        177,
+        33,
+        216,
+        145,
+        126,
+        156,
+        86,
+        106
+      ],
+      "accounts": [
+        {
+          "name": "board",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "point_b",
+      "discriminator": [
+        77,
+        61,
+        77,
+        44,
+        79,
+        72,
+        170,
+        50
+      ],
+      "accounts": [
+        {
+          "name": "board",
+          "writable": true
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Board",
+      "discriminator": [
+        79,
+        48,
+        160,
+        63,
+        153,
+        132,
+        240,
+        56
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Board",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target",
+            "type": "u64"
+          },
+          {
+            "name": "score_a",
+            "type": "u64"
+          },
+          {
+            "name": "score_b",
+            "type": "u64"
+          },
+          {
+            "name": "decided",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Require6000",
+      "msg": "required: target > 0"
+    },
+    {
+      "code": 6001,
+      "name": "Require6001",
+      "msg": "required: board.decided == 0"
+    },
+    {
+      "code": 6002,
+      "name": "Require6002",
+      "msg": "required: board.decided == 0"
+    }
+  ]
+}

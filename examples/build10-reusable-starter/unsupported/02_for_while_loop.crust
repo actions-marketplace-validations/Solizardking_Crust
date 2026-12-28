@@ -1,0 +1,8 @@
+// Unsupported feature probe #02: imperative loops (`while` / `for`) are not supported.
+fn sum_to(n: u64) -> u64 {
+    let acc: u64 = 0;
+    while acc < n {
+        acc = acc + 1;
+    }
+    acc
+}

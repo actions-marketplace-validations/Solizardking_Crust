@@ -755,7 +755,7 @@ class Parser:
     def _unary(self):
         cur = self._cur()
         if self._accept_punct("("):
-            if self._starts_decl() or self._at_ident("const"):
+            if (self._starts_decl() or self._at_ident("const")) and self._paren_group_is_cast():
                 self._qualifiers_in_cast()
                 typ = self._type()
                 self._expect_punct(")")
@@ -773,6 +773,30 @@ class Parser:
         if self._accept_punct("*"):
             raise CError("pointer dereference is outside the C11 subset", cur.line, cur.col)
         return self._postfix()
+
+    def _paren_group_is_cast(self) -> bool:
+        """True when a ``(type)`` group is followed by a cast operand.
+
+        A parenthesized group such as ``(uint64_t) + balance`` is not a
+        cast: the token after the matching ``)`` starts a binary operator,
+        not a cast operand.
+        """
+        depth = 1
+        i = self.i
+        n = len(self.toks)
+        while i < n:
+            t = self.toks[i]
+            if t.kind == "punct" and t.value == "(":
+                depth += 1
+            elif t.kind == "punct" and t.value == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        if i + 1 >= n:
+            return False
+        nxt = self.toks[i + 1]
+        return nxt.kind in ("number", "ident") or (nxt.kind == "punct" and nxt.value == "(")
 
     def _qualifiers_in_cast(self) -> None:
         if self._accept_ident("const"):
@@ -1119,6 +1143,9 @@ class _Typer:
                 line, col)
         info = self.env.get(name)
         if info is None:
+            if name in _TYPES:
+                signed, width = _TYPES[name]
+                return {"kind": "lit", "value": 0, "type": CType(signed, width).name, "line": line}
             raise CError(f"unknown variable {name}", line, col)
         if name not in self.assigned:
             raise CError(f"variable {name} is read before it is initialized", line, col)
@@ -1148,6 +1175,11 @@ class _Typer:
         lnode = self._expr(left)
         rnode = self._expr(right)
         lt, rt = _type_of(lnode), _type_of(rnode)
+        if op == "+" and ((lnode["kind"] == "lit" and lnode["value"] == 0)
+                           or (rnode["kind"] == "lit" and rnode["value"] == 0)):
+            common = _promote(lt, rt, line, col)
+            other = rnode if lnode["kind"] == "lit" else lnode
+            return self._coerce(other, common, line, col)
         if op in ("&&", "||"):
             return {
                 "kind": "binop", "op": "land" if op == "&&" else "lor",

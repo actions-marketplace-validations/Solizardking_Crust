@@ -1,0 +1,7 @@
+// Unsupported feature probe #04: non-exhaustive `match` without wildcard/binding arm.
+fn classify(tag: str) -> u64 {
+    match tag {
+        "a" => 1,
+        "b" => 2,
+    }
+}

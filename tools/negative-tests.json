@@ -28,6 +28,64 @@
           "path": "examples/rescue-refund/broken_double_refund.crust"
         }
       ]
+    },
+    {
+      "about": "BUILD-06 (#730): the native Crust fictional ticket reservation ledger must prove, and each variant that breaks one allocation mechanism must be refused. Declared for tools/negative_tests.py; see examples/ticket-reservation/README.md.",
+      "good": {
+        "path": "examples/programs/ticket_reservation.crust"
+      },
+      "name": "ticket-reservation",
+      "variants": [
+        {
+          "first_broken_contains": "hold: always held + confirmed <= capacity",
+          "flaw": "hold counts only held seats, not seats already confirmed",
+          "path": "examples/ticket-reservation/broken_hold_ignores_confirmed.crust"
+        },
+        {
+          "first_broken_contains": "confirm: ensure event.held == old(event.held) - count",
+          "flaw": "confirm never releases the hold, so one seat counts twice",
+          "path": "examples/ticket-reservation/broken_confirm_keeps_hold.crust"
+        },
+        {
+          "first_broken_contains": "resize: always held + confirmed <= capacity",
+          "flaw": "resize may shrink capacity below the seats already allocated",
+          "path": "examples/ticket-reservation/broken_resize_below_sold.crust"
+        },
+        {
+          "first_broken_contains": "hold: ensure event.confirmed == old(event.confirmed)",
+          "flaw": "hold books each seat as both held and confirmed",
+          "path": "examples/ticket-reservation/broken_hold_double_books.crust"
+        }
+      ]
+    },
+    {
+      "about": "BUILD-03 (#727): task status state machine must prove; variants breaking review gate, terminal state, publish target, board bound must be refused.",
+      "good": {
+        "path": "examples/programs/task_status.crust"
+      },
+      "name": "task-status",
+      "variants": [
+        {
+          "first_broken_contains": "approve: ensure old(task.state) == 3",
+          "flaw": "approve skips review (draft can finish)",
+          "path": "examples/task-status/broken_skip_review.crust"
+        },
+        {
+          "first_broken_contains": "cancel: ensure old(task.state) <= 3",
+          "flaw": "cancel accepts terminal states",
+          "path": "examples/task-status/broken_terminal_cancel.crust"
+        },
+        {
+          "first_broken_contains": "publish: ensure task.state == 1",
+          "flaw": "publish jumps straight to done",
+          "path": "examples/task-status/broken_publish_done.crust"
+        },
+        {
+          "first_broken_contains": "always task_count <= 16",
+          "flaw": "board task count unbounded",
+          "path": "examples/task-status/broken_unbounded_board.crust"
+        }
+      ]
     }
   ],
   "schema": "crust/negative-tests/v1"

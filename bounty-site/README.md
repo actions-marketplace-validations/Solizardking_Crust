@@ -100,3 +100,5 @@ GitHub sends a sign-in back only to the callback URL set in the OAuth app, or a 
 See [docs/bounty-payout-setup.md](../docs/bounty-payout-setup.md#4-deploy-bountycrusttrade-on-railway-and-point-dns).
 `Dockerfile` builds from the repo root (`-f bounty-site/Dockerfile`) or from
 `bounty-site/` as the context. `railway.json` sets the health check.
+
+Claim collection defaults closed for every contributor. Set `CLAIMS_ALLOWED_CONTRIBUTOR_IDS` to an explicitly approved comma-separated cohort of numeric GitHub IDs. `CLAIMS_UNIVERSAL_OPEN=1` is an explicit owner-controlled global switch, not a date or ledger-count trigger. Existing accepted and submitted records remain unchanged. Do not configure either setting before the owner announces the window.

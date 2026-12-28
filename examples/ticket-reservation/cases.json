@@ -1,0 +1,55 @@
+{
+  "about": "Named synthetic cases for the fictional ticket reservation ledger. Fictional seats, small numbers, so every expected row can be read by hand.",
+  "cases": [
+    {"name": "zero-capacity", "owner": "alice", "capacity": 0, "steps": [
+      {"op": "hold", "count": 1}]},
+    {"name": "hold-to-capacity-then-confirm", "owner": "alice", "capacity": 10, "steps": [
+      {"op": "hold", "count": 10},
+      {"op": "confirm", "count": 10},
+      {"op": "hold", "count": 1}]},
+    {"name": "hold-one-over-available", "owner": "alice", "capacity": 10, "steps": [
+      {"op": "hold", "count": 10},
+      {"op": "hold", "count": 1}]},
+    {"name": "hold-after-confirmed", "owner": "alice", "capacity": 10, "steps": [
+      {"op": "hold", "count": 6},
+      {"op": "confirm", "count": 4},
+      {"op": "hold", "count": 5},
+      {"op": "hold", "count": 4}]},
+    {"name": "cancel-then-reallocate", "owner": "alice", "capacity": 5, "steps": [
+      {"op": "hold", "count": 3},
+      {"op": "confirm", "count": 3},
+      {"op": "cancel", "count": 2},
+      {"op": "hold", "count": 2}]},
+    {"name": "cancel-more-than-confirmed", "owner": "alice", "capacity": 5, "steps": [
+      {"op": "hold", "count": 2},
+      {"op": "confirm", "count": 2},
+      {"op": "cancel", "count": 3}]},
+    {"name": "release-more-than-held", "owner": "alice", "capacity": 5, "steps": [
+      {"op": "hold", "count": 2},
+      {"op": "release_hold", "count": 3}]},
+    {"name": "confirm-more-than-held", "owner": "alice", "capacity": 5, "steps": [
+      {"op": "hold", "count": 2},
+      {"op": "confirm", "count": 3}]},
+    {"name": "zero-count-operations", "owner": "alice", "capacity": 5, "steps": [
+      {"op": "hold", "count": 5},
+      {"op": "hold", "count": 0},
+      {"op": "release_hold", "count": 0},
+      {"op": "confirm", "count": 0},
+      {"op": "cancel", "count": 0}]},
+    {"name": "wrong-signer-resize", "owner": "alice", "capacity": 10, "steps": [
+      {"op": "resize", "signer": "mallory", "new_capacity": 3},
+      {"op": "resize", "signer": "alice", "new_capacity": 12}]},
+    {"name": "shrink-below-sold", "owner": "alice", "capacity": 10, "steps": [
+      {"op": "hold", "count": 5},
+      {"op": "confirm", "count": 3},
+      {"op": "resize", "signer": "alice", "new_capacity": 7},
+      {"op": "resize", "signer": "alice", "new_capacity": 8}]},
+    {"name": "mixed-day", "owner": "alice", "capacity": 8, "steps": [
+      {"op": "hold", "count": 4},
+      {"op": "confirm", "count": 2},
+      {"op": "hold", "count": 3},
+      {"op": "release_hold", "count": 1},
+      {"op": "cancel", "count": 1},
+      {"op": "confirm", "count": 3}]}
+  ]
+}
