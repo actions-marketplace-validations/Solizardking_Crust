@@ -17,10 +17,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "reference"))
 
-from compiler.interp import call, load_module  # noqa: E402
-import integer_ref  # noqa: E402
 import replay  # noqa: E402
 
 WORKLOAD_PATH = ROOT / "fixtures" / "synthetic_tape.json"
@@ -30,63 +27,118 @@ def ns() -> int:
     return time.perf_counter_ns()
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--smoke", action="store_true", help="tiny iteration counts")
-    parser.add_argument("--iters", type=int, default=0)
-    args = parser.parse_args()
-    iters = args.iters or (20 if args.smoke else 200)
+# The book is pinned by test_positive_replay. Check it outside the timers.
+PINNED_BOOK = {"long_cash": 4996, "short_cash": 5001, "fee_pot": 3}
+PINNED_EVENTS = 3
+PINNED_TAPE_SHA256 = "9247deb09c22a5ad4754079f363d3f6cd6f55fe725b55bb848167faa02074b49"
 
-    raw = WORKLOAD_PATH.read_bytes()
-    compile_start = ns()
-    accounting = load_module((ROOT / "models" / "accounting.crust").read_text(encoding="utf-8"))
-    events = load_module((ROOT / "models" / "events.crust").read_text(encoding="utf-8"))
-    compile_ns = ns() - compile_start
 
-    parse_start = ns()
-    parsed = None
-    for _ in range(iters):
-        parsed = replay.parse_tape(json.loads(raw.decode("utf-8")))
-    parse_ns = ns() - parse_start
+def arithmetic_pass(parsed: dict, engine: replay.Engine) -> dict:
+    """Time stateful Crust and integer-reference accounting on each event."""
+    book = dict(parsed["initial"])
+    for event in parsed["events"]:
+        if event["kind"] == "fee_accrue":
+            code, book = engine.apply_fee(event, book)
+        elif event["kind"] == "funding_settle":
+            code, book = engine.apply_funding(event, book)
+        else:
+            raise ValueError("unknown event kind")
+        if code:
+            raise ValueError(f"accounting rejected event {event['seq']} with code {code}")
+    return book
 
-    arith_start = ns()
-    for _ in range(iters):
-        call(accounting, "fee_floor", 1_000, 25)
-        call(accounting, "funding_floor", 1_000, 2000)
-        integer_ref.fee_floor(1_000, 25)
-        integer_ref.funding_floor(1_000, 2000)
-        call(events, "admit_error", 1, 1, 1_000, 0, 0, 0)
-    arith_ns = ns() - arith_start
 
+def measure(raw: bytes, iters: int) -> dict:
+    if iters <= 0:
+        raise ValueError("iterations must be positive")
+    if len(raw) > replay.MAX_INPUT_BYTES:
+        raise ValueError("input exceeds bounded size")
+
+    start = ns()
     engine = replay.Engine()
-    replay_start = ns()
-    last = None
+    compile_ns = ns() - start
+
+    parse_ns = arith_ns = replay_ns = ser_ns = 0
+    ok = True
     for _ in range(iters):
+        start = ns()
+        parsed = replay.parse_tape(json.loads(raw.decode("utf-8")))
+        parse_ns += ns() - start
+
+        start = ns()
+        book = arithmetic_pass(parsed, engine)
+        arith_ns += ns() - start
+
+        start = ns()
         last = replay.replay_tape(parsed, engine)
-    replay_ns = ns() - replay_start
+        replay_ns += ns() - start
 
-    ser_start = ns()
-    blob = b""
-    for _ in range(iters):
+        start = ns()
         blob = replay.canonical(last)
-    ser_ns = ns() - ser_start
+        ser_ns += ns() - start
 
-    report = {
+        # Verify every iteration outside all four timers. Distinct tapes may
+        # produce identical balances after integer rounding.
+        tape_hash = replay.sha256_bytes(replay.canonical(parsed))
+        expected = json.dumps(
+            last, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+        ).encode("utf-8")
+        valid = (
+            last["ok"] is True
+            and not last["failures"]
+            and last["events_applied"] == len(parsed["events"]) == PINNED_EVENTS
+            and last["artifact"]["tape_sha256"] == tape_hash == PINNED_TAPE_SHA256
+            and last["final"] == book == PINNED_BOOK
+            and blob == expected
+        )
+        ok = ok and valid
+
+    return {
         "schema": "crust-perps-bench/v1",
         "label": "synthetic-offline",
         "workload": "fixtures/synthetic_tape.json",
+        "workload_sha256": replay.sha256_bytes(raw),
+        "canonical_tape_sha256": tape_hash,
+        "receipt_sha256": replay.sha256_bytes(blob),
+        "source": last["source"],
+        "toolchain": {
+            "python": sys.version,
+            "implementation": sys.implementation.name,
+            "platform": sys.platform,
+            "interp_sha256": replay.sha256_bytes((REPO / "compiler" / "interp.py").read_bytes()),
+        },
         "iters": iters,
+        "events_per_iteration": len(parsed["events"]),
         "compile_ns": compile_ns,
         "parse_ns": parse_ns,
         "arithmetic_ns": arith_ns,
         "replay_ns": replay_ns,
         "serialize_ns": ser_ns,
         "serialized_bytes": len(blob),
-        "replay_ok": bool(last and last["ok"]),
+        "final": last["final"],
+        "replay_ok": ok,
         "network": False,
         "public_trading_endpoint": False,
-        "note": "Host timings on one machine. Not a ranking, CU claim, or live-router measurement.",
+        "note": (
+            "Offline host observations only. No ranking, Solana CU or live-router inference. "
+            "Compile measures one interpreter engine load after imports. Other times are "
+            "totals across iterations, including timer overhead. "
+            "Arithmetic includes integer-reference parity checks. "
+            "Replay also validates the tape and builds a receipt, including source hashing. "
+            "Overlapping timings must not be added."
+        ),
     }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--smoke", action="store_true", help="tiny iteration counts")
+    parser.add_argument("--iters", type=int)
+    args = parser.parse_args()
+    iters = args.iters if args.iters is not None else (20 if args.smoke else 200)
+    if iters < 1:
+        parser.error("--iters must be positive")
+    report = measure(WORKLOAD_PATH.read_bytes(), iters)
     json.dump(report, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write("\n")
     return 0 if report["replay_ok"] else 1
