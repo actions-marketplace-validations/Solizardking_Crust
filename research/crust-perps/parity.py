@@ -85,7 +85,6 @@ def main() -> int:
                 ref = integer_ref.funding_apply(*args)
                 if code != 0 or not ref["ok"]:
                     mismatches.append({"id": case["id"], "field": "funding_apply", "code": code, "ref": ref})
-        checked += 1
 
     # Tiny exhaustive sweep over a bounded fictional lattice.
     sweep = 0

@@ -1,0 +1,32 @@
+{
+  "address_basis": {
+    "confirmed_program": 17,
+    "pending": 0,
+    "short_address": 23,
+    "solscan_copy": 6,
+    "solscan_name_check": 3,
+    "third_party_label": 1
+  },
+  "confirmed_programs_missing_from_ranking": [
+    "Associated Token Account",
+    "SPL Token",
+    "SPL Token-2022",
+    "System Program"
+  ],
+  "crosscheck_metric": "ProgramWatch estimated invocations over 24 hours, CPIs included",
+  "identities_confirmed": 17,
+  "identities_unconfirmed": 33,
+  "inputs_sha256": {
+    "addresses.csv": "44dfc2039c77cd2f9dd35a5b7525c6a63ebc756cd892699a3dfb6ca447db36cd",
+    "crosscheck.json": "aa4314350dd3df47265890e322148832e98e66c394175dc62468ca923584438e",
+    "leaderboard.txt": "5202b44060bc850afeb216b081a3428b5408e5559a0150e48462bb2466ea88b4",
+    "programs.json": "e2b54010505e2db443ffd6fe02d5058333a7f577e2584310c72eeecab06792d9"
+  },
+  "inventory_sha256": "f2af21bd7acaefaac62dd91656fb2924b3ab798083a4bd53f27e6699606a8803",
+  "issue": 1004,
+  "leaderboard_rows_parsed": 80,
+  "ranking_metric": "Solscan Total Transactions, 7D leaderboard, failed transactions included",
+  "schema": "solana-usage/inventory-receipt/v3",
+  "slot": "LIB-01",
+  "status": "ranked"
+}

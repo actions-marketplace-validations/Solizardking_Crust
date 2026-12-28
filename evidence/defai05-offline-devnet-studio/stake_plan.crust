@@ -1,0 +1,153 @@
+// DEFAI-05 — fictional, human-reviewed staking plan bookkeeping.
+// This program is a proof model only. It never signs, builds or sends a transaction.
+// The full human-readable cluster identity is checked by the offline planner.
+// The 32-byte genesis hash is stored as four big-endian u64 words so the IDL
+// cannot mislabel a digest as a Solana public key. Values are pinned in the lock.
+program defai05_stake_plan;
+
+account StakePlan {
+    cluster_tag: u64,
+    genesis_hash_word_0: u64,
+    genesis_hash_word_1: u64,
+    genesis_hash_word_2: u64,
+    genesis_hash_word_3: u64,
+    stake_program_id: key,
+    wallet_fixture_id: u64,
+    action_count: u64,
+    // Sum of amounts across the planned actions, not a net stake balance.
+    total_lamports: u64,
+    fee_lamports: u64,
+    preview_fee_lamports: u64,
+    max_total_lamports: u64,
+    max_fee_lamports: u64,
+    sealed: u64,
+
+    // The cluster and test-wallet boundary are fixed when the plan is opened.
+    always cluster_tag == old(cluster_tag);
+    always genesis_hash_word_0 == old(genesis_hash_word_0);
+    always genesis_hash_word_1 == old(genesis_hash_word_1);
+    always genesis_hash_word_2 == old(genesis_hash_word_2);
+    always genesis_hash_word_3 == old(genesis_hash_word_3);
+    always stake_program_id == old(stake_program_id);
+    always wallet_fixture_id == old(wallet_fixture_id);
+    always max_total_lamports == old(max_total_lamports);
+    always max_fee_lamports == old(max_fee_lamports);
+
+    // Checked arithmetic and preview parity are persistent account invariants.
+    always total_lamports <= max_total_lamports;
+    always fee_lamports <= max_fee_lamports;
+    always preview_fee_lamports == fee_lamports;
+    always action_count <= 64;
+    always sealed <= 1;
+    // A plan may become sealed once; it can never return to an editable state.
+    always sealed >= old(sealed);
+}
+
+instruction open_plan(
+    plan: StakePlan,
+    cluster_tag: u64,
+    genesis_hash_word_0: u64,
+    genesis_hash_word_1: u64,
+    genesis_hash_word_2: u64,
+    genesis_hash_word_3: u64,
+    stake_program_id: key,
+    wallet_fixture_id: u64,
+    max_total_lamports: u64,
+    max_fee_lamports: u64
+) {
+    // The local fixture is pre-populated; this instruction validates it and
+    // deliberately does not create a new account or introduce a signer.
+    // Tag 1 is the only supported planning target: the pinned Devnet profile.
+    require cluster_tag == 1;
+    require plan.cluster_tag == cluster_tag;
+    require plan.genesis_hash_word_0 == genesis_hash_word_0;
+    require plan.genesis_hash_word_1 == genesis_hash_word_1;
+    require plan.genesis_hash_word_2 == genesis_hash_word_2;
+    require plan.genesis_hash_word_3 == genesis_hash_word_3;
+    require plan.stake_program_id == stake_program_id;
+    // Tag 1 is a synthetic fixture only; it is not an address or a signer.
+    require wallet_fixture_id == 1;
+    require plan.wallet_fixture_id == wallet_fixture_id;
+    require max_total_lamports > 0;
+    require max_fee_lamports > 0;
+    require plan.max_total_lamports == max_total_lamports;
+    require plan.max_fee_lamports == max_fee_lamports;
+    require plan.action_count == 0;
+    require plan.total_lamports == 0;
+    require plan.fee_lamports == 0;
+    require plan.preview_fee_lamports == 0;
+    require plan.sealed == 0;
+
+    ensure plan.cluster_tag == cluster_tag;
+    ensure plan.genesis_hash_word_0 == genesis_hash_word_0;
+    ensure plan.genesis_hash_word_1 == genesis_hash_word_1;
+    ensure plan.genesis_hash_word_2 == genesis_hash_word_2;
+    ensure plan.genesis_hash_word_3 == genesis_hash_word_3;
+    ensure plan.stake_program_id == stake_program_id;
+    ensure plan.wallet_fixture_id == wallet_fixture_id;
+    ensure plan.max_total_lamports == max_total_lamports;
+    ensure plan.max_fee_lamports == max_fee_lamports;
+}
+
+instruction append_action(
+    plan: mut StakePlan,
+    cluster_tag: u64,
+    genesis_hash_word_0: u64,
+    genesis_hash_word_1: u64,
+    genesis_hash_word_2: u64,
+    genesis_hash_word_3: u64,
+    stake_program_id: key,
+    wallet_fixture_id: u64,
+    action_kind: u64,
+    amount_lamports: u64,
+    fee_lamports: u64,
+    previewed_action_fee_lamports: u64,
+    previewed_fee_total_lamports: u64,
+    preview_acknowledged: u64
+) {
+    require plan.sealed == 0;
+    require preview_acknowledged == 1;
+    require cluster_tag == 1;
+    require cluster_tag == plan.cluster_tag;
+    require genesis_hash_word_0 == plan.genesis_hash_word_0;
+    require genesis_hash_word_1 == plan.genesis_hash_word_1;
+    require genesis_hash_word_2 == plan.genesis_hash_word_2;
+    require genesis_hash_word_3 == plan.genesis_hash_word_3;
+    require stake_program_id == plan.stake_program_id;
+    require wallet_fixture_id == 1;
+    require wallet_fixture_id == plan.wallet_fixture_id;
+    // 1=stake, 2=delegate, 3=deactivate, 4=withdraw. No instruction is emitted.
+    require action_kind >= 1;
+    require action_kind <= 4;
+    require amount_lamports > 0;
+    require fee_lamports > 0;
+    require fee_lamports == previewed_action_fee_lamports;
+    require previewed_fee_total_lamports == plan.fee_lamports + fee_lamports;
+    require plan.action_count < 64;
+    require amount_lamports <= plan.max_total_lamports - plan.total_lamports;
+    require fee_lamports <= plan.max_fee_lamports - plan.fee_lamports;
+
+    plan.action_count = plan.action_count + 1;
+    plan.total_lamports = plan.total_lamports + amount_lamports;
+    plan.fee_lamports = plan.fee_lamports + fee_lamports;
+    plan.preview_fee_lamports = previewed_fee_total_lamports;
+
+    ensure plan.action_count == old(plan.action_count) + 1;
+    ensure plan.total_lamports == old(plan.total_lamports) + amount_lamports;
+    ensure plan.fee_lamports == old(plan.fee_lamports) + fee_lamports;
+    ensure plan.preview_fee_lamports == plan.fee_lamports;
+    ensure plan.sealed == old(plan.sealed);
+}
+
+instruction seal_plan(plan: mut StakePlan, preview_acknowledged: u64) {
+    require plan.sealed == 0;
+    require preview_acknowledged == 1;
+    require plan.action_count > 0;
+    require plan.preview_fee_lamports == plan.fee_lamports;
+
+    plan.sealed = 1;
+    ensure plan.sealed == 1;
+    ensure plan.action_count == old(plan.action_count);
+    ensure plan.total_lamports == old(plan.total_lamports);
+    ensure plan.fee_lamports == old(plan.fee_lamports);
+}

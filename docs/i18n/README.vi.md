@@ -80,7 +80,7 @@ python3 -m pip install z3-solver==5.5.0
 
 | Bước tiếp theo | Hướng dẫn |
 | --- | --- |
-| Mới làm quen với Solana | [Bắt đầu tại đây](https://crust.trade/start), [hướng dẫn cho người mới](../../docs/beginners-guide.md), [hướng dẫn năm phút](../../docs/FIVE-MINUTES.md), [hướng dẫn nhanh bằng tiếng Anh đơn giản](../../GETTING_STARTED.md) |
+| Mới làm quen với Solana | [Bắt đầu tại đây](https://crust.trade/start), [hướng dẫn cho người mới](../../docs/beginners-guide.md), [hướng dẫn năm phút](../../docs/FIVE-MINUTES.md), [hướng dẫn nhanh bằng tiếng Việt đơn giản](GETTING_STARTED.vi.md) |
 | Đến từ một chuỗi khác | [Bắt đầu từ chuỗi mà bạn đã biết](../../docs/COMING-FROM.md) |
 | Xây dựng ứng dụng | [SDK Python và TypeScript](../../sdk/README.md) |
 | Làm việc với tác nhân AI | [Sổ tay vận hành](../../CRUST.md), [tệp kỹ năng](../../SKILL.md), hoặc máy chủ MCP tại `https://crust.trade/mcp` |
@@ -143,6 +143,8 @@ Ví dụ này ghim action vào một commit cụ thể. Một lần `check` thà
 
 **Không có mã Crust trong dự án của bạn?** `mode: receipt` hoạt động trong mọi kho Solana. Nó ghi lại những gì mỗi lần chạy đã xây dựng, và không cần ví, khóa hay RPC. [Thêm nó trong một bước](../../docs/build-receipt.md#add-it-to-your-repository).
 
+<a id="what-is-proved"></a>
+
 ## Điều gì được chứng minh
 
 Một chứng minh chỉ bao phủ đúng điều mà nó nêu tên. Đây là các loại bằng chứng có trong kho này, và mỗi loại dừng lại ở đâu.
@@ -192,7 +194,7 @@ Tiền thưởng chi trả cho các lần phát lại độc lập, các bài đ
 
 1. **Hỏi trước.** Đọc các điều khoản trong issue tiền thưởng, rồi bình luận nêu suất và kế hoạch của bạn. Một số suất còn yêu cầu bạn star và fork kho này. Hãy chờ người bảo trì kích hoạt bạn. Công việc bắt đầu trước khi được kích hoạt không được tính để thanh toán.
 2. **Gửi bằng chứng.** Người bảo trì sẽ xem xét và đăng chấp nhận trên issue.
-3. **Nhận tiền.** Việc nhận tiền sẽ mở khi Crust đạt 100 bounty được chấp nhận. Cho đến lúc đó, công việc đã được chấp nhận vẫn giữ nguyên và bạn chưa cần gửi địa chỉ. Khi đã mở, hãy gửi riêng tư qua [trang nhận tiền](https://bounty.crust.trade/claim). Đừng bao giờ đăng địa chỉ ví, khóa hay cụm từ hạt giống ở nơi công khai.
+3. **Nhận tiền.** Kênh nhận tiền duy nhất là biểu mẫu tự động tại [crust.trade/claim](https://crust.trade/claim); không nhận tiền qua DM. Mốc 100 bounty được chấp nhận là một cột mốc, không phải giấy phép nhận tiền. Cửa sổ nhận tiền chỉ mở sau thông báo rõ ràng của chủ sở hữu; đợt mở theo giai đoạn đã lên kế hoạch bắt đầu vào ngày 29–30 tháng 12, với 20 người đóng góp đầu tiên, rồi 40 người tiếp theo. Các cam kết có ngày tháng gốc vẫn không thay đổi. Một yêu cầu nhận tiền đã gửi không phải là một khoản thanh toán. Các suất mà điều khoản gốc quy định star và fork là tùy chọn vẫn giữ nguyên các điều khoản đó; yêu cầu star hoặc fork chỉ áp dụng khi điều khoản đã công bố của suất đó yêu cầu. Đừng bao giờ đăng địa chỉ ví, khóa hay cụm từ hạt giống ở nơi công khai.
 
 Được chấp nhận nghĩa là được duyệt, chưa phải được trả tiền. Một PR đã được merge tự nó không phải là một lần thanh toán, và không có ký quỹ. Hạn gửi bài cho Vòng 3 là **2027-01-06**.
 
@@ -227,7 +229,7 @@ Hãy báo cáo các vấn đề bảo mật một cách riêng tư qua [SECURITY
 
 Copyright © 2026 Solana Clawd. Ngôn ngữ và các công cụ được cấp phép theo [Apache 2.0](../../LICENSES/Apache-2.0.txt). Tên, logo, các trang web và Studio được lưu trữ của Crust thì không. [LICENSING.md](../../LICENSING.md) giải thích sự phân chia này. Crust độc lập với Solana Foundation và Solana Labs.
 
-**Ngôn ngữ khác:** [English](../../README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md). Bản dịch có thể chậm hơn trang này.
+**Ngôn ngữ khác:** [English](../../README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [हिन्दी](README.hi.md) · [Bahasa Melayu](README.ms.md). Bản dịch có thể chậm hơn trang này.
 
 ---
 

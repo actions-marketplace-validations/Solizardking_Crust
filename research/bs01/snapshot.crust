@@ -1,0 +1,30 @@
+// BS-01. The host supplies individual unsigned bytes from a synthetic buffer.
+fn le16(lo: u64, hi: u64) -> u64 {
+    assert(lo <= 255 && hi <= 255);
+    lo + 256 * hi
+}
+
+fn le64(a: u64, b: u64, c: u64, d: u64, e: u64, f: u64, g: u64, h: u64) -> u64 {
+    let low = le16(a, b) + 65536 * le16(c, d);
+    let high = le16(e, f) + 65536 * le16(g, h);
+    low + 4294967296 * high
+}
+
+fn address_base(n: u64) -> u64 {
+    assert(n <= 65535);
+    24 + 8 * n
+}
+
+fn used_bytes(n: u64) -> u64 {
+    address_base(n) + 32 * n
+}
+
+fn stake_offset(n: u64, i: u64) -> u64 {
+    assert(n <= 65535 && i < n);
+    24 + 8 * i
+}
+
+fn address_offset(n: u64, i: u64) -> u64 {
+    assert(i < n);
+    address_base(n) + 32 * i
+}

@@ -1,0 +1,87 @@
+// Imperial x Crust - IMP-07: fictional pairs-market record model, host-Crust part.
+//
+// Offline teaching model over made-up numbers. It holds no assets, has no program IDs,
+// accounts, wallets, transactions, RPC or funds, and makes no compatibility claim about
+// any live venue. It is independent research, not an Imperial affiliation.
+//
+// Domain: every stored value is at most MAX = 2^32 - 1. Price and size scales are at most
+// MAX as well, so a product of two domain values is at most (2^32-1)^2 and fits in u64.
+//
+// Status codes:
+//   0 accepted
+//   3 base and quote name the same asset, so the pair order is ambiguous
+//   4 tick is zero
+//   5 lot is zero
+//   6 a scaled value would pass MAX
+//
+// Value functions return 0 when the operation is rejected. Callers must read the status
+// first. Host Crust has no tuples, so every output has its own function.
+
+fn above_max(x: u64) -> bool {
+    x > 4294967295
+}
+
+fn pair_status(base: u64, quote: u64, tick: u64, lot: u64) -> u64 {
+    if base == quote {
+        3
+    } else if tick == 0 {
+        4
+    } else if lot == 0 {
+        5
+    } else {
+        0
+    }
+}
+
+// A scaled price as it would be shown: the raw price times the display scale.
+fn display_price(price: u64, price_scale: u64) -> u64 {
+    price * price_scale
+}
+
+fn display_status(price: u64, size: u64, price_scale: u64, size_scale: u64) -> u64 {
+    if above_max(price) || above_max(size) || above_max(price_scale) || above_max(size_scale) {
+        6
+    } else if above_max(price * price_scale) || above_max(size * size_scale) {
+        6
+    } else {
+        0
+    }
+}
+
+// Round a price down to the tick, never up. A tick of zero has no grid, so it is refused
+// by pair_status before this is called; the guard here keeps the division total.
+fn round_price_down(price: u64, tick: u64) -> u64 {
+    if tick == 0 { 0 } else { (price / tick) * tick }
+}
+
+fn round_size_down(size: u64, lot: u64) -> u64 {
+    if lot == 0 { 0 } else { (size / lot) * lot }
+}
+
+// The notional in display units, rounded down: price * size / (price_scale * size_scale),
+// written as muldiv so no intermediate product passes MAX when the inputs are in domain.
+fn notional(price: u64, size: u64, price_scale: u64, size_scale: u64) -> u64 {
+    if price_scale == 0 || size_scale == 0 {
+        0
+    } else {
+        muldiv(price * size, 1, price_scale * size_scale)
+    }
+}
+
+fn notional_status(price: u64, size: u64, price_scale: u64, size_scale: u64) -> u64 {
+    if price_scale == 0 || size_scale == 0 {
+        6
+    } else if above_max(price) || above_max(size) {
+        6
+    } else if price_scale * size_scale == 0 {
+        6
+    } else {
+        0
+    }
+}
+
+// A pair label rendered as text-free fields: base id, quote id, and the display scales that
+// a reader needs to interpret the numbers. No strings in host Crust, so ids are numbers.
+fn label_status(base: u64, quote: u64) -> u64 {
+    if base == quote { 3 } else { 0 }
+}

@@ -1,0 +1,12 @@
+proved      the compiled bytes do what the source says
+proved      open: ensure summary.counted == 0
+proved      open: ensure summary.entries == 0
+proved      open: always counted <= limit (summary: WeightSummary)
+proved      open: always entries <= counted (summary: WeightSummary)
+proved      record: ensure summary.counted == old(summary.counted) + weight
+proved      record: ensure summary.entries == old(summary.entries) + 1
+proved      record: ensure summary.limit == old(summary.limit)
+proved      record: always counted <= limit (summary: WeightSummary)
+proved      record: always entries <= counted (summary: WeightSummary)
+epoch_weights: PROVED. 9 of 9 rules, 952 bytes, <TIMED>
+Wrote epoch_weights.idl.json, epoch_weights.proof.json, epoch_weights.so to /tmp/bs02_epoch_weights_r1_9znkv6yo

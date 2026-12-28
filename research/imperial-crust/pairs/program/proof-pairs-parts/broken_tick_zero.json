@@ -1,0 +1,225 @@
+{
+ "bytes_reason": null,
+ "bytes_status": "proved",
+ "elf_bytes": 3576,
+ "elf_sha256": "1a7dceb9634d09047a4f8ec15b659ebc1847773af919631efda0911b00f2aa4d",
+ "exit_code": 1,
+ "failed_rules": [
+  "always tick > 0 && lot > 0 (pair: Pair)"
+ ],
+ "first_failed": {
+  "example": {
+   "after": {
+    "pair.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pair.base_id": 1,
+    "pair.last_price": 0,
+    "pair.last_shown": 0,
+    "pair.lot": 0,
+    "pair.price_scale": 1,
+    "pair.quote_id": 0,
+    "pair.size_scale": 1,
+    "pair.tick": 1
+   },
+   "before": {},
+   "values": {
+    "base_id": 1,
+    "lot": 0,
+    "price_scale": 1,
+    "quote_id": 0,
+    "size_scale": 1,
+    "tick": 1
+   }
+  },
+  "instruction": "create_pair",
+  "line": 31,
+  "reason": "there is an input that breaks it",
+  "rule": "always tick > 0 && lot > 0 (pair: Pair)",
+  "status": "broken"
+ },
+ "part": "broken_tick_zero",
+ "receipt": {
+  "bytes": {
+   "lemmas": {
+    "128-bit product": {
+     "paths": 2,
+     "queries": 100
+    },
+    "128/64 division": {
+     "paths": 35,
+     "queries": 1392
+    },
+    "normalized division": {
+     "paths": 98,
+     "queries": 4710
+    }
+   },
+   "paths": 100,
+   "queries": 1811,
+   "status": "proved"
+  },
+  "elf_bytes": 3576,
+  "elf_sha256": "1a7dceb9634d09047a4f8ec15b659ebc1847773af919631efda0911b00f2aa4d",
+  "limits": [
+   "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+   "A rule you did not write is not checked.",
+   "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+   "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+   "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+   "An automated check, not an audit."
+  ],
+  "network": "both",
+  "program": "pairs_catalog",
+  "rules": [
+   {
+    "instruction": "create_pair",
+    "line": 57,
+    "rule": "ensure pair.base_id == base_id && pair.quote_id == quote_id",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 58,
+    "rule": "ensure pair.last_price == 0 && pair.last_shown == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 30,
+    "rule": "always base_id != quote_id (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "example": {
+     "after": {
+      "pair.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pair.base_id": 1,
+      "pair.last_price": 0,
+      "pair.last_shown": 0,
+      "pair.lot": 0,
+      "pair.price_scale": 1,
+      "pair.quote_id": 0,
+      "pair.size_scale": 1,
+      "pair.tick": 1
+     },
+     "before": {},
+     "values": {
+      "base_id": 1,
+      "lot": 0,
+      "price_scale": 1,
+      "quote_id": 0,
+      "size_scale": 1,
+      "tick": 1
+     }
+    },
+    "instruction": "create_pair",
+    "line": 31,
+    "reason": "there is an input that breaks it",
+    "rule": "always tick > 0 && lot > 0 (pair: Pair)",
+    "status": "broken"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 32,
+    "rule": "always price_scale > 0 && size_scale > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 33,
+    "rule": "always last_shown <= 4294967295 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 71,
+    "rule": "ensure pair.last_price == round_price_down(price, pair.tick)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 72,
+    "rule": "ensure pair.last_shown <= 4294967295",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 29,
+    "rule": "always authority == old(authority) (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 30,
+    "rule": "always base_id != quote_id (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 31,
+    "rule": "always tick > 0 && lot > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 32,
+    "rule": "always price_scale > 0 && size_scale > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 33,
+    "rule": "always last_shown <= 4294967295 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 79,
+    "rule": "ensure pair.last_price == 0 && pair.last_shown == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 29,
+    "rule": "always authority == old(authority) (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 30,
+    "rule": "always base_id != quote_id (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 31,
+    "rule": "always tick > 0 && lot > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 32,
+    "rule": "always price_scale > 0 && size_scale > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 33,
+    "rule": "always last_shown <= 4294967295 (pair: Pair)",
+    "status": "proved"
+   }
+  ],
+  "schema": "crust/program-proof/v1",
+  "source_sha256": "36b31286c72c92e8b6446cedfcb4b3a8dbc7ffff212fbca11fff6580683468c8",
+  "status": "not proved",
+  "toolchain": {
+   "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+   "crust": "0.1.0",
+   "z3": "5.5.0"
+  }
+ },
+ "rules_proved": 18,
+ "rules_total": 19,
+ "source": "research/imperial-crust/pairs/program/broken/broken_tick_zero.crust",
+ "source_sha256": "36b31286c72c92e8b6446cedfcb4b3a8dbc7ffff212fbca11fff6580683468c8",
+ "status": "not proved"
+}

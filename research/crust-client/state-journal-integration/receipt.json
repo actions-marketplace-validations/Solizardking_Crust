@@ -1,0 +1,158 @@
+{
+  "ai_disclosure": "Prepared with Antigravity AI assistance and reviewed by contributor webski101.",
+  "artifacts": {
+    "generated_python": {
+      "bytes": 9995,
+      "deterministic_repeat": true,
+      "sha256": "be4bb47eea7f8c6296c34bc846439742f2d881c7a92fe5941910ed381e881aaf"
+    },
+    "generated_rust": {
+      "bytes": 6724,
+      "deterministic_repeat": true,
+      "sha256": "e0bf8ec1b531994d34b70a88af98ad625b44e49b69756cbcb1a23d5ec343ae8b"
+    },
+    "journal_cli_rs": {
+      "bytes": 11376,
+      "sha256": "b4b34dfab4408a74282b6edcaf63e18c5a02a4ca451ad6f5d9a158d3155503ba"
+    },
+    "native_rust_cli_O0": {
+      "bytes": 4648664,
+      "deterministic_repeat": true,
+      "sha256": "9425f8d1068f373cbe88eaba7519ab68e78f38d4bfce03986815211fef0273ae",
+      "stripped_bytes": 444720
+    },
+    "native_rust_cli_O3": {
+      "bytes": 4567792,
+      "deterministic_repeat": true,
+      "sha256": "f15924b9eea9064c441ca4908efbc47a6113c4c51f5617cc4c514f217cf8dbbd",
+      "stripped_bytes": 394248
+    },
+    "state_journal_crust": {
+      "bytes": 8456,
+      "sha256": "80dfc1c10452ff2da4ff1450949c584cb86d2bbd82ca39e1fcf39140eb6aebd1"
+    }
+  },
+  "cli_malformed_checks": {
+    "cases": [
+      "<no-args>",
+      "unknown",
+      "step 1 2",
+      "snapshot-check 1 2",
+      "bench abc",
+      "bench -5",
+      "bench 18446744073709551616",
+      "step 1 1",
+      "step 1 1",
+      "snapshot-check 1 1"
+    ],
+    "rejected": 10
+  },
+  "corpus_parity": {
+    "backends_compared": [
+      "python_reference",
+      "crust_interpreter",
+      "crust_emitted_python",
+      "crust_native_rust_O0",
+      "crust_native_rust_O3"
+    ],
+    "cases": 6034,
+    "code_coverage": {
+      "0": 2666,
+      "1": 373,
+      "2": 323,
+      "3": 139,
+      "4": 275,
+      "5": 213,
+      "6": 511,
+      "7": 452,
+      "8": 1076,
+      "9": 6
+    },
+    "comparisons": 24136,
+    "explicit_boundary_cases": 34,
+    "fixture_sha256": "5eca27f0c51152c3c90dcfe4b93426f94e4adc9cfc5951f051bfb879ef237e6b",
+    "mismatches": 0,
+    "stateful_trajectories": 300,
+    "steps_per_trajectory": 20
+  },
+  "issue": 955,
+  "limitations": [
+    "Strictly local fictional u64 state-journal bookkeeping; no Solana accounts, shreds, transactions, validator runtime, consensus, networking, keys, signing, or mainnet scope.",
+    "Native executables are built via Crust's built-in checked Rust backend (compiler/codegen_rust.py) and rustc; executable sizes include the Rust standard library runtime and are not comparable to sBPF ELF sizes or Solana CU.",
+    "No Z3/Crust formal proof or Lean 4 kernel proof was run on this integrated module; evidence is five-backend differential testing, disk snapshot round trips, malformed/corruption controls, and mutation checks.",
+    "All SHA-256 envelopes and journal_integrity_tag checksums are consistency/integrity digests only, NOT cryptographic authentication (no signatures, MAC, or signer identity).",
+    "next_seq tracks sequence monotonicity on update only (saturating at U64_MAX); snapshot_compatible checks synthetic slot >= prev_slot only on restore and does not accept or verify prev_seq.",
+    "Wall-clock throughput measurements are excluded from receipt.json so receipts remain byte-identical across runs (run with --bench to reproduce timings)."
+  ],
+  "mutation_checks": {
+    "caught": 5,
+    "results": [
+      {
+        "caught": true,
+        "mutation": "schema_version_check"
+      },
+      {
+        "caught": true,
+        "mutation": "kind_upper_bound"
+      },
+      {
+        "caught": true,
+        "mutation": "slot_monotonic_op"
+      },
+      {
+        "caught": true,
+        "mutation": "storage_free_guard"
+      },
+      {
+        "caught": true,
+        "mutation": "compact_min_guard"
+      }
+    ],
+    "total": 5
+  },
+  "predecessors": {
+    "cross_module_parity": {
+      "cv01_parity_groups": 100,
+      "cv02_parity_groups": 100,
+      "mismatches": 0
+    },
+    "cv01_pr": 868,
+    "cv02_pr": 874,
+    "files_sha256": {
+      "research/crust-client/host-interface/host_cli.rs": "6de7f0e7cf110ddc4aa0d9149600364412042ec75e94d07cf701abc3c6435cd4",
+      "research/crust-client/host-interface/receipt.json": "a9553e9d70de373cc7b481e28420c2d67cc815d81858bd001abc3c013391d936",
+      "research/crust-client/host-interface/record_processor.crust": "23166370eb412074c1c8f7dbfa9b07afd13dc897678126a42e6f9f2afffea008",
+      "research/crust-client/state-storage/receipt.json": "9dddaee9decd84cdfa9c8e7a615dae83930c6c7de74a3193fa306c4efce6e4a4",
+      "research/crust-client/state-storage/replay_storage.py": "a154c80063586db4603c0131707000a1775ad5129d0327ec42aa320d16648eff",
+      "research/crust-client/state-storage/state_storage.crust": "4f7bb35f2f1c1520b823a5fd111ebd073fe4f9d74924d80f683909772df310b3"
+    }
+  },
+  "schema": "crust-client/state-journal-integration-receipt/v1",
+  "slot": "CV-04",
+  "snapshot_roundtrips": {
+    "digest_scope": "SHA-256 envelope and rolling tag are consistency/integrity digests only, NOT authentication",
+    "disk_roundtrips_matched": 300,
+    "negative_controls": [
+      "invalid_json",
+      "missing_envelope_field",
+      "unexpected_extra_key",
+      "bad_snapshot_schema",
+      "negative_u64",
+      "wrong_integrity_sha256",
+      "bad_schema_ver",
+      "storage_overflow",
+      "bytes_overflow",
+      "batch_records_overflow",
+      "slot_regression",
+      "tampered_integrity_tag"
+    ],
+    "negative_controls_rejected": 12,
+    "restore_boundary": "snapshot_compatible checks schema_ver==1, storage/batch bounds, and slot>=prev_slot only (does not accept or verify prev_seq)"
+  },
+  "toolchain": {
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "host_target": "x86_64-unknown-linux-gnu",
+    "python": "3.12.16",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  }
+}

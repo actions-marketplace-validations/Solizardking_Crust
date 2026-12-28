@@ -1,0 +1,109 @@
+{
+  "assumptions_seconds_per_slot": {
+    "assumed_0.400_s_per_slot": "2/5",
+    "source_reported_0.216_s_per_slot": "27/125"
+  },
+  "generated_post_activation": "2026-12-28",
+  "inverse_round_trip": true,
+  "live_measurement_claimed": false,
+  "negative_controls": [
+    "wrong-unit: refused: unit label 'blocks' is not 'slots'",
+    "mismatched-assumption: 72,000 slots @0.216 s/slot != 8 h (detected)",
+    "float-drift: 1111.111 != exact 10000/9 h (display rounding only)"
+  ],
+  "routes_agree": true,
+  "rows": [
+    {
+      "assumed_0.400_s_per_slot": {
+        "hours_display_3dp": "0.000",
+        "hours_exact_fraction": "1/9000",
+        "seconds_exact": "2/5"
+      },
+      "slots": 1,
+      "source_reported_0.216_s_per_slot": {
+        "hours_display_3dp": "0.000",
+        "hours_exact_fraction": "3/50000",
+        "seconds_exact": "27/125"
+      }
+    },
+    {
+      "assumed_0.400_s_per_slot": {
+        "hours_display_3dp": "0.017",
+        "hours_exact_fraction": "1/60",
+        "seconds_exact": "60"
+      },
+      "slots": 150,
+      "source_reported_0.216_s_per_slot": {
+        "hours_display_3dp": "0.009",
+        "hours_exact_fraction": "9/1000",
+        "seconds_exact": "162/5"
+      }
+    },
+    {
+      "assumed_0.400_s_per_slot": {
+        "hours_display_3dp": "1.000",
+        "hours_exact_fraction": "1/1",
+        "seconds_exact": "3600"
+      },
+      "slots": 9000,
+      "source_reported_0.216_s_per_slot": {
+        "hours_display_3dp": "0.540",
+        "hours_exact_fraction": "27/50",
+        "seconds_exact": "1944"
+      }
+    },
+    {
+      "assumed_0.400_s_per_slot": {
+        "hours_display_3dp": "8.000",
+        "hours_exact_fraction": "8/1",
+        "seconds_exact": "28800"
+      },
+      "slots": 72000,
+      "source_reported_0.216_s_per_slot": {
+        "hours_display_3dp": "4.320",
+        "hours_exact_fraction": "108/25",
+        "seconds_exact": "15552"
+      }
+    },
+    {
+      "assumed_0.400_s_per_slot": {
+        "hours_display_3dp": "24.000",
+        "hours_exact_fraction": "24/1",
+        "seconds_exact": "86400"
+      },
+      "slots": 216000,
+      "source_reported_0.216_s_per_slot": {
+        "hours_display_3dp": "12.960",
+        "hours_exact_fraction": "324/25",
+        "seconds_exact": "46656"
+      }
+    },
+    {
+      "assumed_0.400_s_per_slot": {
+        "hours_display_3dp": "168.000",
+        "hours_exact_fraction": "168/1",
+        "seconds_exact": "604800"
+      },
+      "slots": 1512000,
+      "source_reported_0.216_s_per_slot": {
+        "hours_display_3dp": "90.720",
+        "hours_exact_fraction": "2268/25",
+        "seconds_exact": "326592"
+      }
+    },
+    {
+      "assumed_0.400_s_per_slot": {
+        "hours_display_3dp": "1111.111",
+        "hours_exact_fraction": "10000/9",
+        "seconds_exact": "4000000"
+      },
+      "slots": 10000000,
+      "source_reported_0.216_s_per_slot": {
+        "hours_display_3dp": "600.000",
+        "hours_exact_fraction": "600/1",
+        "seconds_exact": "2160000"
+      }
+    }
+  ],
+  "task": "PL-12 (#931)"
+}

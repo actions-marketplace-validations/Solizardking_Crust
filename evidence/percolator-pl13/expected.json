@@ -1,0 +1,83 @@
+{
+  "fixture": true,
+  "proof_validity": "not_evaluated",
+  "runs": {
+    "fork": {
+      "declared_source": {
+        "environment": "Linux x86_64, offline synthetic example",
+        "repository": "Solizardking/percolator-lean",
+        "revision": "94ea245b6ca28b074512984b4f02ab97d70f58c2",
+        "toolchain": {
+          "CPython": "3.12.16"
+        }
+      },
+      "files_match": true,
+      "observed_files": {
+        "fork.txt": {
+          "bytes": 54,
+          "digest_match": true,
+          "sha256": "7fbd7b981df33750a75548c4e61bf518f3d4feb9b38953f5be73728d463f275b",
+          "size_match": true
+        }
+      },
+      "reported_checks": {
+        "build": {
+          "status": "passed"
+        },
+        "byte-link": {
+          "reason": "No compiled bytes in this example.",
+          "status": "skipped"
+        },
+        "compiler-certificate": {
+          "reason": "No certificate supplied.",
+          "status": "skipped"
+        },
+        "promise": {
+          "reason": "No proof log supplied for the fictional fork run.",
+          "status": "skipped"
+        }
+      }
+    },
+    "upstream": {
+      "declared_source": {
+        "environment": "Linux x86_64, offline synthetic example",
+        "repository": "aeyakovenko/percolator-lean",
+        "revision": "26b0e06d26e6dd5a732229a7dab22d486603645c",
+        "toolchain": {
+          "CPython": "3.12.16"
+        }
+      },
+      "files_match": true,
+      "observed_files": {
+        "model.txt": {
+          "bytes": 41,
+          "digest_match": true,
+          "sha256": "4bafb21cb53d4c8d4b2b89afd94f309df02142692a95f405f7499dcaf566675f",
+          "size_match": true
+        },
+        "upstream.txt": {
+          "bytes": 54,
+          "digest_match": true,
+          "sha256": "7fbd7b981df33750a75548c4e61bf518f3d4feb9b38953f5be73728d463f275b",
+          "size_match": true
+        }
+      },
+      "reported_checks": {
+        "build": {
+          "status": "passed"
+        },
+        "byte-link": {
+          "reason": "No compiled bytes in this example.",
+          "status": "skipped"
+        },
+        "compiler-certificate": {
+          "reason": "Fictional certificate had an incorrect tile count.",
+          "status": "failed"
+        },
+        "promise": {
+          "status": "passed"
+        }
+      }
+    }
+  }
+}

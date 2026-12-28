@@ -1,0 +1,48 @@
+'BS02.FictionalWeightModel.m0Open_inv' does not depend on any axioms
+'BS02.FictionalWeightModel.m0Record_refuses_zero' depends on axioms: [propext]
+'BS02.FictionalWeightModel.m0Record_refuses_over_limit' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.m0Record_sound' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.m0Run_sound' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.m0Run_u64_no_overflow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BS02.FictionalWeightModel.entryLt_irrefl' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.entryLt_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BS02.FictionalWeightModel.entryLt_asymm' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.entryLt_trichotomy' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.entryLt_ne_id' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.canonical_nodup' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.canonical_unique' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.canonicalList_unique' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.uniqueIds_implies_nodup_entries' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.fast_implies_supermajority' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.supermajority_implies_slow' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.fast_implies_slow' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.meetsSlow_mono' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.meetsSupermajority_mono' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.meetsFast_mono' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.total_meets_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BS02.FictionalWeightModel.totalWeight_pos_of_nonempty' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.prefixWeight_le_total' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.prefixWeight_last_eq_total' depends on axioms: [propext]
+'BS02.FictionalWeightModel.prefixWeight_mono' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.prefixWeight_strict_mono' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.findCrossing_exists_and_minimal' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.findCrossing_le_of_imp' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.threshold_indices_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BS02.FictionalWeightModel.subsetWeight_inclusion_exclusion' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.exists_of_subsetWeight_pos' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.supermajority_quorum_intersection' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.thresholdOpen_inv' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.thresholdRecord_inv' depends on axioms: [propext, Quot.sound]
+'BS02.FictionalWeightModel.sampleM0_replay' does not depend on any axioms
+'BS02.FictionalWeightModel.sampleEntries_total' does not depend on any axioms
+'BS02.FictionalWeightModel.sampleEntries_slow_idx' does not depend on any axioms
+'BS02.FictionalWeightModel.sampleEntries_supermaj_idx' does not depend on any axioms
+'BS02.FictionalWeightModel.sampleEntries_fast_idx' does not depend on any axioms
+'BS02.FictionalWeightModel.distinct_total' does not depend on any axioms
+'BS02.FictionalWeightModel.distinct_slow_idx' does not depend on any axioms
+'BS02.FictionalWeightModel.distinct_supermaj_idx' does not depend on any axioms
+'BS02.FictionalWeightModel.distinct_fast_idx' does not depend on any axioms
+'BS02.FictionalWeightModel.exactTwoThirds_total' does not depend on any axioms
+'BS02.FictionalWeightModel.exactTwoThirds_slow_idx' does not depend on any axioms
+'BS02.FictionalWeightModel.exactTwoThirds_supermaj_idx' does not depend on any axioms
+'BS02.FictionalWeightModel.exactTwoThirds_fast_idx' does not depend on any axioms

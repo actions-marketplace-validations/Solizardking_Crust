@@ -27,6 +27,19 @@
 
 Write a program and its rules in one `.crust` file. Crust compiles it to sBPF v3 and proves the rules on the compiled bytes with the Z3 solver. Every result comes with a receipt that says what was checked and what was not.
 
+**Start in 60 seconds.** [Open a program in Studio](https://studio.crust.trade/#program=agent_budget), or paste this into a Linux or macOS terminal with Python 3.10 or newer. It uses no sudo, no wallet and no RPC endpoint, and leaves your shell profile alone:
+
+```bash
+mkdir crust-demo && cd crust-demo &&
+  curl -fsSL https://crust.trade/install.sh -o crust-install.sh &&
+  sh crust-install.sh --no-modify-path &&
+  export PATH="${CRUST_HOME:-$HOME/.crust}/bin:$PATH" &&
+  crust new solana-program --out my_program.crust &&
+  crust program my_program.crust --out-dir build
+```
+
+To read the installer before running it, stop after the `curl` line and open `crust-install.sh`. `build/` then holds the program (`.so`), its IDL and its proof receipt.
+
 > [!IMPORTANT]
 > Crust is a developer preview. The language and tools are open source under [Apache 2.0](LICENSING.md), including for commercial use. The Crust name, websites, and hosted Studio are not. It has not been independently audited, so do not trust it with real funds yet.
 

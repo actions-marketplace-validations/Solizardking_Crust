@@ -1,0 +1,19 @@
+$ ./crust program evidence/bot04-lantern-vault-creasylol/refuse_missing_else.crust --out-dir /tmp/refuse_missing_else
+proved      the compiled bytes do what the source says
+BROKEN      add: always total <= 100 (box: Box)
+            refuse_missing_else.crust:2: there is an input that breaks it
+            values: amount = 1
+            before: box.total = 100
+            after: box.total = 101
+refuse_missing_else: NOT PROVED. 0 of 1 rules, 480 bytes, 0.2 s
+Wrote refuse_missing_else.proof.json to /tmp/refuse_missing_else
+exit:1
+
+$ ./crust program evidence/bot04-lantern-vault-creasylol/refuse_unknown_field.crust --out-dir /tmp/refuse_unknown_field
+refuse_unknown_field.crust:4:5: error: unknown field box.missing
+exit:2
+
+$ ./crust program evidence/bot04-lantern-vault-creasylol/refuse_fn_style.crust --out-dir /tmp/refuse_fn_style
+refuse_fn_style.crust:1:1: error: expected 'program', found 'fn'
+exit:2
+

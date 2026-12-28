@@ -1,0 +1,231 @@
+{
+  "address": "",
+  "metadata": {
+    "name": "pairs_catalog",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "create_pair",
+      "discriminator": [
+        156,
+        190,
+        126,
+        151,
+        163,
+        62,
+        192,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "pair",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "base_id",
+          "type": "u64"
+        },
+        {
+          "name": "quote_id",
+          "type": "u64"
+        },
+        {
+          "name": "tick",
+          "type": "u64"
+        },
+        {
+          "name": "lot",
+          "type": "u64"
+        },
+        {
+          "name": "price_scale",
+          "type": "u64"
+        },
+        {
+          "name": "size_scale",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "set_display",
+      "discriminator": [
+        157,
+        168,
+        109,
+        176,
+        225,
+        21,
+        109,
+        211
+      ],
+      "accounts": [
+        {
+          "name": "pair",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "price",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "reset_display",
+      "discriminator": [
+        203,
+        163,
+        48,
+        225,
+        165,
+        52,
+        28,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "pair",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Pair",
+      "discriminator": [
+        85,
+        72,
+        49,
+        176,
+        182,
+        228,
+        141,
+        82
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Pair",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "base_id",
+            "type": "u64"
+          },
+          {
+            "name": "quote_id",
+            "type": "u64"
+          },
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "lot",
+            "type": "u64"
+          },
+          {
+            "name": "price_scale",
+            "type": "u64"
+          },
+          {
+            "name": "size_scale",
+            "type": "u64"
+          },
+          {
+            "name": "last_price",
+            "type": "u64"
+          },
+          {
+            "name": "last_shown",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Require6000",
+      "msg": "required: base_id != quote_id"
+    },
+    {
+      "code": 6001,
+      "name": "Require6001",
+      "msg": "required: tick > 0 && lot > 0"
+    },
+    {
+      "code": 6002,
+      "name": "Require6002",
+      "msg": "required: price_scale > 0 && size_scale > 0"
+    },
+    {
+      "code": 6003,
+      "name": "Require6003",
+      "msg": "required: base_id <= 4294967295 && quote_id <= 4294967295"
+    },
+    {
+      "code": 6004,
+      "name": "Require6004",
+      "msg": "required: tick <= 4294967295 && lot <= 4294967295"
+    },
+    {
+      "code": 6005,
+      "name": "Require6005",
+      "msg": "required: price_scale <= 4294967295 && size_scale <= 4294967295"
+    },
+    {
+      "code": 6006,
+      "name": "Require6006",
+      "msg": "required: authority == pair.authority"
+    },
+    {
+      "code": 6007,
+      "name": "Require6007",
+      "msg": "required: price <= 4294967295"
+    },
+    {
+      "code": 6008,
+      "name": "Require6008",
+      "msg": "required: rounded <= 4294967295"
+    },
+    {
+      "code": 6009,
+      "name": "Require6009",
+      "msg": "required: muldiv(rounded, pair.price_scale, 1) <= 4294967295"
+    },
+    {
+      "code": 6010,
+      "name": "Require6010",
+      "msg": "required: authority == pair.authority"
+    }
+  ]
+}

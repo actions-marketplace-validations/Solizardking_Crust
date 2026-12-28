@@ -1,0 +1,318 @@
+{
+  "schema": "crust/program-proof/v1",
+  "program": "defai05_stake_plan",
+  "network": "both",
+  "source_sha256": "964e0545d8dc2151ad06a0f0374bee7700aaabc9007c93a6d7a4898ae43f985f",
+  "elf_sha256": "2cb6536f9342586e5c68d944d84426088e360e8218f3dd02ea2d5dc4dad9af1f",
+  "elf_bytes": 2800,
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "z3": "5.5.0"
+  },
+  "bytes": {
+    "status": "proved",
+    "paths": 134,
+    "queries": 1401
+  },
+  "rules": [
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.cluster_tag == cluster_tag",
+      "line": 81,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.genesis_hash_word_0 == genesis_hash_word_0",
+      "line": 82,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.genesis_hash_word_1 == genesis_hash_word_1",
+      "line": 83,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.genesis_hash_word_2 == genesis_hash_word_2",
+      "line": 84,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.genesis_hash_word_3 == genesis_hash_word_3",
+      "line": 85,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.stake_program_id == stake_program_id",
+      "line": 86,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.wallet_fixture_id == wallet_fixture_id",
+      "line": 87,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.max_total_lamports == max_total_lamports",
+      "line": 88,
+      "status": "proved"
+    },
+    {
+      "instruction": "open_plan",
+      "rule": "ensure plan.max_fee_lamports == max_fee_lamports",
+      "line": 89,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "ensure plan.action_count == old(plan.action_count) + 1",
+      "line": 135,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "ensure plan.total_lamports == old(plan.total_lamports) + amount_lamports",
+      "line": 136,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "ensure plan.fee_lamports == old(plan.fee_lamports) + fee_lamports",
+      "line": 137,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "ensure plan.preview_fee_lamports == plan.fee_lamports",
+      "line": 138,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "ensure plan.sealed == old(plan.sealed)",
+      "line": 139,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always cluster_tag == old(cluster_tag) (plan: StakePlan)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always genesis_hash_word_0 == old(genesis_hash_word_0) (plan: StakePlan)",
+      "line": 27,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always genesis_hash_word_1 == old(genesis_hash_word_1) (plan: StakePlan)",
+      "line": 28,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always genesis_hash_word_2 == old(genesis_hash_word_2) (plan: StakePlan)",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always genesis_hash_word_3 == old(genesis_hash_word_3) (plan: StakePlan)",
+      "line": 30,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always stake_program_id == old(stake_program_id) (plan: StakePlan)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always wallet_fixture_id == old(wallet_fixture_id) (plan: StakePlan)",
+      "line": 32,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always max_total_lamports == old(max_total_lamports) (plan: StakePlan)",
+      "line": 33,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always max_fee_lamports == old(max_fee_lamports) (plan: StakePlan)",
+      "line": 34,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always total_lamports <= max_total_lamports (plan: StakePlan)",
+      "line": 37,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always fee_lamports <= max_fee_lamports (plan: StakePlan)",
+      "line": 38,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always preview_fee_lamports == fee_lamports (plan: StakePlan)",
+      "line": 39,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always action_count <= 64 (plan: StakePlan)",
+      "line": 40,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always sealed <= 1 (plan: StakePlan)",
+      "line": 41,
+      "status": "proved"
+    },
+    {
+      "instruction": "append_action",
+      "rule": "always sealed >= old(sealed) (plan: StakePlan)",
+      "line": 43,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "ensure plan.sealed == 1",
+      "line": 149,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "ensure plan.action_count == old(plan.action_count)",
+      "line": 150,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "ensure plan.total_lamports == old(plan.total_lamports)",
+      "line": 151,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "ensure plan.fee_lamports == old(plan.fee_lamports)",
+      "line": 152,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always cluster_tag == old(cluster_tag) (plan: StakePlan)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always genesis_hash_word_0 == old(genesis_hash_word_0) (plan: StakePlan)",
+      "line": 27,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always genesis_hash_word_1 == old(genesis_hash_word_1) (plan: StakePlan)",
+      "line": 28,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always genesis_hash_word_2 == old(genesis_hash_word_2) (plan: StakePlan)",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always genesis_hash_word_3 == old(genesis_hash_word_3) (plan: StakePlan)",
+      "line": 30,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always stake_program_id == old(stake_program_id) (plan: StakePlan)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always wallet_fixture_id == old(wallet_fixture_id) (plan: StakePlan)",
+      "line": 32,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always max_total_lamports == old(max_total_lamports) (plan: StakePlan)",
+      "line": 33,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always max_fee_lamports == old(max_fee_lamports) (plan: StakePlan)",
+      "line": 34,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always total_lamports <= max_total_lamports (plan: StakePlan)",
+      "line": 37,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always fee_lamports <= max_fee_lamports (plan: StakePlan)",
+      "line": 38,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always preview_fee_lamports == fee_lamports (plan: StakePlan)",
+      "line": 39,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always action_count <= 64 (plan: StakePlan)",
+      "line": 40,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always sealed <= 1 (plan: StakePlan)",
+      "line": 41,
+      "status": "proved"
+    },
+    {
+      "instruction": "seal_plan",
+      "rule": "always sealed >= old(sealed) (plan: StakePlan)",
+      "line": 43,
+      "status": "proved"
+    }
+  ],
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "status": "proved",
+  "seconds": 33.3
+}

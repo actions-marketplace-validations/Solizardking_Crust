@@ -14,6 +14,10 @@ tested, and what was left out.
 There is no wallet, public RPC or real money in any of them, and nothing was deployed. None of the four teams has
 reviewed or endorsed this work, and none of it is a security audit.
 
+For a separate [token and launchpad metadata exercise](../examples/lib05-metadata/README.md),
+replay two same-symbol tokens with different mint labels and distinguish
+an unknown decimal scale from zero. It uses fictional data throughout.
+
 > [!IMPORTANT]
 > These are open source under [Apache 2.0](../LICENSING.md). They are unaudited, so do not use them with real funds. The percolator-rattle repository has its own license.
 

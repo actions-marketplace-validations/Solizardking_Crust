@@ -130,3 +130,10 @@ path = "research/crust-perps/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Solana Clawd"
 SPDX-License-Identifier = "Apache-2.0"
+
+# DEFAI-05 offline Devnet Studio workflow contribution.
+[[annotations]]
+path = "evidence/defai05-offline-devnet-studio/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 wondxpt"
+SPDX-License-Identifier = "Apache-2.0"

@@ -191,6 +191,48 @@
     },
     {
       "artifact": "elf",
+      "id": "program:task_status",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/task_status.crust",
+      "targets": {
+        "both": {
+          "sha256": "876ee11c2a70f073d513c7f491767ab6c8c1d7c6357200d713f5fbeee122c277",
+          "size": 4440
+        },
+        "devnet": {
+          "sha256": "876ee11c2a70f073d513c7f491767ab6c8c1d7c6357200d713f5fbeee122c277",
+          "size": 4440
+        },
+        "mainnet": {
+          "sha256": "876ee11c2a70f073d513c7f491767ab6c8c1d7c6357200d713f5fbeee122c277",
+          "size": 4440
+        }
+      }
+    },
+    {
+      "artifact": "elf",
+      "id": "program:ticket_reservation",
+      "kind": "program",
+      "network_scoped": true,
+      "source": "examples/programs/ticket_reservation.crust",
+      "targets": {
+        "both": {
+          "sha256": "ff403ee04a8a55eaebe8f1edda470d28d048658bbe3071b7c93fd6ebca605810",
+          "size": 2688
+        },
+        "devnet": {
+          "sha256": "ff403ee04a8a55eaebe8f1edda470d28d048658bbe3071b7c93fd6ebca605810",
+          "size": 2688
+        },
+        "mainnet": {
+          "sha256": "ff403ee04a8a55eaebe8f1edda470d28d048658bbe3071b7c93fd6ebca605810",
+          "size": 2688
+        }
+      }
+    },
+    {
+      "artifact": "elf",
       "id": "program:token_escrow",
       "kind": "program",
       "network_scoped": true,

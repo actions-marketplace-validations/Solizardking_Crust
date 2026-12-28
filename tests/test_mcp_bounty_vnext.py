@@ -46,6 +46,11 @@ def live_board(**overrides):
     return data
 
 
+def expected_track_count():
+    """Families in the committed ledger; it grows, so tests derive the count instead of pinning it."""
+    return len({cp.track_of(s["slot_id"]) for s in LEDGER["slots"]})
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.addCleanup(cp._CACHE.update, at=0.0, data=None)
@@ -132,7 +137,7 @@ class OverviewTests(Base):
         self.assertFalse(out["live_status"])
         self.assertIn("updated_at", out)
         self.assertIn("synced_at", out)
-        self.assertEqual(out["tracks"], 28)
+        self.assertEqual(out["tracks"], expected_track_count())
 
     def test_overview_live_claim_fields_and_no_private_data(self):
         data = live_board()
@@ -236,7 +241,12 @@ class ListFilterTests(Base):
 
 class DetailTests(Base):
     def test_open_slot_detail(self):
-        out = toolchain.call_tool("crust_bounty_detail", {"slot_id": "BOT-04"})
+        # The committed ledger may have no open slot, so reopen one in a copy of the snapshot.
+        data = ledger_fetch()
+        next(s for s in data["slots"] if s["slot_id"] == "BOT-04").update(
+            status="open", stage="open_for_activation", accepted_at=None, activated_at=None)
+        with patch.object(cp, "_board", return_value=(data, "snapshot")):
+            out = toolchain.call_tool("crust_bounty_detail", {"slot_id": "BOT-04"})
         self.assertTrue(out["found"])
         self.assertEqual(out["slot"]["status"], "open")
         self.assertTrue(out["listed_in_open_catalog"])
@@ -270,7 +280,7 @@ class DetailTests(Base):
 class TrackTests(Base):
     def test_tracks_cover_every_slot(self):
         out = toolchain.call_tool("crust_bounty_tracks", {})
-        self.assertEqual(out["track_count"], 28)
+        self.assertEqual(out["track_count"], expected_track_count())
         self.assertEqual(sum(t["slots"] for t in out["tracks"]), len(LEDGER["slots"]))
         for key in ("open", "active", "accepted", "paid"):
             self.assertEqual(sum(t[key] for t in out["tracks"]), sum(s["status"] == key for s in LEDGER["slots"]))
@@ -288,7 +298,7 @@ class TrackTests(Base):
             out = cp.tracks()
         prop = next(t for t in out["tracks"] if t["track"] == "PROP")
         self.assertEqual(prop["funding"], "unfunded_proposal")
-        self.assertEqual(out["track_count"], 29)
+        self.assertEqual(out["track_count"], expected_track_count() + 1)
 
     def test_track_derivation(self):
         cases = {"crust-235-1": "crust-<issue>", "crust-svm-2": "crust-svm", "R3-01": "R",

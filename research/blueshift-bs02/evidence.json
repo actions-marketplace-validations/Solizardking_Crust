@@ -1,0 +1,594 @@
+{
+  "schema": "crust/bs-02-evidence/v1",
+  "bounty": "BS-02",
+  "issue": "https://github.com/Solizardking/Crust/issues/950",
+  "scope": "fictional educational weight-model proof evidence; no consensus, live targets, or protocol assurance",
+  "pins": {
+    "m0_pr": "https://github.com/Solizardking/Crust/pull/948",
+    "m0_pr_head_commit": "b5e8bbe0abae3a8706acc1e65eb81169ce406ffd",
+    "blueshift_readme_commit": "a14dd59be23ca8c1610836f0a4c4910ffab7b1e6",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "python_version": "3.10.12",
+    "z3_version": "5.5.0",
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583"
+  },
+  "m0_reproduction": {
+    "source_sha256": "9c374b9674287ee0f92f68e36235e5770dc6b89b8497d4d4d09d4fc40176bde7",
+    "elf_sha256": "12f55363be4ef94f070440885e6eb4740753d38e047b62ec8b0be36520ee47ba",
+    "elf_bytes": 952,
+    "rules_proved": 9,
+    "rules_total": 9,
+    "bytes_paths": 41,
+    "bytes_queries": 502,
+    "matches_pr948_byte_for_byte": true,
+    "dual_run_elf_identical": true,
+    "dual_run_receipt_identical": true,
+    "localvm_positive_steps": 5,
+    "localvm_negative_refusals": 2,
+    "localvm": {
+      "elf_sha256": "12f55363be4ef94f070440885e6eb4740753d38e047b62ec8b0be36520ee47ba",
+      "positive_cases": [
+        {
+          "step": "open(100)",
+          "cu": 192,
+          "state": {
+            "limit": 100,
+            "counted": 0,
+            "entries": 0
+          }
+        },
+        {
+          "step": "record(40)",
+          "cu": 59,
+          "state": {
+            "limit": 100,
+            "counted": 40,
+            "entries": 1
+          }
+        },
+        {
+          "step": "record(30)",
+          "cu": 59,
+          "state": {
+            "limit": 100,
+            "counted": 70,
+            "entries": 2
+          }
+        },
+        {
+          "step": "record(20)",
+          "cu": 59,
+          "state": {
+            "limit": 100,
+            "counted": 90,
+            "entries": 3
+          }
+        },
+        {
+          "step": "record(10)",
+          "cu": 59,
+          "state": {
+            "limit": 100,
+            "counted": 100,
+            "entries": 4
+          }
+        }
+      ],
+      "negative_refusals": [
+        {
+          "case": "refuse_zero_weight",
+          "weight": 0,
+          "rejected": true,
+          "state_unchanged": true
+        },
+        {
+          "case": "refuse_over_limit_after_full",
+          "weight": 1,
+          "rejected": true,
+          "state_unchanged": true
+        }
+      ]
+    }
+  },
+  "bs02_native_crust": {
+    "source_sha256": "dd4d7de01266064fb719bcd6dbbaae8f59ae10d91698b73dc324533b112b6565",
+    "elf_sha256": "d4faa6d5f7425546b87214538950874f406115bc7f7deec9ee8b94065a00877c",
+    "elf_bytes": 1856,
+    "rules_proved": 37,
+    "rules_total": 37,
+    "bytes_paths": 113,
+    "bytes_queries": 5276,
+    "dual_run_elf_identical": true,
+    "dual_run_receipt_identical": true,
+    "localvm_positive_fixtures": 3,
+    "localvm_negative_refusals": 5,
+    "localvm": {
+      "elf_sha256": "d4faa6d5f7425546b87214538950874f406115bc7f7deec9ee8b94065a00877c",
+      "positive_fixtures": [
+        {
+          "fixture": "m0_weights_100",
+          "limit": 100,
+          "weights": [
+            40,
+            30,
+            20,
+            10
+          ],
+          "steps": [
+            {
+              "step": "open(100)",
+              "cu": 218,
+              "state": {
+                "limit": 100,
+                "counted": 0,
+                "entries": 0,
+                "last_weight": 0,
+                "slow_reached": 0,
+                "supermaj_reached": 0,
+                "fast_reached": 0,
+                "slow_index": 0,
+                "supermaj_index": 0,
+                "fast_index": 0
+              }
+            },
+            {
+              "step": "record(40)",
+              "cu": 124,
+              "state": {
+                "limit": 100,
+                "counted": 40,
+                "entries": 1,
+                "last_weight": 40,
+                "slow_reached": 0,
+                "supermaj_reached": 0,
+                "fast_reached": 0,
+                "slow_index": 0,
+                "supermaj_index": 0,
+                "fast_index": 0
+              }
+            },
+            {
+              "step": "record(30)",
+              "cu": 135,
+              "state": {
+                "limit": 100,
+                "counted": 70,
+                "entries": 2,
+                "last_weight": 30,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 0,
+                "slow_index": 1,
+                "supermaj_index": 1,
+                "fast_index": 0
+              }
+            },
+            {
+              "step": "record(20)",
+              "cu": 97,
+              "state": {
+                "limit": 100,
+                "counted": 90,
+                "entries": 3,
+                "last_weight": 20,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 1,
+                "slow_index": 1,
+                "supermaj_index": 1,
+                "fast_index": 2
+              }
+            },
+            {
+              "step": "record(10)",
+              "cu": 76,
+              "state": {
+                "limit": 100,
+                "counted": 100,
+                "entries": 4,
+                "last_weight": 10,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 1,
+                "slow_index": 1,
+                "supermaj_index": 1,
+                "fast_index": 2
+              }
+            }
+          ]
+        },
+        {
+          "fixture": "distinct_threshold_indices_100",
+          "limit": 100,
+          "weights": [
+            60,
+            10,
+            10,
+            10,
+            10
+          ],
+          "steps": [
+            {
+              "step": "open(100)",
+              "cu": 218,
+              "state": {
+                "limit": 100,
+                "counted": 0,
+                "entries": 0,
+                "last_weight": 0,
+                "slow_reached": 0,
+                "supermaj_reached": 0,
+                "fast_reached": 0,
+                "slow_index": 0,
+                "supermaj_index": 0,
+                "fast_index": 0
+              }
+            },
+            {
+              "step": "record(60)",
+              "cu": 128,
+              "state": {
+                "limit": 100,
+                "counted": 60,
+                "entries": 1,
+                "last_weight": 60,
+                "slow_reached": 1,
+                "supermaj_reached": 0,
+                "fast_reached": 0,
+                "slow_index": 0,
+                "supermaj_index": 0,
+                "fast_index": 0
+              }
+            },
+            {
+              "step": "record(10)",
+              "cu": 114,
+              "state": {
+                "limit": 100,
+                "counted": 70,
+                "entries": 2,
+                "last_weight": 10,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 0,
+                "slow_index": 0,
+                "supermaj_index": 1,
+                "fast_index": 0
+              }
+            },
+            {
+              "step": "record(10)",
+              "cu": 97,
+              "state": {
+                "limit": 100,
+                "counted": 80,
+                "entries": 3,
+                "last_weight": 10,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 1,
+                "slow_index": 0,
+                "supermaj_index": 1,
+                "fast_index": 2
+              }
+            },
+            {
+              "step": "record(10)",
+              "cu": 76,
+              "state": {
+                "limit": 100,
+                "counted": 90,
+                "entries": 4,
+                "last_weight": 10,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 1,
+                "slow_index": 0,
+                "supermaj_index": 1,
+                "fast_index": 2
+              }
+            },
+            {
+              "step": "record(10)",
+              "cu": 76,
+              "state": {
+                "limit": 100,
+                "counted": 100,
+                "entries": 5,
+                "last_weight": 10,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 1,
+                "slow_index": 0,
+                "supermaj_index": 1,
+                "fast_index": 2
+              }
+            }
+          ]
+        },
+        {
+          "fixture": "exact_two_thirds_boundary_300",
+          "limit": 300,
+          "weights": [
+            200,
+            50,
+            50
+          ],
+          "steps": [
+            {
+              "step": "open(300)",
+              "cu": 218,
+              "state": {
+                "limit": 300,
+                "counted": 0,
+                "entries": 0,
+                "last_weight": 0,
+                "slow_reached": 0,
+                "supermaj_reached": 0,
+                "fast_reached": 0,
+                "slow_index": 0,
+                "supermaj_index": 0,
+                "fast_index": 0
+              }
+            },
+            {
+              "step": "record(200)",
+              "cu": 128,
+              "state": {
+                "limit": 300,
+                "counted": 200,
+                "entries": 1,
+                "last_weight": 200,
+                "slow_reached": 1,
+                "supermaj_reached": 0,
+                "fast_reached": 0,
+                "slow_index": 0,
+                "supermaj_index": 0,
+                "fast_index": 0
+              }
+            },
+            {
+              "step": "record(50)",
+              "cu": 118,
+              "state": {
+                "limit": 300,
+                "counted": 250,
+                "entries": 2,
+                "last_weight": 50,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 1,
+                "slow_index": 0,
+                "supermaj_index": 1,
+                "fast_index": 1
+              }
+            },
+            {
+              "step": "record(50)",
+              "cu": 76,
+              "state": {
+                "limit": 300,
+                "counted": 300,
+                "entries": 3,
+                "last_weight": 50,
+                "slow_reached": 1,
+                "supermaj_reached": 1,
+                "fast_reached": 1,
+                "slow_index": 0,
+                "supermaj_index": 1,
+                "fast_index": 1
+              }
+            }
+          ]
+        }
+      ],
+      "negative_refusals": [
+        {
+          "case": "refuse_open_limit_zero",
+          "rejected": true
+        },
+        {
+          "case": "refuse_open_above_limit_cap",
+          "rejected": true
+        },
+        {
+          "case": "refuse_record_zero_weight",
+          "weight": 0,
+          "rejected": true,
+          "state_unchanged": true
+        },
+        {
+          "case": "refuse_record_ascending_out_of_order",
+          "weight": 40,
+          "rejected": true,
+          "state_unchanged": true
+        },
+        {
+          "case": "refuse_record_exceeding_remaining_limit",
+          "weight": 71,
+          "rejected": true,
+          "state_unchanged": true
+        }
+      ]
+    }
+  },
+  "lean_model": {
+    "source_sha256": "60790d39d1883ef94b15ffe81cd276ac41a5e3cb1026c25f2bbb23840a58c0ee",
+    "compile_errors": 0,
+    "compile_warnings": 0,
+    "dual_compile_byte_identical": true,
+    "dual_axioms_byte_identical": true,
+    "theorems_audited": 48,
+    "sorry_free": true,
+    "only_standard_axioms": true,
+    "negative_controls_rejected": {
+      "negative-flipped-hierarchy": {
+        "rejected": true,
+        "returncode": 1
+      },
+      "negative-strict-two-thirds": {
+        "rejected": true,
+        "returncode": 1
+      },
+      "negative-m0-zero-weight": {
+        "rejected": true,
+        "returncode": 1
+      }
+    },
+    "theorem_axioms": {
+      "BS02.FictionalWeightModel.m0Open_inv": [],
+      "BS02.FictionalWeightModel.m0Record_refuses_zero": [
+        "propext"
+      ],
+      "BS02.FictionalWeightModel.m0Record_refuses_over_limit": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.m0Record_sound": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.m0Run_sound": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.m0Run_u64_no_overflow": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.entryLt_irrefl": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.entryLt_trans": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.entryLt_asymm": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.entryLt_trichotomy": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.entryLt_ne_id": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.canonical_nodup": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.canonical_unique": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.canonicalList_unique": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.uniqueIds_implies_nodup_entries": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.fast_implies_supermajority": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.supermajority_implies_slow": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.fast_implies_slow": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.meetsSlow_mono": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.meetsSupermajority_mono": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.meetsFast_mono": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.total_meets_all": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.totalWeight_pos_of_nonempty": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.prefixWeight_le_total": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.prefixWeight_last_eq_total": [
+        "propext"
+      ],
+      "BS02.FictionalWeightModel.prefixWeight_mono": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.prefixWeight_strict_mono": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.findCrossing_exists_and_minimal": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.findCrossing_le_of_imp": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.threshold_indices_ordered": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.subsetWeight_inclusion_exclusion": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.exists_of_subsetWeight_pos": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.supermajority_quorum_intersection": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.thresholdOpen_inv": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.thresholdRecord_inv": [
+        "propext",
+        "Quot.sound"
+      ],
+      "BS02.FictionalWeightModel.sampleM0_replay": [],
+      "BS02.FictionalWeightModel.sampleEntries_total": [],
+      "BS02.FictionalWeightModel.sampleEntries_slow_idx": [],
+      "BS02.FictionalWeightModel.sampleEntries_supermaj_idx": [],
+      "BS02.FictionalWeightModel.sampleEntries_fast_idx": [],
+      "BS02.FictionalWeightModel.distinct_total": [],
+      "BS02.FictionalWeightModel.distinct_slow_idx": [],
+      "BS02.FictionalWeightModel.distinct_supermaj_idx": [],
+      "BS02.FictionalWeightModel.distinct_fast_idx": [],
+      "BS02.FictionalWeightModel.exactTwoThirds_total": [],
+      "BS02.FictionalWeightModel.exactTwoThirds_slow_idx": [],
+      "BS02.FictionalWeightModel.exactTwoThirds_supermaj_idx": [],
+      "BS02.FictionalWeightModel.exactTwoThirds_fast_idx": []
+    }
+  }
+}

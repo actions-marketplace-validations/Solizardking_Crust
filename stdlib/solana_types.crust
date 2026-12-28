@@ -1,0 +1,41 @@
+// Crust standard library: Solana core / SPL documented units (LIB-02).
+// Pure local scalar helpers only. No transaction builder or signing.
+// 1 SOL = 1,000,000,000 lamports. SPL Mint = 82 bytes, Token Account = 165.
+// Byte-array/string serializers are Python-only in this PR (see README table).
+
+fn lamports_per_sol() -> u64 {
+    1000000000
+}
+
+fn spl_mint_len() -> u64 {
+    82
+}
+
+fn spl_token_account_len() -> u64 {
+    165
+}
+
+fn pubkey_len() -> u64 {
+    32
+}
+
+fn sol_whole(lamports: u64) -> u64 {
+    lamports / 1000000000
+}
+
+fn sol_remainder_lamports(lamports: u64) -> u64 {
+    lamports % 1000000000
+}
+
+fn lamports_from_sol_whole(sol: u64) -> u64 {
+    sol * 1000000000
+}
+
+// Display subset only (0..18); on-chain Mint decimals is a full u8 (0..255).
+fn is_valid_display_decimals(decimals: u64) -> bool {
+    decimals <= 18
+}
+
+fn is_valid_mint_decimals_field(decimals: u64) -> bool {
+    decimals <= 255
+}

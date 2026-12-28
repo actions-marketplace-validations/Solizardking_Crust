@@ -1,0 +1,252 @@
+{
+  "schema": "crust/program-proof/v1",
+  "program": "fictional_weight_thresholds",
+  "network": "both",
+  "source_sha256": "dd4d7de01266064fb719bcd6dbbaae8f59ae10d91698b73dc324533b112b6565",
+  "elf_sha256": "d4faa6d5f7425546b87214538950874f406115bc7f7deec9ee8b94065a00877c",
+  "elf_bytes": 1856,
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "z3": "5.5.0"
+  },
+  "bytes": {
+    "status": "proved",
+    "paths": 113,
+    "queries": 5276
+  },
+  "rules": [
+    {
+      "instruction": "open",
+      "rule": "ensure summary.limit == limit",
+      "line": 49,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "ensure summary.counted == 0",
+      "line": 50,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "ensure summary.entries == 0",
+      "line": 51,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "ensure summary.slow_reached == 0 && summary.supermaj_reached == 0 && summary.fast_reached == 0",
+      "line": 52,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always limit > 0 (summary: ThresholdSummary)",
+      "line": 21,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always limit <= 1000000000000000 (summary: ThresholdSummary)",
+      "line": 22,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always counted <= limit (summary: ThresholdSummary)",
+      "line": 23,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always entries <= counted (summary: ThresholdSummary)",
+      "line": 24,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always slow_reached <= 1 && supermaj_reached <= 1 && fast_reached <= 1 (summary: ThresholdSummary)",
+      "line": 25,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always fast_reached <= supermaj_reached (summary: ThresholdSummary)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always supermaj_reached <= slow_reached (summary: ThresholdSummary)",
+      "line": 27,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always slow_reached == 0 || 5 * counted >= 3 * limit (summary: ThresholdSummary)",
+      "line": 28,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always supermaj_reached == 0 || 3 * counted > 2 * limit (summary: ThresholdSummary)",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always fast_reached == 0 || 5 * counted >= 4 * limit (summary: ThresholdSummary)",
+      "line": 30,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always slow_reached == 0 || slow_index < entries (summary: ThresholdSummary)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always supermaj_reached == 0 || (supermaj_index < entries && slow_index <= supermaj_index) (summary: ThresholdSummary)",
+      "line": 32,
+      "status": "proved"
+    },
+    {
+      "instruction": "open",
+      "rule": "always fast_reached == 0 || (fast_index < entries && supermaj_index <= fast_index) (summary: ThresholdSummary)",
+      "line": 33,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "ensure summary.limit == old(summary.limit)",
+      "line": 79,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "ensure summary.counted == old(summary.counted) + weight",
+      "line": 80,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "ensure summary.entries == old(summary.entries) + 1",
+      "line": 81,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "ensure summary.last_weight == weight",
+      "line": 82,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "ensure summary.slow_reached >= old(summary.slow_reached)",
+      "line": 83,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "ensure summary.supermaj_reached >= old(summary.supermaj_reached)",
+      "line": 84,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "ensure summary.fast_reached >= old(summary.fast_reached)",
+      "line": 85,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always limit > 0 (summary: ThresholdSummary)",
+      "line": 21,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always limit <= 1000000000000000 (summary: ThresholdSummary)",
+      "line": 22,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always counted <= limit (summary: ThresholdSummary)",
+      "line": 23,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always entries <= counted (summary: ThresholdSummary)",
+      "line": 24,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always slow_reached <= 1 && supermaj_reached <= 1 && fast_reached <= 1 (summary: ThresholdSummary)",
+      "line": 25,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always fast_reached <= supermaj_reached (summary: ThresholdSummary)",
+      "line": 26,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always supermaj_reached <= slow_reached (summary: ThresholdSummary)",
+      "line": 27,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always slow_reached == 0 || 5 * counted >= 3 * limit (summary: ThresholdSummary)",
+      "line": 28,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always supermaj_reached == 0 || 3 * counted > 2 * limit (summary: ThresholdSummary)",
+      "line": 29,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always fast_reached == 0 || 5 * counted >= 4 * limit (summary: ThresholdSummary)",
+      "line": 30,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always slow_reached == 0 || slow_index < entries (summary: ThresholdSummary)",
+      "line": 31,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always supermaj_reached == 0 || (supermaj_index < entries && slow_index <= supermaj_index) (summary: ThresholdSummary)",
+      "line": 32,
+      "status": "proved"
+    },
+    {
+      "instruction": "record",
+      "rule": "always fast_reached == 0 || (fast_index < entries && supermaj_index <= fast_index) (summary: ThresholdSummary)",
+      "line": 33,
+      "status": "proved"
+    }
+  ],
+  "limits": [
+    "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+    "A rule you did not write is not checked.",
+    "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+    "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+    "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+    "An automated check, not an audit."
+  ],
+  "status": "proved",
+  "seconds": 21.7
+}

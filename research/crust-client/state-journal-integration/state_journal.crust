@@ -1,0 +1,302 @@
+// CV-04: Integrated fictional native state-journal and record-processing client.
+// Unifies concepts from accepted CV-01 (state-storage, #868) and CV-02
+// (host-interface, #874) in a single pure, assert-free .crust module that
+// compiles cleanly through BOTH Crust's Python backend and checked Rust backend
+// (compiler/codegen_rust.py) into native x86_64 host executables.
+//
+// Strictly offline fictional u64 bookkeeping only:
+// no Solana accounts, shreds, transactions, validator runtime, consensus,
+// networking, wallets, signing, or mainnet scope.
+
+fn supported_schema_version() -> u64 {
+    1
+}
+
+fn kind_ok(record_kind: u64) -> bool {
+    // Fictional record kinds: 1 = entry, 2 = marker, 3 = footer.
+    record_kind >= 1 && record_kind <= 3
+}
+
+fn op_ok(op: u64) -> bool {
+    // Fictional journal ops: 1 = WRITE, 2 = DELETE (to tombstone), 3 = COMPACT.
+    op >= 1 && op <= 3
+}
+
+fn slot_monotonic(slot: u64, prev_slot: u64) -> bool {
+    // Synthetic monotonicity check only; not a validator slot clock or consensus.
+    slot >= prev_slot
+}
+
+fn storage_consistent(live: u64, tombstones: u64, capacity: u64) -> bool {
+    live <= capacity && tombstones <= capacity - live
+}
+
+fn batch_consistent(accepted: u64, rejected: u64, max_records: u64, bytes_used: u64, max_bytes: u64) -> bool {
+    accepted <= max_records && rejected <= max_records - accepted && bytes_used <= max_bytes
+}
+
+fn journal_consistent(
+    live: u64,
+    tombstones: u64,
+    capacity: u64,
+    accepted: u64,
+    rejected: u64,
+    max_records: u64,
+    bytes_used: u64,
+    max_bytes: u64
+) -> bool {
+    storage_consistent(live, tombstones, capacity)
+        && batch_consistent(accepted, rejected, max_records, bytes_used, max_bytes)
+}
+
+fn used_slots(live: u64, tombstones: u64, capacity: u64) -> u64 {
+    if storage_consistent(live, tombstones, capacity) {
+        live + tombstones
+    } else {
+        0
+    }
+}
+
+fn free_slots(live: u64, tombstones: u64, capacity: u64) -> u64 {
+    if storage_consistent(live, tombstones, capacity) {
+        capacity - live - tombstones
+    } else {
+        0
+    }
+}
+
+fn remaining_bytes(bytes_used: u64, max_bytes: u64) -> u64 {
+    if bytes_used <= max_bytes {
+        max_bytes - bytes_used
+    } else {
+        0
+    }
+}
+
+fn classify_op(
+    schema_ver: u64,
+    op: u64,
+    record_kind: u64,
+    record_len: u64,
+    max_record_len: u64,
+    min_tombstones: u64,
+    slot: u64,
+    prev_slot: u64,
+    live: u64,
+    tombstones: u64,
+    capacity: u64,
+    accepted: u64,
+    rejected: u64,
+    max_records: u64,
+    bytes_used: u64,
+    max_bytes: u64
+) -> u64 {
+    // Explicit fail-closed status codes (0..9):
+    //   0 = applied
+    //   1 = bad schema_ver (must equal 1)
+    //   2 = unsupported op (must be 1..=3)
+    //   3 = unsupported record_kind for WRITE (must be 1..=3)
+    //   4 = invalid record_len for WRITE (must be 1..=max_record_len)
+    //   5 = synthetic slot regression (slot < prev_slot)
+    //   6 = batch record or byte capacity full (WRITE)
+    //   7 = storage slot capacity full (WRITE)
+    //   8 = DELETE underflow (live == 0) or COMPACT below threshold
+    //   9 = inconsistent prior journal state
+    if !journal_consistent(live, tombstones, capacity, accepted, rejected, max_records, bytes_used, max_bytes) {
+        9
+    } else if schema_ver != supported_schema_version() {
+        1
+    } else if !op_ok(op) {
+        2
+    } else if !slot_monotonic(slot, prev_slot) {
+        5
+    } else if op == 1 {
+        if !kind_ok(record_kind) {
+            3
+        } else if record_len == 0 || record_len > max_record_len {
+            4
+        } else if accepted >= max_records || rejected >= max_records - accepted {
+            6
+        } else if record_len > max_bytes - bytes_used {
+            6
+        } else if capacity - live - tombstones == 0 {
+            7
+        } else {
+            0
+        }
+    } else if op == 2 {
+        if live == 0 {
+            8
+        } else {
+            0
+        }
+    } else {
+        if tombstones == 0 || tombstones < min_tombstones {
+            8
+        } else {
+            0
+        }
+    }
+}
+
+fn next_live(code: u64, op: u64, live: u64, capacity: u64) -> u64 {
+    if code != 0 {
+        live
+    } else if op == 1 && live < capacity {
+        live + 1
+    } else if op == 2 && live > 0 {
+        live - 1
+    } else {
+        live
+    }
+}
+
+fn next_tombstones(code: u64, op: u64, live: u64, tombstones: u64, capacity: u64) -> u64 {
+    if code != 0 {
+        tombstones
+    } else if op == 2 && live > 0 && tombstones < capacity {
+        tombstones + 1
+    } else if op == 3 {
+        0
+    } else {
+        tombstones
+    }
+}
+
+fn next_accepted(code: u64, op: u64, accepted: u64, max_records: u64) -> u64 {
+    if code == 0 && op == 1 && accepted < max_records {
+        accepted + 1
+    } else {
+        accepted
+    }
+}
+
+fn next_rejected(code: u64, op: u64, accepted: u64, rejected: u64, max_records: u64) -> u64 {
+    // Rejections counted only for malformed/refused WRITE attempts (codes 3, 4, 7)
+    // while room remains under accepted + rejected < max_records.
+    // Inconsistent prior state (9), bad schema/op (1, 2), slot regression (5),
+    // and full batch cap (6) leave batch rejected count unchanged.
+    if op == 1
+        && (code == 3 || code == 4 || code == 7)
+        && accepted <= max_records
+        && rejected < max_records - accepted
+    {
+        rejected + 1
+    } else {
+        rejected
+    }
+}
+
+fn next_bytes_used(code: u64, op: u64, bytes_used: u64, record_len: u64, max_bytes: u64) -> u64 {
+    if code == 0 && op == 1 && bytes_used <= max_bytes && record_len <= max_bytes - bytes_used {
+        bytes_used + record_len
+    } else {
+        bytes_used
+    }
+}
+
+fn next_slot(code: u64, slot: u64, prev_slot: u64) -> u64 {
+    if code == 0 && slot >= prev_slot {
+        slot
+    } else {
+        prev_slot
+    }
+}
+
+fn next_seq(code: u64, prev_seq: u64) -> u64 {
+    // Sequence monotonicity is tracked on update only (wrapping at U64_MAX avoided
+    // by saturating when prev_seq == U64_MAX); snapshot_compatible does NOT accept
+    // or verify prev_seq on restore.
+    if code == 0 && prev_seq < 18446744073709551615 {
+        prev_seq + 1
+    } else {
+        prev_seq
+    }
+}
+
+fn mix_step(acc: u64, value: u64) -> u64 {
+    // Non-cryptographic rolling checksum mod prime 4294967291 (0xFFFFFFFB).
+    // Inputs are reduced before multiply/add so U64_MAX cannot overflow u64.
+    // NOT a cryptographic hash, MAC, or authentication tag.
+    let p = 4294967291;
+    let a = acc % p;
+    let v = value % p;
+    ((a * 131) % p + v) % p
+}
+
+fn journal_integrity_tag(
+    schema_ver: u64,
+    slot: u64,
+    seq: u64,
+    live: u64,
+    tombstones: u64,
+    capacity: u64,
+    accepted: u64,
+    rejected: u64,
+    max_records: u64,
+    bytes_used: u64,
+    max_bytes: u64
+) -> u64 {
+    let h0 = 17;
+    let h1 = mix_step(h0, schema_ver);
+    let h2 = mix_step(h1, slot);
+    let h3 = mix_step(h2, seq);
+    let h4 = mix_step(h3, live);
+    let h5 = mix_step(h4, tombstones);
+    let h6 = mix_step(h5, capacity);
+    let h7 = mix_step(h6, accepted);
+    let h8 = mix_step(h7, rejected);
+    let h9 = mix_step(h8, max_records);
+    let h10 = mix_step(h9, bytes_used);
+    mix_step(h10, max_bytes)
+}
+
+fn snapshot_compatible(
+    schema_ver: u64,
+    live: u64,
+    tombstones: u64,
+    capacity: u64,
+    accepted: u64,
+    rejected: u64,
+    max_records: u64,
+    bytes_used: u64,
+    max_bytes: u64,
+    slot: u64,
+    prev_slot: u64
+) -> bool {
+    // Checks schema version (1), storage/batch bounds, and synthetic slot monotonicity
+    // (slot >= prev_slot) ONLY on restore. Does NOT accept or check prev_seq.
+    schema_ver == supported_schema_version()
+        && journal_consistent(live, tombstones, capacity, accepted, rejected, max_records, bytes_used, max_bytes)
+        && slot_monotonic(slot, prev_slot)
+}
+
+fn snapshot_tag_matches(
+    expected_tag: u64,
+    schema_ver: u64,
+    slot: u64,
+    seq: u64,
+    live: u64,
+    tombstones: u64,
+    capacity: u64,
+    accepted: u64,
+    rejected: u64,
+    max_records: u64,
+    bytes_used: u64,
+    max_bytes: u64
+) -> bool {
+    // Consistency/equality check only; not cryptographic authentication.
+    journal_integrity_tag(
+        schema_ver,
+        slot,
+        seq,
+        live,
+        tombstones,
+        capacity,
+        accepted,
+        rejected,
+        max_records,
+        bytes_used,
+        max_bytes
+    ) == expected_tag
+}

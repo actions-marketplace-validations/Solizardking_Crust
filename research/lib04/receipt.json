@@ -1,0 +1,39 @@
+{
+  "slot": "LIB-04",
+  "issue": "https://github.com/Solizardking/Crust/issues/1007",
+  "offline": true,
+  "network_calls": 0,
+  "python": "3.12.3",
+  "tests": {
+    "command": "python3 -m unittest test_quote_display -v",
+    "exit_code": 0,
+    "result": "pass",
+    "tail": [
+      "Ran 13 tests in 0.002s",
+      "",
+      "OK"
+    ]
+  },
+  "sha256": {
+    "README.md": "7320afcaa03ebb1440e8147e52f31fecfdb6c66050e31fc5960a1ee0183b35ed",
+    "quote_display.py": "43486917dd2085bb348cfc9daedc5fa9ddef296faf2dc2b2c731f8ddf07e1cf1",
+    "quote_display.crust": "c0e2893b6670577ae75d3447be455bbc095f1f8987e1af78e46db27d89b70790",
+    "fixtures.json": "7b4ee37b972a9c3363ac148ba832c7ee9f745e8d16464e15043b71239583f3d4",
+    "test_quote_display.py": "f3c882f1dc0202c2b2858a22eb32989859b4eb380d94d0bcd565962e07c736e9",
+    "run.py": "4eb6ebbb9e78b51146234309023f31bb6cebd00bc9c43bb3dd7441f995046277",
+    "verify_native.py": "a712e455b008e41f2e5ea2fb2c069d73724f1dcf3910fb55ad3ff40829f8a2fb",
+    "crust_receipt.json": "9d53575427e391ada7af097696452fa8ad082fb8e7a6660ca0c3769fdbb69356"
+  },
+  "native": {
+    "crust_main_sha": "6a8217fbbb3b2ce4ff1dffd0f6ee31006a5a2163",
+    "toolchain": {
+      "crust": "0.1.0",
+      "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+      "z3": null
+    },
+    "comparisons_per_backend": 733,
+    "trap_checks": 14,
+    "result": "pass",
+    "receipt": "crust_receipt.json (regenerate: verify_native.py)"
+  }
+}

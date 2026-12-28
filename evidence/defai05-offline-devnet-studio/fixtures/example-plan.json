@@ -1,0 +1,132 @@
+{
+  "schema": "crust/defai05-human-controlled-plan/v1",
+  "status": "sealed-unsigned-plan",
+  "clusterLock": {
+    "schema": "crust/defai05-cluster-lock/v1",
+    "profile": "devnet-offline-reference",
+    "cluster": "devnet",
+    "clusterTag": 1,
+    "genesisHash": "GH7ome3EiwEr7tu9JuTh2dpYWBJK3z69Xm1ZE3MEE6JC",
+    "genesisHashWord0": "16357156271184177308",
+    "genesisHashWord1": "17799567807617072797",
+    "genesisHashWord2": "8697129568610803747",
+    "genesisHashWord3": "2633138957773031665",
+    "genesisHashEvidence": "official-getGenesisHash-example-response-not-live-verified",
+    "genesisHashSource": "https://solana.com/docs/rpc/http/getgenesishash",
+    "stakeProgramId": "Stake11111111111111111111111111111111111111",
+    "stakeProgramIdEvidence": "official-solana-builtin-program-reference",
+    "stakeProgramIdSource": "https://github.com/solana-program/stake/blob/main/README.md",
+    "liveClusterCheckPerformed": false,
+    "allowMainnet": false,
+    "allowTestnet": false,
+    "allowUnknownCluster": false,
+    "signingEnabled": false,
+    "broadcastEnabled": false,
+    "liveFundsAllowed": false,
+    "resetNotice": "Solana Devnet can reset. This offline documentation reference is not proof of the current live genesis hash. A mismatch must be refused; do not silently update this lock.",
+    "policy": "Planning metadata only. The lock is fixed in the client and checked again at export. The app does not contact an RPC endpoint."
+  },
+  "wallet": {
+    "schema": "crust/defai05-synthetic-wallet/v1",
+    "fixtureId": 1,
+    "label": "Synthetic test wallet — not a Solana address",
+    "status": "disconnected",
+    "publicKey": null,
+    "signer": false,
+    "credentialsPresent": false,
+    "canSign": false,
+    "canBroadcast": false,
+    "note": "A UI boundary fixture only. It has no address, private key, seed phrase, wallet adapter or connection capability."
+  },
+  "limits": {
+    "maxTotalLamports": "2000000",
+    "maxFeeLamports": "10000",
+    "maxActions": 64
+  },
+  "actions": [
+    {
+      "sequence": 1,
+      "type": "stake",
+      "actionKind": 1,
+      "amountLamports": "1000000",
+      "feeLamports": "5000",
+      "feeSource": "synthetic-fee-fixture-v1",
+      "previewedActionFeeLamports": "5000",
+      "previewedFeeTotalLamports": "5000",
+      "previewAcknowledged": true
+    },
+    {
+      "sequence": 2,
+      "type": "delegate",
+      "actionKind": 2,
+      "amountLamports": "500000",
+      "feeLamports": "5000",
+      "feeSource": "synthetic-fee-fixture-v1",
+      "previewedActionFeeLamports": "5000",
+      "previewedFeeTotalLamports": "10000",
+      "previewAcknowledged": true
+    }
+  ],
+  "totals": {
+    "amountLamports": "1500000",
+    "feeLamports": "10000",
+    "previewFeeLamports": "10000"
+  },
+  "previewAcknowledged": true,
+  "sealed": true,
+  "transactionBuilt": false,
+  "signed": false,
+  "broadcast": false,
+  "crustTrace": {
+    "openPlan": {
+      "clusterTag": 1,
+      "genesisHashWord0": "16357156271184177308",
+      "genesisHashWord1": "17799567807617072797",
+      "genesisHashWord2": "8697129568610803747",
+      "genesisHashWord3": "2633138957773031665",
+      "stakeProgramId": "Stake11111111111111111111111111111111111111",
+      "walletFixtureId": 1,
+      "maxTotalLamports": "2000000",
+      "maxFeeLamports": "10000"
+    },
+    "appendActions": [
+      {
+        "clusterTag": 1,
+        "genesisHashWord0": "16357156271184177308",
+        "genesisHashWord1": "17799567807617072797",
+        "genesisHashWord2": "8697129568610803747",
+        "genesisHashWord3": "2633138957773031665",
+        "stakeProgramId": "Stake11111111111111111111111111111111111111",
+        "walletFixtureId": 1,
+        "actionKind": 1,
+        "amountLamports": "1000000",
+        "feeLamports": "5000",
+        "previewedActionFeeLamports": "5000",
+        "previewedFeeTotalLamports": "5000",
+        "previewAcknowledged": 1
+      },
+      {
+        "clusterTag": 1,
+        "genesisHashWord0": "16357156271184177308",
+        "genesisHashWord1": "17799567807617072797",
+        "genesisHashWord2": "8697129568610803747",
+        "genesisHashWord3": "2633138957773031665",
+        "stakeProgramId": "Stake11111111111111111111111111111111111111",
+        "walletFixtureId": 1,
+        "actionKind": 2,
+        "amountLamports": "500000",
+        "feeLamports": "5000",
+        "previewedActionFeeLamports": "5000",
+        "previewedFeeTotalLamports": "10000",
+        "previewAcknowledged": 1
+      }
+    ],
+    "sealAcknowledged": 1
+  },
+  "export": {
+    "format": "JSON plan manifest plus Base64 of the same JSON only",
+    "transactionBuilt": false,
+    "signed": false,
+    "broadcast": false
+  }
+}

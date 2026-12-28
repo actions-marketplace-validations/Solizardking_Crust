@@ -1,0 +1,39 @@
+{
+  "format": "pl13/v1",
+  "fixture": true,
+  "runs": [
+    {
+      "id": "upstream",
+      "repository": "aeyakovenko/percolator-lean",
+      "revision": "26b0e06d26e6dd5a732229a7dab22d486603645c",
+      "toolchain": {"CPython": "3.12.16"},
+      "environment": "Linux x86_64, offline synthetic example",
+      "artifacts": [
+        {"file": "upstream.txt", "bytes": 54, "sha256": "7fbd7b981df33750a75548c4e61bf518f3d4feb9b38953f5be73728d463f275b"},
+        {"file": "model.txt", "bytes": 41, "sha256": "4bafb21cb53d4c8d4b2b89afd94f309df02142692a95f405f7499dcaf566675f"}
+      ],
+      "checks": {
+        "build": {"status": "passed"},
+        "promise": {"status": "passed"},
+        "compiler-certificate": {"status": "failed", "reason": "Fictional certificate had an incorrect tile count."},
+        "byte-link": {"status": "skipped", "reason": "No compiled bytes in this example."}
+      }
+    },
+    {
+      "id": "fork",
+      "repository": "Solizardking/percolator-lean",
+      "revision": "94ea245b6ca28b074512984b4f02ab97d70f58c2",
+      "toolchain": {"CPython": "3.12.16"},
+      "environment": "Linux x86_64, offline synthetic example",
+      "artifacts": [
+        {"file": "fork.txt", "bytes": 54, "sha256": "7fbd7b981df33750a75548c4e61bf518f3d4feb9b38953f5be73728d463f275b"}
+      ],
+      "checks": {
+        "build": {"status": "passed"},
+        "promise": {"status": "skipped", "reason": "No proof log supplied for the fictional fork run."},
+        "compiler-certificate": {"status": "skipped", "reason": "No certificate supplied."},
+        "byte-link": {"status": "skipped", "reason": "No compiled bytes in this example."}
+      }
+    }
+  ]
+}

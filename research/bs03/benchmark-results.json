@@ -1,0 +1,329 @@
+{
+  "environment": {
+    "machine": "x86_64",
+    "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "local_cu": "not-run: this function-module benchmark uses Python backends only; no ELF/sBPF build, Solana toolchain, or deployment was used for it",
+  "method": {
+    "exact_trace_checked_before_timing": true,
+    "samples": 9,
+    "setup_measured_separately": true,
+    "target_steps_per_sample": 20000,
+    "warmups": 3
+  },
+  "setup_ns": {
+    "crust_module_load_ns": 683424,
+    "fixture_generation_ns": 2738412,
+    "generated_python_setup_ns": 1129492
+  },
+  "sizes": {
+    "0": {
+      "limit": 20,
+      "repeats_per_sample": 20000,
+      "variants": {
+        "crust-generated-python": {
+          "median_ns_per_step": 275.84875,
+          "median_sample_ns": 5516975,
+          "raw_sample_ns": [
+            5481842,
+            5528342,
+            5485968,
+            5514761,
+            5516975,
+            5511136,
+            5559759,
+            6025326,
+            5555683
+          ]
+        },
+        "crust-interp": {
+          "median_ns_per_step": 276.4211,
+          "median_sample_ns": 5528422,
+          "raw_sample_ns": [
+            5520951,
+            5496364,
+            5563264,
+            5510475,
+            5539469,
+            5523575,
+            5541531,
+            5528422,
+            5633739
+          ]
+        },
+        "reference": {
+          "median_ns_per_step": 273.9734,
+          "median_sample_ns": 5479468,
+          "raw_sample_ns": [
+            5433520,
+            5485748,
+            5623864,
+            5419819,
+            5520550,
+            5438747,
+            5479468,
+            5486579,
+            5453650
+          ]
+        }
+      }
+    },
+    "1": {
+      "limit": 250,
+      "repeats_per_sample": 20000,
+      "variants": {
+        "crust-generated-python": {
+          "median_ns_per_step": 2237.7432,
+          "median_sample_ns": 44754864,
+          "raw_sample_ns": [
+            43918010,
+            44754864,
+            44893572,
+            44323498,
+            44252561,
+            44921153,
+            45083647,
+            42951032,
+            45057898
+          ]
+        },
+        "crust-interp": {
+          "median_ns_per_step": 33025.3605,
+          "median_sample_ns": 660507210,
+          "raw_sample_ns": [
+            686555852,
+            673661025,
+            691778756,
+            716116034,
+            652564953,
+            660507210,
+            654582535,
+            655873769,
+            654953410
+          ]
+        },
+        "reference": {
+          "median_ns_per_step": 1497.9625,
+          "median_sample_ns": 29959250,
+          "raw_sample_ns": [
+            29964347,
+            29954673,
+            30424036,
+            30708022,
+            29959250,
+            29130278,
+            29683927,
+            28976297,
+            30775062
+          ]
+        }
+      }
+    },
+    "10": {
+      "limit": 2500,
+      "repeats_per_sample": 2000,
+      "variants": {
+        "crust-generated-python": {
+          "median_ns_per_step": 1997.11525,
+          "median_sample_ns": 39942305,
+          "raw_sample_ns": [
+            39999400,
+            40099050,
+            39800282,
+            39942305,
+            40235555,
+            40188774,
+            39880893,
+            39702435,
+            39553012
+          ]
+        },
+        "crust-interp": {
+          "median_ns_per_step": 33136.515,
+          "median_sample_ns": 662730300,
+          "raw_sample_ns": [
+            657132595,
+            654835303,
+            658531171,
+            658189599,
+            670768412,
+            674134745,
+            676754690,
+            679479722,
+            662730300
+          ]
+        },
+        "reference": {
+          "median_ns_per_step": 1175.86945,
+          "median_sample_ns": 23517389,
+          "raw_sample_ns": [
+            23469788,
+            23480655,
+            23725912,
+            23575257,
+            23566574,
+            23441576,
+            23534135,
+            23320364,
+            23517389
+          ]
+        }
+      }
+    },
+    "100": {
+      "limit": 25000,
+      "repeats_per_sample": 200,
+      "variants": {
+        "crust-generated-python": {
+          "median_ns_per_step": 1921.3322,
+          "median_sample_ns": 38426644,
+          "raw_sample_ns": [
+            38426644,
+            38564851,
+            38333905,
+            38990869,
+            41077856,
+            38234085,
+            38807505,
+            38204352,
+            38084542
+          ]
+        },
+        "crust-interp": {
+          "median_ns_per_step": 33727.03565,
+          "median_sample_ns": 674540713,
+          "raw_sample_ns": [
+            667724082,
+            735998579,
+            658290320,
+            662331944,
+            663507505,
+            681673197,
+            713014888,
+            674540713,
+            682850762
+          ]
+        },
+        "reference": {
+          "median_ns_per_step": 1155.22155,
+          "median_sample_ns": 23104431,
+          "raw_sample_ns": [
+            22648217,
+            24642225,
+            32842269,
+            23335828,
+            22880807,
+            23104431,
+            23866433,
+            22464172,
+            22426916
+          ]
+        }
+      }
+    },
+    "1000": {
+      "limit": 250000,
+      "repeats_per_sample": 20,
+      "variants": {
+        "crust-generated-python": {
+          "median_ns_per_step": 2001.8969,
+          "median_sample_ns": 40037938,
+          "raw_sample_ns": [
+            40402384,
+            40037938,
+            44124450,
+            39422887,
+            39693202,
+            39821184,
+            38687875,
+            42059637,
+            40370095
+          ]
+        },
+        "crust-interp": {
+          "median_ns_per_step": 34043.99845,
+          "median_sample_ns": 680879969,
+          "raw_sample_ns": [
+            680300271,
+            672307067,
+            774013676,
+            706300350,
+            696494120,
+            679407744,
+            734259744,
+            678534125,
+            680879969
+          ]
+        },
+        "reference": {
+          "median_ns_per_step": 1200.1469,
+          "median_sample_ns": 24002938,
+          "raw_sample_ns": [
+            24445169,
+            23658551,
+            23639472,
+            23867674,
+            24002938,
+            27641808,
+            24027644,
+            24079261,
+            23745151
+          ]
+        }
+      }
+    },
+    "10000": {
+      "limit": 2500000,
+      "repeats_per_sample": 2,
+      "variants": {
+        "crust-generated-python": {
+          "median_ns_per_step": 2017.3165,
+          "median_sample_ns": 40346330,
+          "raw_sample_ns": [
+            41439047,
+            41099158,
+            39159663,
+            44179111,
+            40346330,
+            39046553,
+            40021643,
+            39821423,
+            43759413
+          ]
+        },
+        "crust-interp": {
+          "median_ns_per_step": 34494.8093,
+          "median_sample_ns": 689896186,
+          "raw_sample_ns": [
+            698425874,
+            688625433,
+            674420763,
+            691774069,
+            689896186,
+            709487425,
+            680297637,
+            680990215,
+            704208095
+          ]
+        },
+        "reference": {
+          "median_ns_per_step": 1241.36715,
+          "median_sample_ns": 24827343,
+          "raw_sample_ns": [
+            43215098,
+            26901199,
+            24750688,
+            26305266,
+            24827343,
+            30056326,
+            24221675,
+            24407163,
+            24801764
+          ]
+        }
+      }
+    }
+  },
+  "slot": "BS-03"
+}

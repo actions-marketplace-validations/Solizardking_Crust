@@ -1,0 +1,36 @@
+{
+ "broken": {
+  "broken_same_asset": {
+   "first_refused_rule": "always base_id != quote_id (pair: Pair)",
+   "status": "not proved"
+  },
+  "broken_scale_zero": {
+   "first_refused_rule": "always price_scale > 0 && size_scale > 0 (pair: Pair)",
+   "status": "not proved"
+  },
+  "broken_tick_zero": {
+   "first_refused_rule": "always tick > 0 && lot > 0 (pair: Pair)",
+   "status": "not proved"
+  },
+  "broken_uncapped_display": {
+   "first_refused_rule": "ensure pair.last_shown <= 4294967295",
+   "status": "not proved"
+  }
+ },
+ "determinism": {
+  "identical_elf": true,
+  "identical_receipt": true
+ },
+ "good": {
+  "bytes_status": "proved",
+  "elf_bytes": 3624,
+  "elf_sha256": "98fb4cc289db46ccdff9ae3e63be2b44af21afd2163b3645bebe17c37e2ea776",
+  "rules_proved": 19,
+  "rules_total": 19,
+  "source_sha256": "8cb5dbe1211b7f9f5a306d512bf33b221619d16e66a318b99337c18037301e44",
+  "status": "proved"
+ },
+ "ok": true,
+ "problems": [],
+ "schema": "imp-07/program-check/v1"
+}

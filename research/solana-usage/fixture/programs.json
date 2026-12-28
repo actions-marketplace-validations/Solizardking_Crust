@@ -1,0 +1,65 @@
+{
+  "note": "Synthetic data",
+  "programs": [
+    {
+      "program_id": "Synthetic11111111111111111111111111test12",
+      "name": "Synthetic one",
+      "project": "Synthetic",
+      "docs": "https://example.invalid/synthetic",
+      "repository": "https://example.invalid/synthetic",
+      "revision": "0000000000000000000000000000000000000000",
+      "license": "Apache-2.0",
+      "address_stated_in": "https://example.invalid/synthetic",
+      "verified_build": true,
+      "verified_commit": null
+    },
+    {
+      "program_id": "Synthetic11111111111111111111111111test13",
+      "name": "Synthetic two",
+      "project": "Synthetic",
+      "docs": "https://example.invalid/synthetic",
+      "repository": null,
+      "revision": null,
+      "license": null,
+      "address_stated_in": "https://example.invalid/synthetic",
+      "verified_build": false,
+      "verified_commit": null
+    },
+    {
+      "program_id": "Synthetic11111111111111111111111111test17",
+      "name": "Synthetic six",
+      "project": "Synthetic",
+      "docs": "https://example.invalid/synthetic",
+      "repository": "https://example.invalid/synthetic",
+      "revision": "0000000000000000000000000000000000000000",
+      "license": "Apache-2.0",
+      "address_stated_in": "https://example.invalid/synthetic",
+      "verified_build": true,
+      "verified_commit": null
+    },
+    {
+      "program_id": "Synthetic11111111111111111111111111test2D",
+      "name": "Synthetic core A",
+      "project": "Synthetic",
+      "docs": "https://example.invalid/synthetic",
+      "repository": "https://example.invalid/synthetic",
+      "revision": "0000000000000000000000000000000000000000",
+      "license": "Apache-2.0",
+      "address_stated_in": "https://example.invalid/synthetic",
+      "verified_build": true,
+      "verified_commit": null
+    },
+    {
+      "program_id": "Synthetic11111111111111111111111111test2E",
+      "name": "Synthetic core B",
+      "project": "Synthetic",
+      "docs": "https://example.invalid/synthetic",
+      "repository": "https://example.invalid/synthetic",
+      "revision": "0000000000000000000000000000000000000000",
+      "license": "Apache-2.0",
+      "address_stated_in": "https://example.invalid/synthetic",
+      "verified_build": true,
+      "verified_commit": null
+    }
+  ]
+}

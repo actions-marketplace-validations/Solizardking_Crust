@@ -1,0 +1,2 @@
+# Third-party snapshots and anything derived from them stay out of Git.
+local/

@@ -1,0 +1,22 @@
+{
+  "issue": 1005,
+  "slot": "LIB-02",
+  "tests": "Ran 8 tests OK",
+  "native": {
+    "crust_check": "stdlib/solana_types.crust: ok",
+    "crust_compile_python": "compiled (python backend)",
+    "verify_native": "ALL 41 comparisons + 2 trap checks passed (interp == generated == reference)",
+    "not_run": [
+      "sBPF/program build (scalar fn module, not a program)",
+      "full repo suite"
+    ]
+  },
+  "files": {
+    "research/lib-02-solana-spl-types/solana_spl_types.py": "3d87a277fa560ccb5ea2d78abed70320235feef0f2868f5b1895e97f3e4c3d2d",
+    "research/lib-02-solana-spl-types/test_solana_spl_types.py": "bfe0445539fbd114f6737244e0ca556d64a0b1c8d962d9815d3da23a48e4c7f9",
+    "research/lib-02-solana-spl-types/README.md": "f901f0ae7435fd0fd36200a477c4f7764b4d3cabd30d4347cf392a1108d8e5e5",
+    "research/lib-02-solana-spl-types/verify_native.py": "f00d76b59f03b3f1c24f7ea36a02e43d01f4cde2f3276d76182df7c6d1568add",
+    "stdlib/solana_types.crust": "e317002f07cfaf019f711fad22d8cf53f2e1ea0e5ea038bd11a167b82d575aef"
+  },
+  "spl_layout_source": "solana-program/token@a33cf713bb4372a7fdfd530deb43d72db6c5b939 interface/src/state.rs"
+}

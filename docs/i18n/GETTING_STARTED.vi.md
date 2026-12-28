@@ -4,7 +4,7 @@
 
 # Hướng dẫn nhanh Crust bằng tiếng Việt đơn giản
 
-Trang này dùng các câu ngắn. Trang đầy đủ là [README.md](../../README.md).
+Trang này dùng các câu ngắn. Trang đầy đủ là [README](README.vi.md).
 
 Trang này cũng được dịch sang: [English](../../GETTING_STARTED.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [日本語](GETTING_STARTED.ja.md) · [한국어](README.ko.md)
 
@@ -87,7 +87,7 @@ Lệnh này chạy lại bước kiểm tra của Lean. Mã thoát 0 nghĩa là 
 
 Kết quả đầu ra phải nói `symbolic: proved` và `bytecode_verified: True`. Kết quả này chỉ nói về tệp này. Nó không bao gồm đơn vị tính toán, hay những phần của Solana mà Crust không mô hình hoá.
 
-Crust có thể xây dựng 14 dạng chương trình. Để xem chúng, hãy chạy `./crust build --list-targets`.
+Crust có thể xây dựng 15 dạng chương trình. Để xem chúng, hãy chạy `./crust build --list-targets`.
 
 <a id="export"></a>
 
@@ -112,7 +112,7 @@ Crust cũng đọc được Anchor IDL và manifest Rootbit. Xem [Nhập và xu�
 
 Lệnh này chạy chương trình trong một VM thử nghiệm cục bộ. Các con số chỉ dành cho những đầu vào được liệt kê. Chúng không phải phí mạng.
 
-Các so sánh với công cụ khác, và giới hạn của chúng, nằm trong [README](../../README.md#benchmarks).
+Các so sánh với công cụ khác, và giới hạn của chúng, nằm trong [README](README.vi.md#benchmarks).
 
 ## Trước khi bạn triển khai
 
@@ -122,7 +122,7 @@ Các lệnh trên trang này chạy cục bộ. Chúng không ký và không g�
 
 ## Tiếp theo
 
-- [README](../../README.md): điều gì được chứng minh và điều gì không
+- [README](README.vi.md): điều gì được chứng minh và điều gì không
 - [Mục lục tài liệu](../../docs/INDEX.md)
 - [Đến từ một chuỗi khác](../../docs/COMING-FROM.md)
 

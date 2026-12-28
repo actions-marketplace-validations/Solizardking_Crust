@@ -1,0 +1,45 @@
+// A single fictional catalog. Names and symbols are never keys.
+fn same_mint(left: str, right: str) -> bool {
+    left != "" && left == right
+}
+
+fn mint_allowed(mint: str, repeated: bool) -> bool {
+    mint != "" && !repeated
+}
+
+// Compare two display projections only. The caller supplies the mint binding.
+fn launch_label(present: bool, name: str, symbol: str, uri: str,
+                launch_name: str, launch_symbol: str, launch_uri: str) -> str {
+    if !present { "unavailable" }
+    else if name == launch_name && symbol == launch_symbol && uri == launch_uri {
+        "match"
+    } else {
+        "different"
+    }
+}
+
+// Missing precision is a property of this educational view, not an SPL u8.
+fn scale_kind(present: bool, decimals: u64) -> str {
+    if !present { "unknown" }
+    else if decimals > 255 { trap("outside u8") }
+    else if decimals == 0 { "whole" }
+    else { "fractional" }
+}
+
+// Split one decimal place at a time. Even a scale of 255 needs no 10^255 in u64.
+fn drop_place(atoms: u64) -> u64 { atoms / 10 }
+fn last_digit(atoms: u64) -> str {
+    match atoms % 10 {
+        0 => "0", 1 => "1", 2 => "2", 3 => "3", 4 => "4",
+        5 => "5", 6 => "6", 7 => "7", 8 => "8", _ => "9"
+    }
+}
+
+// Optional PUMP-02 model annotations. Never infer migration from completion.
+fn model_stage(present: bool, complete: bool, migrated: bool) -> str {
+    if !present { "unavailable" }
+    else if migrated && !complete { trap("migration before completion") }
+    else if migrated { "migrated" }
+    else if complete { "complete" }
+    else { "in progress" }
+}

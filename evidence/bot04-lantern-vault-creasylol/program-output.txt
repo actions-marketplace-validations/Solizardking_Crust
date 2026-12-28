@@ -1,0 +1,17 @@
+proved      the compiled bytes do what the source says
+proved      open: ensure lantern.balance == 0
+proved      open: ensure lantern.tips == 0
+proved      open: always balance <= cap (lantern: Lantern)
+proved      tip: ensure lantern.balance == old(lantern.balance) + amount
+proved      tip: ensure lantern.tips == old(lantern.tips) + 1
+proved      tip: always balance <= cap (lantern: Lantern)
+proved      tip: always owner == old(owner) (lantern: Lantern)
+proved      tip: always cap == old(cap) (lantern: Lantern)
+proved      withdraw: ensure lantern.balance == old(lantern.balance) - amount
+proved      withdraw: ensure lantern.tips == old(lantern.tips)
+proved      withdraw: always balance <= cap (lantern: Lantern)
+proved      withdraw: always owner == old(owner) (lantern: Lantern)
+proved      withdraw: always cap == old(cap) (lantern: Lantern)
+lantern_vault: PROVED. 13 of 13 rules, 1624 bytes, 1.4 s
+Wrote lantern_vault.idl.json, lantern_vault.proof.json, lantern_vault.so to /tmp/bot04-build
+exit:0

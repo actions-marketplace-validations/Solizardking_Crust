@@ -1,0 +1,13 @@
+         1 slots | assumed_0.400_s_per_slot: 1/9000 h ≈ 0.000 h (rounded display) | source_reported_0.216_s_per_slot: 3/50000 h ≈ 0.000 h (rounded display)
+       150 slots | assumed_0.400_s_per_slot: 1/60 h ≈ 0.017 h (rounded display) | source_reported_0.216_s_per_slot: 9/1000 h ≈ 0.009 h (rounded display)
+     9,000 slots | assumed_0.400_s_per_slot: 1/1 h ≈ 1.000 h (rounded display) | source_reported_0.216_s_per_slot: 27/50 h ≈ 0.540 h (rounded display)
+    72,000 slots | assumed_0.400_s_per_slot: 8/1 h ≈ 8.000 h (rounded display) | source_reported_0.216_s_per_slot: 108/25 h ≈ 4.320 h (rounded display)
+   216,000 slots | assumed_0.400_s_per_slot: 24/1 h ≈ 24.000 h (rounded display) | source_reported_0.216_s_per_slot: 324/25 h ≈ 12.960 h (rounded display)
+ 1,512,000 slots | assumed_0.400_s_per_slot: 168/1 h ≈ 168.000 h (rounded display) | source_reported_0.216_s_per_slot: 2268/25 h ≈ 90.720 h (rounded display)
+10,000,000 slots | assumed_0.400_s_per_slot: 10000/9 h ≈ 1111.111 h (rounded display) | source_reported_0.216_s_per_slot: 600/1 h ≈ 600.000 h (rounded display)
+inverse round-trip: OK (all rows, both assumptions)
+assumption ratio 0.216/0.400 = 27/50 = 54% exactly; elapsed estimate scales linearly with the assumed s/slot
+negative control refused/detected: wrong-unit: refused: unit label 'blocks' is not 'slots'
+negative control refused/detected: mismatched-assumption: 72,000 slots @0.216 s/slot != 8 h (detected)
+negative control refused/detected: float-drift: 1111.111 != exact 10000/9 h (display rounding only)
+PASS: routes agree exactly on 7 rows x 2 assumptions; 3 negative controls refused/detected

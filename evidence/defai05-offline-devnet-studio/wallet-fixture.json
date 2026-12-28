@@ -1,0 +1,12 @@
+{
+  "schema": "crust/defai05-synthetic-wallet/v1",
+  "fixtureId": 1,
+  "label": "Synthetic test wallet — not a Solana address",
+  "status": "disconnected",
+  "publicKey": null,
+  "signer": false,
+  "credentialsPresent": false,
+  "canSign": false,
+  "canBroadcast": false,
+  "note": "A UI boundary fixture only. It has no address, private key, seed phrase, wallet adapter or connection capability."
+}

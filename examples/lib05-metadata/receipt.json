@@ -1,0 +1,78 @@
+{
+  "bytes": {
+    "ir": 16822,
+    "python": 4314
+  },
+  "checked_functions": [
+    "same_mint",
+    "mint_allowed",
+    "launch_label",
+    "scale_kind",
+    "drop_place",
+    "last_digit",
+    "model_stage"
+  ],
+  "crust": "0.1.0",
+  "not_run": [
+    "wire codecs",
+    "program execution",
+    "network"
+  ],
+  "passed": [
+    "interpreter",
+    "generated Python"
+  ],
+  "per_backend": {
+    "display": {
+      "demo-A": {
+        "launch": "match",
+        "mint": "demo-A",
+        "stage": "in progress",
+        "symbol": "INK",
+        "units": "105"
+      },
+      "demo-B": {
+        "launch": "different",
+        "mint": "demo-B",
+        "stage": "complete",
+        "symbol": "INK",
+        "units": null
+      },
+      "demo-C": {
+        "launch": "unavailable",
+        "mint": "demo-C",
+        "stage": "unavailable",
+        "symbol": "AIR",
+        "units": "0.000105"
+      },
+      "demo-D": {
+        "launch": "match",
+        "mint": "demo-D",
+        "stage": "migrated",
+        "symbol": "DAY",
+        "units": "18446744073.709551615"
+      }
+    },
+    "label_mutations": 3,
+    "rejected": 12,
+    "scalar_checks": {
+      "drop_place": 23,
+      "last_digit": 23,
+      "launch_label": 16,
+      "mint_allowed": 4,
+      "model_stage": 7,
+      "same_mint": 9,
+      "scale_kind": 258
+    },
+    "scale_checks": 1536
+  },
+  "schema": "lib05/2",
+  "sha256": {
+    "compiler": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "fixtures.json": "c33d43aa868a5a27adbac06e4a2037c5969329cab869a3aad956acdfbe55ab14",
+    "ir": "574620cf4cf49df9f7c622d21f899b987eb6ee52f879a56362e4797ae9803796",
+    "metadata.crust": "ce5f52dbe8e97c438cfe82caf981e3cf7fc7ea355f1dd7b268f2958ca894bb30",
+    "python": "8cfa0cd0bd8fa4af0205337efd347e404134565a5956b8d93e8068c6d50cdf34",
+    "replay.py": "ce203a0c28895fd3018004f537b4d691f43a87df0de59be5dbef51de7dcedf00"
+  }
+}

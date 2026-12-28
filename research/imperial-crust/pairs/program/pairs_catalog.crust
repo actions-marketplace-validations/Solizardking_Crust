@@ -1,0 +1,81 @@
+// Imperial x Crust - IMP-07: fictional pairs-market catalog, native Crust program.
+//
+// Offline teaching program over made-up pair records. It holds no assets, has no token
+// accounts, never sends or closes anything, and moves nothing. It is not a venue, not a
+// deployed product, and makes no compatibility claim about any live market.
+//
+// Domain: every stored value is at most MAX = 2^32 - 1, and every scale is positive, so a
+// rounded price times its display scale can be checked against MAX before it is stored.
+//
+// The program is a display catalog only: it records what a reader would be shown for a
+// synthetic pair. It never constructs a transaction, a quote or an order.
+
+program pairs_catalog;
+
+account Pair {
+    authority: key,
+    base_id: u64,
+    quote_id: u64,
+    tick: u64,
+    lot: u64,
+    price_scale: u64,
+    size_scale: u64,
+    last_price: u64,
+    last_shown: u64,
+
+    // The pair identity never changes, the two sides are never the same asset, both grids
+    // are real grids, and the stored display value never passes MAX. These hold for every
+    // instruction, forever.
+    always authority == old(authority);
+    always base_id != quote_id;
+    always tick > 0 && lot > 0;
+    always price_scale > 0 && size_scale > 0;
+    always last_shown <= 4294967295;
+}
+
+// Round a price down to the tick, never up.
+fn round_price_down(price: u64, tick: u64) -> u64 {
+    (price / tick) * tick
+}
+
+instruction create_pair(pair: new Pair, authority: signer, base_id: u64, quote_id: u64,
+                        tick: u64, lot: u64, price_scale: u64, size_scale: u64) {
+    require base_id != quote_id;
+    require tick > 0 && lot > 0;
+    require price_scale > 0 && size_scale > 0;
+    require base_id <= 4294967295 && quote_id <= 4294967295;
+    require tick <= 4294967295 && lot <= 4294967295;
+    require price_scale <= 4294967295 && size_scale <= 4294967295;
+    pair.authority = authority;
+    pair.base_id = base_id;
+    pair.quote_id = quote_id;
+    pair.tick = tick;
+    pair.lot = lot;
+    pair.price_scale = price_scale;
+    pair.size_scale = size_scale;
+    pair.last_price = 0;
+    pair.last_shown = 0;
+    ensure pair.base_id == base_id && pair.quote_id == quote_id;
+    ensure pair.last_price == 0 && pair.last_shown == 0;
+}
+
+// Record what a reader would be shown for a synthetic price: the price rounded down to the
+// tick, and that rounded price times the display scale.
+instruction set_display(pair: mut Pair, authority: signer, price: u64) {
+    require authority == pair.authority;
+    require price <= 4294967295;
+    let rounded = round_price_down(price, pair.tick);
+    require rounded <= 4294967295;
+    require muldiv(rounded, pair.price_scale, 1) <= 4294967295;
+    pair.last_price = rounded;
+    pair.last_shown = muldiv(rounded, pair.price_scale, 1);
+    ensure pair.last_price == round_price_down(price, pair.tick);
+    ensure pair.last_shown <= 4294967295;
+}
+
+instruction reset_display(pair: mut Pair, authority: signer) {
+    require authority == pair.authority;
+    pair.last_price = 0;
+    pair.last_shown = 0;
+    ensure pair.last_price == 0 && pair.last_shown == 0;
+}

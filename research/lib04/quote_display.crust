@@ -1,0 +1,30 @@
+// LIB-04 native helpers: pure offline display arithmetic for documented
+// routing/quote metadata (see README.md). No route selection, no
+// transactions, no signing. Amounts are atomic units; bps are basis
+// points (10000 bps = 100%). Checked u64 semantics trap on overflow, so
+// callers must keep amount * 10000 inside u64; the assert states that bound.
+
+// ExactIn otherAmountThreshold: floor(out * (10000 - bps) / 10000).
+fn exact_in_threshold(out_atomic: u64, slippage_bps: u64) -> u64 {
+    assert(slippage_bps <= 10000);
+    assert(out_atomic <= 1844674407370955);
+    out_atomic * (10000 - slippage_bps) / 10000
+}
+
+// Slippage in whole hundredths of a percent equals bps / 100 exactly when
+// bps is a multiple of 100; otherwise this is the floor, for display only.
+fn bps_percent_floor(bps: u64) -> u64 {
+    assert(bps <= 10000);
+    bps / 100
+}
+
+// A route plan's percent shares must total 100 and bps shares 10000.
+fn percent_total_ok(total: u64) -> u64 {
+    assert(total == 100);
+    1
+}
+
+fn bps_total_ok(total: u64) -> u64 {
+    assert(total == 10000);
+    1
+}

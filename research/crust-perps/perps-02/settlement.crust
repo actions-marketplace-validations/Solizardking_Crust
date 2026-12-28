@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: Apache-2.0
+// FICT: verify a proposed result independently of the forward transition.
+// Two nonnegative differences avoid adding to a near-full receiver or pot.
+fn moved(from_before: u64, from_after: u64, to_before: u64, to_after: u64, atoms: u64) -> bool {
+    if from_after > from_before || to_after < to_before { false }
+    else { from_before - from_after == atoms && to_after - to_before == atoms }
+}
+
+// Reconstruct the numerator without multiplying an untrusted quotient
+// until it is known to fit. The residual is never spendable.
+fn split_ok(product: u64, scale: u64, atoms: u64, residual: u64) -> bool {
+    if scale == 0 || residual >= scale || residual > product { false }
+    else if atoms > product / scale { false }
+    else { product - residual == atoms * scale }
+}
+
+// Caller supplies a priced operation. 0 = fee, 1 = funding.
+// Enforce the same representable closed-book boundary as accounting.crust.
+fn settlement_ok(kind: u64, dir: u64, product: u64, atoms: u64, residual: u64,
+                 l0: u64, s0: u64, p0: u64, l1: u64, s1: u64, p1: u64) -> bool {
+    let limit = 18446744073709551615;
+    if kind > 1 || dir > 1 { false }
+    else if l0 > limit - s0 { false }
+    else if p0 > limit - s0 - l0 { false }
+    else if kind == 0 {
+        if !split_ok(product, 100 * 100, atoms, residual) { false }
+        else if dir == 0 { s0 == s1 && moved(l0, l1, p0, p1, atoms) }
+        else { l0 == l1 && moved(s0, s1, p0, p1, atoms) }
+    } else {
+        if !split_ok(product, (100 * 100) * 100, atoms, residual) { false }
+        else if dir == 0 { p0 == p1 && moved(l0, l1, s0, s1, atoms) }
+        else { p0 == p1 && moved(s0, s1, l0, l1, atoms) }
+    }
+}

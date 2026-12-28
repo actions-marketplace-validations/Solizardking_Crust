@@ -1,0 +1,14 @@
+{
+  "schema": "crust/defai05-offline-fee-fixture/v1",
+  "sourceId": "synthetic-fee-fixture-v1",
+  "cluster": "devnet",
+  "kind": "illustrative-local-test-data-not-a-live-quote",
+  "feeLamportsPerPlannedAction": "5000",
+  "rentExemption": {
+    "status": "not-modelled",
+    "includedInFee": false,
+    "lamports": null
+  },
+  "networkFetchPerformed": false,
+  "note": "The fee is a fixed synthetic value used to exercise preview and fee-cap guards. It is not a current Solana fee quote and excludes account rent, stake-account funding and any other required balance."
+}

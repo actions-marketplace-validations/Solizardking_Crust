@@ -1,0 +1,281 @@
+{
+  "accepted": 7,
+  "cases": 22,
+  "fixtures_sha256": "c0ac325bceed71555a954630c5f6a1c5b8f23f021021379ee81d92b4ce8cf983",
+  "model_sha256": "15e46b1dd2bb71f43da74323a6932149ac00346f0e527b3279a9bb145d58bee5",
+  "ok": true,
+  "problems": [],
+  "reference_sha256": "5bb4c724164eb521b1c6fcb20a76c4bb33106d4aeec2ec12069dc0e23af73bb4",
+  "refused": 15,
+  "rows": [
+    {
+      "agree": true,
+      "args": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "fn": "pair_status",
+      "id": "pair_ok",
+      "model": 0,
+      "reference": 0
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        7,
+        5,
+        10
+      ],
+      "fn": "pair_status",
+      "id": "pair_base_equals_quote",
+      "model": 3,
+      "reference": 3
+    },
+    {
+      "agree": true,
+      "args": [
+        1,
+        2,
+        0,
+        10
+      ],
+      "fn": "pair_status",
+      "id": "pair_tick_zero",
+      "model": 4,
+      "reference": 4
+    },
+    {
+      "agree": true,
+      "args": [
+        1,
+        2,
+        5,
+        0
+      ],
+      "fn": "pair_status",
+      "id": "pair_lot_zero",
+      "model": 5,
+      "reference": 5
+    },
+    {
+      "agree": true,
+      "args": [
+        1,
+        2
+      ],
+      "fn": "label_status",
+      "id": "label_ok",
+      "model": 0,
+      "reference": 0
+    },
+    {
+      "agree": true,
+      "args": [
+        9,
+        9
+      ],
+      "fn": "label_status",
+      "id": "label_same",
+      "model": 3,
+      "reference": 3
+    },
+    {
+      "agree": true,
+      "args": [
+        3,
+        1000000
+      ],
+      "fn": "display_price",
+      "id": "display_price_3",
+      "model": 3000000,
+      "reference": 3000000
+    },
+    {
+      "agree": true,
+      "args": [
+        0,
+        1000000
+      ],
+      "fn": "display_price",
+      "id": "display_price_zero",
+      "model": 0,
+      "reference": 0
+    },
+    {
+      "agree": true,
+      "args": [
+        1000000,
+        2000000,
+        1000000,
+        1000000
+      ],
+      "fn": "display_status",
+      "id": "display_ok",
+      "model": 6,
+      "reference": 6
+    },
+    {
+      "agree": true,
+      "args": [
+        4294967296,
+        1,
+        1,
+        1
+      ],
+      "fn": "display_status",
+      "id": "display_price_above_max",
+      "model": 6,
+      "reference": 6
+    },
+    {
+      "agree": true,
+      "args": [
+        4294967295,
+        1,
+        1000000,
+        1
+      ],
+      "fn": "display_status",
+      "id": "display_product_above_max",
+      "model": 6,
+      "reference": 6
+    },
+    {
+      "agree": true,
+      "args": [
+        1234,
+        10
+      ],
+      "fn": "round_price_down",
+      "id": "round_price_grid",
+      "model": 1230,
+      "reference": 1230
+    },
+    {
+      "agree": true,
+      "args": [
+        1230,
+        10
+      ],
+      "fn": "round_price_down",
+      "id": "round_price_exact",
+      "model": 1230,
+      "reference": 1230
+    },
+    {
+      "agree": true,
+      "args": [
+        1234,
+        0
+      ],
+      "fn": "round_price_down",
+      "id": "round_price_tick_zero",
+      "model": 0,
+      "reference": 0
+    },
+    {
+      "agree": true,
+      "args": [
+        999,
+        100
+      ],
+      "fn": "round_size_down",
+      "id": "round_size_grid",
+      "model": 900,
+      "reference": 900
+    },
+    {
+      "agree": true,
+      "args": [
+        999,
+        0
+      ],
+      "fn": "round_size_down",
+      "id": "round_size_lot_zero",
+      "model": 0,
+      "reference": 0
+    },
+    {
+      "agree": true,
+      "args": [
+        1000000,
+        2000000,
+        1000000,
+        1000000
+      ],
+      "fn": "notional",
+      "id": "notional_basic",
+      "model": 2,
+      "reference": 2
+    },
+    {
+      "agree": true,
+      "args": [
+        500000,
+        4000000,
+        1000000,
+        1000000
+      ],
+      "fn": "notional",
+      "id": "notional_fractional",
+      "model": 2,
+      "reference": 2
+    },
+    {
+      "agree": true,
+      "args": [
+        1,
+        1,
+        0,
+        1000000
+      ],
+      "fn": "notional",
+      "id": "notional_zero_scale",
+      "model": 0,
+      "reference": 0
+    },
+    {
+      "agree": true,
+      "args": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "fn": "notional_status",
+      "id": "notional_ok",
+      "model": 0,
+      "reference": 0
+    },
+    {
+      "agree": true,
+      "args": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "fn": "notional_status",
+      "id": "notional_scale_zero",
+      "model": 6,
+      "reference": 6
+    },
+    {
+      "agree": true,
+      "args": [
+        4294967296,
+        1,
+        1,
+        1
+      ],
+      "fn": "notional_status",
+      "id": "notional_above_max",
+      "model": 6,
+      "reference": 6
+    }
+  ],
+  "schema": "imperial-crust/pairs-results/v1"
+}

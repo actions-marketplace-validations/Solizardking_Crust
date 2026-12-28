@@ -1,0 +1,35 @@
+{
+  "cases": {
+    "descending": {
+      "both_backends_round_trip": true,
+      "bytes": 144,
+      "count": 3,
+      "sha256": "728c44d88f7caa48c6887239a5fc78970ed703bb39360d6bb31df82ef6b0e390"
+    },
+    "padded": {
+      "both_backends_round_trip": true,
+      "bytes": 123,
+      "count": 2,
+      "sha256": "145322045cc6d620bb36ed942aed258f53079149c44dc18f17c04682c7be9895"
+    },
+    "single": {
+      "both_backends_round_trip": true,
+      "bytes": 64,
+      "count": 1,
+      "sha256": "24fe1ea082a44393f832b91abed203324aff38c1bc1e643e15c1ee929cf3eba1"
+    },
+    "skipped": {
+      "both_backends_round_trip": true,
+      "bytes": 64,
+      "count": 0,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "tied": {
+      "both_backends_round_trip": true,
+      "bytes": 144,
+      "count": 3,
+      "sha256": "95f3c5024383d5b790af416e7453bacbf38acf8e11a1d5c133ce64714c40504a"
+    }
+  },
+  "source_sha256_lf": "0cec24e8e99e7d10a315db624b20708c04e659f515d5895eb50e4786215e5a3a"
+}

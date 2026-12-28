@@ -1,0 +1,28 @@
+[
+  {
+    "token": {"mint":"demo-A","name":"Amber","symbol":"INK","uri":"urn:demo:a"},
+    "launch": {"name":"Amber","symbol":"INK","uri":"urn:demo:a"},
+    "supply": 105, "decimals": 0,
+    "model": {"complete":false, "migrated":false},
+    "expected": {"mint":"demo-A", "stage":"in progress","symbol":"INK","launch":"match","units":"105"}
+  },
+  {
+    "token": {"mint":"demo-B","name":"Blue","symbol":"INK","uri":"urn:demo:b"},
+    "launch": {"name":"Blue","symbol":"INK","uri":"urn:demo:old-b"},
+    "supply": 105,
+    "model": {"complete":true, "migrated":false},
+    "expected": {"mint":"demo-B", "stage":"complete","symbol":"INK","launch":"different","units":null}
+  },
+  {
+    "token": {"mint":"demo-C","name":"Cloud","symbol":"AIR","uri":"urn:demo:c"},
+    "supply": 105, "decimals": 6,
+    "expected": {"mint":"demo-C", "stage":"unavailable","symbol":"AIR","launch":"unavailable","units":"0.000105"}
+  },
+  {
+    "token": {"mint":"demo-D","name":"Dawn","symbol":"DAY","uri":"urn:demo:d"},
+    "launch": {"name":"Dawn","symbol":"DAY","uri":"urn:demo:d"},
+    "supply": 18446744073709551615, "decimals": 9,
+    "model": {"complete":true, "migrated":true},
+    "expected": {"mint":"demo-D", "stage":"migrated","symbol":"DAY","launch":"match","units":"18446744073.709551615"}
+  }
+]

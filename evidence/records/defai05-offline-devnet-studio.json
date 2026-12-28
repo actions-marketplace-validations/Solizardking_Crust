@@ -1,0 +1,218 @@
+{
+  "schema": "solana-evidence/v1",
+  "project": "crust",
+  "source_commit": "c757835cad1e904a6b2e1c1351da09e95992613b",
+  "question": "Can a human-controlled, offline-only Devnet planning UI enforce a pinned cluster reference, synthetic wallet boundary, action and fee caps, human review and unsigned export, while a Crust model and local replay check the stated bookkeeping rules?",
+  "evidence": [
+    {
+      "kind": "bytecode_proof",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "Crust developer-preview Z3 proof of the exact source and compiled sBPF bytes, including the named cluster, wallet-fixture, amount, fee, preview and seal invariants.",
+      "command": ".venv/Scripts/python.exe ./crust program ./evidence/defai05-offline-devnet-studio/stake_plan.crust --out-dir ./evidence/defai05-offline-devnet-studio/proof-build",
+      "artifacts": [
+        {
+          "path": "evidence/defai05-offline-devnet-studio/stake_plan.crust",
+          "sha256": "964e0545d8dc2151ad06a0f0374bee7700aaabc9007c93a6d7a4898ae43f985f"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/proof-build/defai05_stake_plan.so",
+          "sha256": "2cb6536f9342586e5c68d944d84426088e360e8218f3dd02ea2d5dc4dad9af1f"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/proof-build/defai05_stake_plan.idl.json",
+          "sha256": "e464fe003d1609c33e47a59217615c2a401f4dbb50a533c8dc6510c672ae3e04"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/proof-build/defai05_stake_plan.proof.json",
+          "sha256": "436751705f69e224e248b41e05d44e6400578c155c393af742b9f3c9a779efb3"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/scripts/replay-proof.py",
+          "sha256": "a56b609192783d4d560536b834f96881945b367ed2cfc57be4571a5ed7bd5d70"
+        }
+      ]
+    },
+    {
+      "kind": "local_replay",
+      "status": "local_checked",
+      "network": "local",
+      "scope": "LiteSVM-only replay against a synthetic program-owned account. Rejected calls preserve account bytes. Zeroed placeholder signatures are used with signature verification disabled; no keypair, signature, RPC, Devnet account or live funds are used.",
+      "command": "PYTHONPATH=sdk/python .venv/Scripts/python.exe evidence/defai05-offline-devnet-studio/scripts/replay_litesvm.py",
+      "artifacts": [
+        {
+          "path": "evidence/defai05-offline-devnet-studio/scripts/replay_litesvm.py",
+          "sha256": "32c849b417ab380073e2701bfa9052dad1bd944664e7995d4701d5c702eb46e4"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/refusal-replay.json",
+          "sha256": "9f31e2ac2cbfcf877a802ef04185535dbee443c6f11ecec74e120bad436fb154"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/fixtures/example-plan.json",
+          "sha256": "a38b46ef078ac85a6f7e32e60fa932312874a2a299ed05f7e134c1bf2514ee74"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/proof-build/defai05_stake_plan.proof.json",
+          "sha256": "436751705f69e224e248b41e05d44e6400578c155c393af742b9f3c9a779efb3"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/proof-build/defai05_stake_plan.so",
+          "sha256": "2cb6536f9342586e5c68d944d84426088e360e8218f3dd02ea2d5dc4dad9af1f"
+        }
+      ]
+    },
+    {
+      "kind": "local_replay",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "Dependency-free Node test suite covering the lock file and tampering, wallet boundary, u64 arithmetic, caps, acknowledgements, sealed-plan behavior, JSON/Base64 export, CSP/network restrictions and proof/replay artifact consistency.",
+      "command": "node --test evidence/defai05-offline-devnet-studio/test/*.test.cjs",
+      "artifacts": [
+        {
+          "path": "evidence/defai05-offline-devnet-studio/index.html",
+          "sha256": "8873286b85cd221496e9c4045d707dd60e0e50c2adb509bb887915a140e6a932"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/styles.css",
+          "sha256": "fa47b2a9c554e633530aae8e8fd2c4b2e2b08ffe9877127f0d715de921a44017"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/app.js",
+          "sha256": "93856005088939afc903f89cd55c9b6746e4ec5ff317b06708ebafa2c33f2999"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/planner.js",
+          "sha256": "326b4ffc69f970c9b38e8ef6fc45d88b99cf6f3fb13390cc0016a34de946a356"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/cluster-lock.json",
+          "sha256": "ab35aaffbd24a457e187a7c7f223a8933ade4e7cd5a09aeb1bb9fe75dff06d41"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/wallet-fixture.json",
+          "sha256": "37e7e5977e4daef72383c96db7432ce1c8b72e4283102ddf38f17d60c2bae4ca"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/fee-fixture.json",
+          "sha256": "15cfb5aa430774ba9bac8b7d377d530ef530f53aabbf6fa89184d3f09f836c6c"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/fixtures/example-plan.json",
+          "sha256": "a38b46ef078ac85a6f7e32e60fa932312874a2a299ed05f7e134c1bf2514ee74"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/fixtures/example-plan.base64.txt",
+          "sha256": "5d08fe9c3e090121ea5baf6567cb9fb5e51d82d9604defd626a094a408bd9cf1"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/test/planner.test.cjs",
+          "sha256": "1418c362c7ef1b2658917953fe7389a83ba84c57864d8f7905d5d32af7ebff2d"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/test/offline-policy.test.cjs",
+          "sha256": "2b2de1430cd4c69ba5d729b5da90c8352fa640d16911bcb2fc9b04c7418bc080"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/test/proof-artifacts.test.cjs",
+          "sha256": "579561aa89408310eb3bdc5ea106ebe591c4f33083c59deced5b998c2917d2b6"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/test/example-plan.test.cjs",
+          "sha256": "605570465c763ac836045e12724961f938cdc19ba9ea11e498e74997d92abf50"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/test/browser-flow.test.cjs",
+          "sha256": "b949924db31896b40825825fa3ae4f74dcb5e8e9406e036aefa579e615e2f9e0"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/test/litesvm-evidence.test.cjs",
+          "sha256": "10fce72018846335621029ee27a4a474136af09a7aa40e2c93bb8480438fa2b8"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/test/hash-manifest.test.cjs",
+          "sha256": "5d2225ed728549b840d3ecffb87507d1dfa09090a7257ca3ce4fae27b8f6183f"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/scripts/make-hashes.py",
+          "sha256": "c40b4c5dce2df4dfd35315ca4842db95c3dcd02726fc29e8c8924aa6839036f3"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/scripts/validate.ps1",
+          "sha256": "40114e5b544762fc2b427e3bfb26cea6626c5e17758f2d8028eba43dca48d3a8"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/scripts/build_evidence_record.py",
+          "sha256": "d76898d26ce783c4c75b41023e9a213b026d80741eae9c5427a9b8ab18b3dce2"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/SHA256SUMS.txt",
+          "sha256": "281a3423a86ba2772618491af989f1a72637ca1583b88c6c5591f0da44d9d598"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/TOOLCHAIN.lock.json",
+          "sha256": "7f25249ce1151395833fbfa1acb583e3671cb1cbea6901c7f4bfc021a35436db"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/proof-build/ui-preview.png",
+          "sha256": "abc7e4651dbdaaed517d200350cb6b3a6ff054640177501bb21afbdf9783e1a2"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/AI_DISCLOSURE.md",
+          "sha256": "9bbbb22b56bf0c44a2d538589e0607fc718168540832b7148df20c78ed87e6c1"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/LIMITATIONS.md",
+          "sha256": "6e406b884fa4321579360d531c814f160e1b97364bf41e9efa0efd64011ff7a5"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/SOURCES.md",
+          "sha256": "d3237f8bdd23aef0c40d4182b6592ff118a41c68f15d6296341c2b26d115aa2f"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/SUBMISSION_CHECKLIST.md",
+          "sha256": "abad1b016b028fbcf1428401c38f308e043e421511ca0eca1e94a5e8ab356fe9"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/README.md",
+          "sha256": "ec3c4a3f028fc271388650a4225aa9c8d1080c72562e55134ec793d1a3ab1f49"
+        }
+      ]
+    },
+    {
+      "kind": "provenance",
+      "status": "reported",
+      "network": "none",
+      "scope": "Pinned Devnet hash is an official documentation example, not a live check; Stake Program ID is referenced to the official Solana Stake Program repository. Wallet and fee data are synthetic fixtures.",
+      "artifacts": [
+        {
+          "path": "evidence/defai05-offline-devnet-studio/cluster-lock.json",
+          "sha256": "ab35aaffbd24a457e187a7c7f223a8933ade4e7cd5a09aeb1bb9fe75dff06d41"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/wallet-fixture.json",
+          "sha256": "37e7e5977e4daef72383c96db7432ce1c8b72e4283102ddf38f17d60c2bae4ca"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/fee-fixture.json",
+          "sha256": "15cfb5aa430774ba9bac8b7d377d530ef530f53aabbf6fa89184d3f09f836c6c"
+        },
+        {
+          "path": "evidence/defai05-offline-devnet-studio/README.md",
+          "sha256": "ec3c4a3f028fc271388650a4225aa9c8d1080c72562e55134ec793d1a3ab1f49"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "This is an offline planning demonstration, not a wallet, staking client, transaction builder or deployment.",
+    "The Devnet genesis hash is a documentation reference, not live-verified; Devnet can reset.",
+    "The fee fixture is synthetic and excludes rent, account funding and all other required balances.",
+    "The sum of action amounts is not a net stake balance; no stake activation, deactivation, withdrawal epoch, validator or reward semantics are modelled.",
+    "LiteSVM uses zeroed placeholder signatures with signature verification disabled; cryptographic signer authentication is not tested.",
+    "No RPC, Devnet, testnet, mainnet, wallet, live keys, live funds, signature or external network broadcast is used.",
+    "Crust Z3 proof covers only the exact compiled bytes and named model rules; it is not a security audit or deployed-program guarantee.",
+    "Independent maintainer review and bounty acceptance remain pending; no payment or deployment is claimed."
+  ],
+  "authorization": false
+}

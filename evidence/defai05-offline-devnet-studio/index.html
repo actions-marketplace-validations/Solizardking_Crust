@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <title>Crust | Human-Controlled Stake Plan</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./planner.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">C</div>
+    <div>
+      <p class="eyebrow">CRUST · DEFAI-05</p>
+      <h1>Human-Controlled Stake Planner</h1>
+    </div>
+    <span class="offline-pill"><span class="pulse"></span> Offline mode</span>
+  </header>
+
+  <main>
+    <section class="notice notice-danger" role="note">
+      <strong>Planning only — no wallet, no transaction, no signing, no broadcast.</strong>
+      This page uses fixed local fixtures. It does not connect to Solana or verify the live Devnet.
+    </section>
+
+    <section class="hero-grid">
+      <div class="panel cluster-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / CLUSTER LOCK</p>
+            <h2>One pinned planning target</h2>
+          </div>
+          <span id="cluster-lock-status" class="status-tag status-neutral">Lock file required</span>
+        </div>
+        <dl class="details-grid">
+          <div><dt>Cluster</dt><dd>Solana Devnet</dd></div>
+          <div><dt>Cluster tag</dt><dd class="mono">1 · DEVNET ONLY</dd></div>
+          <div class="wide"><dt>Genesis hash reference</dt><dd class="mono break">GH7ome3EiwEr7tu9JuTh2dpYWBJK3z69Xm1ZE3MEE6JC</dd></div>
+          <div class="wide"><dt>Stake Program ID</dt><dd class="mono break">Stake11111111111111111111111111111111111111</dd></div>
+        </dl>
+        <p class="muted small">The genesis hash is an example in official documentation, not a live check. Devnet can reset. Any mismatch must be refused; this tool will not silently change the lock.</p>
+        <label class="lock-import">Load the pinned local cluster-lock.json file
+          <input id="cluster-lock-file" type="file" accept="application/json,.json">
+          <span>Choose the included file. It is read locally by your browser and must exactly match the pinned values.</span>
+        </label>
+        <p id="lock-message" class="message" aria-live="polite">Select the supplied lock file before creating a draft.</p>
+        <div class="blocked-row"><span>Mainnet / Testnet / Unknown</span><strong>Refused</strong></div>
+      </div>
+
+      <div class="panel wallet-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / WALLET BOUNDARY</p>
+            <h2>Synthetic test wallet</h2>
+          </div>
+          <span class="status-tag status-neutral">Disconnected</span>
+        </div>
+        <div class="wallet-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+        <h3>TEST WALLET — FIXTURE #1</h3>
+        <p class="muted">Not a Solana address. No public key, credentials, wallet adapter or connection capability.</p>
+        <div class="capability-list">
+          <span><i class="cross">×</i> Sign</span>
+          <span><i class="cross">×</i> Broadcast</span>
+          <span><i class="check">✓</i> Preview only</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel setup-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">03 / PLAN LIMITS</p>
+          <h2>Set the review bounds</h2>
+        </div>
+        <span class="step-number">A</span>
+      </div>
+      <div class="form-grid">
+        <label>Maximum planned amount <span>(lamports · integer)</span>
+          <input id="max-total" inputmode="numeric" value="1000000000" autocomplete="off">
+        </label>
+        <label>Maximum illustrative fee budget <span>(lamports · integer)</span>
+          <input id="max-fees" inputmode="numeric" value="500000" autocomplete="off">
+        </label>
+      </div>
+      <p class="muted small">Values are plan limits only. They are not wallet balances, available funds, spending authority or transaction instructions.</p>
+      <button id="create-plan" class="button button-primary">Create offline draft <span aria-hidden="true">→</span></button>
+      <p id="setup-message" class="message" aria-live="polite"></p>
+    </section>
+
+    <section id="builder" class="panel builder-panel is-disabled" aria-labelledby="builder-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">04 / ACTION QUEUE</p>
+          <h2 id="builder-title">Add planning actions</h2>
+        </div>
+        <span class="step-number">B</span>
+      </div>
+      <div class="form-grid action-form-grid">
+        <label>Action type
+          <select id="action-type">
+            <option value="stake">Stake</option>
+            <option value="delegate">Delegate</option>
+            <option value="deactivate">Deactivate</option>
+            <option value="withdraw">Withdraw</option>
+          </select>
+        </label>
+        <label>Amount to plan <span>(lamports · integer)</span>
+          <input id="action-amount" inputmode="numeric" placeholder="e.g. 1000000" autocomplete="off">
+        </label>
+        <div class="fee-readout">
+          <span>Illustrative fee / action</span>
+          <strong id="fee-unit">5,000 lamports</strong>
+          <small>Static local fixture · not a live quote</small>
+        </div>
+      </div>
+      <div class="fee-warning">
+        <strong>Rent is not included.</strong> Stake-account rent reserve, account balances, epochs and live stake state are not queried or calculated here.
+      </div>
+      <p class="muted small">Each action is a planning label only. The meanings below are explanatory text, not actual Stake Program account metas or transaction instructions.</p>
+      <label class="ack-line"><input id="action-reviewed" type="checkbox"> I reviewed this action's amount and illustrative fee before adding it.</label>
+      <button id="add-action" class="button button-secondary" disabled>Add reviewed action <span aria-hidden="true">+</span></button>
+      <p id="action-message" class="message" aria-live="polite"></p>
+    </section>
+
+    <section id="preview" class="panel preview-panel" aria-labelledby="preview-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">05 / HUMAN REVIEW</p>
+          <h2 id="preview-title">Plan and fee preview</h2>
+        </div>
+        <span id="preview-count" class="status-tag status-neutral">0 actions</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Action</th><th>Amount</th><th>Illustrative fee</th></tr></thead>
+          <tbody id="action-rows"><tr class="empty-row"><td colspan="4">Create a draft and add an action to begin.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="totals-grid">
+        <div><span>Total planned amount</span><strong id="total-amount">0 lamports</strong></div>
+        <div><span>Total illustrative fees</span><strong id="total-fees">0 lamports</strong></div>
+        <div><span>Rent / stake reserve</span><strong class="not-included">Not included</strong></div>
+      </div>
+      <p class="muted small">This preview is arithmetic over local mock data. It does not read accounts, check authorities, model epoch timing, calculate rent, estimate yield or predict returns.</p>
+      <label class="ack-line final-ack"><input id="final-reviewed" type="checkbox" disabled> I reviewed every action and total, and understand that export is only a JSON plan manifest — not a Solana transaction.</label>
+      <button id="seal-plan" class="button button-primary" disabled>Seal reviewed plan</button>
+      <p id="seal-message" class="message" aria-live="polite"></p>
+    </section>
+
+    <section id="export" class="panel export-panel is-disabled" aria-labelledby="export-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">06 / UNSIGNED EXPORT</p>
+          <h2 id="export-title">Export the planning record</h2>
+        </div>
+        <span class="status-tag status-danger">Not executable</span>
+      </div>
+      <p class="muted">The Base64 field below is a Base64 encoding of the JSON plan only. It is not a serialized transaction, signature or instruction payload.</p>
+      <label>Unsigned plan JSON
+        <textarea id="json-output" rows="9" readonly spellcheck="false" placeholder="Available after the final review and seal."></textarea>
+      </label>
+      <label>Base64 of the same JSON
+        <textarea id="base64-output" rows="4" readonly spellcheck="false" placeholder="Not transaction bytes."></textarea>
+      </label>
+      <button id="download-plan" class="button button-secondary" disabled>Download JSON manifest</button>
+      <p id="export-message" class="message" aria-live="polite"></p>
+    </section>
+
+    <section class="scope-footer">
+      <p><strong>Safety boundary:</strong> local static files only · no RPC · no wallet connection · no keys · no transaction construction · no signing · no broadcasting · no live funds.</p>
+      <p><strong>Approval semantics:</strong> review checkboxes are local UI gates, not identity authentication or cryptographic authorization. The no-signer Crust model is a synthetic planning model, not deployed access control.</p>
+      <p>Crust developer-preview proof scope is limited to the rules recorded in the accompanying <code>stake_plan.crust</code> receipt. It is not a security audit or deployed-program guarantee.</p>
+    </section>
+  </main>
+
+  <footer><span>CRUST / DEFAI-05</span><span>Human-controlled · Offline-first · Unsigned-only</span></footer>
+</body>
+</html>

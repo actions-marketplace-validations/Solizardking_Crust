@@ -1,0 +1,169 @@
+{
+  "application_codes": {
+    "fee": {
+      "0": 2536,
+      "1": 2,
+      "2": 2,
+      "3": 2,
+      "8": 2,
+      "9": 266,
+      "10": 2,
+      "11": 4
+    },
+    "funding": {
+      "0": 2536,
+      "1": 2,
+      "2": 2,
+      "4": 2,
+      "8": 2,
+      "9": 260,
+      "11": 4,
+      "12": 2
+    }
+  },
+  "arithmetic": {
+    "product_guards": 36,
+    "trap_pairs": 6
+  },
+  "candidate_books": {
+    "equal_total_accepted": 140,
+    "equal_total_refused": 2196,
+    "unequal_total_refused": 4064
+  },
+  "controls_rejected": [
+    "change_only_residual",
+    "credit_whole_residual",
+    "divert_fee",
+    "noncanonical_split"
+  ],
+  "counts": {
+    "boundary_moves": 46,
+    "boundary_prices": 23,
+    "grid_moves": 5574,
+    "lattice": 625,
+    "named_moves": 6,
+    "named_prices": 5,
+    "rounding_and_caps": 7
+  },
+  "generated_python_sha256": {
+    "accounting.crust": "33b769aa2b8ce574e78409f0d064554edbd4f4f5cc87eca006a870660fd63527",
+    "settlement.crust": "4f27a22f9fe94c36335338fb2d046b35e63fd6eee2a8247800fe9c28160911c0"
+  },
+  "mismatches": 0,
+  "named": {
+    "fee-bps-bound": {
+      "price": {
+        "fee_price_error": 3,
+        "funding": 2,
+        "funding_price_error": 0,
+        "funding_remainder_num": 0,
+        "price_error": 3
+      }
+    },
+    "fee-exact": {
+      "fee": {
+        "code": 0,
+        "fee": 2,
+        "fee_pot": 2,
+        "fee_remainder_num": 5000,
+        "long_cash": 4998,
+        "ok": true,
+        "short_cash": 5000
+      },
+      "funding": {
+        "code": 0,
+        "fee_pot": 0,
+        "funding": 2,
+        "funding_remainder_num": 0,
+        "long_cash": 4998,
+        "ok": true,
+        "short_cash": 5002
+      },
+      "price": {
+        "fee": 2,
+        "fee_price_error": 0,
+        "fee_remainder_num": 5000,
+        "funding": 2,
+        "funding_price_error": 0,
+        "funding_remainder_num": 0,
+        "price_error": 0
+      }
+    },
+    "fee-short-pays": {
+      "fee": {
+        "code": 0,
+        "fee": 1,
+        "fee_pot": 3,
+        "fee_remainder_num": 2000,
+        "long_cash": 4996,
+        "ok": true,
+        "short_cash": 5001
+      },
+      "funding": {
+        "code": 0,
+        "fee_pot": 2,
+        "funding": 0,
+        "funding_remainder_num": 200000,
+        "long_cash": 4996,
+        "ok": true,
+        "short_cash": 5002
+      },
+      "price": {
+        "fee": 1,
+        "fee_price_error": 0,
+        "fee_remainder_num": 2000,
+        "funding": 0,
+        "funding_price_error": 0,
+        "funding_remainder_num": 200000,
+        "price_error": 0
+      }
+    },
+    "funding-exact": {
+      "fee": {
+        "code": 0,
+        "fee": 2,
+        "fee_pot": 4,
+        "fee_remainder_num": 5000,
+        "long_cash": 4996,
+        "ok": true,
+        "short_cash": 5000
+      },
+      "funding": {
+        "code": 0,
+        "fee_pot": 2,
+        "funding": 2,
+        "funding_remainder_num": 0,
+        "long_cash": 4996,
+        "ok": true,
+        "short_cash": 5002
+      },
+      "price": {
+        "fee": 2,
+        "fee_price_error": 0,
+        "fee_remainder_num": 5000,
+        "funding": 2,
+        "funding_price_error": 0,
+        "funding_remainder_num": 0,
+        "price_error": 0
+      }
+    },
+    "zero-lots": {
+      "price": {
+        "fee_price_error": 1,
+        "funding_price_error": 1,
+        "price_error": 1
+      }
+    }
+  },
+  "schema": "FICT:perps-02/v1",
+  "source_sha256": {
+    "research/crust-perps/fixtures/accounting_cases.json": "a0a5c27db8fb0d2752653f65739afb93e45852180a4635edcc731ed846c7779f",
+    "research/crust-perps/models/accounting.crust": "a025f8d86b0ea5317f5af8ac92a209d0d4021c58d61212840f4bd3bab5bb26fc",
+    "research/crust-perps/parity.py": "19b9cd6b845172436cb605495082706cd9108f73a919ffe650f2c4aa7fa00d49",
+    "research/crust-perps/perps-02/run.sh": "eaa9c74f53241fa82fc8d086b967ed624831af34fb24447f6a65fe69c4f060f0",
+    "research/crust-perps/perps-02/settlement.crust": "9f9f2c91ba544daf29f37a100295c647f352210b02036a5bd93a413a2439931c",
+    "research/crust-perps/perps-02/verify_settlement.py": "c72607204c7087372f7c9a0fba6b08be80476f8e40fe590e0e90c9937cf58970",
+    "research/crust-perps/reference/integer_ref.py": "fa354c1781c3bd5cabfbb4e1e759649cccd8b4911742c50b633bbfc91b2d6fdd"
+  },
+  "trace_sha256": "ed029cd31094eb6b9238e31caee4cdcc949e31c93c92725844c67d1a8e608b24"
+}

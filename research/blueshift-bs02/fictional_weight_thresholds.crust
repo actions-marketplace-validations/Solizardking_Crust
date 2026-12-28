@@ -1,0 +1,86 @@
+// BS-02 (#950): Independent fictional weight-model and threshold accounting.
+// Inspired by Crust M0 (#948) and the public Blueshift Epoch Stakes README
+// (commit a14dd59be23ca8c1610836f0a4c4910ffab7b1e6).
+// Local educational fixture only: no Solana stake syscalls, no consensus
+// implementation, no live accounts, no keys, no signing, no deployment.
+// AI assistance (Antigravity) disclosed; human review required before acceptance.
+program fictional_weight_thresholds;
+
+account ThresholdSummary {
+    limit: u64,
+    counted: u64,
+    entries: u64,
+    last_weight: u64,
+    slow_reached: u64,
+    supermaj_reached: u64,
+    fast_reached: u64,
+    slow_index: u64,
+    supermaj_index: u64,
+    fast_index: u64,
+
+    always limit > 0;
+    always limit <= 1000000000000000;
+    always counted <= limit;
+    always entries <= counted;
+    always slow_reached <= 1 && supermaj_reached <= 1 && fast_reached <= 1;
+    always fast_reached <= supermaj_reached;
+    always supermaj_reached <= slow_reached;
+    always slow_reached == 0 || 5 * counted >= 3 * limit;
+    always supermaj_reached == 0 || 3 * counted > 2 * limit;
+    always fast_reached == 0 || 5 * counted >= 4 * limit;
+    always slow_reached == 0 || slow_index < entries;
+    always supermaj_reached == 0 || (supermaj_index < entries && slow_index <= supermaj_index);
+    always fast_reached == 0 || (fast_index < entries && supermaj_index <= fast_index);
+}
+
+instruction open(summary: new ThresholdSummary, limit: u64) {
+    require limit > 0;
+    require limit <= 1000000000000000;
+    summary.limit = limit;
+    summary.counted = 0;
+    summary.entries = 0;
+    summary.last_weight = 0;
+    summary.slow_reached = 0;
+    summary.supermaj_reached = 0;
+    summary.fast_reached = 0;
+    summary.slow_index = 0;
+    summary.supermaj_index = 0;
+    summary.fast_index = 0;
+    ensure summary.limit == limit;
+    ensure summary.counted == 0;
+    ensure summary.entries == 0;
+    ensure summary.slow_reached == 0 && summary.supermaj_reached == 0 && summary.fast_reached == 0;
+}
+
+instruction record(summary: mut ThresholdSummary, weight: u64) {
+    require weight > 0;
+    require weight <= summary.limit - summary.counted;
+    require summary.entries == 0 || weight <= summary.last_weight;
+
+    let idx = summary.entries;
+    let next_counted = summary.counted + weight;
+    summary.counted = next_counted;
+    summary.entries = idx + 1;
+    summary.last_weight = weight;
+
+    if summary.slow_reached == 0 && 5 * next_counted >= 3 * summary.limit {
+        summary.slow_reached = 1;
+        summary.slow_index = idx;
+    }
+    if summary.supermaj_reached == 0 && 3 * next_counted > 2 * summary.limit {
+        summary.supermaj_reached = 1;
+        summary.supermaj_index = idx;
+    }
+    if summary.fast_reached == 0 && 5 * next_counted >= 4 * summary.limit {
+        summary.fast_reached = 1;
+        summary.fast_index = idx;
+    }
+
+    ensure summary.limit == old(summary.limit);
+    ensure summary.counted == old(summary.counted) + weight;
+    ensure summary.entries == old(summary.entries) + 1;
+    ensure summary.last_weight == weight;
+    ensure summary.slow_reached >= old(summary.slow_reached);
+    ensure summary.supermaj_reached >= old(summary.supermaj_reached);
+    ensure summary.fast_reached >= old(summary.fast_reached);
+}

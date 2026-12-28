@@ -1,0 +1,112 @@
+{
+  "slot": "LIB-04",
+  "issue": "https://github.com/Solizardking/Crust/issues/1007",
+  "scope": "offline display metadata only; not a live routing client",
+  "crust_main_sha": "6a8217fbbb3b2ce4ff1dffd0f6ee31006a5a2163",
+  "toolchain": {
+    "crust": "0.1.0",
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "z3": null
+  },
+  "python": "3.12.3",
+  "source": "research/lib04/quote_display.crust",
+  "source_sha256": "c0e2893b6670577ae75d3447be455bbc095f1f8987e1af78e46db27d89b70790",
+  "comparisons_per_backend": 733,
+  "comparisons_by_function": {
+    "exact_in_threshold": 330,
+    "bps_percent_floor": 401,
+    "percent_total_ok": 1,
+    "bps_total_ok": 1
+  },
+  "backends": [
+    "compiler.interp (load_module/call)",
+    "compiler.codegen_py generate_python"
+  ],
+  "reference": "independent Fraction/int arithmetic in verify_native.py; quote_display.slippage_threshold_atomic cross-checked for exact_in_threshold",
+  "trap_checks": 14,
+  "trap_cases": [
+    [
+      "exact_in_threshold",
+      [
+        300000000,
+        10001
+      ]
+    ],
+    [
+      "exact_in_threshold",
+      [
+        1844674407370956,
+        50
+      ]
+    ],
+    [
+      "bps_percent_floor",
+      [
+        10001
+      ]
+    ],
+    [
+      "percent_total_ok",
+      [
+        99
+      ]
+    ],
+    [
+      "percent_total_ok",
+      [
+        101
+      ]
+    ],
+    [
+      "bps_total_ok",
+      [
+        9900
+      ]
+    ],
+    [
+      "bps_total_ok",
+      [
+        10001
+      ]
+    ]
+  ],
+  "cli": {
+    "check": {
+      "command": "<repo>/crust check research/lib04/quote_display.crust",
+      "exit_code": 0,
+      "stdout": "research/lib04/quote_display.crust: ok"
+    },
+    "compile_python": {
+      "command": "<repo>/crust compile --target python --out <tmp>/quote_display_gen.py research/lib04/quote_display.crust",
+      "exit_code": 0,
+      "stdout": "research/lib04/quote_display.crust: compiled -> <tmp>/quote_display_gen.py (python)"
+    },
+    "eval_exact_in_threshold": {
+      "command": "<repo>/crust eval --value-only research/lib04/quote_display.crust exact_in_threshold [300000000, 50]",
+      "exit_code": 0,
+      "stdout": "298500000"
+    },
+    "eval_bps_percent_floor": {
+      "command": "<repo>/crust eval --value-only research/lib04/quote_display.crust bps_percent_floor [250]",
+      "exit_code": 0,
+      "stdout": "2"
+    },
+    "eval_percent_total_ok": {
+      "command": "<repo>/crust eval --value-only research/lib04/quote_display.crust percent_total_ok [100]",
+      "exit_code": 0,
+      "stdout": "1"
+    },
+    "eval_bps_total_ok": {
+      "command": "<repo>/crust eval --value-only research/lib04/quote_display.crust bps_total_ok [10000]",
+      "exit_code": 0,
+      "stdout": "1"
+    },
+    "generated_python_sha256": "f3ffc8d08a0050e82f6671a451eff4599bba2fdffd1f67894eebd358f120aef8"
+  },
+  "not_run": [
+    "sBPF/program build (scalar fn module, not a program)",
+    "live Jupiter API call (offline scope by design)",
+    "full repo suite (additive research package)"
+  ],
+  "result": "pass"
+}

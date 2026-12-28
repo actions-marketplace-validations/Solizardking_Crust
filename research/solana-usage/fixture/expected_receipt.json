@@ -1,0 +1,39 @@
+{
+  "address_basis": {
+    "confirmed_program": 3,
+    "pending": 0,
+    "short_address": 44,
+    "solscan_copy": 1,
+    "solscan_name_check": 1,
+    "third_party_label": 1
+  },
+  "confirmed_programs_missing_from_ranking": [
+    "Synthetic core A",
+    "Synthetic core B"
+  ],
+  "crosscheck_metric": "ProgramWatch estimated invocations over 24 hours, CPIs included",
+  "identities_confirmed": 3,
+  "identities_unconfirmed": 47,
+  "inputs_sha256": {
+    "addresses.csv": "4b33ecee570802403bece3889d4589477ec37550cf33293221d2d65c9e2f510c",
+    "crosscheck.json": "d74f2fe5a7beddac64be36f51c55f7c9f8647fda1746535a1c44f7ad96045f9d",
+    "leaderboard.txt": "8ad883a141707983ccb152edeb44611e93be742b1d3f464c31164c3444ffdb4d",
+    "programs.json": "0646682fc40768bfedda0c75042dbc3781cf050ebd6eae4c9474042f9bee9ffd"
+  },
+  "inventory_sha256": "04f3ab43e88f63b10fc7a2c3c9a03c3ab8831561de5f3eba40cbb920c5002d66",
+  "issue": 1004,
+  "leaderboard_rows_parsed": 55,
+  "ranking_metric": "Solscan Total Transactions, 7D leaderboard, failed transactions included",
+  "schema": "solana-usage/inventory-receipt/v3",
+  "slot": "LIB-01",
+  "status": "ranked",
+  "window_plausibility": {
+    "estimated_24h_invocations_per_average_daily_transaction": {
+      "max": 3.09,
+      "median": 2.08,
+      "min": 1.77
+    },
+    "programs_in_both": 40,
+    "sampling_step": 1234.56
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "base_commit": "5a99c93c536e4a7b5333028e1fdb71519f84ecb5",
+  "crust_source_bytes": 964,
+  "crust_source_sha256_lf": "aab7f1e38281edb035c771a22a2bf8e3c6f1edf56f110c7b385fcb719858d134",
+  "elf_binary_bytes": null,
+  "generated_python_bytes": 2375,
+  "generated_python_sha256": "9f21c6e9031190ce0c3d719be766df37c7ce0157d3eedfe35c840532c5dced49",
+  "hand_cases": {
+    "empty": {
+      "all_variants_match": true,
+      "final": null,
+      "limit": 20,
+      "trace_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "weights": []
+    },
+    "exact_limit": {
+      "all_variants_match": true,
+      "final": [
+        20,
+        1,
+        20,
+        0
+      ],
+      "limit": 20,
+      "trace_sha256": "d74d02c5ce9544c0cf53c569b9f3bd3dfa2f087dc4c3a1a1a630380a872c05b0",
+      "weights": [
+        20
+      ]
+    },
+    "order_a": {
+      "all_variants_match": true,
+      "final": [
+        20,
+        3,
+        13,
+        0
+      ],
+      "limit": 20,
+      "trace_sha256": "fd8f4bf42e0281f9a9189069f7e5c74a9ae60b87c1367f1866bb4869e0f07c03",
+      "weights": [
+        2,
+        5,
+        13
+      ]
+    },
+    "order_b": {
+      "all_variants_match": true,
+      "final": [
+        20,
+        3,
+        13,
+        0
+      ],
+      "limit": 20,
+      "trace_sha256": "4e3d61a466812d6d8caa2566cac352f6f7d4696c412ae22a0a817d38de946aba",
+      "weights": [
+        13,
+        5,
+        2
+      ]
+    },
+    "saturating": {
+      "all_variants_match": true,
+      "final": [
+        20,
+        3,
+        7,
+        1
+      ],
+      "limit": 20,
+      "trace_sha256": "1d54b0ee29c80cd1034112857c6daea7313310787209376969995a8ea56f3562",
+      "weights": [
+        7,
+        7,
+        7
+      ]
+    },
+    "zero": {
+      "all_variants_match": true,
+      "final": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "limit": 20,
+      "trace_sha256": "a166ccc2e258cb02cffb7a97f4ac4760d78ea7c9c05f9d792497f4ab22668839",
+      "weights": [
+        0
+      ]
+    },
+    "zero_limit": {
+      "all_variants_match": true,
+      "final": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "limit": 0,
+      "trace_sha256": "0ef63460f53a0f87c3da1be04e22265fbd1fdef203153c69bccabdde3ea03b6e",
+      "weights": [
+        0,
+        0
+      ]
+    }
+  },
+  "issue": 951,
+  "local_cu": "not-run: this function-module benchmark uses Python backends only; no ELF/sBPF build, Solana toolchain, or deployment was used for it",
+  "negative_controls": {
+    "double_replay_rejected": true,
+    "swapped_order_rejected": true,
+    "uncapped_total_rejected": true
+  },
+  "sizes": {
+    "0": {
+      "all_variants_match": true,
+      "final": null,
+      "limit": 20,
+      "trace_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "1": {
+      "all_variants_match": true,
+      "final": [
+        116,
+        1,
+        116,
+        0
+      ],
+      "limit": 250,
+      "trace_sha256": "eb0999c42b34ff9203eb0938d2d5a50b339753827bcca5f0aae2224efa67fb18"
+    },
+    "10": {
+      "all_variants_match": true,
+      "final": [
+        2500,
+        10,
+        690,
+        5
+      ],
+      "limit": 2500,
+      "trace_sha256": "6687786117f26809e8c9c0414dc189d9919259fe4bd3b540cc0b0070a8141b4e"
+    },
+    "100": {
+      "all_variants_match": true,
+      "final": [
+        25000,
+        100,
+        985,
+        39
+      ],
+      "limit": 25000,
+      "trace_sha256": "ca83d3ffb10e9b590836c0a7766aac18d06ce952b6bd096207df65bffb42c353"
+    },
+    "1000": {
+      "all_variants_match": true,
+      "final": [
+        250000,
+        1000,
+        998,
+        471
+      ],
+      "limit": 250000,
+      "trace_sha256": "8b45fab9e340ea2afcbe5087133ba94d53d1c3e6ffb7b8a3ba9120953079bfe0"
+    },
+    "10000": {
+      "all_variants_match": true,
+      "final": [
+        2500000,
+        10000,
+        999,
+        4927
+      ],
+      "limit": 2500000,
+      "trace_sha256": "a4a548e673790772e3debea77a1a77020f434fbe5382d5ba325969dd8c7978da"
+    }
+  },
+  "slot": "BS-03"
+}

@@ -87,7 +87,7 @@ This command runs the Lean check again. Exit code 0 means that the receipt is co
 
 The output must say `symbolic: proved` and `bytecode_verified: True`. This result is about this file only. It does not cover compute units, or the parts of Solana that Crust does not model.
 
-Crust can build 14 program shapes. To see them, run `./crust build --list-targets`.
+Crust can build 15 program shapes. To see them, run `./crust build --list-targets`.
 
 <a id="export"></a>
 

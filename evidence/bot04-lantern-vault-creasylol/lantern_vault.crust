@@ -1,0 +1,42 @@
+// Lantern vault: a fictional, bounded tip jar for a reading room.
+// Anyone may add a tip, but the jar can never hold more than its cap,
+// every tip is counted, and only the owner may empty it. This program
+// keeps the record only; it moves no money and holds no real funds.
+program lantern_vault;
+
+account Lantern {
+    owner: key,
+    cap: u64,
+    balance: u64,
+    tips: u64,
+
+    always balance <= cap;
+    always owner == old(owner);
+    always cap == old(cap);
+}
+
+instruction open(lantern: new Lantern, owner: signer, cap: u64) {
+    require cap > 0;
+    lantern.owner = owner;
+    lantern.cap = cap;
+    ensure lantern.balance == 0;
+    ensure lantern.tips == 0;
+}
+
+instruction tip(lantern: mut Lantern, amount: u64) {
+    require amount > 0;
+    require amount <= lantern.cap - lantern.balance;
+    lantern.balance = lantern.balance + amount;
+    lantern.tips = lantern.tips + 1;
+    ensure lantern.balance == old(lantern.balance) + amount;
+    ensure lantern.tips == old(lantern.tips) + 1;
+}
+
+instruction withdraw(lantern: mut Lantern, owner: signer, amount: u64) {
+    require owner == lantern.owner;
+    require amount > 0;
+    require amount <= lantern.balance;
+    lantern.balance = lantern.balance - amount;
+    ensure lantern.balance == old(lantern.balance) - amount;
+    ensure lantern.tips == old(lantern.tips);
+}

@@ -1,0 +1,7 @@
+program refuse_missing_else;
+account Box { total: u64, always total <= 100; }
+instruction add(box: mut Box, amount: u64) {
+    if amount > 0 {
+        box.total = box.total + amount;
+    }
+}

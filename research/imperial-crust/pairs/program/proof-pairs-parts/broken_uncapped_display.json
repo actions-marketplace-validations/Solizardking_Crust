@@ -1,0 +1,264 @@
+{
+ "bytes_reason": null,
+ "bytes_status": "proved",
+ "elf_bytes": 3488,
+ "elf_sha256": "8b9b3fa87fbd4ac198575cae403616baab6fa8e7b9071ba4e2ed402e727d6d1c",
+ "exit_code": 1,
+ "failed_rules": [
+  "ensure pair.last_shown <= 4294967295",
+  "always last_shown <= 4294967295 (pair: Pair)"
+ ],
+ "first_failed": {
+  "example": {
+   "after": {
+    "pair.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pair.base_id": 1,
+    "pair.last_price": 1,
+    "pair.last_shown": 4294967296,
+    "pair.lot": 1,
+    "pair.price_scale": 4294967296,
+    "pair.quote_id": 0,
+    "pair.size_scale": 1,
+    "pair.tick": 1
+   },
+   "before": {
+    "pair.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pair.base_id": 1,
+    "pair.last_price": 0,
+    "pair.last_shown": 0,
+    "pair.lot": 1,
+    "pair.price_scale": 4294967296,
+    "pair.quote_id": 0,
+    "pair.size_scale": 1,
+    "pair.tick": 1
+   },
+   "values": {
+    "price": 1
+   }
+  },
+  "instruction": "set_display",
+  "line": 72,
+  "reason": "there is an input that breaks it",
+  "rule": "ensure pair.last_shown <= 4294967295",
+  "status": "broken"
+ },
+ "part": "broken_uncapped_display",
+ "receipt": {
+  "bytes": {
+   "lemmas": {
+    "128-bit product": {
+     "paths": 2,
+     "queries": 100
+    },
+    "128/64 division": {
+     "paths": 35,
+     "queries": 1392
+    },
+    "normalized division": {
+     "paths": 98,
+     "queries": 4710
+    }
+   },
+   "paths": 103,
+   "queries": 1854,
+   "status": "proved"
+  },
+  "elf_bytes": 3488,
+  "elf_sha256": "8b9b3fa87fbd4ac198575cae403616baab6fa8e7b9071ba4e2ed402e727d6d1c",
+  "limits": [
+   "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+   "A rule you did not write is not checked.",
+   "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+   "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+   "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+   "An automated check, not an audit."
+  ],
+  "network": "both",
+  "program": "pairs_catalog",
+  "rules": [
+   {
+    "instruction": "create_pair",
+    "line": 58,
+    "rule": "ensure pair.base_id == base_id && pair.quote_id == quote_id",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 59,
+    "rule": "ensure pair.last_price == 0 && pair.last_shown == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 30,
+    "rule": "always base_id != quote_id (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 31,
+    "rule": "always tick > 0 && lot > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 32,
+    "rule": "always price_scale > 0 && size_scale > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pair",
+    "line": 33,
+    "rule": "always last_shown <= 4294967295 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 71,
+    "rule": "ensure pair.last_price == round_price_down(price, pair.tick)",
+    "status": "proved"
+   },
+   {
+    "example": {
+     "after": {
+      "pair.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pair.base_id": 1,
+      "pair.last_price": 1,
+      "pair.last_shown": 4294967296,
+      "pair.lot": 1,
+      "pair.price_scale": 4294967296,
+      "pair.quote_id": 0,
+      "pair.size_scale": 1,
+      "pair.tick": 1
+     },
+     "before": {
+      "pair.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pair.base_id": 1,
+      "pair.last_price": 0,
+      "pair.last_shown": 0,
+      "pair.lot": 1,
+      "pair.price_scale": 4294967296,
+      "pair.quote_id": 0,
+      "pair.size_scale": 1,
+      "pair.tick": 1
+     },
+     "values": {
+      "price": 1
+     }
+    },
+    "instruction": "set_display",
+    "line": 72,
+    "reason": "there is an input that breaks it",
+    "rule": "ensure pair.last_shown <= 4294967295",
+    "status": "broken"
+   },
+   {
+    "instruction": "set_display",
+    "line": 29,
+    "rule": "always authority == old(authority) (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 30,
+    "rule": "always base_id != quote_id (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 31,
+    "rule": "always tick > 0 && lot > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_display",
+    "line": 32,
+    "rule": "always price_scale > 0 && size_scale > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "example": {
+     "after": {
+      "pair.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pair.base_id": 1,
+      "pair.last_price": 1,
+      "pair.last_shown": 4294967296,
+      "pair.lot": 1,
+      "pair.price_scale": 4294967296,
+      "pair.quote_id": 0,
+      "pair.size_scale": 1,
+      "pair.tick": 1
+     },
+     "before": {
+      "pair.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pair.base_id": 1,
+      "pair.last_price": 0,
+      "pair.last_shown": 0,
+      "pair.lot": 1,
+      "pair.price_scale": 4294967296,
+      "pair.quote_id": 0,
+      "pair.size_scale": 1,
+      "pair.tick": 1
+     },
+     "values": {
+      "price": 1
+     }
+    },
+    "instruction": "set_display",
+    "line": 33,
+    "reason": "there is an input that breaks it",
+    "rule": "always last_shown <= 4294967295 (pair: Pair)",
+    "status": "broken"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 79,
+    "rule": "ensure pair.last_price == 0 && pair.last_shown == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 29,
+    "rule": "always authority == old(authority) (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 30,
+    "rule": "always base_id != quote_id (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 31,
+    "rule": "always tick > 0 && lot > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 32,
+    "rule": "always price_scale > 0 && size_scale > 0 (pair: Pair)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_display",
+    "line": 33,
+    "rule": "always last_shown <= 4294967295 (pair: Pair)",
+    "status": "proved"
+   }
+  ],
+  "schema": "crust/program-proof/v1",
+  "source_sha256": "b7ba8195a4d657f7951d5d35f37d8cd40fade81331232b0c9683f82cb8033738",
+  "status": "not proved",
+  "toolchain": {
+   "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+   "crust": "0.1.0",
+   "z3": "5.5.0"
+  }
+ },
+ "rules_proved": 17,
+ "rules_total": 19,
+ "source": "research/imperial-crust/pairs/program/broken/broken_uncapped_display.crust",
+ "source_sha256": "b7ba8195a4d657f7951d5d35f37d8cd40fade81331232b0c9683f82cb8033738",
+ "status": "not proved"
+}

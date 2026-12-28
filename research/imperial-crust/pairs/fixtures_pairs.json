@@ -1,0 +1,230 @@
+{
+ "cases": [
+  {
+   "args": [
+    1,
+    2,
+    5,
+    10
+   ],
+   "fn": "pair_status",
+   "id": "pair_ok",
+   "note": "distinct assets, positive tick and lot"
+  },
+  {
+   "args": [
+    7,
+    7,
+    5,
+    10
+   ],
+   "fn": "pair_status",
+   "id": "pair_base_equals_quote",
+   "note": "ambiguous order is refused"
+  },
+  {
+   "args": [
+    1,
+    2,
+    0,
+    10
+   ],
+   "fn": "pair_status",
+   "id": "pair_tick_zero",
+   "note": "no price grid"
+  },
+  {
+   "args": [
+    1,
+    2,
+    5,
+    0
+   ],
+   "fn": "pair_status",
+   "id": "pair_lot_zero",
+   "note": "no size grid"
+  },
+  {
+   "args": [
+    1,
+    2
+   ],
+   "fn": "label_status",
+   "id": "label_ok",
+   "note": "distinct assets"
+  },
+  {
+   "args": [
+    9,
+    9
+   ],
+   "fn": "label_status",
+   "id": "label_same",
+   "note": "same asset on both sides"
+  },
+  {
+   "args": [
+    3,
+    1000000
+   ],
+   "fn": "display_price",
+   "id": "display_price_3",
+   "note": "three whole units at scale 1e6"
+  },
+  {
+   "args": [
+    0,
+    1000000
+   ],
+   "fn": "display_price",
+   "id": "display_price_zero",
+   "note": "zero price is not a refusal"
+  },
+  {
+   "args": [
+    1000000,
+    2000000,
+    1000000,
+    1000000
+   ],
+   "fn": "display_status",
+   "id": "display_ok",
+   "note": "in-domain values"
+  },
+  {
+   "args": [
+    4294967296,
+    1,
+    1,
+    1
+   ],
+   "fn": "display_status",
+   "id": "display_price_above_max",
+   "note": "price above MAX is refused"
+  },
+  {
+   "args": [
+    4294967295,
+    1,
+    1000000,
+    1
+   ],
+   "fn": "display_status",
+   "id": "display_product_above_max",
+   "note": "product above MAX is refused"
+  },
+  {
+   "args": [
+    1234,
+    10
+   ],
+   "fn": "round_price_down",
+   "id": "round_price_grid",
+   "note": "rounds down to the tick"
+  },
+  {
+   "args": [
+    1230,
+    10
+   ],
+   "fn": "round_price_down",
+   "id": "round_price_exact",
+   "note": "already on the grid"
+  },
+  {
+   "args": [
+    1234,
+    0
+   ],
+   "fn": "round_price_down",
+   "id": "round_price_tick_zero",
+   "note": "tick zero returns zero, guarded by status"
+  },
+  {
+   "args": [
+    999,
+    100
+   ],
+   "fn": "round_size_down",
+   "id": "round_size_grid",
+   "note": "rounds down to the lot"
+  },
+  {
+   "args": [
+    999,
+    0
+   ],
+   "fn": "round_size_down",
+   "id": "round_size_lot_zero",
+   "note": "lot zero returns zero, guarded by status"
+  },
+  {
+   "args": [
+    1000000,
+    2000000,
+    1000000,
+    1000000
+   ],
+   "fn": "notional",
+   "id": "notional_basic",
+   "note": "one unit times two units"
+  },
+  {
+   "args": [
+    500000,
+    4000000,
+    1000000,
+    1000000
+   ],
+   "fn": "notional",
+   "id": "notional_fractional",
+   "note": "half unit times four units"
+  },
+  {
+   "args": [
+    1,
+    1,
+    0,
+    1000000
+   ],
+   "fn": "notional",
+   "id": "notional_zero_scale",
+   "note": "zero scale has no meaning"
+  },
+  {
+   "args": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "fn": "notional_status",
+   "id": "notional_ok",
+   "note": "in-domain values"
+  },
+  {
+   "args": [
+    1,
+    1,
+    0,
+    1
+   ],
+   "fn": "notional_status",
+   "id": "notional_scale_zero",
+   "note": "scale zero is refused"
+  },
+  {
+   "args": [
+    4294967296,
+    1,
+    1,
+    1
+   ],
+   "fn": "notional_status",
+   "id": "notional_above_max",
+   "note": "price above MAX is refused"
+  }
+ ],
+ "note": "Synthetic, fictional inputs only. No live venue data, no real market.",
+ "schema": "imperial-crust/pairs-fixtures/v1"
+}

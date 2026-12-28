@@ -1,0 +1,241 @@
+{
+  "schema": "bot04/refusal-replay/v1",
+  "scope": "local LiteSVM, synthetic only, signature verification disabled in SDK test VM",
+  "source_sha256": "7ae7d0efe8972f5dc624571cae4ef2778af006a325faabbc9a0c898b49b9254c",
+  "elf_sha256": "bf9496a390aeb69e10896778dba873f0098865bd649ed9a41c7c72d557e5d06d",
+  "elf_bytes": 1624,
+  "proof_status": "proved",
+  "rules_proved": 13,
+  "cases": [
+    {
+      "case": "open cap=100 (owner signer)",
+      "verdict": "accepted",
+      "error_code": null,
+      "message": null,
+      "compute_units": 208,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 0,
+        "tips": 0
+      },
+      "account_bytes_unchanged": null,
+      "logs": [
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 58 of 202850 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D success"
+      ]
+    },
+    {
+      "case": "tip 0",
+      "verdict": "rejected",
+      "error_code": 6001,
+      "message": "required: amount > 0",
+      "compute_units": 34,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 0,
+        "tips": 0
+      },
+      "account_bytes_unchanged": true,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 34 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "case": "tip 60",
+      "verdict": "accepted",
+      "error_code": null,
+      "message": null,
+      "compute_units": 50,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 60,
+        "tips": 1
+      },
+      "account_bytes_unchanged": null,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 50 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D success"
+      ]
+    },
+    {
+      "case": "tip 41 (past cap)",
+      "verdict": "rejected",
+      "error_code": 6002,
+      "message": "required: amount <= lantern.cap - lantern.balance",
+      "compute_units": 40,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 60,
+        "tips": 1
+      },
+      "account_bytes_unchanged": true,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 40 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D failed: custom program error: 0x1772"
+      ]
+    },
+    {
+      "case": "tip u64-max (overflow trap case)",
+      "verdict": "rejected",
+      "error_code": 6002,
+      "message": "required: amount <= lantern.cap - lantern.balance",
+      "compute_units": 40,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 60,
+        "tips": 1
+      },
+      "account_bytes_unchanged": true,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 40 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D failed: custom program error: 0x1772"
+      ]
+    },
+    {
+      "case": "tip 40 (exactly to cap)",
+      "verdict": "accepted",
+      "error_code": null,
+      "message": null,
+      "compute_units": 50,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 100,
+        "tips": 2
+      },
+      "account_bytes_unchanged": null,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 50 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D success"
+      ]
+    },
+    {
+      "case": "withdraw 0",
+      "verdict": "rejected",
+      "error_code": 6004,
+      "message": "required: amount > 0",
+      "compute_units": 67,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 100,
+        "tips": 2
+      },
+      "account_bytes_unchanged": true,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 67 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D failed: custom program error: 0x1774"
+      ]
+    },
+    {
+      "case": "withdraw 101 (more than balance)",
+      "verdict": "rejected",
+      "error_code": 6005,
+      "message": "required: amount <= lantern.balance",
+      "compute_units": 70,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 100,
+        "tips": 2
+      },
+      "account_bytes_unchanged": true,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 70 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D failed: custom program error: 0x1775"
+      ]
+    },
+    {
+      "case": "withdraw 10 wrong key",
+      "verdict": "rejected",
+      "error_code": 6003,
+      "message": "required: owner == lantern.owner",
+      "compute_units": 56,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 100,
+        "tips": 2
+      },
+      "account_bytes_unchanged": true,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 56 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D failed: custom program error: 0x1773"
+      ]
+    },
+    {
+      "case": "withdraw 100 (exactly balance)",
+      "verdict": "accepted",
+      "error_code": null,
+      "message": null,
+      "compute_units": 75,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 0,
+        "tips": 2
+      },
+      "account_bytes_unchanged": null,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 75 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D success"
+      ]
+    },
+    {
+      "case": "withdraw 1 from empty",
+      "verdict": "rejected",
+      "error_code": 6005,
+      "message": "required: amount <= lantern.balance",
+      "compute_units": 70,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 0,
+        "tips": 2
+      },
+      "account_bytes_unchanged": true,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 70 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D failed: custom program error: 0x1775"
+      ]
+    },
+    {
+      "case": "tip 1 with tips=u64-max (counter overflow)",
+      "verdict": "rejected",
+      "error_code": 2,
+      "message": "arithmetic failed, or trap or assert stopped it",
+      "compute_units": 49,
+      "state_after": {
+        "owner": "BWN9ecAX9qf6x18hmR5a4Um6yBitrPT8atSgtVyar8Cv",
+        "cap": 100,
+        "balance": 0,
+        "tips": 18446744073709551615
+      },
+      "account_bytes_unchanged": true,
+      "logs": [
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D invoke [1]",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D consumed 49 of 200000 compute units",
+        "Program 4VSsnU74af8eoVnSiob1Q4VSghYqtRB2WzJMu52czX2D failed: custom program error: 0x2"
+      ]
+    }
+  ]
+}

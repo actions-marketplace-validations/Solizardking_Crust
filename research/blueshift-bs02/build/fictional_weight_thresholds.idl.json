@@ -1,0 +1,153 @@
+{
+  "address": "",
+  "metadata": {
+    "name": "fictional_weight_thresholds",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "open",
+      "discriminator": [
+        228,
+        220,
+        155,
+        71,
+        199,
+        189,
+        60,
+        45
+      ],
+      "accounts": [
+        {
+          "name": "summary",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "limit",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "record",
+      "discriminator": [
+        222,
+        57,
+        201,
+        216,
+        199,
+        90,
+        247,
+        136
+      ],
+      "accounts": [
+        {
+          "name": "summary",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "weight",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ThresholdSummary",
+      "discriminator": [
+        149,
+        152,
+        92,
+        171,
+        67,
+        93,
+        33,
+        45
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "ThresholdSummary",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "limit",
+            "type": "u64"
+          },
+          {
+            "name": "counted",
+            "type": "u64"
+          },
+          {
+            "name": "entries",
+            "type": "u64"
+          },
+          {
+            "name": "last_weight",
+            "type": "u64"
+          },
+          {
+            "name": "slow_reached",
+            "type": "u64"
+          },
+          {
+            "name": "supermaj_reached",
+            "type": "u64"
+          },
+          {
+            "name": "fast_reached",
+            "type": "u64"
+          },
+          {
+            "name": "slow_index",
+            "type": "u64"
+          },
+          {
+            "name": "supermaj_index",
+            "type": "u64"
+          },
+          {
+            "name": "fast_index",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Require6000",
+      "msg": "required: limit > 0"
+    },
+    {
+      "code": 6001,
+      "name": "Require6001",
+      "msg": "required: limit <= 1000000000000000"
+    },
+    {
+      "code": 6002,
+      "name": "Require6002",
+      "msg": "required: weight > 0"
+    },
+    {
+      "code": 6003,
+      "name": "Require6003",
+      "msg": "required: weight <= summary.limit - summary.counted"
+    },
+    {
+      "code": 6004,
+      "name": "Require6004",
+      "msg": "required: summary.entries == 0 || weight <= summary.last_weight"
+    }
+  ]
+}

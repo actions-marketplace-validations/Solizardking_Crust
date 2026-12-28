@@ -1,0 +1,23 @@
+{
+  "schema": "crust/bs-02-sha256-manifest/v1",
+  "scope": "passive SHA-256 digest table of listed research/blueshift-bs02/ files",
+  "files": {
+    "FictionalWeightModel.lean": "60790d39d1883ef94b15ffe81cd276ac41a5e3cb1026c25f2bbb23840a58c0ee",
+    "README.md": "565f1af13f05f41a60b0e9f525508de17bbbc69501721dcdbeace055c41c5bbd",
+    "build/fictional_weight_thresholds.idl.json": "6458c02e10b2b4b0c5283819e23a0c5b642d3a84df166dcf55a5e8704fb09512",
+    "build/fictional_weight_thresholds.proof.json": "cf06b47d341a58864cdf043d091834635fae3cb9e0385b25b4ff32f7a92faf8d",
+    "build/m0_epoch_weights.proof.json": "8bea3af7bb8587f7277f32c5a7cb809468b52bc9e98b72cd27192d29d402fa91",
+    "evidence.json": "9a438941af37c683a6525fad47fb5b5f791e0ef2c2eac6e8e890cc8c200b7df1",
+    "fictional_weight_thresholds.crust": "dd4d7de01266064fb719bcd6dbbaae8f59ae10d91698b73dc324533b112b6565",
+    "logs/bs02-prove-norm.log": "5c447a24d3953ad5ac8ef5f4d3131303ed9e87885d1e656054f1a2ad0d946c5e",
+    "logs/lean-axioms-run1.log": "5bc8f20d80d9be9d75b60c00deb395a43c1abc8d82ca4ff65b7c38232be63dcb",
+    "logs/lean-axioms-run2.log": "5bc8f20d80d9be9d75b60c00deb395a43c1abc8d82ca4ff65b7c38232be63dcb",
+    "logs/lean-version.log": "01f8629898949bce2261924a9749745e5434241a5957e710f418ad7aff6dc7a2",
+    "logs/m0-prove-norm.log": "052bb69a84f845c26075e27dd9aa5172941f5c137a9a3af7df8427376d166994",
+    "logs/negative-flipped-hierarchy.log": "7d8e279e6f80645049280ae36cb705bf0464d3b55bac1e7f837a7017a89bb1e3",
+    "logs/negative-m0-zero-weight.log": "960bf03e9653f8d219e5473e85c3a5253489e9cf92ddeb0f56a6910c420ccaa1",
+    "logs/negative-strict-two-thirds.log": "febf9ce85697ec335e5dfc7431c2d89e511732b0b5b67c97a6d8bb9c134a35a9",
+    "m0_epoch_weights.crust": "9c374b9674287ee0f92f68e36235e5770dc6b89b8497d4d4d09d4fc40176bde7",
+    "verify.py": "87041b752406ee9b76b86a020491977efa4f98af62c268f1f267a614358378b6"
+  }
+}

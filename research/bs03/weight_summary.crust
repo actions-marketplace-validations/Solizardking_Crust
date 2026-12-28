@@ -1,0 +1,28 @@
+// BS-03. One fictional weight-summary step, split into checked parts.
+// The host drives the steps in order and compares the full per-step trace
+// against an independent reference. All values are abstract u64 weights:
+// no accounts, epochs, stake, or live chain meaning is claimed here.
+
+fn next_total(total: u64, weight: u64, limit: u64) -> u64 {
+    assert(total <= limit && weight <= limit);
+    if weight >= limit - total { limit } else { total + weight }
+}
+
+fn next_count(count: u64) -> u64 {
+    assert(count <= 1000000000);
+    count + 1
+}
+
+fn next_max(current_max: u64, weight: u64) -> u64 {
+    if weight > current_max { weight } else { current_max }
+}
+
+fn next_over(over: u64, total: u64, weight: u64, limit: u64) -> u64 {
+    assert(total <= limit && weight <= limit && over <= 1000000000);
+    if weight > limit - total { over + 1 } else { over }
+}
+
+fn is_saturated(total: u64, limit: u64) -> bool {
+    assert(total <= limit);
+    total == limit
+}

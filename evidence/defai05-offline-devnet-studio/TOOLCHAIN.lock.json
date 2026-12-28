@@ -1,0 +1,29 @@
+{
+  "schema": "crust/defai05-toolchain-lock/v1",
+  "repository": "https://github.com/Solizardking/Crust",
+  "baseCommit": "c757835cad1e904a6b2e1c1351da09e95992613b",
+  "recordedDate": "2026-12-28",
+  "platform": "Windows PowerShell",
+  "tools": {
+    "crustCli": "0.1.0",
+    "python": "3.12.10",
+    "z3Solver": "5.5.0",
+    "node": "24.19.0",
+    "npm": "11.17.0",
+    "git": "2.55.0.windows.5",
+    "edgeForScreenshot": "159.0.4402.78"
+  },
+  "runtimeDependencies": [
+    "jsonalias==0.1.1",
+    "solders==0.29.0",
+    "typing-extensions==4.16.0",
+    "z3-solver==5.5.0.0"
+  ],
+  "notes": [
+    "All Python runtime and proof dependencies are pinned with SHA-256 hashes in native/requirements-install.lock.",
+    "The browser application uses built-in browser APIs and local assets only.",
+    "Node tests use node:test and node:assert; no npm packages are required.",
+    "Solana CLI and Anchor CLI are not required or used by this offline-only deliverable.",
+    "The browser interface and Node tests have no npm runtime dependencies."
+  ]
+}

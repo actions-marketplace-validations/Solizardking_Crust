@@ -1,0 +1,3 @@
+fn add(total: u64, amount: u64) -> u64 {
+    total + amount
+}

@@ -1,0 +1,26 @@
+// Original local teaching fixture: summarize fictional classroom vote weights.
+// No Solana stake syscall, consensus, real stake or network access.
+program epoch_weights;
+account WeightSummary {
+    limit: u64,
+    counted: u64,
+    entries: u64,
+    always counted <= limit;
+    always entries <= counted;
+}
+instruction open(summary: new WeightSummary, limit: u64) {
+    summary.limit = limit;
+    summary.counted = 0;
+    summary.entries = 0;
+    ensure summary.counted == 0;
+    ensure summary.entries == 0;
+}
+instruction record(summary: mut WeightSummary, weight: u64) {
+    require weight > 0;
+    require weight <= summary.limit - summary.counted;
+    summary.counted = summary.counted + weight;
+    summary.entries = summary.entries + 1;
+    ensure summary.counted == old(summary.counted) + weight;
+    ensure summary.entries == old(summary.entries) + 1;
+    ensure summary.limit == old(summary.limit);
+}

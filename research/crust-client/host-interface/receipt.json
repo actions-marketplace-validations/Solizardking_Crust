@@ -1,0 +1,218 @@
+{
+  "ai_disclosure": "Prepared with Antigravity AI assistance and reviewed by contributor webski101.",
+  "artifacts": {
+    "generated_python": {
+      "bytes": 5922,
+      "deterministic_repeat": true,
+      "sha256": "35b4aeab62a06a3e009c70c52a25dd5aa87dbdcd34187fd8c8025f480f0f97c3"
+    },
+    "generated_rust": {
+      "bytes": 4112,
+      "deterministic_repeat": true,
+      "sha256": "6fab31a444d7b7120cdda69ad7458705df1384b44157415aec6cfd2352001428"
+    },
+    "host_cli_rs": {
+      "bytes": 10307,
+      "sha256": "6de7f0e7cf110ddc4aa0d9149600364412042ec75e94d07cf701abc3c6435cd4"
+    },
+    "native_rust_cli_O0": {
+      "bytes": 4642432,
+      "deterministic_repeat": true,
+      "sha256": "3cea4b59dfa9d030777c6678558d28014e549d1e2c5bea93e797aae846f3898a",
+      "stripped_bytes": 439432
+    },
+    "native_rust_cli_O3": {
+      "bytes": 4568400,
+      "deterministic_repeat": true,
+      "sha256": "2869c895a44263d2ee6b1a268957aa04ddd18add3a8a740f92566039e5766414",
+      "stripped_bytes": 394592
+    },
+    "record_processor_crust": {
+      "bytes": 4608,
+      "sha256": "23166370eb412074c1c8f7dbfa9b07afd13dc897678126a42e6f9f2afffea008"
+    }
+  },
+  "baseline_pr45_parity": {
+    "backends_compared": [
+      "python_reference",
+      "crust_interpreter",
+      "crust_emitted_python",
+      "crust_native_rust_O0",
+      "crust_native_rust_O3"
+    ],
+    "cases": 3825,
+    "comparisons": 15300,
+    "fixture_sha256": "14fc6f4c2d5bf8e15c488ab6245bb7711132619d106af7670a24e5bc75689f67",
+    "matches_upstream_pr45_fixture": true,
+    "mismatches": 0
+  },
+  "cli_smoke_checks": {
+    "malformed_cases": [
+      "<no-args>",
+      "unknown",
+      "summary 10",
+      "summary -1 0",
+      "summary abc 0",
+      "summary 18446744073709551616 0",
+      "summary  0",
+      "counts 10 5 5 extra",
+      "step 1 1 1 1 1",
+      "bench not_a_number"
+    ],
+    "malformed_rejected": 10,
+    "valid_single_calls": 3
+  },
+  "extended_corpus_parity": {
+    "backends_compared": [
+      "python_reference",
+      "crust_interpreter",
+      "crust_emitted_python",
+      "crust_native_rust_O0",
+      "crust_native_rust_O3"
+    ],
+    "cases": 4026,
+    "code_coverage": {
+      "0": 1329,
+      "1": 262,
+      "2": 247,
+      "3": 240,
+      "4": 196,
+      "5": 383,
+      "6": 445,
+      "7": 924
+    },
+    "comparisons": 16104,
+    "explicit_boundary_cases": 26,
+    "fixture_sha256": "b536b997053173f71ca018fcb2d3dd034db06fbec3fd30e7aa80fcbf4ad96fb4",
+    "mismatches": 0,
+    "stateful_batches": 250,
+    "steps_per_batch": 16
+  },
+  "issue": 860,
+  "limitations": [
+    "Local fictional u64 record-processing model only; no Solana shreds, accounts, transactions, validator runtime, consensus, networking, signing, or wallet material.",
+    "Native binaries are produced via Crust's built-in checked Rust backend (compiler/codegen_rust.py) and rustc; no LLVM host object backend is built into ./crust compile (upstream draft PR #500 is cited separately as reference only).",
+    "Native executable sizes include the Rust standard library runtime and are NOT comparable to PR #45's 672-byte relocatable LLVM object or Solana sBPF compute units.",
+    "No Z3/Crust formal proof or Lean 4 kernel proof was run on this host (z3-solver and lean are not installed); evidence is differential testing across five backends plus malformed/mutation controls.",
+    "All SHA-256 values and checksum_step outputs are consistency/integrity digests only, NOT cryptographic authentication (no signatures, MAC, or signer identity).",
+    "slot_monotonic checks synthetic slot >= prev_slot only; it does not model a real validator slot clock or fork choice.",
+    "Wall-clock throughput measurements are excluded from receipt.json so receipt output stays byte-identical across repeated runs (run with --bench to reproduce timings)."
+  ],
+  "mutation_checks": {
+    "caught": 4,
+    "results": [
+      {
+        "caught": true,
+        "mutation": "schema_version_check"
+      },
+      {
+        "caught": true,
+        "mutation": "kind_upper_bound"
+      },
+      {
+        "caught": true,
+        "mutation": "slot_monotonic_op"
+      },
+      {
+        "caught": true,
+        "mutation": "accept_byte_guard"
+      }
+    ],
+    "total": 4
+  },
+  "schema": "crust-client/host-interface-receipt/v1",
+  "slot": "CV-02",
+  "toolchain": {
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "host_target": "x86_64-unknown-linux-gnu",
+    "python": "3.12.16",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "unsupported_capabilities_probed": [
+    {
+      "capability": "struct_declaration",
+      "error": "expected 'policy' or 'fn' declaration, found 'struct'",
+      "stage": "parse",
+      "status": "unsupported"
+    },
+    {
+      "capability": "enum_declaration",
+      "error": "expected 'policy' or 'fn' declaration, found 'enum'",
+      "stage": "parse",
+      "status": "unsupported"
+    },
+    {
+      "capability": "for_loop",
+      "error": "expected '}', found 'i'",
+      "stage": "parse",
+      "status": "unsupported"
+    },
+    {
+      "capability": "while_loop",
+      "error": "expected '}', found 'x'",
+      "stage": "parse",
+      "status": "unsupported"
+    },
+    {
+      "capability": "mutable_binding",
+      "error": "expected '=', found 'y'",
+      "stage": "parse",
+      "status": "unsupported"
+    },
+    {
+      "capability": "signed_i64_type",
+      "error": "unknown type 'i64' (expected one of ['bool', 'str', 'u64'])",
+      "stage": "typecheck",
+      "status": "unsupported"
+    },
+    {
+      "capability": "native_u128_type",
+      "error": "unknown type 'u128' (expected one of ['bool', 'str', 'u64'])",
+      "stage": "typecheck",
+      "status": "unsupported"
+    },
+    {
+      "capability": "string_in_rust_codegen",
+      "error": "Rust generation does not support type str",
+      "stage": "codegen_rust",
+      "status": "unsupported"
+    },
+    {
+      "capability": "if_without_else_in_rust_codegen",
+      "error": "if expression requires an else branch (only a statement-position if whose block returns may omit else)",
+      "stage": "typecheck",
+      "status": "unsupported"
+    },
+    {
+      "capability": "cli_target_x86_64",
+      "error": "crust compile: error: argument --target: invalid choice: 'x86_64' (choose from python, ir-json, sbpf-canary, sbpf-hello, sbpf-counter, sbpf-",
+      "stage": "crust_cli",
+      "status": "unsupported"
+    },
+    {
+      "capability": "cli_target_llvm",
+      "error": "crust compile: error: argument --target: invalid choice: 'llvm' (choose from python, ir-json, sbpf-canary, sbpf-hello, sbpf-counter, sbpf-an",
+      "stage": "crust_cli",
+      "status": "unsupported"
+    }
+  ],
+  "upstream": {
+    "commit": "5d3054ff84ebf8308fac119904db0b8a641b92ff",
+    "files_sha256": {
+      "LICENSE": "214c1a1e9f511ddce72c14cca2404fde23d74204f1558ca9df29bdfd902aa027",
+      "research/crust-integration/README.md": "4fdd822735e6bf993aaeae852b237e7242996a73b56f9e4eef53e9a72184cd7b",
+      "research/crust-integration/batch_summary.crust": "f36ef54596140ceb1afb3870560616ef48bb0c8ccc0a2a6b6e58900bae1794e5",
+      "research/crust-integration/build_client.py": "3a508b1aba3b4bb93cd6d9b0198c705b859bb6d1cd58f03ec194ecbbf638cfc7",
+      "research/crust-integration/client-receipt.json": "913bcd3c8ee4f567c117e81a1573ba987aca7aa313d9cf684358a78e2786b061",
+      "research/crust-integration/client.c": "a28ef1bb0f87466aa5d9bd7450bae096adc386d7517b56e521d614b855f59e8f",
+      "research/crust-integration/client_smoke.py": "caeeba3cce55a02d0cff096f3bfa09300814d36bac4aa47031ab553ac5dade9a",
+      "research/crust-integration/host-receipt.json": "3694852a224bb89ddb1cccc73175d23387a747130e49f042da73837f13844d9f",
+      "research/crust-integration/host_feasibility.py": "9f3bbd02aec0bf7e3851eddc3ea42dd864996e6dd4ea3ccb5a81b89208718a52",
+      "research/crust-integration/receipt.json": "72ed025e656c8e0aa6bded47332cb1725b0a8bf00c83ae45ffa2e081cb8c3ce9",
+      "research/crust-integration/replay.py": "a101ebf7af4c613414551daa2c8534d18ef05c7ef4c3fc38e00f99b41e3668a4"
+    },
+    "license": "MIT",
+    "pull_request": 45,
+    "repo": "Solizardking/lean-solana-client"
+  }
+}

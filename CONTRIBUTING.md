@@ -81,6 +81,8 @@ ordinary issue. Only the owner publishes releases, following the [release checkl
 
 ## Optional contributor recognition on X
 
+At bounty acceptance, maintainers should invite the contributor to opt in to an X shout-out (or decline silently). The pull request template includes the optional step. Use the separate [official X developer group thread](https://github.com/Solizardking/Crust/issues/873) for group invitations; consent to one is not consent to the other.
+
 We love celebrating the developers and researchers behind Crust. If you would like us to tag your X account in public contribution updates, reply from your own GitHub account in [the opt-in recognition thread](https://github.com/Solizardking/Crust/issues/700) with your X handle and explicit opt-in. You may choose GitHub-only recognition or withdraw permission there at any time.
 
 Maintainers must not infer a handle from a GitHub username or tag anyone without their explicit opt-in. Record only the public handle, GitHub account identity and opt-in comment reference; honor corrections and withdrawals before future posts. Recognition is optional and never affects bounty eligibility, acceptance, rewards, or the claim process. Do not share wallet addresses, private contact details or other personal information in the recognition thread.

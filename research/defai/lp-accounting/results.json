@@ -1,0 +1,352 @@
+{
+  "fixtures": [
+    {
+      "epochs": [
+        {
+          "epoch": 0,
+          "fee_dust_to_reserve": 0,
+          "fee_paid": {
+            "alice": 1000,
+            "bob": 0
+          },
+          "fee_pool": 1000,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 0,
+          "reward_paid": {
+            "alice": 500,
+            "bob": 0
+          },
+          "reward_pool": 500,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 300000,
+          "weights": {
+            "alice": 300000,
+            "bob": 0
+          }
+        },
+        {
+          "epoch": 1,
+          "fee_dust_to_reserve": 1,
+          "fee_paid": {
+            "alice": 750,
+            "bob": 250
+          },
+          "fee_pool": 1001,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 1,
+          "reward_paid": {
+            "alice": 249,
+            "bob": 83
+          },
+          "reward_pool": 333,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 400000,
+          "weights": {
+            "alice": 300000,
+            "bob": 100000
+          }
+        },
+        {
+          "epoch": 2,
+          "fee_dust_to_reserve": 1,
+          "fee_paid": {
+            "alice": 5,
+            "bob": 1
+          },
+          "fee_pool": 7,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 1,
+          "reward_paid": {
+            "alice": 2,
+            "bob": 0
+          },
+          "reward_pool": 3,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 400000,
+          "weights": {
+            "alice": 300000,
+            "bob": 100000
+          }
+        },
+        {
+          "epoch": 3,
+          "fee_dust_to_reserve": 0,
+          "fee_paid": {
+            "alice": 0,
+            "bob": 0
+          },
+          "fee_pool": 0,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 0,
+          "reward_paid": {
+            "alice": 0,
+            "bob": 0
+          },
+          "reward_pool": 0,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 400000,
+          "weights": {
+            "alice": 300000,
+            "bob": 100000
+          }
+        }
+      ],
+      "fixture": "two-positions-staggered-entry",
+      "totals": {
+        "alice": {
+          "fee_total": 1755,
+          "reward_total": 751
+        },
+        "bob": {
+          "fee_total": 251,
+          "reward_total": 83
+        },
+        "reserve": {
+          "fee_dust": 2,
+          "fee_undistributed": 0,
+          "reward_dust": 2,
+          "reward_undistributed": 0
+        }
+      }
+    },
+    {
+      "epochs": [
+        {
+          "epoch": 0,
+          "fee_dust_to_reserve": 0,
+          "fee_paid": {
+            "alice": 600,
+            "bob": 200
+          },
+          "fee_pool": 800,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 0,
+          "reward_paid": {
+            "alice": 300,
+            "bob": 100
+          },
+          "reward_pool": 400,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 400000,
+          "weights": {
+            "alice": 300000,
+            "bob": 100000
+          }
+        },
+        {
+          "epoch": 1,
+          "fee_dust_to_reserve": 0,
+          "fee_paid": {
+            "alice": 600,
+            "bob": 400
+          },
+          "fee_pool": 1000,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 1,
+          "reward_paid": {
+            "alice": 599,
+            "bob": 399
+          },
+          "reward_pool": 999,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 250000,
+          "weights": {
+            "alice": 150000,
+            "bob": 100000
+          }
+        },
+        {
+          "epoch": 2,
+          "fee_dust_to_reserve": 0,
+          "fee_paid": {
+            "alice": 0,
+            "bob": 250
+          },
+          "fee_pool": 250,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 0,
+          "reward_paid": {
+            "alice": 0,
+            "bob": 125
+          },
+          "reward_pool": 125,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 100000,
+          "weights": {
+            "alice": 0,
+            "bob": 100000
+          }
+        }
+      ],
+      "fixture": "mid-epoch-withdrawal",
+      "totals": {
+        "alice": {
+          "fee_total": 1200,
+          "reward_total": 899
+        },
+        "bob": {
+          "fee_total": 850,
+          "reward_total": 624
+        },
+        "reserve": {
+          "fee_dust": 0,
+          "fee_undistributed": 0,
+          "reward_dust": 1,
+          "reward_undistributed": 0
+        }
+      }
+    },
+    {
+      "epochs": [
+        {
+          "epoch": 0,
+          "fee_dust_to_reserve": 0,
+          "fee_paid": {
+            "alice": 0,
+            "bob": 0
+          },
+          "fee_pool": 777,
+          "fee_undistributed_to_reserve": 777,
+          "reward_dust_to_reserve": 0,
+          "reward_paid": {
+            "alice": 0,
+            "bob": 0
+          },
+          "reward_pool": 111,
+          "reward_undistributed_to_reserve": 111,
+          "total_weight": 0,
+          "weights": {
+            "alice": 0,
+            "bob": 0
+          }
+        },
+        {
+          "epoch": 1,
+          "fee_dust_to_reserve": 0,
+          "fee_paid": {
+            "alice": 300,
+            "bob": 100
+          },
+          "fee_pool": 400,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 0,
+          "reward_paid": {
+            "alice": 150,
+            "bob": 50
+          },
+          "reward_pool": 200,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 400000,
+          "weights": {
+            "alice": 300000,
+            "bob": 100000
+          }
+        }
+      ],
+      "fixture": "zero-liquidity-epoch",
+      "totals": {
+        "alice": {
+          "fee_total": 300,
+          "reward_total": 150
+        },
+        "bob": {
+          "fee_total": 100,
+          "reward_total": 50
+        },
+        "reserve": {
+          "fee_dust": 0,
+          "fee_undistributed": 777,
+          "reward_dust": 0,
+          "reward_undistributed": 111
+        }
+      }
+    },
+    {
+      "epochs": [
+        {
+          "epoch": 0,
+          "fee_dust_to_reserve": 1,
+          "fee_paid": {
+            "alice": 0,
+            "bob": 0
+          },
+          "fee_pool": 1,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 1,
+          "reward_paid": {
+            "alice": 0,
+            "bob": 1
+          },
+          "reward_pool": 2,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 3000,
+          "weights": {
+            "alice": 1000,
+            "bob": 2000
+          }
+        },
+        {
+          "epoch": 1,
+          "fee_dust_to_reserve": 1,
+          "fee_paid": {
+            "alice": 1,
+            "bob": 3
+          },
+          "fee_pool": 5,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 1,
+          "reward_paid": {
+            "alice": 1,
+            "bob": 3
+          },
+          "reward_pool": 5,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 3000,
+          "weights": {
+            "alice": 1000,
+            "bob": 2000
+          }
+        },
+        {
+          "epoch": 2,
+          "fee_dust_to_reserve": 1,
+          "fee_paid": {
+            "alice": 333334,
+            "bob": 666668
+          },
+          "fee_pool": 1000003,
+          "fee_undistributed_to_reserve": 0,
+          "reward_dust_to_reserve": 1,
+          "reward_paid": {
+            "alice": 333327,
+            "bob": 666655
+          },
+          "reward_pool": 999983,
+          "reward_undistributed_to_reserve": 0,
+          "total_weight": 3000,
+          "weights": {
+            "alice": 1000,
+            "bob": 2000
+          }
+        }
+      ],
+      "fixture": "dust-heavy-small-pools",
+      "totals": {
+        "alice": {
+          "fee_total": 333335,
+          "reward_total": 333328
+        },
+        "bob": {
+          "fee_total": 666671,
+          "reward_total": 666659
+        },
+        "reserve": {
+          "fee_dust": 3,
+          "fee_undistributed": 0,
+          "reward_dust": 3,
+          "reward_undistributed": 0
+        }
+      }
+    }
+  ]
+}
