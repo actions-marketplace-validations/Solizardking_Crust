@@ -430,12 +430,14 @@
       "contributor": "lendernode",
       "issue_url": "https://github.com/Solizardking/Crust/issues/950",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/964",
+        "https://github.com/Solizardking/Crust/pull/964#issuecomment-8191887851",
         "https://github.com/Solizardking/Crust/issues/950#issuecomment-8155260933"
       ],
       "reward_sol": 0.25,
       "slot_id": "BS-02",
-      "stage": "activated_pr_pending",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Crust × Blueshift research: Independent fictional weight-model proof evidence"
     },
     {
@@ -648,12 +650,14 @@
       "contributor": "Sir1usZ",
       "issue_url": "https://github.com/Solizardking/Crust/issues/734",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/900",
+        "https://github.com/Solizardking/Crust/pull/900#issuecomment-8192446638",
         "https://github.com/Solizardking/Crust/issues/734#issuecomment-8129723539"
       ],
       "reward_sol": 0.25,
       "slot_id": "BUILD-10",
-      "stage": "activated_pr_pending",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Native Builder: Reusable stdlib contribution or builder template"
     },
     {
@@ -942,6 +946,16 @@
       "title": "Crust Client onboarding and developer experience"
     },
     {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1118",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "COMP-EVID-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Independent compiler-pin and receipt provenance review"
+    },
+    {
       "contributor": "TANGJIE-0212",
       "issue_url": "https://github.com/Solizardking/Crust/issues/942",
       "references": [
@@ -1025,12 +1039,14 @@
       "contributor": "deliremzi80",
       "issue_url": "https://github.com/Solizardking/Crust/issues/884",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/903",
+        "https://github.com/Solizardking/Crust/pull/903#issuecomment-8198564708",
         "https://github.com/Solizardking/Crust/issues/884#issuecomment-8129722621"
       ],
       "reward_sol": 0.25,
       "slot_id": "CQ-04",
-      "stage": "activated_pr_pending",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "CQ race: native query pipeline optimization"
     },
     {
@@ -1152,6 +1168,120 @@
       "title": "Crust client research: deterministic offline journal runner and restart receipts"
     },
     {
+      "contributor": "wondxpt",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1108",
+      "references": [
+        "https://github.com/Solizardking/Crust/pull/1174",
+        "https://github.com/Solizardking/Crust/pull/1174#issuecomment-8198255873",
+        "https://github.com/Solizardking/Crust/issues/1108#issuecomment-8197001749"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "CV-EVID-01",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
+      "title": "Independent validator qualification evidence review"
+    },
+    {
+      "contributor": "Jarvis-184",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1113",
+      "references": [
+        "https://github.com/Solizardking/Crust/pull/1156",
+        "https://github.com/Solizardking/Crust/pull/1156#issuecomment-8195193851",
+        "https://github.com/Solizardking/Crust/issues/1113#issuecomment-8194201608"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "CV-EVID-02",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
+      "title": "Checkpoint and recovery receipt review"
+    },
+    {
+      "contributor": "zhangtianruiwork-droid",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1112",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1112#issuecomment-8197002078"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "CV-EVID-03",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "Instruction coverage and denominator audit"
+    },
+    {
+      "contributor": "Renggo897",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1114",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1114#issuecomment-8194911119"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "CV-EVID-04",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "Cross-platform receipt reproducibility review"
+    },
+    {
+      "contributor": "GalleylaCryptoCurrancy",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1121",
+      "references": [
+        "https://github.com/Solizardking/Crust/pull/1158",
+        "https://github.com/Solizardking/Crust/pull/1158#issuecomment-8195194241",
+        "https://github.com/Solizardking/Crust/issues/1121#issuecomment-8194286056"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "CV-GP-01",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
+      "title": "Receipt schema compatibility"
+    },
+    {
+      "contributor": "creasylol",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1122",
+      "references": [
+        "https://github.com/Solizardking/Crust/pull/1164",
+        "https://github.com/Solizardking/Crust/pull/1164#issuecomment-8195938388",
+        "https://github.com/Solizardking/Crust/issues/1122#issuecomment-8194521089"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "CV-GP-02",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
+      "title": "Offline evidence bundle packaging"
+    },
+    {
+      "contributor": "creasylol",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1123",
+      "references": [
+        "https://github.com/Solizardking/Crust/pull/1170",
+        "https://github.com/Solizardking/Crust/pull/1170#issuecomment-8197074290",
+        "https://github.com/Solizardking/Crust/issues/1123#issuecomment-8196214804"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "CV-GP-03",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
+      "title": "Qualification dashboard accessibility"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1124",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "CV-GP-04",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Lean proof evidence taxonomy"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1125",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "CV-GP-05",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Reference version release-note crosswalk"
+    },
+    {
       "contributor": "Arch1ve",
       "issue_url": "https://github.com/Solizardking/Crust/issues/811",
       "references": [
@@ -1264,6 +1394,16 @@
       "stage": "activated_pr_pending",
       "status": "active",
       "title": "Indonesian README and getting started translation"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/992",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "DOCS-ID-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Indonesian FIRST-PROGRAM translation"
     },
     {
       "contributor": "EL2244",
@@ -1439,12 +1579,14 @@
       "contributor": "tabitha45567-lgtm",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1018",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/1099",
+        "https://github.com/Solizardking/Crust/pull/1099#issuecomment-8193650990",
         "https://github.com/Solizardking/Crust/issues/1018#issuecomment-8168648942"
       ],
       "reward_sol": 0.25,
       "slot_id": "IMP-08",
-      "stage": "activated_pr_pending",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Crust Pairs Bot read-only prototype"
     },
     {
@@ -1456,6 +1598,38 @@
       "stage": "open_for_activation",
       "status": "open",
       "title": "Independent pairs model and bot evidence review"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1131",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "IMP-GP-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Read-only catalog usability documentation"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1132",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "IMP-GP-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Evidence export format"
+    },
+    {
+      "contributor": "imansetiadi27",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1133",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1133#issuecomment-8191884868"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "IMP-GP-03",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "Localization and glossary"
     },
     {
       "contributor": "Ashlad77",
@@ -1626,12 +1800,14 @@
       "contributor": "BobAshfordWorks",
       "issue_url": "https://github.com/Solizardking/Crust/issues/422",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/645",
+        "https://github.com/Solizardking/Crust/pull/645#issuecomment-8193506664",
         "https://github.com/Solizardking/Crust/issues/422#issuecomment-8053729394"
       ],
       "reward_sol": 0.25,
       "slot_id": "MB-05",
-      "stage": "activated_pr_pending",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "MagicBlock: adversarial search for a model mismatch"
     },
     {
@@ -1899,13 +2075,93 @@
       "contributor": "GalleylaCryptoCurrancy",
       "issue_url": "https://github.com/Solizardking/Crust/issues/933",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/983",
+        "https://github.com/Solizardking/Crust/pull/983#issuecomment-8194045427",
         "https://github.com/Solizardking/Crust/issues/933#issuecomment-8158075598"
       ],
       "reward_sol": 0.25,
       "slot_id": "PL-14",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
+      "title": "Percolator promise-driven Crust verification research"
+    },
+    {
+      "contributor": "599665118",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1107",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1107#issuecomment-8188334911"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "PO-CONF-01",
       "stage": "activated_pr_pending",
       "status": "active",
-      "title": "Percolator promise-driven Crust verification research"
+      "title": "Percolator × Crust fictional observation conformance"
+    },
+    {
+      "contributor": "jefrinmsa",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1146",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1146#issuecomment-8194046205"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "PO-EVID-02",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "HIGH PRIORITY: independent M14 cross-platform evidence qualification"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1126",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-GP-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Issuer catalog evidence normalization"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1127",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-GP-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Market session and asset classification glossary"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1128",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-GP-03",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Catalog snapshot provenance manifest"
+    },
+    {
+      "contributor": "Sir1usZ",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1129",
+      "references": [
+        "https://github.com/Solizardking/Crust/pull/1168",
+        "https://github.com/Solizardking/Crust/pull/1168#issuecomment-8197722463",
+        "https://github.com/Solizardking/Crust/issues/1129#issuecomment-8194768600"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "PO-GP-04",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
+      "title": "Observation evidence presentation"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1130",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-GP-05",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Provider documentation review crosswalk"
     },
     {
       "contributor": "rjrajput-web3",
@@ -2133,12 +2389,14 @@
       "contributor": "wondxpt",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1054",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/1105",
+        "https://github.com/Solizardking/Crust/pull/1105#issuecomment-8194045798",
         "https://github.com/Solizardking/Crust/issues/1054#issuecomment-8167903232"
       ],
       "reward_sol": 0.25,
       "slot_id": "RC1-DX-01",
-      "stage": "activated_pr_pending",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Local Studio/MCP onboarding reliability and focused UX fix"
     },
     {
@@ -2199,12 +2457,14 @@
       "contributor": "truckmanacompany-stack",
       "issue_url": "https://github.com/Solizardking/Crust/issues/547",
       "references": [
+        "https://github.com/Solizardking/Crust/pull/626",
+        "https://github.com/Solizardking/Crust/issues/547#issuecomment-8189695958",
         "https://github.com/Solizardking/Crust/issues/547#issuecomment-8076024746"
       ],
       "reward_sol": 0.25,
       "slot_id": "STK-01",
-      "stage": "activation_requested",
-      "status": "active",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Independent replay of the synthetic Crust stake model"
     },
     {
@@ -2716,5 +2976,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-29T00:28:33Z"
+  "snapshot": "2026-12-29T20:15:59Z"
 }

@@ -1,0 +1,212 @@
+{
+  "schema": "crust/cv-evid-01/source-pins/v1",
+  "review_date": "2026-12-29",
+  "review_base": {
+    "branch": "main",
+    "commit": "6b67a5e8ffbbbf75a42d8e8f9954c772b0ff8089",
+    "activation_issue": 1108,
+    "activation_comment": "https://github.com/Solizardking/Crust/issues/1108#issuecomment-8197001749"
+  },
+  "scope": "offline documentary and receipt-consistency review; no runtime, network, signing, deployment or voting",
+  "source_pull_requests": [
+    {
+      "number": 1095,
+      "url": "https://github.com/Solizardking/Crust/pull/1095",
+      "state_at_review": "open_draft",
+      "base_ref": "claude/validator-integration",
+      "base_commit": "8bc55642890678b0e7038a4e8664a797564813d4",
+      "head_commit": "f5a06ba4368aa49a00d510089b070dbb221f71d5",
+      "subject": "CV-15 authenticated bank/state evidence and frozen baseline"
+    },
+    {
+      "number": 1098,
+      "url": "https://github.com/Solizardking/Crust/pull/1098",
+      "state_at_review": "open_draft",
+      "base_ref": "research/cv15-local-signature-canary-dec28",
+      "base_commit": "f5a06ba4368aa49a00d510089b070dbb221f71d5",
+      "head_commit": "c8373e641a1f8db829e27362876f65a717ab92da",
+      "subject": "CV-16 runtime coverage inventory and bounded shift evidence"
+    },
+    {
+      "number": 1100,
+      "url": "https://github.com/Solizardking/Crust/pull/1100",
+      "state_at_review": "open_draft",
+      "base_ref": "research/cv16-runtime-coverage-dec28",
+      "base_commit": "c8373e641a1f8db829e27362876f65a717ab92da",
+      "head_commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "subject": "CV-16 ordinary SBPF v3 instruction and verifier evidence"
+    }
+  ],
+  "pinned_files": [
+    {
+      "purpose": "CV-15 frozen baseline",
+      "commit": "f5a06ba4368aa49a00d510089b070dbb221f71d5",
+      "path": "research/cv15/frozen-baseline.json",
+      "git_blob_sha1": "a489f86e622a66705f0b7cc469f40745e8a4e221",
+      "content_sha256": "f7254ee69aea0d8df7576667c729ef278e4c516f825f15e91d8495285f54c04d",
+      "url": "https://github.com/Solizardking/Crust/blob/f5a06ba4368aa49a00d510089b070dbb221f71d5/research/cv15/frozen-baseline.json"
+    },
+    {
+      "purpose": "CV-15 state scope and owner-reported reproductions",
+      "commit": "f5a06ba4368aa49a00d510089b070dbb221f71d5",
+      "path": "research/cv15/STATE-SCOPE.md",
+      "git_blob_sha1": "4512cff67948e8b42d7e66f159d6b9b9752dc948",
+      "content_sha256": "3853b5d06f23796e846ebd0776486fd724f7a36ba4627c0d21be9fd25f6645d7",
+      "url": "https://github.com/Solizardking/Crust/blob/f5a06ba4368aa49a00d510089b070dbb221f71d5/research/cv15/STATE-SCOPE.md"
+    },
+    {
+      "purpose": "CV-15 runtime coverage matrix",
+      "commit": "f5a06ba4368aa49a00d510089b070dbb221f71d5",
+      "path": "research/cv15/RUNTIME-COVERAGE.md",
+      "git_blob_sha1": "551930555a388d2de8b678ecda75a1ad34850872",
+      "content_sha256": "a6105559a3f801be1482f1c27fc514b423103b9d66caaddfe700e0ea08073876",
+      "url": "https://github.com/Solizardking/Crust/blob/f5a06ba4368aa49a00d510089b070dbb221f71d5/research/cv15/RUNTIME-COVERAGE.md"
+    },
+    {
+      "purpose": "CV-15 to CV-17 qualification checklist",
+      "commit": "f5a06ba4368aa49a00d510089b070dbb221f71d5",
+      "path": "research/cv15/QUALIFICATION.md",
+      "git_blob_sha1": "922f650c1f37a9f5b61234a00bdc650b58cf1b8e",
+      "content_sha256": "a4855c553bdc5969cd002bb33e16e0f6d1b199abadcbbccfabe9bc3452b46de2",
+      "url": "https://github.com/Solizardking/Crust/blob/f5a06ba4368aa49a00d510089b070dbb221f71d5/research/cv15/QUALIFICATION.md"
+    },
+    {
+      "purpose": "CV-16 evidence log",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/EVIDENCE.md",
+      "git_blob_sha1": "8854dea20a9cbdf380822fab22d6b2b5aa05dc4e",
+      "content_sha256": "3dd9f5f9ffaf90e7975a11088d33a63d4019a89296dba5c23beb07b52753bb29",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/EVIDENCE.md"
+    },
+    {
+      "purpose": "CV-16 qualification README",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/README.md",
+      "git_blob_sha1": "a2491e1c3b776226b290a5ecbe4af2b764b22a5b",
+      "content_sha256": "96636f716ab23ea9dae31dfe1714bf14d3f06a38e0a06847ee92a5a8e25f6c03",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/README.md"
+    },
+    {
+      "purpose": "CV-16 final receipt",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/receipt.json",
+      "git_blob_sha1": "a052719509f4c1b992d6f071a1c36adad653d7a8",
+      "content_sha256": "47f87b76a8282cb464f4b7764194595efb1429f60fb4b79c0f6da4c393615da9",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/receipt.json"
+    },
+    {
+      "purpose": "CV-16 instruction definitions and arithmetic model",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/instructions.py",
+      "git_blob_sha1": "7fa074f1ffd08c28fbb8bd0655e333000c36d942",
+      "content_sha256": "c6b75de716e8b0631ac8d267c2a239606a1bd9ba15ee8796a7f31b5e5151cc88",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/instructions.py"
+    },
+    {
+      "purpose": "CV-16 ordinary Agave reference generator",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/ordinary_reference.py",
+      "git_blob_sha1": "727c9ef5846213ec3eae31c4d5596d546e949179",
+      "content_sha256": "564108c16bf2dc42b86a2d5f8267168a7aba4644680365ff8dbdb860fb2f15c3",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/ordinary_reference.py"
+    },
+    {
+      "purpose": "CV-16 reference verifier comparison generator",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/verifier_reference.py",
+      "git_blob_sha1": "9df9fdfea5b3b4c0b85d145aab9f12e891847893",
+      "content_sha256": "1fd4da828b561db9d61de3b3bef22e594ab9b9772e026f0fd75cf2bafb6e9f4e",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/verifier_reference.py"
+    },
+    {
+      "purpose": "CV-16 bounded SBPF interpreter",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/sbpf.py",
+      "git_blob_sha1": "4aa931e7a4b6abfe3858a70e7c3f1c017f013148",
+      "content_sha256": "cea99b462b7007c048924db04fb613c12ac11b2275c3a0cc1509f202f759db1d",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/sbpf.py"
+    },
+    {
+      "purpose": "CV-16 unit test source and stored-receipt regression checks",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/test_instructions.py",
+      "git_blob_sha1": "998f89893535f04146cbfa51729fde75010590ea",
+      "content_sha256": "af588636554ebf270c59a1a1d92a71ff5efc7434816d2fa3319e7455ed3c76f3",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/test_instructions.py"
+    },
+    {
+      "purpose": "Pinned SBPF verifier build manifest",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/verifier/Cargo.toml",
+      "git_blob_sha1": "8955c133d4d4263985df4d684b9e81f60590a861",
+      "content_sha256": "3085fc88a00954179fdadddb1d7eac6e348d518ac37738dc7fcb2560ec786c3d",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/verifier/Cargo.toml"
+    },
+    {
+      "purpose": "Pinned SBPF verifier dependency lockfile",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv16/verifier/Cargo.lock",
+      "git_blob_sha1": "7007c908767c0268f48d66d575e695ef6d431f2d",
+      "content_sha256": "2784d2fa4380c8d7a11ae75412a9e0546228d01a5069e4d8c8a326305842e03c",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv16/verifier/Cargo.lock"
+    },
+    {
+      "purpose": "CV-14 M4 replay source used by CV-16 stored-receipt regression test",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv14/m4/replay.py",
+      "git_blob_sha1": "cea2ecbdeb732f2d20605da0457b6e0e92482762",
+      "content_sha256": "00101d3976b161b479f4531d4fdbf3eeb2892e5b970c23df221a3511623b4bcd",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv14/m4/replay.py"
+    },
+    {
+      "purpose": "Stored CV-14 M4 Agave reference receipt",
+      "commit": "27bd773fd7e5c0a59acfe9a7e8160765686114cd",
+      "path": "research/cv14/m4/receipt.json",
+      "git_blob_sha1": "32e4b707542b3cc263daf881fc1cfb85791a4861",
+      "content_sha256": "7eb0ab972e05f7f400da06a6cc6ac5b3db2f37191f038a8898f9ba4062245ecb",
+      "url": "https://github.com/Solizardking/Crust/blob/27bd773fd7e5c0a59acfe9a7e8160765686114cd/research/cv14/m4/receipt.json"
+    }
+  ],
+  "reported_executable_sha256_not_rehashed": [
+    {
+      "label": "CV-15 macOS Agave diagnostic",
+      "sha256": "171e29b4c9efc8e58358efd973c38e01494139ae500471f2fe43e31e3fc6f271",
+      "availability": "digest in frozen-baseline.json; executable bytes not tracked"
+    },
+    {
+      "label": "CV-15 Linux ARM64 Agave diagnostic",
+      "sha256": "a41fd06d20ea314d6f07ecb22aeef058f7b675edca6ac11d304c2b5bd384b789",
+      "availability": "digest in frozen-baseline.json and prior CV-16 subset evidence; executable bytes not tracked"
+    },
+    {
+      "label": "CV-16 final Agave diagnostic (Linux x86-64)",
+      "sha256": "25ef3e36670d820b3e027ecccad6827df4ee66b6fcc4f14696732e6058921030",
+      "availability": "digest in receipt.json; target/release executable bytes not tracked"
+    },
+    {
+      "label": "CV-16 final SBPF verifier (Linux x86-64)",
+      "sha256": "946950992faeafc8ef5e5698b36f986e422625de59d98db12abded9fcf63711c",
+      "availability": "digest in receipt.json; target/release executable bytes not tracked"
+    }
+  ],
+  "recomputed_receipt_checks": {
+    "cv15_baseline_fields_parse": true,
+    "cv15_frozen_commit_objects_resolve": true,
+    "cv16_instruction_family_totals": {
+      "reference_accepted": 113,
+      "cv14": 32,
+      "cv16": 111,
+      "unsupported_calls": 2,
+      "cv16_percent_of_pinned_inventory": 98.23
+    },
+    "cv16_verifier_program_total": 163718,
+    "cv16_verifier_accepted_plus_refused": 163718,
+    "cv16_verifier_differences": 0,
+    "cv16_ordinary_instruction_forms": 96,
+    "cv16_ordinary_operand_pairs": 23208,
+    "cv16_ordinary_transactions": 1752,
+    "cv16_ordinary_account_comparisons": 1770,
+    "cv16_ordinary_reported_differences": 0,
+    "method": "read-only JSON/source-definition arithmetic; no Agave/verifier/runtime execution"
+  }
+}

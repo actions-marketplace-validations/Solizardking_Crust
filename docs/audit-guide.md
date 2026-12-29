@@ -35,7 +35,7 @@ The repository also contains:
 | Crust Studio HTTP server | `studio/`, `crustcli/` | Any HTTP client when `CRUST_STUDIO_PUBLIC=1` | Use of the operator's E2B, Trigger or GitHub credentials; SSRF; handling of user keys |
 | E2B runtime | `e2b_runtime/` | Code and commands sent to sandboxes | Compute billed to the operator; cross-user sandbox access |
 | GitHub App and OAuth | `crustcli/github_app.py`, `crustcli/github_ops.py` | Webhooks, OAuth callbacks | Theft of a user's repository token; forged webhooks |
-| CI and deployment | `.github/workflows/`, `Dockerfile`, `render.yaml`, `railway.toml` | Pull requests, `workflow_dispatch` inputs | Leak of the deployer keypair; unintended mainnet deploy |
+| CI and deployment | `.github/workflows/`, `Dockerfile`, `render.yaml` | Pull requests, `workflow_dispatch` inputs | Leak of the deployer keypair; unintended mainnet deploy |
 
 The native back end is the highest-value target. Its programs are what would hold value on chain. Lean files and receipts in this repository are model-level evidence, not proofs about a specific ELF. The README and the receipts state their scope, so read those statements as claims to verify, not as guarantees.
 
