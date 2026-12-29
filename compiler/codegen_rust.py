@@ -36,9 +36,15 @@ def generate_rust(source):
                            getattr(node, "col", 1))
 
     def kind(name, node):
+        if name.startswith("[u8;"):
+            return name
         return name if name in ("u64", "bool") else unsupported(node, f"type {name}")
 
     def expr(n):
+        if isinstance(n, A.ByteArray):
+            return "[" + ", ".join(f"u8::try_from({expr(x)}).ok()?" for x in n.items) + "]"
+        if isinstance(n, A.ByteIndex):
+            return f"u64::from(*({expr(n.array)}).get(usize::try_from({expr(n.index)}).ok()?)?)"
         if isinstance(n, A.IntLit):
             return f"{n.value}u64"
         if isinstance(n, A.BoolLit):

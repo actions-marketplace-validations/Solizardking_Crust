@@ -6,8 +6,29 @@ from compiler import interp
 from compiler.errors import CompileError
 from compiler.program import idl, is_program, parse_program
 from compiler.program_sbpf import compile_program
-from verify.exact import Path, W
-from verify.program import prove_program
+from verify.exact import Machine, Path, W
+from verify.program import Bytes, prove_program
+
+
+def standalone_words(args, result=0):
+    """Valid raw standalone input: one signer/writable account, matching owner, packed u64 args."""
+    n_args = len(args)
+    ix_len_at = 8 + 88 + 8 + 10240 + 8
+    ix = ix_len_at + 8
+    program_id = ix + 8 * n_args
+    words = {0: 1, 8: 0x000101FF, 88: 8, 96: result, ix_len_at: 8 * n_args}
+    for i, value in enumerate(args):
+        words[ix + 8 * i] = value
+    for k in range(4):
+        words[48 + 8 * k] = 0x1111111111111111 * (k + 1)
+        words[program_id + 8 * k] = 0x1111111111111111 * (k + 1)
+    return words
+
+
+def replay_standalone(src, args):
+    machine = Machine(compile_program(src).elf, Bytes(standalone_words(args)))
+    kind, _ = machine.run()
+    return kind, machine.reg[0], machine.final(96)
 
 
 def source(body, name="demo"):
@@ -242,6 +263,51 @@ instruction calc(state: mut State, x: u64, y: u64, z: u64) {
 """
         b2 = compile_program(c2)
         self.assertEqual(prove_program(c2, b2)["status"], "proved")
+
+    def test_named_operand_stays_live_until_enclosing_comparison_finishes(self):
+        # Codex: require x == ~x must not overwrite x while the comparison still holds it.
+        src = """standalone program named_cmp;
+account State { result: u64, }
+instruction calc(state: mut State, x: u64, y: u64) {
+    require x == ~x;
+    state.result = y;
+}
+"""
+        build = compile_program(src)
+        row = prove_program(src, build)
+        self.assertEqual(row["status"], "proved", row)
+        self.assertEqual(row["bytes"]["status"], "proved", row["bytes"])
+        kind, code, result = replay_standalone(src, (5, 8))
+        self.assertEqual(kind, "exit")
+        self.assertEqual(code, 6000)
+        self.assertEqual(result, 0)
+
+    def test_named_operand_stays_live_until_bit_selection_finishes(self):
+        # Named x is held by the comparison while bit-selection rewrites
+        # (x & z) | (y & ~z). Overwriting x made the compare succeed for every input.
+        src = """standalone program named_sel;
+account State { result: u64, }
+instruction calc(state: mut State, x: u64, y: u64, z: u64) {
+    require x == ((x & z) | (y & ~z));
+    state.result = y;
+}
+"""
+        kind, code, result = replay_standalone(src, (5, 8, 3))
+        self.assertEqual(kind, "exit")
+        self.assertEqual(code, 6000)
+        self.assertEqual(result, 0)
+        kind, code, result = replay_standalone(src, (1, 0, 1))
+        self.assertEqual((kind, code, result), ("exit", 0, 0))
+        assigned = """standalone program named_sel_xor;
+account State { result: u64, }
+instruction calc(state: mut State, x: u64, y: u64, z: u64) {
+    state.result = x ^ ((x & z) | (y & ~z));
+}
+"""
+        build = compile_program(assigned)
+        row = prove_program(assigned, build)
+        self.assertEqual(row["status"], "proved", row)
+        self.assertEqual(row["bytes"]["status"], "proved", row["bytes"])
 
     def test_checked_lean_rejects_bitwise_operators_cleanly(self):
         from compiler.codegen_lean import generate_checked_module

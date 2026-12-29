@@ -1,0 +1,40 @@
+// LIB-03. Original offline typed display/serialization helpers for a
+// fictional DEX metadata record. Venue codes are this package's own
+// catalog codes (1 Raydium CPMM, 2 Raydium CLMM, 3 Orca Whirlpools,
+// 4 Meteora DLMM); they are not on-chain values from any protocol.
+
+fn pack_record(venue: u64, fee_bps: u64, spacing: u64, decimals: u64) -> u64 {
+    assert(venue >= 1 && venue <= 4);
+    assert(fee_bps <= 10000 && spacing <= 10000 && decimals <= 18);
+    venue + fee_bps * 256 + spacing * 16777216 + decimals * 1099511627776
+}
+
+fn unpack_venue(packed: u64) -> u64 {
+    packed % 256
+}
+
+fn unpack_fee_bps(packed: u64) -> u64 {
+    (packed / 256) % 65536
+}
+
+fn unpack_spacing(packed: u64) -> u64 {
+    (packed / 16777216) % 65536
+}
+
+fn unpack_decimals(packed: u64) -> u64 {
+    packed / 1099511627776
+}
+
+fn fee_ppm(fee_bps: u64) -> u64 {
+    assert(fee_bps <= 10000);
+    fee_bps * 100
+}
+
+fn is_concentrated_venue(venue: u64) -> bool {
+    assert(venue >= 1 && venue <= 4);
+    venue != 1
+}
+
+fn valid_record(venue: u64, fee_bps: u64, spacing: u64, decimals: u64) -> bool {
+    venue >= 1 && venue <= 4 && fee_bps <= 10000 && spacing <= 10000 && decimals <= 18
+}

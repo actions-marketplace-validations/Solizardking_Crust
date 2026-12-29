@@ -1,0 +1,13 @@
+program typed_label;
+account Label {
+    selected: u64,
+    always selected <= 255;
+}
+instruction initialize(label: new Label, first: u64, second: u64, index: u64) {
+    let bytes: [u8; 2] = [first, second];
+    let selected: u64 = bytes[index];
+    label.selected = selected;
+    ensure label.selected == selected;
+    ensure label.selected == bytes[index];
+    ensure (index != 0 || label.selected == first) && (index != 1 || label.selected == second);
+}

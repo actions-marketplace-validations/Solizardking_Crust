@@ -1,0 +1,84 @@
+// BUILD-11: fictional equipment-loan reservation lifecycle, native Crust program.
+//
+// Offline teaching program over made-up reservations. It holds no assets, has no token
+// accounts, never sends or closes anything, and moves nothing. It is not a lender, not a
+// deployed product, and makes no compatibility claim about any real reservation system.
+//
+// Domain: every stored value is at most MAX = 2^32 - 1, a window is half-open
+// [start_tick, end_tick), and a display scale is positive.
+//
+// The program records what a reader would be shown for a synthetic reservation. It never
+// constructs a transaction, a loan, a transfer or a settlement.
+
+program reservation_catalog;
+
+account Reservation {
+    authority: key,
+    equipment_id: u64,
+    units: u64,
+    total_units: u64,
+    start_tick: u64,
+    end_tick: u64,
+    unit_scale: u64,
+    returned: u64,
+    last_held: u64,
+
+    // The reservation identity never changes, the equipment is always a real one, the
+    // quantity is always a positive number that fits the equipment, the window is never
+    // empty or inverted, the display scale is always positive, a reservation is returned at
+    // most once, and the stored display value never passes MAX. Forever.
+    always authority == old(authority);
+    always equipment_id > 0;
+    always units > 0 && units <= total_units;
+    always end_tick > start_tick && end_tick <= 4294967295;
+    always unit_scale > 0;
+    always returned <= 1;
+    always last_held <= 4294967295;
+}
+
+instruction create_reservation(res: new Reservation, authority: signer, equipment_id: u64,
+                               units: u64, total_units: u64, start_tick: u64, end_tick: u64,
+                               unit_scale: u64) {
+    require equipment_id > 0 && equipment_id <= 4294967295;
+    require units > 0 && units <= total_units;
+    require total_units <= 4294967295;
+    require end_tick > start_tick && end_tick <= 4294967295;
+    require start_tick <= 4294967295;
+    require unit_scale > 0 && unit_scale <= 4294967295;
+    res.authority = authority;
+    res.equipment_id = equipment_id;
+    res.units = units;
+    res.total_units = total_units;
+    res.start_tick = start_tick;
+    res.end_tick = end_tick;
+    res.unit_scale = unit_scale;
+    res.returned = 0;
+    res.last_held = 0;
+    ensure res.equipment_id == equipment_id && res.units == units;
+    ensure res.returned == 0 && res.last_held == 0;
+}
+
+// Record the units as a reader would be shown them: the raw units times the display scale,
+// refused rather than wrapped when that would pass MAX.
+instruction set_held(res: mut Reservation, authority: signer) {
+    require authority == res.authority;
+    require muldiv(res.units, res.unit_scale, 1) <= 4294967295;
+    res.last_held = muldiv(res.units, res.unit_scale, 1);
+    ensure res.last_held == muldiv(res.units, res.unit_scale, 1);
+    ensure res.last_held <= 4294967295;
+}
+
+// A reservation is returned once, and never before it starts.
+instruction mark_returned(res: mut Reservation, authority: signer, return_tick: u64) {
+    require authority == res.authority;
+    require res.returned == 0;
+    require return_tick >= res.start_tick && return_tick <= 4294967295;
+    res.returned = 1;
+    ensure res.returned == 1;
+}
+
+instruction reset_held(res: mut Reservation, authority: signer) {
+    require authority == res.authority;
+    res.last_held = 0;
+    ensure res.last_held == 0;
+}

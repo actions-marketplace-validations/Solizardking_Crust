@@ -16,6 +16,7 @@ POLICY_FIELDS = ["chain", "asset", "amount", "recipient", "finality",
 
 
 class Parser:
+    fixed_bytes = True
     bare_if = False  # program files may write `if … { … }` as a statement without a semicolon
 
     def __init__(self, tokens):
@@ -144,6 +145,16 @@ class Parser:
         return fn
 
     def _type_name(self):
+        if self.fixed_bytes and self.at_punct("["):
+            start = self.next()
+            self.expect_ident("u8")
+            self.expect_punct(";")
+            n = self.peek()
+            if n.kind != "INT" or len(n.text) > 3 or not 1 <= int(n.text) <= 64:
+                raise CompileError("fixed byte array size must be 1..64", n.line, n.col)
+            self.next()
+            self.expect_punct("]")
+            return f"[u8;{int(n.text)}]"
         t = self.expect_ident()
         if t.text not in TYPES:
             raise CompileError(
@@ -274,10 +285,30 @@ class Parser:
         if t.kind == "PUNCT" and t.text == "!":
             self.next()
             return A.Unary(op="!", expr=self._parse_unary(), line=t.line, col=t.col)
-        return self._parse_primary()
+        node = self._parse_primary()
+        while self.fixed_bytes and self.at_punct("["):
+            t = self.next()
+            index = self.parse_expr()
+            self.expect_punct("]")
+            node = A.ByteIndex(array=node, index=index, line=t.line, col=t.col)
+        return node
 
     def _parse_primary(self):
         t = self.peek()
+        if self.fixed_bytes and self.at_punct("["):
+            self.next()
+            items = []
+            while not self.at_punct("]"):
+                items.append(self.parse_expr())
+                if len(items) > 64:
+                    raise CompileError("fixed byte array size must be 1..64", t.line, t.col)
+                if not self.at_punct(","):
+                    break
+                self.next()
+            self.expect_punct("]")
+            if not items:
+                raise CompileError("fixed byte array cannot be empty", t.line, t.col)
+            return A.ByteArray(items=items, line=t.line, col=t.col)
         if t.kind == "INT":
             self.next()
             return A.IntLit(value=int(t.text), raw=t.text, line=t.line, col=t.col)

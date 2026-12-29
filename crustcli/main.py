@@ -1144,6 +1144,21 @@ def main(argv=None) -> int:
     p = sub.add_parser("check", help="parse and type-check a .crust file")
     p.add_argument("source", type=Path)
     p.set_defaults(func=_cmd_check)
+    from crustcli import effects
+    p = sub.add_parser("effects", help="inspect conservative effects in typed scalar functions")
+    p.add_argument("source", type=Path)
+    p.add_argument("--allow", nargs="*", choices=sorted(effects.EFFECTS),
+                   help="reject any effect outside this budget; no values means empty budget")
+    p.set_defaults(func=effects.run)
+    from crustcli import ownership
+    p = sub.add_parser("ownership", help="check experimental affine resources and lexical regions")
+    p.add_argument("source", type=Path)
+    p.set_defaults(func=ownership.run)
+    from crustcli import resource_native
+    p = sub.add_parser("ownership-native", help="compile experimental affine scalar resources to Rust")
+    p.add_argument("source", type=Path)
+    p.add_argument("--out", type=Path)
+    p.set_defaults(func=resource_native.run)
     p = sub.add_parser("explain", help="show proof goals and model limits without running proofs")
     p.add_argument("source", type=Path)
     p.add_argument("--json", action="store_true")

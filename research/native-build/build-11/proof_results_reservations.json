@@ -1,0 +1,44 @@
+{
+ "broken": {
+  "broken_scale_zero": {
+   "first_refused_rule": "always unit_scale > 0 (res: Reservation)",
+   "rules_proved": 32,
+   "rules_total": 33,
+   "status": "not proved"
+  },
+  "broken_unknown_equipment": {
+   "first_refused_rule": "always equipment_id > 0 (res: Reservation)",
+   "rules_proved": 32,
+   "rules_total": 33,
+   "status": "not proved"
+  },
+  "broken_window": {
+   "first_refused_rule": "always end_tick > start_tick && end_tick <= 4294967295 (res: Reservation)",
+   "rules_proved": 32,
+   "rules_total": 33,
+   "status": "not proved"
+  },
+  "broken_zero_units": {
+   "first_refused_rule": "always units > 0 && units <= total_units (res: Reservation)",
+   "rules_proved": 32,
+   "rules_total": 33,
+   "status": "not proved"
+  }
+ },
+ "good": {
+  "elf_bytes": 3880,
+  "elf_sha256": "74775a222addb112c36cba9756b7ce7388d4c2b987c5ca271ed27d8f622b58af",
+  "rules_proved": 33,
+  "rules_total": 33,
+  "status": "proved"
+ },
+ "good_2": {
+  "elf_bytes": 3880,
+  "elf_sha256": "74775a222addb112c36cba9756b7ce7388d4c2b987c5ca271ed27d8f622b58af",
+  "identical_to_good": true,
+  "receipt_identical": true,
+  "status": "proved"
+ },
+ "schema": "native-build/build-11-proof-results/v1",
+ "source_sha256": "4b1cf024f922e1cd05caf722b683720fad41685db3a5ae19c0d4e423c502acbf"
+}

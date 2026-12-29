@@ -47,8 +47,10 @@ test("payout cohorts honor an explicit payout_due over a later deadline (Codex P
   const accepted = ledger.slots.filter((s) => s.status === "accepted");
   const date = (s) => s.payout_due || s.deadline;
   const early = accepted.filter((s) => date(s) === "2026-12-30");
+  // crust-svm-2 keeps the 2026-12-30 payout date stated when it was activated.
   assert.ok(early.some((s) => s.slot_id === "crust-svm-2"));
-  assert.ok(early.some((s) => s.slot_id === "crust-305-2"));
+  // The owner set crust-305-2 to its 2027-01-06 deadline on 2026-12-28.
+  assert.equal(date(accepted.find((s) => s.slot_id === "crust-305-2")), "2027-01-06");
   const sum = (rows) => rows.reduce((n, s) => n + (Number(s.reward_sol) || 0), 0).toFixed(2);
   const live = payoutSchedule({ slots: ledger.slots });
   assert.ok(live.includes("original 2026-12-30 (" + early.length + " accepted, " + sum(early) + " SOL)"), live);

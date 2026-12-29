@@ -1,0 +1,145 @@
+{
+  "slot": "IMP-06",
+  "checks_total": 14,
+  "checks_passed": 14,
+  "fixtures_total": 5,
+  "fixtures_passed": 5,
+  "categories": 6,
+  "example_symbols": 42,
+  "confirmed_pair_products": 0,
+  "pair_availability": "unknown",
+  "checks": [
+    {
+      "check": "sources-have-pins-and-license-labels",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "current-docs-sources-have-content-hashes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "categories-reference-known-sources",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "every-category-availability-unknown-live",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no-duplicate-example-symbols",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "pair-product-not-defined-and-unknown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "unknowns-listed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "prices-three-documented",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "wire-scales-unknown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "fixture:two-underlyings-no-pair",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "fixture:fx-label-no-decomposition",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "fixture:single-market-not-a-pair",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "fixture:undocumented-underlyings",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "fixture:category-example-live-availability",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "two-underlyings-no-pair",
+      "expected": {
+        "confirmed_pair_products": 0,
+        "pair_availability": "unknown"
+      },
+      "got": {
+        "confirmed_pair_products": 0,
+        "pair_availability": "unknown"
+      },
+      "pass": true
+    },
+    {
+      "id": "fx-label-no-decomposition",
+      "expected": {
+        "base_quote_decomposition": "unknown",
+        "confirmed_pair_products": 0,
+        "pair_availability": "unknown"
+      },
+      "got": {
+        "confirmed_pair_products": 0,
+        "pair_availability": "unknown",
+        "base_quote_decomposition": "unknown"
+      },
+      "pass": true
+    },
+    {
+      "id": "single-market-not-a-pair",
+      "expected": {
+        "confirmed_pair_products": 0,
+        "pair_availability": "unknown"
+      },
+      "got": {
+        "confirmed_pair_products": 0,
+        "pair_availability": "unknown"
+      },
+      "pass": true
+    },
+    {
+      "id": "undocumented-underlyings",
+      "expected": {
+        "confirmed_pair_products": 0,
+        "pair_availability": "unknown"
+      },
+      "got": {
+        "confirmed_pair_products": 0,
+        "pair_availability": "unknown"
+      },
+      "pass": true
+    },
+    {
+      "id": "category-example-live-availability",
+      "expected": {
+        "live_availability": "unknown-live"
+      },
+      "got": {
+        "live_availability": "unknown-live"
+      },
+      "pass": true
+    }
+  ]
+}

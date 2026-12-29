@@ -216,6 +216,21 @@ class Meaning:
         return value
 
     def value(self, n, env, old=False):
+        if isinstance(n, A.ByteArray):
+            items = []
+            for expr in n.items:
+                v = self.value(expr, env, old)
+                if not (0 <= v <= 255):
+                    raise Stop(ERR_ARITHMETIC)
+                items.append(v)
+            return tuple(items)
+        if isinstance(n, A.ByteIndex):
+            items = self.value(n.array, env, old)
+            index = self.value(n.index, env, old)
+            for i, item in enumerate(items):
+                if index == i:
+                    return item
+            raise Stop(ERR_ARITHMETIC)
         if isinstance(n, (A.IntLit, A.BoolLit)):
             return n.value
         if isinstance(n, A.Ident):

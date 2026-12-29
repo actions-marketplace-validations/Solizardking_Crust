@@ -1,0 +1,170 @@
+{
+  "ai_disclosure": "Prepared with Antigravity AI assistance and reviewed by contributor webski101.",
+  "artifacts": {
+    "cv04_state_journal_crust": {
+      "bytes": 8456,
+      "sha256": "80dfc1c10452ff2da4ff1450949c584cb86d2bbd82ca39e1fcf39140eb6aebd1"
+    },
+    "generated_python": {
+      "bytes": 9995,
+      "deterministic_repeat": true,
+      "sha256": "be4bb47eea7f8c6296c34bc846439742f2d881c7a92fe5941910ed381e881aaf"
+    },
+    "generated_rust": {
+      "bytes": 6724,
+      "deterministic_repeat": true,
+      "sha256": "e0bf8ec1b531994d34b70a88af98ad625b44e49b69756cbcb1a23d5ec343ae8b"
+    },
+    "native_runner_O0": {
+      "bytes": 4742088,
+      "fresh_dir_repeat_equal": true,
+      "sha256": "35e00b34fe2e30617a8380645d09de271e32638ab1f8abc618560045238e8e2e",
+      "stripped_bytes": 494976
+    },
+    "native_runner_O3": {
+      "bytes": 4556336,
+      "fresh_dir_repeat_equal": true,
+      "sha256": "47a01a8b26db08055ddd625598f60ce294d4c435564c196b32dc5af2690eb950",
+      "stripped_bytes": 392168
+    },
+    "runner_cli_rs": {
+      "bytes": 20950,
+      "sha256": "89ffc0515e0f86bb8704952af92018f292f0d8d8da9a032dc27ead61e17b488a"
+    }
+  },
+  "issue": 979,
+  "limitations": [
+    "Strictly local fictional u64 journal runner and restart research; no Solana validator consensus, live state, network access, signing, keys, deployment, or real funds.",
+    "No throughput claim against a live validator; timings measure local synthetic file I/O and bookkeeping only.",
+    "No Z3/Crust formal proof or Lean 4 kernel proof was run on this runner or integrated model; evidence is differential execution, fresh-build determinism, restart parity, and negative controls.",
+    "All SHA-256 digests and journal_integrity_tag rolling checksums are consistency/integrity digests only, NOT cryptographic authentication (no signatures, MAC, or signer identity).",
+    "next_seq tracks sequence monotonicity on update only (saturating at U64_MAX); snapshot_compatible checks schema_ver==1, storage/batch bounds, and synthetic slot>=prev_slot only on restore (does not verify prev_seq).",
+    "Native executable sizes include the Rust standard library runtime and are not comparable to sBPF ELF sizes or Solana CU.",
+    "Wall-clock timings are excluded from receipt.json so receipts remain byte-identical across runs (run with --bench to reproduce raw timings)."
+  ],
+  "main_stream_10000": {
+    "chained_5_stage_restart_byte_identical": true,
+    "config": [
+      64,
+      128,
+      32768,
+      512,
+      4
+    ],
+    "final_receipt": {
+      "accepted": 26,
+      "applied": 5193,
+      "bytes_used": 7013,
+      "capacity": 64,
+      "code_counts": [
+        5193,
+        502,
+        461,
+        273,
+        418,
+        163,
+        0,
+        1888,
+        1102,
+        0
+      ],
+      "live": 59,
+      "max_bytes": 32768,
+      "max_record_len": 512,
+      "max_records": 128,
+      "min_tombstones": 4,
+      "prev_slot": 13963,
+      "refused": 4807,
+      "rejected": 23,
+      "schema": "crust-client/journal-runner-receipt/v1",
+      "seq": 5193,
+      "steps_done": 10000,
+      "tag": 2413487907,
+      "tombstones": 5
+    },
+    "final_receipt_sha256": "be425ef79681508c18a19e634485482082dea74c0f4b7d117125b1f33170d860",
+    "interpreter_prefix_records_matched": 250,
+    "mismatches": 0,
+    "records": 10000,
+    "restart_snapshots_sha256": {
+      "0": "76a48892f9de3b3cdec14b1b814dc1e8e9831366815c6e250862d667d71aaeac",
+      "1000": "a00341106ebe8c538688c5a65dcb1c17a478ae673617d392b1aab5a7080260c4",
+      "10000": "33a7fb8e36c3c225eeb6567932292ae000282fece1a434c1547ddba2a3a09e4e",
+      "2000": "00ff60838405016f6dfc1e50964d7b07ecebfd7c6c5d57ca36c746813ba0a6fc",
+      "3000": "17fa327615f28f86d9f5164f4aa19022397576ba9f6cf1546114149d8f70b3a7",
+      "4000": "81044dc80fba8ca2588082e80681727522791fba217b1d6b819bbf167ca99263",
+      "5000": "1b1814d7e23638631b9e7d2fc0b86a4812e0935db48ba25f159e6a91c0da16c8",
+      "6000": "57fdbaea79efcf62c0ca9222d02976ab2c931f25d5366e339868f6732a77800b",
+      "7000": "246b30e6fc0166202aa961219d4c0ee7a736b45f0a42776c0664e999ff532537",
+      "8000": "e919551446de5f8ae05466be7b995f776942ffbec39cf7823897ac84bb94769f",
+      "9000": "4497e8ab6ac1faaf16869561caa6204f2f9ef8c49cc5ba1764022411028d61ba"
+    },
+    "stream_sha256": "49e9fb905f192f36ac48a7e4da109e90d6a12f9781bc3fb70208a744a26a23b1",
+    "two_phase_restart_points": [
+      0,
+      1000,
+      2000,
+      3000,
+      4000,
+      5000,
+      6000,
+      7000,
+      8000,
+      9000,
+      10000
+    ],
+    "two_phase_restarts_byte_identical": 11
+  },
+  "multi_stream_suite": {
+    "all_matched_reference": true,
+    "checkpoint_step": 25,
+    "o0_streams": 50,
+    "o3_streams": 50,
+    "records_per_stream": 50,
+    "streams": 100,
+    "suite_receipts_sha256": "c1773ad76ef97458ca169db2a9da7884c6c9a1f1e8d17863587152f57a2e9e81",
+    "total_records": 5000
+  },
+  "negative_controls": {
+    "cases": [
+      "env_sha256_mismatch_detected",
+      "invalid_snapshot_line",
+      "missing_snapshot_key",
+      "duplicate_snapshot_key",
+      "bad_snapshot_schema",
+      "bad_schema_ver",
+      "tampered_integrity_tag",
+      "storage_overflow",
+      "batch_records_overflow",
+      "bytes_overflow",
+      "histogram_mismatch",
+      "slot_regression_rejected",
+      "malformed_record_line_rejected",
+      "unpaired_checkpoint_flag_rejected"
+    ],
+    "rejected": 14
+  },
+  "predecessors": {
+    "files_sha256": {
+      "research/crust-client/host-interface/receipt.json": "a9553e9d70de373cc7b481e28420c2d67cc815d81858bd001abc3c013391d936",
+      "research/crust-client/host-interface/record_processor.crust": "23166370eb412074c1c8f7dbfa9b07afd13dc897678126a42e6f9f2afffea008",
+      "research/crust-client/state-journal-integration/receipt.json": "565c367aadf7940ca705ac5c2258e2edcc0b42699e0151b5c577696658323855",
+      "research/crust-client/state-journal-integration/state_journal.crust": "80dfc1c10452ff2da4ff1450949c584cb86d2bbd82ca39e1fcf39140eb6aebd1",
+      "research/crust-client/state-storage/receipt.json": "9dddaee9decd84cdfa9c8e7a615dae83930c6c7de74a3193fa306c4efce6e4a4",
+      "research/crust-client/state-storage/state_storage.crust": "4f7bb35f2f1c1520b823a5fd111ebd073fe4f9d74924d80f683909772df310b3"
+    }
+  },
+  "schema": "crust-client/journal-runner-verification/v1",
+  "seq_restore_boundary_probe": {
+    "interpretation": "snapshot_compatible checks schema_ver==1, storage/batch bounds, and slot>=prev_slot only (does not check prev_seq); journal_integrity_tag catches untagged seq edits.",
+    "seq_modified_old_tag_exit": 4,
+    "seq_reset_recomputed_tag_exit": 0
+  },
+  "slot": "CV-05",
+  "toolchain": {
+    "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "host_target": "x86_64-unknown-linux-gnu",
+    "python": "3.12.16",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  }
+}

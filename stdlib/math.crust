@@ -1,0 +1,47 @@
+// Crust standard library: integer math for money.
+//
+// Every function is total on u64 or traps (overflow, divide by zero); none
+// wraps. Import by name from a `program`:
+//
+//     use std::math::{bps_fee_up, clamp};
+//
+// Rounding is always stated in the name: `_down` rounds toward zero, `_up`
+// rounds away from zero. Fees round UP (the payer never underpays), payouts
+// round DOWN (the pool never overpays). `ceildiv` is not usable in programs
+// yet, so the round-up helpers are built from `/` and `%` and are exact.
+
+// floor(a * b / c) with a 128-bit intermediate. Traps if c == 0 or the result exceeds u64.
+fn mul_div_down(a: u64, b: u64, c: u64) -> u64 {
+    muldiv(a, b, c)
+}
+
+// ceil(a / b). Traps if b == 0. Never overflows (unlike (a + b - 1) / b).
+fn ceil_div(a: u64, b: u64) -> u64 {
+    a / b + (if a % b != 0 { 1 } else { 0 })
+}
+
+// |a - b|.
+fn abs_diff(a: u64, b: u64) -> u64 {
+    if a >= b { a - b } else { b - a }
+}
+
+// x limited to [lo, hi]. Requires lo <= hi; if lo > hi the lower bound wins.
+fn clamp(x: u64, lo: u64, hi: u64) -> u64 {
+    if x < lo { lo } else { if x > hi { hi } else { x } }
+}
+
+// floor(amount * bps / 10000): a fee rounded down.
+fn bps_fee_down(amount: u64, bps: u64) -> u64 {
+    muldiv(amount, bps, 10000)
+}
+
+// ceil(amount * bps / 10000): a fee rounded up. Exact for any amount and bps
+// whose (amount % 10000) * bps fits u64; otherwise traps.
+fn bps_fee_up(amount: u64, bps: u64) -> u64 {
+    muldiv(amount, bps, 10000) + (if (amount % 10000) * bps % 10000 != 0 { 1 } else { 0 })
+}
+
+// What is left of `amount` after a fee rounded up. For bps <= 10000 this is <= amount and never underflows.
+fn amount_after_fee(amount: u64, bps: u64) -> u64 {
+    amount - bps_fee_up(amount, bps)
+}

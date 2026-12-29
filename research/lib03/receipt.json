@@ -1,0 +1,127 @@
+{
+  "base_commit": "6a8217fbbb3b2ce4ff1dffd0f6ee31006a5a2163",
+  "catalog_entries": [
+    {
+      "accounts": 4,
+      "idl_sha256": "1202f6dc8e1c3216598f2ad5c620b9aa8c64ac584563fafed68125c27fb6df81",
+      "idl_version": "0.2.0",
+      "instructions": 14,
+      "program_name": "raydium_cp_swap",
+      "protocol": "Raydium",
+      "support": "interface-only",
+      "venue_code": 1
+    },
+    {
+      "accounts": 12,
+      "idl_sha256": "040a8c4866317fa028be8a81db54325ce6d9b92aeb10582d89992855bbbce5c1",
+      "idl_version": "0.1.0",
+      "instructions": 34,
+      "program_name": "raydium_clmm",
+      "protocol": "Raydium",
+      "support": "interface-only",
+      "venue_code": 2
+    },
+    {
+      "accounts": 12,
+      "idl_sha256": "f3e95ddf321d24b71ce56f5ba842055899f32a1feee3be9f0d3ccf2bd6a55bb8",
+      "idl_version": "0.9.0",
+      "instructions": 66,
+      "program_name": "whirlpool",
+      "protocol": "Orca",
+      "support": "interface-only",
+      "venue_code": 3
+    },
+    {
+      "accounts": 12,
+      "idl_sha256": "d624b991bf19d224073e3348743c55ce4eabe7df347119c51ef8d50ba3202ed7",
+      "idl_version": "0.13.1",
+      "instructions": 75,
+      "program_name": "lb_clmm",
+      "protocol": "Meteora",
+      "support": "interface-only",
+      "venue_code": 4
+    }
+  ],
+  "catalog_sha256_canonical": "e973340c50663724e02052044a2e1060e0fe0e8535a202a6fc1bd91da62e6f42",
+  "compiled_natively": "adapters.crust pack/unpack/fee/display helpers via interpreter and generated Python",
+  "crust_source_bytes": 1171,
+  "crust_source_sha256_lf": "4dec9732e467c816de31ff02035b03f10cf5eb2a2a3b7b4bb67a7920d4b063b3",
+  "examples": [
+    {
+      "concentrated": false,
+      "display": "fictional-cpmm-pair: venue=1 fee=25bps spacing=0 decimals=6",
+      "fee_ppm": 2500,
+      "label": "fictional-cpmm-pair",
+      "packed": 6597069773057,
+      "packed_le_hex": "0119000000060000",
+      "unpacked": [
+        1,
+        25,
+        0,
+        6
+      ],
+      "venue_code": 1
+    },
+    {
+      "concentrated": true,
+      "display": "fictional-clmm-pair: venue=2 fee=5bps spacing=10 decimals=9",
+      "fee_ppm": 500,
+      "label": "fictional-clmm-pair",
+      "packed": 9895772423426,
+      "packed_le_hex": "0205000a00090000",
+      "unpacked": [
+        2,
+        5,
+        10,
+        9
+      ],
+      "venue_code": 2
+    },
+    {
+      "concentrated": true,
+      "display": "fictional-whirlpool-pair: venue=3 fee=30bps spacing=64 decimals=6",
+      "fee_ppm": 3000,
+      "label": "fictional-whirlpool-pair",
+      "packed": 6598143516163,
+      "packed_le_hex": "031e004000060000",
+      "unpacked": [
+        3,
+        30,
+        64,
+        6
+      ],
+      "venue_code": 3
+    },
+    {
+      "concentrated": true,
+      "display": "fictional-dlmm-pair: venue=4 fee=10bps spacing=25 decimals=9",
+      "fee_ppm": 1000,
+      "label": "fictional-dlmm-pair",
+      "packed": 9896024082948,
+      "packed_le_hex": "040a001900090000",
+      "unpacked": [
+        4,
+        10,
+        25,
+        9
+      ],
+      "venue_code": 4
+    }
+  ],
+  "generated_python_bytes": 2461,
+  "interface_only": "IDL metadata catalog; no client generation, no live account decoding",
+  "issue": 1006,
+  "negative_controls_refused": {
+    "decimals_over_18": true,
+    "fee_over_10000_bps": true,
+    "unknown_venue": true
+  },
+  "slot": "LIB-03",
+  "unsupported": [
+    "Swap execution, quoting, routing, and transaction construction for every venue",
+    "Live pool discovery and live account decoding (no RPC or live data used)",
+    "Raydium AMM v4 / Stable AMM / Farm: no official Anchor IDL, not cataloged here",
+    "Meteora lb_clmm program source: not open sourced; IDL and SDK are the public contract",
+    "Client/CPI code generation from any IDL in this package"
+  ]
+}

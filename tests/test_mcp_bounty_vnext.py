@@ -204,7 +204,7 @@ class ListFilterTests(Base):
 
     def test_track_keyword_and_status_filters(self):
         bot = toolchain.call_tool("crust_bounty_list", {"track": "bot", "status": "all"})
-        self.assertEqual(bot["matched"], 5)
+        self.assertEqual(bot["matched"], sum(cp.track_of(s["slot_id"]) == "BOT" for s in LEDGER["slots"]))
         self.assertTrue(all(s["track"] == "BOT" for s in bot["slots"]))
         accepted = toolchain.call_tool("crust_bounty_list", {"status": "accepted", "limit": 50})
         self.assertEqual(accepted["matched"], sum(s["status"] == "accepted" for s in LEDGER["slots"]))

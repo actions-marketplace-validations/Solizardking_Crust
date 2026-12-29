@@ -1,0 +1,93 @@
+// BUILD-11: fictional equipment-loan reservation lifecycle, host-Crust part.
+//
+// Offline teaching model over made-up numbers. It holds no assets, has no program IDs,
+// accounts, wallets, transactions, RPC or funds, and makes no compatibility claim about any
+// real reservation or lending system.
+//
+// Domain: every stored value is at most MAX = 2^32 - 1, so a product of two domain values is
+// at most (2^32-1)^2 and fits in u64.
+//
+// Status codes:
+//   0 accepted
+//   3 unknown equipment (equipment_id == 0)
+//   4 units == 0
+//   5 units > total_units
+//   6 end_tick <= start_tick
+//   7 end_tick > MAX
+//   8 overlaps a reservation already held
+//   9 return before the reservation starts
+//  10 the reservation was already returned
+//  11 a display-scaled value would pass MAX
+//  12 unit_scale == 0
+//  13 a tick value is above MAX
+
+fn above_max(x: u64) -> bool {
+    x > 4294967295
+}
+
+// A request is refused before it can be held. Unknown equipment first, then the quantity,
+// then the window, so a caller always learns the earliest reason it is refused.
+fn request_status(equipment_id: u64, units: u64, total_units: u64, start_tick: u64, end_tick: u64) -> u64 {
+    if equipment_id == 0 || above_max(equipment_id) {
+        3
+    } else if units == 0 {
+        4
+    } else if units > total_units || above_max(total_units) {
+        5
+    } else if end_tick <= start_tick {
+        6
+    } else if above_max(end_tick) {
+        7
+    } else {
+        0
+    }
+}
+
+// Half-open windows: they overlap only when each starts before the other ends. Windows that
+// merely touch do not overlap, so back-to-back reservations are allowed.
+fn overlaps(a_start: u64, a_end: u64, b_start: u64, b_end: u64) -> bool {
+    a_start < b_end && b_start < a_end
+}
+
+// A reservation can only be held when the request itself is valid and the window is free.
+fn reserve_status(equipment_id: u64, units: u64, total_units: u64, start_tick: u64, end_tick: u64, held_start: u64, held_end: u64) -> u64 {
+    let request = request_status(equipment_id, units, total_units, start_tick, end_tick);
+    if request != 0 {
+        request
+    } else if overlaps(start_tick, end_tick, held_start, held_end) {
+        8
+    } else {
+        0
+    }
+}
+
+// A return is refused when the reservation was already returned, or when it is claimed before
+// the reservation starts.
+fn return_status(start_tick: u64, return_tick: u64, already_returned: u64) -> u64 {
+    if already_returned == 1 {
+        10
+    } else if return_tick < start_tick {
+        9
+    } else if above_max(return_tick) {
+        13
+    } else {
+        0
+    }
+}
+
+// Units as they would be shown: the raw units times the display scale.
+fn held_units(units: u64, unit_scale: u64) -> u64 {
+    units * unit_scale
+}
+
+fn held_status(units: u64, unit_scale: u64) -> u64 {
+    if unit_scale == 0 {
+        12
+    } else if above_max(units) || above_max(unit_scale) {
+        11
+    } else if above_max(units * unit_scale) {
+        11
+    } else {
+        0
+    }
+}

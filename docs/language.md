@@ -42,7 +42,17 @@ never a silent downgrade.
 fn name(param: type, ...) -> type { ... }
 ```
 
-Types: `u64`, `bool`, `str`. Statements: `let` (optional annotation),
+Types: `u64`, `bool`, `str`, plus experimental immutable fixed-size
+byte arrays `[u8; N]` (`1 <= N <= 64`) for function modules only.
+Array literals contain `u64` expressions checked to fit an octet; the
+literal length is part of its type. Indexing `array[i]` returns `u64`;
+indices must be `u64` and are checked against the array length. Array
+values are immutable, passed by value, and equality requires matching
+length types. The interpreter and Python backend use immutable tuples;
+the generated Rust host backend uses `[u8; N]`. No array mutation,
+variable-size arrays, record types, or bounded string type is introduced.
+Program/sBPF and Lean/spec lowering are not supported for this feature.
+ Statements: `let` (optional annotation),
 `return`, expression statements, and a final tail expression.
 Expressions: integer/string/bool literals, identifiers, calls,
 `if … else` (an `else` is required unless the `if` is a statement whose

@@ -1,0 +1,35 @@
+/* The status page. Follows DESIGN.md; the tokens come from site/tokens.css. */
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+*{box-sizing:border-box}
+html{background:#000;-webkit-text-size-adjust:100%}
+body{--pad:32px;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;margin:0 auto;max-width:1265px;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.6 var(--font);border-inline:1px solid var(--line);-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:64px;padding-inline:var(--pad);border-bottom:1px solid var(--line)}
+header a{display:flex;color:var(--muted);font-size:14px;text-decoration:none}
+header a:hover{color:var(--fg)}
+header img{display:block;height:22px;width:119px}
+.top{padding:clamp(36px,5vw,64px) var(--pad);background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/32px 32px,radial-gradient(60% 90% at 0 100%,rgba(153,69,255,.28),transparent 70%),radial-gradient(50% 80% at 100% 0,rgba(20,241,149,.12),transparent 70%);border-bottom:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:8px;margin:0;padding:5px 12px;border:1px solid var(--line-strong);border-radius:999px;background:#000;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.pill[data-state=following] i{background:var(--ok);animation:pulse 2s ease-in-out infinite}
+.pill[data-state=behind] i,.pill[data-state=waiting] i{background:var(--warn)}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.pill i{animation:none!important}}
+h1{margin:18px 0 12px;font-size:clamp(36px,5.6vw,64px);line-height:1.04;letter-spacing:-.04em}
+h1 span{background:linear-gradient(90deg,#9945FF,#14F195);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{max-width:38em;margin:0;color:var(--muted);font-size:18px}
+section{padding:32px var(--pad);background:var(--panel);border-bottom:1px solid var(--line)}
+h2{margin:0 0 16px;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.03em}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0}
+dl div{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#000;min-width:0}
+dt{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+dd{margin:6px 0 0;font:600 22px/1.2 var(--mono);font-variant-ligatures:none;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+dd.bad{color:var(--bad)}
+.hash{margin:10px 0 0;color:var(--muted);font:13px/1.6 var(--mono);overflow-wrap:anywhere}
+.fine{max-width:62em;margin:16px 0 0;color:var(--muted);font-size:13.5px}
+.scope{color:var(--warn)}
+footer{padding:32px var(--pad) 48px;color:var(--dim);font-size:13.5px}
+footer p{max-width:62em;margin:0}
+@media (max-width:640px){body{--pad:16px;border-inline:0}dl{grid-template-columns:1fr 1fr}dd{font-size:18px}}

@@ -1,0 +1,62 @@
+{
+  "proof": {
+    "bytes": {
+      "paths": 27,
+      "queries": 329,
+      "status": "proved"
+    },
+    "elf_bytes": 592,
+    "elf_sha256": "12dfb895abae14c9e7d4c73807b3322f4408f79214b8d0ebaf42a3ccd7813b57",
+    "limits": [
+      "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+      "A rule you did not write is not checked.",
+      "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+      "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+      "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+      "An automated check, not an audit."
+    ],
+    "network": "both",
+    "program": "typed_label",
+    "rules": [
+      {
+        "instruction": "initialize",
+        "line": 10,
+        "rule": "ensure label.selected == selected",
+        "status": "proved"
+      },
+      {
+        "instruction": "initialize",
+        "line": 11,
+        "rule": "ensure label.selected == bytes[index]",
+        "status": "proved"
+      },
+      {
+        "instruction": "initialize",
+        "line": 12,
+        "rule": "ensure (index != 0 || label.selected == first) && (index != 1 || label.selected == second)",
+        "status": "proved"
+      },
+      {
+        "instruction": "initialize",
+        "line": 4,
+        "rule": "always selected <= 255 (label: Label)",
+        "status": "proved"
+      }
+    ],
+    "schema": "crust/program-proof/v1",
+    "source_sha256": "bedf985c24fc362cb7e9f7719719026c7db9d2b47c66ff128c1eb0503aa93630",
+    "status": "proved",
+    "toolchain": {
+      "compiler_sha256": "eb34a541a7113f25128f72615a283c5d66a96ab66986598a4da3b27612f87401",
+      "crust": "0.1.0",
+      "z3": "5.5.0"
+    }
+  },
+  "vm": {
+    "max_cu": 48,
+    "min_cu": 47,
+    "refused": 4,
+    "solders": "0.29.0",
+    "success": 512
+  }
+}

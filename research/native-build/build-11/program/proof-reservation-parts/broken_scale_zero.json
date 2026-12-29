@@ -1,0 +1,309 @@
+{
+ "bytes_reason": null,
+ "bytes_status": "proved",
+ "elf_bytes": 3816,
+ "elf_sha256": "e03b4b20dc2261c1c4122596ddccc1262e9d320cccbb88b7cf73d0acf6411e4e",
+ "exit_code": 1,
+ "failed_rules": [
+  "always unit_scale > 0 (res: Reservation)"
+ ],
+ "first_failed": {
+  "example": {
+   "after": {
+    "res.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "res.end_tick": 1,
+    "res.equipment_id": 1,
+    "res.last_held": 0,
+    "res.returned": 0,
+    "res.start_tick": 0,
+    "res.total_units": 1,
+    "res.unit_scale": 0,
+    "res.units": 1
+   },
+   "before": {},
+   "values": {
+    "end_tick": 1,
+    "equipment_id": 1,
+    "start_tick": 0,
+    "total_units": 1,
+    "unit_scale": 0,
+    "units": 1
+   }
+  },
+  "instruction": "create_reservation",
+  "line": 36,
+  "reason": "there is an input that breaks it",
+  "rule": "always unit_scale > 0 (res: Reservation)",
+  "status": "broken"
+ },
+ "part": "broken_scale_zero",
+ "receipt": {
+  "bytes": {
+   "lemmas": {
+    "128-bit product": {
+     "paths": 2,
+     "queries": 100
+    },
+    "128/64 division": {
+     "paths": 35,
+     "queries": 1392
+    },
+    "normalized division": {
+     "paths": 98,
+     "queries": 4710
+    }
+   },
+   "paths": 115,
+   "queries": 1939,
+   "status": "proved"
+  },
+  "elf_bytes": 3816,
+  "elf_sha256": "e03b4b20dc2261c1c4122596ddccc1262e9d320cccbb88b7cf73d0acf6411e4e",
+  "limits": [
+   "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+   "A rule you did not write is not checked.",
+   "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+   "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+   "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+   "An automated check, not an audit."
+  ],
+  "network": "both",
+  "program": "reservation_catalog",
+  "rules": [
+   {
+    "instruction": "create_reservation",
+    "line": 58,
+    "rule": "ensure res.equipment_id == equipment_id && res.units == units",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_reservation",
+    "line": 59,
+    "rule": "ensure res.returned == 0 && res.last_held == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_reservation",
+    "line": 33,
+    "rule": "always equipment_id > 0 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_reservation",
+    "line": 34,
+    "rule": "always units > 0 && units <= total_units (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_reservation",
+    "line": 35,
+    "rule": "always end_tick > start_tick && end_tick <= 4294967295 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "example": {
+     "after": {
+      "res.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "res.end_tick": 1,
+      "res.equipment_id": 1,
+      "res.last_held": 0,
+      "res.returned": 0,
+      "res.start_tick": 0,
+      "res.total_units": 1,
+      "res.unit_scale": 0,
+      "res.units": 1
+     },
+     "before": {},
+     "values": {
+      "end_tick": 1,
+      "equipment_id": 1,
+      "start_tick": 0,
+      "total_units": 1,
+      "unit_scale": 0,
+      "units": 1
+     }
+    },
+    "instruction": "create_reservation",
+    "line": 36,
+    "reason": "there is an input that breaks it",
+    "rule": "always unit_scale > 0 (res: Reservation)",
+    "status": "broken"
+   },
+   {
+    "instruction": "create_reservation",
+    "line": 37,
+    "rule": "always returned <= 1 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_reservation",
+    "line": 38,
+    "rule": "always last_held <= 4294967295 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 68,
+    "rule": "ensure res.last_held == muldiv(res.units, res.unit_scale, 1)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 69,
+    "rule": "ensure res.last_held <= 4294967295",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 32,
+    "rule": "always authority == old(authority) (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 33,
+    "rule": "always equipment_id > 0 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 34,
+    "rule": "always units > 0 && units <= total_units (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 35,
+    "rule": "always end_tick > start_tick && end_tick <= 4294967295 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 36,
+    "rule": "always unit_scale > 0 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 37,
+    "rule": "always returned <= 1 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "set_held",
+    "line": 38,
+    "rule": "always last_held <= 4294967295 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "mark_returned",
+    "line": 78,
+    "rule": "ensure res.returned == 1",
+    "status": "proved"
+   },
+   {
+    "instruction": "mark_returned",
+    "line": 32,
+    "rule": "always authority == old(authority) (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "mark_returned",
+    "line": 33,
+    "rule": "always equipment_id > 0 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "mark_returned",
+    "line": 34,
+    "rule": "always units > 0 && units <= total_units (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "mark_returned",
+    "line": 35,
+    "rule": "always end_tick > start_tick && end_tick <= 4294967295 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "mark_returned",
+    "line": 36,
+    "rule": "always unit_scale > 0 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "mark_returned",
+    "line": 37,
+    "rule": "always returned <= 1 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "mark_returned",
+    "line": 38,
+    "rule": "always last_held <= 4294967295 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_held",
+    "line": 84,
+    "rule": "ensure res.last_held == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_held",
+    "line": 32,
+    "rule": "always authority == old(authority) (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_held",
+    "line": 33,
+    "rule": "always equipment_id > 0 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_held",
+    "line": 34,
+    "rule": "always units > 0 && units <= total_units (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_held",
+    "line": 35,
+    "rule": "always end_tick > start_tick && end_tick <= 4294967295 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_held",
+    "line": 36,
+    "rule": "always unit_scale > 0 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_held",
+    "line": 37,
+    "rule": "always returned <= 1 (res: Reservation)",
+    "status": "proved"
+   },
+   {
+    "instruction": "reset_held",
+    "line": 38,
+    "rule": "always last_held <= 4294967295 (res: Reservation)",
+    "status": "proved"
+   }
+  ],
+  "schema": "crust/program-proof/v1",
+  "source_sha256": "1c9a146afd42f520d612393afd462c7d83c6a45c23c57caa694a6d306f2c1fba",
+  "status": "not proved",
+  "toolchain": {
+   "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+   "crust": "0.1.0",
+   "z3": "5.5.0"
+  }
+ },
+ "rules_proved": 32,
+ "rules_total": 33,
+ "source": "research/native-build/build-11/program/broken/broken_scale_zero.crust",
+ "source_sha256": "1c9a146afd42f520d612393afd462c7d83c6a45c23c57caa694a6d306f2c1fba",
+ "status": "not proved"
+}

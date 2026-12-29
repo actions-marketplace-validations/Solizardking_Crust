@@ -552,6 +552,15 @@ class _Gen:
 
     def local(self, node, env, dst):
         """Evaluate into a new stack slot."""
+        if isinstance(node, A.ByteArray):
+            slots = []
+            for item in node.items:
+                self.value(item, env, dst)
+                self.jmp(JUMP[">"] ^ 8, dst, 0, self.error(ERR_ARITHMETIC), 255)
+                slot = self.slot()
+                self.op(STX, 10, dst, slot)
+                slots.append(slot)
+            return "bytes", 10, tuple(slots)
         self.value(node, env, dst)
         slot = self.slot()
         self.op(STX, 10, dst, slot)
@@ -575,7 +584,19 @@ class _Gen:
         """Leave a u64 or bool in ``dst``, using only higher registers and r0."""
         if dst > LAST - 2:
             raise CompileError("this expression is nested too deeply; name a part of it with 'let'", node.line, node.col)
-        if isinstance(node, A.IntLit):
+        if isinstance(node, A.ByteIndex):
+            _, base, slots = env[node.array.name]
+            self.value(node.index, env, dst)
+            end = self.asm.fresh("byte_index_end")
+            for index, off in enumerate(slots):
+                skip = self.asm.fresh("byte_index_next")
+                self.jmp(JNEI, dst, 0, skip, index)
+                self.op(LDX, dst, base, off)
+                self.jmp(JA, 0, 0, end)
+                self.asm.label(skip)
+            self.jmp(JA, 0, 0, self.error(ERR_ARITHMETIC))
+            self.asm.label(end)
+        elif isinstance(node, A.IntLit):
             self.constant(dst, node.value)
         elif isinstance(node, A.BoolLit):
             self.op(MOVI, dst, i=int(node.value))
@@ -806,7 +827,7 @@ class _Gen:
         return Divider(entry, start, split, normal, done, overflow, (done + 1, overflow + 1))
 
 
-def compile_program(source, network="both", optimize=False):
+def compile_program(source, network="both", optimize=False, base_dir=None):
     """Compile checked source. Returns a ``Build`` with the ELF and hints for the prover.
 
     ``network`` is the compile-time target: "both" (the default) emits a layout
@@ -815,7 +836,9 @@ def compile_program(source, network="both", optimize=False):
     ``optimize`` keeps values in registers; see ``program_opt``.
     """
     started = phase_timing.start()
-    program = parse_program(source)
+    program = parse_program(source, base_dir)
+    if optimize and program.has_instruction_arrays:
+        raise CompileError("optimized byte-array programs are not supported yet")
     phase_timing.stop("parse_and_typecheck", started)
     if getattr(program, "standalone", False):
         from .standalone_sbpf import compile_standalone

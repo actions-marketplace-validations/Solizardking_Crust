@@ -18,6 +18,7 @@ This module parses and checks such a file. ``program_sbpf`` compiles it and
 ``verify.program`` proves it. See docs/write-a-program.md.
 """
 import hashlib
+from pathlib import Path
 from dataclasses import dataclass, field, replace
 
 from . import ast_nodes as A
@@ -203,6 +204,8 @@ class Program:
     functions: dict
     requires: list
     standalone: bool = False  # raw standalone ABI: no discriminators, one signer+writable account
+    imports: list = field(default_factory=list)   # [{"module","path","sha256","names"}], in use order
+    has_instruction_arrays: bool = False  # experimental instruction-local subset
 
 
 def data_size(ins, kind, typ):
@@ -268,12 +271,16 @@ def is_program(source):
 
 
 class _Parser(Parser):
+    fixed_bytes = True  # instruction-local fixed byte arrays; checked subset below
     bare_if = True
 
-    def __init__(self, source):
+    def __init__(self, source, modules=None, chain=()):
         super().__init__(tokenize(source))
         self.lines = source.split("\n")
         self.requires = []
+        self.modules = modules or ModuleResolver()
+        self.chain = chain          # modules being loaded, outermost first (cycle check)
+        self.imports, self.origin = [], {}
 
     def name(self, what):
         tok = self.expect_ident()
@@ -330,8 +337,12 @@ class _Parser(Parser):
                 decl, table = self.instruction(), {i.name: i for i in instructions}
             elif self.at_ident("fn"):
                 decl, table = self.parse_fn(), functions
+                self.origin[decl.name] = None
+            elif self.at_ident("use"):
+                self.use(functions)
+                continue
             else:
-                raise CompileError(f"expected 'account', 'instruction' or 'fn', found {t.text!r}", t.line, t.col)
+                raise CompileError(f"expected 'use', 'account', 'instruction' or 'fn', found {t.text!r}", t.line, t.col)
             if decl.name in table:
                 raise CompileError(f"{decl.name!r} is declared twice", t.line, t.col)
             if isinstance(decl, Instruction):
@@ -341,9 +352,60 @@ class _Parser(Parser):
                 table[decl.name] = decl
         if not instructions:
             raise CompileError("a program needs at least one instruction", 1, 1)
-        program = Program(name, accounts, instructions, functions, self.requires)
+        program = Program(name, accounts, instructions, functions, self.requires, imports=self.imports)
         program.standalone = standalone
         return program
+
+    def module_file(self):
+        """A module: only ``use`` and ``fn`` declarations. Returns its functions."""
+        functions = {}
+        while self.peek().kind != "EOF":
+            t = self.peek()
+            if self.at_ident("use"):
+                self.use(functions)
+            elif self.at_ident("fn"):
+                fn = self.parse_fn()
+                if fn.name in functions:
+                    raise CompileError(f"{fn.name!r} is declared twice", t.line, t.col)
+                functions[fn.name] = fn
+                self.origin[fn.name] = None
+            else:
+                raise CompileError(f"a module holds only 'use' and 'fn', found {t.text!r}", t.line, t.col)
+        return functions
+
+    def use(self, functions):
+        """``use std::math::{a, b};`` or ``use std::math::a;``  Names are explicit; there is no ``*``."""
+        kw = self.next()
+        parts, names = [self.name("module")], []
+        while True:
+            self.expect_punct(":")
+            self.expect_punct(":")
+            if self.at_punct("{"):
+                self.next()
+                self.comma_list("}", lambda: names.append(self.expect_ident()))
+                self.expect_punct("}")
+                break
+            if self.at_punct("*"):
+                raise CompileError("import functions by name; 'use ...::*' is not supported", kw.line, kw.col)
+            parts.append(self.expect_ident())
+            if not self.at_punct(":"):
+                names.append(parts.pop())
+                break
+        self.expect_punct(";")
+        if not parts[1:] or not names:
+            raise CompileError("write 'use std::module::name;' or 'use std::module::{a, b};'", kw.line, kw.col)
+        parts = [t.text for t in parts]
+        module = self.modules.load(tuple(parts), self.chain, kw)
+        wanted = module.closure([n.text for n in names], names)
+        for name, fn in wanted.items():
+            if name in functions:
+                if self.origin.get(name) == module.sha256 or functions[name] is fn:
+                    continue
+                raise CompileError(f"{name!r} is imported from {'::'.join(parts)} but already declared", kw.line, kw.col)
+            functions[name] = fn
+            self.origin[name] = module.sha256
+        self.imports.append({"module": "::".join(parts), "path": module.label, "sha256": module.sha256,
+                             "names": sorted(n.text for n in names)})
 
     def account(self):
         kw = self.next()
@@ -628,7 +690,7 @@ class _Checker(_FnChecker):
                 typ = self._expr(s.expr, env, None)
                 if s.type_ann not in (None, typ):
                     self.fail(s, f"let {s.name!r} is annotated {s.type_ann} but has type {typ}")
-                if typ not in ("u64", "bool"):
+                if typ not in ("u64", "bool") and not (typ.startswith("[u8;") and isinstance(s.expr, A.ByteArray)):
                     self.fail(s, f"let {s.name!r} must hold u64 or bool, found {typ}")
                 if s.name in env or s.name in writable or any(s.name == a[0] for a in ins.accounts):
                     self.fail(s, f"the name {s.name!r} is already used")
@@ -783,9 +845,131 @@ def check_program(program):
     return program
 
 
-def parse_program(source):
-    """Parse and check a ``program`` file."""
-    return check_program(_Parser(source).program())
+STDLIB_DIR = Path(__file__).resolve().parent.parent / "stdlib"
+
+
+class _Module:
+    def __init__(self, label, sha256, functions):
+        self.label, self.sha256, self.functions = label, sha256, functions
+
+    def closure(self, names, tokens):
+        """The named functions plus every function they call, nothing else."""
+        out, todo = {}, list(zip(names, tokens))
+        while todo:
+            name, tok = todo.pop()
+            if name in out:
+                continue
+            if name not in self.functions:
+                raise CompileError(f"{self.label} has no function {name!r}", tok.line, tok.col)
+            out[name] = self.functions[name]
+            todo += [(c, tok) for c in _calls(self.functions[name].body) if c in self.functions]
+        return out
+
+
+def _calls(node):
+    if isinstance(node, A.Call):
+        yield node.name
+    for value in vars(node).values() if isinstance(node, A.Node) else node if isinstance(node, (list, tuple)) else ():
+        yield from _calls(value)
+
+
+class ModuleResolver:
+    """Finds ``use`` targets. ``std::a::b`` is ``stdlib/a/b.crust``; ``crate::a::b`` is ``<base_dir>/a/b.crust``.
+
+    Each module is read once, hashed (SHA-256 of its bytes) and recorded in ``Program.imports``, so a
+    receipt can pin exactly which library source a build used.
+    """
+
+    def __init__(self, base_dir=None, stdlib=STDLIB_DIR):
+        self.base_dir, self.stdlib, self.cache = base_dir, Path(stdlib), {}
+
+    def path(self, parts, tok):
+        root, rest = parts[0], parts[1:]
+        if root == "std":
+            base = self.stdlib
+        elif root == "crate" and self.base_dir is not None:
+            base = Path(self.base_dir)
+        else:
+            raise CompileError("use paths start with 'std'" + (" or 'crate'" if self.base_dir is not None else
+                               "; 'crate' needs a base directory"), tok.line, tok.col)
+        path = base.joinpath(*rest[:-1], rest[-1] + ".crust").resolve()
+        if base.resolve() not in path.parents:
+            raise CompileError(f"module {'::'.join(parts)} is outside {root}", tok.line, tok.col)
+        return path
+
+    def load(self, parts, chain, tok):
+        path = self.path(parts, tok)
+        if path in chain:
+            raise CompileError(f"modules import each other: {' -> '.join(map(str, [*chain, path]))}", tok.line, tok.col)
+        if path in self.cache:
+            return self.cache[path]
+        try:
+            raw = path.read_bytes()
+        except OSError:
+            raise CompileError(f"no module {'::'.join(parts)} (looked for {path.name})", tok.line, tok.col) from None
+        label = "::".join(parts)
+        try:
+            parser = _Parser(raw.decode("utf-8"), self, (*chain, path))
+            functions = parser.module_file()
+        except CompileError as e:
+            raise CompileError(f"in module {label}: {e.message if hasattr(e, 'message') else e}", tok.line, tok.col) from None
+        self.cache[path] = _Module(label, hashlib.sha256(raw).hexdigest(), functions)
+        return self.cache[path]
+
+
+def _array_subset(program):
+    """Instruction-local literal arrays and scalar reads only; no ABI/fast/function arrays."""
+    found = False
+
+    def visit(node, allow=False):
+        nonlocal found
+        if isinstance(node, A.ByteArray):
+            found = True
+            if not allow:
+                raise CompileError("program byte arrays require a literal local binding", node.line, node.col)
+            for item in node.items:
+                visit(item)
+            return
+        if isinstance(node, A.ByteIndex):
+            found = True
+            if not isinstance(node.array, A.Ident):
+                raise CompileError("program byte index requires a named local array", node.line, node.col)
+            visit(node.index)
+            return
+        if isinstance(node, A.Node) and (node.typ or "").startswith("[u8;"):
+            raise CompileError("program byte arrays may only be read by index", node.line, node.col)
+        if isinstance(node, A.Let):
+            visit(node.expr, isinstance(node.expr, A.ByteArray))
+            return
+        children = vars(node).values() if isinstance(node, A.Node) else node if isinstance(node, (list, tuple)) else ()
+        for item in children:
+            visit(item)
+
+    for fn in program.functions.values():
+        if any(t.startswith("[u8;") for _, t in fn.params) or fn.ret_type.startswith("[u8;"):
+            raise CompileError("program functions cannot take or return byte arrays", fn.line, fn.col)
+        visit(fn.body)
+        if found:
+            raise CompileError("byte arrays are only supported in instruction bodies", fn.line, fn.col)
+    for decl in program.accounts.values():
+        for rule in decl.rules:
+            visit(rule)
+            if found:
+                raise CompileError("byte arrays are not supported in account rules", rule.line, rule.col)
+    for ins in program.instructions:
+        visit(ins.body)
+        # Scalar comparisons with local indexed reads are allowed in ensures.
+        visit(ins.ensures)
+    if found and (program.standalone or any(ins.fast for ins in program.instructions)):
+        raise CompileError("byte arrays are not supported in standalone or fast programs")
+    return found
+
+
+def parse_program(source, base_dir=None):
+    """Parse and check a ``program`` file. ``base_dir`` enables ``use crate::...`` imports."""
+    program = check_program(_Parser(source, ModuleResolver(base_dir)).program())
+    program.has_instruction_arrays = _array_subset(program)
+    return program
 
 
 def idl(program):

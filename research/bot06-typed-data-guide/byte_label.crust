@@ -1,0 +1,16 @@
+// BOT-06 exercises: an original fictional three-byte label.
+// It is not a network message, account layout, or protocol encoding.
+// Host function module only (see README scope table).
+
+// Exercise 1: build a label from three byte values.
+fn label(a: u64, b: u64, c: u64) -> [u8; 3] { [a, b, c] }
+
+// Exercise 2: read one byte back by index (0, 1, or 2).
+fn pick(label_value: [u8; 3], i: u64) -> u64 { label_value[i] }
+
+// Exercise 3: compare two labels for equality.
+fn same(a: [u8; 3], b: [u8; 3]) -> bool { a == b }
+
+// Exercise 4: build and read in one step.
+fn first(a: u64, b: u64, c: u64) -> u64 { label(a, b, c)[0] }
+fn last(a: u64, b: u64, c: u64) -> u64 { label(a, b, c)[2] }

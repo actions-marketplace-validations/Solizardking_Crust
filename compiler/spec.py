@@ -60,6 +60,7 @@ class SpecDecl:
 
 class SpecParser(Parser):
     """Parses one spec declaration; helper fns reuse the fn parser."""
+    fixed_bytes = False  # chain spec lowering has no fixed-byte-array semantics
 
     def parse_spec(self):
         kw = self.expect_ident("spec")

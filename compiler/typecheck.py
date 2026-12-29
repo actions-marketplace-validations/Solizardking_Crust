@@ -134,6 +134,23 @@ class _FnChecker:
         return t
 
     def _expr_inner(self, node, env, fn):
+        if isinstance(node, A.ByteArray):
+            for item in node.items:
+                if self._expr(item, env, fn) != "u64":
+                    _err(item, "byte array elements must be u64 expressions")
+                if isinstance(item, A.IntLit) and item.value > 255:
+                    _err(item, "byte literal must be 0..255")
+            return f"[u8;{len(node.items)}]"
+        if isinstance(node, A.ByteIndex):
+            typ = self._expr(node.array, env, fn)
+            if not typ.startswith("[u8;"):
+                _err(node, "indexing requires a fixed byte array")
+            if self._expr(node.index, env, fn) != "u64":
+                _err(node, "byte index must be u64")
+            size = int(typ[4:-1])
+            if isinstance(node.index, A.IntLit) and node.index.value >= size:
+                _err(node, "literal byte index out of bounds")
+            return "u64"
         if isinstance(node, A.IntLit):
             if not (0 <= node.value <= U64_MAX):
                 _err(node, f"integer literal {node.raw} does not fit u64")

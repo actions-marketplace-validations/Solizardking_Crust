@@ -352,7 +352,7 @@ def payout_schedule_lines(ledger: dict) -> list[str]:
     toward_gate = sum(1 for s in slots if s.get("status") in ("accepted", "paid"))
 
     def payout_date(s: dict):
-        # Honor an explicit payout_due (e.g. crust-svm-2, crust-305-2) over deadline.
+        # Honor an explicit payout_due over deadline.
         return s.get("payout_due") or s.get("deadline")
 
     def cohort(day: str) -> tuple[int, float]:

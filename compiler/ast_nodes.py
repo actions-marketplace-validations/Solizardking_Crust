@@ -124,3 +124,14 @@ class StrLit(Node):
 @dataclass
 class BoolLit(Node):
     value: bool = False
+
+
+@dataclass
+class ByteArray(Node):
+    items: list = field(default_factory=list)
+
+
+@dataclass
+class ByteIndex(Node):
+    array: object = None
+    index: object = None

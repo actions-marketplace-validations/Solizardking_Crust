@@ -1,0 +1,260 @@
+{
+  "address": "",
+  "metadata": {
+    "name": "reservation_catalog",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "create_reservation",
+      "discriminator": [
+        77,
+        169,
+        79,
+        96,
+        59,
+        169,
+        4,
+        25
+      ],
+      "accounts": [
+        {
+          "name": "res",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "equipment_id",
+          "type": "u64"
+        },
+        {
+          "name": "units",
+          "type": "u64"
+        },
+        {
+          "name": "total_units",
+          "type": "u64"
+        },
+        {
+          "name": "start_tick",
+          "type": "u64"
+        },
+        {
+          "name": "end_tick",
+          "type": "u64"
+        },
+        {
+          "name": "unit_scale",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "set_held",
+      "discriminator": [
+        153,
+        248,
+        92,
+        4,
+        118,
+        40,
+        5,
+        0
+      ],
+      "accounts": [
+        {
+          "name": "res",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "mark_returned",
+      "discriminator": [
+        119,
+        109,
+        138,
+        54,
+        42,
+        18,
+        68,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "res",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "return_tick",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "reset_held",
+      "discriminator": [
+        154,
+        217,
+        154,
+        203,
+        228,
+        172,
+        210,
+        186
+      ],
+      "accounts": [
+        {
+          "name": "res",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Reservation",
+      "discriminator": [
+        188,
+        235,
+        0,
+        111,
+        208,
+        253,
+        247,
+        212
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Reservation",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "equipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "units",
+            "type": "u64"
+          },
+          {
+            "name": "total_units",
+            "type": "u64"
+          },
+          {
+            "name": "start_tick",
+            "type": "u64"
+          },
+          {
+            "name": "end_tick",
+            "type": "u64"
+          },
+          {
+            "name": "unit_scale",
+            "type": "u64"
+          },
+          {
+            "name": "returned",
+            "type": "u64"
+          },
+          {
+            "name": "last_held",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Require6000",
+      "msg": "required: equipment_id > 0 && equipment_id <= 4294967295"
+    },
+    {
+      "code": 6001,
+      "name": "Require6001",
+      "msg": "required: units > 0 && units <= total_units"
+    },
+    {
+      "code": 6002,
+      "name": "Require6002",
+      "msg": "required: total_units <= 4294967295"
+    },
+    {
+      "code": 6003,
+      "name": "Require6003",
+      "msg": "required: end_tick > start_tick && end_tick <= 4294967295"
+    },
+    {
+      "code": 6004,
+      "name": "Require6004",
+      "msg": "required: start_tick <= 4294967295"
+    },
+    {
+      "code": 6005,
+      "name": "Require6005",
+      "msg": "required: unit_scale > 0 && unit_scale <= 4294967295"
+    },
+    {
+      "code": 6006,
+      "name": "Require6006",
+      "msg": "required: authority == res.authority"
+    },
+    {
+      "code": 6007,
+      "name": "Require6007",
+      "msg": "required: muldiv(res.units, res.unit_scale, 1) <= 4294967295"
+    },
+    {
+      "code": 6008,
+      "name": "Require6008",
+      "msg": "required: authority == res.authority"
+    },
+    {
+      "code": 6009,
+      "name": "Require6009",
+      "msg": "required: res.returned == 0"
+    },
+    {
+      "code": 6010,
+      "name": "Require6010",
+      "msg": "required: return_tick >= res.start_tick && return_tick <= 4294967295"
+    },
+    {
+      "code": 6011,
+      "name": "Require6011",
+      "msg": "required: authority == res.authority"
+    }
+  ]
+}

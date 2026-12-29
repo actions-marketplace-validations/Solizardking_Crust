@@ -1,0 +1,332 @@
+{
+  "schema": "native-build/build-11-fixtures/v1",
+  "note": "Fictional and synthetic. Each case names the statement from NOTES.md it exercises.",
+  "cases": [
+    {
+      "id": "held_large",
+      "fn": "held_units",
+      "args": [
+        4294967295,
+        2
+      ],
+      "statement": "7"
+    },
+    {
+      "id": "held_plain",
+      "fn": "held_units",
+      "args": [
+        3,
+        1000
+      ],
+      "statement": "7"
+    },
+    {
+      "id": "held_status_ok",
+      "fn": "held_status",
+      "args": [
+        3,
+        1000
+      ],
+      "statement": "7"
+    },
+    {
+      "id": "held_status_overflow",
+      "fn": "held_status",
+      "args": [
+        4294967295,
+        2
+      ],
+      "statement": "7"
+    },
+    {
+      "id": "held_status_zero_scale",
+      "fn": "held_status",
+      "args": [
+        3,
+        0
+      ],
+      "statement": "8"
+    },
+    {
+      "id": "ov_disjoint",
+      "fn": "overlaps",
+      "args": [
+        10,
+        20,
+        25,
+        30
+      ],
+      "statement": "4"
+    },
+    {
+      "id": "ov_inner",
+      "fn": "overlaps",
+      "args": [
+        10,
+        20,
+        12,
+        18
+      ],
+      "statement": "4"
+    },
+    {
+      "id": "ov_symmetric",
+      "fn": "overlaps",
+      "args": [
+        12,
+        18,
+        10,
+        20
+      ],
+      "statement": "4"
+    },
+    {
+      "id": "ov_touch_after",
+      "fn": "overlaps",
+      "args": [
+        10,
+        20,
+        20,
+        30
+      ],
+      "statement": "4"
+    },
+    {
+      "id": "ov_touch_before",
+      "fn": "overlaps",
+      "args": [
+        20,
+        30,
+        10,
+        20
+      ],
+      "statement": "4"
+    },
+    {
+      "id": "req_empty_window",
+      "fn": "request_status",
+      "args": [
+        7,
+        2,
+        5,
+        20,
+        20
+      ],
+      "statement": "3"
+    },
+    {
+      "id": "req_end_at_max",
+      "fn": "request_status",
+      "args": [
+        7,
+        2,
+        5,
+        4294967294,
+        4294967295
+      ],
+      "statement": "3"
+    },
+    {
+      "id": "req_end_past_max",
+      "fn": "request_status",
+      "args": [
+        7,
+        2,
+        5,
+        4294967290,
+        4294967296
+      ],
+      "statement": "3"
+    },
+    {
+      "id": "req_equipment_above_max",
+      "fn": "request_status",
+      "args": [
+        4294967296,
+        2,
+        5,
+        10,
+        20
+      ],
+      "statement": "1"
+    },
+    {
+      "id": "req_inverted_window",
+      "fn": "request_status",
+      "args": [
+        7,
+        2,
+        5,
+        21,
+        20
+      ],
+      "statement": "3"
+    },
+    {
+      "id": "req_more_than_total",
+      "fn": "request_status",
+      "args": [
+        7,
+        6,
+        5,
+        10,
+        20
+      ],
+      "statement": "2"
+    },
+    {
+      "id": "req_ok",
+      "fn": "request_status",
+      "args": [
+        7,
+        2,
+        5,
+        10,
+        20
+      ],
+      "statement": "2,3"
+    },
+    {
+      "id": "req_total_above_max",
+      "fn": "request_status",
+      "args": [
+        7,
+        2,
+        4294967296,
+        10,
+        20
+      ],
+      "statement": "2"
+    },
+    {
+      "id": "req_unknown_equipment",
+      "fn": "request_status",
+      "args": [
+        0,
+        2,
+        5,
+        10,
+        20
+      ],
+      "statement": "1"
+    },
+    {
+      "id": "req_zero_units",
+      "fn": "request_status",
+      "args": [
+        7,
+        0,
+        5,
+        10,
+        20
+      ],
+      "statement": "2"
+    },
+    {
+      "id": "res_adjacent_held",
+      "fn": "reserve_status",
+      "args": [
+        7,
+        2,
+        5,
+        20,
+        30,
+        10,
+        20
+      ],
+      "statement": "5"
+    },
+    {
+      "id": "res_bad_request_wins",
+      "fn": "reserve_status",
+      "args": [
+        0,
+        2,
+        5,
+        10,
+        20,
+        15,
+        25
+      ],
+      "statement": "5"
+    },
+    {
+      "id": "res_ok",
+      "fn": "reserve_status",
+      "args": [
+        7,
+        2,
+        5,
+        10,
+        20,
+        30,
+        40
+      ],
+      "statement": "5"
+    },
+    {
+      "id": "res_overlaps_held",
+      "fn": "reserve_status",
+      "args": [
+        7,
+        2,
+        5,
+        10,
+        20,
+        15,
+        25
+      ],
+      "statement": "5"
+    },
+    {
+      "id": "ret_at_start",
+      "fn": "return_status",
+      "args": [
+        10,
+        10,
+        0
+      ],
+      "statement": "6"
+    },
+    {
+      "id": "ret_before_start",
+      "fn": "return_status",
+      "args": [
+        10,
+        5,
+        0
+      ],
+      "statement": "6"
+    },
+    {
+      "id": "ret_ok",
+      "fn": "return_status",
+      "args": [
+        10,
+        15,
+        0
+      ],
+      "statement": "6"
+    },
+    {
+      "id": "ret_second_time",
+      "fn": "return_status",
+      "args": [
+        10,
+        15,
+        1
+      ],
+      "statement": "6"
+    },
+    {
+      "id": "ret_tick_above_max",
+      "fn": "return_status",
+      "args": [
+        10,
+        4294967296,
+        0
+      ],
+      "statement": "6"
+    }
+  ]
+}

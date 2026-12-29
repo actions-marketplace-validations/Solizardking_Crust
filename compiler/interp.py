@@ -34,7 +34,11 @@ def call(module: A.Module, name: str, *args):
 
 def _call_fn(fns, fn, args):
     env = {"U64_MAX": U64_MAX}
-    for (pname, _), value in zip(fn.params, args):
+    for (pname, ptype), value in zip(fn.params, args):
+        if ptype.startswith("[u8;"):
+            if type(value) not in (tuple, list, bytes) or len(value) != int(ptype[4:-1]) or any(type(x) is not int or not 0 <= x <= 255 for x in value):
+                raise CrustTrap("invalid fixed byte array")
+            value = tuple(value)
         env[pname] = value
     try:
         return _block(fns, fn.body, env)
@@ -63,6 +67,17 @@ def _checked(value):
 
 
 def _expr(fns, node, env):
+    if isinstance(node, A.ByteArray):
+        items = tuple(_expr(fns, x, env) for x in node.items)
+        if any(type(x) is not int or not 0 <= x <= 255 for x in items):
+            raise CrustTrap("invalid fixed byte array")
+        return items
+    if isinstance(node, A.ByteIndex):
+        items = _expr(fns, node.array, env)
+        index = _expr(fns, node.index, env)
+        if type(index) is not int or not 0 <= index < len(items):
+            raise CrustTrap("byte index out of bounds")
+        return items[index]
     if isinstance(node, A.IntLit):
         return node.value
     if isinstance(node, A.StrLit):

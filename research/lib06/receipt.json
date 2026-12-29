@@ -1,0 +1,167 @@
+{
+  "LIB-01": {
+    "fixture_rows": 50,
+    "real_ranking": "not run: private inputs absent"
+  },
+  "LIB-02": {
+    "completed_before_error": 20,
+    "error": "KeyError: 'no such function: is_display_decimals'",
+    "published_verifier": "FAIL",
+    "temporary_verifier_only": "ALL 34 comparisons + 2 trap checks passed"
+  },
+  "LIB-03": {
+    "byte_identical_receipt": true,
+    "fictional_records_repacked": 4
+  },
+  "LIB-04": {
+    "generated_python_sha256": "f3ffc8d08a0050e82f6671a451eff4599bba2fdffd1f67894eebd358f120aef8",
+    "native": "ALL 733 comparisons per backend + 14 trap checks passed"
+  },
+  "LIB-05": {
+    "artifacts": {
+      "fixtures.json": "c33d43aa868a5a27adbac06e4a2037c5969329cab869a3aad956acdfbe55ab14",
+      "ir": "574620cf4cf49df9f7c622d21f899b987eb6ee52f879a56362e4797ae9803796",
+      "metadata.crust": "ce5f52dbe8e97c438cfe82caf981e3cf7fc7ea355f1dd7b268f2958ca894bb30",
+      "python": "8cfa0cd0bd8fa4af0205337efd347e404134565a5956b8d93e8068c6d50cdf34",
+      "replay.py": "ce203a0c28895fd3018004f537b4d691f43a87df0de59be5dbef51de7dcedf00"
+    },
+    "other_fields_equal": true,
+    "recorded_compiler": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+    "snapshot_compiler": "619097b73c63284fe3d2a37b814d56e46fe093d148dd0c861e94d053abfff0f5"
+  },
+  "catalog": {
+    "distinct_ids_union": 23,
+    "identity_rows": 23,
+    "interface_rows": 4,
+    "joins": [
+      {
+        "id": "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C",
+        "identity": "Raydium CPMM",
+        "interface": "raydium-io/raydium-idl@e7e0c96fe77bcf6a020b84a44c47a722aac8e359",
+        "inventory_license": "Apache-2.0",
+        "inventory_revision": "4de13496fb3d80a69265cc9765f497f13a877908",
+        "name": "raydium_cp_swap",
+        "path": "raydium_cpmm/raydium_cp_swap.json",
+        "recorded_idl_sha256": "1202f6dc8e1c3216598f2ad5c620b9aa8c64ac584563fafed68125c27fb6df81",
+        "version": "0.2.0"
+      },
+      {
+        "id": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+        "identity": "Raydium CLMM",
+        "interface": "raydium-io/raydium-idl@e7e0c96fe77bcf6a020b84a44c47a722aac8e359",
+        "inventory_license": "Apache-2.0",
+        "inventory_revision": "7eb1844e23285189be168f7735ef558fba802c36",
+        "name": "raydium_clmm",
+        "path": "raydium_clmm/raydium_clmm.json",
+        "recorded_idl_sha256": "040a8c4866317fa028be8a81db54325ce6d9b92aeb10582d89992855bbbce5c1",
+        "version": "0.1.0"
+      },
+      {
+        "id": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",
+        "identity": "Orca Whirlpools",
+        "interface": "orca-so/whirlpools@044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "inventory_license": "Custom: Orca License (Apache-2.0 before 2025-02-27)",
+        "inventory_revision": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "name": "whirlpool",
+        "path": "SDK package artifact (not a file at the whirlpools source commit): @orca-so/whirlpools-sdk@0.22.0 dist/artifacts/whirlpool.json",
+        "recorded_idl_sha256": "f3e95ddf321d24b71ce56f5ba842055899f32a1feee3be9f0d3ccf2bd6a55bb8",
+        "version": "0.9.0"
+      },
+      {
+        "id": "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo",
+        "identity": "Meteora DLMM",
+        "interface": "MeteoraAg/dlmm-sdk@c610c1ad0502caff43ddd88f63f669e7ba1fa91d",
+        "inventory_license": null,
+        "inventory_revision": "c610c1ad0502caff43ddd88f63f669e7ba1fa91d",
+        "name": "lb_clmm",
+        "path": "idls/dlmm.json",
+        "recorded_idl_sha256": "d624b991bf19d224073e3348743c55ce4eabe7df347119c51ef8d50ba3202ed7",
+        "version": "0.13.1"
+      }
+    ],
+    "missing_license": [
+      "Pump bonding curve",
+      "DFlow swap orchestrator",
+      "Phoenix Eternal (perpetuals)",
+      "Jupiter Aggregator v6",
+      "Meteora DLMM",
+      "Mayhem program",
+      "Meteora DLMM Pro",
+      "PumpSwap (Pump AMM)",
+      "Pump Fees"
+    ],
+    "missing_revision": [
+      "DFlow swap orchestrator",
+      "Phoenix Eternal (perpetuals)",
+      "Jupiter Aggregator v6",
+      "Meteora DLMM Pro"
+    ]
+  },
+  "inputs_sha256": {
+    "examples/lib05-metadata/README.md": "21ce01581eb43eb883951eeb11ee3a76b1b6b742ecba9ae1c629e2b5af388bd3",
+    "examples/lib05-metadata/fixtures.json": "c33d43aa868a5a27adbac06e4a2037c5969329cab869a3aad956acdfbe55ab14",
+    "examples/lib05-metadata/metadata.crust": "ce5f52dbe8e97c438cfe82caf981e3cf7fc7ea355f1dd7b268f2958ca894bb30",
+    "examples/lib05-metadata/receipt.json": "85797a168f943de30fdaefbf69143bdf86b176007b1d32b99e68755ce396d0b2",
+    "examples/lib05-metadata/replay.py": "ce203a0c28895fd3018004f537b4d691f43a87df0de59be5dbef51de7dcedf00",
+    "research/lib-02-solana-spl-types/README.md": "f901f0ae7435fd0fd36200a477c4f7764b4d3cabd30d4347cf392a1108d8e5e5",
+    "research/lib-02-solana-spl-types/receipt.json": "c660def0f843adeaa50095271dfab30576b451b10e9494f332ade3cd87193dd3",
+    "research/lib-02-solana-spl-types/solana_spl_types.py": "3d87a277fa560ccb5ea2d78abed70320235feef0f2868f5b1895e97f3e4c3d2d",
+    "research/lib-02-solana-spl-types/test_solana_spl_types.py": "bfe0445539fbd114f6737244e0ca556d64a0b1c8d962d9815d3da23a48e4c7f9",
+    "research/lib-02-solana-spl-types/verify_native.py": "f00d76b59f03b3f1c24f7ea36a02e43d01f4cde2f3276d76182df7c6d1568add",
+    "research/lib03/README.md": "8d4e02288f6929b82c4cc610eee1f87151f63957b5b83bf5800cd8d3db311e3e",
+    "research/lib03/adapters.crust": "4dec9732e467c816de31ff02035b03f10cf5eb2a2a3b7b4bb67a7920d4b063b3",
+    "research/lib03/catalog.json": "cd047618054f05210c3a38bfcf9cd2a811ef54639499dd9c64390556ec1fc3a6",
+    "research/lib03/catalog.py": "976af7ae5a5b3e4f0ae9183161bff1ebc13b6cb8148b9a24f913e0a51bc08c3b",
+    "research/lib03/receipt.json": "e4ce5b062c49cddcf261d3e3333f05f22d6c4eef432acc76504bea4e0c668b4d",
+    "research/lib03/replay.py": "3008b4a5396258be7a03a1e4d136167654774c87759a5169c19aeb63b61282bf",
+    "research/lib03/test_lib03.py": "b0f20b66652380b7144912e4db8505bc92a48574b2f36ae19a586356d18a9d93",
+    "research/lib04/README.md": "7320afcaa03ebb1440e8147e52f31fecfdb6c66050e31fc5960a1ee0183b35ed",
+    "research/lib04/SHA256SUMS": "d83490e17232f835823f360ba7b8840a17d4ee49c3faabd473775e095e2b6903",
+    "research/lib04/crust_receipt.json": "9d53575427e391ada7af097696452fa8ad082fb8e7a6660ca0c3769fdbb69356",
+    "research/lib04/fixtures.json": "7b4ee37b972a9c3363ac148ba832c7ee9f745e8d16464e15043b71239583f3d4",
+    "research/lib04/quote_display.crust": "c0e2893b6670577ae75d3447be455bbc095f1f8987e1af78e46db27d89b70790",
+    "research/lib04/quote_display.py": "43486917dd2085bb348cfc9daedc5fa9ddef296faf2dc2b2c731f8ddf07e1cf1",
+    "research/lib04/receipt.json": "8be7f44a4daadfb303f879ca725f0b0970c4cd8e22423a11a992400379e1aa9a",
+    "research/lib04/run.py": "4eb6ebbb9e78b51146234309023f31bb6cebd00bc9c43bb3dd7441f995046277",
+    "research/lib04/test_quote_display.py": "f3c882f1dc0202c2b2858a22eb32989859b4eb380d94d0bcd565962e07c736e9",
+    "research/lib04/verify_native.py": "a712e455b008e41f2e5ea2fb2c069d73724f1dcf3910fb55ad3ff40829f8a2fb",
+    "research/solana-usage/.gitignore": "6132e7ed561f78f43ae1370ae9a7f7d953655c05e1c256ccb67166715e4908ab",
+    "research/solana-usage/README.md": "d3515d679e1c2c391b09222a41e5c2ce0f849c53406cb8544fa4a5d56c60de96",
+    "research/solana-usage/build_inventory.py": "46b1c4480672caaf7788e29413d1a6f9f8e59336c230f880642dc0dadaf20594",
+    "research/solana-usage/fixture/addresses.csv": "4b33ecee570802403bece3889d4589477ec37550cf33293221d2d65c9e2f510c",
+    "research/solana-usage/fixture/crosscheck.json": "d74f2fe5a7beddac64be36f51c55f7c9f8647fda1746535a1c44f7ad96045f9d",
+    "research/solana-usage/fixture/expected_inventory.csv": "04f3ab43e88f63b10fc7a2c3c9a03c3ab8831561de5f3eba40cbb920c5002d66",
+    "research/solana-usage/fixture/expected_receipt.json": "623f080f385c7df4b8196480d02574caeab85726d7ef262c8f98b5167dfdee75",
+    "research/solana-usage/fixture/leaderboard.txt": "8ad883a141707983ccb152edeb44611e93be742b1d3f464c31164c3444ffdb4d",
+    "research/solana-usage/fixture/programs.json": "0646682fc40768bfedda0c75042dbc3781cf050ebd6eae4c9474042f9bee9ffd",
+    "research/solana-usage/programs.json": "e2b54010505e2db443ffd6fe02d5058333a7f577e2584310c72eeecab06792d9",
+    "research/solana-usage/snapshot_receipt.json": "6a6a757e03bf8a38281e3b9fdf45289e137af91461a27625f587c463004d18e6",
+    "research/solana-usage/test_build_inventory.py": "6b0a92c9c67847e61294a993c6a84e33a5bb1b5e60130895f5ef60fe091d31fd",
+    "stdlib/solana_types.crust": "e317002f07cfaf019f711fad22d8cf53f2e1ea0e5ea038bd11a167b82d575aef"
+  },
+  "shared_display": {
+    "amounts": [
+      0,
+      1,
+      105,
+      1000,
+      1500000000,
+      9007199254740993,
+      18446744073709551615
+    ],
+    "different_format_same_units": 54,
+    "missing_scale": "unknown",
+    "scale_range": [
+      0,
+      18
+    ],
+    "triples": 133
+  },
+  "snapshot": "d68a9372b06a9067839ea989e3cd70a25b4f983f",
+  "tests": {
+    "lib-02-solana-spl-types": 8,
+    "lib03": 4,
+    "lib04": 13,
+    "solana-usage": 17
+  }
+}

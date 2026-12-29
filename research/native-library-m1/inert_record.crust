@@ -1,0 +1,5 @@
+// An original fictional fixed-size label, not a network message or protocol layout.
+fn label(a: u64, b: u64, c: u64) -> [u8; 3] { [a, b, c] }
+fn field(label_value: [u8; 3], i: u64) -> u64 { label_value[i] }
+fn identical(a: [u8; 3], b: [u8; 3]) -> bool { a == b }
+fn first(a: u64, b: u64, c: u64) -> u64 { label(a, b, c)[0] }

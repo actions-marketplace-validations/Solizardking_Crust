@@ -1,0 +1,33 @@
+{
+  "backends": [
+    "interpreter",
+    "generated-python"
+  ],
+  "file_sha256": {
+    "README.md": "4e0d1464b05f69e6348d788fe3ce90bc48fe520e0c29a3b76609a61e2d5735d7",
+    "byte_label.crust": "eb081f99ee9a835198a0630e93aae7ac7694d3920132e723c6310b04a40bccff",
+    "check.py": "2ae7454103db7cd558c971d89bcadbc25d5d33e92b370cb6e9dc4056eeceb2cc",
+    "test_guide.py": "2d0e9f1ae6aa40331fc8318b67907b42fd3d056d3292553ad565954d1c85b2ec"
+  },
+  "issue": 1038,
+  "not_run": [
+    "generated Rust host replay (no rustc in this environment)",
+    "sBPF program build or VM execution (host guide only; see #1036 for the instruction-local correspondence)",
+    "Lean/model proof (host feature is outside spec grammar)",
+    "live Crust Bot session (not required by #1038; no bot run is claimed)",
+    "repo-wide test suite (additive package only)"
+  ],
+  "pins": {
+    "host_feature_merge": "1c1123863810c5d9bf85380430d35f7efec25607",
+    "host_feature_pr": 1033,
+    "sbpf_correspondence_merge": "06ecbc76a315c1c45dee950e452594600ba4b461",
+    "sbpf_correspondence_pr": 1036
+  },
+  "results": {
+    "boundary_comparisons": 134,
+    "comparisons": 4096,
+    "compile_refusals": 4,
+    "runtime_traps": 4
+  },
+  "schema": "bot06/typed-data-guide/v1"
+}

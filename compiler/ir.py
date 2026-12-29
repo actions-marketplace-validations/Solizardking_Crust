@@ -62,6 +62,10 @@ def _block(block: A.Block) -> dict:
 
 def _expr(node) -> dict:
     base = {"type": node.typ}
+    if isinstance(node, A.ByteArray):
+        return {**base, "kind": "byte_array", "items": [_expr(x) for x in node.items]}
+    if isinstance(node, A.ByteIndex):
+        return {**base, "kind": "byte_index", "array": _expr(node.array), "index": _expr(node.index)}
     if isinstance(node, A.IntLit):
         return {**base, "kind": "int", "value": node.value}
     if isinstance(node, A.StrLit):

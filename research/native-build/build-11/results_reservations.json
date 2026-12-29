@@ -1,0 +1,432 @@
+{
+  "accepted": 7,
+  "cases": 29,
+  "fixtures_sha256": "30151a489ba626044048f16f08469851df6b4ebee495e58a6ee8950879c2f117",
+  "model_sha256": "9f6074f97da39868f11b484c3c6f3fae8b5c8499b5681132fd5d02c0a7b3ebe2",
+  "ok": true,
+  "problems": [],
+  "reference_sha256": "9d88b5f2a3c383900deca634a1b42a1df3bcc79e7333fc99be151b66e2e70f9b",
+  "refused": 15,
+  "rows": [
+    {
+      "agree": true,
+      "args": [
+        4294967295,
+        2
+      ],
+      "fn": "held_units",
+      "id": "held_large",
+      "model": 8589934590,
+      "reference": 8589934590,
+      "statement": "7"
+    },
+    {
+      "agree": true,
+      "args": [
+        3,
+        1000
+      ],
+      "fn": "held_units",
+      "id": "held_plain",
+      "model": 3000,
+      "reference": 3000,
+      "statement": "7"
+    },
+    {
+      "agree": true,
+      "args": [
+        3,
+        1000
+      ],
+      "fn": "held_status",
+      "id": "held_status_ok",
+      "model": 0,
+      "reference": 0,
+      "statement": "7"
+    },
+    {
+      "agree": true,
+      "args": [
+        4294967295,
+        2
+      ],
+      "fn": "held_status",
+      "id": "held_status_overflow",
+      "model": 11,
+      "reference": 11,
+      "statement": "7"
+    },
+    {
+      "agree": true,
+      "args": [
+        3,
+        0
+      ],
+      "fn": "held_status",
+      "id": "held_status_zero_scale",
+      "model": 12,
+      "reference": 12,
+      "statement": "8"
+    },
+    {
+      "agree": true,
+      "args": [
+        10,
+        20,
+        25,
+        30
+      ],
+      "fn": "overlaps",
+      "id": "ov_disjoint",
+      "model": 0,
+      "reference": 0,
+      "statement": "4"
+    },
+    {
+      "agree": true,
+      "args": [
+        10,
+        20,
+        12,
+        18
+      ],
+      "fn": "overlaps",
+      "id": "ov_inner",
+      "model": 1,
+      "reference": 1,
+      "statement": "4"
+    },
+    {
+      "agree": true,
+      "args": [
+        12,
+        18,
+        10,
+        20
+      ],
+      "fn": "overlaps",
+      "id": "ov_symmetric",
+      "model": 1,
+      "reference": 1,
+      "statement": "4"
+    },
+    {
+      "agree": true,
+      "args": [
+        10,
+        20,
+        20,
+        30
+      ],
+      "fn": "overlaps",
+      "id": "ov_touch_after",
+      "model": 0,
+      "reference": 0,
+      "statement": "4"
+    },
+    {
+      "agree": true,
+      "args": [
+        20,
+        30,
+        10,
+        20
+      ],
+      "fn": "overlaps",
+      "id": "ov_touch_before",
+      "model": 0,
+      "reference": 0,
+      "statement": "4"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        5,
+        20,
+        20
+      ],
+      "fn": "request_status",
+      "id": "req_empty_window",
+      "model": 6,
+      "reference": 6,
+      "statement": "3"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        5,
+        4294967294,
+        4294967295
+      ],
+      "fn": "request_status",
+      "id": "req_end_at_max",
+      "model": 0,
+      "reference": 0,
+      "statement": "3"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        5,
+        4294967290,
+        4294967296
+      ],
+      "fn": "request_status",
+      "id": "req_end_past_max",
+      "model": 7,
+      "reference": 7,
+      "statement": "3"
+    },
+    {
+      "agree": true,
+      "args": [
+        4294967296,
+        2,
+        5,
+        10,
+        20
+      ],
+      "fn": "request_status",
+      "id": "req_equipment_above_max",
+      "model": 3,
+      "reference": 3,
+      "statement": "1"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        5,
+        21,
+        20
+      ],
+      "fn": "request_status",
+      "id": "req_inverted_window",
+      "model": 6,
+      "reference": 6,
+      "statement": "3"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        6,
+        5,
+        10,
+        20
+      ],
+      "fn": "request_status",
+      "id": "req_more_than_total",
+      "model": 5,
+      "reference": 5,
+      "statement": "2"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        5,
+        10,
+        20
+      ],
+      "fn": "request_status",
+      "id": "req_ok",
+      "model": 0,
+      "reference": 0,
+      "statement": "2,3"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        4294967296,
+        10,
+        20
+      ],
+      "fn": "request_status",
+      "id": "req_total_above_max",
+      "model": 5,
+      "reference": 5,
+      "statement": "2"
+    },
+    {
+      "agree": true,
+      "args": [
+        0,
+        2,
+        5,
+        10,
+        20
+      ],
+      "fn": "request_status",
+      "id": "req_unknown_equipment",
+      "model": 3,
+      "reference": 3,
+      "statement": "1"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        0,
+        5,
+        10,
+        20
+      ],
+      "fn": "request_status",
+      "id": "req_zero_units",
+      "model": 4,
+      "reference": 4,
+      "statement": "2"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        5,
+        20,
+        30,
+        10,
+        20
+      ],
+      "fn": "reserve_status",
+      "id": "res_adjacent_held",
+      "model": 0,
+      "reference": 0,
+      "statement": "5"
+    },
+    {
+      "agree": true,
+      "args": [
+        0,
+        2,
+        5,
+        10,
+        20,
+        15,
+        25
+      ],
+      "fn": "reserve_status",
+      "id": "res_bad_request_wins",
+      "model": 3,
+      "reference": 3,
+      "statement": "5"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        5,
+        10,
+        20,
+        30,
+        40
+      ],
+      "fn": "reserve_status",
+      "id": "res_ok",
+      "model": 0,
+      "reference": 0,
+      "statement": "5"
+    },
+    {
+      "agree": true,
+      "args": [
+        7,
+        2,
+        5,
+        10,
+        20,
+        15,
+        25
+      ],
+      "fn": "reserve_status",
+      "id": "res_overlaps_held",
+      "model": 8,
+      "reference": 8,
+      "statement": "5"
+    },
+    {
+      "agree": true,
+      "args": [
+        10,
+        10,
+        0
+      ],
+      "fn": "return_status",
+      "id": "ret_at_start",
+      "model": 0,
+      "reference": 0,
+      "statement": "6"
+    },
+    {
+      "agree": true,
+      "args": [
+        10,
+        5,
+        0
+      ],
+      "fn": "return_status",
+      "id": "ret_before_start",
+      "model": 9,
+      "reference": 9,
+      "statement": "6"
+    },
+    {
+      "agree": true,
+      "args": [
+        10,
+        15,
+        0
+      ],
+      "fn": "return_status",
+      "id": "ret_ok",
+      "model": 0,
+      "reference": 0,
+      "statement": "6"
+    },
+    {
+      "agree": true,
+      "args": [
+        10,
+        15,
+        1
+      ],
+      "fn": "return_status",
+      "id": "ret_second_time",
+      "model": 10,
+      "reference": 10,
+      "statement": "6"
+    },
+    {
+      "agree": true,
+      "args": [
+        10,
+        4294967296,
+        0
+      ],
+      "fn": "return_status",
+      "id": "ret_tick_above_max",
+      "model": 13,
+      "reference": 13,
+      "statement": "6"
+    }
+  ],
+  "schema": "native-build/build-11-results/v2",
+  "status_cases": 22,
+  "value_cases": 7,
+  "value_functions": [
+    "held_units",
+    "overlaps"
+  ]
+}

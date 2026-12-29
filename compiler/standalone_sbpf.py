@@ -67,6 +67,7 @@ class StandaloneGen:
         self.reads_left = {}
         self.cache = []
         self.cache_refs = {}
+        self.name_refs = {}
         self.nest = 0
         self.live_out = set()
         self.rels = set()
@@ -80,8 +81,30 @@ class StandaloneGen:
             self.r0_dirty = True
         return r
 
+    def hold_name(self, val):
+        if val is not None and val.name and not val.owned and not val.cached:
+            self.name_refs[val.reg] = self.name_refs.get(val.reg, 0) + 1
+
+    def drop_name(self, val):
+        if val is None or not val.name or val.owned or val.cached:
+            return
+        n = self.name_refs.get(val.reg, 0)
+        if n > 1:
+            self.name_refs[val.reg] = n - 1
+        else:
+            self.name_refs.pop(val.reg, None)
+
+    def named_exclusive(self, val):
+        """True when this named value is the only outstanding holder of its register."""
+        return bool(val.name) and self.name_refs.get(val.reg, 0) <= 1
+
     def release(self, val, keep=None):
-        if val is None or (keep is not None and val.reg == keep):
+        if val is None:
+            return
+        # Drop the named hold even when the result reused this register: the
+        # enclosing operation is finished with the original named operand.
+        self.drop_name(val)
+        if keep is not None and val.reg == keep:
             return
         if val.cached:
             n = self.cache_refs.get(val.reg, 0)
@@ -140,7 +163,8 @@ class StandaloneGen:
             return r
         if val.owned:
             return val.reg
-        if val.name and self.reads_left.get(val.name, 0) == 0 and val.name not in self.used(other) and val.name not in self.live_after:
+        if (val.name and self.named_exclusive(val) and self.reads_left.get(val.name, 0) == 0
+                and val.name not in self.used(other) and val.name not in self.live_after):
             return val.reg
         r = self.alloc()
         self.asm.op(MOV, r, val.reg)
@@ -223,24 +247,27 @@ class StandaloneGen:
         return False
 
     def _snap_state(self):
-        return (list(self.cache), dict(self.cache_refs), set(self.pinned), list(self.free), dict(self.names))
+        return (list(self.cache), dict(self.cache_refs), set(self.pinned), list(self.free), dict(self.names),
+                dict(self.name_refs))
 
     def _restore_state(self, snap):
-        cache, cache_refs, pinned, free, names = snap
+        cache, cache_refs, pinned, free, names, name_refs = snap
         self.cache = list(cache)
         self.cache_refs = dict(cache_refs)
         self.pinned = set(pinned)
         self.free = list(free)
         self.names = dict(names)
+        self.name_refs = dict(name_refs)
 
     def _join_state(self, base, *branch_caches):
-        base_cache, _, _, _, base_names = base
+        base_cache, _, _, _, base_names, _ = base
         surviving = []
         for node, val in base_cache:
             if all(any(bv.reg == val.reg and self.same(bn, node) for bn, bv in bc) for bc in branch_caches):
                 surviving.append((node, val))
         self.cache = surviving
         self.cache_refs = {}
+        self.name_refs = {}
         self.names = dict(base_names)
         self.pinned = set(self.names.values()) | {v.reg for _, v in surviving}
         self.free = [r for r in POOL if r not in self.pinned]
@@ -430,7 +457,9 @@ class StandaloneGen:
             lo, hi = self.bounds.get(node.name, (0, U64))
             if node.name in self.reads_left:
                 self.reads_left[node.name] -= 1
-            return Val(self.names[node.name], lo, hi, False, node.name)
+            val = Val(self.names[node.name], lo, hi, False, node.name)
+            self.hold_name(val)
+            return val
         if isinstance(node, A.BinOp) and node.op not in ("&&", "||"):
             return self.binop(node)
         if isinstance(node, A.Unary) and node.op == "~":
@@ -582,6 +611,7 @@ class StandaloneGen:
             and not self.contains_cached(m, av.reg)
         ) or (
             av.name
+            and self.named_exclusive(av)
             and self.reads_left.get(av.name, 0) == 0
             and av.name not in self.used(b)
             and av.name not in self.used(m)
@@ -661,7 +691,7 @@ class StandaloneGen:
             for n, k in right_reads.items():
                 if n in self.reads_left:
                     self.reads_left[n] -= k
-            if lv.name and (pending > 0 or lv.name in self.live_after):
+            if lv.name and (pending > 0 or lv.name in self.live_after or not self.named_exclusive(lv)):
                 reg = self.alloc()
                 self.asm.op(MOV, reg, lv.reg)
             elif lv.owned or (lv.cached and self.cache_refs.get(lv.reg, 0) <= 1):
@@ -673,7 +703,7 @@ class StandaloneGen:
                     self.cache_refs.pop(reg, None)
                     lv.cached = False
                     lv.owned = True
-            elif lv.name and pending <= 0 and lv.name not in self.live_after:
+            elif lv.name and pending <= 0 and lv.name not in self.live_after and self.named_exclusive(lv):
                 reg = lv.reg
             else:
                 reg = self.alloc()

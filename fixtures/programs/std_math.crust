@@ -1,0 +1,56 @@
+// Proof fixture for std::math: every rule below is proved against the compiled sBPF bytes.
+program std_math_proof;
+use std::math::{bps_fee_up, bps_fee_down, amount_after_fee, clamp, abs_diff, ceil_div};
+
+account Fee {
+    amount: u64, bps: u64, up: u64, down: u64, net: u64,
+    always up + net == amount;          // nothing created or lost
+    always down <= up;                  // round-down never exceeds round-up
+    always up <= down + 1;              // and they differ by at most one unit
+    always up <= amount;                // a fee within 100% never exceeds the amount
+}
+account Bounds {
+    x: u64, lo: u64, hi: u64, out: u64,
+    always lo <= hi;
+    always lo <= out;                   // the result is inside [lo, hi]
+    always out <= hi;
+}
+account Dist {
+    a: u64, b: u64, d: u64,
+    always d + b >= a;                  // |a-b| closes the gap in both directions
+    always d + a >= b;
+    always d <= a || d <= b;            // and is never bigger than both
+}
+account Ceil {
+    a: u64, b: u64, q: u64,
+    always q >= a / b;
+    always q <= a / b + 1;
+    always (q == a / b) == (a % b == 0);   // exact: rounds up iff there is a remainder
+}
+
+instruction fee(f: new Fee, amount: u64, bps: u64) {
+    require bps <= 10000;
+    f.amount = amount;
+    f.bps = bps;
+    f.up = bps_fee_up(amount, bps);
+    f.down = bps_fee_down(amount, bps);
+    f.net = amount_after_fee(amount, bps);
+}
+instruction bound(o: new Bounds, x: u64, lo: u64, hi: u64) {
+    require lo <= hi;
+    o.x = x;
+    o.lo = lo;
+    o.hi = hi;
+    o.out = clamp(x, lo, hi);
+}
+instruction dist(o: new Dist, a: u64, b: u64) {
+    o.a = a;
+    o.b = b;
+    o.d = abs_diff(a, b);
+}
+instruction ceil(o: new Ceil, a: u64, b: u64) {
+    require b > 0;
+    o.a = a;
+    o.b = b;
+    o.q = ceil_div(a, b);
+}
