@@ -47,6 +47,11 @@ def _pascal(name: str) -> str:
     return camel[:1].upper() + camel[1:]
 
 
+def _ts_account(name: str) -> str:
+    """A nested account's path, such as ``pool.vault``, as one identifier."""
+    return _camel(_ident(name))
+
+
 def _rust_ty(type_name: str) -> str:
     if type_name in _PACK:
         return _PACK[type_name][0]
@@ -381,7 +386,7 @@ def emit_ts(manifest: dict) -> str:
             lines.append(f"  {_camel(arg['name'])}: {_ts_ty(arg['type'])};")
         lines.append("};")
         lines.append("")
-        acc_fields = ", ".join(f"{_camel(a['name'])}: string" for a in accounts)
+        acc_fields = ", ".join(f"{_ts_account(a['name'])}: string" for a in accounts)
         arg_sig = f"args: {pascal}Args" if args else "args: Record<string, never> = {}"
         lines.append(
             f"export function {camel}Instruction(programId: string"
@@ -423,7 +428,7 @@ def emit_ts(manifest: dict) -> str:
             for account in accounts:
                 lines.append(
                     "      { "
-                    f"address: accounts.{_camel(account['name'])}, "
+                    f"address: accounts.{_ts_account(account['name'])}, "
                     f"isSigner: {str(bool(account.get('isSigner'))).lower()}, "
                     f"isWritable: {str(bool(account.get('isWritable'))).lower()} "
                     "},"
@@ -457,7 +462,7 @@ def emit_ts_test(manifest: dict) -> str:
     arg_obj = ", ".join(
         f"{_camel(a['name'])}: {_ts_sample(a['type'])}" for a in args
     )
-    acc_obj = ", ".join(f'{_camel(a["name"])}: "11111111111111111111111111111111"' for a in accounts)
+    acc_obj = ", ".join(f'{_ts_account(a["name"])}: "11111111111111111111111111111111"' for a in accounts)
     call = f"{camel}Instruction(\"prog\""
     if accounts:
         call += f", {{ {acc_obj} }}"

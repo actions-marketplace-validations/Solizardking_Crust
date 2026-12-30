@@ -83,7 +83,8 @@ name.
 
 Supported field types include the integer widths, `bool`, `pubkey`,
 fixed arrays, `option`, `vec`, `bytes`, `string`, and `defined` structs
-or enums. Variable-length layouts are recorded as variable; the client
+or enums. Variable-length layouts, including an enum whose variants differ
+in size, are recorded as variable; the client
 encoder currently packs the fixed scalar types used by the draft AMM.
 
 ## Draft AMM fixture

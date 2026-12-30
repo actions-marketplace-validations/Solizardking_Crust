@@ -1,0 +1,31 @@
+{
+ "slot": "CV-GP-05",
+ "issue": 1125,
+ "issue_url": "https://github.com/Solizardking/Crust/issues/1125",
+ "activation_ledger_pr": 1188,
+ "activation_merge_commit": "5a90d3a2ef8de8114c52ff8b432953680f492bb6",
+ "review_base_commit": "5a90d3a2ef8de8114c52ff8b432953680f492bb6",
+ "checked_on": "2026-12-29",
+ "commands": [
+  {
+   "cmd": "python3 -m unittest test_crosswalk -v",
+   "result": "9 tests, OK"
+  },
+  {
+   "cmd": "python3 check_crosswalk.py",
+   "result": "OK 59 citations, 41 files, 7 versions, 20 statements (already-qualified=5, needs-qualifier=11, stable-negative-control=2, unclear=2); inventory recomputed from checkout"
+  },
+  {
+   "cmd": "sha256sum -c SHA256SUMS",
+   "result": "all OK"
+  }
+ ],
+ "not_run": [
+  "Agave binary execution",
+  "source-code security audit",
+  "consensus or runtime testing",
+  "repo-wide test suite (additive package only)",
+  "any network, signing, deployment or funds movement in reproduction"
+ ],
+ "ai_disclosure": "Prepared with AI assistance (Muse agent) under the account holder's direction."
+}

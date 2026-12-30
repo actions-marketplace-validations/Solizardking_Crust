@@ -1,0 +1,39 @@
+{
+ "schema": "crust-cvgp05-agave-crosswalk-manifest/1",
+ "slot": "CV-GP-05",
+ "issue": 1125,
+ "source_repo": "Solizardking/Crust",
+ "pinned_commit": "5a90d3a2ef8de8114c52ff8b432953680f492bb6",
+ "activation_pr": "https://github.com/Solizardking/Crust/pull/1188",
+ "files": [
+  {
+   "path": "README.md",
+   "sha256": "c8e05221263249f4e6bf0984d11cd6e2ba60db639feefcd6dce6913837346ff6",
+   "size_bytes": 11986
+  },
+  {
+   "path": "check_crosswalk.py",
+   "sha256": "3574025ad6f9eff1bae3cce22762af2fa8c0511bd0b1dd0e3050d9c4b93e4683",
+   "size_bytes": 7224
+  },
+  {
+   "path": "crosswalk.json",
+   "sha256": "e2b02f1e56aa82b0f097b1749d9f7fad52c99cebeb5ac6e6bb223bc506d445df",
+   "size_bytes": 37820
+  },
+  {
+   "path": "receipt.json",
+   "sha256": "3bbe23b6ec5531708b14fc813eed591d96df927e4e7cd782c581eeb492a1d447",
+   "size_bytes": 1044
+  },
+  {
+   "path": "test_crosswalk.py",
+   "sha256": "00f34ba59c4ab531624588cd745b34e8255cc05c4319407fa0771c64ea94add3",
+   "size_bytes": 2467
+  }
+ ],
+ "totals": {
+  "files": 5,
+  "bytes": 60541
+ }
+}

@@ -1262,23 +1262,29 @@
       "title": "Qualification dashboard accessibility"
     },
     {
-      "contributor": null,
+      "contributor": "vervalkantahsurakartasonis-hub",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1124",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1124#issuecomment-8202481266"
+      ],
       "reward_sol": 0.25,
       "slot_id": "CV-GP-04",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activated_pr_pending",
+      "status": "active",
       "title": "Lean proof evidence taxonomy"
     },
     {
-      "contributor": null,
+      "contributor": "creasylol",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1125",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/pull/1190",
+        "https://github.com/Solizardking/Crust/pull/1190#issuecomment-8204342870",
+        "https://github.com/Solizardking/Crust/issues/1125#issuecomment-8202481543"
+      ],
       "reward_sol": 0.25,
       "slot_id": "CV-GP-05",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "accepted_awaiting_address",
+      "status": "accepted",
       "title": "Reference version release-note crosswalk"
     },
     {
@@ -2086,6 +2092,30 @@
       "title": "Percolator promise-driven Crust verification research"
     },
     {
+      "contributor": "beeholde",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1201",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1201#issuecomment-8206319170"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "PO-ABI-01",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "Exact wrapper account and price-scaling review"
+    },
+    {
+      "contributor": "creasylol",
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1200",
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1200#issuecomment-8206318896"
+      ],
+      "reward_sol": 0.25,
+      "slot_id": "PO-AUTH-01",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "Authenticated receiver provenance review"
+    },
+    {
       "contributor": "599665118",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1107",
       "references": [
@@ -2130,13 +2160,15 @@
       "title": "Market session and asset classification glossary"
     },
     {
-      "contributor": null,
+      "contributor": "Jarvis-184",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1128",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1128#issuecomment-8204187054"
+      ],
       "reward_sol": 0.25,
       "slot_id": "PO-GP-03",
-      "stage": "open_for_activation",
-      "status": "open",
+      "stage": "activated_pr_pending",
+      "status": "active",
       "title": "Catalog snapshot provenance manifest"
     },
     {
@@ -2154,14 +2186,56 @@
       "title": "Observation evidence presentation"
     },
     {
-      "contributor": null,
+      "contributor": "aried-muse",
       "issue_url": "https://github.com/Solizardking/Crust/issues/1130",
-      "references": [],
+      "references": [
+        "https://github.com/Solizardking/Crust/issues/1130#issuecomment-8199978224"
+      ],
       "reward_sol": 0.25,
       "slot_id": "PO-GP-05",
+      "stage": "activated_pr_pending",
+      "status": "active",
+      "title": "Provider documentation review crosswalk"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1202",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-LIFE-01",
       "stage": "open_for_activation",
       "status": "open",
-      "title": "Provider documentation review crosswalk"
+      "title": "Test-only local market lifecycle evidence checklist"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1198",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-PERSIST-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Localnet persistence and restart receipt format"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1199",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-PERSIST-02",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Independent persistent-state evidence review"
+    },
+    {
+      "contributor": null,
+      "issue_url": "https://github.com/Solizardking/Crust/issues/1203",
+      "references": [],
+      "reward_sol": 0.25,
+      "slot_id": "PO-READY-01",
+      "stage": "open_for_activation",
+      "status": "open",
+      "title": "Independent Devnet readiness dossier"
     },
     {
       "contributor": "rjrajput-web3",
@@ -2976,5 +3050,5 @@
       "title": "Round 2: close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts)"
     }
   ],
-  "snapshot": "2026-12-29T20:15:59Z"
+  "snapshot": "2026-12-30T01:37:53Z"
 }

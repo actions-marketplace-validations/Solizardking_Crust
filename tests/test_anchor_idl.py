@@ -64,6 +64,49 @@ class ParseTests(unittest.TestCase):
         for ix in abi.instructions:
             self.assertEqual(ix.data_size, 24)
 
+    def _enum_then_u64(self, variants):
+        return parse_idl({
+            "name": "enum_layout",
+            "instructions": [{
+                "name": "place",
+                "accounts": [],
+                "args": [
+                    {"name": "kind", "type": {"defined": "Kind"}},
+                    {"name": "amount", "type": "u64"},
+                ],
+            }],
+            "accounts": [{"name": "Order", "type": {"kind": "struct", "fields": [
+                {"name": "kind", "type": {"defined": "Kind"}},
+                {"name": "amount", "type": "u64"},
+            ]}}],
+            "types": [{"name": "Kind", "type": {"kind": "enum", "variants": variants}}],
+        })
+
+    def test_enum_with_unequal_payloads_has_no_fixed_layout(self):
+        # Borsh writes only the chosen variant, so amount is at 9 after Market and 17 after Limit.
+        abi = self._enum_then_u64([
+            {"name": "Market"},
+            {"name": "Limit", "fields": [{"name": "price", "type": "u64"}]},
+        ])
+        kind, amount = abi.instructions[0].args
+        self.assertTrue(kind["variable"])
+        self.assertIsNone(amount["offset"])
+        self.assertIsNone(abi.instructions[0].data_size)
+        self.assertIsNone(abi.accounts[0].fields[1].offset)
+        self.assertIsNone(abi.accounts[0].size)
+
+    def test_enum_with_equal_payloads_keeps_a_fixed_layout(self):
+        for variants, size in (
+            ([{"name": "Buy"}, {"name": "Sell"}], 1),
+            ([{"name": "Fee", "fields": ["u64"]},
+              {"name": "Price", "fields": [{"name": "value", "type": "u64"}]}], 9),
+        ):
+            with self.subTest(size=size):
+                abi = self._enum_then_u64(variants)
+                self.assertEqual(abi.instructions[0].args[0]["bytes"], size)
+                self.assertEqual(abi.instructions[0].args[1]["offset"], 8 + size)
+                self.assertEqual(abi.accounts[0].size, 8 + size + 8)
+
     def test_legacy_camel_case_recovers_the_same_tags(self):
         modern = load_idl(MODERN)
         legacy = load_idl(LEGACY)

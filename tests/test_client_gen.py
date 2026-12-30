@@ -64,6 +64,35 @@ class ClientGenTests(unittest.TestCase):
                 self.assertEqual(tested.returncode, 0, tested.stderr)
 
 
+class TypeScriptEncodingTests(unittest.TestCase):
+    def _run(self, idl, script):
+        with tempfile.TemporaryDirectory() as tmp:
+            written = write_clients(parse_idl(idl).to_manifest(), Path(tmp) / "clients")
+            check = written["ts_client"].with_name("check.ts")
+            check.write_text(script, encoding="utf-8")
+            for path in (written["ts_test"], check):
+                ran = subprocess.run(
+                    ["node", "--experimental-strip-types", str(path)],
+                    capture_output=True, text=True)
+                self.assertEqual(ran.returncode, 0, ran.stderr)
+            return ran.stdout.split()
+
+    def test_nested_accounts_are_usable_identifiers(self):
+        idl = {"name": "nested", "instructions": [{
+            "name": "deposit",
+            "accounts": [
+                {"name": "owner", "isMut": False, "isSigner": True},
+                {"name": "pool", "accounts": [{"name": "vault", "isMut": True, "isSigner": False}]},
+            ],
+            "args": [],
+        }]}
+        out = self._run(idl, """import { depositInstruction } from "./client.ts";
+const ix = depositInstruction("prog", { owner: "o", poolVault: "v" });
+console.log(ix.accounts.map((a) => a.address).join(","));
+""")
+        self.assertEqual(out, ["o,v"])
+
+
 class CliClientGenTests(unittest.TestCase):
     def test_client_gen_cli(self):
         from crustcli.main import main

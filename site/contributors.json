@@ -1,6 +1,6 @@
 {
   "schema": "crust/contributor-directory/v1",
-  "snapshot": "2026-12-29T20:15:59Z",
+  "snapshot": "2026-12-30T01:37:53Z",
   "contributors": [
     {
       "github": "0sumTX",
@@ -236,6 +236,22 @@
       "community_entries": []
     },
     {
+      "github": "aried-muse",
+      "bounties": [
+        {
+          "slot_id": "PO-GP-05",
+          "title": "Provider documentation review crosswalk",
+          "issue": "https://github.com/Solizardking/Crust/issues/1130",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/1130#issuecomment-8199978224"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
       "github": "arin30",
       "bounties": [
         {
@@ -342,6 +358,22 @@
           "reward_sol": 0.25,
           "references": [
             "https://github.com/Solizardking/Crust/issues/764#issuecomment-8099863454"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "beeholde",
+      "bounties": [
+        {
+          "slot_id": "PO-ABI-01",
+          "title": "Exact wrapper account and price-scaling review",
+          "issue": "https://github.com/Solizardking/Crust/issues/1201",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/1201#issuecomment-8206319170"
           ]
         }
       ],
@@ -694,6 +726,28 @@
             "https://github.com/Solizardking/Crust/pull/1170",
             "https://github.com/Solizardking/Crust/pull/1170#issuecomment-8197074290",
             "https://github.com/Solizardking/Crust/issues/1123#issuecomment-8196214804"
+          ]
+        },
+        {
+          "slot_id": "CV-GP-05",
+          "title": "Reference version release-note crosswalk",
+          "issue": "https://github.com/Solizardking/Crust/issues/1125",
+          "status": "accepted",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/pull/1190",
+            "https://github.com/Solizardking/Crust/pull/1190#issuecomment-8204342870",
+            "https://github.com/Solizardking/Crust/issues/1125#issuecomment-8202481543"
+          ]
+        },
+        {
+          "slot_id": "PO-AUTH-01",
+          "title": "Authenticated receiver provenance review",
+          "issue": "https://github.com/Solizardking/Crust/issues/1200",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/1200#issuecomment-8206318896"
           ]
         }
       ],
@@ -1255,6 +1309,16 @@
             "https://github.com/Solizardking/Crust/pull/1156",
             "https://github.com/Solizardking/Crust/pull/1156#issuecomment-8195193851",
             "https://github.com/Solizardking/Crust/issues/1113#issuecomment-8194201608"
+          ]
+        },
+        {
+          "slot_id": "PO-GP-03",
+          "title": "Catalog snapshot provenance manifest",
+          "issue": "https://github.com/Solizardking/Crust/issues/1128",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/1128#issuecomment-8204187054"
           ]
         }
       ],
@@ -2424,6 +2488,22 @@
             "https://github.com/Solizardking/Crust/pull/626",
             "https://github.com/Solizardking/Crust/issues/547#issuecomment-8189695958",
             "https://github.com/Solizardking/Crust/issues/547#issuecomment-8076024746"
+          ]
+        }
+      ],
+      "community_entries": []
+    },
+    {
+      "github": "vervalkantahsurakartasonis-hub",
+      "bounties": [
+        {
+          "slot_id": "CV-GP-04",
+          "title": "Lean proof evidence taxonomy",
+          "issue": "https://github.com/Solizardking/Crust/issues/1124",
+          "status": "active",
+          "reward_sol": 0.25,
+          "references": [
+            "https://github.com/Solizardking/Crust/issues/1124#issuecomment-8202481266"
           ]
         }
       ],

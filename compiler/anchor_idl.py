@@ -332,30 +332,20 @@ class _TypeResolver:
         variants = body.get("variants") or []
         if not isinstance(variants, list) or not variants:
             raise AnchorIdlError(f"enum {name!r} has no variants")
-        max_payload = 0
+        # Borsh writes the tag and only the chosen variant, so the size is fixed
+        # only when every variant's payload has the same size.
+        payloads: set[int] = set()
         variable = False
         for variant in variants:
             fields = variant.get("fields") if isinstance(variant, dict) else None
-            payload = 0
-            if fields:
-                if all(isinstance(f, dict) and "name" in f for f in fields):
-                    for item in fields:
-                        size, is_var = self.size_of(item["type"])
-                        if is_var or size is None:
-                            variable = True
-                        else:
-                            payload += size
-                else:
-                    for spec in fields:
-                        size, is_var = self.size_of(spec)
-                        if is_var or size is None:
-                            variable = True
-                        else:
-                            payload += size
-            max_payload = max(max_payload, payload)
-        if variable:
+            size, is_var = self._struct_size(name, {"fields": fields})
+            if is_var or size is None:
+                variable = True
+            else:
+                payloads.add(size)
+        if variable or len(payloads) != 1:
             return None, True
-        return 1 + max_payload, False
+        return 1 + payloads.pop(), False
 
     def layout_struct(self, name: str, body: dict, discriminator: bytes | None) -> TypeLayout:
         fields: list[FieldLayout] = []

@@ -1,0 +1,896 @@
+{
+ "schema": "crust-cvgp05-agave-crosswalk/1",
+ "slot": "CV-GP-05",
+ "issue": 1125,
+ "issue_url": "https://github.com/Solizardking/Crust/issues/1125",
+ "activation_ledger_pr": 1188,
+ "activation_merge_commit": "5a90d3a2ef8de8114c52ff8b432953680f492bb6",
+ "review_base_commit": "5a90d3a2ef8de8114c52ff8b432953680f492bb6",
+ "checked_on": "2026-12-29",
+ "scope": "Public release notes and tagged CHANGELOG.md of the pinned Agave reference versions only. No source-code security audit, consensus, or runtime testing.",
+ "inventory_method": "One citation = one (version, file, line). Regexes in check_crosswalk.py over the repo at the review base, excluding .git, BOUNTIES.md, bounties/ledger.json, bounty-site/data/ledger.json (bounty administration, not receipts), Cargo.lock files (summarised separately), and this package. scripts/fetch_solana.py:11 counted once as the 4.3.2 fetcher pin.",
+ "inventory": [
+  {
+   "version": "2.2.14",
+   "file": "docs/audit-guide.md",
+   "line": 47,
+   "text": "- **Assumed trustworthy:** Python 3.12, the Agave 2.2.14 release tarball, NodeSource, PyPI packages listed in the `requirements*.txt` files, and E2B's sandbox isolation."
+  },
+  {
+   "version": "2.2.14",
+   "file": "e2b_runtime/build_template.py",
+   "line": 38,
+   "text": "\"curl -sSfL https://release.anza.xyz/v2.2.14/solana-release-x86_64-unknown-linux-gnu.tar.bz2 \""
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/04-program-verifiers.md",
+   "line": 3,
+   "text": "Until a scheme is native, a program must verify it in sBPF. The limits are hard: 1,400,000 CU per transaction, 4,096-byte stack frames, a heap of at most 256 KiB, and a call depth of 64 ([agave v3.1.8"
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/04-program-verifiers.md",
+   "line": 27,
+   "text": "A hash syscall costs 85 CU plus, per input slice, the larger of 10 and half its length in bytes ([agave v3.1.8 `syscalls/src/lib.rs`](https://github.com/anza-xyz/agave/blob/v3.1.8/syscalls/src/lib.rs)"
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/10-zk-apps.md",
+   "line": 7,
+   "text": "The syscall prices in [agave v3.1.8](https://github.com/anza-xyz/agave/blob/v3.1.8/program-runtime/src/execution_budget.rs) set a floor: a four-pair pairing check costs `36,364 + 3 \u00d7 12,121 = 72,727` "
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/SOUNDNESS.md",
+   "line": 47,
+   "text": "- **T4. The constants in [code/params.py](code/params.py)**, each copied from a named source: Agave v3.1.8's `execution_budget.rs` and `syscalls/src/lib.rs`, FIPS 203\u2013205, and the documents cited besi"
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/code/params.py",
+   "line": 15,
+   "text": "# Compute and memory limits (agave v3.1.8 program-runtime/src/execution_budget.rs)."
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/code/params.py",
+   "line": 21,
+   "text": "# max(mem_op_base_cost = 10, byte_cost(1) * len / 2). agave v3.1.8 syscalls/src/lib.rs."
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/code/params.py",
+   "line": 67,
+   "text": "# alt_bn128 and Poseidon syscall prices (agave v3.1.8 execution_budget.rs)."
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/code/zk.py",
+   "line": 5,
+   "text": "addition per public input (syscall prices from agave v3.1.8). Published figures"
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/conventions.md",
+   "line": 32,
+   "text": "| Compute per transaction | 1,400,000 CU | live | [agave v3.1.8](https://github.com/anza-xyz/agave/blob/v3.1.8/program-runtime/src/execution_budget.rs) |"
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/conventions.md",
+   "line": 34,
+   "text": "| Hash syscall | 85 + \u03a3 max(10, len/2) CU | live | [agave v3.1.8 syscalls](https://github.com/anza-xyz/agave/blob/v3.1.8/syscalls/src/lib.rs) |"
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/conventions.md",
+   "line": 36,
+   "text": "| BN254 pairing | 36,364 + 12,121 per extra pair CU | live | agave v3.1.8 |"
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/conventions.md",
+   "line": 37,
+   "text": "| Poseidon | 61 n\u00b2 + 542 CU | live | agave v3.1.8 |"
+  },
+  {
+   "version": "3.1.8",
+   "file": "crypto-notes/notes/svm-000002-pq-solana/references.md",
+   "line": 18,
+   "text": "- Agave v3.1.8, `program-runtime/src/execution_budget.rs` and `syscalls/src/lib.rs`. https://github.com/anza-xyz/agave/tree/v3.1.8"
+  },
+  {
+   "version": "4.3.1",
+   "file": "benchmarks/amm-arena/results/matched-5way-litesvm0184-receipt.json",
+   "line": 35,
+   "text": "\"solana_cli\": \"solana-cli 4.3.1 (src:487f1df2; feat:c9ad34d2, client:Agave)\","
+  },
+  {
+   "version": "4.3.1",
+   "file": "benchmarks/amm-arena/results/matched-5way-litesvm0184-receipt.portable.json",
+   "line": 51,
+   "text": "\"solana_cli\": \"solana-cli 4.3.1 (src:487f1df2; feat:c9ad34d2, client:Agave)\","
+  },
+  {
+   "version": "4.3.2",
+   "file": ".github/workflows/agave-canary.yml",
+   "line": 30,
+   "text": "https://github.com/anza-xyz/agave/releases/download/v4.3.2/solana-release-aarch64-apple-darwin.tar.bz2 \\"
+  },
+  {
+   "version": "4.3.2",
+   "file": ".github/workflows/agave-lifecycle.yml",
+   "line": 34,
+   "text": "https://github.com/anza-xyz/agave/releases/download/v4.3.2/solana-release-aarch64-apple-darwin.tar.bz2 \\"
+  },
+  {
+   "version": "4.3.2",
+   "file": "docs/agent-permit.md",
+   "line": 50,
+   "text": "| 12 cases, with exact error codes | LiteSVM and local Agave 4.3.2 |"
+  },
+  {
+   "version": "4.3.2",
+   "file": "docs/token-2022-payout.md",
+   "line": 35,
+   "text": "| Real payouts and refusals | 20 cases on LiteSVM 0.18.4 and on local Agave 4.3.2 |"
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/AGAVE-4.5.2.md",
+   "line": 3,
+   "text": "Official release: https://github.com/anza-xyz/agave/releases/tag/v4.5.2 (cc3309b). Stable release; scheduler recovery, QUIC dependencies, and removal of unused inflation feature. Historical 4.3.2 lane"
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/AGAVE-4.5.2.md",
+   "line": 7,
+   "text": "On a supported Linux host verify the archive digest, extract the executable, and run the ordinary local replay with `--agave-version 4.5.2` on `native.agave_replay` and the separately bounded local li"
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/AGAVE.md",
+   "line": 3,
+   "text": "Use the official Agave 4.3.2 test validator for your platform."
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/CTC1-LIFECYCLE.md",
+   "line": 136,
+   "text": "With Agave test-validator 4.3.2 from the"
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/CTC1-LIFECYCLE.md",
+   "line": 137,
+   "text": "[official release](https://github.com/anza-xyz/agave/releases/tag/v4.3.2),"
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/agave_lifecycle.py",
+   "line": 95,
+   "text": "p.add_argument(\"--agave-version\", choices=(\"4.3.2\", \"4.5.2\"), default=\"4.3.2\")"
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/agave_replay.py",
+   "line": 52,
+   "text": "p.add_argument(\"--agave-version\", choices=(\"4.3.2\", \"4.5.2\"), default=\"4.3.2\")"
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/receipts/agent-permit.json",
+   "line": 238,
+   "text": "\"runtime\": \"agave 4.3.2 (local validator)\","
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/receipts/token-2022-payout.json",
+   "line": 539,
+   "text": "\"runtime\": \"agave 4.3.2 (local validator)\""
+  },
+  {
+   "version": "4.3.2",
+   "file": "native/receipts/x402-release.json",
+   "line": 524,
+   "text": "\"runtime\": \"agave 4.3.2 (local validator)\""
+  },
+  {
+   "version": "4.3.2",
+   "file": "scripts/fetch_solana.py",
+   "line": 11,
+   "text": "VERSION = \"4.3.2\"  # Crust emits sBPF v3, which CLIs before 4.x refuse to deploy"
+  },
+  {
+   "version": "4.4.2",
+   "file": "benchmarks/program-examples/build.sh",
+   "line": 6,
+   "text": "bin=\"${CRUST_SOLANA_BIN:-$HOME/.cache/solana/agave-4.4.2/solana-release/bin}\""
+  },
+  {
+   "version": "4.4.2",
+   "file": "docs/build-receipt.md",
+   "line": 38,
+   "text": "curl -sSfL --retry 3 -o solana.tar.bz2 https://github.com/anza-xyz/agave/releases/download/v4.4.2/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+  },
+  {
+   "version": "4.4.2",
+   "file": "evidence/reruns/RERUN-02.md",
+   "line": 14,
+   "text": "- **Solana tools:** `cargo-build-sbf 4.5.0`, agave/solana-release v4.4.2, platform-tools v1.57 (Rust 1.95.0); installed from the pinned archives that `scripts/pq_registry_gate_tools.py` names and chec"
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/launchpad/CHALLENGE.md",
+   "line": 55,
+   "text": "[changes the data of an account the program doesn't own](https://github.com/anza-xyz/agave/blob/v4.4.2/transaction-context/src/instruction_accounts.rs#L337-L348)."
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/launchpad/DEVNET.md",
+   "line": 29,
+   "text": "export PATH=\"$HOME/.cache/solana/agave-4.4.2/solana-release/bin:$PATH\""
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/launchpad/check.sh",
+   "line": 9,
+   "text": "bin=\"${CRUST_SOLANA_BIN:-$HOME/.cache/solana/agave-4.4.2/solana-release/bin}\""
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/launchpad/pq-verifier/BUILDING.md",
+   "line": 28,
+   "text": "- solana-cli 4.4.2 (Agave), cargo-build-sbf 4.5.0"
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/launchpad/pq-verifier/BUILDING.md",
+   "line": 37,
+   "text": "bin=\"${CRUST_SOLANA_BIN:-$HOME/.cache/solana/agave-4.4.2/solana-release/bin}\""
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/launchpad/pq-verifier/receipts/devnet.json",
+   "line": 13,
+   "text": "\"solana_cli\": \"4.4.2\""
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/launchpad/pq-verifier/receipts/edgenet.json",
+   "line": 13,
+   "text": "\"solana_cli\": \"4.4.2\""
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/launchpad/pq-verifier/receipts/mainnet.json",
+   "line": 13,
+   "text": "\"solana_cli\": \"4.4.2\""
+  },
+  {
+   "version": "4.4.2",
+   "file": "examples/pq-registry-gate/check.sh",
+   "line": 10,
+   "text": "bin=\"${CRUST_SOLANA_BIN:-$HOME/.cache/solana/agave-4.4.2/solana-release/bin}\""
+  },
+  {
+   "version": "4.4.2",
+   "file": "scripts/pq_registry_gate_tools.py",
+   "line": 13,
+   "text": "(\"agave/releases/download/v4.4.2/solana-release-x86_64-unknown-linux-gnu.tar.bz2\", \"165d29fa81f8a0bce57c647124e38b3e0f1a03fedbb29c2d197df1a780467b1b\", CACHE / \"agave-4.4.2\"),"
+  },
+  {
+   "version": "4.5.2",
+   "file": "native/AGAVE-4.5.2.md",
+   "line": 1,
+   "text": "# Agave 4.5.2 compatibility lane"
+  },
+  {
+   "version": "4.5.2",
+   "file": "native/AGAVE-4.5.2.md",
+   "line": 3,
+   "text": "Official release: https://github.com/anza-xyz/agave/releases/tag/v4.5.2 (cc3309b). Stable release; scheduler recovery, QUIC dependencies, and removal of unused inflation feature. Historical 4.3.2 lane"
+  },
+  {
+   "version": "4.5.2",
+   "file": "native/AGAVE-4.5.2.md",
+   "line": 5,
+   "text": "Linux x86_64 official archive `solana-release-x86_64-unknown-linux-gnu.tar.bz2`, SHA-256 `57705a1dc97306cdf5c43026c0b4baaa99c3b4601fc07c40dd42abc0f38a3933` from release asset metadata. Downloaded arch"
+  },
+  {
+   "version": "4.5.2",
+   "file": "native/AGAVE-4.5.2.md",
+   "line": 7,
+   "text": "On a supported Linux host verify the archive digest, extract the executable, and run the ordinary local replay with `--agave-version 4.5.2` on `native.agave_replay` and the separately bounded local li"
+  },
+  {
+   "version": "4.5.2",
+   "file": "native/agave_lifecycle.py",
+   "line": 95,
+   "text": "p.add_argument(\"--agave-version\", choices=(\"4.3.2\", \"4.5.2\"), default=\"4.3.2\")"
+  },
+  {
+   "version": "4.5.2",
+   "file": "native/agave_replay.py",
+   "line": 52,
+   "text": "p.add_argument(\"--agave-version\", choices=(\"4.3.2\", \"4.5.2\"), default=\"4.3.2\")"
+  },
+  {
+   "version": "4.5.2",
+   "file": "research/cv-evid-01/EVIDENCE-MATRIX.md",
+   "line": 17,
+   "text": "| Frozen baseline and reference | #1095 head f5a06ba4; baseline research/cv15/frozen-baseline.json | Agave 4.5.2; Rust 1.99.1; macOS and Linux ARM64 reference diagnostic hashes recorded. | **Static pi"
+  },
+  {
+   "version": "4.5.2",
+   "file": "research/cv-evid-01/EVIDENCE-MATRIX.md",
+   "line": 24,
+   "text": "| Ordinary named-account execution | commit fa748162d20ca0769c8fc025f46975dedf826524 | 100 signed local fixture transfers over 20 synthetic blocks; 100 complete named-account comparisons matched local"
+  },
+  {
+   "version": "4.5.2",
+   "file": "research/cv-evid-01/EVIDENCE-MATRIX.md",
+   "line": 45,
+   "text": "| Ordinary instruction execution | research/cv16/ordinary_reference.py; receipt at 27bd773f | 96 arithmetic, byte-order and branch instruction forms; 23,208 operand pairs; 200 mixed random programs \u00d7 "
+  },
+  {
+   "version": "4.5.2",
+   "file": "research/cv-evid-01/README.md",
+   "line": 31,
+   "text": "The pinned references are Agave `4.5.2` and `solana-sbpf 0.27.0` for SBPF v3 verifier comparisons. The full CV-15 baseline and final CV-16 receipt are not interchangeable: the latter is a later Linux "
+  },
+  {
+   "version": "4.5.2",
+   "file": "research/cv-evid-01/README.md",
+   "line": 39,
+   "text": "5. Checked the CV-16 reference crate lock: `solana-sbpf 0.27.0` is locked with checksum `71ee1e7f90f6283e90389d0a39e87d86780eba5d95e99d76983a3c0d16a95332`; the Agave diagnostic lock contains `solana-r"
+  },
+  {
+   "version": "4.5.2",
+   "file": "research/observer/README.md",
+   "line": 63,
+   "text": "- A local Agave 4.5.2 test node: 87 empty blocks in a row, no problem."
+  },
+  {
+   "version": "5.0.0-alpha.2",
+   "file": "docs/web3-experimental-compat.md",
+   "line": 56,
+   "text": "Result on 23 December 2026, EdgeNet `solana-core` 5.0.0-alpha.2:"
+  },
+  {
+   "version": "5.0.0-alpha.2",
+   "file": "sdk/web3-experimental/receipts/edgenet-v2-check.json",
+   "line": 20,
+   "text": "\"solana-core\": \"5.0.0-alpha.2\""
+  }
+ ],
+ "inventory_counts": {
+  "2.2.14": 2,
+  "3.1.8": 13,
+  "4.3.1": 2,
+  "4.3.2": 15,
+  "4.4.2": 13,
+  "4.5.2": 12,
+  "5.0.0-alpha.2": 2
+ },
+ "inventory_total_citations": 59,
+ "inventory_total_files": 41,
+ "cargo_lock_summary": {
+  "lockfiles_total": 30,
+  "lockfiles_with_agave_4_3_2_crates": 8,
+  "agave_crate_entries_at_4_3_2": 184,
+  "note": "23 solana-*/agave-* crates at 4.3.2 in each of 8 lockfiles; enum-ordinalize 4.4.2 entries are not Agave and are excluded. Lockfile crate versions corroborate the 4.3.2 pin; they are not separate release-note pins."
+ },
+ "unversioned_or_future_pins": [
+  {
+   "pin": "f38fae587587ac14bff370ee8dd7155e4ebfa56b",
+   "kind": "commit, no version stated",
+   "citations": [
+    "evidence/cl04-host-arithmetic/reference.rs:4",
+    "evidence/cl04-host-arithmetic/commission_split.crust:2"
+   ]
+  },
+  {
+   "pin": "master",
+   "kind": "moving branch link, not a pin",
+   "citations": [
+    "crypto-notes/notes/svm-000002-pq-solana/01-solana.md:33"
+   ]
+  },
+  {
+   "pin": "anza-xyz/agave#17382",
+   "kind": "draft PR, no feature gate",
+   "citations": [
+    "crypto-notes/notes/svm-000002-pq-solana/04-program-verifiers.md:40"
+   ]
+  },
+  {
+   "pin": "Agave v5.0",
+   "kind": "future/roadmap, no stable release at check time",
+   "citations": [
+    "crypto-notes/notes/svm-000002-pq-solana/03-transaction-signatures.md:22"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "version": "2.2.14",
+   "tag": "v2.2.14",
+   "tag_commit": "e2b577603e06fed3eaba420d6c0261ee7ff11c65",
+   "tag_commit_date": "2025-05-09T13:39:19-05:00",
+   "release_url": "https://github.com/anza-xyz/agave/releases/tag/v2.2.14",
+   "release_status": "Testnet release, also recommended for Devnet; mainnet-beta only for operators who build their own bins and do not build on Ubuntu 20.04",
+   "release_note_bullets": 7,
+   "changelog_url": "https://github.com/anza-xyz/agave/blob/v2.2.14/CHANGELOG.md",
+   "changelog_sha256": "330e40be095a7a3f0139d5242c72921b91be1841879ccb3bbe1b345f64d29a9e",
+   "changelog_bytes": 12131,
+   "note_summary": "Loader-v3 to v4 migration of closed programs fixed; zero-lamport duplicates; blockstore rocksdb threadpool; OS/blockstore-size docs."
+  },
+  {
+   "version": "3.1.8",
+   "tag": "v3.1.8",
+   "tag_commit": "2717084afeeb7baad4342468c27f528ef617a3cf",
+   "tag_commit_date": "2026-01-26T04:11:44+01:00",
+   "release_url": "https://github.com/anza-xyz/agave/releases/tag/v3.1.8",
+   "release_status": "stable, suitable for Testnet, Devnet and Mainnet Beta",
+   "release_note_bullets": 3,
+   "changelog_url": "https://github.com/anza-xyz/agave/blob/v3.1.8/CHANGELOG.md",
+   "changelog_sha256": "9557f1729e00c4f97c2b591f2706f08941cccacc54aee36a8d4cf567475c10a1",
+   "changelog_bytes": 20099,
+   "note_summary": "Snapshot generation when loading from ledger tool; Entry VersionedTransaction preallocation limit raised. Patch note is silent on compute-budget and syscall prices."
+  },
+  {
+   "version": "4.3.1",
+   "tag": null,
+   "tag_commit": null,
+   "tag_commit_date": null,
+   "release_url": null,
+   "release_status": "no public tag or release found on 2026-12-29 (release URL 404; git ls-remote returned no v4.3.1 tag); a version bump to 4.3.1 appears inside the v4.3.2 release notes",
+   "release_note_bullets": null,
+   "changelog_url": null,
+   "changelog_sha256": null,
+   "changelog_bytes": null,
+   "note_summary": "Cited only as a solana-cli build string with src:487f1df2. No release note exists to compare; classification is therefore unclear, not stable."
+  },
+  {
+   "version": "4.3.2",
+   "tag": "v4.3.2",
+   "tag_commit": "a203300045b405f86c9c84308b2eae76af69ac3b",
+   "tag_commit_date": "2026-10-16T00:19:30+02:00",
+   "release_url": "https://github.com/anza-xyz/agave/releases/tag/v4.3.2",
+   "release_status": "stable, suitable for Testnet, Devnet and Mainnet Beta",
+   "release_note_bullets": 23,
+   "changelog_url": "https://github.com/anza-xyz/agave/blob/v4.3.2/CHANGELOG.md",
+   "changelog_sha256": "e3be71bbef996c793114b045541f32ed9525759f245d664d145e87df75d102dc",
+   "changelog_bytes": 34773,
+   "note_summary": "Full changelog range v4.3.0...v4.3.2: Alpenglow slot timing for transaction buffering, VoteState wincode serialization, stakes-cache tag check, bigtable root cap, quinn vendoring, ledger-tool transaction-version bump."
+  },
+  {
+   "version": "4.4.2",
+   "tag": "v4.4.2",
+   "tag_commit": "1def29ed73e3b6ab84dae0a0df02658b412ae67a",
+   "tag_commit_date": "2026-11-27T20:03:30+01:00",
+   "release_url": "https://github.com/anza-xyz/agave/releases/tag/v4.4.2",
+   "release_status": "stable, recommended for general adoption",
+   "release_note_bullets": 8,
+   "changelog_url": "https://github.com/anza-xyz/agave/blob/v4.4.2/CHANGELOG.md",
+   "changelog_sha256": "1e47213a75dae3fefbdc233d07c6babc9a4ca213c5ba9f5ad8f8a708e91b90ef",
+   "changelog_bytes": 36455,
+   "note_summary": "/v0/circulating-supply now requires --full-rpc-api (also the sole 4.4.2 changelog breaking entry); tpu-client-next TLS early data disabled; quinn bump. 4.4.0 changelog: scheduler-bindings v5, XDP flag renames, RPC config additions."
+  },
+  {
+   "version": "4.5.2",
+   "tag": "v4.5.2",
+   "tag_commit": "cc3309b573fc46ea7e5beece3bcfb2b455cf3599",
+   "tag_commit_date": "2026-12-22T00:32:30-06:00",
+   "release_url": "https://github.com/anza-xyz/agave/releases/tag/v4.5.2",
+   "release_status": "stable, suitable for Testnet, Devnet and Mainnet Beta",
+   "release_note_bullets": 4,
+   "changelog_url": "https://github.com/anza-xyz/agave/blob/v4.5.2/CHANGELOG.md",
+   "changelog_sha256": "c90a751760788935ebee22c64363202126c4563e9f979e52a0eabc05ea943e59",
+   "changelog_bytes": 43820,
+   "note_summary": "Scheduler releases blocked task chains on abort; anza-quinn bump; unused inflation feature removed. 4.5.0 changelog: rpc_accounts_scan and /v0/circulating-supply deprecated, simulate/send error messages changed (codes unchanged), cargo-build-sbf no longer bundled, test-validator activates Alpenglow at genesis by default and TowerBFT start is no longer possible, macOS x86-64 and Windows prebuilt releases ended, CLI creates txv1."
+  },
+  {
+   "version": "5.0.0-alpha.2",
+   "tag": "v5.0.0-alpha.2",
+   "tag_commit": "5426d0eec802b30661120a70fe3d48c7e0518434",
+   "tag_commit_date": "2026-12-07T01:33:14+00:00",
+   "release_url": "https://github.com/anza-xyz/agave/releases/tag/v5.0.0-alpha.2",
+   "release_status": "pre-release for testing only; do not deploy to mainnet, testnet, or any production host",
+   "release_note_bullets": null,
+   "changelog_url": "https://github.com/anza-xyz/agave/blob/v5.0.0-alpha.2/CHANGELOG.md",
+   "changelog_sha256": "b9b8661b04c89e3611b931c8b9ee1681e584fddbd079e26750e04de3aa113ad3",
+   "changelog_bytes": 48253,
+   "note_summary": "Observed on EdgeNet, not a Crust pin. 5.0.0-Unreleased changelog: rpc_accounts_scan and /v0/circulating-supply removed, Tower instruction parsing removed, multihoming removed, solana largest-accounts/supply removed, UDP transaction sending removed, solana-program-test removed. Bullet count not recorded: the note is long and was not machine-counted."
+  }
+ ],
+ "statements": [
+  {
+   "id": "Q01",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "crypto-notes/notes/svm-000002-pq-solana/conventions.md",
+     "line": 32,
+     "needle": "1,400,000 CU"
+    },
+    {
+     "file": "crypto-notes/notes/svm-000002-pq-solana/conventions.md",
+     "line": 34,
+     "needle": "85 +"
+    },
+    {
+     "file": "crypto-notes/notes/svm-000002-pq-solana/conventions.md",
+     "line": 36,
+     "needle": "36,364"
+    },
+    {
+     "file": "crypto-notes/notes/svm-000002-pq-solana/conventions.md",
+     "line": 37,
+     "needle": "Poseidon"
+    }
+   ],
+   "statement": "Compute/syscall constants are labelled 'live' while sourced from Agave v3.1.8.",
+   "release_note_evidence": "The v3.1.8 patch note (3 bullets) and the 4.3/4.4/4.5 changelogs are silent on these constants; silence across three later pinned majors/minors does not prove they are unchanged, so 'live' is unsupported by release notes alone.",
+   "recommended_qualifier": "Replace 'live' with 'as pinned in Agave v3.1.8 (execution_budget.rs / syscalls/src/lib.rs); not re-verified against 4.3.2, 4.4.2 or 4.5.2 release notes'."
+  },
+  {
+   "id": "Q02",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "crypto-notes/notes/svm-000002-pq-solana/04-program-verifiers.md",
+     "line": 3,
+     "needle": "limits are hard"
+    },
+    {
+     "file": "crypto-notes/notes/svm-000002-pq-solana/04-program-verifiers.md",
+     "line": 27,
+     "needle": "85 CU"
+    }
+   ],
+   "statement": "sBPF limits and hash-syscall cost stated as hard/current, sourced to v3.1.8.",
+   "release_note_evidence": "Same silence as Q01; the v3.1.0 changelog breaking change is about simulateTransaction signature-failure placement, not budgets.",
+   "recommended_qualifier": "Prefix with 'At the pinned Agave v3.1.8 revision:' and drop any present-tense generalisation."
+  },
+  {
+   "id": "Q03",
+   "classification": "already-qualified",
+   "crust_citations": [
+    {
+     "file": "research/cv-evid-01/README.md",
+     "line": 31,
+     "needle": "4.5.2"
+    },
+    {
+     "file": "research/cv-evid-01/EVIDENCE-MATRIX.md",
+     "line": 17,
+     "needle": "Agave 4.5.2"
+    },
+    {
+     "file": "research/cv-evid-01/EVIDENCE-MATRIX.md",
+     "line": 45,
+     "needle": "Agave 4.5.2"
+    }
+   ],
+   "statement": "CV-15/CV-16 receipts pin Agave 4.5.2 (the CV-receipt pin for this slot).",
+   "release_note_evidence": "v4.5.2 note: scheduler abort-chain release, QUIC dependency bump, unused inflation feature removal. None of these retroactively changes a receipt that names 4.5.2; they do block generalising the receipt to the 4.3.2 default lane or to 5.0.0-alpha.2.",
+   "recommended_qualifier": "Keep as is; never shorten to 'Agave' without '4.5.2'."
+  },
+  {
+   "id": "Q04",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "native/AGAVE.md",
+     "line": 3,
+     "needle": "4.3.2"
+    },
+    {
+     "file": "native/AGAVE.md",
+     "line": 7,
+     "needle": "simulateTransaction"
+    }
+   ],
+   "statement": "Default replay lane uses Agave 4.3.2 test validator and unsigned simulateTransaction only.",
+   "release_note_evidence": "4.5.0 changelog: solana-test-validator activates Alpenglow at genesis by default and TowerBFT start is no longer possible; simulate/send error messages changed (codes unchanged). A reader on 4.5.2 is not running the same genesis consensus or seeing identical error text.",
+   "recommended_qualifier": "Add: 'This lane is pinned to 4.3.2. On 4.5.x the test validator starts Alpenglow by default and simulateTransaction error messages differ (error codes unchanged).'"
+  },
+  {
+   "id": "Q05",
+   "classification": "already-qualified",
+   "crust_citations": [
+    {
+     "file": "native/CTC1-LIFECYCLE.md",
+     "line": 136,
+     "needle": "4.3.2"
+    }
+   ],
+   "statement": "Lifecycle harness documented against test-validator 4.3.2.",
+   "release_note_evidence": "Same 4.5.0 test-validator change as Q04; the statement already names its version, so it is correct but must not be read as version-free.",
+   "recommended_qualifier": "Keep '4.3.2' attached wherever the lifecycle result is quoted."
+  },
+  {
+   "id": "Q06",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "docs/agent-permit.md",
+     "line": 50,
+     "needle": "exact error codes"
+    },
+    {
+     "file": "docs/token-2022-payout.md",
+     "line": 35,
+     "needle": "Agave 4.3.2"
+    },
+    {
+     "file": "native/receipts/agent-permit.json",
+     "line": 238,
+     "needle": "agave 4.3.2"
+    }
+   ],
+   "statement": "Case results with exact error codes on local Agave 4.3.2.",
+   "release_note_evidence": "4.5.0 changelog explicitly changes sendTransaction/simulateTransaction/getFeeForMessage error messages while keeping codes unchanged; exact-message assertions are version-bound even where exact-code assertions survive.",
+   "recommended_qualifier": "Write 'exact error codes (Agave 4.3.2); error message text changed in 4.5.0, codes unchanged'."
+  },
+  {
+   "id": "Q07",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "docs/audit-guide.md",
+     "line": 47,
+     "needle": "2.2.14"
+    },
+    {
+     "file": "e2b_runtime/build_template.py",
+     "line": 38,
+     "needle": "v2.2.14"
+    }
+   ],
+   "statement": "Agave 2.2.14 tarball treated as trusted / installed by the E2B template.",
+   "release_note_evidence": "v2.2.14 is a May 2025 Testnet/Devnet release whose own note restricts mainnet-beta recommendation; it fixed Loader-v3-to-v4 migration of closed programs. Later pinned versions remove deprecated validator/CLI arguments (3.0.0, 4.0.0) and unbundle cargo-build-sbf (4.5.0), so a 2.2.14-based trust or install statement is historical, not current.",
+   "recommended_qualifier": "Add '(historical pin, May 2025; not the current 4.3.2/4.5.2 lanes)'."
+  },
+  {
+   "id": "Q08",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "docs/build-receipt.md",
+     "line": 38,
+     "needle": "v4.4.2"
+    },
+    {
+     "file": "docs/build-receipt.md",
+     "line": 42,
+     "needle": "cargo build-sbf"
+    }
+   ],
+   "statement": "CI example downloads Agave v4.4.2 and runs cargo build-sbf.",
+   "release_note_evidence": "4.5.0 changelog breaking change: cargo-build-sbf/cargo-test-sbf are no longer bundled with the Agave release; after upgrading, cargo build-sbf fails or silently uses an older PATH copy. The example breaks silently on a version bump.",
+   "recommended_qualifier": "Add: 'Pinned to v4.4.2, which still bundles cargo-build-sbf. On 4.5.0+ install cargo-build-sbf separately and check `which cargo-build-sbf`.'"
+  },
+  {
+   "id": "Q09",
+   "classification": "already-qualified",
+   "crust_citations": [
+    {
+     "file": "examples/launchpad/pq-verifier/BUILDING.md",
+     "line": 28,
+     "needle": "solana-cli 4.4.2"
+    }
+   ],
+   "statement": "pq-verifier build pins solana-cli 4.4.2 (Agave) and cargo-build-sbf 4.5.0 separately.",
+   "release_note_evidence": "Already the correct pattern after the 4.5.0 unbundling: CLI and cargo-build-sbf are named as separate pins. Negative control: do not flag.",
+   "recommended_qualifier": "None needed; keep both pins explicit."
+  },
+  {
+   "id": "Q10",
+   "classification": "unclear",
+   "crust_citations": [
+    {
+     "file": "benchmarks/amm-arena/results/matched-5way-litesvm0184-receipt.json",
+     "line": 35,
+     "needle": "4.3.1"
+    },
+    {
+     "file": "benchmarks/amm-arena/results/matched-5way-litesvm0184-receipt.portable.json",
+     "line": 51,
+     "needle": "4.3.1"
+    }
+   ],
+   "statement": "Benchmark receipt cites solana-cli 4.3.1 (src:487f1df2, client:Agave).",
+   "release_note_evidence": "No v4.3.1 tag or release exists publicly (checked 2026-12-29); the bump to 4.3.1 is one bullet inside the v4.3.2 notes, whose changelog range is v4.3.0...v4.3.2. There is no 4.3.1 release note to compare, so equivalence with 4.3.2 cannot be claimed from notes.",
+   "recommended_qualifier": "Annotate: 'solana-cli 4.3.1 build src:487f1df2 (no public v4.3.1 tag/release; nearest released pin is v4.3.2)'."
+  },
+  {
+   "id": "Q11",
+   "classification": "already-qualified",
+   "crust_citations": [
+    {
+     "file": "native/AGAVE-4.5.2.md",
+     "line": 3,
+     "needle": "scheduler recovery"
+    },
+    {
+     "file": "native/AGAVE-4.5.2.md",
+     "line": 5,
+     "needle": "CLI reported 4.5.2"
+    }
+   ],
+   "statement": "4.5.2 lane summary: scheduler recovery, QUIC dependencies, removal of unused inflation feature; no compatibility verdict.",
+   "release_note_evidence": "Matches the four-bullet v4.5.2 note, with one paraphrase to tighten: the note says the scheduler releases blocked task chains on abort (backport of #17556), which is narrower than 'scheduler recovery'. Archive/CLI hashes are pinned facts.",
+   "recommended_qualifier": "Replace 'scheduler recovery' with 'scheduler releases blocked task chains on abort (#17556 backport)'."
+  },
+  {
+   "id": "Q12",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "research/observer/README.md",
+     "line": 63,
+     "needle": "4.5.2"
+    }
+   ],
+   "statement": "Local Agave 4.5.2 test node ran 87 empty blocks with no problem.",
+   "release_note_evidence": "True only as a 4.5.2 local observation; 4.5.0 changed test-validator genesis consensus to Alpenglow-by-default, so the same sentence on 4.3.2 describes a different default. 5.0.0-alpha.2 removes further RPC/CLI surface.",
+   "recommended_qualifier": "Keep 'local, Agave 4.5.2' attached; do not quote as a general Agave statement."
+  },
+  {
+   "id": "Q13",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "docs/web3-experimental-compat.md",
+     "line": 56,
+     "needle": "5.0.0-alpha.2"
+    },
+    {
+     "file": "sdk/web3-experimental/receipts/edgenet-v2-check.json",
+     "line": 20,
+     "needle": "5.0.0-alpha.2"
+    }
+   ],
+   "statement": "EdgeNet result observed on solana-core 5.0.0-alpha.2.",
+   "release_note_evidence": "The v5.0.0-alpha.2 note says pre-release, testing only, do not deploy to mainnet/testnet/production; its changelog removes rpc_accounts_scan, /v0/circulating-supply, Tower instruction parsing and UDP sending. An EdgeNet alpha observation is not evidence about any stable pin.",
+   "recommended_qualifier": "Add '(pre-release alpha observed on EdgeNet; not a stable Agave pin)'."
+  },
+  {
+   "id": "Q14",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "crypto-notes/notes/svm-000002-pq-solana/03-transaction-signatures.md",
+     "line": 22,
+     "needle": "Agave v5.0"
+    }
+   ],
+   "statement": "Post-quantum scheme 'ships in Solana 3.0 (Agave v5.0...)', roadmap February 2027.",
+   "release_note_evidence": "At check time the public 5.0 line is 5.0.0-alpha.2 pre-release; there is no stable v5.0 release note. Present-tense 'ships' overstates a roadmap claim.",
+   "recommended_qualifier": "Write 'is roadmapped for Agave v5.0 (only 5.0.0-alpha.2 pre-release exists at 2026-12-29)'."
+  },
+  {
+   "id": "Q15",
+   "classification": "unclear",
+   "crust_citations": [
+    {
+     "file": "evidence/cl04-host-arithmetic/reference.rs",
+     "line": 4,
+     "needle": "f38fae58"
+    },
+    {
+     "file": "evidence/cl04-host-arithmetic/commission_split.crust",
+     "line": 2,
+     "needle": "f38fae58"
+    }
+   ],
+   "statement": "Host-arithmetic reference copied from Agave commit f38fae58 inflation_rewards, with no version named.",
+   "release_note_evidence": "A bare commit pin cannot be placed on the release-note timeline from the citation alone, and v4.5.2 removes an unused inflation feature. Whether that removal touches the copied function is not stated in the note; claiming either way would be inference.",
+   "recommended_qualifier": "Annotate with the commit and 'version not stated in the receipt; relationship to the v4.5.2 inflation-feature removal not established from release notes'."
+  },
+  {
+   "id": "Q16",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "docs/agent-permit.md",
+     "line": 13,
+     "needle": "local Agave validator"
+    },
+    {
+     "file": "docs/token-2022-payout.md",
+     "line": 11,
+     "needle": "solana-test-validator"
+    },
+    {
+     "file": "docs/solana-protocols.md",
+     "line": 36,
+     "needle": "local Agave validator"
+    },
+    {
+     "file": "docs/x402-release.md",
+     "line": 25,
+     "needle": "Agave"
+    }
+   ],
+   "statement": "Unversioned 'local Agave validator' replay statements.",
+   "release_note_evidence": "Defaults differ across pins: 4.3.2 lane vs 4.5.x Alpenglow-by-default test validator, and error-message text changed in 4.5.0. An unversioned statement cannot be reproduced exactly.",
+   "recommended_qualifier": "Name the version, e.g. 'local Agave 4.3.2 validator (the pinned lane; 4.5.x defaults differ)'."
+  },
+  {
+   "id": "Q17",
+   "classification": "already-qualified",
+   "crust_citations": [
+    {
+     "file": "scripts/fetch_solana.py",
+     "line": 11,
+     "needle": "4.3.2"
+    }
+   ],
+   "statement": "Crust emits sBPF v3, which CLIs before 4.x refuse to deploy; fetcher pins 4.3.2.",
+   "release_note_evidence": "The statement carries its own version boundary. The 2.3.0 changelog entry on cargo-build-sbf --arch v3 is consistent with sBPF v3 tooling predating the 4.x CLI refusal claim; release notes alone do not prove the refusal boundary, so this is recorded as already-qualified, not independently verified.",
+   "recommended_qualifier": "None needed; do not drop 'before 4.x'."
+  },
+  {
+   "id": "Q18",
+   "classification": "stable-negative-control",
+   "crust_citations": [
+    {
+     "file": "research/cv-evid-01/README.md",
+     "line": 39,
+     "needle": "solana-sbpf 0.27.0"
+    }
+   ],
+   "statement": "solana-sbpf 0.27.0 is a separate pin from Agave 4.5.2.",
+   "release_note_evidence": "No Agave release note in scope renumbers solana-sbpf; conflating the two pins would be an error. Negative control: a statement true as written must not be flagged.",
+   "recommended_qualifier": "None needed."
+  },
+  {
+   "id": "Q19",
+   "classification": "stable-negative-control",
+   "crust_citations": [
+    {
+     "file": "examples/launchpad/CHALLENGE.md",
+     "line": 55,
+     "needle": "v4.4.2"
+    }
+   ],
+   "statement": "Account-ownership behaviour linked to Agave blob at v4.4.2 lines 337-348.",
+   "release_note_evidence": "The citation is already revision-pinned; the v4.4.2 note (circulating-supply gating, QUIC/TLS, dependency bumps) does not announce a change to that behaviour. Flagging it would be a false positive.",
+   "recommended_qualifier": "None needed; keep the v4.4.2 blob link."
+  },
+  {
+   "id": "Q20",
+   "classification": "needs-qualifier",
+   "crust_citations": [
+    {
+     "file": "evidence/reruns/RERUN-02.md",
+     "line": 14,
+     "needle": "v4.4.2"
+    }
+   ],
+   "statement": "Rerun tools: cargo-build-sbf 4.5.0, agave/solana-release v4.4.2, platform-tools v1.57.",
+   "release_note_evidence": "Correct as a historical rerun record, but a reader copying it onto 4.5.2 hits the cargo-build-sbf unbundling and txv1 CLI change. The three pins must travel together.",
+   "recommended_qualifier": "Add '(rerun-time pins; on Agave 4.5.0+ cargo-build-sbf is installed separately)'."
+  }
+ ],
+ "statement_counts": {
+  "already-qualified": 5,
+  "needs-qualifier": 11,
+  "stable-negative-control": 2,
+  "unclear": 2
+ },
+ "limitations": [
+  "Release notes and tagged changelogs only: silence in a note is recorded as unclear, never as proof of stability.",
+  "Tag commit dates are recorded, not release publish dates, which the fetched pages did not state.",
+  "The v5.0.0-alpha.2 release-note bullet count was not machine-counted and is recorded as null.",
+  "CV-15/CV-16 receipt files themselves live on unmerged PR heads (#1095/#1098/#1100); this crosswalk cites them through the merged research/cv-evid-01 review at the review base, exactly as that review pins them.",
+  "No Agave binary was run; no runtime, consensus, or security claim is made or implied.",
+  "Changelog SHA-256 values hash the fetched CHANGELOG.md bytes at each tag; the files are not copied into this package (third-party text), only summarised with links."
+ ],
+ "ai_disclosure": "Prepared with AI assistance (Muse agent) under the account holder's direction; every version, commit, hash and count was copied from a fetched source or recomputed by the checker, not typed from memory."
+}
